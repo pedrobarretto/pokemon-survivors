@@ -1,5 +1,5 @@
 import { playCry, playSfx } from '../engine/audio'
-import { isLegend, isUltraLegend, LEGEND_IDS, LEGENDS, type LegendId } from '../data/legends'
+import { isLegend, isRoamer, isUltraLegend, LEGEND_IDS, LEGENDS, type LegendId } from '../data/legends'
 import { ULTRA_BEASTS } from '../data/ultraBeasts'
 import { ULTRA_SHINY, ultraCaptured, ultraShinies } from '../game/ultraGifts'
 import { recordLegendWin, stillMissing, winsNeeded, type CaptureResult, type LegendWin } from '../game/capture'
@@ -18,7 +18,7 @@ import { toast } from './toasts'
 
 const legendName = (id: LegendId) => LEGENDS[id].line[0].name
 
-/** The toast of a banked win; false (and silent) for a legend already captured, unless its shiny just came with it. */
+/** The toast of a banked win; false (and silent) for a legend already captured, unless its shiny just came with it or it's a roamer back for its shiny (a short line). */
 const captureToast = (root: HTMLElement, r: CaptureResult): boolean => {
   const m = t().legend
   const name = legendName(r.legend)
@@ -30,6 +30,11 @@ const captureToast = (root: HTMLElement, r: CaptureResult): boolean => {
   if (r.outcome === 'escaped') {
     playSfx('pokeballOpen')
     return say(m.escaped(name, r.wins, r.need), r.counted ? m.escapedHint(r.need - r.wins) : m.arceusHint(stillMissing(loadSave().legends, r.legend).map(legendName)))
+  }
+  // A roamer caught again while its shiny is still to come: nothing new, said in one short line.
+  if (r.outcome === 'owned' && !r.shiny && isRoamer(r.legend)) {
+    toast(root, h('span', { class: 'item-toast' }, h('img', { src: portraitUrl(dex), alt: '' }), h('span', {}, rich(t().quests.roam.owned(name)))), 3200, `capture-${r.legend}`)
+    return true
   }
   if (r.outcome === 'owned' && !r.shiny) return false
   playSfx('unlock')

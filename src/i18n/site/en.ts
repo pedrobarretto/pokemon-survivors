@@ -574,6 +574,7 @@ export const siteEn: SiteMessages = {
       /** The event legends (`EVENT_LEGENDS`), after the table. */
       eventNote: 'On Halloween Night 2026 (October 24 to November 2), Darkrai comes as an event legend: it only shows up in the Nightmare rift, which can take a rift\'s place in a haunted run, and 2 wins catch it. It plays with Dark Void, which puts crowds to sleep, and the innate Bad Dreams, which hurts whoever sleeps near it. After the event it returns to the shadows, but whoever caught it keeps playing it. It doesn\'t count toward Arceus.',
       ownShiny: 'Zygarde, Meltan and Diancie are never fought, so their shinies come from their own paths, and you keep the normal one:',
+      roamShiny: (n: number) => `Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus and Enamorus keep roaming the map once caught, just as before (they flee when you get close, and the Forces bring their weather), until their shiny shows up: each encounter has a 1 in ${n} chance of being shiny. Catching the shiny unlocks its shiny in Legend Mode and you keep the normal one; after that it stops showing up. Catching the normal one again brings nothing new. The HP kept between runs counts for each hunt: it's full again after every catch.`,
     },
     megas: {
       paragraphs: (m) => [

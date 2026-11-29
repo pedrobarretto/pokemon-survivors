@@ -581,6 +581,7 @@ export const siteZh: SiteMessages = {
       /** The event legends (`EVENT_LEGENDS`), after the table. */
       eventNote: '在2026年的女巫之夜（10月24日至11月2日），Darkrai 以活動傳說的身分登場：它只出現在夢魘裂縫中，而夢魘裂縫可能在鬧鬼對局中取代一道裂縫，贏得2次即可收服。它使用能讓敵群沉睡的 Dark Void，以及能傷害在它附近睡著的敵人的固有特性 Bad Dreams。活動結束後它會回到黑暗之中，但已收服的玩家仍可繼續使用它。它不計入 Arceus 的條件。',
       ownShiny: 'Zygarde、Meltan 和 Diancie 從不會被挑戰，所以牠們的異色來自各自的專屬路線，原本的也不會失去：',
+      roamShiny: (n: number) => `Uxie、Mesprit、Azelf、Tornadus、Thundurus、Landorus 和 Enamorus 被收服後仍會照舊在地圖上遊蕩（你一靠近就逃走，自然之力也會帶來牠們的天氣），直到異色出現：每次相遇有 ${n} 分之 1 的機會是異色。收服異色會在傳說模式中解鎖牠的異色，普通的也會留在你身邊；之後牠就不再出現。再次收服普通的不會得到新東西。跨局保留的 HP 以每一輪追捕計算：每次收服後都會回滿。`,
     },
     megas: {
       paragraphs: (m) => [

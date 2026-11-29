@@ -126,7 +126,7 @@ export const mergeSaves = (base: Save, incoming: Save): Save => {
     clears: mergeClears(base.clears, incoming.clears),
     halloween: mergeHalloween(base.halloween, incoming.halloween),
     legends: mergeCaptures(base.legends, incoming.legends),
-    roamers: mergeRoamers(base.roamers, incoming.roamers),
+    roamers: mergeRoamers(base.roamers, incoming.roamers, { a: base.legends, b: incoming.legends }),
     rush: mergeRushBest(base.rush, incoming.rush),
     mythicalPity: mergeMythicalPity(base.mythicalPity, incoming.mythicalPity),
     tms: mergeTms(base.tms, incoming.tms),

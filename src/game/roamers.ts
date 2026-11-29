@@ -25,6 +25,9 @@ import * as dm from '../engine/dmath'
  * its HP in a visit, so it's worn down over several runs: the share left
  * carries over in the save (`Save.roamers`, banked by the shell from the
  * `roam` events), and the run that takes it to 0 catches it (`legendBeaten`).
+ * Caught, it keeps roaming the save's runs until its shiny is caught too
+ * (`WildStart.again`, `stillRoams` in `questSave.ts`), its HP whole again for
+ * each hunt; the normal one stays caught.
  * Each has its quirk (`LAKE_QUIRKS`): Uxie blinks away and slips off the
  * minimap, Mesprit swings between joy and sorrow, Azelf stands and fights
  * until its will breaks. Its body is an `Enemy` with `behavior: 'roam'`.
@@ -57,10 +60,12 @@ export type RoamState = {
   /** Its draws (spots, blinks), from the seed apart from the run's rng. */
   draws: number
   seed: number
-  /** A Force's: whether it comes shiny this run (drawn at its first visit), the phase its HP has reached (`FORCE_PHASE_AT`), and the hits it took this visit (Enamorus's Contrary). */
+  /** Whether it comes shiny this run (a Force's drawn at its first visit; a lake legend's only when `again`, from the seed), the phase its HP has reached (`FORCE_PHASE_AT`), and the hits it took this visit (Enamorus's Contrary). */
   shiny: boolean
   phase: number
   hits: number
+  /** Already caught: back only for its shiny (`WildStart.again`; absent otherwise, so the state of a first hunt is as before). */
+  again?: true
 }
 
 /** The moments the shell hears of: sighted, fled (its share banked), a memory wipe, a Force's new phase, or caught. */
@@ -72,7 +77,13 @@ const rulesOf = (legend: RoamerId) => (isForceLegend(legend) ? FORCE_ROAM : ROAM
 /** A Force's phase (0, 1 or 2) at `left` of its HP. */
 export const forcePhase = (left: number) => FORCE_PHASE_AT.filter((at) => left < at).length
 
-export const createRoam = (seed: number, legend: RoamerId, left: number): RoamState => ({
+/**
+ * A run's roamer, with the save's share of its HP left. `again`: it's already
+ * caught and back for its shiny, so a lake legend comes shiny one time in
+ * `WAVE_LEGEND_SHINY` as the Forces do (drawn from the seed apart from the
+ * roamer's other draws); a first hunt's lake legend never comes shiny.
+ */
+export const createRoam = (seed: number, legend: RoamerId, left: number, again = false): RoamState => ({
   legend,
   left,
   next: rulesOf(legend).first[0] + hash2(seed, 5, 4421) * (rulesOf(legend).first[1] - rulesOf(legend).first[0]),
@@ -87,9 +98,10 @@ export const createRoam = (seed: number, legend: RoamerId, left: number): RoamSt
   caught: false,
   draws: 0,
   seed,
-  shiny: false,
+  shiny: again && !isForceLegend(legend) && hash2(seed, 9, 4421) < WAVE_LEGEND_SHINY,
   phase: forcePhase(left),
   hits: 0,
+  ...(again ? { again: true as const } : {}),
 })
 
 /** A draw of the roamer's own (`n` tells them apart), so the run's rng never moves for it. */
@@ -134,6 +146,7 @@ const appear = (g: Game, r: RoamState) => {
   r.broken = false
   r.hits = 0
   if (isForceLegend(r.legend)) return arrive(g, r, e, rng)
+  e.shiny = r.shiny
   burst(g, e.x, e.y - 14, { colors: ['#ffffff', '#f8d048', '#f878b0', '#58a0f8'], count: 30, speed: 110, ttl: 0.6 })
   notify(g, r, 'sighted')
 }

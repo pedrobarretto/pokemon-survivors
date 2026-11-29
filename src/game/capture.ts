@@ -5,6 +5,7 @@ import { dexStatus, type Pokedex } from './dex'
 import { isUnlocked } from './eggs'
 import type { Save } from './meta'
 import { mythicalBeaten } from './mythicalHunt'
+import { legendWant } from './legendHunt'
 import { isRecord, wholeNumber } from './parse'
 import { unlockShinyStarter, type ShinyStarters } from './shinyStarters'
 
@@ -66,6 +67,9 @@ export const legendSource = (id: LegendId): LegendSource => {
 export const winsNeeded = (id: LegendId) => LEGENDS[id].unlock.wins
 
 export const isCaptured = (captures: Captures, id: LegendId) => (captures[id] ?? 0) >= winsNeeded(id)
+
+/** What a legend's next appearance is still for in the save (`legendWant`): its capture, its shiny once captured, or nothing once both are owned. */
+export const legendWantIn = (save: Pick<Save, 'legends' | 'shinyStarters'>, id: LegendId) => legendWant({ legend: isCaptured(save.legends, id), shiny: id in save.shinyStarters })
 
 /** How many legends of `ids` are captured (every legend by default; `REGULAR_LEGENDS` for the ones Arceus waits for). */
 export const capturedCount = (captures: Captures, ids: readonly LegendId[] = LEGEND_IDS) => ids.filter((id) => isCaptured(captures, id)).length

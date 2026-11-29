@@ -2,6 +2,7 @@ import { DIG_BOX_REPEAT, DIG_DIAMOND_REPEAT, type DigLegend } from '../../data/d
 import { MELTAN } from '../../data/legendPaths'
 import { DIANCIE } from '../../data/mythicals'
 import type { GiftContent } from '../../game/gifts'
+import type { LegendWant } from '../../game/legendHunt'
 
 /**
  * The Escavação's legends (Meltan's Mystery Box, Diancie's pink diamond):
@@ -13,11 +14,8 @@ import type { GiftContent } from '../../game/gifts'
  * same chance and its ₽ otherwise.
  */
 
-/** What a legend's treasure is still for on an account: the legend, its shiny once the legend is owned, or nothing more (it's never buried then). */
-export type LegendWant = 'legend' | 'shiny' | null
-
-/** What the account has of a legend: caught (or on its way as a gift), and its shiny owned (or on its way). */
-export const legendWant = (has: { legend: boolean; shiny: boolean }): LegendWant => (!has.legend ? 'legend' : !has.shiny ? 'shiny' : null)
+/** What a legend's treasure is still for on an account (`game/legendHunt.ts`): the legend, its shiny once the legend is owned, or nothing more (it's never buried then). */
+export { legendWant, type LegendWant } from '../../game/legendHunt'
 
 /** Each legend's treasure: the chance a wall holds it, the walls after which one surely does, the chance it's shiny, and the ₽ it pays when it brings neither. */
 export const DIG_LEGENDS = {
