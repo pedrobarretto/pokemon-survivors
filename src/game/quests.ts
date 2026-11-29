@@ -1,6 +1,6 @@
 import { DUEL, ROAM } from '../data/quests'
 import { FORCE_ROAM } from '../data/forces'
-import { FORCE_LEGENDS, LAKE_TRIO, SWORDS, type ForceId, type LakeId, type SwordId } from '../data/legends'
+import { FORCE_LEGENDS, LAKE_TRIO, ROAMER_IDS, SWORDS, type ForceId, type LakeId, type RoamerId, type SwordId } from '../data/legends'
 import { hash2 } from '../engine/rng'
 import { coopLocked } from '../data/coop'
 import { createDuel, updateDuel, type DuelState } from './duels'
@@ -21,11 +21,13 @@ import type { Game } from './types'
 
 /**
  * The legends still free in the save as a run starts: each lake legend's
- * share of HP left (one caught is left out), the Swords not caught yet, and
- * each Force of Nature's share that may show (`forces`: only those whose
- * turn has come, `wildOf`; absent in replays from before them).
+ * share of HP left (one caught is left out once its shiny is owned too), the
+ * Swords not caught yet, each Force of Nature's share that may show
+ * (`forces`: only those whose turn has come, `wildOf`; absent in replays from
+ * before them), and `again`: the roamers listed that are already caught, back
+ * only for their shiny (absent when none is, and in replays from before).
  */
-export type WildStart = { lake: Partial<Record<LakeId, number>>; swords: readonly SwordId[]; forces?: Partial<Record<ForceId, number>> }
+export type WildStart = { lake: Partial<Record<LakeId, number>>; swords: readonly SwordId[]; forces?: Partial<Record<ForceId, number>>; again?: readonly RoamerId[] }
 
 export const NO_WILD: WildStart = { lake: {}, swords: [] }
 
@@ -69,7 +71,8 @@ export const createQuests = (seed: number, wild: WildStart | undefined, coop: bo
   const lake = rollRoamer(seed, wild)
   const force = rollForce(seed, wild)
   const sword = rollSword(seed, wild)
-  const roam = lake ? createRoam(seed, lake, wild.lake[lake] ?? 1) : force ? createRoam(seed, force, wild.forces?.[force] ?? 1) : null
+  const again = (id: RoamerId) => wild.again?.includes(id) === true
+  const roam = lake ? createRoam(seed, lake, wild.lake[lake] ?? 1, again(lake)) : force ? createRoam(seed, force, wild.forces?.[force] ?? 1, again(force)) : null
   return { roam, duel: sword ? createDuel(sword) : null, storm: rollStorm(seed) ? createStorm() : null }
 }
 
@@ -92,15 +95,20 @@ const parseShares = <K extends string>(raw: Record<string, unknown>, ids: readon
   return out
 }
 
-/** A replay's `wild`, or null when its shape is wrong: shares within 0..1 for known lake legends (and Forces, when listed), known Swords once each. */
+/** A replay's `wild`, or null when its shape is wrong: shares within 0..1 for known lake legends (and Forces, when listed), known Swords once each, and `again` (when listed) naming roamers listed, once each. */
 export const parseWild = (raw: unknown): WildStart | null => {
   if (!isRecord(raw) || !isRecord(raw.lake) || !Array.isArray(raw.swords)) return null
   if (raw.forces !== undefined && !isRecord(raw.forces)) return null
+  if (raw.again !== undefined && !Array.isArray(raw.again)) return null
   const listed: unknown[] = raw.swords
   const lake = parseShares(raw.lake, LAKE_TRIO)
   const forces = isRecord(raw.forces) ? parseShares(raw.forces, FORCE_LEGENDS) : {}
   if (!lake || !forces) return null
   const swords = SWORDS.filter((s) => listed.includes(s))
   if (swords.length !== listed.length) return null
-  return Object.keys(forces).length > 0 ? { lake, swords, forces } : { lake, swords }
+  const named: unknown[] = Array.isArray(raw.again) ? raw.again : []
+  const shares: Partial<Record<RoamerId, number>> = { ...lake, ...forces }
+  const again = ROAMER_IDS.filter((id) => named.includes(id) && shares[id] !== undefined)
+  if (again.length !== named.length) return null
+  return { lake, swords, ...(Object.keys(forces).length > 0 ? { forces } : {}), ...(again.length > 0 ? { again } : {}) }
 }

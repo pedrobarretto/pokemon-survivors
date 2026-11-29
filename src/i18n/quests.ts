@@ -115,6 +115,10 @@ const pt = {
       wiped: '*Uxie* apagou sua memória: você perdeu a pista dele!',
       hud: (name: string, pct: number) => `${name} por perto · ${pct}%`,
       hpLeft: (pct: number) => `HP restante: ${pct}%`,
+      /** A roamer caught again, its shiny still to come (`stillRoams`): nothing new comes. */
+      owned: (name: string) => `*${name}* já está com você: nada novo desta vez. O _shiny_ segue vagando.`,
+      /** The partner select's line for a caught roamer whose shiny isn't owned yet (`n`: one in how many hunts come shiny). */
+      shinyHunt: (n: number) => `*Shiny:* depois de capturado, ele segue vagando pelo mapa até sair o _shiny_ (1 em ${n} encontros). O normal fica com você.`,
     },
     duel: {
       waiting: (name: string, test: string) => `*${name}* espera por você. Fique no círculo para começar o duelo: _${test}_.`,
@@ -248,6 +252,8 @@ const en: typeof pt = {
       wiped: '*Uxie* wiped your memory: you lost track of it!',
       hud: (name: string, pct: number) => `${name} nearby · ${pct}%`,
       hpLeft: (pct: number) => `HP left: ${pct}%`,
+      owned: (name: string) => `*${name}* is already yours: nothing new this time. Its _shiny_ is still out there.`,
+      shinyHunt: (n: number) => `*Shiny:* once caught, it keeps roaming the map until its _shiny_ shows up (1 in ${n} encounters). You keep the normal one.`,
     },
     duel: {
       waiting: (name: string, test: string) => `*${name}* is waiting for you. Stand in the circle to start the duel: _${test}_.`,
@@ -379,6 +385,8 @@ const es: typeof pt = {
       wiped: '¡*Uxie* borró tu memoria: le perdiste el rastro!',
       hud: (name: string, pct: number) => `${name} cerca · ${pct}%`,
       hpLeft: (pct: number) => `Vida restante: ${pct}%`,
+      owned: (name: string) => `*${name}* ya es tuyo: nada nuevo esta vez. Su _shiny_ sigue por ahí.`,
+      shinyHunt: (n: number) => `*Shiny:* después de capturarlo, sigue vagando por el mapa hasta que salga el _shiny_ (1 de cada ${n} encuentros). El normal se queda contigo.`,
     },
     duel: {
       waiting: (name: string, test: string) => `*${name}* te espera. Quédate en el círculo para empezar el duelo: _${test}_.`,
@@ -510,6 +518,8 @@ const fr: typeof pt = {
       wiped: '*Uxie* a effacé ta mémoire : tu as perdu sa trace !',
       hud: (name: string, pct: number) => `${name} tout près · ${pct} %`,
       hpLeft: (pct: number) => `PV restants : ${pct} %`,
+      owned: (name: string) => `*${name}* est déjà à toi : rien de nouveau cette fois. Son _chromatique_ rôde toujours.`,
+      shinyHunt: (n: number) => `*Chromatique :* une fois capturé, il continue de rôder sur la carte jusqu’à ce que le _chromatique_ apparaisse (1 rencontre sur ${n}). Tu gardes le normal.`,
     },
     duel: {
       waiting: (name: string, test: string) => `*${name}* t’attend. Reste dans le cercle pour lancer le duel : _${test}_.`,
@@ -641,6 +651,8 @@ const zh: typeof pt = {
       wiped: '*Uxie* 消除了你的記憶：你失去了牠的蹤跡！',
       hud: (name: string, pct: number) => `${name} 在附近 · ${pct}%`,
       hpLeft: (pct: number) => `剩餘HP：${pct}%`,
+      owned: (name: string) => `*${name}* 已經是你的了：這次沒有新東西。牠的_異色_還在外面遊蕩。`,
+      shinyHunt: (n: number) => `*異色：*收服後，牠會繼續在地圖上遊蕩，直到_異色_出現（每 ${n} 次相遇有 1 次）。普通的會留在你身邊。`,
     },
     duel: {
       waiting: (name: string, test: string) => `*${name}* 正在等你。站進圓圈裡開始決鬥：_${test}_。`,

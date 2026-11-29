@@ -631,6 +631,8 @@ export const sitePt = {
       eventNote: 'Na Noite das Bruxas de 2026 (24 de outubro a 2 de novembro), o Darkrai chega como lenda de evento: ele só aparece na fenda do Pesadelo, que pode tomar o lugar de uma fenda numa partida assombrada, e é capturado com 2 vitórias. Joga com o Dark Void, que faz as multidões dormirem, e a inata Bad Dreams, que fere quem dorme perto dele. Depois do evento ele volta para as sombras, mas quem o capturou segue jogando com ele. Ele não conta para o Arceus.',
       /** Zygarde, Meltan and Diancie are never fought: their shinies come their own way (the list under it is the game's words, `paths.shiny`). */
       ownShiny: 'Zygarde, Meltan e Diancie nunca são enfrentados, então o shiny deles vem do próprio caminho, sem perder o normal:',
+      /** The roamers (lake trio, Forces of Nature) caught keep roaming until their shiny comes (`stillRoams`); `n`: one hunt in how many comes shiny. */
+      roamShiny: (n: number) => `Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus e Enamorus continuam vagando pelo mapa depois de capturados, do mesmo jeito (fogem quando você chega perto, e as Forças trazem o clima delas), até sair o shiny: cada encontro tem 1 chance em ${n} de ser shiny. Capturar o shiny libera a versão shiny no Modo Lendário e o normal fica com você; depois disso, ele não aparece mais. Capturar o normal de novo não dá nada novo. O HP guardado entre partidas vale para cada caçada: ele volta cheio a cada captura.`,
     },
     megas: {
       paragraphs: (m: { lines: number; twins: string; duration: number; recharge: number; intro: string }) => [

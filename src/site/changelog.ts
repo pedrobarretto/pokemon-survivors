@@ -24,6 +24,50 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-11-29',
+    title: { pt: 'Lendários errantes até sair o shiny', en: 'Roaming legends until the shiny shows up', es: 'Legendarios errantes hasta que salga el shiny', fr: 'Légendaires errants jusqu’au chromatique', zh: '遊蕩的傳說寶可夢，直到異色出現' },
+    highlights: [
+      {
+        pt: 'Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus e Enamorus continuam vagando pelo mapa depois de capturados, até sair o shiny. Cada encontro tem 1 chance em 8 de ser shiny.',
+        en: 'Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus and Enamorus keep roaming the map after you catch them, until their shiny shows up. Each encounter has a 1 in 8 chance of being shiny.',
+        es: 'Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus y Enamorus siguen vagando por el mapa después de capturarlos, hasta que salga el shiny. Cada encuentro tiene 1 posibilidad entre 8 de ser shiny.',
+        fr: 'Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus et Enamorus continuent d’errer sur la carte après leur capture, jusqu’à ce que le chromatique apparaisse. Chaque rencontre a 1 chance sur 8 d’être chromatique.',
+        zh: 'Uxie、Mesprit、Azelf、Tornadus、Thundurus、Landorus 和 Enamorus 被收服後仍會在地圖上遊蕩，直到異色出現。每次相遇有 8 分之 1 的機會是異色。',
+      },
+      {
+        pt: 'Capturar o shiny libera a versão shiny no Modo Lendário, e o normal continua com você. Depois disso, aquele lendário para de aparecer.',
+        en: 'Catching the shiny unlocks its shiny in Legend Mode, and you keep the normal one. After that, that legend stops showing up.',
+        es: 'Capturar el shiny desbloquea su versión shiny en el Modo Legendario, y el normal se queda contigo. Después, ese legendario deja de aparecer.',
+        fr: 'Capturer le chromatique le débloque en Mode Légendaire, et tu gardes le normal. Ensuite, ce légendaire n’apparaît plus.',
+        zh: '收服異色會在傳說模式中解鎖牠的異色，普通的也會留在你身邊。之後，那隻傳說寶可夢就不再出現。',
+      },
+      {
+        pt: 'Cada caçada começa com o HP cheio: o HP guardado entre partidas volta ao máximo a cada captura. Capturar o normal de novo não dá nada novo.',
+        en: 'Each hunt starts at full HP: the HP kept between runs is full again after every catch. Catching the normal one again brings nothing new.',
+        es: 'Cada cacería empieza con la vida llena: la vida guardada entre partidas vuelve al máximo tras cada captura. Capturar el normal otra vez no da nada nuevo.',
+        fr: 'Chaque traque commence avec tous ses PV : les PV gardés d’une partie à l’autre reviennent au maximum après chaque capture. Capturer de nouveau le normal n’apporte rien de neuf.',
+        zh: '每一輪追捕都從滿 HP 開始：跨局保留的 HP 在每次收服後都會回滿。再次收服普通的不會得到新東西。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Lendários', en: 'Legends', es: 'Legendarios', fr: 'Légendaires', zh: '傳說寶可夢' },
+        notes: [
+          {
+            pt: 'Os errantes capturados aparecem do mesmo jeito de antes: fogem quando você chega perto, e as Forças da Natureza trazem o clima delas. Landorus continua vindo só depois de Tornadus e Thundurus, e Enamorus depois dos três.',
+            en: 'Caught roamers show up just as before: they flee when you get close, and the Forces of Nature bring their weather. Landorus still comes only after Tornadus and Thundurus, and Enamorus after all three.',
+            es: 'Los errantes capturados aparecen igual que antes: huyen cuando te acercas, y las Fuerzas de la Naturaleza traen su clima. Landorus sigue llegando solo después de Tornadus y Thundurus, y Enamorus después de los tres.',
+          },
+          {
+            pt: 'A seleção de parceiro mostra, na ficha de um errante capturado, como sair o shiny dele e o HP que falta na caçada atual.',
+            en: 'In the partner select, a caught roamer’s card says how its shiny comes and the HP left on the current hunt.',
+            es: 'En la selección de compañero, la ficha de un errante capturado dice cómo sale su shiny y la vida que le queda en la cacería actual.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-11-28',
     title: { pt: 'Lutas contra chefes mais leves no celular', en: 'Lighter boss fights on phones', es: 'Peleas contra jefes más livianas en el celular', fr: 'Combats de boss plus légers sur mobile', zh: '手機上的頭目戰更輕快' },
     highlights: [

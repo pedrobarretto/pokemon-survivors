@@ -26,6 +26,7 @@ import { REALM, REALM_CITIES } from '../../net/realm'
 import { AWAKEN_AT, LEGEND_IDS, legendFestival, LEGENDS, type LegendId } from '../../data/legends'
 import { legendSource } from '../../game/capture'
 import { isOwnWayShiny, OWN_WAY_SHINIES } from '../../data/ownWayShinies'
+import { WAVE_LEGEND_SHINY } from '../../data/legendBosses'
 import { legendMods } from '../../game/legend'
 import { CAVE, GRAVEYARD, HIDDEN, PLACE, PLACES, REGULAR_PLACE_IDS, SKY, WING_IDS, WINGS } from '../../data/places'
 import { TIER_FLOORS, TIERS } from '../../data/roster'
@@ -409,6 +410,7 @@ const legends = (locale: Locale, m: SiteMessages) => {
     <p>${g.eventNote}</p>
     <p>${g.ownShiny}</p>
     <ul class="list">${OWN_WAY.map((id) => html`<li>${ownShinyNote(id, locale)}</li>`)}</ul>
+    <p>${g.roamShiny(Math.round(1 / WAVE_LEGEND_SHINY))}</p>
     <h3>${g.pressureTitle}</h3>
     <p>${g.pressure}</p>
     ${table(m.guide.run.difficultyHead, pressure)}`

@@ -39,6 +39,8 @@ import { pathOfLegend, pathSheet } from './legendPaths'
 import type { PathId } from '../data/legendPaths'
 import { isOwnWayShiny, OWN_WAY_SHINIES } from '../data/ownWayShinies'
 import type { ShinyStarters } from '../game/shinyStarters'
+import type { Roamers } from '../game/questSave'
+import { WAVE_LEGEND_SHINY } from '../data/legendBosses'
 import { equip, shownOn, skinsOf, takeOff, wearing } from '../arena/gemShop'
 import { cosmeticPrice, skinFor } from '../data/cosmetics'
 import { SKIN_LINES, SKINS, type SkinId, type SkinLine } from '../data/skinCatalog'
@@ -67,6 +69,16 @@ const PHONE = '(orientation: portrait) and (max-width: 700px)'
 /** How the shiny of a legend never fought shiny comes (`OWN_WAY_SHINIES`: Zygarde's Cores, Meltan's box, Diancie's diamond), until it's owned. */
 const ownWayShiny = (id: PlayableId, owned: ShinyStarters) =>
   isOwnWayShiny(id) && !(id in owned) && h('p', { class: 'partner-blurb locked-blurb' }, rich(t().paths.shiny[id](OWN_WAY_SHINIES[id])))
+
+/** A caught roamer's shiny hunt (`stillRoams` in `game/questSave.ts`): how its shiny comes, and the HP its hunt has left, until the shiny is owned. */
+const roamerShiny = (id: PlayableId, save: { shinyStarters: ShinyStarters; roamers: Roamers }) => {
+  if (!isRoamer(id) || id in save.shinyStarters) return null
+  const left = save.roamers[id] ?? 1
+  return [
+    h('p', { class: 'partner-blurb locked-blurb' }, rich(t().quests.roam.shinyHunt(Math.round(1 / WAVE_LEGEND_SHINY)))),
+    left < 1 && h('p', { class: 'partner-legend-wins' }, t().quests.roam.hpLeft(Math.max(1, Math.round(left * 100)))),
+  ]
+}
 
 /** The 27 starters, region by region (Grass, Fire, Water each): the roster's DOM order. */
 const STARTER_IDS: readonly StarterId[] = REGIONS.flatMap((r) => r.starters)
@@ -636,6 +648,8 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
           isLegend(id) && giftLegend(id) && !(id in save.shinyStarters) && h('p', { class: 'partner-legend-wins' }, m.ultra.shiny.progress(Math.min(ultraShinies(save), ULTRA_SHINY.need), ULTRA_SHINY.need)),
           // Zygarde's, Meltan's and Diancie's shinies come their own way (`OWN_WAY_SHINIES`): how, until it's owned.
           ownWayShiny(id, save.shinyStarters),
+          // A caught roamer keeps roaming until its shiny comes: how, until it's owned.
+          ...(roamerShiny(id, save) ?? []),
           h('p', { class: 'partner-blurb' }, m.blurbs[id]),
           // Scatterbug's line names the pattern its Vivillon wears here (the device's region).
           id === 'scatterbug' && h('p', { class: 'partner-blurb' }, h('b', {}, m.gaHook.vivillon.pattern(VIVILLON_PATTERNS[devicePattern()].name)), ' · ', m.gaHook.vivillon.why),

@@ -578,6 +578,7 @@ export const siteEs: SiteMessages = {
       /** The event legends (`EVENT_LEGENDS`), after the table. */
       eventNote: 'En la Noche de Brujas de 2026 (del 24 de octubre al 2 de noviembre), Darkrai llega como legendario de evento: solo aparece en la grieta de la Pesadilla, que puede tomar el lugar de una grieta en una partida embrujada, y se captura con 2 victorias. Juega con Dark Void, que duerme a las multitudes, y la innata Bad Dreams, que hiere a quien duerme cerca de él. Después del evento vuelve a las sombras, pero quien lo capturó sigue jugando con él. No cuenta para Arceus.',
       ownShiny: 'Zygarde, Meltan y Diancie nunca se enfrentan, así que su shiny viene de su propio camino, sin perder el normal:',
+      roamShiny: (n: number) => `Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus y Enamorus siguen vagando por el mapa después de capturarlos, igual que antes (huyen cuando te acercas, y las Fuerzas traen su clima), hasta que sale el shiny: cada encuentro tiene 1 posibilidad entre ${n} de ser shiny. Capturar el shiny desbloquea su versión shiny en el Modo Legendario y el normal se queda contigo; después ya no aparece. Capturar el normal otra vez no da nada nuevo. La vida guardada entre partidas vale para cada cacería: vuelve llena tras cada captura.`,
     },
     megas: {
       paragraphs: (m) => [

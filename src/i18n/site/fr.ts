@@ -575,6 +575,7 @@ export const siteFr: SiteMessages = {
       /** The event legends (`EVENT_LEGENDS`), after the table. */
       eventNote: 'Pendant la Nuit des Sorcières 2026 (du 24 octobre au 2 novembre), Darkrai arrive comme légendaire d’événement : il n’apparaît que dans la faille du Cauchemar, qui peut remplacer une faille lors d’une partie hantée, et 2 victoires le capturent. Il joue avec Dark Void, qui endort les foules, et l’inné Bad Dreams, qui blesse ceux qui dorment près de lui. Après l’événement, il retourne dans l’ombre, mais qui l’a capturé continue de le jouer. Il ne compte pas pour Arceus.',
       ownShiny: 'Zygarde, Meltan et Diancie ne sont jamais affrontés : leur chromatique vient de leur propre chemin, sans perdre le normal :',
+      roamShiny: (n: number) => `Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus et Enamorus continuent d’errer sur la carte une fois capturés, comme avant (ils fuient quand tu approches, et les Forces amènent leur climat), jusqu’à ce que le chromatique apparaisse : chaque rencontre a 1 chance sur ${n} d’être chromatique. Capturer le chromatique le débloque en Mode Légendaire et tu gardes le normal ; ensuite, il n’apparaît plus. Capturer de nouveau le normal n’apporte rien de neuf. Les PV gardés d’une partie à l’autre comptent pour chaque traque : ils reviennent au maximum après chaque capture.`,
     },
     megas: {
       paragraphs: (m) => [

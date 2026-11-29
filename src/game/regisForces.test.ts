@@ -20,12 +20,15 @@ const run = () => {
 
 describe('the Forces of Nature', () => {
   it('come in turn: Landorus once Tornadus and Thundurus are caught, Enamorus once all three are', () => {
-    expect(wildOf({ legends: NO_CAPTURES, roamers: {} }).forces).toEqual({ tornadus: 1, thundurus: 1 })
+    expect(wildOf({ legends: NO_CAPTURES, roamers: {}, shinyStarters: {} }).forces).toEqual({ tornadus: 1, thundurus: 1 })
     expect(forceDue(capture(['tornadus']), 'landorus')).toBe(false)
     const two = capture(['tornadus', 'thundurus'])
-    expect(wildOf({ legends: two, roamers: { landorus: 0.4 } }).forces).toEqual({ landorus: 0.4 })
+    // The two caught keep roaming for their shinies (`again`) beside Landorus's first hunt.
+    expect(wildOf({ legends: two, roamers: { landorus: 0.4 }, shinyStarters: {} })).toMatchObject({ forces: { tornadus: 1, thundurus: 1, landorus: 0.4 }, again: ['tornadus', 'thundurus'] })
+    expect(wildOf({ legends: two, roamers: { landorus: 0.4 }, shinyStarters: { tornadus: false, thundurus: false } }).forces).toEqual({ landorus: 0.4 })
     expect(forceDue(two, 'enamorus')).toBe(false)
-    expect(wildOf({ legends: capture(['tornadus', 'thundurus', 'landorus']), roamers: {} }).forces).toEqual({ enamorus: 1 })
+    const three = capture(['tornadus', 'thundurus', 'landorus'])
+    expect(wildOf({ legends: three, roamers: {}, shinyStarters: { tornadus: false, thundurus: false, landorus: false } }).forces).toEqual({ enamorus: 1 })
     expect(winCounts(two, 'enamorus', false)).toBe(false)
     expect(legendSource('landorus')).toBe('force')
   })

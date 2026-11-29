@@ -1,7 +1,8 @@
-import { FORCE_LEGENDS, LAKE_TRIO, LEGENDS, ROAMER_IDS, SWORDS, type ForceId, type LegendUnlock, type RoamerId } from '../data/legends'
+import { FORCE_LEGENDS, isForceLegend, LAKE_TRIO, LEGENDS, ROAMER_IDS, SWORDS, type ForceId, type LegendUnlock, type RoamerId } from '../data/legends'
 import { DIFFICULTY_IDS, type Difficulty } from './difficulty'
 import type { Captures } from './capture'
-import { isCaptured } from './capture'
+import { isCaptured, legendWantIn } from './capture'
+import type { Save } from './meta'
 import { isRecord } from './parse'
 import type { WildStart } from './quests'
 
@@ -9,8 +10,8 @@ import type { WildStart } from './quests'
  * The save's side of the legends met on the open map, shared with the API:
  * each roaming lake legend's HP carried from run to run (`Save.roamers`, the
  * share of its max HP left; absent is whole), and what a run brings along of
- * them (`wildOf`). A legend caught leaves the run's draw; its capture lives in
- * `Save.legends` like any other. Pure.
+ * them (`wildOf`). A roamer caught keeps roaming until its shiny is owned
+ * (`stillRoams`); its capture lives in `Save.legends` like any other. Pure.
  */
 
 /** Each roaming legend's share of max HP left (the lake trio's, the Forces of Nature's), worn down across runs (absent: whole). */
@@ -27,32 +28,57 @@ export const parseRoamers = (raw: unknown): Roamers =>
     }))
     : NO_ROAMERS
 
-/** Both sides in one: per legend, the lower share (the HP taken on either device stays taken; safe to merge again). */
-export const mergeRoamers = (a: Roamers, b: Roamers): Roamers =>
+/**
+ * Both sides in one: per legend, the lower share (the HP taken on either
+ * device stays taken; safe to merge again). With the sides' captures, a share
+ * from a side that hasn't seen the latest capture of that legend is left out:
+ * it was taken from the one caught, and the hunt for its shiny starts whole.
+ */
+export const mergeRoamers = (a: Roamers, b: Roamers, caught?: { a: Captures; b: Captures }): Roamers =>
   Object.fromEntries(ROAMER_IDS.flatMap((id) => {
-    const v = Math.min(a[id] ?? 1, b[id] ?? 1)
+    const ca = caught?.a[id] ?? 0
+    const cb = caught?.b[id] ?? 0
+    const v = Math.min(ca >= cb ? (a[id] ?? 1) : 1, cb >= ca ? (b[id] ?? 1) : 1)
     return v < 1 ? [[id, v]] : []
   }))
 
-/** The roamers after a visit left `legend` with `left` of its HP: never back up (a lower share stays). */
+/** The roamers after a visit left `legend` with `left` of its HP: never back up (a lower share stays); caught (0), it's whole again for the next hunt. */
 export const bankRoamer = (roamers: Roamers, legend: RoamerId, left: number): Roamers => {
   const v = Math.min(roamers[legend] ?? 1, Math.max(0, left))
   return v > 0 && v < 1 ? { ...roamers, [legend]: v } : Object.fromEntries(Object.entries(roamers).filter(([id]) => id !== legend))
 }
 
-/** Whether a Force of Nature may show: not caught yet, and the Forces it waits for are (Landorus after Tornadus and Thundurus, Enamorus after all three). */
-export const forceDue = (legends: Captures, id: ForceId) => {
+/** Whether the Forces a Force of Nature waits for are caught (Landorus after Tornadus and Thundurus, Enamorus after all three). */
+const forceTurn = (legends: Captures, id: ForceId) => {
   const unlock: LegendUnlock = LEGENDS[id].unlock
-  return !isCaptured(legends, id) && (unlock.after ?? []).every((other) => isCaptured(legends, other))
+  return (unlock.after ?? []).every((other) => isCaptured(legends, other))
 }
 
-/** What a run brings along: the lake legends not caught yet with their HP left, the Swords not caught yet, and the Forces whose turn has come with theirs. */
-export const wildOf = (save: { legends: Captures; roamers: Roamers }): WildStart => {
-  const forces = Object.fromEntries(FORCE_LEGENDS.flatMap((id) => (forceDue(save.legends, id) ? [[id, save.roamers[id] ?? 1]] : [])))
+/** Whether a Force of Nature may show for its capture: not caught yet, and its turn has come (`forceTurn`). */
+export const forceDue = (legends: Captures, id: ForceId) => !isCaptured(legends, id) && forceTurn(legends, id)
+
+/**
+ * Whether a roamer still roams the save's runs: until it's caught, and once
+ * caught until its shiny is owned (`legendWantIn`), its HP worn down again
+ * from whole for each hunt. A Force waits for its turn either way.
+ */
+export const stillRoams = (save: Pick<Save, 'legends' | 'shinyStarters'>, id: RoamerId) =>
+  legendWantIn(save, id) !== null && (!isForceLegend(id) || forceTurn(save.legends, id))
+
+/**
+ * What a run brings along: the lake legends and the Forces that still roam
+ * (`stillRoams`) with their HP left, the Swords not caught yet, and `again`,
+ * the roamers among them already caught, back for their shiny (absent when
+ * none is, so a save that caught none starts runs as before).
+ */
+export const wildOf = (save: Pick<Save, 'legends' | 'shinyStarters' | 'roamers'>): WildStart => {
+  const forces = Object.fromEntries(FORCE_LEGENDS.flatMap((id) => (stillRoams(save, id) ? [[id, save.roamers[id] ?? 1]] : [])))
+  const again = ROAMER_IDS.filter((id) => stillRoams(save, id) && isCaptured(save.legends, id))
   return {
-    lake: Object.fromEntries(LAKE_TRIO.flatMap((id) => (isCaptured(save.legends, id) ? [] : [[id, save.roamers[id] ?? 1]]))),
+    lake: Object.fromEntries(LAKE_TRIO.flatMap((id) => (stillRoams(save, id) ? [[id, save.roamers[id] ?? 1]] : []))),
     swords: SWORDS.filter((id) => !isCaptured(save.legends, id)),
     ...(Object.keys(forces).length > 0 ? { forces } : {}),
+    ...(again.length > 0 ? { again } : {}),
   }
 }
 

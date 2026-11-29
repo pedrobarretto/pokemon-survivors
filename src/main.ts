@@ -30,6 +30,7 @@ import { captureOutcome, setCaptureOutcome } from './render/capture'
 import { captureByGift, captureOutcome as savedCapture, isCaptured } from './game/capture'
 import { hideoutCleared, holdsPass, usePass } from './game/hideoutPass'
 import { bankRoamer, wildOf } from './game/questSave'
+import { createQuests } from './game/quests'
 import { questNews } from './ui/quests'
 import { rushEnd, rushRingLine } from './ui/rush'
 import { rushLineup, startRush } from './game/rush'
@@ -47,7 +48,7 @@ import { REGIONS, STARTER_IDS, STARTERS, type StarterId } from './data/starters'
 import { nextIsOfficial } from './game/attempt'
 import { challengeStart, type Challenge } from './game/challenge'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE, PLAYABLE_IDS, type HatchlingId, type PlayableId } from './data/hatchlings'
-import { BEAST_BOOST, isLegend, LEGEND_IDS, type LegendId } from './data/legends'
+import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, ROAMER_IDS, type LegendId } from './data/legends'
 import { accountHandle, accountState, accountsEnabled, accountUserId, backFromSignIn, devEmailCodes, giftInbox, onAccountChange, signIn, stageGifts, stageSyncedSave, startAccount, syncSave } from './account'
 import { devCandyGoal, startCandyGoal } from './candyGoal'
 import { devFestival, festivalView, startFestival } from './festival'
@@ -2819,6 +2820,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return bankCapture(e.legend, e.shiny, g.endless !== null)
     case 'roam':
       if (e.moment === 'fled' || e.moment === 'caught') bankRoamerHp(g)
+      // A lake legend back for its shiny may come shiny (a Force's entrance says so on its title card).
+      if (e.moment === 'sighted' && g.quests.roam?.shiny && !isForceLegend(e.legend)) news(rich(t().toast.shiny(ENEMIES[e.legend].name)), 3600, 'roamShiny')
       return showQuest(e)
     case 'duel':
       return showQuest(e)
@@ -5968,6 +5971,20 @@ if (import.meta.env.DEV) {
     ps: {
       run: () => run,
       startRun,
+      // The open map's roamers (`game/questSave.ts`): what the next run brings along (`wildOf`); `ps.wild('azelf')` deals the next unranked run a seed whose draw brings that roamer (`'shiny'`: a caught lake legend back shiny).
+      wild: (legend?: string, shiny?: 'shiny') => {
+        const wild = wildOf(loadSave())
+        if (legend === undefined) return wild
+        if (!isRoamer(legend)) return `Roamers: ${ROAMER_IDS.join(', ')}`
+        const from = Date.now()
+        for (let seed = from; seed < from + 200_000; seed++) {
+          const roam = createQuests(seed, wild, false).roam
+          if (roam?.legend !== legend || (shiny === 'shiny' && !roam.shiny)) continue
+          upcoming = planRun(seed, undefined, undefined, upcoming.legend)
+          return { seed, legend, left: roam.left, again: roam.again === true, shiny: roam.shiny, wild }
+        }
+        return `${legend} doesn't roam this save's runs${shiny ? ' shiny' : ''} (caught with its shiny, or its turn hasn't come)`
+      },
       // Sheets loaded (their decoded MB now and at peak; `true` starts a new peak) and frame silhouettes cached right now (`render/sprites.ts`).
       sprites: (resetPeak = false) => ({ ...spriteMemory(resetPeak), overlays: overlayStats(), dressed: wearMemory(resetPeak) }),
       // The canvases each cache holds now (`heldCanvasesBy`), heaviest first, and their sum (`heldCanvases`, the crash report's numbers).
