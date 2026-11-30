@@ -1,0 +1,13 @@
+WAV-159: duelo das Espadas da Justiça com investida (dev server, ps.duel + o jogador no centro do círculo de 24 px, 6 Rattata a 60 px para a investida mirar, sem andar)
+
+ANTES (sem atDuel em holdsCarry)
+cobalion  + flameCharge : stage=waiting  após 6,0 s, 1 investida, até 59 px do centro (fora do círculo)
+terrakion + aquaStep    : stage=dueling  após 3,0 s, 2 investidas, até 53 px do centro (só começou porque, parado, o Aqua Step balança de um lado para o outro e volta)
+virizion  + quickAttack : stage=waiting  após 6,0 s, 3 investidas (Shift apertado), até 84 px do centro
+
+DEPOIS (atDuel em holdsCarry)
+cobalion  + flameCharge : stage=dueling  após 1,3 s, 1 investida, 0 px do centro
+terrakion + aquaStep    : stage=dueling  após 1,3 s, 1 investida, 0 px do centro
+virizion  + quickAttack : stage=dueling  após 1,3 s, 1 investida, 0 px do centro
+
+1,3 s = DUEL.stand (1,2 s) + o passo de amostragem.
