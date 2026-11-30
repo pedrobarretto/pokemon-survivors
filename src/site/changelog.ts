@@ -56,6 +56,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
       {
+        pt: 'Os rastros voltaram a aparecer na prévia da Boutique: na aba Loja, com as escolhas do dia ao lado, o Pokémon andava sem rastro nenhum. E agora eles aparecem também no Poké Realm, atrás de quem anda com um.',
+        en: 'Trails show again in the Boutique’s preview: on the Shop tab, with the day’s picks beside it, the Pokémon walked with no trail at all. And they now show in the Poké Realm too, behind whoever walks with one.',
+        es: 'Los rastros vuelven a aparecer en la vista previa de la Boutique: en la pestaña Tienda, con las elecciones del día al lado, el Pokémon caminaba sin ningún rastro. Y ahora también aparecen en el Poké Realm, detrás de quien camina con uno.',
+        fr: 'Les traînées réapparaissent dans l’aperçu de la Boutique : dans l’onglet Boutique, avec les choix du jour à côté, le Pokémon marchait sans aucune traînée. Et elles apparaissent maintenant aussi dans le Poké Realm, derrière ceux qui marchent avec une.',
+        zh: '精品服飾店預覽裡的軌跡又出現了：在商店分頁、旁邊有今日精選時，寶可夢走路完全沒有軌跡。現在 Poké Realm 裡也看得到軌跡，跟在裝備軌跡的人身後。',
+      },
+      {
         pt: 'Na Escavação, quando a conexão falha, a tela avisa “Reconectando…” e os golpes seguem sozinhos assim que a rede volta, sem perder nenhum.',
         en: 'In Mine Dig, when the connection drops, the screen says “Reconnecting…” and your hits go through on their own as soon as the network is back, none lost.',
         es: 'En la Excavación, cuando falla la conexión, la pantalla avisa “Reconectando…” y los golpes siguen solos en cuanto vuelve la red, sin perder ninguno.',
@@ -64,6 +71,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
       },
     ],
     changes: [
+      {
+        title: { pt: 'Rastros', en: 'Trails', es: 'Rastros', fr: 'Traînées', zh: '軌跡' },
+        notes: [
+          {
+            pt: 'Cada prévia da Boutique tem agora as suas próprias partículas: antes, as prévias da Loja dividiam as mesmas e uma apagava as das outras a cada quadro, então nenhum rastro chegava a aparecer.',
+            en: 'Each Boutique preview now has particles of its own: before, the Shop’s previews shared the same ones and each wiped the others’ every frame, so no trail ever got to show.',
+            es: 'Cada vista previa de la Boutique tiene ahora sus propias partículas: antes, las vistas previas de la Tienda compartían las mismas y cada una borraba las de las otras en cada fotograma, así que ningún rastro llegaba a aparecer.',
+            fr: 'Chaque aperçu de la Boutique a maintenant ses propres particules : avant, les aperçus de l’onglet Boutique partageaient les mêmes et chacun effaçait celles des autres à chaque image, si bien qu’aucune traînée n’apparaissait.',
+            zh: '精品服飾店的每個預覽現在都有自己的粒子：以前商店分頁的預覽共用同一組，每一格畫面都會互相清掉，所以軌跡從來顯示不出來。',
+          },
+          {
+            pt: 'Em celulares que estão sofrendo para manter o jogo fluido, os rastros ficam mais leves em vez de sumir, inclusive os dos colegas no co-op, e os efeitos da Arena nunca tiram o espaço deles.',
+            en: 'On phones struggling to keep the game smooth, trails get lighter instead of disappearing, teammates’ in co-op included, and the Arena’s effects never take their room.',
+            es: 'En celulares que luchan por mantener el juego fluido, los rastros se vuelven más ligeros en lugar de desaparecer, incluidos los de los compañeros en el cooperativo, y los efectos de la Arena nunca les quitan su espacio.',
+            fr: 'Sur les téléphones qui peinent à garder le jeu fluide, les traînées s’allègent au lieu de disparaître, y compris celles des coéquipiers en coop, et les effets de l’Arène ne leur prennent jamais leur place.',
+            zh: '在跑不太順的手機上，軌跡會變得比較淡而不是消失，合作模式裡隊友的也一樣，競技場的特效也不會佔掉它們的位置。',
+          },
+        ],
+      },
       {
         title: { pt: 'Black Friday no lobby', en: 'Black Friday in the lobby', es: 'Black Friday en el lobby', fr: 'Black Friday dans le lobby', zh: '大廳的黑色星期五' },
         notes: [
@@ -92,6 +118,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Conexão', en: 'Connection', es: 'Conexión', fr: 'Connexion', zh: '連線' },
+        notes: [
+          {
+            pt: 'O servidor do jogo passa a reconhecer cada jogador corretamente mesmo atrás da rede da Cloudflare, preparando conexões mais estáveis para quem joga longe do Brasil.',
+            en: 'The game’s server now tells each player apart correctly even behind Cloudflare’s network, getting ready for steadier connections for players far from Brazil.',
+            es: 'El servidor del juego ahora reconoce bien a cada jugador incluso detrás de la red de Cloudflare, preparando conexiones más estables para quien juega lejos de Brasil.',
+            fr: 'Le serveur du jeu reconnaît désormais correctement chaque joueur même derrière le réseau de Cloudflare, pour préparer des connexions plus stables à ceux qui jouent loin du Brésil.',
+            zh: '遊戲伺服器現在即使透過 Cloudflare 的網路也能正確辨認每位玩家，為遠離巴西的玩家準備更穩定的連線。',
           },
         ],
       },
