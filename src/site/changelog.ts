@@ -48,6 +48,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
+      {
+        pt: 'Os chapéus da Boutique encaixam melhor de lado: em Pokémon de corpo comprido, como Onix, Eelektross, Galarian Linoone, Numel e Dondozo, o chapéu fica na cabeça, e não mais no meio das costas.',
+        en: 'Boutique hats fit better from the side: on long-bodied Pokémon like Onix, Eelektross, Galarian Linoone, Numel and Dondozo, the hat sits on the head instead of the middle of the back.',
+        es: 'Los sombreros de la Boutique encajan mejor de lado: en Pokémon de cuerpo largo, como Onix, Eelektross, Galarian Linoone, Numel y Dondozo, el sombrero va en la cabeza y ya no en medio de la espalda.',
+        fr: 'Les chapeaux de la Boutique tiennent mieux de profil : sur les Pokémon au long corps comme Onix, Eelektross, Galarian Linoone, Numel et Dondozo, le chapeau se pose sur la tête et non plus au milieu du dos.',
+        zh: '精品店的帽子從側面看更服貼了：Onix、Eelektross、Galarian Linoone、Numel、Dondozo 這類身體長的寶可夢，帽子會戴在頭上，不再跑到背中間。',
+      },
     ],
     changes: [
       {
@@ -59,6 +66,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Chapéus da Boutique', en: 'Boutique hats', es: 'Sombreros de la Boutique', fr: 'Chapeaux de la Boutique', zh: '精品店的帽子' },
+        notes: [
+          {
+            pt: 'De lado, o chapéu procura a cabeça perto do focinho: quando a cabeça emenda no corpo (cobras, peixes, quadrúpedes de corpo comprido, corcovas e bulbos atrás da cabeça), ele não se espalha mais pelas costas, e fica do tamanho da cabeça.',
+            en: 'From the side, the hat looks for the head near the snout: when the head runs into the body (serpents, fish, long-bodied quadrupeds, humps and bulbs behind the head), it no longer spreads over the back, and it’s sized to the head.',
+            es: 'De lado, el sombrero busca la cabeza cerca del hocico: cuando la cabeza se une al cuerpo (serpientes, peces, cuadrúpedos de cuerpo largo, jorobas y bulbos detrás de la cabeza), ya no se extiende por la espalda y queda del tamaño de la cabeza.',
+            fr: 'De profil, le chapeau cherche la tête près du museau : quand la tête se fond dans le corps (serpents, poissons, quadrupèdes au long corps, bosses et bulbes derrière la tête), il ne s’étale plus sur le dos et prend la taille de la tête.',
+            zh: '從側面看，帽子會在口鼻附近找頭：頭和身體連在一起時（蛇、魚、身體長的四足寶可夢、頭後面的駝峰或花苞），帽子不再攤在背上，大小也配合頭部。',
+          },
+          {
+            pt: 'Onix, Palkia e Dondozo ganharam ajuste à mão: o chapéu não cai mais no rosto do Onix nem do Dondozo, e o da Palkia deixou de ser do tamanho do corpo inteiro. A Stakataka não usa mais chapéu: ele caía no meio do muro.',
+            en: 'Onix, Palkia and Dondozo were fitted by hand: the hat no longer lands on Onix’s or Dondozo’s face, and Palkia’s is no longer as big as its whole body. Stakataka no longer wears hats: they landed in the middle of its wall.',
+            es: 'Onix, Palkia y Dondozo recibieron un ajuste a mano: el sombrero ya no cae en la cara de Onix ni de Dondozo, y el de Palkia ya no es del tamaño de todo su cuerpo. Stakataka ya no usa sombrero: caía en medio de su muro.',
+            fr: 'Onix, Palkia et Dondozo ont été ajustés à la main : le chapeau ne tombe plus sur le visage d’Onix ni de Dondozo, et celui de Palkia n’est plus aussi grand que tout son corps. Stakataka ne porte plus de chapeau : il tombait au milieu de son mur.',
+            zh: 'Onix、Palkia 和 Dondozo 經過手動調整：帽子不會再落到 Onix 和 Dondozo 的臉上，Palkia 的帽子也不再和整個身體一樣大。Stakataka 不再戴帽子：帽子會落在牆的中間。',
           },
         ],
       },
