@@ -114,6 +114,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Conexão', en: 'Connection', es: 'Conexión', fr: 'Connexion', zh: '連線' },
+        notes: [
+          {
+            pt: 'O servidor do jogo passa a reconhecer cada jogador corretamente mesmo atrás da rede da Cloudflare, preparando conexões mais estáveis para quem joga longe do Brasil.',
+            en: 'The game’s server now tells each player apart correctly even behind Cloudflare’s network, getting ready for steadier connections for players far from Brazil.',
+            es: 'El servidor del juego ahora reconoce bien a cada jugador incluso detrás de la red de Cloudflare, preparando conexiones más estables para quien juega lejos de Brasil.',
+            fr: 'Le serveur du jeu reconnaît désormais correctement chaque joueur même derrière le réseau de Cloudflare, pour préparer des connexions plus stables à ceux qui jouent loin du Brésil.',
+            zh: '遊戲伺服器現在即使透過 Cloudflare 的網路也能正確辨認每位玩家，為遠離巴西的玩家準備更穩定的連線。',
+          },
+        ],
+      },
     ],
   },
   {
