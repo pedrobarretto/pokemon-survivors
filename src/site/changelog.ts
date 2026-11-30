@@ -24,6 +24,45 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-11-30',
+    title: { pt: 'Fenda do Dialga sem engasgos no celular', en: 'Dialga’s rift without stutters on phones', es: 'La grieta de Dialga sin tirones en el celular', fr: 'La faille de Dialga sans saccades sur mobile', zh: '手機上的 Dialga 裂縫不再卡頓' },
+    highlights: [
+      {
+        pt: 'O presságio, o portal e a luta contra o Dialga não engasgam mais em celulares mais simples: os anéis do tempo que cruzam a tela ficaram bem mais leves de desenhar, com o mesmo visual.',
+        en: 'Dialga’s omen, portal and fight no longer stutter on simpler phones: the rings of time sweeping across the screen are much lighter to draw now, and look the same.',
+        es: 'El presagio, el portal y la pelea contra Dialga ya no se traban en celulares más sencillos: los anillos del tiempo que cruzan la pantalla ahora son mucho más livianos de dibujar, con el mismo aspecto.',
+        fr: 'Le présage, le portail et le combat contre Dialga ne saccadent plus sur les mobiles plus modestes : les anneaux du temps qui traversent l’écran sont bien plus légers à dessiner, avec le même rendu.',
+        zh: 'Dialga 的預兆、傳送門與戰鬥在較普通的手機上不再卡頓：橫越畫面的時間光環現在畫起來輕得多，外觀不變。',
+      },
+      {
+        pt: 'Os outros anéis grandes que crescem pela tela, como as ondas de choque dos chefes e os relógios que se fecham na fenda, também pesam menos.',
+        en: 'Other big rings growing across the screen, such as bosses’ shockwaves and the clocks closing in inside the rift, cost less too.',
+        es: 'Los otros anillos grandes que crecen por la pantalla, como las ondas de choque de los jefes y los relojes que se cierran en la grieta, también pesan menos.',
+        fr: 'Les autres grands anneaux qui s’étendent sur l’écran, comme les ondes de choc des boss et les horloges qui se referment dans la faille, pèsent moins aussi.',
+        zh: '其他在畫面上擴散的大光環，例如頭目的衝擊波與裂縫裡收攏的時鐘，負擔也變輕了。',
+      },
+      {
+        pt: 'Num celular lento, a fenda do Dialga passou de cerca de 22 para 33 quadros por segundo nos nossos testes, perto das outras fendas.',
+        en: 'On a slow phone, Dialga’s rift went from about 22 to 33 frames per second in our tests, close to the other rifts.',
+        es: 'En un celular lento, la grieta de Dialga pasó de unos 22 a 33 cuadros por segundo en nuestras pruebas, cerca de las otras grietas.',
+        fr: 'Sur un mobile lent, la faille de Dialga est passée d’environ 22 à 33 images par seconde dans nos tests, proche des autres failles.',
+        zh: '在較慢的手機上，Dialga 裂縫在我們的測試中從約每秒 22 幀提升到 33 幀，接近其他裂縫。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Desempenho', en: 'Performance', es: 'Rendimiento', fr: 'Performances', zh: '效能' },
+        notes: [
+          {
+            pt: 'Um anel grande que muda de tamanho a cada quadro agora é desenhado direto na tela, linha por linha, em vez de numa camada do tamanho da tela que era limpa e colada de novo a cada quadro. Os anéis que ficam do mesmo tamanho continuam guardados prontos.',
+            en: 'A big ring that changes size every frame is now drawn straight onto the screen, row by row, instead of on a screen-sized layer that was cleared and pasted again every frame. Rings that keep their size are still kept ready.',
+            es: 'Un anillo grande que cambia de tamaño en cada cuadro ahora se dibuja directo en la pantalla, fila por fila, en vez de en una capa del tamaño de la pantalla que se limpiaba y se pegaba de nuevo en cada cuadro. Los anillos que mantienen su tamaño siguen guardados listos.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-11-29',
     title: { pt: 'Lendários errantes até sair o shiny', en: 'Roaming legends until the shiny shows up', es: 'Legendarios errantes hasta que salga el shiny', fr: 'Légendaires errants jusqu’au chromatique', zh: '遊蕩的傳說寶可夢，直到異色出現' },
     highlights: [
