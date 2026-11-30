@@ -7,6 +7,7 @@ import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
 import { WELCOME_WORDS } from './welcome'
 import { RADIO_WORDS } from './radio'
+import { PROMO_CAMPAIGN_WORDS } from './promoCampaign'
 import { CREATOR_WORDS } from './creatorTag'
 import { realmBookZh as realmBook } from './realmStamps/zh'
 import { SEASON_ONE_EGGS_WORDS } from './seasonOne/eggs'
@@ -1141,6 +1142,7 @@ export const zh: Messages = {
   tutorial: TUTORIAL_WORDS.zh,
   lobbyTour: LOBBY_TOUR_WORDS.zh,
   radio: RADIO_WORDS.zh,
+  promoCampaign: PROMO_CAMPAIGN_WORDS.zh,
   creatorTag: CREATOR_WORDS.zh,
   levelUp: {
     title: (name, level) => `${name} 升到 Lv ${level} 了！`,
