@@ -55,6 +55,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
+      {
+        pt: 'Na Escavação, quando a conexão falha, a tela avisa “Reconectando…” e os golpes seguem sozinhos assim que a rede volta, sem perder nenhum.',
+        en: 'In Mine Dig, when the connection drops, the screen says “Reconnecting…” and your hits go through on their own as soon as the network is back, none lost.',
+        es: 'En la Excavación, cuando falla la conexión, la pantalla avisa “Reconectando…” y los golpes siguen solos en cuanto vuelve la red, sin perder ninguno.',
+        fr: 'Dans l’Excavation, quand la connexion lâche, l’écran affiche « Reconnexion… » et les coups repartent seuls dès que le réseau revient, sans en perdre un seul.',
+        zh: '在礦坑挖掘，連線中斷時畫面會顯示「重新連線中…」，網路一恢復，敲擊就會自動送出，一下都不會少。',
+      },
     ],
     changes: [
       {
@@ -85,6 +92,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Escavação', en: 'Mine Dig', es: 'Excavación', fr: 'Excavation', zh: '礦坑挖掘' },
+        notes: [
+          {
+            pt: 'Um golpe que demora a ter resposta é reenviado depois de 3 segundos, em vez de 10, e a tela mostra “Reconectando…” enquanto espera. O mesmo golpe nunca conta duas vezes, e os tesouros já cavados continuam guardados.',
+            en: 'A hit that takes too long to get an answer is sent again after 3 seconds instead of 10, and the screen shows “Reconnecting…” while it waits. The same hit never counts twice, and the treasures already dug out stay safe.',
+            es: 'Un golpe que tarda en tener respuesta se reenvía a los 3 segundos, en vez de 10, y la pantalla muestra “Reconectando…” mientras espera. El mismo golpe nunca cuenta dos veces, y los tesoros ya excavados siguen guardados.',
+            fr: 'Un coup qui tarde à recevoir une réponse est renvoyé au bout de 3 secondes au lieu de 10, et l’écran affiche « Reconnexion… » pendant l’attente. Un même coup ne compte jamais deux fois, et les trésors déjà dégagés restent en sécurité.',
+            zh: '敲擊太久沒有回應時，3 秒後就會重新送出（原本要 10 秒），等待時畫面會顯示「重新連線中…」。同一下敲擊不會算兩次，已經挖出的寶物也都還在。',
+          },
+          {
+            pt: 'Se a mina recusa um golpe, a parede é recarregada do jeito que ela está de verdade, sem mostrar como feitos os golpes que não valeram.',
+            en: 'If the mine turns a hit down, the wall reloads as it really is, without showing the hits that didn’t count as done.',
+            es: 'Si la mina rechaza un golpe, la pared se recarga tal como está de verdad, sin mostrar como hechos los golpes que no valieron.',
+            fr: 'Si la mine refuse un coup, la paroi se recharge telle qu’elle est vraiment, sans montrer comme faits les coups qui n’ont pas compté.',
+            zh: '如果礦坑拒絕了一下敲擊，岩壁會照實際的樣子重新載入，不會把沒算到的敲擊顯示成已完成。',
           },
         ],
       },
