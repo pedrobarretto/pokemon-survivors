@@ -55,6 +55,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
+      {
+        pt: 'Na Zona Safári, o Pokémon não continua mais andando sozinho quando a janela perde o foco (Alt+Tab, outra aba) com uma tecla apertada.',
+        en: 'In the Safari Zone, your Pokémon no longer keeps walking on its own when the window loses focus (Alt+Tab, another tab) with a key held.',
+        es: 'En la Zona Safari, el Pokémon ya no sigue caminando solo cuando la ventana pierde el foco (Alt+Tab, otra pestaña) con una tecla apretada.',
+        fr: 'Dans le Parc Safari, le Pokémon ne continue plus à marcher tout seul quand la fenêtre perd le focus (Alt+Tab, un autre onglet) avec une touche enfoncée.',
+        zh: '在狩獵地帶，按住按鍵時視窗失去焦點（Alt+Tab、切換分頁），寶可夢不會再自己一直走下去。',
+      },
     ],
     changes: [
       {
@@ -85,6 +92,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+          {
+            pt: 'Uma tecla segurada quando a janela perde o foco, a aba fica escondida ou a página sai de cena é solta na hora, na Zona Safári e nos mini games do Realm (Máquina de Pelúcias, Chuva de Frutas e os outros). Antes, o Pokémon seguia andando sozinho até a tecla ser apertada de novo. Um toque que o sistema não terminou (um gesto do sistema, a troca de apps) também não prende mais o controle na tela.',
+            en: 'A key held when the window loses focus, the tab is hidden or the page goes away is let go at once, in the Safari Zone and the Realm’s mini games (Plush Claw Machine, Berry Rain and the rest). Before, your Pokémon kept walking on its own until the key was pressed again. A touch the system never ended (a system gesture, switching apps) no longer holds the on-screen stick down either.',
+            es: 'Una tecla apretada cuando la ventana pierde el foco, la pestaña se oculta o la página se va se suelta al instante, en la Zona Safari y en los minijuegos del Realm (Máquina de Peluches, Lluvia de Bayas y los demás). Antes, el Pokémon seguía caminando solo hasta volver a apretar la tecla. Un toque que el sistema no terminó (un gesto del sistema, cambiar de app) tampoco deja trabado el control en pantalla.',
+            fr: 'Une touche enfoncée quand la fenêtre perd le focus, que l’onglet est masqué ou que la page s’en va est relâchée aussitôt, dans le Parc Safari et les mini-jeux du Realm (Machine à Peluches, Pluie de Baies et les autres). Avant, le Pokémon continuait à marcher tout seul jusqu’à ce qu’on appuie de nouveau sur la touche. Un toucher que le système n’a jamais terminé (un geste système, un changement d’app) ne bloque plus non plus le joystick à l’écran.',
+            zh: '在狩獵地帶和 Realm 的小遊戲（玩偶夾娃娃機、樹果雨等）中，按住的按鍵在視窗失去焦點、分頁被隱藏或頁面離開時會立刻放開。以前寶可夢會一直自己走，直到再按一次那個鍵。系統沒有結束的觸控（系統手勢、切換 App）也不會再讓畫面上的搖桿卡住。',
           },
         ],
       },
