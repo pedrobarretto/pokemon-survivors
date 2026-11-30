@@ -28,6 +28,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     title: { pt: 'Fenda do Dialga sem engasgos e pontes da Zona Safári', en: 'Dialga’s rift without stutters, and Safari Zone bridges', es: 'La grieta de Dialga sin tirones y puentes de la Zona Safari', fr: 'La faille de Dialga sans saccades et les ponts du Parc Safari', zh: 'Dialga 裂縫不再卡頓，以及狩獵地帶的橋' },
     highlights: [
       {
+        pt: 'Último dia da Black Friday: o Kecleon conta no lobby o que as gemas compram (skins, chapéus, rastros, títulos, placas e efeitos da Arena, tudo só visual) e lembra dos +50% de gemas em todo pacote pago, pelo mesmo preço. Um card no Hoje mostra o tempo que falta.',
+        en: 'Last day of Black Friday: Kecleon tells you in the lobby what gems buy (skins, hats, trails, titles, name plates and Arena effects, all looks only) and reminds you of +50% gems on every paid pack, for the same price. A card in Today shows the time left.',
+        es: 'Último día del Black Friday: Kecleon te cuenta en el lobby lo que compran las gemas (skins, sombreros, rastros, títulos, placas y efectos de la Arena, todo visual) y recuerda el +50% de gemas en todo paquete pagado, al mismo precio. Una tarjeta en Hoy muestra el tiempo que queda.',
+        fr: 'Dernier jour du Black Friday : Kecleon raconte dans le lobby ce que les gemmes achètent (skins, chapeaux, traînées, titres, plaques et effets de l’Arène, que du style) et rappelle les +50 % de gemmes sur chaque pack payant, au même prix. Une carte dans Aujourd’hui montre le temps restant.',
+        zh: '黑色星期五最後一天：Kecleon 在大廳告訴你寶石可以買什麼（造型皮膚、帽子、軌跡、稱號、名牌和競技場特效，全是外觀），並提醒所有付費寶石包多送 50%，價錢不變。「今日」裡的卡片會顯示剩下的時間。',
+      },
+      {
         pt: 'O presságio, o portal e a luta contra o Dialga não engasgam mais em celulares mais simples: os anéis do tempo que cruzam a tela ficaram bem mais leves de desenhar, com o mesmo visual.',
         en: 'Dialga’s omen, portal and fight no longer stutter on simpler phones: the rings of time sweeping across the screen are much lighter to draw now, and look the same.',
         es: 'El presagio, el portal y la pelea contra Dialga ya no se traban en celulares más sencillos: los anillos del tiempo que cruzan la pantalla ahora son mucho más livianos de dibujar, con el mismo aspecto.',
@@ -40,13 +47,6 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         es: 'Los otros anillos grandes que crecen por la pantalla, como las ondas de choque de los jefes y los relojes que se cierran en la grieta, también pesan menos.',
         fr: 'Les autres grands anneaux qui s’étendent sur l’écran, comme les ondes de choc des boss et les horloges qui se referment dans la faille, pèsent moins aussi.',
         zh: '其他在畫面上擴散的大光環，例如頭目的衝擊波與裂縫裡收攏的時鐘，負擔也變輕了。',
-      },
-      {
-        pt: 'Num celular lento, a fenda do Dialga passou de cerca de 22 para 33 quadros por segundo nos nossos testes, perto das outras fendas.',
-        en: 'On a slow phone, Dialga’s rift went from about 22 to 33 frames per second in our tests, close to the other rifts.',
-        es: 'En un celular lento, la grieta de Dialga pasó de unos 22 a 33 cuadros por segundo en nuestras pruebas, cerca de las otras grietas.',
-        fr: 'Sur un mobile lent, la faille de Dialga est passée d’environ 22 à 33 images par seconde dans nos tests, proche des autres failles.',
-        zh: '在較慢的手機上，Dialga 裂縫在我們的測試中從約每秒 22 幀提升到 33 幀，接近其他裂縫。',
       },
       {
         pt: 'No Brejo Sombrio da Zona Safári, a ponte da ilha do centro agora chega às margens: dá para atravessar dela para as quatro áreas de grama.',
@@ -72,12 +72,31 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
     changes: [
       {
+        title: { pt: 'Black Friday no lobby', en: 'Black Friday in the lobby', es: 'Black Friday en el lobby', fr: 'Black Friday dans le lobby', zh: '大廳的黑色星期五' },
+        notes: [
+          {
+            pt: 'Ao entrar no lobby durante a Black Friday, o Kecleon aparece uma vez com o que as gemas compram, a oferta de +50% de gemas (o Pacote de boas-vindas fica de fora, porque já dá o dobro) e as gemas de cada nível do Patreon. Dá para ir direto às ofertas da Boutique ou conhecer o Patreon.',
+            en: 'Entering the lobby during Black Friday, Kecleon shows up once with what gems buy, the +50% gems deal (the Welcome Pack sits it out, since it already gives double) and each Patreon tier’s gems. You can jump straight to the Boutique’s deals or check out Patreon.',
+            es: 'Al entrar al lobby durante el Black Friday, Kecleon aparece una vez con lo que compran las gemas, la oferta de +50% de gemas (el Paquete de bienvenida queda fuera, porque ya da el doble) y las gemas de cada nivel de Patreon. Puedes ir directo a las ofertas de la Boutique o conocer Patreon.',
+            fr: 'En entrant dans le lobby pendant le Black Friday, Kecleon apparaît une fois avec ce que les gemmes achètent, l’offre de +50 % de gemmes (le pack de bienvenue n’en fait pas partie, il donne déjà le double) et les gemmes de chaque palier Patreon. On peut aller droit aux offres de la Boutique ou découvrir Patreon.',
+            zh: '黑色星期五期間進入大廳時，Kecleon 會出現一次，介紹寶石可以買什麼、寶石多送 50% 的優惠（新手禮包不參加，因為它本來就給兩倍）以及 Patreon 各等級每月的寶石。可以直接去精品店看優惠，或認識 Patreon。',
+          },
+          {
+            pt: 'Enquanto a promoção durar, um card animado no Hoje abre a mensagem de novo; ele some sozinho quando a Black Friday acaba.',
+            en: 'While the deal lasts, an animated card in Today opens the message again; it goes away on its own when Black Friday ends.',
+            es: 'Mientras dure la promoción, una tarjeta animada en Hoy abre el mensaje de nuevo; desaparece sola cuando termina el Black Friday.',
+            fr: 'Tant que l’offre dure, une carte animée dans Aujourd’hui rouvre le message ; elle disparaît d’elle-même à la fin du Black Friday.',
+            zh: '優惠期間，「今日」裡會有一張動態卡片，可以再打開這則訊息；黑色星期五結束後它會自己消失。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Desempenho', en: 'Performance', es: 'Rendimiento', fr: 'Performances', zh: '效能' },
         notes: [
           {
-            pt: 'Um anel grande que muda de tamanho a cada quadro agora é desenhado direto na tela, linha por linha, em vez de numa camada do tamanho da tela que era limpa e colada de novo a cada quadro. Os anéis que ficam do mesmo tamanho continuam guardados prontos.',
-            en: 'A big ring that changes size every frame is now drawn straight onto the screen, row by row, instead of on a screen-sized layer that was cleared and pasted again every frame. Rings that keep their size are still kept ready.',
-            es: 'Un anillo grande que cambia de tamaño en cada cuadro ahora se dibuja directo en la pantalla, fila por fila, en vez de en una capa del tamaño de la pantalla que se limpiaba y se pegaba de nuevo en cada cuadro. Los anillos que mantienen su tamaño siguen guardados listos.',
+            pt: 'Um anel grande que muda de tamanho a cada quadro agora é desenhado direto na tela, linha por linha, em vez de numa camada do tamanho da tela que era limpa e colada de novo a cada quadro. Os anéis que ficam do mesmo tamanho continuam guardados prontos. Num celular lento, a fenda do Dialga passou de cerca de 22 para 33 quadros por segundo nos nossos testes.',
+            en: 'A big ring that changes size every frame is now drawn straight onto the screen, row by row, instead of on a screen-sized layer that was cleared and pasted again every frame. Rings that keep their size are still kept ready. On a slow phone, Dialga’s rift went from about 22 to 33 frames per second in our tests.',
+            es: 'Un anillo grande que cambia de tamaño en cada cuadro ahora se dibuja directo en la pantalla, fila por fila, en vez de en una capa del tamaño de la pantalla que se limpiaba y se pegaba de nuevo en cada cuadro. Los anillos que mantienen su tamaño siguen guardados listos. En un celular lento, la grieta de Dialga pasó de unos 22 a 33 cuadros por segundo en nuestras pruebas.',
           },
         ],
       },

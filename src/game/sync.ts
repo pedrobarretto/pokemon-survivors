@@ -27,6 +27,7 @@ import { mergeShinyPicks } from './shinyPicks'
 import { mergeCompanions } from './supporters'
 import { mergeShadows } from './shadow'
 import { mergeHideout } from './hideoutPass'
+import { mergePromosSeen } from './promoSeen'
 
 /**
  * Account sync rules, shared by the game and the API (`server/`): how two
@@ -91,6 +92,7 @@ const worth = (s: Save) => s.wallet + totalSpent(s.ranks) + shopInvested(s.shop.
  * - Shadow Pokémon: a union; the side with the later purify or Shadow Serum (`rev`) decides purified and the gauge, else purified wins and the further gauge; `incoming`'s pick (`mergeShadows`).
  * - The legend paths: the Cube's Cells and Cores and Meltan's Hex Nuts at the larger side; Cosmog's research and the
  *   legends it grew into, unions, its run counts the side further along's; the Torre's trials a union (`mergePaths`).
+ * - The gem promotions' lobby campaigns seen: a union (`mergePromosSeen`), so a campaign shown on one device never opens on another.
  */
 export const mergeSaves = (base: Save, incoming: Save): Save => {
   const ranks: Ranks = Object.fromEntries(UPGRADE_IDS.map((id) => [id, Math.max(base.ranks[id], incoming.ranks[id])])) as Record<UpgradeId, number>
@@ -142,6 +144,7 @@ export const mergeSaves = (base: Save, incoming: Save): Save => {
     shadows: mergeShadows(base.shadows, incoming.shadows),
     hideout: mergeHideout(base.hideout, incoming.hideout),
     paths: mergePaths(base.paths, incoming.paths),
+    promos: mergePromosSeen(base.promos, incoming.promos),
   }
 }
 
