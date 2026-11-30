@@ -1,7 +1,7 @@
 import { hash2 } from '../engine/rng'
 import { isLegend, RUINS_LEGENDS, type LegendId, type RuinsRegi } from '../data/legends'
 import { RUINS } from '../data/forces'
-import { COSMOG, FLOORS, MELTAN, PATH_FORM_IDS, PATH_FORMS, REGIGIGAS, TOWER_FORM, TOWERS, TRIALS, ZYGARDE, type CosmogStep, type PathFormId, type PathId, type Tower, type TrialId } from '../data/legendPaths'
+import { COSMOG, FLOORS, KUBFU, MELTAN, PATH_FORM_IDS, PATH_FORMS, REGIGIGAS, TOWER_FORM, TOWERS, TRIALS, ZYGARDE, type CosmogStep, type PathFormId, type PathId, type Tower, type TrialId } from '../data/legendPaths'
 import type { Gift } from './gifts'
 import { isRecord, wholeNumber } from './parse'
 
@@ -20,22 +20,24 @@ export type CosmogLegend = Extract<LegendId, 'solgaleo' | 'lunala'>
 /**
  * Cosmog: the research steps done (any order), then, once they're all done,
  * the runs counted since this Cosmog came and how many ended by day (`sun`)
- * or by night (`moon`); `raised`, the legends Cosmogs grew into so far.
+ * or by night (`moon`); `raised`, the legends Cosmogs grew into so far, and
+ * `shiny`, the ones a Cosmog grew into shiny (`COSMOG.shiny`).
  */
-export type CosmogSave = { research: readonly CosmogStep[]; runs: number; sun: number; moon: number; raised: readonly CosmogLegend[] }
+export type CosmogSave = { research: readonly CosmogStep[]; runs: number; sun: number; moon: number; raised: readonly CosmogLegend[]; shiny: readonly CosmogLegend[] }
 
 /**
  * Every path's progress: the Zygarde Cube's Cells and Cores (and whether a
  * shiny Core was ever taken, `shinyCore`), Cosmog's, the Torre's trials
  * cleared (the towers among them once climbed), the tower whose style Urshifu
- * wears (`style`, null: the only one climbed, or none yet) and Meltan's Hex
+ * wears (`style`, null: the only one climbed, or none yet), whether the last
+ * floor cleared again brought Kubfu's shiny (`kubfuShiny`) and Meltan's Hex
  * Nuts. Counters only grow.
  */
-export type PathsSave = { cells: number; cores: number; shinyCore: boolean; cosmog: CosmogSave; trials: readonly TrialId[]; style: Tower | null; nuts: number }
+export type PathsSave = { cells: number; cores: number; shinyCore: boolean; cosmog: CosmogSave; trials: readonly TrialId[]; style: Tower | null; kubfuShiny: boolean; nuts: number }
 
-export const NO_COSMOG: CosmogSave = { research: [], runs: 0, sun: 0, moon: 0, raised: [] }
+export const NO_COSMOG: CosmogSave = { research: [], runs: 0, sun: 0, moon: 0, raised: [], shiny: [] }
 
-export const NO_PATHS: PathsSave = { cells: 0, cores: 0, shinyCore: false, cosmog: NO_COSMOG, trials: [], style: null, nuts: 0 }
+export const NO_PATHS: PathsSave = { cells: 0, cores: 0, shinyCore: false, cosmog: NO_COSMOG, trials: [], style: null, kubfuShiny: false, nuts: 0 }
 
 const COSMOG_LEGENDS = ['solgaleo', 'lunala'] as const satisfies readonly CosmogLegend[]
 const TRIAL_IDS = Object.keys(TRIALS) as TrialId[]
@@ -48,23 +50,34 @@ const parseStyle = (raw: unknown): Tower | null => TOWERS.find((t) => t === raw)
 
 const parseCosmog = (raw: unknown): CosmogSave => {
   if (!isRecord(raw)) return NO_COSMOG
-  return { research: oneOf(COSMOG.research, raw.research), runs: wholeNumber(raw.runs), sun: wholeNumber(raw.sun), moon: wholeNumber(raw.moon), raised: oneOf(COSMOG_LEGENDS, raw.raised) }
+  const raised = oneOf(COSMOG_LEGENDS, raw.raised)
+  return { research: oneOf(COSMOG.research, raw.research), runs: wholeNumber(raw.runs), sun: wholeNumber(raw.sun), moon: wholeNumber(raw.moon), raised, shiny: oneOf(raised, raw.shiny) }
 }
 
 export const parsePaths = (raw: unknown): PathsSave => {
   if (!isRecord(raw)) return NO_PATHS
-  return { cells: wholeNumber(raw.cells), cores: wholeNumber(raw.cores), shinyCore: raw.shinyCore === true, cosmog: parseCosmog(raw.cosmog), trials: oneOf(TRIAL_IDS, raw.trials), style: parseStyle(raw.style), nuts: wholeNumber(raw.nuts) }
+  return {
+    cells: wholeNumber(raw.cells),
+    cores: wholeNumber(raw.cores),
+    shinyCore: raw.shinyCore === true,
+    cosmog: parseCosmog(raw.cosmog),
+    trials: oneOf(TRIAL_IDS, raw.trials),
+    style: parseStyle(raw.style),
+    kubfuShiny: raw.kubfuShiny === true,
+    nuts: wholeNumber(raw.nuts),
+  }
 }
 
 /**
- * Both saves' paths in one, every counter at the larger side (a shiny Core taken on either side counts); Cosmog's
- * research and the legends raised are unions, and its run counts come with the
- * side further along (more raised, then more runs), so the two devices' Cosmogs
+ * Both saves' paths in one, every counter at the larger side (a shiny Core taken, or Kubfu's shiny, on either side counts); Cosmog's
+ * research, the legends raised and the shinies raised are unions, and its run counts come with the
+ * side further along (more raised, shinies too, then more runs), so the two devices' Cosmogs
  * don't add up into one that was never raised. The trials are a union; the style
  * is `b`'s when it chose one (the incoming side, the latest pick).
  */
 export const mergePaths = (a: PathsSave, b: PathsSave): PathsSave => {
-  const ahead = a.cosmog.raised.length !== b.cosmog.raised.length ? (a.cosmog.raised.length > b.cosmog.raised.length ? a.cosmog : b.cosmog) : a.cosmog.runs >= b.cosmog.runs ? a.cosmog : b.cosmog
+  const grown = (c: CosmogSave) => c.raised.length + c.shiny.length
+  const ahead = grown(a.cosmog) !== grown(b.cosmog) ? (grown(a.cosmog) > grown(b.cosmog) ? a.cosmog : b.cosmog) : a.cosmog.runs >= b.cosmog.runs ? a.cosmog : b.cosmog
   return {
     cells: Math.max(a.cells, b.cells),
     cores: Math.max(a.cores, b.cores),
@@ -75,9 +88,11 @@ export const mergePaths = (a: PathsSave, b: PathsSave): PathsSave => {
       sun: ahead.sun,
       moon: ahead.moon,
       raised: COSMOG_LEGENDS.filter((l) => a.cosmog.raised.includes(l) || b.cosmog.raised.includes(l)),
+      shiny: COSMOG_LEGENDS.filter((l) => a.cosmog.shiny.includes(l) || b.cosmog.shiny.includes(l)),
     },
     trials: TRIAL_IDS.filter((id) => a.trials.includes(id) || b.trials.includes(id)),
     style: b.style ?? a.style,
+    kubfuShiny: a.kubfuShiny || b.kubfuShiny,
     nuts: Math.max(a.nuts, b.nuts),
   }
 }
@@ -123,20 +138,38 @@ export const takeShinyCore = <P extends Pick<PathsSave, 'cells' | 'cores' | 'shi
 /** Whether `hour` (0–23 on the device's clock) is the Sun's. */
 export const sunHour = (hour: number) => hour >= COSMOG.day[0] && hour < COSMOG.day[1]
 
-/** Cosmog's research is done: it's in the lobby, growing. */
-export const cosmogHere = (c: CosmogSave) => COSMOG.research.every((s) => c.research.includes(s)) && c.raised.length < COSMOG_LEGENDS.length
+/** Whether Cosmog's research is done. */
+const researched = (c: CosmogSave) => COSMOG.research.every((s) => c.research.includes(s))
+
+/** The legends a Cosmog still grows for: one never raised, or, once raised, its shiny still to come (`COSMOG.shiny`). */
+const cosmogWants = (c: CosmogSave) => COSMOG_LEGENDS.filter((l) => !c.raised.includes(l) || !c.shiny.includes(l))
+
+/** Cosmog's research is done: it's in the lobby, growing, until both legends and both their shinies are raised. */
+export const cosmogHere = (c: CosmogSave) => researched(c) && cosmogWants(c).length > 0
 
 /** What Cosmog is now: Cosmog, Cosmoem, or null while there's none (its research to do, or both legends raised). */
 export const cosmogStage = (c: CosmogSave): 'cosmog' | 'cosmoem' | null => (!cosmogHere(c) ? null : c.runs >= COSMOG.cosmoem ? 'cosmoem' : 'cosmog')
 
 /**
- * The legend this Cosmog leans toward: the second Cosmog grows into the one
- * still missing; the first follows the hours its runs ended at (the Sun's,
- * Solgaleo; the Moon's, Lunala; a tie goes to the run that tips it, `sunNow`).
+ * The one legend a Cosmog surely grows into, or null when the hours decide:
+ * the one never raised when the other was (the second Cosmog), or, with both
+ * raised, the one whose shiny is still to come when the other's came.
+ */
+export const cosmogSure = (c: CosmogSave): CosmogLegend | null => {
+  const missing = COSMOG_LEGENDS.filter((l) => !c.raised.includes(l))
+  if (missing.length > 0) return missing.length === 1 ? missing[0]! : null
+  const wants = cosmogWants(c)
+  return wants.length === 1 ? wants[0]! : null
+}
+
+/**
+ * The legend this Cosmog leans toward: the one it surely grows into
+ * (`cosmogSure`), else the hours its runs ended at (the Sun's, Solgaleo; the
+ * Moon's, Lunala; a tie goes to the run that tips it, `sunNow`).
  */
 export const cosmogLean = (c: CosmogSave, sunNow: boolean): CosmogLegend => {
-  const missing = COSMOG_LEGENDS.filter((l) => !c.raised.includes(l))
-  if (missing.length === 1) return missing[0]!
+  const sure = cosmogSure(c)
+  if (sure) return sure
   if (c.sun !== c.moon) return c.sun > c.moon ? 'solgaleo' : 'lunala'
   return sunNow ? 'solgaleo' : 'lunala'
 }
@@ -149,14 +182,17 @@ export type CosmogRun = { time: number; victory: boolean; rift: boolean }
  * night, a win by day and a rift's legendary beaten each tick a research step
  * off (one a run); once they're done, every run of `COSMOG.minRun` seconds or
  * more counts toward growing, and at `COSMOG.evolve` it becomes its legend
- * (`raised`) and a new Cosmog starts over. `first`: the run's first record
- * (a run recorded again, at endless or the way out, counts once).
+ * (`raised`) and a new Cosmog starts over. A Cosmog grown into a legend
+ * already raised is back for its shiny: `roll` (0..1, the shell's) under
+ * `COSMOG.shiny` raises it shiny (`shiny`), else it brings nothing new.
+ * `first`: the run's first record (a run recorded again, at endless or the
+ * way out, counts once).
  */
-export const recordCosmog = (c: CosmogSave, run: CosmogRun, hour: number, first: boolean): CosmogSave => {
+export const recordCosmog = (c: CosmogSave, run: CosmogRun, hour: number, first: boolean, roll = 1): CosmogSave => {
   if (!first) return c
   const sun = sunHour(hour)
   if (!cosmogHere(c)) {
-    if (c.raised.length >= COSMOG_LEGENDS.length) return c
+    if (researched(c)) return c
     const step = COSMOG.research.find((s) => !c.research.includes(s) && (s === 'rift' ? run.rift : run.victory && (s === 'day') === sun))
     return step ? { ...c, research: COSMOG.research.filter((s) => s === step || c.research.includes(s)) } : c
   }
@@ -164,7 +200,31 @@ export const recordCosmog = (c: CosmogSave, run: CosmogRun, hour: number, first:
   const grown = { ...c, runs: c.runs + 1, sun: c.sun + (sun ? 1 : 0), moon: c.moon + (sun ? 0 : 1) }
   if (grown.runs < COSMOG.evolve) return grown
   const legend = cosmogLean(grown, sun)
-  return { ...c, runs: 0, sun: 0, moon: 0, raised: COSMOG_LEGENDS.filter((l) => l === legend || c.raised.includes(l)) }
+  const shiny = c.raised.includes(legend) && roll < COSMOG.shiny
+  return {
+    ...c,
+    runs: 0,
+    sun: 0,
+    moon: 0,
+    raised: COSMOG_LEGENDS.filter((l) => l === legend || c.raised.includes(l)),
+    shiny: COSMOG_LEGENDS.filter((l) => (shiny && l === legend) || c.shiny.includes(l)),
+  }
+}
+
+/**
+ * What a run's record did to Cosmog (`recordCosmog`, `before` to `after`, the
+ * run ended at `hour`): raised a legend for the first time, raised its shiny,
+ * or raised one already owned (nothing new); null while it grows.
+ */
+export const cosmogGrew = (before: CosmogSave, after: CosmogSave, hour: number): { legend: CosmogLegend; outcome: 'new' | 'shiny' | 'again' } | null => {
+  const fresh = COSMOG_LEGENDS.find((l) => after.raised.includes(l) && !before.raised.includes(l))
+  if (fresh) return { legend: fresh, outcome: 'new' }
+  const shiny = COSMOG_LEGENDS.find((l) => after.shiny.includes(l) && !before.shiny.includes(l))
+  if (shiny) return { legend: shiny, outcome: 'shiny' }
+  if (!cosmogHere(before) || before.runs + 1 < COSMOG.evolve || after.runs !== 0) return null
+  // Grown into a legend already raised, its shiny not with it: the one it leaned toward as the run ended.
+  const sun = sunHour(hour)
+  return { legend: cosmogLean({ ...before, sun: before.sun + (sun ? 1 : 0), moon: before.moon + (sun ? 0 : 1) }, sun), outcome: 'again' }
 }
 
 /* ---------------- Kubfu ---------------- */
@@ -191,6 +251,23 @@ export const kubfuJoined = (trials: readonly TrialId[]) => FLOORS.every((f) => t
 export const clearTrial = (trials: readonly TrialId[], id: TrialId): TrialId[] =>
   trialOpen(trials, id) && !trials.includes(id) ? TRIAL_IDS.filter((t) => t === id || trials.includes(t)) : [...trials]
 
+/** The floor whose clear brings Kubfu, and, once it has joined, its shiny (`KUBFU.shiny`). */
+export const KUBFU_FLOOR = FLOORS[FLOORS.length - 1]!
+
+/** Whether the last floor is open again for Kubfu's shiny: Kubfu joined, its shiny not owned (`owned`: the save's shiny, or a gift on its way). */
+export const kubfuHunt = (paths: Pick<PathsSave, 'trials' | 'kubfuShiny'>, owned: boolean) => kubfuJoined(paths.trials) && !paths.kubfuShiny && !owned
+
+/**
+ * The paths after `id` is cleared while Kubfu is already with the player
+ * (`kubfuHunt`): the last floor cleared again brings its shiny when `roll`
+ * (0..1, the shell's) is under `KUBFU.shiny` (`shiny`), else nothing new
+ * (`again`); any other trial, or no hunt, changes nothing here (null).
+ */
+export const retakeFloor = <P extends Pick<PathsSave, 'trials' | 'kubfuShiny'>>(paths: P, id: TrialId, owned: boolean, roll: number): { paths: P; outcome: 'shiny' | 'again' } | null => {
+  if (id !== KUBFU_FLOOR || !kubfuHunt(paths, owned)) return null
+  return roll < KUBFU.shiny ? { paths: { ...paths, kubfuShiny: true }, outcome: 'shiny' } : { paths, outcome: 'again' }
+}
+
 /* ---------------- Regigigas ---------------- */
 
 /** Whether every waker is captured (`REGIGIGAS.wakers`): `captured` says whether a legend is. */
@@ -200,9 +277,12 @@ export const giantAwake = (captured: (id: LegendId) => boolean) => REGIGIGAS.wak
  * The Regis the run of `seed` brings the Ruínas da Decisão for, once
  * Regigigas is captured: the ones still free (`RUINS.odds`); none when the
  * run brings no Ruins. Drawn first, so a run brings the Ruins or the temple.
+ * `wanted`: whether a Regi still sleeps there, by default until it's
+ * captured; the shell keeps one captured there until its shiny is owned too
+ * (`legendWantIn`), as a wave legendary it comes shiny one time in 8.
  */
-export const ruinsRun = (seed: number, captured: (id: LegendId) => boolean): RuinsRegi[] => {
-  const free = RUINS_LEGENDS.filter((id) => !captured(id))
+export const ruinsRun = (seed: number, captured: (id: LegendId) => boolean, wanted: (id: RuinsRegi) => boolean = (id) => !captured(id)): RuinsRegi[] => {
+  const free = RUINS_LEGENDS.filter(wanted)
   return captured('regigigas') && free.length > 0 && hash2(seed, 5, 7187) < RUINS.odds ? free : []
 }
 
@@ -241,12 +321,22 @@ const legendGift = (legend: LegendId, path: PathId): Gift => ({ id: `${PREFIX}${
 /** Zygarde's shiny, for a shiny Core taken (`takeShinyCore`): it comes beside Zygarde's own gift, never before it, and leaves the Normal one as it was. */
 export const ZYGARDE_SHINY_GIFT_ID = `${PREFIX}zygardeShiny`
 
-/** Every legend the paths brought on this save, applied or not: Zygarde at 10% (and its shiny with a shiny Core taken), Kubfu when it joins, the legends Cosmog grew into. */
+/** A path legend's shiny, beside its own gift (never before it), leaving the Normal one as it was. */
+const shinyGift = (legend: LegendId, path: PathId): Gift => ({ id: `${PREFIX}${legend}Shiny`, content: { kind: 'legend', legend, shiny: true }, reason: { kind: 'path', path } })
+
+/**
+ * Every legend the paths brought on this save, applied or not: Zygarde at 10%
+ * (and its shiny with a shiny Core taken), Kubfu when it joins (and its shiny
+ * once the last floor cleared again brought it), the legends Cosmog grew into
+ * (and the ones it grew into shiny).
+ */
 export const pathGiftList = (save: { paths: PathsSave }): Gift[] => [
   ...(cubePieces(save.paths) >= ZYGARDE.formes.ten ? [legendGift('zygarde', 'zygarde')] : []),
-  ...(cubePieces(save.paths) >= ZYGARDE.formes.ten && save.paths.shinyCore ? [{ id: ZYGARDE_SHINY_GIFT_ID, content: { kind: 'legend', legend: 'zygarde', shiny: true }, reason: { kind: 'path', path: 'zygarde' } } satisfies Gift] : []),
+  ...(cubePieces(save.paths) >= ZYGARDE.formes.ten && save.paths.shinyCore ? [shinyGift('zygarde', 'zygarde')] : []),
   ...(kubfuJoined(save.paths.trials) ? [legendGift('kubfu', 'kubfu')] : []),
+  ...(kubfuJoined(save.paths.trials) && save.paths.kubfuShiny ? [shinyGift('kubfu', 'kubfu')] : []),
   ...COSMOG_LEGENDS.filter((l) => save.paths.cosmog.raised.includes(l)).map((l) => legendGift(l, 'cosmog')),
+  ...COSMOG_LEGENDS.filter((l) => save.paths.cosmog.raised.includes(l) && save.paths.cosmog.shiny.includes(l)).map((l) => shinyGift(l, 'cosmog')),
 ]
 
 /** The gifts waiting to be opened. */

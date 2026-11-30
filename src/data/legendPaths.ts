@@ -76,6 +76,8 @@ export const COSMOG = {
   /** Counted runs to turn into Cosmoem, and to evolve. */
   cosmoem: 8,
   evolve: 24,
+  /** The chance a Cosmog grown into a legend already raised brings its shiny, as a rift's legend comes shiny: Cosmogs keep coming until both shinies are raised. */
+  shiny: 1 / 8,
 } as const
 
 export type CosmogStep = (typeof COSMOG.research)[number]
@@ -124,6 +126,11 @@ export type TrialId = keyof typeof TRIALS
 
 /** The floors before the towers, in order: clearing all three brings Kubfu. */
 export const FLOORS = ['fist', 'crowd', 'chase'] as const satisfies readonly TrialId[]
+
+export const KUBFU = {
+  /** The chance that clearing the last floor again, once Kubfu has joined, brings its shiny, as a rift's legend comes shiny: the floor stays open until it does. */
+  shiny: 1 / 8,
+} as const
 
 /* ---------------- Meltan ---------------- */
 

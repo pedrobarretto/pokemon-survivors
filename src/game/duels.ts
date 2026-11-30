@@ -1,6 +1,7 @@
 import { dirTo, TAU } from '../engine/math'
 import { momentBusy } from './legendMoments'
-import { range } from '../engine/rng'
+import { hash2, range } from '../engine/rng'
+import { WAVE_LEGEND_SHINY } from '../data/legendBosses'
 import { ENEMIES } from '../data/enemies'
 import type { SwordId } from '../data/legends'
 import { DUEL, SWORD_DUELS, type DuelTest } from '../data/quests'
@@ -25,7 +26,10 @@ import * as dm from '../engine/dmath'
  * player: Cobalion's defense (hold out with your HP up), Terrakion's power
  * (beat it in time), Virizion's speed (step on its leaf marks in time).
  * Passing (or knocking it out) catches it (`legendBeaten`); failing sends it
- * away, to wait in a later run.
+ * away, to wait in a later run. Caught, it keeps waiting in the save's runs
+ * until its shiny is caught too (`WildStart.again`, `stillDuels` in
+ * `questSave.ts`), shiny one duel in `WAVE_LEGEND_SHINY`; the normal one
+ * stays caught.
  */
 
 /** Where the duel is: still to come (`hidden`), the Sword waiting for the player, the duel on, or over. */
@@ -48,12 +52,33 @@ export type DuelState = {
   /** The speed test: marks stepped on, and where the next one waits. */
   marks: number
   mark: { x: number; y: number } | null
+  /** Already caught: back only for its shiny (`WildStart.again`), and whether it comes shiny this run; both absent otherwise, so a first duel's state is as before. */
+  again?: true
+  shiny?: true
 }
 
 /** The moments the shell hears of. */
 export type DuelMoment = 'waiting' | 'began' | 'mark' | 'passed' | 'failed' | 'left'
 
-export const createDuel = (sword: SwordId): DuelState => ({ sword, stage: 'hidden', dwell: 0, x: 0, y: 0, left: 0, stand: 0, body: -1, marks: 0, mark: null })
+/**
+ * A run's duel. `again`: the Sword is already caught and back for its shiny,
+ * which it brings one time in `WAVE_LEGEND_SHINY` (drawn from the seed apart
+ * from the run's rng); a first duel's Sword never comes shiny.
+ */
+export const createDuel = (sword: SwordId, seed = 0, again = false): DuelState => ({
+  sword,
+  stage: 'hidden',
+  dwell: 0,
+  x: 0,
+  y: 0,
+  left: 0,
+  stand: 0,
+  body: -1,
+  marks: 0,
+  mark: null,
+  ...(again ? { again: true as const } : {}),
+  ...(again && hash2(seed, 12, 4421) < WAVE_LEGEND_SHINY ? { shiny: true as const } : {}),
+})
 
 const notify = (g: Game, d: DuelState, moment: DuelMoment) => g.events.push({ kind: 'duel', sword: d.sword, moment })
 
@@ -91,6 +116,7 @@ const begin = (g: Game, d: DuelState) => {
   const e = spawnEnemy(g, d.sword, d.x, d.y - 36)
   e.hp = e.maxHp = dm.round(def.hp * riftScale(g.time).hp * DUEL.hp[g.difficulty] * SWORD_DUELS[d.sword].hp)
   e.xp = 0
+  if (d.shiny) e.shiny = true
   d.body = e.id
   g.bossId = e.id
   d.stage = 'dueling'
