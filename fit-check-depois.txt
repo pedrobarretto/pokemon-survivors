@@ -1,0 +1,10 @@
+fit check (new, every frame): 648637 checks, 17630 failing (2.7%), 109138 left off by WEAR_FITS
+by the rig's rules alone: 2681 failing (0.4%); the silhouette's add 14949
+suspects (not failing, a look: seat-low, seat-perch): 53758 checks, 1180 variant directions
+by rule: features-touched 15099, clipped 2049, seat-float 681, back-high 78, eye-covered 10
+by direction: E 8792, SE 5017, S 3729, NE 78, N 14; by anim: Idle 8026, Walk 6367, Hurt 3237
+by item: vikingHelmet 1732, cap 1703, strawHat 1546, witchHat 1537, propellerCap 1516, cowboyHat 1340, santaHat 1239, pirateHat 1237, topHat 1152, crown 1048, chefHat 912, gradCap 843, bunnyEars 610, partyHat 578, hairBow 553, balloon 78, halo 6
+worst variants: 964:hero 554, 38 499, 334:mega 434, 604:mega 283, 474 277, 977 272, 774:violet 266, 479:frost 266, 489 260, 774:red 260, 229 246, 479:fan 242, 481 220, 102 209, 245 209, 687 200, 490 181, 681 180, 1018 179, 333 177, 248:mega 176, 143 172, 460 169, 604 158, 354:mega 157, 384:mega 156, 790 154, 146 152, 30 146, 807:mega 144, 378 142, 864 135, 247 131, 10161 128, 663 126, 282 124, 197 121, 104 120, 158 120, 602 120
+no eyes in the drawn rig (first frame, S/SE/E): 569 — 6:megaX Hurt S, 160 Hurt S, 160 Hurt SE, 160 Hurt E, 681:blade Walk E, 681:blade Idle E, 681:blade Hurt E, 524 Walk S, 524 Walk SE, 524 Walk E, 524 Idle S, 524 Idle SE, 524 Idle E, 524 Hurt S, 524 Hurt SE, 524 Hurt E, 233 Hurt S, 757 Walk SE, 757 Walk E, 757 Idle SE, 757 Hurt SE, 757 Hurt E, 998 Walk E, 998 Idle SE, 998 Hurt E, 705 Walk SE, 705 Walk E, 705 Idle SE, 705 Idle E, 705 Hurt SE, 705 Hurt E, 693 Walk E, 693 Idle E, 693 Hurt E, 604:mega Walk E, 604:mega Idle E, 604:mega Hurt E, 762 Walk S, 762 Walk SE, 762 Walk E, 762 Idle S, 762 Idle SE, 762 Idle E, 762 Hurt S, 762 Hurt SE, 762 Hurt E, 612 Walk S, 612 Idle S, 612 Hurt S, 302:mega Walk SE, 302:mega Walk E, 302:mega Idle SE, 302:mega Idle E, 302:mega Hurt SE, 302:mega Hurt E, 821 Walk E, 821 Idle E, 821 Hurt E, 240 Idle E, 10103 Walk E
+skipped: 769, 359:mega, 479:mow, 10105, 10106, 791, 720:unbound
+385 s; sheets in /home/pedro/.t3/worktrees/pokemon-survivors/pedro-wav-58-chapeus-e--66763ee10003de9f/.fit-check/new
