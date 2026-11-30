@@ -1,0 +1,8 @@
+21:44:30 depois ps ready
+21:44:34 depois field {"game":"lobby","x":336,"y":499}
+21:44:35 depois entered
+21:44:37 depois walking {"game":"walk","x":336,"y":456}
+21:44:44 depois hold/release {"dx":88,"dy":0,"a":{"game":"walk","x":391,"y":456},"b":{"game":"walk","x":479,"y":456}} {"dx":0,"dy":0,"a":{"game":"walk","x":479,"y":456},"b":{"game":"walk","x":479,"y":456}}
+21:44:48 depois after blur {"dx":0,"dy":0,"a":{"game":"walk","x":421,"y":456},"b":{"game":"walk","x":421,"y":456}}
+21:44:53 depois after hidden {"dx":0,"dy":0,"a":{"game":"walk","x":456,"y":456},"b":{"game":"walk","x":456,"y":456}}
+RESULT depois {"holding":88,"released":0,"afterBlur":0,"afterHidden":0}

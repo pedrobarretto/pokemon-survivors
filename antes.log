@@ -1,0 +1,8 @@
+21:43:56 antes ps ready
+21:44:00 antes field {"game":"lobby","x":336,"y":499}
+21:44:01 antes entered
+21:44:03 antes walking {"game":"walk","x":336,"y":456}
+21:44:08 antes hold/release {"dx":106,"dy":0,"a":{"game":"walk","x":352,"y":456},"b":{"game":"walk","x":458,"y":456}} {"dx":0,"dy":0,"a":{"game":"walk","x":461,"y":456},"b":{"game":"walk","x":461,"y":456}}
+21:44:11 antes after blur {"dx":-130,"dy":0,"a":{"game":"walk","x":355,"y":456},"b":{"game":"walk","x":225,"y":456}}
+21:44:16 antes after hidden {"dx":151,"dy":0,"a":{"game":"walk","x":313,"y":456},"b":{"game":"walk","x":464,"y":456}}
+RESULT antes {"holding":106,"released":0,"afterBlur":-130,"afterHidden":151}
