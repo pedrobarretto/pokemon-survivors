@@ -21,10 +21,23 @@ const chargeLine = (charged: string) => {
   return t().support.card.charges(dayMonth(charged), next >= new Date().toISOString().slice(0, 10) ? dayMonth(next) : null)
 }
 
-const openPatreon = (action: 'join' | 'manage') => {
+/** Patreon's page in a new tab, straight from the press (a new tab opens only for a user gesture). */
+export const openPatreon = (action: 'join' | 'manage') => {
   playSfx('select')
   track('patreon_card', { action })
   window.open(PATREON_URL, '_blank', 'noopener')
+}
+
+/** Every Patreon tier's name, price a month and gems a month (`PATREON_TIERS`, `GEM_PATREON`): the card's row, and the promotions' campaign (`ui/promoCampaign.ts`). */
+export const patreonTiers = () => {
+  const w = t().support.card
+  return h(
+    'span',
+    { class: 'patreon-card-tiers' },
+    ...SUPPORTER_TIERS.map((tier) =>
+      h('span', { class: `patreon-card-tier ${tier}` }, h('b', {}, w.names[tier]), h('small', {}, w.price(usd(tier))), h('em', {}, w.perMonth(formatNumber(GEM_PATREON[tier])))),
+    ),
+  )
 }
 
 /**
@@ -65,13 +78,7 @@ export const patreonCard = (o: { signedIn: boolean; signIn: (() => void) | null;
     'div',
     { class: 'gem-pack patreon-card' },
     head,
-    h(
-      'span',
-      { class: 'patreon-card-tiers' },
-      ...SUPPORTER_TIERS.map((tier) =>
-        h('span', { class: `patreon-card-tier ${tier}` }, h('b', {}, w.names[tier]), h('small', {}, w.price(usd(tier))), h('em', {}, w.perMonth(formatNumber(GEM_PATREON[tier])))),
-      ),
-    ),
+    patreonTiers(),
     h('small', { class: 'patreon-card-perks' }, w.perks),
     h(
       'span',

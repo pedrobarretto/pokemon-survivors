@@ -251,6 +251,7 @@ import { startLobbyTour, type LobbyTourEnd } from './ui/lobbyTour'
 import { invitesScreen, resultsInvite } from './ui/invites'
 import { forgetInstallNudge, installNudgeScreen, runningInstalled } from './ui/install'
 import { forgetSupportAsk, supportAskScreen, takeSupportAsk } from './ui/supportAsk'
+import { campaignScreen, forgetCampaigns } from './ui/promoCampaign'
 import { SUPPORT_MILESTONES, type SupportMilestone } from './ui/supportAskRules'
 import { titleScreen, type LobbyFocus, type Meadow, type ShopTrip } from './ui/title'
 import { creditsLine, supportersScreen } from './ui/supporters'
@@ -282,7 +283,7 @@ import { coopOver } from './game/coop'
 import { createTeamLayer, type TeamLayer } from './ui/teamLayer'
 import { teamFeedback, teamMoment } from './ui/teamScreens'
 import { arenaFormat, arenaPick, isArenaHubTab, isVersusEvent, keepArenaPick, preseason, stagePreseason, type ArenaHubTab } from './ui/arenaBits'
-import { equippedLook, fakeGems, fetchGems, gemsFaked, gemsSignedIn, holdPromoDay, knownGems, onGems, promoDay, stageCheckout, stageGems, stageRefusal, stageRunGems, takeCheckoutReturn, type CheckoutReturn } from './gems'
+import { equippedLook, fakeGems, fetchGems, gemsFaked, gemsSignedIn, holdPromoDay, knownGems, livePromo, onGems, promoDay, stageCheckout, stageGems, stageRefusal, stageRunGems, takeCheckoutReturn, type CheckoutReturn } from './gems'
 import { runGemsLine } from './ui/gemBits'
 import { GEM_PLAY, isGemPackId, promoOf } from './data/gems'
 import { arenaSignedIn, awaitRpChange, fakeArena, keepArenaMatch, postPractice, type RpChange } from './arenaApi'
@@ -896,6 +897,8 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       designSurvey: () => designSurveyScreen(ui, input, () => showTitle({ focus: 'survey' })),
       install: (offer, focus) => installNudgeScreen(ui, input, offer, () => showTitle({ focus })),
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
+      // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
+      campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
       halloween: (focus) =>
         halloweenScreen(ui, input, {
           gifts: showGifts,
@@ -6405,6 +6408,19 @@ if (import.meta.env.DEV) {
         if (!SUPPORT_MILESTONES.includes(milestone)) return console.warn(`ps: one of ${SUPPORT_MILESTONES.join(', ')}`)
         endRun()
         setScreen(supportAskScreen(ui, input, milestone, () => showTitle()))
+      },
+      /**
+       * A gem promotion's lobby campaign (`ui/promoCampaign.ts`): `ps.campaign()` opens its sheet now (the running promotion's;
+       * stage another day with `ps.gems('promo', '2026-11-28')`, or `ps.date(…)`), `ps.campaign('reset')` forgets it was shown
+       * (device and save), so the next lobby opens it by itself again. After the promotion's last day (`ps.gems('promo', '2026-12-01')`)
+       * neither the sheet nor the Hoje card shows.
+       */
+      campaign: (cmd?: 'reset') => {
+        if (cmd === 'reset') return void forgetCampaigns()
+        const promo = livePromo()
+        if (!promo) return 'No gem promotion runs on this day'
+        endRun()
+        setScreen(campaignScreen(ui, input, promo, 'card', { offers: () => showBoutique('shop'), close: () => showTitle() }))
       },
       /** The Caixa do PC over the title; `ps.card()` opens the Trainer Card's share preview. */
       pc: () => (endRun(), setScreen(showPcBox(() => showTitle()))),

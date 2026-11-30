@@ -254,6 +254,8 @@ type AnalyticsEvents = {
   support_ask: { milestone: SupportMilestone; choice: 'patreon' | 'donate' | 'later' }
   /** The gem shop's Patreon card (`ui/patreonCard.ts`): Patreon's page opened (`join`, `manage`) or the Hall's link started (`link`). */
   patreon_card: { action: 'join' | 'link' | 'manage' }
+  /** A gem promotion's lobby campaign (`ui/promoCampaign.ts`): how its sheet opened (by itself once, or from the Hoje card) and what the player chose. */
+  promo_campaign: { promo: string; how: 'auto' | 'card'; choice: 'offers' | 'patreon' | 'later' }
   /** The lobby's survey (`ui/survey.ts`): how each difficulty feels, with the runs and wins the player had when answering. */
   survey_difficulty: Record<Difficulty, SurveyAnswer> & { runs: number; wins: number }
   /**
