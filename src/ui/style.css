@@ -34652,6 +34652,11 @@ span.arena-hub-face {
   animation: campaign-pulse 1.8s ease-in-out infinite;
 }
 
+/* An upright phone's Hoje cards are narrow: the line already says the share, so the badge gives its room to the name. */
+.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct {
+  display: none;
+}
+
 .campaign-face {
   position: relative;
   overflow: hidden;
