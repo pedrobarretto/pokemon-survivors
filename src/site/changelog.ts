@@ -24,6 +24,45 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-11-30',
+    title: { pt: 'Megas sem sprite mais fáceis de ver', en: 'Megas without a sprite are easier to spot', es: 'Megas sin sprite más fáciles de ver', fr: 'Les Méga sans sprite se voient mieux', zh: '沒有圖像的超級進化更容易辨認' },
+    highlights: [
+      {
+        pt: 'As Megas que ainda não têm sprite no PMD SpriteCollab (como Mega Venusaur e Mega Blaziken) ganharam uma aura arco-íris nos pés e faíscas subindo enquanto duram, além do contorno e do símbolo Mega.',
+        en: 'Megas with no PMD SpriteCollab sprite yet (like Mega Venusaur and Mega Blaziken) now get a rainbow aura at their feet and rising sparks while they last, on top of the outline and the Mega symbol.',
+        es: 'Las Megas que aún no tienen sprite en PMD SpriteCollab (como Mega Venusaur y Mega Blaziken) ahora tienen un aura arcoíris a sus pies y chispas que suben mientras duran, además del contorno y el símbolo Mega.',
+        fr: 'Les Méga qui n’ont pas encore de sprite PMD SpriteCollab (comme Mega Venusaur et Mega Blaziken) ont maintenant une aura arc-en-ciel à leurs pieds et des étincelles qui montent tant qu’elles durent, en plus du contour et du symbole Méga.',
+        zh: '還沒有 PMD SpriteCollab 圖像的超級進化（例如 Mega Venusaur 和 Mega Blaziken）持續期間，腳下會出現彩虹光環與上升的火花，另外還有輪廓與超級進化標誌。',
+      },
+      {
+        pt: 'Ao Mega Evoluir numa delas, um aviso explica que ela ainda usa a aparência normal: a Mega está ativa, com os status e o especial dela.',
+        en: 'Mega Evolving into one of them shows a notice that it still uses the regular look: the Mega is active, with its stats and special.',
+        es: 'Al megaevolucionar en una de ellas, un aviso explica que aún usa la apariencia normal: la Mega está activa, con sus estadísticas y su especial.',
+        fr: 'En méga-évoluant en l’une d’elles, un message explique qu’elle garde l’apparence normale : la Méga est bien active, avec ses stats et sa spéciale.',
+        zh: '超級進化成其中之一時，會提示牠仍使用一般外觀：超級進化確實已啟動，能力值與必殺技都生效。',
+      },
+      {
+        pt: 'Na seleção de parceiro, a aba Mega avisa quais Megas ainda não têm sprite próprio.',
+        en: 'In the partner select, the Mega tab says which Megas have no sprite of their own yet.',
+        es: 'En la selección de compañero, la pestaña Mega avisa qué Megas aún no tienen sprite propio.',
+        fr: 'Dans la sélection du partenaire, l’onglet Méga indique quelles Méga n’ont pas encore de sprite à elles.',
+        zh: '在夥伴選擇中，超級進化分頁會標示哪些超級進化還沒有專屬圖像。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Mega Evolução', en: 'Mega Evolution', es: 'Megaevolución', fr: 'Méga-Évolution', zh: '超級進化' },
+        notes: [
+          {
+            pt: 'As Megas que já têm sprite próprio, como Mega Sceptile e Mega Charizard X, continuam iguais. Quando os artistas do SpriteCollab publicarem o sprite de uma Mega, ela passa a usá-lo e o aviso some.',
+            en: 'Megas that already have their own sprite, like Mega Sceptile and Mega Charizard X, stay the same. Once the SpriteCollab artists publish a Mega’s sprite, it switches to it and the notice goes away.',
+            es: 'Las Megas que ya tienen sprite propio, como Mega Sceptile y Mega Charizard X, siguen igual. Cuando los artistas de SpriteCollab publiquen el sprite de una Mega, pasa a usarlo y el aviso desaparece.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-11-29',
     title: { pt: 'Lendários errantes até sair o shiny', en: 'Roaming legends until the shiny shows up', es: 'Legendarios errantes hasta que salga el shiny', fr: 'Légendaires errants jusqu’au chromatique', zh: '遊蕩的傳說寶可夢，直到異色出現' },
     highlights: [

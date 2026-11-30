@@ -2473,6 +2473,8 @@ export const es: Messages = {
     reacting: (stone) => `¡La *${stone}* reacciona a la Piedra Activadora!`,
     evolved: (from, to) => `¡${from} megaevolucionó en *${to}*!`,
     ended: (name) => `${name} volvió a la normalidad.`,
+    noSprite: 'Aún sin sprite propio: mantiene la apariencia normal, con contorno arcoíris, aura y el símbolo Mega mientras dura.',
+    noSpriteActive: (name) => `${name} aún no tiene sprite: el aura arcoíris muestra que la Mega está activa.`,
     ready: '¡La *Megaevolución* está lista otra vez!',
     choose: (a, b) => `El legendario dejó la *${a}* y la *${b}*: toma una y la otra se deshace.`,
     how: (stone, seconds, recharge) =>

@@ -2360,6 +2360,12 @@ button {
   color: var(--dk-ink-2, #606078);
 }
 
+/* A Mega SpriteCollab hasn't drawn yet: it keeps the regular look (`megaRow`). */
+.move-desc.mega-no-sprite {
+  margin-top: 3px;
+  color: color-mix(in srgb, #7038c0 var(--dk-lift, 100%), #fff);
+}
+
 .move-row .type-badge {
   font-size: 14px;
   padding: 3px 4px 2px;

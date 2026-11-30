@@ -8,6 +8,18 @@ import { lazy, outlined, toIconUrl } from './art'
 import { hasSheets } from './sprites'
 import { CALM_PERIOD } from './flashes'
 import { localPlayer } from '../game/players'
+import { PLAYABLE } from '../data/hatchlings'
+import { MEGA_BRANCH } from '../data/branches'
+import { formAt } from '../game/branch'
+
+/**
+ * Whether SpriteCollab has drawn this Mega's sheets: one it hasn't wears its final stage
+ * (the branch's own for a branch's Mega) with a rainbow outline and aura, and its card says so.
+ */
+export const megaHasSheets = (id: MegaId) => {
+  const def = MEGAS[id]
+  return hasSheets(formAt(def.line, MEGA_BRANCH[id] ?? null, PLAYABLE[def.line].line.length - 1).dex, def.form)
+}
 
 /** Code-drawn pixel art for Mega Evolution (`game/mega.ts`): the symbol, the stones, the transformation and the form's aura. */
 
@@ -117,11 +129,42 @@ export const drawMegaGround = (ctx: Ctx, g: Game, camX: number, camY: number, t:
       ctx.fillRect(Math.round(p.x + Math.cos(a) * r), Math.round(p.y - 4 + Math.sin(a) * r), 2, 2)
     }
   }
+  if (!hasSheets(playerDex(g), def.form)) drawStandInAura(ctx, p.x, p.y, t)
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU + t * 2.5
     ctx.fillStyle = rainbow[(i + Math.floor(t * 6)) % rainbow.length]!
     ctx.fillRect(Math.round(p.x + Math.cos(a) * 14), Math.round(p.y + 1 + Math.sin(a) * 5), 1, 1)
   }
+}
+
+/**
+ * The sign that a Mega SpriteCollab hasn't drawn is active, under the sprite: a rainbow ring
+ * pulsing at its feet and rainbow sparks rising round it, so the regular look never reads as a
+ * Mega that didn't happen.
+ */
+const drawStandInAura = (ctx: Ctx, x: number, y: number, t: number) => {
+  // Two rings racing out from the feet, half a beat apart.
+  for (let ring = 0; ring < 2; ring++) {
+    const pulse = (t * 1.2 + ring * 0.5) % 1
+    const rx = 10 + pulse * 12
+    const ry = 3 + pulse * 5
+    ctx.globalAlpha = 1 - pulse * pulse
+    const steps = 32
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * TAU
+      ctx.fillStyle = rainbow[Math.floor((i / steps) * rainbow.length * 2 + t * 6) % rainbow.length]!
+      ctx.fillRect(Math.round(x + Math.cos(a) * rx), Math.round(y + 1 + Math.sin(a) * ry), 2, 2)
+    }
+  }
+  // Rainbow sparks rising round the body.
+  for (let i = 0; i < 16; i++) {
+    const k = (t * 0.7 + i * 0.37) % 1
+    ctx.globalAlpha = 1 - k
+    ctx.fillStyle = rainbow[i % rainbow.length]!
+    const side = ((i * 7) % 16) / 16 - 0.5
+    ctx.fillRect(Math.round(x + side * 26 + Math.sin(t * 3 + i) * 2), Math.round(y - 2 - k * 34), 2, 2)
+  }
+  ctx.globalAlpha = 1
 }
 
 /**
