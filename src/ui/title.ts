@@ -54,6 +54,9 @@ import { hallFace, hallPortrait, type HallOpen } from './supporters'
 import { designSurveyOffered, noteDesignSeen, surveyLabel, takeSurveyOffer, waitingSurvey, type SurveyId } from './survey'
 import { takeInstallNudge } from './install'
 import { takeSupportAsk } from './supportAsk'
+import { campaignCard, campaignShownHere, takeCampaign } from './promoCampaign'
+import { livePromo } from '../gems'
+import type { GemPromo } from '../data/gems'
 import type { SupportMilestone } from './supportAskRules'
 import type { InstallOffer } from './installOffer'
 import type { Screen } from './screens'
@@ -81,6 +84,7 @@ export type LobbyFocus =
   | 'settings'
   | 'radio'
   | 'halloween'
+  | 'campaign'
   | 'festival'
   | 'outbreak'
   | 'raid'
@@ -169,6 +173,8 @@ export type TitleActions = {
   install: (offer: Exclude<InstallOffer, null>, focus: LobbyFocus) => Screen
   /** Opens the ask for support over the title, like `settings`: the lobby opens it by itself at a milestone, once per device per milestone (`takeSupportAsk`). */
   supportAsk: (milestone: SupportMilestone, focus: LobbyFocus) => Screen
+  /** Opens a gem promotion's campaign (`ui/promoCampaign.ts`) over the title, like `settings`: the lobby opens it by itself once per promotion (`takeCampaign`), and its Hoje card again (`card`). */
+  campaign: (promo: GemPromo, how: 'auto' | 'card', focus: LobbyFocus) => Screen
   /** Opens the Discord screen (the community server, linking a Discord account) over the title, like `settings`. */
   discord: (focus: LobbyFocus) => Screen
   /** Opens the in-game Pokédex over the title; closing it rebuilds the title on `focus`, like `settings`. */
@@ -915,6 +921,10 @@ export const titleScreen = (
     news: () => openOver(actions.news),
     survey: () => openOver(waitingSurvey() === 'design' ? actions.designSurvey : actions.survey),
     halloween: () => openOver(actions.halloween),
+    campaign: () => {
+      const promo = livePromo()
+      if (promo) openOver((focus) => actions.campaign(promo, 'card', focus))
+    },
     festival: () => visitShop('festival'),
     discord: () => openOver(actions.discord),
     outbreak: () => toast(root, rich(`*${ENEMIES[outbreakToday()].name}*: ${t().outbreak.blurb}`), 3600, 'outbreak'),
@@ -1144,7 +1154,10 @@ export const titleScreen = (
     const ultra = () => pressable(ultraCard(), 'ultra')
     // An upright phone shows two cards before the row scrolls: there the Ultra Beast of the week is a square badge up front, so it's seen without scrolling.
     const ultraBadge = kind === 'narrow'
+    // A gem promotion's campaign leads Hoje while it runs (`livePromo`: the shop's own dates); the card leaves on its own once it ends.
+    const promo = livePromo()
     const dayCards = [
+      ...(promo ? [pressable(campaignCard(promo), 'campaign')] : []),
       ...(ultraBadge ? [ultra()] : []),
       ...(halloweenCardShows() ? [pressable((candyCard = halloweenCard()), 'halloween')] : []),
       pressable(giftsCard(), 'gifts'),
@@ -1611,16 +1624,22 @@ export const titleScreen = (
     if (trip) requestAnimationFrame(() => visitShop(trip, opts.instant, opts.shelf))
     // The lobby tour holds the lobby (a tour due, or running): its pop-ups wait for another visit.
     else if (!spoken && !tourRunning()) {
-      // Otherwise a survey asks by itself, at most one per page load; closed unanswered, its clipboard in the top bar keeps asking.
-      const survey = takeSurveyOffer()
-      if (survey) openOver(survey === 'design' ? actions.designSurvey : actions.survey)
-      // Or the app's install, once per device, after a few runs or a second visit (not right after the design survey: enough asking for one visit).
-      // Or, past both, the ask for support at a milestone (25 runs, Nightmare, 100 runs), once per device each.
-      else if (!designSurveyOffered()) {
-        const offer = takeInstallNudge()
-        const milestone = offer ? null : takeSupportAsk()
-        if (offer) openOver((focus) => actions.install(offer, focus))
-        else if (milestone) openOver((focus) => actions.supportAsk(milestone, focus))
+      // First a gem promotion's campaign, once per player while it runs (it only lasts days).
+      const promo = takeCampaign()
+      if (promo) openOver((focus) => actions.campaign(promo, 'auto', focus))
+      // Closing it rebuilt the lobby: nothing else asks on this page load (one ask per visit is plenty).
+      else if (!campaignShownHere()) {
+        // Otherwise a survey asks by itself, at most one per page load; closed unanswered, its clipboard in the top bar keeps asking.
+        const survey = takeSurveyOffer()
+        if (survey) openOver(survey === 'design' ? actions.designSurvey : actions.survey)
+        // Or the app's install, once per device, after a few runs or a second visit (not right after the design survey: enough asking for one visit).
+        // Or, past both, the ask for support at a milestone (25 runs, Nightmare, 100 runs), once per device each.
+        else if (!designSurveyOffered()) {
+          const offer = takeInstallNudge()
+          const milestone = offer ? null : takeSupportAsk()
+          if (offer) openOver((focus) => actions.install(offer, focus))
+          else if (milestone) openOver((focus) => actions.supportAsk(milestone, focus))
+        }
       }
     }
   }
