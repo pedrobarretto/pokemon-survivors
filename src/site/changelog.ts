@@ -88,6 +88,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Torre do Dojo', en: 'Dojo Tower', es: 'Torre del Dojo', fr: 'Tour du Dojo', zh: '道館之塔' },
+        notes: [
+          {
+            pt: 'Nas provas da Torre do Kubfu, a placa com o tempo e o objetivo não cobre mais o minimapa: em telas estreitas ela fica mais fina, e no celular em pé desce para baixo do mapa. Assim dá para ver para onde os Wobbuffet fugiram.',
+            en: 'In Kubfu’s Tower trials, the card with the clock and the goal no longer covers the minimap: on narrow screens it gets slimmer, and on a phone held upright it moves below the map. Now you can see where the Wobbuffet ran off to.',
+            es: 'En las pruebas de la Torre de Kubfu, la placa con el tiempo y el objetivo ya no tapa el minimapa: en pantallas estrechas se hace más angosta, y en el celular en vertical baja debajo del mapa. Así se ve adónde huyeron los Wobbuffet.',
+            fr: 'Dans les épreuves de la Tour de Kubfu, le panneau avec le chrono et l’objectif ne cache plus la mini-carte : sur les écrans étroits il s’affine, et sur un téléphone tenu droit il passe sous la carte. On voit enfin où les Wobbuffet se sont enfuis.',
+            zh: '在 Kubfu 之塔的試煉中，顯示時間和目標的告示牌不會再擋住小地圖：在較窄的螢幕上會變窄，直立拿手機時會移到地圖下方。這樣就能看到 Wobbuffet 逃到哪裡了。',
+          },
+        ],
+      },
     ],
   },
   {
