@@ -24,6 +24,47 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-11-30',
+    title: { pt: 'Pontes da Zona Safári', en: 'Safari Zone bridges', es: 'Puentes de la Zona Safari', fr: 'Ponts du Parc Safari', zh: '狩獵地帶的橋' },
+    highlights: [
+      {
+        pt: 'No Brejo Sombrio da Zona Safári, a ponte da ilha do centro agora chega às margens: dá para atravessar dela para as quatro áreas de grama.',
+        en: 'In the Safari Zone’s Gloomy Marsh, the center island’s bridge now reaches the shores: you can cross from it to all four grass areas.',
+        es: 'En el Pantano Sombrío de la Zona Safari, el puente de la isla del centro ahora llega a las orillas: se puede cruzar desde ella a las cuatro zonas de hierba.',
+        fr: 'Dans le Marais Sombre du Parc Safari, le pont de l’île centrale atteint enfin les rives : on peut traverser vers les quatre zones d’herbes.',
+        zh: '在狩獵地帶的幽暗沼澤，中央小島的橋現在通到岸邊了：可以從小島走到四片草叢。',
+      },
+      {
+        pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana.',
+        en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth.',
+        es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta.',
+        fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane.',
+        zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。',
+      },
+      {
+        pt: 'As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
+        en: 'Rocks and shrubs no longer show up on bridges or at their ends, in any preserve. In the Frozen Cove, the bridge no longer has a rock in the way.',
+        es: 'Las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva. En la Bahía Helada, el puente ya no tiene una piedra en medio del camino.',
+        fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
+        zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Zona Safári', en: 'Safari Zone', es: 'Zona Safari', fr: 'Parc Safari', zh: '狩獵地帶' },
+        notes: [
+          {
+            pt: 'A ponte da ilha do centro vai da margem oeste até a ponte do leste. Do oeste, a ponte que liga o norte ao sul leva às duas áreas de grama daquele lado; do leste, a outra faz o mesmo.',
+            en: 'The center island’s bridge runs from the west shore to the east bridge. On the west, the bridge between north and south leads to both grass areas on that side; on the east, the other one does the same.',
+            es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
+            fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
+            zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-11-29',
     title: { pt: 'Lendários errantes até sair o shiny', en: 'Roaming legends until the shiny shows up', es: 'Legendarios errantes hasta que salga el shiny', fr: 'Légendaires errants jusqu’au chromatique', zh: '遊蕩的傳說寶可夢，直到異色出現' },
     highlights: [
