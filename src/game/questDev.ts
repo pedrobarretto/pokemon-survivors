@@ -33,12 +33,14 @@ export const questDevTools = (game: () => Game | undefined) => {
         return `${legend} comes now with ${Math.round(left * 100)}% of its HP`
       })()
     },
-    duel: (sword: SwordId = 'cobalion', when?: 'now') => {
+    /** `ps.duel('cobalion')` puts a Sword waiting 70 px ahead (`'now'` starts its duel at once); a third `'shiny'` stages one caught, back shiny for its shiny hunt. */
+    duel: (sword: SwordId = 'cobalion', when?: 'now' | 'wait', shiny?: 'shiny') => {
       if (!SWORDS.includes(sword)) return `Swords: ${SWORDS.join(', ')}`
       return playing((g) => {
         const p = g.player
-        g.quests.duel = { ...createDuel(sword), stage: 'waiting', x: Math.round(p.x + 70), y: Math.round(p.y), left: 40, stand: when === 'now' ? 99 : 0 }
-        return `${sword} waits (${SWORD_DUELS[sword].test.kind} test)${when === 'now' ? ': the duel starts' : ''}`
+        const hunt = shiny === 'shiny' ? { again: true as const, shiny: true as const } : {}
+        g.quests.duel = { ...createDuel(sword), ...hunt, stage: 'waiting', x: Math.round(p.x + 70), y: Math.round(p.y), left: 40, stand: when === 'now' ? 99 : 0 }
+        return `${sword} waits (${SWORD_DUELS[sword].test.kind} test)${when === 'now' ? ': the duel starts' : ''}${shiny ? ', shiny' : ''}`
       })()
     },
     storm: (when?: 'wait') =>
