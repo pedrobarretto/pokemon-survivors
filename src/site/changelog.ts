@@ -48,6 +48,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
+      {
+        pt: 'Venom Drench com Divisão não mata mais tudo de uma vez: os projéteis divididos causam o dano normal da Divisão, chefes incluídos.',
+        en: 'Venom Drench with Split no longer kills everything at once: the split shots deal Split’s normal damage, bosses included.',
+        es: 'Venom Drench con División ya no mata todo de una vez: los proyectiles divididos hacen el daño normal de la División, jefes incluidos.',
+        fr: 'Venom Drench avec Division ne tue plus tout d’un coup : les projectiles divisés infligent les dégâts normaux de la Division, boss compris.',
+        zh: '帶分裂的 Venom Drench 不再一擊秒殺一切：分裂出的投射物造成分裂的正常傷害，首領也一樣。',
+      },
     ],
     changes: [
       {
@@ -59,6 +66,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Golpes', en: 'Moves', es: 'Movimientos', fr: 'Capacités', zh: '招式' },
+        notes: [
+          {
+            pt: 'Venom Drench (linha do Skrelp) com a Divisão: os dois projéteis que saem do acerto causavam dano infinito e derrubavam qualquer inimigo, chefes incluídos. Agora causam 55% do dano do glob, como a Divisão de qualquer outro golpe, e não crescem mais com a distância.',
+            en: 'Venom Drench (Skrelp’s line) with Split: the two shots that fan out from the hit dealt infinite damage and took down any foe, bosses included. They now deal 55% of the glob’s damage, like any other move’s Split, and no longer grow with distance.',
+            es: 'Venom Drench (línea de Skrelp) con División: los dos proyectiles que salen del impacto hacían daño infinito y derribaban a cualquier enemigo, jefes incluidos. Ahora hacen el 55% del daño del glóbulo, como la División de cualquier otro movimiento, y ya no crecen con la distancia.',
+            fr: 'Venom Drench (lignée de Skrelp) avec Division : les deux projectiles issus de l’impact infligeaient des dégâts infinis et abattaient n’importe quel ennemi, boss compris. Ils infligent désormais 55 % des dégâts du globule, comme la Division de toute autre capacité, et ne grossissent plus avec la distance.',
+            zh: 'Venom Drench（Skrelp 一族）帶分裂時：命中後分出的兩發投射物會造成無限傷害，任何敵人都一擊倒下，首領也不例外。現在它們造成毒液球 55% 的傷害，和其他招式的分裂一樣，也不再隨距離變大。',
           },
         ],
       },
