@@ -48,6 +48,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
+      {
+        pt: 'Os duelos de Cobalion, Terrakion e Virizion começam mesmo com Flame Charge, Aqua Step ou Quick Attack: a investida para no círculo da Espada.',
+        en: 'Cobalion’s, Terrakion’s and Virizion’s duels now start even with Flame Charge, Aqua Step or Quick Attack: the lunge stops in the Sword’s circle.',
+        es: 'Los duelos de Cobalion, Terrakion y Virizion ahora empiezan aunque tengas Flame Charge, Aqua Step o Quick Attack: la embestida se detiene en el círculo de la Espada.',
+        fr: 'Les duels de Cobalion, Terrakion et Virizion commencent désormais même avec Flame Charge, Aqua Step ou Quick Attack : la charge s’arrête dans le cercle de l’Épée.',
+        zh: '就算帶著 Flame Charge、Aqua Step 或 Quick Attack，Cobalion、Terrakion 和 Virizion 的決鬥現在也能開始：衝刺會停在正義之劍的圓圈裡。',
+      },
     ],
     changes: [
       {
@@ -59,6 +66,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Espadas da Justiça', en: 'Swords of Justice', es: 'Espadas de la Justicia', fr: 'Épées de la Justice', zh: '正義之劍' },
+        notes: [
+          {
+            pt: 'Os golpes que carregam o Pokémon (Flame Charge, Aqua Step, Quick Attack e os outros de investida) agora param no círculo onde a Espada da Justiça espera, como já paravam em portais, baús, acampamentos e na toca da Tera Raid. Antes, eles tiravam o Pokémon do círculo a cada uso e o duelo nunca começava, o que impedia capturar as três Espadas e, com elas, o Keldeo.',
+            en: 'Moves that carry your Pokémon (Flame Charge, Aqua Step, Quick Attack and the other lunges) now stop in the circle where a Sword of Justice waits, as they already did at portals, chests, camps and Tera Raid dens. Before, they hopped your Pokémon out of the circle on every use and the duel never started, which kept you from catching the three Swords and, with them, Keldeo.',
+            es: 'Los movimientos que llevan a tu Pokémon (Flame Charge, Aqua Step, Quick Attack y las otras embestidas) ahora se detienen en el círculo donde espera una Espada de la Justicia, como ya hacían en portales, cofres, campamentos y en la guarida de la Tera Raid. Antes sacaban a tu Pokémon del círculo en cada uso y el duelo nunca empezaba, lo que impedía capturar las tres Espadas y, con ellas, a Keldeo.',
+            fr: 'Les capacités qui emportent ton Pokémon (Flame Charge, Aqua Step, Quick Attack et les autres charges) s’arrêtent désormais dans le cercle où attend une Épée de la Justice, comme elles le faisaient déjà aux portails, aux coffres, aux campements et à l’antre de la Tera Raid. Avant, elles sortaient ton Pokémon du cercle à chaque utilisation et le duel ne commençait jamais, ce qui empêchait de capturer les trois Épées et, avec elles, Keldeo.',
+            zh: '會帶著寶可夢移動的招式（Flame Charge、Aqua Step、Quick Attack 和其他衝刺招式）現在會停在正義之劍等待的圓圈裡，就像在傳送門、寶箱、營地和太晶團體戰巢穴一樣。之前每次使用都會把寶可夢帶出圓圈，決鬥一直無法開始，導致無法捕捉三把正義之劍，也就拿不到 Keldeo。',
           },
         ],
       },
