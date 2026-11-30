@@ -26,13 +26,15 @@ import { TEAM_COLORS } from './vale'
  * the emote is the one thing a player sends (`versusSocial.ts`), and the
  * match only keeps when it played, so every screen plays the seat's own.
  *
- * Particles live in one fixed pool (typed arrays, no allocation per frame:
- * eight players' trails on a phone at 60 Hz), capped lower and emitted half
- * as often when the frame governor draws lean (`render/quality.ts`); a lean
- * run also leaves teammates' trails out (the horde already
- * fills a struggling phone's frame), keeping this screen's own. Anything of
- * a Pokémon hidden from this screen in the tall grass (`concealed`) shows
- * nowhere: its trail, its emote.
+ * Particles live in fixed pools (typed arrays, no allocation per frame:
+ * eight players' trails on a phone at 60 Hz), the match's and one per
+ * preview or Realm screen, capped lower and emitted half as often when the
+ * frame governor draws lean (`render/quality.ts`); a lean run drops its
+ * teammates' trails sparser still (the horde already fills a struggling
+ * phone's frame). Trails are bought, so no cap leaves them out: a share of
+ * every pool is theirs (`TRAIL_SHARE`), which bursts and flourishes never
+ * take. Anything of a Pokémon hidden from this screen in the tall grass
+ * (`concealed`) shows nowhere: its trail, its emote.
  */
 
 type Ctx = CanvasRenderingContext2D
@@ -144,27 +146,77 @@ const MOTION: Record<PKind, { fall: number; keep: number }> = {
 const MAX_PARTICLES = 384
 /** Particles alive at most while the frame governor draws lean. */
 const LEAN_PARTICLES = 140
+/**
+ * The share of a pool's cap kept for trails (`isTrail`): bursts and
+ * flourishes stop there, so a burst of confetti never leaves a walking
+ * Pokémon without the trail its player bought. Trails may fill the whole cap.
+ */
+const TRAIL_SHARE = 1 / 3
 
-const P = {
-  x: new Float32Array(MAX_PARTICLES),
-  y: new Float32Array(MAX_PARTICLES),
-  vx: new Float32Array(MAX_PARTICLES),
-  vy: new Float32Array(MAX_PARTICLES),
-  age: new Float32Array(MAX_PARTICLES),
-  life: new Float32Array(MAX_PARTICLES),
+/** Bursts playing at once at most in a pool (the oldest gives way). */
+const BURSTS = 12
+
+/**
+ * Particles and bursts, in typed arrays (no allocation per frame). The match
+ * has one, and every preview (`createFxPreview`) and the Poké Realm's trails
+ * (`createTrailLayer`) one each: the Boutique shows a few previews at once,
+ * and one shared pool meant each wiped the others' every frame (WAV-165).
+ */
+const createPool = (size: number) => ({
+  size,
+  /** Particles alive, the first `count` of the arrays. */
+  count: 0,
+  /** How many of them are trails' (`isTrail`). */
+  trails: 0,
+  x: new Float32Array(size),
+  y: new Float32Array(size),
+  vx: new Float32Array(size),
+  vy: new Float32Array(size),
+  age: new Float32Array(size),
+  life: new Float32Array(size),
   /** 0..1, rolled at birth: its color, its sway's phase. */
-  seed: new Float32Array(MAX_PARTICLES),
-  kind: new Uint8Array(MAX_PARTICLES),
+  seed: new Float32Array(size),
+  kind: new Uint8Array(size),
   /** The seat whose trail or emote it is (hidden with it in the grass), or -1 (a burst's). */
-  owner: new Int8Array(MAX_PARTICLES),
+  owner: new Int8Array(size),
   /** 1: drawn over the Pokémon (bursts, flourishes); 0: on the ground with the trails. */
-  air: new Uint8Array(MAX_PARTICLES),
+  air: new Uint8Array(size),
+  bursts: Array.from({ length: BURSTS }, (): Burst => ({ kind: 'beam', x: 0, y: 0, age: 0, life: 0, seed: 0, team: 0, on: false })),
+})
+type Pool = ReturnType<typeof createPool>
+
+/** The match's pool. */
+const matchPool = createPool(MAX_PARTICLES)
+/** The pool the effects throw into and draw from now: the match's, but while a preview or the Realm steps or draws its own (`within`). */
+let P: Pool = matchPool
+
+/** Runs `fn` on `pool`'s particles and bursts. */
+const within = <T>(pool: Pool, fn: () => T): T => {
+  const was = P
+  P = pool
+  try {
+    return fn()
+  } finally {
+    P = was
+  }
 }
-let count = 0
+
+/** A trail's particle: on the ground (`air` 0) and someone's (bursts are nobody's, flourishes fly). */
+const isTrail = (owner: number, air: number) => air === 0 && owner >= 0
+
+/** Empties `pool`: its particles and bursts. */
+const clearPool = (pool: Pool) => {
+  pool.count = pool.trails = 0
+  for (const b of pool.bursts) b.on = false
+}
 
 const emit = (kind: PKind, x: number, y: number, vx: number, vy: number, life: number, owner = -1, air = 1, seed = Math.random()) => {
-  if (count >= (detail.lean ? LEAN_PARTICLES : MAX_PARTICLES)) return
-  const i = count++
+  const cap = Math.min(P.size, detail.lean ? LEAN_PARTICLES : MAX_PARTICLES)
+  if (P.count >= cap) return
+  const trail = isTrail(owner, air)
+  if (!trail && P.count - P.trails >= cap - Math.floor(cap * TRAIL_SHARE)) return
+  if (trail) P.trails++
+  const i = P.count++
   P.x[i] = x
   P.y[i] = y
   P.vx[i] = vx
@@ -187,10 +239,11 @@ const ringOut = (kind: PKind, n: number, x: number, y: number, speed: number, li
 }
 
 const stepParticles = (dt: number) => {
-  for (let i = count - 1; i >= 0; i--) {
+  for (let i = P.count - 1; i >= 0; i--) {
     const age = (P.age[i]! += dt)
     if (age >= P.life[i]!) {
-      const last = --count
+      if (isTrail(P.owner[i]!, P.air[i]!)) P.trails--
+      const last = --P.count
       if (i !== last) {
         P.x[i] = P.x[last]!
         P.y[i] = P.y[last]!
@@ -212,6 +265,11 @@ const stepParticles = (dt: number) => {
     P.x[i] = P.x[i]! + P.vx[i]! * dt
     P.y[i] = P.y[i]! + P.vy[i]! * dt
   }
+}
+
+/** Ages the pool's bursts `dt` seconds, ending the ones played out. */
+const ageBursts = (dt: number) => {
+  for (const b of P.bursts) if (b.on && (b.age += dt) >= b.life) b.on = false
 }
 
 /** A tiny plus in `color`, its middle `core`. */
@@ -344,10 +402,6 @@ const BURST_LIFE: Record<BurstKind, number> = {
   rainbow: 2.4,
 }
 
-/** Bursts playing at once at most (the oldest gives way). */
-const BURSTS = 12
-const bursts: Burst[] = Array.from({ length: BURSTS }, () => ({ kind: 'beam', x: 0, y: 0, age: 0, life: 0, seed: 0, team: 0, on: false }))
-
 /** The particles a burst throws as it starts. */
 const BURST_PARTICLES: Record<BurstKind, (x: number, y: number) => void> = {
   beam: (x, y) => {
@@ -399,8 +453,8 @@ const BURST_PARTICLES: Record<BurstKind, (x: number, y: number) => void> = {
 }
 
 const startBurst = (kind: BurstKind, x: number, y: number, team: number) => {
-  let slot = bursts.find((b) => !b.on)
-  if (!slot) slot = bursts.reduce((a, b) => (b.age / b.life > a.age / a.life ? b : a))
+  let slot = P.bursts.find((b) => !b.on)
+  if (!slot) slot = P.bursts.reduce((a, b) => (b.age / b.life > a.age / a.life ? b : a))
   Object.assign(slot, { kind, x, y, age: 0, life: BURST_LIFE[kind], seed: Math.floor(Math.random() * 1000), team, on: true })
   BURST_PARTICLES[kind](x, y)
 }
@@ -555,8 +609,8 @@ const drawBurstAir = (ctx: Ctx, b: Burst, t: number) => {
 /* ---------------- Trails and flourishes ---------------- */
 
 /**
- * Seconds between two of a trail's particles while its Pokémon walks (twice
- * that drawing lean), and how they leave; `gap`: px walked between two
+ * Seconds between two of a trail's particles while its Pokémon walks (more
+ * drawing lean, `stepTrail`), and how they leave; `gap`: px walked between two
  * instead (a ribbon that must stay whole at any speed).
  */
 const TRAILS: Record<TrailKind, { every: number; gap?: number; emit: (x: number, y: number, owner: number, n: number) => void }> = {
@@ -586,6 +640,35 @@ const TRAILS: Record<TrailKind, { every: number; gap?: number; emit: (x: number,
 }
 
 const rnd = (spread: number) => (Math.random() - 0.5) * spread
+
+/** Where one walker's trail is: seconds to its next particle, particles thrown, and where a ribbon last dropped one (`on`: while walking). */
+type TrailState = { wait: number; n: number; x: number; y: number; on: boolean }
+const trailState = (): TrailState => ({ wait: 0, n: 0, x: 0, y: 0, on: false })
+
+/**
+ * Steps a walker's trail `dt` seconds, at (x, y) now: while it walks, its
+ * particles drop `sparse` times as far apart as the trail's own (2 drawing
+ * lean); standing, nothing. The match, the shop's previews and the Realm all
+ * step their trails here, into the pool `within` names.
+ */
+const stepTrail = (s: TrailState, kind: TrailKind | undefined, x: number, y: number, moving: boolean, dt: number, owner: number, sparse: number) => {
+  const rule = kind && TRAILS[kind]
+  if (!rule || !moving) {
+    s.on = false
+    return
+  }
+  if (rule.gap) {
+    // A ribbon: a particle every `gap` px walked since the last one, at most a few a frame.
+    if (!s.on) Object.assign(s, { x, y, on: true })
+    const d = Math.hypot(x - s.x, y - s.y)
+    const n = Math.min(8, Math.floor(d / (rule.gap * sparse)))
+    for (let i = 1; i <= n; i++) rule.emit(s.x + ((x - s.x) * i) / n, s.y + ((y - s.y) * i) / n, owner, i)
+    if (n > 0 || d > 40) Object.assign(s, { x, y })
+  } else if ((s.wait -= dt) <= 0) {
+    s.wait = rule.every * sparse
+    rule.emit(x, y, owner, ++s.n)
+  }
+}
 
 /** What an emote's flourish throws while it plays, `every` seconds (none: `aura` is drawn, not thrown). */
 const FLOURISHES: Record<Flourish, { every: number; emit: (x: number, head: number, owner: number, n: number) => void }> = {
@@ -669,11 +752,10 @@ let match: string | VersusState | Game | null = null
 const matchOf = (g: Game): string | VersusState | Game => looksGameKey() ?? g.versus ?? g
 
 let last = -1
-const trailIn: number[] = []
-/** Where a ribbon trail last dropped a particle, by seat (`on`: while walking). */
-const trailAt: { x: number; y: number; on: boolean }[] = []
-const trailN: number[] = []
+/** Each seat's trail. */
+const trails: TrailState[] = []
 const flourishIn: number[] = []
+const flourishN: number[] = []
 /** Each seat's emote cut short by moving (its `at`). */
 const cut: number[] = []
 
@@ -681,9 +763,8 @@ const cut: number[] = []
 export const resetArenaFx = () => {
   match = null
   last = -1
-  count = 0
-  for (const b of bursts) b.on = false
-  trailIn.length = trailAt.length = trailN.length = flourishIn.length = cut.length = readied.length = 0
+  clearPool(matchPool)
+  trails.length = flourishIn.length = flourishN.length = cut.length = readied.length = 0
   for (const sheet of sheets.values()) if (sheet) freeSheet(sheet)
   sheets.clear()
   sheetsGen++
@@ -821,8 +902,13 @@ export const arenaFxEvent = (g: Game, e: GameEvent) => {
   }
 }
 
-/** Whether a lean frame leaves `p`'s trail out: a run's teammates, not this screen's own player. */
-const spared = (g: Game, viewer: Player, p: Player | undefined) => detail.lean && !g.versus && p !== viewer
+/**
+ * How much sparser `p`'s trail drops on this screen: drawing lean, half as
+ * often, and a run's teammates a quarter (the horde already fills a
+ * struggling phone's frame). Never left out: a trail is bought (WAV-165), and
+ * the pool keeps a share for trails (`TRAIL_SHARE`).
+ */
+const sparseness = (g: Game, viewer: Player, p: Player) => (!detail.lean ? 1 : !g.versus && p !== viewer ? 4 : 2)
 
 /**
  * One drawn frame of a game's effects, on the drawing clock `t` (seconds):
@@ -840,43 +926,23 @@ export const stepArenaFx = (g: Game, t: number) => {
     const slot = p.slot
     const look = shownLook(g, slot)
     readyEmote(g, p)
-    const visible = shows(viewer, p) && !spared(g, viewer, p)
     // An emote stops the moment its Pokémon moves or is hit.
     const e = playing(g, p)
     if (e && (p.moving || p.hurt > 0)) cut[slot] = e.at
-    if (!visible) continue
-    const trail = effectIn('trail', look.trail)
-    const rule = trail && TRAILS[trail.trail]
-    if (rule?.gap && p.moving) {
-      // A ribbon: a particle every `gap` px walked since the last one, at most a few a frame.
-      const from = (trailAt[slot] ??= { x: p.x, y: p.y, on: false })
-      if (!from.on) Object.assign(from, { x: p.x, y: p.y, on: true })
-      const d = Math.hypot(p.x - from.x, p.y - from.y)
-      const n = Math.min(8, Math.floor(d / (rule.gap * lean)))
-      for (let i = 1; i <= n; i++) rule.emit(from.x + ((p.x - from.x) * i) / n, from.y + ((p.y - from.y) * i) / n, slot, i)
-      if (n > 0 || d > 40) {
-        from.x = p.x
-        from.y = p.y
-      }
-    } else if (rule && p.moving) {
-      if ((trailIn[slot] = (trailIn[slot] ?? 0) - dt) <= 0) {
-        trailIn[slot] = rule.every * lean
-        trailN[slot] = (trailN[slot] ?? 0) + 1
-        rule.emit(p.x, p.y, slot, trailN[slot]!)
-      }
-    } else if (trailAt[slot]) trailAt[slot].on = false
+    if (!shows(viewer, p)) continue
+    stepTrail((trails[slot] ??= trailState()), effectIn('trail', look.trail)?.trail, p.x, p.y, p.moving, dt, slot, sparseness(g, viewer, p))
     const now = e && cut[slot] !== e.at ? e : null
     if (now) {
       const rule = FLOURISHES[now.def.flourish]
       if ((flourishIn[slot] = (flourishIn[slot] ?? 0) - dt) <= 0) {
         flourishIn[slot] = rule.every * lean
-        trailN[slot] = (trailN[slot] ?? 0) + 1
-        rule.emit(p.x, headOf(p), slot, trailN[slot]!)
+        flourishN[slot] = (flourishN[slot] ?? 0) + 1
+        rule.emit(p.x, headOf(p), slot, flourishN[slot]!)
       }
     }
   }
   stepParticles(dt)
-  for (const b of bursts) if (b.on && (b.age += dt) >= b.life) b.on = false
+  ageBursts(dt)
 }
 
 /** Whether this screen draws particle `i` now: its owner standing and not hidden from it. */
@@ -889,7 +955,7 @@ const particleShows = (g: Game, viewer: Player, i: number, visible: (x: number, 
 export const drawArenaFxGround = (ctx: Ctx, g: Game, t: number, visible: (x: number, y: number, m?: number) => boolean) => {
   if (match !== matchOf(g)) return
   const viewer = localPlayer(g)
-  for (const b of bursts) if (b.on && visible(b.x, b.y, 60)) drawBurstGround(ctx, b)
+  for (const b of P.bursts) if (b.on && visible(b.x, b.y, 60)) drawBurstGround(ctx, b)
   for (const p of g.players) {
     if (!shows(viewer, p)) continue
     const e = playing(g, p)
@@ -899,7 +965,7 @@ export const drawArenaFxGround = (ctx: Ctx, g: Game, t: number, visible: (x: num
     blitRing(ctx, 8 + k * 12, 1, '#f8d030', p.x, p.y)
     ctx.globalAlpha = 1
   }
-  for (let i = 0; i < count; i++) if (P.air[i] === 0 && particleShows(g, viewer, i, visible)) drawParticle(ctx, i, t)
+  for (let i = 0; i < P.count; i++) if (P.air[i] === 0 && particleShows(g, viewer, i, visible)) drawParticle(ctx, i, t)
   ctx.globalAlpha = 1
 }
 
@@ -907,8 +973,8 @@ export const drawArenaFxGround = (ctx: Ctx, g: Game, t: number, visible: (x: num
 export const drawArenaFxAir = (ctx: Ctx, g: Game, t: number, visible: (x: number, y: number, m?: number) => boolean) => {
   if (match !== matchOf(g)) return
   const viewer = localPlayer(g)
-  for (const b of bursts) if (b.on && visible(b.x, b.y, 120)) drawBurstAir(ctx, b, t)
-  for (let i = 0; i < count; i++) if (P.air[i] === 1 && particleShows(g, viewer, i, visible)) drawParticle(ctx, i, t)
+  for (const b of P.bursts) if (b.on && visible(b.x, b.y, 120)) drawBurstAir(ctx, b, t)
+  for (let i = 0; i < P.count; i++) if (P.air[i] === 1 && particleShows(g, viewer, i, visible)) drawParticle(ctx, i, t)
   ctx.globalAlpha = 1
 }
 
@@ -919,7 +985,7 @@ export const playBurst = (kind: BurstKind, x: number, y: number, team: number) =
 export const equippedEmote = (slot: number): EffectOf<'emote'> | null => effectIn('emote', lookOf(slot).emote)
 
 /** How many particles are alive now, for the dev console. */
-export const arenaFxStats = () => ({ particles: count, bursts: bursts.filter((b) => b.on).length, sheets: sheets.size })
+export const arenaFxStats = () => ({ particles: matchPool.count, trails: matchPool.trails, bursts: matchPool.bursts.filter((b) => b.on).length, sheets: sheets.size })
 
 /** The art circling a victory pose, by its emote's flourish. */
 const POSE_ART: Record<Flourish, () => readonly HTMLCanvasElement[]> = {
@@ -983,67 +1049,52 @@ export const victoryPose = (p: Player): { el: HTMLCanvasElement; dispose: () => 
 
 /* ---------------- The shop's stage ---------------- */
 
-/** The preview that owns the particle pool outside a match (the last to step). */
-let previewing: object | null = null
+/** Particles a preview's pool holds: one Pokémon's trail, flourish and bursts. */
+const PREVIEW_PARTICLES = 192
+
+/** Previews alive: the last one to go lets go of the emote sheets (when no match holds them). */
+let previews = 0
 
 /**
  * The gem shop's stage (`ui/gemShop.ts`): a look's effects around a Pokémon
  * on a canvas of its own, out of any match. Its trail drops behind it while it walks, its emote plays (the sheet facing the
  * camera, and the flourish) and a spawn, KO or goal effect plays on demand.
- * It borrows the match's particle pool, so it steps nothing while a match
- * holds it; the last preview to step owns it, and `dispose` lets go.
+ * Each preview has a pool of its own (`createPool`), so the Boutique's
+ * stages (the Vitrine's picks beside the one trying an item on) and a match
+ * never take each other's particles; `dispose` lets go.
  */
 export const createFxPreview = () => {
-  const me = {}
+  const pool = createPool(PREVIEW_PARTICLES)
+  const trail = trailState()
   let last = -1
-  let trailIn = 0
   let flourishIn = 0
   let n = 0
-  const ribbon = { x: 0, y: 0, on: false }
-  const own = () => {
-    if (match) return false
-    if (previewing !== me) {
-      previewing = me
-      count = 0
-      for (const b of bursts) b.on = false
-      last = -1
-    }
-    return true
-  }
+  let gone = false
+  previews++
   return {
     /**
      * Steps to the clock `t` (seconds): `dex` stands at (x, y) wearing
      * `look`, walking or not, `emoting` (its flourish throws) or not.
      */
     step: (look: Look, dex: number, x: number, y: number, moving: boolean, emoting: boolean, t: number) => {
-      if (!own()) return
       const dt = last < 0 ? 0 : Math.max(0, Math.min(0.1, t - last))
       last = t
       if (dt === 0) return
-      const trail = effectIn('trail', look.trail)
-      const rule = trail && TRAILS[trail.trail]
-      if (rule?.gap && moving) {
-        if (!ribbon.on) Object.assign(ribbon, { x, y, on: true })
-        const d = Math.hypot(x - ribbon.x, y - ribbon.y)
-        const k = Math.min(8, Math.floor(d / rule.gap))
-        for (let i = 1; i <= k; i++) rule.emit(ribbon.x + ((x - ribbon.x) * i) / k, ribbon.y + ((y - ribbon.y) * i) / k, 0, i)
-        if (k > 0) Object.assign(ribbon, { x, y })
-      } else if (rule && moving && (trailIn -= dt) <= 0) {
-        trailIn = rule.every
-        rule.emit(x, y, 0, ++n)
-      } else if (!moving) ribbon.on = false
-      const emote = emoting ? effectIn('emote', look.emote) : null
-      if (emote && (flourishIn -= dt) <= 0) {
-        flourishIn = FLOURISHES[emote.flourish].every
-        FLOURISHES[emote.flourish].emit(x, y - bodyOf(dex).bodyH, 0, ++n)
-      }
-      stepParticles(dt)
-      for (const b of bursts) if (b.on && (b.age += dt) >= b.life) b.on = false
+      within(pool, () => {
+        stepTrail(trail, effectIn('trail', look.trail)?.trail, x, y, moving, dt, 0, 1)
+        const emote = emoting ? effectIn('emote', look.emote) : null
+        if (emote && (flourishIn -= dt) <= 0) {
+          flourishIn = FLOURISHES[emote.flourish].every
+          FLOURISHES[emote.flourish].emit(x, y - bodyOf(dex).bodyH, 0, ++n)
+        }
+        stepParticles(dt)
+        ageBursts(dt)
+      })
     },
     /** Plays spawn, KO or goal effect `id` at (x, y), in the blue team's colors. */
     burst: (id: string | undefined, x: number, y: number) => {
       const def = effectIn('spawn', id) ?? effectIn('ko', id) ?? effectIn('goal', id)
-      if (def && own()) startBurst(def.burst, x, y, 0)
+      if (def) within(pool, () => startBurst(def.burst, x, y, 0))
     },
     /** What `dex` plays `seconds` into `look`'s emote (null: none, or its sheet still loading). */
     emote: (look: Look, dex: number, seconds: number) => {
@@ -1051,31 +1102,95 @@ export const createFxPreview = () => {
       return def ? emoteFrame(dex, def, def.once ? seconds % 2 : seconds) : null
     },
     /** Under the Pokémon: the trail, the bursts' rings and an emote's aura (`emoting` since `at`). */
-    drawGround: (ctx: Ctx, look: Look, x: number, y: number, emoting: number | null) => {
-      if (previewing !== me) return
-      for (const b of bursts) if (b.on) drawBurstGround(ctx, b)
-      if (emoting !== null && effectIn('emote', look.emote)?.flourish === 'aura') {
-        const k = (emoting * 2) % 1
-        ctx.globalAlpha = 1 - k
-        blitRing(ctx, 8 + k * 12, 1, '#f8d030', x, y)
-      }
-      for (let i = 0; i < count; i++) if (P.air[i] === 0) drawParticle(ctx, i, last)
-      ctx.globalAlpha = 1
-    },
+    drawGround: (ctx: Ctx, look: Look, x: number, y: number, emoting: number | null) =>
+      within(pool, () => {
+        for (const b of P.bursts) if (b.on) drawBurstGround(ctx, b)
+        if (emoting !== null && effectIn('emote', look.emote)?.flourish === 'aura') {
+          const k = (emoting * 2) % 1
+          ctx.globalAlpha = 1 - k
+          blitRing(ctx, 8 + k * 12, 1, '#f8d030', x, y)
+        }
+        for (let i = 0; i < P.count; i++) if (P.air[i] === 0) drawParticle(ctx, i, last)
+        ctx.globalAlpha = 1
+      }),
     /** Over the Pokémon: the bursts and the flourishes. */
-    drawAir: (ctx: Ctx, t: number) => {
-      if (previewing !== me) return
-      for (const b of bursts) if (b.on) drawBurstAir(ctx, b, t)
-      for (let i = 0; i < count; i++) if (P.air[i] === 1) drawParticle(ctx, i, t)
-      ctx.globalAlpha = 1
-    },
-    /** Lets go of the pool and the emote sheets (unless a match took them meanwhile). */
+    drawAir: (ctx: Ctx, t: number) =>
+      within(pool, () => {
+        for (const b of P.bursts) if (b.on) drawBurstAir(ctx, b, t)
+        for (let i = 0; i < P.count; i++) if (P.air[i] === 1) drawParticle(ctx, i, t)
+        ctx.globalAlpha = 1
+      }),
+    /** How many particles its pool holds now, for tests and the dev console. */
+    particles: () => pool.count,
+    /** Lets go of its pool and, the last preview to go with no match on, of the emote sheets. */
     dispose: () => {
-      if (previewing !== me) return
-      previewing = null
-      if (!match) resetArenaFx()
+      if (gone) return
+      gone = true
+      clearPool(pool)
+      if (--previews === 0 && !match) resetArenaFx()
     },
   }
 }
 
 export type FxPreview = ReturnType<typeof createFxPreview>
+
+/* ---------------- The Poké Realm's trails ---------------- */
+
+/** Particles a Realm screen's trails hold at most: a full city walking. */
+const REALM_PARTICLES = 256
+
+/** One of the Realm's walkers, as `createTrailLayer` reads them. */
+export type TrailWalker = { x: number; y: number; moving: boolean; look: Look }
+
+/**
+ * The Poké Realm's trails (`ui/realm.ts`): every trainer's look's trail
+ * (`SLOT_MODES` shows it there) drops behind its Pokémon as it walks, in a
+ * pool of the screen's own. `step` takes the room and everyone in it by id
+ * (a new room clears the ground; those gone are forgotten), `draw` puts the
+ * particles on the ground, under the trainers.
+ */
+export const createTrailLayer = () => {
+  const pool = createPool(REALM_PARTICLES)
+  const walkers = new Map<number, { trail: TrailState; seen: number }>()
+  let room = ''
+  let last = -1
+  let tick = 0
+  return {
+    step: (at: string, who: ReadonlyMap<number, TrailWalker>, t: number) => {
+      if (at !== room) {
+        room = at
+        clearPool(pool)
+        walkers.clear()
+      }
+      const dt = last < 0 ? 0 : Math.max(0, Math.min(0.1, t - last))
+      last = t
+      if (dt === 0) return
+      tick++
+      const sparse = detail.lean ? 2 : 1
+      within(pool, () => {
+        for (const [id, w] of who) {
+          const kind = effectIn('trail', w.look.trail)?.trail
+          let mine = walkers.get(id)
+          if (!mine && kind) walkers.set(id, (mine = { trail: trailState(), seen: tick }))
+          if (!mine) continue
+          mine.seen = tick
+          stepTrail(mine.trail, kind, w.x, w.y, w.moving, dt, 0, sparse)
+        }
+        stepParticles(dt)
+      })
+      for (const [id, mine] of walkers) if (mine.seen !== tick) walkers.delete(id)
+    },
+    /** The particles on the ground, the camera at (camX, camY). */
+    draw: (ctx: Ctx, camX: number, camY: number, t: number) => {
+      if (pool.count === 0) return
+      ctx.save()
+      ctx.translate(-camX, -camY)
+      within(pool, () => {
+        for (let i = 0; i < P.count; i++) drawParticle(ctx, i, t)
+      })
+      ctx.restore()
+    },
+    /** How many particles it holds now, for the dev console. */
+    particles: () => pool.count,
+  }
+}

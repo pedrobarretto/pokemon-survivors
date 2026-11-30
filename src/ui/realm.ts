@@ -53,6 +53,7 @@ import { setRealmJukebox, setRealmRoom } from '../realmMusic'
 import { drawJoystick } from '../render/joystick'
 import { drawTownGround, drawTownOverhead, labelTop, townPieces } from '../render/realmArt'
 import { GROVE_HOST } from '../render/realmLayout'
+import { createTrailLayer } from '../render/arenaFx'
 import { drawEmoteBubble, drawScreenGlow, drawTrainer, emoting, headOf, realmIconUrl, type TrainerView } from '../render/realmScene'
 import { loadSpecies, portraitUrl } from '../render/sprites'
 import { titleChip } from './arenaTitle'
@@ -631,6 +632,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     let pending: UsePiece | null = null
     let cam = { x: 0, y: 0 }
     let clock = 0
+    /** The looks' trails behind everyone walking here. */
+    const trailFx = createTrailLayer()
     /** The Game Corner's stairs to the Hideout: null closed, else the `clock` they started opening (-Infinity: open as the trainer came in). */
     let stairs: number | null = null
     /** A room the trainer is walking to on its own (the Hora's banner), and the corners left to walk through in this one. */
@@ -1481,6 +1484,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         const benched = town !== null && isPerchAct(tr.av.act) ? tr.y + 24 : undefined
         views.push(seat ? { ...tr, sortY: seat.sortY } : benched !== undefined ? { ...tr, sortY: benched } : tr)
       }
+      // The looks' trails, on the ground under everyone.
+      trailFx.step(room, trainers, clock)
+      trailFx.draw(ctx, cam.x, cam.y, clock)
       const pieces = [
         ...(town ? townPieces(town, exterior) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, v, cam.x, cam.y, clock) })),

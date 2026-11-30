@@ -62,8 +62,34 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Sur iPad et mobile, le jeu a maintenant un plafond pour les calques de dessin qu’il garde : près de lui, il libère d’abord ce qui ne s’affiche plus depuis quelques secondes et réduit les effets des attaques. Dans une vague de boss en cauchemar avec plus de 200 projectiles à l’écran, ils restent sous 150, là où ils dépassaient 190 et où le jeu se fermait.',
         zh: '在 iPad 和手機上，遊戲保留的繪圖圖層現在有上限：接近上限時，會先釋放幾秒沒出現的東西，並縮小攻擊特效。在惡夢難度的頭目波、畫面上超過 200 個飛行道具時，圖層維持在 150 以下；以前會超過 190，遊戲就關掉了。',
       },
+      {
+        pt: 'Os rastros voltaram a aparecer na prévia da Boutique: na aba Loja, com as escolhas do dia ao lado, o Pokémon andava sem rastro nenhum. E agora eles aparecem também no Poké Realm, atrás de quem anda com um.',
+        en: 'Trails show again in the Boutique’s preview: on the Shop tab, with the day’s picks beside it, the Pokémon walked with no trail at all. And they now show in the Poké Realm too, behind whoever walks with one.',
+        es: 'Los rastros vuelven a aparecer en la vista previa de la Boutique: en la pestaña Tienda, con las elecciones del día al lado, el Pokémon caminaba sin ningún rastro. Y ahora también aparecen en el Poké Realm, detrás de quien camina con uno.',
+        fr: 'Les traînées réapparaissent dans l’aperçu de la Boutique : dans l’onglet Boutique, avec les choix du jour à côté, le Pokémon marchait sans aucune traînée. Et elles apparaissent maintenant aussi dans le Poké Realm, derrière ceux qui marchent avec une.',
+        zh: '精品服飾店預覽裡的軌跡又出現了：在商店分頁、旁邊有今日精選時，寶可夢走路完全沒有軌跡。現在 Poké Realm 裡也看得到軌跡，跟在裝備軌跡的人身後。',
+      },
     ],
     changes: [
+      {
+        title: { pt: 'Rastros', en: 'Trails', es: 'Rastros', fr: 'Traînées', zh: '軌跡' },
+        notes: [
+          {
+            pt: 'Cada prévia da Boutique tem agora as suas próprias partículas: antes, as prévias da Loja dividiam as mesmas e uma apagava as das outras a cada quadro, então nenhum rastro chegava a aparecer.',
+            en: 'Each Boutique preview now has particles of its own: before, the Shop’s previews shared the same ones and each wiped the others’ every frame, so no trail ever got to show.',
+            es: 'Cada vista previa de la Boutique tiene ahora sus propias partículas: antes, las vistas previas de la Tienda compartían las mismas y cada una borraba las de las otras en cada fotograma, así que ningún rastro llegaba a aparecer.',
+            fr: 'Chaque aperçu de la Boutique a maintenant ses propres particules : avant, les aperçus de l’onglet Boutique partageaient les mêmes et chacun effaçait celles des autres à chaque image, si bien qu’aucune traînée n’apparaissait.',
+            zh: '精品服飾店的每個預覽現在都有自己的粒子：以前商店分頁的預覽共用同一組，每一格畫面都會互相清掉，所以軌跡從來顯示不出來。',
+          },
+          {
+            pt: 'Em celulares que estão sofrendo para manter o jogo fluido, os rastros ficam mais leves em vez de sumir, inclusive os dos colegas no co-op, e os efeitos da Arena nunca tiram o espaço deles.',
+            en: 'On phones struggling to keep the game smooth, trails get lighter instead of disappearing, teammates’ in co-op included, and the Arena’s effects never take their room.',
+            es: 'En celulares que luchan por mantener el juego fluido, los rastros se vuelven más ligeros en lugar de desaparecer, incluidos los de los compañeros en el cooperativo, y los efectos de la Arena nunca les quitan su espacio.',
+            fr: 'Sur les téléphones qui peinent à garder le jeu fluide, les traînées s’allègent au lieu de disparaître, y compris celles des coéquipiers en coop, et les effets de l’Arène ne leur prennent jamais leur place.',
+            zh: '在跑不太順的手機上，軌跡會變得比較淡而不是消失，合作模式裡隊友的也一樣，競技場的特效也不會佔掉它們的位置。',
+          },
+        ],
+      },
       {
         title: { pt: 'Black Friday no lobby', en: 'Black Friday in the lobby', es: 'Black Friday en el lobby', fr: 'Black Friday dans le lobby', zh: '大廳的黑色星期五' },
         notes: [
