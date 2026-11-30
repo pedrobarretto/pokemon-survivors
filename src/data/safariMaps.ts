@@ -53,8 +53,8 @@ export const PLAZA = {
 /**
  * Where the plaza's tall pieces would hide a walker whole, as `[x0, y0, x1, y1]` in
  * vertices: behind the booth and the notice board, down to each one's base, and
- * under the arch's thatch or tucked behind its east post and palm. It stays walkable, since the marsh's only way to its
- * west grass runs behind the booth; the walker shows through instead (`behindPlaza`).
+ * under the arch's thatch or tucked behind its east post and palm. It stays walkable; the walker shows through
+ * instead (`behindPlaza`).
  */
 export const PLAZA_BEHIND = [
   [14.25, 25.75, 19.7, 31],
@@ -105,12 +105,16 @@ export const SAFARI_MAPS: Record<SafariHabitat, SafariMapDef> = {
       { put: 'tall', oval: [32.5, 9, 5, 3.8], rough: 0.8 },
       { put: 'tall', oval: [21, 15.5, 3.3, 1.8], rough: 0.4 },
       ...PLAZA_PAINT,
+      // The plaza is walled by the woods either side, so the way in is the arch and the island's bridges.
+      { put: 'forest', trail: [[15.5, 27.6], [12.5, 27.6], [12, 34]], width: 2 },
+      { put: 'forest', trail: [[31.5, 27.8], [31, 34]], width: 2 },
     ],
     bridges: [
       { x0: 21, y0: 18.5, x1: 21, y1: 27.5 },
       { x0: 8, y0: 14.5, x1: 8, y1: 21 },
       { x0: 33, y0: 13.8, x1: 33, y1: 19 },
-      { x0: 15.5, y0: 15.5, x1: 26.5, y1: 15.5 },
+      // Across the island, from the west shore to the east bridge.
+      { x0: 10, y0: 15.5, x1: 33, y1: 15.5 },
     ],
     props: [['tree', 6, 28], ['tree2', 36, 28], ['accent', 14, 23], ['accent', 28.5, 25]],
     scatter: { tree: 6, tree2: 6, rock: 3, shrub: 12, accent: 6 },

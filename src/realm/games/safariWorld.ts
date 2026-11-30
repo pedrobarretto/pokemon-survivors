@@ -125,6 +125,8 @@ export const buildWorld = (def: SafariMapDef): SafariWorld => {
   for (const [x, y, solid] of [[PLAZA.kiosk.x, PLAZA.kiosk.y, 26], [PLAZA.ranger.x, PLAZA.ranger.y, 9], [PLAZA.board.x, PLAZA.board.y, 12], [PLAZA.gate.x - PLAZA.gate.posts, PLAZA.gate.y, 8], [PLAZA.gate.x + PLAZA.gate.posts, PLAZA.gate.y, 8]] as const) props.push({ kind: 'blocker', x: x * TILE, y: y * TILE, solid })
   const open = (x: number, y: number) => terrain[vertexAt(x, y)] === TERRAIN.ground && Math.hypot(x - PLAZA.spawn.x, y - PLAZA.spawn.y) > 10
   const clearOf = (x: number, y: number, gap: number) => props.every((p) => Math.hypot(p.x - x, p.y - y) >= gap)
+  // Nothing scattered stands on a bridge's planks or at its ends, where it would snag a walker crossing.
+  const offBridges = (x: number, y: number, solid: number) => def.bridges.every((b) => segDistance(x, y, b.x0 * TILE, b.y0 * TILE, b.x1 * TILE, b.y1 * TILE) >= solid + TILE * 1.5)
   for (const kind of ['tree', 'tree2', 'rock', 'shrub', 'accent'] as const) {
     let left = def.scatter[kind] ?? 0
     for (let tries = 0; left > 0 && tries < 400; tries++) {
@@ -132,7 +134,7 @@ export const buildWorld = (def: SafariMapDef): SafariWorld => {
       const vy = 2 + Math.floor(next() * (MAP_H - 4))
       const x = (vx + next() * 0.6 - 0.3) * TILE
       const y = (vy + next() * 0.6 - 0.3) * TILE
-      if (!open(vx, vy) || !clearOf(x, y, kind.startsWith('tree') ? 44 : 26)) continue
+      if (!open(vx, vy) || !clearOf(x, y, kind.startsWith('tree') ? 44 : 26) || !offBridges(x, y, SOLID[kind])) continue
       props.push({ kind, x, y, solid: SOLID[kind] })
       left -= 1
     }
