@@ -67,6 +67,7 @@ import { rateLimiter } from './rateLimit'
 import { rulesVerdict } from './rulesGrace'
 import type { SupporterStore } from './supporters'
 import { SUGGESTION_ID, type SuggestionStore } from './suggestions'
+import { requestIp } from './clientIp'
 import { abacateDonation, abacateGems, patreonCharge, patreonMember, stripeDonation, stripeGems, verifyAbacate, verifyPatreon, verifyStandard, verifyStripe } from './webhooks'
 
 export type AppDeps = {
@@ -141,14 +142,6 @@ const SITE_PATH = /^\/[a-z0-9/-]{0,40}$/
 
 /** A donation's `ref`: our uuid (`POST /donations`) or a Stripe Payment Link's Checkout Session id (from before). */
 const DONATION_REF = /^(?:[0-9a-f-]{36}|cs_(?:test|live)_[A-Za-z0-9]{10,200})$/
-
-/**
- * Who's asking, for a rate limit: the address the proxy (Traefik) saw. It
- * sets `X-Real-IP` itself and adds the address to the end of
- * `X-Forwarded-For`, so a client can't pick its own by sending either.
- */
-export const clientIp = (realIp: string | undefined, forwarded: string | undefined) =>
-  realIp?.trim() || forwarded?.split(',').at(-1)?.trim() || 'unknown'
 
 /** What a hand-sent gift answers when it doesn't go, by `SendOutcome`. */
 const SEND_ERRORS = { unknown: 404, 'bad request': 400 } as const
@@ -545,7 +538,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.get('/players', auth, async (c) => {
     const prefix = parseHandlePrefix(c.req.query('q'))
     if (!prefix) return c.json({ players: [] })
-    if (!friends.takeSearch(c.var.userId, clientIp(c.req.header('X-Real-IP'), c.req.header('X-Forwarded-For')))) return c.json({ error: 'too many searches' }, 429)
+    if (!friends.takeSearch(c.var.userId, requestIp((name) => c.req.header(name)))) return c.json({ error: 'too many searches' }, 429)
     return c.json({ players: await friends.search(prefix, c.var.userId) })
   })
 
@@ -617,7 +610,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     const typed = isRecord(body) && typeof body.handle === 'string' ? body.handle.trim() : ''
     const handle = typed ? parseHandle(typed) : null
     if (typed && !handle) return c.json({ error: 'no such player' }, 400)
-    if (!donations.take([clientIp(c.req.header('X-Real-IP'), c.req.header('X-Forwarded-For'))], Date.now())) return c.json({ error: 'too many checkouts' }, 429)
+    if (!donations.take([requestIp((name) => c.req.header(name))], Date.now())) return c.json({ error: 'too many checkouts' }, 429)
     const origin = c.req.header('Origin')
     const base = origin && allowedOrigin(origin) ? origin : SITE
     const page = isRecord(body) && typeof body.page === 'string' && SITE_PATH.test(body.page) ? body.page : '/'
@@ -916,7 +909,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.post('/bug-reports', maybeAuth, bodyLimit({ maxSize: 32 * 1024 }), async (c) => {
     const report = parseBugReport(await json(c))
     if (!report) return c.json({ error: 'expected { text, tech? }' }, 400)
-    const submitted = await bugReports.submit(report, { userId: c.var.userId, ip: clientIp(c.req.header('X-Real-IP'), c.req.header('X-Forwarded-For')) })
+    const submitted = await bugReports.submit(report, { userId: c.var.userId, ip: requestIp((name) => c.req.header(name)) })
     return submitted.ok ? c.json({ id: submitted.id }, 201) : c.json({ error: 'too many reports' }, 429)
   })
 
