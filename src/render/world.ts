@@ -1,4 +1,4 @@
-import { canvasCache, context2d, createCanvas, fromStrings, type Palette } from '../engine/pixelart'
+import { canvasCache, canvasRoom, context2d, createCanvas, fromStrings, onCanvasPressure, type Palette } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 import type { BiomeId } from '../data/biomes'
 import type { BiomeSample } from '../game/biomeMap'
@@ -13,7 +13,12 @@ const CHUNK = 256
 const TILE = 16
 const SEED = 1996
 /** How far past the view's edges (px) the ground is built ahead of time (`warmScenery` passes it). */
-export const GROUND_LOOKAHEAD = 128
+const GROUND_LOOKAHEAD = 128
+/** The same on a phone or an iPad (`canvasRoom.compact`): its small view walks into it slower, and it keeps 12 chunks instead of 16 (3 MB). */
+const GROUND_LOOKAHEAD_COMPACT = 64
+
+/** How far ahead of the view the ground is built and kept now. */
+export const groundLookahead = () => (canvasRoom.compact ? GROUND_LOOKAHEAD_COMPACT : GROUND_LOOKAHEAD)
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
@@ -655,12 +660,36 @@ const chunkKey = (map: GroundMap, cx: number, cy: number) => `${map.key}:${cx},$
 /** Chunks a span of `size` px can touch along one axis. */
 const across = (size: number) => Math.ceil(size / CHUNK) + 1
 
+/** Chunks kept past the view and its lookahead, so walking back and forth doesn't rebuild: none on a phone or an iPad (`canvasRoom`). */
+const SPARE_CHUNKS = 4
+
 /**
  * How many chunks stay cached for a `w`×`h` view: the view and its lookahead,
- * and a few spare, so walking back and forth doesn't rebuild. About 16 (4 MB) on a phone.
+ * and a few spare on a desktop. About 16 (4 MB) on a phone.
  */
-const capFor = (w: number, h: number) => across(w + GROUND_LOOKAHEAD * 2) * across(h + GROUND_LOOKAHEAD * 2) + 4
+const capFor = (w: number, h: number) => {
+  seen = across(w + groundLookahead() * 2) * across(h + groundLookahead() * 2)
+  return seen + (canvasRoom.compact || canvasRoom.pressed ? 0 : SPARE_CHUNKS)
+}
+/** The chunks the last view and its lookahead touch (`capFor`). */
+let seen = 0
 let cap = capFor(480, 270)
+
+/** Whether the ground was drawn since the last trim under the canvas budget's pressure. */
+let drawnSinceTrim = false
+
+// Under the canvas budget's pressure the spares go now, least recently drawn first, freed: only the
+// cache draws from them, within a frame. Not drawn since the last check (a rift, a raid or a place
+// stands in for the map), they all go: walking back out builds the view's again.
+onCanvasPressure(() => {
+  const keep = drawnSinceTrim ? seen : 0
+  drawnSinceTrim = false
+  for (const [key, chunk] of chunks) {
+    if (chunks.size <= keep) break
+    chunks.delete(key)
+    chunk.width = chunk.height = 0
+  }
+})
 
 /**
  * Least recently used goes first: a hit moves the chunk to the back, so on-screen chunks are
@@ -699,6 +728,7 @@ const chunkSpan = (camX: number, camY: number, w: number, h: number) => ({
  */
 export const drawGround = (ctx: CanvasRenderingContext2D, camX: number, camY: number, w: number, h: number, map: GroundMap = MEADOW_GROUND) => {
   cap = capFor(w, h)
+  drawnSinceTrim = true
   const { x0, y0, x1, y1 } = chunkSpan(camX, camY, w, h)
   for (let cy = y0; cy <= y1; cy++) {
     for (let cx = x0; cx <= x1; cx++) ctx.drawImage(chunkAt(map, cx, cy), cx * CHUNK - camX, cy * CHUNK - camY)

@@ -14,7 +14,8 @@ import type { Vec } from './engine/math'
 import { currentTheme, duckMusic, playTheme, type ThemeId } from './engine/music'
 import { devLobbyTheme, leaveLobby, lobbyTheme } from './lobbyMusic'
 import { advancePacer, pacer, resetPacer } from './engine/pacing'
-import { canvasLosses, canvasRestored, checkCanvases, context2d, drawThrew, dropLobbyArt, heldCanvases, heldCanvasesBy, onCanvasReset, readPixels, resetCanvases, sweepArt, wipeCanvases } from './engine/pixelart'
+import { budgetStats, CANVAS_BUDGETS, canvasBudget, canvasLosses, canvasRestored, canvasRoom, checkCanvases, context2d, drawThrew, dropLobbyArt, heldCanvases, heldCanvasesBy, holdCanvasBudget, onCanvasReset, readPixels, resetCanvases, setCanvasBudget, sweepArt, wipeCanvases } from './engine/pixelart'
+import { isIos } from './ui/installOffer'
 import { frameStats, recentFrameMs, recordFrame, resetRunFrames, runFrames } from './engine/frameStats'
 import { fitView, pickViewport } from './engine/viewport'
 import { syncLaunchGap } from './ui/uiScale'
@@ -447,6 +448,22 @@ setInterval(() => {
   if (ctx.isContextLost?.()) freshCanvas()
   else checkGameCanvas()
 }, 3000)
+
+/**
+ * Phones and iPads hold the caches' canvases under the compact budget and draw their effects' caches
+ * smaller (`canvasRoom.compact`): a coarse pointer, iOS (iPadOS's Safari says Macintosh), or a
+ * browser that tells of 4 GB or less. Their tabs died in boss waves past 190 canvases.
+ */
+const compactDevice =
+  matchMedia('(pointer: coarse)').matches ||
+  isIos(navigator.userAgent, navigator.maxTouchPoints) ||
+  ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4
+setCanvasBudget(compactDevice ? CANVAS_BUDGETS.compact : CANVAS_BUDGETS.full, compactDevice)
+/** Milliseconds between checks of the canvas budget (`holdCanvasBudget`); a burst of new canvases brings one forward. */
+const BUDGET_CHECK = 2000
+setInterval(() => {
+  if (!document.hidden) holdCanvasBudget()
+}, BUDGET_CHECK)
 
 /**
  * A held frame (paused, a level-up, any menu over a run) draws only when something asks for it,
@@ -5991,7 +6008,8 @@ if (import.meta.env.DEV) {
       // Sheets loaded (their decoded MB now and at peak; `true` starts a new peak) and frame silhouettes cached right now (`render/sprites.ts`).
       sprites: (resetPeak = false) => ({ ...spriteMemory(resetPeak), overlays: overlayStats(), dressed: wearMemory(resetPeak) }),
       // The canvases each cache holds now (`heldCanvasesBy`), heaviest first, and their sum (`heldCanvases`, the crash report's numbers).
-      canvases: () => ({ total: heldCanvases(), by: heldCanvasesBy() }),
+      // The budget they're held under (`holdCanvasBudget`), the room the caches give themselves (`canvasRoom`) and what the checks did.
+      canvases: () => ({ total: heldCanvases(), by: heldCanvasesBy(), budget: canvasBudget(), room: { ...canvasRoom }, checks: { ...budgetStats } }),
       coop: devCoop,
       realm: devRealm,
       versus: devVersus,

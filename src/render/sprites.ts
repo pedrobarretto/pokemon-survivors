@@ -3,7 +3,7 @@ import { bodyOf, type Body } from '../data/bodies'
 import type { MegaForm } from '../data/megas'
 import type { LegendForm } from '../data/legends'
 import manifest from '../data/sprites.generated.json'
-import { createCanvas, context2d, drawable, fromStrings, onCanvasReset } from '../engine/pixelart'
+import { canvasRoom, createCanvas, context2d, drawable, fromStrings, onCanvasPressure, onCanvasReset } from '../engine/pixelart'
 import { sheetsLocked } from '../game/communityGoal'
 import type { Dir8 } from '../engine/math'
 import { detail, type SafeLevel } from './quality'
@@ -227,6 +227,13 @@ const SHELF_SLACK = 6
 export const OVERLAY_PAGES = 8
 /** Pages kept at most at each safe mode level (`detail.safe`): half the memory, then a quarter, for some silhouettes redone on a crowded screen. */
 const SAFE_OVERLAY_PAGES = [OVERLAY_PAGES, 4, 2] as const satisfies Record<SafeLevel, number>
+/** Pages kept at most on a phone or an iPad, and under the canvas budget's pressure (`canvasRoom`). */
+const COMPACT_OVERLAY_PAGES = 5
+const PRESSED_OVERLAY_PAGES = 3
+
+/** The pages silhouettes may take now: the least of the safe mode's, the device's and the canvas budget's. */
+const overlayCap = () =>
+  Math.min(SAFE_OVERLAY_PAGES[detail.safe], canvasRoom.pressed ? PRESSED_OVERLAY_PAGES : canvasRoom.compact ? COMPACT_OVERLAY_PAGES : OVERLAY_PAGES)
 
 /** Sweeps (`sweepSprites`) a silhouette stays undrawn before it's dropped; a page left empty is freed. */
 const OVERLAY_IDLE = 10
@@ -309,7 +316,7 @@ const spot = (w: number, h: number): { shelf: Shelf; x: number } | null => {
     }
   }
   let page = pages.find((p) => p.top + h <= PAGE)
-  if (!page && pages.length < SAFE_OVERLAY_PAGES[detail.safe]) {
+  if (!page && pages.length < overlayCap()) {
     const canvas = createCanvas(PAGE, PAGE)
     page = { canvas, ctx: context2d(canvas), shelves: [], top: 0, count: 0 }
     pages.push(page)
@@ -413,7 +420,15 @@ const boxOf = (o: Overlay) => {
   return { x, y, w, h }
 }
 
-/** Packs the silhouettes made since the last task into pages, which no frame is drawing from now, and frees their loose canvases. */
+/**
+ * Silhouettes made in one frame past which they're packed at once rather than after it (half as
+ * many under the canvas budget's pressure, `canvasRoom.pressed`): a crowd
+ * flashing white all at once is a canvas each until then. Writing a page the frame already drew
+ * from costs a copy of it, only in such a burst.
+ */
+const LOOSE_MAX = 12
+
+/** Packs the silhouettes made since the last task into pages, which no frame is drawing from now (past `LOOSE_MAX`, at once), and frees their loose canvases. */
 const pack = () => {
   packing = false
   for (const o of toPack) {
@@ -478,7 +493,8 @@ const overlay = (sheet: Sheet, col: number, row: number, color: string, ring = f
   const fresh: Overlay = { sheet, key, col, row, ring, shelf: null, x: 0, ox: 0, oy: 0, w: fw, h: fh, loose, seen: epoch, older: null, newer: null }
   ;(sheet.overlays ??= new Map()).set(key, fresh)
   toPack.push(fresh)
-  if (!packing) {
+  if (toPack.length >= (canvasRoom.pressed ? LOOSE_MAX / 2 : LOOSE_MAX)) pack()
+  else if (!packing) {
     packing = true
     setTimeout(pack, 0)
   }
@@ -505,6 +521,11 @@ const sweepOverlays = () => {
   while (oldest && oldest.seen < epoch - OVERLAY_IDLE) evict(oldest)
   for (const page of [...pages]) if (page.count === 0) freePage(page)
 }
+
+// Under the canvas budget's pressure the least recently drawn pages go, down to the pressed cap.
+onCanvasPressure(() => {
+  while (pages.length > overlayCap()) freePage(oldest?.shelf?.page ?? pages[0]!)
+})
 
 /** The silhouette pages right now, for the dev console. */
 export const overlayStats = () => {

@@ -13,6 +13,7 @@ export const createCanvas = (w: number, h: number) => {
   c.height = Math.max(1, Math.ceil(h))
   // A cache's canvas may come back blank on its own (a GPU reset need not reach the game's canvas): it redraws them all.
   c.addEventListener('contextrestored', canvasRestored)
+  noteCanvasMade()
   return c
 }
 
@@ -249,11 +250,13 @@ const freeIfCanvas = (v: unknown) => {
 
 /**
  * `cache`'s value for `key`, made by `make` the first time, in a cache that keeps at most `max`
- * values: the one asked for least recently goes (a canvas freed now). For caches keyed by sizes
+ * values (half of them, at least 2, under the canvas budget's pressure, `canvasRoom.pressed`):
+ * the one asked for least recently goes (a canvas freed now). For caches keyed by sizes
  * that change from cast to cast (a beam's width, a patch's radius): without a cap a late run
  * kept a canvas for every width it ever drew. Only for values drawn at once and never kept.
  */
-export const remember = <K, V>(cache: Map<K, V>, key: K, max: number, make: () => V): V => {
+export const remember = <K, V>(cache: Map<K, V>, key: K, most: number, make: () => V): V => {
+  const max = canvasRoom.pressed ? Math.max(2, Math.ceil(most / 2)) : most
   if (cache.has(key)) {
     const hit = cache.get(key) as V
     cache.delete(key)
@@ -426,9 +429,15 @@ export const canvasCache = <K, V>(scope: ArtScope = 'shared') => {
 /** Sweeps so far (`sweepArt`): the clock `lazy` art is stamped with when asked for. */
 let artSweeps = 0
 const idleArt: Array<(before: number) => void> = []
+/** The `lazy` art the canvas budget may let go of early (`holdCanvasBudget`): all of it but the `spared`. */
+const budgetedArt: Array<(before: number) => void> = []
 
-/** Builds a value holding canvases on first use, and again after a GPU reset, once `sweepArt` let it go or (the lobby's) as a run starts (a fight's, as it ends). */
-export const lazy = <T>(build: () => T, scope: ArtScope = 'shared') => {
+/**
+ * Builds a value holding canvases on first use, and again after a GPU reset, once `sweepArt` let it go or (the lobby's) as a run starts (a fight's, as it ends).
+ * `spared` art is never let go of early by the canvas budget (`holdCanvasBudget`), only by the sweeps: the
+ * cosmetics a player paid for (an equipped trail, the Boutique's preview) never draw thinner to make room.
+ */
+export const lazy = <T>(build: () => T, scope: ArtScope = 'shared', spared = false) => {
   let value: T | undefined
   let used = 0
   onCanvasReset(
@@ -436,9 +445,11 @@ export const lazy = <T>(build: () => T, scope: ArtScope = 'shared') => {
     () => value,
     scope,
   )
-  idleArt.push((before) => {
+  const drop = (before: number) => {
     if (used < before) value = undefined
-  })
+  }
+  idleArt.push(drop)
+  if (!spared) budgetedArt.push(drop)
   return () => {
     used = artSweeps
     return (value ??= build())
@@ -452,8 +463,141 @@ export const lazy = <T>(build: () => T, scope: ArtScope = 'shared') => {
  */
 export const sweepArt = (idle: number) => {
   artSweeps++
-  const before = artSweeps - idle
-  for (const drop of idleArt) drop(before)
+  for (const drop of idleArt) drop(artSweeps - idle)
+}
+
+/** Lets go of the budgeted `lazy` art (not `spared`) last asked for before sweep `before`, without moving the sweeps' clock. */
+const dropIdleArt = (before: number) => {
+  for (const drop of budgetedArt) drop(before)
+}
+
+/* ---------- The canvas budget ---------- */
+
+/** How many canvases the caches may hold (`heldCanvases`), and their pixels in bytes. */
+export type CanvasBudget = { canvases: number; bytes: number }
+
+const MB = 1024 * 1024
+
+/**
+ * The caps the caches are held under (`holdCanvasBudget`). iPads' and phones' tabs died in
+ * nightmare boss waves with 200 shots on screen, holding 190-odd canvases (29 MB, peaks of 227
+ * and 36 MB): `compact` is theirs. Its bytes leave room for what can't go while it's on screen:
+ * two biomes' terrain where regions meet (13 MB) and the ground under the view (4 MB). `full`
+ * is a desktop's, whose bigger screen keeps more ground and terrain around it.
+ */
+export const CANVAS_BUDGETS = {
+  compact: { canvases: 150, bytes: 24 * MB },
+  full: { canvases: 240, bytes: 48 * MB },
+} as const satisfies Record<string, CanvasBudget>
+
+/**
+ * Shares of the caps: past `shed` of either the caches start letting go (a check only comes every
+ * so often, so it acts before the cap, not on it); the pressure lifts once both are back under
+ * `relief`, and not before `hold` ms since it last shed, so it doesn't flicker on and off at the line.
+ */
+export const BUDGET = { shed: 0.85, relief: 0.7, hold: 30_000 } as const
+
+/**
+ * What the caches read to size themselves. `compact` (phones and iPads, `setCanvasBudget`): fewer
+ * atlas pages, big shapes and silhouette pages, the ground built less far ahead and no spare
+ * chunks. `pressed` (the held canvases near the budget, `holdCanvasBudget`): fewer big shapes and
+ * silhouette pages again, and terrain built and kept only close to the screen.
+ */
+export const canvasRoom = { compact: false, pressed: false }
+
+/** Whether `held` is past the budget's `shed` share (`near`), and whether it's back under its `relief` share (`relieved`). */
+export const budgetVerdict = (held: CanvasBudget, budget: CanvasBudget) => ({
+  near: held.canvases > budget.canvases * BUDGET.shed || held.bytes > budget.bytes * BUDGET.shed,
+  relieved: held.canvases <= budget.canvases * BUDGET.relief && held.bytes <= budget.bytes * BUDGET.relief,
+})
+
+/** How each cache trims itself down to its pressed size (`onCanvasPressure`). */
+const pressureSheds: Array<() => void> = []
+
+/** Registers how a cache trims itself to what it may hold while `canvasRoom.pressed`, run as the pressure comes on (and on each check under it). */
+export const onCanvasPressure = (shed: () => void) => {
+  pressureSheds.push(shed)
+}
+
+let budget: CanvasBudget | null = null
+/** Canvases made since the last check, and when it ran (`performance.now()` ms). */
+let madeSince = 0
+let checkedAt = -Infinity
+let pressedAt = -Infinity
+let checkQueued = false
+
+/**
+ * Canvases made since the last check that bring the next one forward: a burst of new art (a boss's
+ * telegraphs, a new biome's). Most canvases made are short-lived (a shape or a silhouette drawn from a
+ * canvas of its own until the next task packs it), so it takes more than a frame's worth of those.
+ */
+const BURST = 64
+/** Least ms between two checks a burst brings. */
+const CHECK_GAP = 1000
+
+/** What the checks found so far, for `ps.canvases()`: how many ran, shed and turned the pressure on, their ms in all, and the last one's canvases before and after. */
+export const budgetStats = { checks: 0, sheds: 0, pressures: 0, ms: 0, before: { canvases: 0, bytes: 0 }, after: { canvases: 0, bytes: 0 } }
+
+/** Sets the budget the caches are held under (null: none, as in tests) and whether this device draws `compact` (`canvasRoom`). */
+export const setCanvasBudget = (cap: CanvasBudget | null, compact: boolean) => {
+  budget = cap
+  canvasRoom.compact = compact
+}
+
+/** The budget in force, for the dev console. */
+export const canvasBudget = () => budget
+
+const noteCanvasMade = () => {
+  if (!budget || ++madeSince < BURST || checkQueued) return
+  checkQueued = true
+  setTimeout(() => {
+    checkQueued = false
+    holdCanvasBudget()
+  }, Math.max(0, checkedAt + CHECK_GAP - performance.now()))
+}
+
+/**
+ * Holds the caches under the budget: weighs what they hold and, near either cap (`BUDGET.shed`),
+ * first lets go of the `lazy` art not asked for since the sweep before last (cheap to draw again:
+ * a move's sprites, a pickup's), then, if that's not enough, turns the pressure on
+ * (`canvasRoom.pressed`) and has every cache trim itself to its pressed size (`onCanvasPressure`),
+ * and last lets go of the `lazy` art not asked for since the latest sweep (the art on screen is
+ * asked for every frame, so it stays).
+ * The shell runs it every couple of seconds, and a burst of new canvases brings it forward.
+ * Returns what the caches hold after it.
+ */
+export const holdCanvasBudget = (cap: CanvasBudget | null = budget) => {
+  madeSince = 0
+  const now = performance.now()
+  checkedAt = now
+  if (!cap) return null
+  budgetStats.checks++
+  let held = heldCanvases()
+  budgetStats.before = held
+  const verdict = budgetVerdict(held, cap)
+  if (!verdict.near) {
+    if (canvasRoom.pressed && verdict.relieved && now - pressedAt > BUDGET.hold) canvasRoom.pressed = false
+    budgetStats.after = held
+    budgetStats.ms += performance.now() - now
+    return held
+  }
+  budgetStats.sheds++
+  dropIdleArt(artSweeps - 1)
+  held = heldCanvases()
+  if (budgetVerdict(held, cap).near) {
+    if (!canvasRoom.pressed) budgetStats.pressures++
+    canvasRoom.pressed = true
+    pressedAt = now
+    for (const shed of pressureSheds) shed()
+    held = heldCanvases()
+    if (budgetVerdict(held, cap).near) {
+      dropIdleArt(artSweeps)
+      held = heldCanvases()
+    }
+  }
+  budgetStats.after = held
+  budgetStats.ms += performance.now() - now
+  return held
 }
 
 /** `T` with each canvas in it turned into where it's packed (`lazySheet`). */
@@ -469,9 +613,9 @@ let sheets = 0
  * `lazy` for a set of small sprites made at once (the minimap's glyphs, the props' skins): every
  * canvas in what `build` returns (in arrays and plain objects) is packed on the set's own pages
  * and comes back as where it's packed, drawn with `drawPacked`. The set holds a page or two instead
- * of a canvas per sprite, and is let go of, pages and all, as `lazy` art is.
+ * of a canvas per sprite, and is let go of, pages and all, as `lazy` art is (`spared` too).
  */
-export const lazySheet = <T>(build: () => T, scope: ArtScope = 'shared') => {
+export const lazySheet = <T>(build: () => T, scope: ArtScope = 'shared', spared = false) => {
   const group = `sheet:${sheets++}`
   let value: Sheeted<T> | undefined
   let used = 0
@@ -480,9 +624,11 @@ export const lazySheet = <T>(build: () => T, scope: ArtScope = 'shared') => {
     dropKept(group)
   }
   onCanvasReset(drop, () => value, scope)
-  idleArt.push((before) => {
+  const idle = (before: number) => {
     if (used < before && value !== undefined) drop()
-  })
+  }
+  idleArt.push(idle)
+  if (!spared) budgetedArt.push(idle)
   const pack = (v: unknown): unknown => {
     if (typeof v !== 'object' || v === null) return v
     if (typeof HTMLCanvasElement !== 'undefined' && v instanceof HTMLCanvasElement) return keepPacked(group, v, SHEET_PAGE)
@@ -518,8 +664,24 @@ type AtlasPage = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; she
 const ATLAS_PAGE = 256
 const ATLAS_TALL = 512
 const ATLAS_PAGES = 6
+/**
+ * The atlas' pages on a phone or an iPad (`canvasRoom.compact`): 2 MB. Not fewer under the canvas
+ * budget's pressure: with 3 a boss wave turned its pages over every few frames, and each turn
+ * made dozens of shapes again at once, a canvas each until the next task packed them.
+ */
+const ATLAS_COMPACT = 4
+
+/** The pages the atlas may hold (`canvasRoom`). */
+const atlasCap = () => (canvasRoom.compact ? ATLAS_COMPACT : ATLAS_PAGES)
 /** Shapes too big for a page keep a canvas of their own, a few per page, and go with it. */
 const LOOSE_PER_PAGE = 8
+/**
+ * Shapes made in one frame past which they're packed at once rather than after it (half as many
+ * under the canvas budget's pressure): a crowded boss wave's new damage numbers and rings came 30
+ * to 50 at a time, a canvas each until then, enough to cross the canvas budget between two of its
+ * checks. Writing a page the frame already drew from costs a copy of it, only in such a burst.
+ */
+const UNPACKED_MAX = 12
 
 let atlasPages: AtlasPage[] = []
 let atlasAt = 0
@@ -558,7 +720,7 @@ const KEPT_GROW = 64
 /**
  * Makes `page`'s canvas at least `h` px tall (in `KEPT_GROW` steps, up to the page's height), copying
  * what it holds onto the taller one: the sprites packed on it follow. A group's last page is then
- * only as tall as what's on it, not a mostly empty one (2 MB at `KEPT_PAGE`).
+ * only as tall as what's on it, not a mostly empty one (4 MB at `KEPT_TALL`).
  */
 const growPage = (page: AtlasPage, h: number) => {
   if (page.canvas.height >= h) return
@@ -592,9 +754,21 @@ const schedulePack = () => {
   }, 0)
 }
 
+/** Frees the atlas' pages past `cap` (the device turned `compact`): their shapes are made again on their next use. */
+const trimAtlas = (cap: number) => {
+  while (atlasPages.length > cap) {
+    const page = atlasPages.pop()!
+    for (const e of page.entries) evictPacked(e)
+    page.canvas.width = page.canvas.height = 0
+  }
+  atlasAt = Math.min(atlasAt, Math.max(0, atlasPages.length - 1))
+}
+
 /** The page shapes go to next: a new one while there's room for it, else the oldest, wiped. */
 const turnPage = (): AtlasPage => {
-  if (atlasPages.length > 0) atlasAt = (atlasAt + 1) % ATLAS_PAGES
+  const cap = atlasCap()
+  trimAtlas(cap)
+  if (atlasPages.length > 0) atlasAt = (atlasAt + 1) % cap
   const old = atlasPages[atlasAt]
   if (!old) return (atlasPages[atlasAt] = newPage(ATLAS_PAGE, ATLAS_TALL))
   for (const e of old.entries) evictPacked(e)
@@ -607,7 +781,8 @@ const turnPage = (): AtlasPage => {
 
 /**
  * Copies the shapes made since the last task onto the atlas and frees their own canvases. It runs
- * after the frame, so writing a page doesn't make the browser copy it under a frame drawing from it.
+ * after the frame, so writing a page doesn't make the browser copy it under a frame drawing from it
+ * (but for a burst past `UNPACKED_MAX`, packed at once).
  */
 const packShapes = () => {
   for (const e of unpacked) {
@@ -653,12 +828,14 @@ onCanvasReset(
 const noop = () => {}
 
 /**
- * The kept groups' pages: 512 px wide and up to twice as tall (2 MB at most, a group's last one
+ * The kept groups' pages: 512 px wide and up to `KEPT_TALL` (4 MB at most, a group's last one
  * only as tall as what's on it, `growPage`). A biome's terrain is a few MB of sprites either way,
  * and on 256 px squares, with every sprite past 128×128 px a canvas of its own, the two or three
- * biomes kept around the screen held about a hundred canvases between them.
+ * biomes kept around the screen held about a hundred canvases between them; on pages half as tall,
+ * three biomes still took 18.
  */
 const KEPT_PAGE = 512
+const KEPT_TALL = 2048
 
 /**
  * Pixels from which a kept sprite stays a canvas of its own: the few really big ones (a mountain,
@@ -669,12 +846,12 @@ const KEPT_OWN = 256 * 256
 /**
  * Hands `sprite` (a canvas no one else draws to or keeps) over to `group`: it's drawn from the
  * returned `Packed`, which keeps pointing at it until the task after the frame copies it onto
- * the group's pages (`page` px wide and up to twice as tall, set by the group's first sprite) and
+ * the group's pages (`page` px wide and up to twice as tall, `KEPT_TALL` for `KEPT_PAGE`; set by the group's first sprite) and
  * frees it. A big one (`KEPT_OWN`, or past a page) stays as it is, freed with the group.
  */
 export const keepPacked = (group: string, sprite: HTMLCanvasElement, page = KEPT_PAGE): Packed => {
   let g = keptGroups.get(group)
-  if (!g) keptGroups.set(group, (g = { pages: [], loose: [], dropped: false, size: page, tall: page * 2 }))
+  if (!g) keptGroups.set(group, (g = { pages: [], loose: [], dropped: false, size: page, tall: page === KEPT_PAGE ? KEPT_TALL : page * 2 }))
   const e: AtlasEntry = { packed: { canvas: sprite, x: 0, y: 0, w: sprite.width, h: sprite.height }, loose: sprite, forget: noop }
   unkept.push({ group: g, e })
   schedulePack()
@@ -756,7 +933,8 @@ export const packed3 = <A, B, C>(make: (a: A, b: B, c: C) => HTMLCanvasElement) 
     }
     home.set(c, e)
     unpacked.push(e)
-    schedulePack()
+    if (unpacked.length >= (canvasRoom.pressed ? UNPACKED_MAX / 2 : UNPACKED_MAX)) packShapes()
+    else schedulePack()
     return e.packed
   }
 }
@@ -891,6 +1069,10 @@ const KEEP_BIG = 512 * 1024
  */
 const KEEP_BIG_COUNT = 12
 
+/** The pixels and the count of big shapes kept now: a half, then a quarter of the pixels on a phone or an iPad, and under the budget's pressure (`canvasRoom`). */
+const bigRoom = () =>
+  canvasRoom.pressed ? { px: KEEP_BIG / 4, count: 4 } : canvasRoom.compact ? { px: KEEP_BIG / 2, count: 6 } : { px: KEEP_BIG, count: KEEP_BIG_COUNT }
+
 /** Big shapes drawn more than once (a comet's scorch mark, a field holding its size), by key, least recently drawn first. */
 const keptBig = new Map<string, HTMLCanvasElement>()
 let keptBigPx = 0
@@ -918,6 +1100,10 @@ const dropBig = () => {
 }
 onCanvasReset(dropBig, () => keptBig, 'shared', 'pixelart: big shapes')
 fightResets.push(dropBig)
+onCanvasPressure(() => {
+  const room = bigRoom()
+  keptBigPx = trimCanvases(keptBig, keptBigPx, room.px, room.count)
+})
 
 /**
  * Draws a big shape (`key` names its kind, size and color) centered at (x, y) as `stamp`
@@ -939,7 +1125,8 @@ const bigShape = (ctx: CanvasRenderingContext2D, key: string, w: number, h: numb
     canvas = createCanvas(w, h)
     paint(context2d(canvas))
     keptBig.set(key, canvas)
-    keptBigPx = trimCanvases(keptBig, keptBigPx + w * h, KEEP_BIG, KEEP_BIG_COUNT)
+    const room = bigRoom()
+    keptBigPx = trimCanvases(keptBig, keptBigPx + w * h, room.px, room.count)
   }
   ctx.drawImage(canvas, Math.round(x - w / 2), Math.round(y - h / 2))
 }

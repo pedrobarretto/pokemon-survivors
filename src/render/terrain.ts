@@ -1,4 +1,4 @@
-import { canvasCache, context2d, createCanvas, dropKept, drawPacked, ellipse, keepPacked, lazy, onCanvasReset, type Packed, type PixelSprite } from '../engine/pixelart'
+import { canvasCache, context2d, createCanvas, dropKept, drawPacked, ellipse, keepPacked, lazy, onCanvasReset, packed3, type Packed, type PixelSprite } from '../engine/pixelart'
 import { BIOMES, type BiomeId } from '../data/biomes'
 import { CLIFF_CRESTS, CLIFFS, LAKES, TERRAIN as RULES, TOWER_FEET, type SolidKind, type Tier } from '../data/terrain'
 import { featuresNear, groundAt, typesOf, type Feature, type Solid } from '../game/terrain'
@@ -1258,20 +1258,14 @@ export const drawSolid = (ctx: CanvasRenderingContext2D, g: Game, s: Solid) => {
   seeThroughEnd(ctx)
 }
 
-const ripples = canvasCache<string, PixelSprite>()
-
-/** A 1 px ellipse outline, cached per size. */
-const ripple = (rx: number, ry: number) => {
-  const key = `${rx},${ry}`
-  let sprite = ripples.get(key)
-  if (sprite) return sprite
-  sprite = createCanvas(rx * 2 + 1, ry * 2 + 1)
+/** A 1 px ellipse outline in `color`, on the shape atlas: a wading ring grows through every size, which kept a canvas each. */
+const ripple = packed3((rx: number, ry: number, color: string) => {
+  const sprite = createCanvas(rx * 2 + 1, ry * 2 + 1)
   const ctx = context2d(sprite)
-  ctx.fillStyle = '#d8f0ff'
+  ctx.fillStyle = color
   for (let a = 0; a < 64; a++) ctx.fillRect(Math.round(rx + Math.cos((a / 64) * Math.PI * 2) * rx), Math.round(ry + Math.sin((a / 64) * Math.PI * 2) * ry), 1, 1)
-  ripples.set(key, sprite)
   return sprite
-}
+})
 
 const WAKE = ['#ffffff', '#d8f0ff'] as const
 
@@ -1301,7 +1295,7 @@ export const drawWading = (ctx: CanvasRenderingContext2D, g: Game, width: number
     const ph = (t * 1.2 + k) % 1
     const rx = Math.round(width * (0.3 + ph * 0.35))
     ctx.globalAlpha = 0.8 * (1 - ph)
-    ctx.drawImage(ripple(rx, Math.max(1, Math.round(rx * 0.4))), Math.round(p.x - rx), Math.round(p.y - rx * 0.4))
+    drawPacked(ctx, ripple(rx, Math.max(1, Math.round(rx * 0.4)), '#d8f0ff'), Math.round(p.x - rx), Math.round(p.y - rx * 0.4))
   }
   ctx.globalAlpha = 1
   if (p.moving && typesOf(g, p).includes('water')) drawWake(ctx, p.x, p.y, p.facing, width, t)
