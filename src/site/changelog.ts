@@ -25,7 +25,7 @@ export type ChangelogUpdate = {
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
     date: '2026-11-30',
-    title: { pt: 'Megas sem sprite mais fáceis de ver', en: 'Megas without a sprite are easier to spot', es: 'Megas sin sprite más fáciles de ver', fr: 'Les Méga sans sprite se voient mieux', zh: '沒有圖像的超級進化更容易辨認' },
+    title: { pt: 'Megas sem sprite mais fáceis de ver e pontes da Zona Safári', en: 'Megas without a sprite easier to spot, and Safari Zone bridges', es: 'Megas sin sprite más fáciles de ver y puentes de la Zona Safari', fr: 'Les Méga sans sprite se voient mieux, et les ponts du Parc Safari', zh: '沒有圖像的超級進化更容易辨認，以及狩獵地帶的橋' },
     highlights: [
       {
         pt: 'As Megas que ainda não têm sprite no PMD SpriteCollab (como Mega Venusaur e Mega Blaziken) ganharam uma aura arco-íris nos pés e faíscas subindo enquanto duram, além do contorno e do símbolo Mega.',
@@ -48,6 +48,27 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Dans la sélection du partenaire, l’onglet Méga indique quelles Méga n’ont pas encore de sprite à elles.',
         zh: '在夥伴選擇中，超級進化分頁會標示哪些超級進化還沒有專屬圖像。',
       },
+      {
+        pt: 'No Brejo Sombrio da Zona Safári, a ponte da ilha do centro agora chega às margens: dá para atravessar dela para as quatro áreas de grama.',
+        en: 'In the Safari Zone’s Gloomy Marsh, the center island’s bridge now reaches the shores: you can cross from it to all four grass areas.',
+        es: 'En el Pantano Sombrío de la Zona Safari, el puente de la isla del centro ahora llega a las orillas: se puede cruzar desde ella a las cuatro zonas de hierba.',
+        fr: 'Dans le Marais Sombre du Parc Safari, le pont de l’île centrale atteint enfin les rives : on peut traverser vers les quatre zones d’herbes.',
+        zh: '在狩獵地帶的幽暗沼澤，中央小島的橋現在通到岸邊了：可以從小島走到四片草叢。',
+      },
+      {
+        pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana.',
+        en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth.',
+        es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta.',
+        fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane.',
+        zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。',
+      },
+      {
+        pt: 'As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
+        en: 'Rocks and shrubs no longer show up on bridges or at their ends, in any preserve. In the Frozen Cove, the bridge no longer has a rock in the way.',
+        es: 'Las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva. En la Bahía Helada, el puente ya no tiene una piedra en medio del camino.',
+        fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
+        zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
+      },
     ],
     changes: [
       {
@@ -60,12 +81,31 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Zona Safári', en: 'Safari Zone', es: 'Zona Safari', fr: 'Parc Safari', zh: '狩獵地帶' },
+        notes: [
+          {
+            pt: 'A ponte da ilha do centro vai da margem oeste até a ponte do leste. Do oeste, a ponte que liga o norte ao sul leva às duas áreas de grama daquele lado; do leste, a outra faz o mesmo.',
+            en: 'The center island’s bridge runs from the west shore to the east bridge. On the west, the bridge between north and south leads to both grass areas on that side; on the east, the other one does the same.',
+            es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
+            fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
+            zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+        ],
+      },
     ],
   },
   {
     date: '2026-11-29',
-    title: { pt: 'Lendários errantes até sair o shiny', en: 'Roaming legends until the shiny shows up', es: 'Legendarios errantes hasta que salga el shiny', fr: 'Légendaires errants jusqu’au chromatique', zh: '遊蕩的傳說寶可夢，直到異色出現' },
+    title: { pt: 'Cura pelo dano consertada e lendários errantes até o shiny', en: 'Healing from damage fixed, and roaming legends until the shiny', es: 'Curación por daño arreglada y legendarios errantes hasta el shiny', fr: 'Soin par les dégâts corrigé et légendaires errants jusqu’au chromatique', zh: '吸取回復修正，傳說寶可夢遊蕩到異色出現' },
     highlights: [
+      {
+        pt: 'Os golpes que curam pelo dano (Drain Punch, Giga Drain, Leech Life, Bitter Blade, Oblivion Wing e os upgrades em que os acertos curam você) curavam cerca de 1 HP por acerto, qualquer que fosse o dano. Agora curam a % do dano que causam, até 10% do seu HP máximo por segundo em cada golpe, e a descrição diz quanto.',
+        en: 'Moves that heal from damage (Drain Punch, Giga Drain, Leech Life, Bitter Blade, Oblivion Wing and the upgrades whose hits heal you) healed about 1 HP a hit, whatever the damage. Now they heal their share of the damage they deal, up to 10% of your max HP per second for each move, and the description says how much.',
+        es: 'Los movimientos que curan con el daño (Drain Punch, Giga Drain, Leech Life, Bitter Blade, Oblivion Wing y las mejoras cuyos golpes te curan) curaban cerca de 1 de vida por golpe, sin importar el daño. Ahora curan su porcentaje del daño que hacen, hasta el 10% de tu vida máxima por segundo en cada movimiento, y la descripción dice cuánto.',
+        fr: 'Les capacités qui soignent avec les dégâts (Drain Punch, Giga Drain, Leech Life, Bitter Blade, Oblivion Wing et les améliorations dont les coups te soignent) ne rendaient qu’environ 1 PV par coup, quels que soient les dégâts. Maintenant elles rendent leur part des dégâts infligés, jusqu’à 10 % de tes PV max par seconde pour chaque capacité, et la description indique combien.',
+        zh: '靠傷害回復的招式（Drain Punch、Giga Drain、Leech Life、Bitter Blade、Oblivion Wing，以及命中會回復你的強化）以前每次命中只回復約 1 HP，不論傷害多少。現在會按造成傷害的比例回復，每個招式每秒最多回復最大 HP 的 10%，招式說明也會寫出比例。',
+      },
       {
         pt: 'Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus e Enamorus continuam vagando pelo mapa depois de capturados, até sair o shiny. Cada encontro tem 1 chance em 8 de ser shiny.',
         en: 'Uxie, Mesprit, Azelf, Tornadus, Thundurus, Landorus and Enamorus keep roaming the map after you catch them, until their shiny shows up. Each encounter has a 1 in 8 chance of being shiny.',
@@ -87,11 +127,48 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Chaque traque commence avec tous ses PV : les PV gardés d’une partie à l’autre reviennent au maximum après chaque capture. Capturer de nouveau le normal n’apporte rien de neuf.',
         zh: '每一輪追捕都從滿 HP 開始：跨局保留的 HP 在每次收服後都會回滿。再次收服普通的不會得到新東西。',
       },
+      {
+        pt: 'Zygarde, Meltan e Diancie agora têm shiny: 1 em 8 Zygarde Cores brilha, 1 em 8 Mystery Boxes traz o Meltan shiny (e o Melmetal shiny com ele) e 1 em 4 Pink Diamonds traz a Diancie shiny. Quem já tem o normal continua achando a caixa e o diamante na Escavação até sair o shiny.',
+        en: 'Zygarde, Meltan and Diancie have shinies now: 1 in 8 Zygarde Cores shines, 1 in 8 Mystery Boxes brings shiny Meltan (and shiny Melmetal with it) and 1 in 4 Pink Diamonds brings shiny Diancie. If you already have the normal one, the box and the diamond keep turning up in the Mine Dig until the shiny comes.',
+        es: 'Zygarde, Meltan y Diancie ahora tienen shiny: 1 de cada 8 Zygarde Cores brilla, 1 de cada 8 Mystery Boxes trae a Meltan shiny (y a Melmetal shiny con él) y 1 de cada 4 Pink Diamonds trae a Diancie shiny. Si ya tienes el normal, la caja y el diamante siguen apareciendo en la Excavación hasta que salga el shiny.',
+        fr: 'Zygarde, Meltan et Diancie ont maintenant leur chromatique : 1 Zygarde Core sur 8 brille, 1 Mystery Box sur 8 contient Meltan chromatique (et Melmetal chromatique avec lui) et 1 Pink Diamond sur 4 contient Diancie chromatique. Si tu as déjà le normal, la boîte et le diamant continuent d’apparaître à l’Excavation jusqu’au chromatique.',
+        zh: 'Zygarde、Meltan 和 Diancie 現在有異色了：每 8 個 Zygarde Core 有 1 個會發光，每 8 個 Mystery Box 有 1 個裝著異色 Meltan（連同異色 Melmetal），每 4 顆 Pink Diamond 有 1 顆帶來異色 Diancie。已經有普通的玩家，在礦坑挖掘中仍會挖到盒子和鑽石，直到異色出現。',
+      },
     ],
     changes: [
       {
+        title: { pt: 'Golpes', en: 'Moves', es: 'Movimientos', fr: 'Capacités', zh: '招式' },
+        notes: [
+          {
+            pt: 'A cura pelo dano saía de uma reserva única de 4% do HP máximo por segundo, dividida entre todos os golpes e acertos: numa horda, ou num golpe com vários socos, ela zerava e cada acerto curava quase nada. Agora cada golpe, o especial e cada habilidade têm a própria reserva, de 10% do HP máximo por segundo, e dois golpes com cura somam. O Pesadelo continua cortando a cura pela metade.',
+            en: 'Healing from damage came out of a single pool of 4% of max HP per second, shared by every move and hit: in a horde, or with a multi-punch move, it ran dry and each hit healed next to nothing. Now each move, the special and each ability has its own pool, of 10% of max HP per second, and two healing moves add up. Nightmare still halves healing.',
+            es: 'La curación por daño salía de una reserva única del 4% de la vida máxima por segundo, repartida entre todos los movimientos y golpes: en una horda, o con un movimiento de varios puñetazos, se vaciaba y cada golpe curaba casi nada. Ahora cada movimiento, el especial y cada habilidad tienen su propia reserva, del 10% de la vida máxima por segundo, y dos movimientos que curan se suman. Pesadilla sigue reduciendo la curación a la mitad.',
+          },
+          {
+            pt: 'A cura aparece como um "+N" verde sobre o seu Pokémon. As descrições de Drain Punch, Giga Drain, Bitter Blade, Leech Life, Dream Eater, Oblivion Wing, Leech Seed, Aqua Ring, Wish e dos upgrades que curam dizem a % do dano e o teto.',
+            en: 'Healing shows as a green "+N" over your Pokémon. The descriptions of Drain Punch, Giga Drain, Bitter Blade, Leech Life, Dream Eater, Oblivion Wing, Leech Seed, Aqua Ring, Wish and the healing upgrades give the share of the damage and the cap.',
+            es: 'La curación aparece como un "+N" verde sobre tu Pokémon. Las descripciones de Drain Punch, Giga Drain, Bitter Blade, Leech Life, Dream Eater, Oblivion Wing, Leech Seed, Aqua Ring, Wish y de las mejoras que curan dicen el porcentaje del daño y el tope.',
+          },
+          {
+            pt: 'Os golpes de investida (Aqua Step, Flame Charge, Quick Attack e outros) agora também param no baú ainda fechado de casas, acampamentos, labirintos e ruínas, e na entrada de uma Tera Raid aberta, como já paravam em portais, portas e baús: a investida não leva mais você para longe do que ia abrir ou de onde ia entrar.',
+            en: 'Dashing moves (Aqua Step, Flame Charge, Quick Attack and others) now also stop at the still-closed chest of houses, camps, mazes and ruins, and at the mouth of an open Tera Raid den, as they already did at portals, doors and chests: the dash no longer carries you away from what you were about to open or step into.',
+            es: 'Los movimientos de embestida (Aqua Step, Flame Charge, Quick Attack y otros) ahora también se detienen en el cofre aún cerrado de casas, campamentos, laberintos y ruinas, y en la entrada de una Teraincursión abierta, como ya se detenían en portales, puertas y cofres: la embestida ya no te aleja de lo que ibas a abrir o de donde ibas a entrar.',
+          },
+        ],
+      },
+      {
         title: { pt: 'Lendários', en: 'Legends', es: 'Legendarios', fr: 'Légendaires', zh: '傳說寶可夢' },
         notes: [
+          {
+            pt: 'O Zygarde Core shiny aparece brilhando nas partidas solo do mapa aberto (nunca no Desafio do dia) e foge devagar: alcance-o antes que ele volte para a terra. Pegá-lo manda o Zygarde shiny para o Presente do lobby, ou junto com o Zygarde, se o Cube ainda não tiver as peças dele.',
+            en: 'The shiny Zygarde Core turns up sparkling in solo runs on the open map (never in the Daily Challenge) and creeps away: catch up before it slips back into the ground. Taking it sends shiny Zygarde to the lobby’s Gift, or along with Zygarde if the Cube doesn’t hold its pieces yet.',
+            es: 'El Zygarde Core shiny aparece brillando en las partidas en solitario del mapa abierto (nunca en el Desafío del día) y huye despacio: alcánzalo antes de que vuelva a la tierra. Tomarlo manda a Zygarde shiny al Regalo del lobby, o junto con Zygarde si el Cube aún no tiene sus piezas.',
+          },
+          {
+            pt: 'O shiny do Meltan e da Diancie é sorteado pelo servidor quando você desenterra a Mystery Box ou o Pink Diamond, e o Melmetal herda o shiny do Meltan. A seleção de parceiro, as folhas dos caminhos lendários e a Pokédex e o guia do site explicam como conseguir cada um.',
+            en: 'Meltan’s and Diancie’s shinies are rolled by the server when you dig up the Mystery Box or the Pink Diamond, and Melmetal takes after Meltan’s shiny. The partner select, the legend paths’ sheets and the site’s Pokédex and guide explain how to get each one.',
+            es: 'El shiny de Meltan y de Diancie lo sortea el servidor cuando desentierras la Mystery Box o el Pink Diamond, y Melmetal hereda el shiny de Meltan. La selección de compañero, las fichas de los caminos legendarios y la Pokédex y la guía del sitio explican cómo conseguir cada uno.',
+          },
           {
             pt: 'Os errantes capturados aparecem do mesmo jeito de antes: fogem quando você chega perto, e as Forças da Natureza trazem o clima delas. Landorus continua vindo só depois de Tornadus e Thundurus, e Enamorus depois dos três.',
             en: 'Caught roamers show up just as before: they flee when you get close, and the Forces of Nature bring their weather. Landorus still comes only after Tornadus and Thundurus, and Enamorus after all three.',
@@ -101,6 +178,16 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             pt: 'A seleção de parceiro mostra, na ficha de um errante capturado, como sair o shiny dele e o HP que falta na caçada atual.',
             en: 'In the partner select, a caught roamer’s card says how its shiny comes and the HP left on the current hunt.',
             es: 'En la selección de compañero, la ficha de un errante capturado dice cómo sale su shiny y la vida que le queda en la cacería actual.',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'O app instalado no iPhone agora ocupa a tela toda já ao abrir: não aparece mais uma faixa preta embaixo das abas do lobby até você girar o celular.',
+            en: 'The installed app on iPhone now fills the whole screen right as it opens: no more black strip under the lobby’s tabs until you turn the phone.',
+            es: 'La app instalada en el iPhone ahora ocupa toda la pantalla apenas se abre: ya no aparece una franja negra debajo de las pestañas del lobby hasta que giras el celular.',
           },
         ],
       },
@@ -177,8 +264,40 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Jouer avec un compte sur plusieurs appareils ne fait plus perdre de progression : les Pokémon éclos, le Pokédex, les médailles et les cadeaux d’un appareil ne disparaissent plus quand l’autre se synchronise, et ce qui change dans le lobby part sur le compte quand vous fermez ou changez d’onglet.',
         zh: '用帳號在多台裝置上遊玩不會再遺失進度：一台裝置孵出的寶可夢、圖鑑、獎章與禮物，不會在另一台同步時消失；大廳裡的變動也會在你關閉或切換分頁時上傳到帳號。',
       },
+      {
+        pt: 'No celular, os avisos da partida (item pego, golpe aprendido, conquistas, chefe chegando) saíram do topo e foram para o canto direito, abaixo do minimapa, longe do HP, do XP e dos controles de toque.',
+        en: 'On phones, run notifications (item picked up, move learned, achievements, a boss coming) moved from the top to the right corner, under the minimap, away from your HP, XP and touch controls.',
+        es: 'En el celular, los avisos de la partida (objeto recogido, movimiento aprendido, logros, jefe en camino) pasaron de arriba a la esquina derecha, debajo del minimapa, lejos de la vida, la XP y los controles táctiles.',
+        fr: 'Sur mobile, les notifications de la partie (objet ramassé, capacité apprise, succès, boss en approche) passent du haut de l’écran au coin droit, sous la mini-carte, loin des PV, de l’XP et des commandes tactiles.',
+        zh: '在手機上，對戰中的通知（撿到道具、學會招式、成就、頭目來襲）從畫面上方移到右側角落、小地圖下方，不再擋住 HP、經驗值和觸控操作。',
+      },
     ],
     changes: [
+      {
+        title: { pt: 'No celular', en: 'On phones', es: 'En el celular', fr: 'Sur mobile', zh: '手機' },
+        notes: [
+          {
+            pt: 'Com o celular em pé, os avisos ficam na metade direita da tela e terminam acima do seu Pokémon. Deitado, já ficavam à direita; agora são compactos, entram deslizando da borda e mostram até dois por vez. Na Arena, ficam ao lado dos botões de chat, ping e placar (em pé) ou acima dos botões de golpe (deitado). No computador e no lobby, nada muda.',
+            en: 'With the phone upright, notifications sit on the right half of the screen and end above your Pokémon. Sideways, they were already on the right; now they’re compact, slide in from the edge and show up to two at a time. In the Arena, they sit beside the chat, ping and scoreboard buttons (upright) or above the move buttons (sideways). On computers and in the lobby, nothing changes.',
+            es: 'Con el celular en vertical, los avisos quedan en la mitad derecha de la pantalla y terminan encima de tu Pokémon. En horizontal ya quedaban a la derecha; ahora son compactos, entran deslizándose desde el borde y muestran hasta dos a la vez. En la Arena, quedan al lado de los botones de chat, ping y marcador (en vertical) o encima de los botones de movimiento (en horizontal). En la computadora y en el lobby, nada cambia.',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Lendários', en: 'Legends', es: 'Legendarios', fr: 'Légendaires', zh: '傳說寶可夢' },
+        notes: [
+          {
+            pt: 'Na fenda da Latias, o Latios agora também deixa o TM dele, Luster Purge, ao lado do Mist Ball dela. Continua valendo um TM lendário por partida: depois de aprender um, o outro disco vira ₽, com um aviso dizendo isso. No co-op, onde a Latias luta sozinha, só cai o dela.',
+            en: 'In Latias’s rift, Latios now drops its own TM, Luster Purge, beside her Mist Ball. It’s still one legendary TM a run: once you learn one, the other disc turns into ₽, with a message saying so. In co-op, where Latias fights alone, only hers drops.',
+            es: 'En la grieta de Latias, Latios ahora también deja su MT, Luster Purge, al lado del Mist Ball de ella. Sigue valiendo una MT legendaria por partida: después de aprender una, el otro disco se vuelve ₽, con un aviso que lo dice. En co-op, donde Latias pelea sola, solo cae la de ella.',
+          },
+          {
+            pt: 'Com os 5 Zygarde Cores já no Cube, um Core novo agora vira 10 Cells, com o aviso "Core extra convertido em 10 Cells!", em vez de não contar para nada.',
+            en: 'With all 5 Zygarde Cores already in the Cube, a new Core now turns into 10 Cells, with the message "Extra Core turned into 10 Cells!", instead of counting for nothing.',
+            es: 'Con los 5 Zygarde Cores ya en el Cube, un Core nuevo ahora se vuelve 10 Cells, con el aviso "¡Core extra convertido en 10 Cells!", en vez de no contar para nada.',
+          },
+        ],
+      },
       {
         title: { pt: 'Conta e sincronização', en: 'Account and sync', es: 'Cuenta y sincronización' },
         notes: [
@@ -211,6 +330,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             pt: 'Derrotar um Spiritomb shiny no Cemitério agora libera o Spiritomb shiny, como presente na caixa (na primeira vitória ou em qualquer outra, até você ter o shiny).',
             en: 'Beating a shiny Spiritomb in the Graveyard now unlocks shiny Spiritomb, as a gift in your box (on your first win or any later one, until you have the shiny).',
             es: 'Vencer a un Spiritomb shiny en el Cementerio ahora desbloquea el Spiritomb shiny, como regalo en la caja (en la primera victoria o en cualquier otra, hasta que tengas el shiny).',
+          },
+          {
+            pt: 'O jogo não fica mais numa tela preta ao abrir quando o idioma não carrega (aconteceu no Android, em chinês simplificado): ele tenta de novo e, se não der, abre em outro idioma só daquela vez. Se a abertura demorar, aparece um aviso de conexão lenta com o botão Recarregar.',
+            en: 'The game no longer gets stuck on a black screen when its language fails to load (it happened on Android, in Simplified Chinese): it tries again and, failing that, opens in another language just that once. If opening takes long, a slow-connection notice shows with a Reload button.',
+            es: 'El juego ya no se queda en una pantalla negra al abrir cuando el idioma no carga (pasó en Android, en chino simplificado): lo intenta de nuevo y, si no puede, abre en otro idioma solo esa vez. Si la apertura tarda, aparece un aviso de conexión lenta con el botón Recargar.',
           },
         ],
       },
@@ -365,6 +489,26 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'La skin Phantump de Otoño se rediseñó: las hojas rojas de Trevenant eran casi iguales a las de Trevenant shiny. Ahora la copa es dorada, con hongos de otoño en el tronco, y Phantump tiene brotes dorados a juego. Si ya la tienes, recibes el nuevo aspecto.',
             fr: 'Le skin Phantump d’Automne a été redessiné : les feuilles rouges de Trevenant ressemblaient trop à celles de Trevenant chromatique. Son feuillage est maintenant doré, avec des champignons d’automne sur le tronc, et Phantump a des pousses dorées assorties. Si tu l’as déjà, tu as le nouveau look.',
             zh: '秋季 Phantump 造型重新繪製：Trevenant 的紅葉和異色 Trevenant 幾乎一樣。現在樹冠改為金黃色，樹幹長出秋天的菇類，Phantump 也換上相配的金色嫩芽。已擁有的玩家會直接獲得新外觀。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'App e lobby', en: 'App and lobby', es: 'App y lobby', fr: 'App et lobby', zh: 'App 與大廳' },
+        notes: [
+          {
+            pt: 'O ícone do jogo (app instalado, atalho e aba do navegador) agora é o logo PS noturno, no lugar do retrato do Charmander, e ocupa o quadrado todo, sem a moldura escura que o iPhone mostrava como um anel.',
+            en: 'The game’s icon (installed app, shortcut and browser tab) is now the night PS logo, in place of Charmander’s portrait, and fills the whole square, without the dark frame iPhones showed as a ring.',
+            es: 'El ícono del juego (app instalada, acceso directo y pestaña del navegador) ahora es el logo PS nocturno, en lugar del retrato de Charmander, y ocupa todo el cuadrado, sin el marco oscuro que el iPhone mostraba como un anillo.',
+          },
+          {
+            pt: 'No app instalado, o primeiro Jogar pergunta "Já joga?": o app guarda o progresso separado do navegador, então quem já joga entra na conta e traz tudo de volta, e quem é novo segue em frente. Antes, um jogador antigo caía no tutorial como convidado.',
+            en: 'In the installed app, the first Play asks "Already playing?": the app keeps its progress apart from the browser’s, so existing players sign in and bring it all back, and new ones go on ahead. Before, an existing player landed in the tutorial as a guest.',
+            es: 'En la app instalada, el primer Jugar pregunta "¿Ya juegas?": la app guarda el progreso aparte del navegador, así que quien ya juega inicia sesión y recupera todo, y quien es nuevo sigue adelante. Antes, un jugador antiguo caía en el tutorial como invitado.',
+          },
+          {
+            pt: 'O aviso "Mega Darkrai liberada!" não aparece mais para quem abre o jogo semanas depois da Noite das Bruxas. A Mega Darkrai continua liberada no Modo Lendário.',
+            en: 'The "Mega Darkrai unlocked!" notice no longer shows to players opening the game weeks after Halloween Night. Mega Darkrai is still unlocked in Legend Mode.',
+            es: 'El aviso "¡Mega Darkrai desbloqueado!" ya no aparece para quien abre el juego semanas después de la Noche de Brujas. Mega Darkrai sigue desbloqueado en el Modo Legendario.',
           },
         ],
       },
@@ -545,6 +689,16 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'Um ovo que você acabava de chocar podia voltar pronto na sincronização com a conta e chocar de novo, sem parar. Corrigido: o ovo chocado fica chocado.',
+            en: 'An egg you had just hatched could come back ready on the account sync and hatch again, over and over. Fixed: a hatched egg stays hatched.',
+            es: 'Un huevo que acababas de eclosionar podía volver listo en la sincronización con la cuenta y eclosionar otra vez, sin parar. Corregido: el huevo eclosionado se queda eclosionado.',
+          },
+        ],
+      },
     ],
   },
   {
@@ -603,6 +757,16 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             pt: 'A inata (Snow Cloak do Articuno, Serene Grace do Jirachi…) mostra o texto da habilidade e o que o Modo Lendário soma a ela, como o frio das asas do Articuno. No menu de pausa ela aparece desde o Nv 1, ao lado da habilidade escolhida no primeiro despertar.',
             en: 'The innate (Articuno’s Snow Cloak, Jirachi’s Serene Grace…) shows the ability’s text and what the Legend mode adds to it, like the chill of Articuno’s wings. In the pause menu it shows from Lv 1, beside the ability picked at the first awakening.',
             es: 'La innata (Snow Cloak de Articuno, Serene Grace de Jirachi…) muestra el texto de la habilidad y lo que el Modo Legendario le suma, como el frío de las alas de Articuno. En el menú de pausa aparece desde el Nv 1, junto a la habilidad elegida en el primer despertar.',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Detalhes do Pokémon', en: 'Pokémon details', es: 'Detalles del Pokémon', fr: 'Détails du Pokémon', zh: '寶可夢詳情' },
+        notes: [
+          {
+            pt: 'Os detalhes do parceiro e a Pokédex do site ganharam "Outros bônus": o que a linha aumenta fora das barras de atributo, no último estágio (projéteis, velocidade dos projéteis, duração, alcance de coleta, XP, ₽, chance e dano de condição, recarga do especial).',
+            en: 'The partner details and the site’s Pokédex now list "Other bonuses": what the line raises outside the stat bars, at its final stage (projectiles, projectile speed, duration, pickup range, XP, ₽, condition chance and damage, the special’s recharge).',
+            es: 'Los detalles del compañero y la Pokédex del sitio ahora muestran "Otros bonos": lo que la línea aumenta fuera de las barras de atributos, en su última etapa (proyectiles, velocidad de proyectiles, duración, alcance de recogida, XP, ₽, probabilidad y daño de estado, recarga del especial).',
           },
         ],
       },
@@ -854,6 +1018,21 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'O joystick de toque não fica mais preso, andando sozinho, quando o navegador perde o fim do toque: mexer o mouse ou apertar uma tecla de direção solta ele.',
+            en: 'The touch joystick no longer gets stuck walking on its own when the browser misses the end of a touch: moving the mouse or pressing a direction key lets it go.',
+            es: 'El joystick táctil ya no se queda trabado caminando solo cuando el navegador pierde el final del toque: mover el mouse o apretar una tecla de dirección lo suelta.',
+          },
+          {
+            pt: 'Jogando num portal de jogos (o jogo dentro da página de outro site), Entrar abre o jogo no nosso site numa aba nova e leva o seu progresso junto. Comprar gemas, o Patreon e o Discord também abrem numa aba nova, porque dentro do portal eles não abriam.',
+            en: 'Playing on a games portal (the game inside another site’s page), Sign in opens the game on our site in a new tab and brings your progress along. Buying gems, Patreon and Discord open in a new tab too, since they wouldn’t open inside the portal.',
+            es: 'Jugando en un portal de juegos (el juego dentro de la página de otro sitio), Entrar abre el juego en nuestro sitio en una pestaña nueva y lleva tu progreso. Comprar gemas, Patreon y Discord también abren en una pestaña nueva, porque dentro del portal no abrían.',
+          },
+        ],
+      },
     ],
   },
   {
@@ -937,6 +1116,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             en: 'Meowth’s counter sells up to 5,000 tokens a day, with a new pack of 1,000 tokens for ₽20,000.',
             es: 'En el mostrador de Meowth puedes comprar hasta 5.000 fichas al día, y hay un paquete nuevo de 1.000 fichas por ₽20.000.',
           },
+          {
+            pt: 'Os prêmios do balcão (as famílias, os shinies e o Soro Sombrio) caem no seu save na hora da troca, como os da Zona Safári e da Escavação, em vez de esperar na caixa de presentes.',
+            en: 'The counter’s prizes (the families, the shinies and the Shadow Serum) land on your save the moment you trade, like the Safari Zone’s and the Mine Dig’s, instead of waiting in the gift box.',
+            es: 'Los premios del mostrador (las familias, los shinies y el Suero Oscuro) llegan a tu save en el momento del canje, como los de la Zona Safari y la Excavación, en vez de esperar en la caja de regalos.',
+          },
         ],
       },
       {
@@ -948,14 +1132,14 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El botón Purificar abre una ventana de confirmación (Cancelar viene seleccionado) que dice qué Pokémon se purifica y que la forma Oscura se pierde, salvo con el Suero Oscuro.',
           },
           {
-            pt: 'O Soro Sombrio custa 11.000 fichas no balcão de prêmios e pode ser trocado quantas vezes quiser. Ele chega na caixa de presentes e, ao abrir, o Pokémon escolhido volta a ser Sombrio com o coração fechado.',
-            en: 'The Shadow Serum costs 11,000 tokens at the prize counter and can be traded for as often as you like. It arrives in the gift box, and opening it turns the chosen Pokémon Shadow again, its heart closed.',
-            es: 'El Suero Oscuro cuesta 11.000 fichas en el mostrador de premios y se puede canjear las veces que quieras. Llega a la caja de regalos y, al abrirlo, el Pokémon elegido vuelve a ser Oscuro con el corazón cerrado.',
+            pt: 'O Soro Sombrio custa 11.000 fichas no balcão de prêmios e pode ser trocado quantas vezes quiser. Na hora da troca, o Pokémon escolhido volta a ser Sombrio com o coração fechado.',
+            en: 'The Shadow Serum costs 11,000 tokens at the prize counter and can be traded for as often as you like. As you trade, the chosen Pokémon turns Shadow again, its heart closed.',
+            es: 'El Suero Oscuro cuesta 11.000 fichas en el mostrador de premios y se puede canjear las veces que quieras. Al canjearlo, el Pokémon elegido vuelve a ser Oscuro con el corazón cerrado.',
           },
           {
-            pt: 'Cada família do balcão tem seu prêmio shiny, de 7.500 fichas (Ditto) a 15.000 (Cleffa). Ele chega na caixa de presentes e choca a família já shiny; se você já tinha a família, ela passa a ser shiny. Quem já trocou a família normal paga só a diferença.',
-            en: 'Every counter family has a shiny prize, from 7,500 tokens (Ditto) to 15,000 (Cleffa). It arrives in the gift box and hatches the family shiny; if you already had the family, it turns shiny. If you already traded for the regular family, you only pay the difference.',
-            es: 'Cada familia del mostrador tiene su premio shiny, de 7.500 fichas (Ditto) a 15.000 (Cleffa). Llega a la caja de regalos y eclosiona la familia ya shiny; si ya tenías la familia, pasa a ser shiny. Si ya canjeaste la familia normal, pagas solo la diferencia.',
+            pt: 'Cada família do balcão tem seu prêmio shiny, de 7.500 fichas (Ditto) a 15.000 (Cleffa). Na hora da troca, a família choca já shiny; se você já tinha a família, ela passa a ser shiny. Quem já trocou a família normal paga só a diferença.',
+            en: 'Every counter family has a shiny prize, from 7,500 tokens (Ditto) to 15,000 (Cleffa). As you trade, the family hatches shiny; if you already had the family, it turns shiny. If you already traded for the regular family, you only pay the difference.',
+            es: 'Cada familia del mostrador tiene su premio shiny, de 7.500 fichas (Ditto) a 15.000 (Cleffa). Al canjearlo, la familia eclosiona ya shiny; si ya tenías la familia, pasa a ser shiny. Si ya canjeaste la familia normal, pagas solo la diferencia.',
           },
         ],
       },
@@ -1671,6 +1855,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Las Teraincursiones tienen su propia música, épica y cristalina, desde que entras en la guarida hasta que sales. El Dojo de Machoke entrena al son de un koto tranquilo y tambores, y la Torre de Kubfu tiene una versión tensa y más rápida.',
             fr: 'Les Raids Téracristal ont leur propre musique, épique et cristalline, de l’entrée dans la tanière jusqu’à la sortie. Le Dojo de Machoke s’entraîne sur un koto calme et des tambours, et la Tour de Kubfu en a une version tendue et plus rapide.',
             zh: '太晶團體戰有了專屬音樂，史詩又晶瑩，從走進洞窟一直播到離開。Machoke 的道場伴著平靜的古箏和太鼓訓練，Kubfu 之塔則是緊張、更快的版本。',
+          },
+          {
+            pt: 'A lista de faixas do Rádio não passa mais da tela, e com o celular deitado a fala do Rotom fica numa linha só, deixando mais faixas à vista.',
+            en: 'The Radio’s track list no longer runs off the screen, and with the phone sideways Rotom’s line takes a single row, leaving more tracks in view.',
+            es: 'La lista de canciones de la Radio ya no se sale de la pantalla, y con el celular en horizontal lo que dice Rotom ocupa una sola línea, dejando más canciones a la vista.',
           },
         ],
       },
