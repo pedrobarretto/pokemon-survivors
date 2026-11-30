@@ -11,7 +11,8 @@
     "build": "esbuild src/index.ts src/verify.ts --bundle --platform=node --format=esm --target=node24 --packages=external --outdir=dist",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "rules:freeze": "node scripts/freeze-rules.mjs"
+    "rules:freeze": "node scripts/freeze-rules.mjs",
+    "cloudflare-ips": "node scripts/cloudflare-ips.mjs"
   },
   "license": "MIT",
   "dependencies": {

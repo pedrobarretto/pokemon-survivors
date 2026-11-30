@@ -25,7 +25,7 @@ export type ChangelogUpdate = {
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
     date: '2026-11-30',
-    title: { pt: 'Pontes da Zona Safári e Stone Axe', en: 'Safari Zone bridges and Stone Axe', es: 'Puentes de la Zona Safari y Stone Axe', fr: 'Ponts du Parc Safari et Stone Axe', zh: '狩獵地帶的橋與 Stone Axe' },
+    title: { pt: 'Pontes da Zona Safári', en: 'Safari Zone bridges', es: 'Puentes de la Zona Safari', fr: 'Ponts du Parc Safari', zh: '狩獵地帶的橋' },
     highlights: [
       {
         pt: 'Último dia da Black Friday: o Kecleon conta no lobby o que as gemas compram (skins, chapéus, rastros, títulos, placas e efeitos da Arena, tudo só visual) e lembra dos +50% de gemas em todo pacote pago, pelo mesmo preço. Um card no Hoje mostra o tempo que falta.',
@@ -56,14 +56,40 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
       {
-        pt: 'As lascas do Stone Axe agora duram o tempo que o card mostra: 5 s, e 6 s a partir do Lv 4. Antes o card dizia 10 s e 14 s, mas um limite de lascas apagava as mais antigas bem antes: no Lv 5, em uns 4 s.',
-        en: 'Stone Axe’s splinters now last as long as its card says: 5 s, and 6 s from Lv 4. The card used to say 10 s and 14 s, but a cap on splinters crumbled the oldest well before that: at Lv 5, after about 4 s.',
-        es: 'Las astillas de Stone Axe ahora duran lo que dice su tarjeta: 5 s, y 6 s desde el Nv 4. Antes la tarjeta decía 10 s y 14 s, pero un límite de astillas deshacía las más viejas mucho antes: en el Nv 5, a los 4 s más o menos.',
-        fr: 'Les éclats de Stone Axe durent maintenant ce qu’indique sa carte : 5 s, et 6 s dès le Nv 4. La carte disait 10 s et 14 s, mais une limite d’éclats effaçait les plus anciens bien avant : au Nv 5, au bout d’environ 4 s.',
-        zh: 'Stone Axe 的碎石現在會持續卡片上寫的時間：5 秒，Lv 4 起 6 秒。以前卡片寫 10 秒和 14 秒，但碎石數量上限讓最舊的早早碎掉：Lv 5 時大約 4 秒就消失。',
+        pt: 'Os rastros voltaram a aparecer na prévia da Boutique: na aba Loja, com as escolhas do dia ao lado, o Pokémon andava sem rastro nenhum. E agora eles aparecem também no Poké Realm, atrás de quem anda com um.',
+        en: 'Trails show again in the Boutique’s preview: on the Shop tab, with the day’s picks beside it, the Pokémon walked with no trail at all. And they now show in the Poké Realm too, behind whoever walks with one.',
+        es: 'Los rastros vuelven a aparecer en la vista previa de la Boutique: en la pestaña Tienda, con las elecciones del día al lado, el Pokémon caminaba sin ningún rastro. Y ahora también aparecen en el Poké Realm, detrás de quien camina con uno.',
+        fr: 'Les traînées réapparaissent dans l’aperçu de la Boutique : dans l’onglet Boutique, avec les choix du jour à côté, le Pokémon marchait sans aucune traînée. Et elles apparaissent maintenant aussi dans le Poké Realm, derrière ceux qui marchent avec une.',
+        zh: '精品服飾店預覽裡的軌跡又出現了：在商店分頁、旁邊有今日精選時，寶可夢走路完全沒有軌跡。現在 Poké Realm 裡也看得到軌跡，跟在裝備軌跡的人身後。',
+      },
+      {
+        pt: 'Na Escavação, quando a conexão falha, a tela avisa “Reconectando…” e os golpes seguem sozinhos assim que a rede volta, sem perder nenhum.',
+        en: 'In Mine Dig, when the connection drops, the screen says “Reconnecting…” and your hits go through on their own as soon as the network is back, none lost.',
+        es: 'En la Excavación, cuando falla la conexión, la pantalla avisa “Reconectando…” y los golpes siguen solos en cuanto vuelve la red, sin perder ninguno.',
+        fr: 'Dans l’Excavation, quand la connexion lâche, l’écran affiche « Reconnexion… » et les coups repartent seuls dès que le réseau revient, sans en perdre un seul.',
+        zh: '在礦坑挖掘，連線中斷時畫面會顯示「重新連線中…」，網路一恢復，敲擊就會自動送出，一下都不會少。',
       },
     ],
     changes: [
+      {
+        title: { pt: 'Rastros', en: 'Trails', es: 'Rastros', fr: 'Traînées', zh: '軌跡' },
+        notes: [
+          {
+            pt: 'Cada prévia da Boutique tem agora as suas próprias partículas: antes, as prévias da Loja dividiam as mesmas e uma apagava as das outras a cada quadro, então nenhum rastro chegava a aparecer.',
+            en: 'Each Boutique preview now has particles of its own: before, the Shop’s previews shared the same ones and each wiped the others’ every frame, so no trail ever got to show.',
+            es: 'Cada vista previa de la Boutique tiene ahora sus propias partículas: antes, las vistas previas de la Tienda compartían las mismas y cada una borraba las de las otras en cada fotograma, así que ningún rastro llegaba a aparecer.',
+            fr: 'Chaque aperçu de la Boutique a maintenant ses propres particules : avant, les aperçus de l’onglet Boutique partageaient les mêmes et chacun effaçait celles des autres à chaque image, si bien qu’aucune traînée n’apparaissait.',
+            zh: '精品服飾店的每個預覽現在都有自己的粒子：以前商店分頁的預覽共用同一組，每一格畫面都會互相清掉，所以軌跡從來顯示不出來。',
+          },
+          {
+            pt: 'Em celulares que estão sofrendo para manter o jogo fluido, os rastros ficam mais leves em vez de sumir, inclusive os dos colegas no co-op, e os efeitos da Arena nunca tiram o espaço deles.',
+            en: 'On phones struggling to keep the game smooth, trails get lighter instead of disappearing, teammates’ in co-op included, and the Arena’s effects never take their room.',
+            es: 'En celulares que luchan por mantener el juego fluido, los rastros se vuelven más ligeros en lugar de desaparecer, incluidos los de los compañeros en el cooperativo, y los efectos de la Arena nunca les quitan su espacio.',
+            fr: 'Sur les téléphones qui peinent à garder le jeu fluide, les traînées s’allègent au lieu de disparaître, y compris celles des coéquipiers en coop, et les effets de l’Arène ne leur prennent jamais leur place.',
+            zh: '在跑不太順的手機上，軌跡會變得比較淡而不是消失，合作模式裡隊友的也一樣，競技場的特效也不會佔掉它們的位置。',
+          },
+        ],
+      },
       {
         title: { pt: 'Black Friday no lobby', en: 'Black Friday in the lobby', es: 'Black Friday en el lobby', fr: 'Black Friday dans le lobby', zh: '大廳的黑色星期五' },
         notes: [
@@ -104,6 +130,37 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Stone Axe ya no limita sus astillas a 16 en el suelo: cada astilla se queda los 5 s (6 s desde el Nv 4) que muestra su tarjeta, así que los objetos que suman cantidad o acortan la recarga ahora dejan más astillas a la vez. La mejora del Nv 4 ahora da +1 s en vez de +4 s, que el límite nunca dejaba valer.',
             fr: 'Stone Axe ne limite plus ses éclats à 16 au sol : chaque éclat reste les 5 s (6 s dès le Nv 4) qu’indique sa carte, donc les objets qui ajoutent des projectiles ou raccourcissent la recharge laissent maintenant plus d’éclats à la fois. L’amélioration du Nv 4 donne +1 s au lieu de +4 s, que la limite ne laissait jamais compter.',
             zh: 'Stone Axe 地上的碎石不再有 16 個的上限：每塊碎石都會停留卡片上寫的 5 秒（Lv 4 起 6 秒），所以增加數量或縮短冷卻的道具現在能讓更多碎石同時留在場上。Lv 4 的強化改為 +1 秒，取代以前被上限抵消的 +4 秒。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Conexão', en: 'Connection', es: 'Conexión', fr: 'Connexion', zh: '連線' },
+        notes: [
+          {
+            pt: 'O servidor do jogo passa a reconhecer cada jogador corretamente mesmo atrás da rede da Cloudflare, preparando conexões mais estáveis para quem joga longe do Brasil.',
+            en: 'The game’s server now tells each player apart correctly even behind Cloudflare’s network, getting ready for steadier connections for players far from Brazil.',
+            es: 'El servidor del juego ahora reconoce bien a cada jugador incluso detrás de la red de Cloudflare, preparando conexiones más estables para quien juega lejos de Brasil.',
+            fr: 'Le serveur du jeu reconnaît désormais correctement chaque joueur même derrière le réseau de Cloudflare, pour préparer des connexions plus stables à ceux qui jouent loin du Brésil.',
+            zh: '遊戲伺服器現在即使透過 Cloudflare 的網路也能正確辨認每位玩家，為遠離巴西的玩家準備更穩定的連線。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Escavação', en: 'Mine Dig', es: 'Excavación', fr: 'Excavation', zh: '礦坑挖掘' },
+        notes: [
+          {
+            pt: 'Um golpe que demora a ter resposta é reenviado depois de 3 segundos, em vez de 10, e a tela mostra “Reconectando…” enquanto espera. O mesmo golpe nunca conta duas vezes, e os tesouros já cavados continuam guardados.',
+            en: 'A hit that takes too long to get an answer is sent again after 3 seconds instead of 10, and the screen shows “Reconnecting…” while it waits. The same hit never counts twice, and the treasures already dug out stay safe.',
+            es: 'Un golpe que tarda en tener respuesta se reenvía a los 3 segundos, en vez de 10, y la pantalla muestra “Reconectando…” mientras espera. El mismo golpe nunca cuenta dos veces, y los tesoros ya excavados siguen guardados.',
+            fr: 'Un coup qui tarde à recevoir une réponse est renvoyé au bout de 3 secondes au lieu de 10, et l’écran affiche « Reconnexion… » pendant l’attente. Un même coup ne compte jamais deux fois, et les trésors déjà dégagés restent en sécurité.',
+            zh: '敲擊太久沒有回應時，3 秒後就會重新送出（原本要 10 秒），等待時畫面會顯示「重新連線中…」。同一下敲擊不會算兩次，已經挖出的寶物也都還在。',
+          },
+          {
+            pt: 'Se a mina recusa um golpe, a parede é recarregada do jeito que ela está de verdade, sem mostrar como feitos os golpes que não valeram.',
+            en: 'If the mine turns a hit down, the wall reloads as it really is, without showing the hits that didn’t count as done.',
+            es: 'Si la mina rechaza un golpe, la pared se recarga tal como está de verdad, sin mostrar como hechos los golpes que no valieron.',
+            fr: 'Si la mine refuse un coup, la paroi se recharge telle qu’elle est vraiment, sans montrer comme faits les coups qui n’ont pas compté.',
+            zh: '如果礦坑拒絕了一下敲擊，岩壁會照實際的樣子重新載入，不會把沒算到的敲擊顯示成已完成。',
           },
         ],
       },
