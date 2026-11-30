@@ -28,6 +28,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     title: { pt: 'Megas sem sprite mais fáceis de ver e pontes da Zona Safári', en: 'Megas without a sprite easier to spot, and Safari Zone bridges', es: 'Megas sin sprite más fáciles de ver y puentes de la Zona Safari', fr: 'Les Méga sans sprite se voient mieux, et les ponts du Parc Safari', zh: '沒有圖像的超級進化更容易辨認，以及狩獵地帶的橋' },
     highlights: [
       {
+        pt: 'Último dia da Black Friday: o Kecleon conta no lobby o que as gemas compram (skins, chapéus, rastros, títulos, placas e efeitos da Arena, tudo só visual) e lembra dos +50% de gemas em todo pacote pago, pelo mesmo preço. Um card no Hoje mostra o tempo que falta.',
+        en: 'Last day of Black Friday: Kecleon tells you in the lobby what gems buy (skins, hats, trails, titles, name plates and Arena effects, all looks only) and reminds you of +50% gems on every paid pack, for the same price. A card in Today shows the time left.',
+        es: 'Último día del Black Friday: Kecleon te cuenta en el lobby lo que compran las gemas (skins, sombreros, rastros, títulos, placas y efectos de la Arena, todo visual) y recuerda el +50% de gemas en todo paquete pagado, al mismo precio. Una tarjeta en Hoy muestra el tiempo que queda.',
+        fr: 'Dernier jour du Black Friday : Kecleon raconte dans le lobby ce que les gemmes achètent (skins, chapeaux, traînées, titres, plaques et effets de l’Arène, que du style) et rappelle les +50 % de gemmes sur chaque pack payant, au même prix. Une carte dans Aujourd’hui montre le temps restant.',
+        zh: '黑色星期五最後一天：Kecleon 在大廳告訴你寶石可以買什麼（造型皮膚、帽子、軌跡、稱號、名牌和競技場特效，全是外觀），並提醒所有付費寶石包多送 50%，價錢不變。「今日」裡的卡片會顯示剩下的時間。',
+      },
+      {
         pt: 'As Megas que ainda não têm sprite no PMD SpriteCollab (como Mega Venusaur e Mega Blaziken) ganharam uma aura arco-íris nos pés e faíscas subindo enquanto duram, além do contorno e do símbolo Mega.',
         en: 'Megas with no PMD SpriteCollab sprite yet (like Mega Venusaur and Mega Blaziken) now get a rainbow aura at their feet and rising sparks while they last, on top of the outline and the Mega symbol.',
         es: 'Las Megas que aún no tienen sprite en PMD SpriteCollab (como Mega Venusaur y Mega Blaziken) ahora tienen un aura arcoíris a sus pies y chispas que suben mientras duran, además del contorno y el símbolo Mega.',
@@ -35,18 +42,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '還沒有 PMD SpriteCollab 圖像的超級進化（例如 Mega Venusaur 和 Mega Blaziken）持續期間，腳下會出現彩虹光環與上升的火花，另外還有輪廓與超級進化標誌。',
       },
       {
-        pt: 'Ao Mega Evoluir numa delas, um aviso explica que ela ainda usa a aparência normal: a Mega está ativa, com os status e o especial dela.',
-        en: 'Mega Evolving into one of them shows a notice that it still uses the regular look: the Mega is active, with its stats and special.',
-        es: 'Al megaevolucionar en una de ellas, un aviso explica que aún usa la apariencia normal: la Mega está activa, con sus estadísticas y su especial.',
-        fr: 'En méga-évoluant en l’une d’elles, un message explique qu’elle garde l’apparence normale : la Méga est bien active, avec ses stats et sa spéciale.',
-        zh: '超級進化成其中之一時，會提示牠仍使用一般外觀：超級進化確實已啟動，能力值與必殺技都生效。',
-      },
-      {
-        pt: 'Na seleção de parceiro, a aba Mega avisa quais Megas ainda não têm sprite próprio.',
-        en: 'In the partner select, the Mega tab says which Megas have no sprite of their own yet.',
-        es: 'En la selección de compañero, la pestaña Mega avisa qué Megas aún no tienen sprite propio.',
-        fr: 'Dans la sélection du partenaire, l’onglet Méga indique quelles Méga n’ont pas encore de sprite à elles.',
-        zh: '在夥伴選擇中，超級進化分頁會標示哪些超級進化還沒有專屬圖像。',
+        pt: 'Ao Mega Evoluir numa delas, um aviso explica que ela ainda usa a aparência normal: a Mega está ativa, com os status e o especial dela. A aba Mega da seleção de parceiro também avisa quais Megas ainda não têm sprite próprio.',
+        en: 'Mega Evolving into one of them shows a notice that it still uses the regular look: the Mega is active, with its stats and special. The Mega tab in the partner select also says which Megas have no sprite of their own yet.',
+        es: 'Al megaevolucionar en una de ellas, un aviso explica que aún usa la apariencia normal: la Mega está activa, con sus estadísticas y su especial. La pestaña Mega de la selección de compañero también avisa qué Megas aún no tienen sprite propio.',
+        fr: 'En méga-évoluant en l’une d’elles, un message explique qu’elle garde l’apparence normale : la Méga est bien active, avec ses stats et sa spéciale. L’onglet Méga de la sélection du partenaire indique aussi quelles Méga n’ont pas encore de sprite à elles.',
+        zh: '超級進化成其中之一時，會提示牠仍使用一般外觀：超級進化確實已啟動，能力值與必殺技都生效。夥伴選擇的超級進化分頁也會標示哪些超級進化還沒有專屬圖像。',
       },
       {
         pt: 'No Brejo Sombrio da Zona Safári, a ponte da ilha do centro agora chega às margens: dá para atravessar dela para as quatro áreas de grama.',
@@ -71,6 +71,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
       },
     ],
     changes: [
+      {
+        title: { pt: 'Black Friday no lobby', en: 'Black Friday in the lobby', es: 'Black Friday en el lobby', fr: 'Black Friday dans le lobby', zh: '大廳的黑色星期五' },
+        notes: [
+          {
+            pt: 'Ao entrar no lobby durante a Black Friday, o Kecleon aparece uma vez com o que as gemas compram, a oferta de +50% de gemas (o Pacote de boas-vindas fica de fora, porque já dá o dobro) e as gemas de cada nível do Patreon. Dá para ir direto às ofertas da Boutique ou conhecer o Patreon.',
+            en: 'Entering the lobby during Black Friday, Kecleon shows up once with what gems buy, the +50% gems deal (the Welcome Pack sits it out, since it already gives double) and each Patreon tier’s gems. You can jump straight to the Boutique’s deals or check out Patreon.',
+            es: 'Al entrar al lobby durante el Black Friday, Kecleon aparece una vez con lo que compran las gemas, la oferta de +50% de gemas (el Paquete de bienvenida queda fuera, porque ya da el doble) y las gemas de cada nivel de Patreon. Puedes ir directo a las ofertas de la Boutique o conocer Patreon.',
+            fr: 'En entrant dans le lobby pendant le Black Friday, Kecleon apparaît une fois avec ce que les gemmes achètent, l’offre de +50 % de gemmes (le pack de bienvenue n’en fait pas partie, il donne déjà le double) et les gemmes de chaque palier Patreon. On peut aller droit aux offres de la Boutique ou découvrir Patreon.',
+            zh: '黑色星期五期間進入大廳時，Kecleon 會出現一次，介紹寶石可以買什麼、寶石多送 50% 的優惠（新手禮包不參加，因為它本來就給兩倍）以及 Patreon 各等級每月的寶石。可以直接去精品店看優惠，或認識 Patreon。',
+          },
+          {
+            pt: 'Enquanto a promoção durar, um card animado no Hoje abre a mensagem de novo; ele some sozinho quando a Black Friday acaba.',
+            en: 'While the deal lasts, an animated card in Today opens the message again; it goes away on its own when Black Friday ends.',
+            es: 'Mientras dure la promoción, una tarjeta animada en Hoy abre el mensaje de nuevo; desaparece sola cuando termina el Black Friday.',
+            fr: 'Tant que l’offre dure, une carte animée dans Aujourd’hui rouvre le message ; elle disparaît d’elle-même à la fin du Black Friday.',
+            zh: '優惠期間，「今日」裡會有一張動態卡片，可以再打開這則訊息；黑色星期五結束後它會自己消失。',
+          },
+        ],
+      },
       {
         title: { pt: 'Mega Evolução', en: 'Mega Evolution', es: 'Megaevolución', fr: 'Méga-Évolution', zh: '超級進化' },
         notes: [
