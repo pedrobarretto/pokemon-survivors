@@ -34611,3 +34611,359 @@ span.arena-hub-face {
 .creator-status.revoked {
   background: var(--dk-wash-red, #ffe8e8);
 }
+
+/* ---------- Gem promotions' lobby campaign (ui/promoCampaign.ts) ---------- */
+
+/* Black Friday: night black and gold. A new campaign is one more `.campaign-<name>` with its own colors. */
+.campaign-blackFriday {
+  --campaign-dark: #16121f;
+  --campaign-dark-2: #2a2238;
+  --campaign-gold: #ffc531;
+  --campaign-gold-2: #ffe28a;
+  --campaign-ink: #fff4d6;
+}
+
+/* The Hoje card: dark, gold-edged, the speaker's face winking now and then and a shine sweeping across. */
+.lobby-day.campaign {
+  overflow: hidden;
+  color: var(--campaign-ink);
+  background: var(--campaign-dark);
+  border-color: var(--campaign-gold);
+  --kit-ink-2: var(--campaign-gold-2);
+  --kit-tag: var(--campaign-dark-2);
+  --kit-tinta: var(--campaign-gold);
+}
+
+.lobby-day.campaign:hover,
+.lobby-day.campaign.selected {
+  background: var(--campaign-dark-2);
+  border-color: var(--campaign-gold-2);
+}
+
+.lobby-day.campaign .lobby-day-text > b {
+  color: var(--campaign-gold);
+}
+
+.lobby-day.campaign .lobby-badge.campaign-pct {
+  flex: none;
+  font-size: 16px;
+  color: var(--campaign-dark);
+  background: var(--campaign-gold);
+  animation: campaign-pulse 1.8s ease-in-out infinite;
+}
+
+/* An upright phone's Hoje cards are narrow: the line already says the share, so the badge gives its room to the name. */
+.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct {
+  display: none;
+}
+
+.campaign-face {
+  position: relative;
+  overflow: hidden;
+}
+
+.campaign-face > * {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border-radius: 6px;
+}
+
+.lobby-landscape .campaign-face > * {
+  width: 30px;
+  height: 30px;
+}
+
+.campaign-face-art {
+  animation: campaign-bob 1.6s steps(2) infinite;
+}
+
+/* The wink: the other face, shown for a beat every few seconds. */
+.campaign-face-wink {
+  position: absolute;
+  opacity: 0;
+  animation: campaign-wink 4.8s steps(1) infinite;
+}
+
+.campaign-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 226 138 / 0.35) 50%, transparent 65%);
+  transform: translateX(-110%);
+  animation: campaign-shine 4.8s ease-in-out infinite;
+}
+
+@keyframes campaign-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes campaign-wink {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  86%,
+  96% {
+    opacity: 1;
+  }
+}
+
+@keyframes campaign-shine {
+  0%,
+  55% {
+    transform: translateX(-110%);
+  }
+  85%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes campaign-pulse {
+  50% {
+    box-shadow: 0 0 0 3px rgb(255 197 49 / 0.35);
+  }
+}
+
+/* The sheet: the body scrolls between the × and the buttons, so a short screen always reaches a way out. */
+.dialog.campaign {
+  position: relative;
+  width: min(600px, 94 * var(--vw));
+  max-height: 100%;
+  min-height: 0;
+  flex-shrink: 1;
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border-color: var(--campaign-gold);
+}
+
+.campaign-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--kit-ink);
+  font-family: var(--title);
+  font-size: 30px;
+  line-height: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.campaign-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.campaign-speaker {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-right: 30px;
+}
+
+.campaign-portrait {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+  border: 3px solid var(--kit-tinta, #1b2040);
+  border-radius: 8px;
+  background: #3e8a3a;
+}
+
+.campaign-hello {
+  position: relative;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 19px;
+  line-height: 1.15;
+  background: var(--dk-surface-0, #fff);
+  border: 2px solid var(--kit-tinta, #1b2040);
+  border-radius: 8px;
+}
+
+.campaign-hello b {
+  display: block;
+  color: #3e8a3a;
+  font-family: var(--title);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.campaign-title {
+  font-size: 30px;
+}
+
+.campaign-deal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  color: var(--campaign-ink);
+  background: var(--campaign-dark);
+  border: 2px solid var(--campaign-gold);
+  border-radius: 8px;
+}
+
+.campaign-deal-pct {
+  flex: none;
+  color: var(--campaign-gold);
+  font-family: var(--title);
+  font-size: 44px;
+  line-height: 1;
+  text-shadow: 0 2px 0 #7a4a00;
+}
+
+.campaign-deal-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.campaign-deal-text b {
+  font-family: var(--title);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.campaign-deal-text small {
+  color: var(--campaign-gold-2);
+  font-size: 17px;
+  line-height: 1.1;
+}
+
+.campaign-deal-text .campaign-left {
+  color: var(--campaign-gold);
+}
+
+.campaign-head {
+  margin: 2px 0 0;
+  font-family: var(--title);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.campaign-buys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campaign-buy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: var(--dk-surface-0, #fff);
+  border: 2px solid var(--kit-line, #c8cce0);
+  border-radius: 6px;
+}
+
+.campaign-buy.wide {
+  grid-column: 1 / -1;
+}
+
+.campaign-buy img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.campaign-buy span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.campaign-buy b {
+  font-family: var(--title);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.campaign-buy small {
+  color: var(--dk-ink-2, #505870);
+  font-size: 16px;
+  line-height: 1.05;
+}
+
+.campaign-arena {
+  margin-left: auto;
+  padding: 1px 5px;
+  color: #fff;
+  font-family: var(--title);
+  font-size: 14px;
+  font-style: normal;
+  background: #6a30a8;
+  border-radius: 6px;
+}
+
+.campaign-looks {
+  margin: 0;
+  color: var(--dk-ink-2, #505870);
+  font-size: 18px;
+  text-align: center;
+}
+
+.campaign .patreon-card-tiers {
+  flex: none;
+}
+
+.campaign-buttons {
+  flex: none;
+}
+
+/* Short screens (a phone on its side): a tighter sheet, no key hints. */
+@media (max-height: 520px) {
+  .dialog.campaign {
+    padding: 10px 12px 8px;
+    gap: 6px;
+  }
+
+  .dialog.campaign .hint {
+    display: none;
+  }
+
+  .campaign-portrait {
+    width: 40px;
+    height: 40px;
+  }
+
+  .campaign-title {
+    font-size: 24px;
+  }
+
+  .campaign-deal-pct {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign-face-art,
+  .campaign-face-wink,
+  .campaign-shine,
+  .lobby-day.campaign .lobby-badge.campaign-pct {
+    animation: none;
+  }
+}
