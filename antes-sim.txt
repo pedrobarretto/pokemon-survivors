@@ -1,0 +1,10 @@
+plain Lv1 card=10s lived min=6.78 avg=7.24 max=8.17 alive=13.3 amount=3 cd=1.40 splinterDmg=18.4
+plain Lv2 card=10s lived min=6.78 avg=7.24 max=8.17 alive=13.3 amount=3 cd=1.40 splinterDmg=22.4
+plain Lv3 card=10s lived min=5.32 avg=5.38 max=5.43 alive=15.7 amount=4 cd=1.40 splinterDmg=22.4
+plain Lv4 card=14s lived min=5.32 avg=5.38 max=5.43 alive=15.6 amount=4 cd=1.40 splinterDmg=22.4
+plain Lv5 card=14s lived min=3.92 avg=4.23 max=5.30 alive=13.4 amount=5 cd=1.40 splinterDmg=27.2
+boost Lv1 card=10s lived min=2.88 avg=3.13 max=4.30 alive=14.7 amount=5 cd=1.05 splinterDmg=18.4
+boost Lv2 card=10s lived min=2.88 avg=3.13 max=4.30 alive=14.7 amount=5 cd=1.05 splinterDmg=22.4
+boost Lv3 card=10s lived min=1.90 avg=2.56 max=3.32 alive=13.9 amount=6 cd=1.05 splinterDmg=22.4
+boost Lv4 card=14s lived min=1.90 avg=2.56 max=3.32 alive=14.6 amount=6 cd=1.05 splinterDmg=22.4
+boost Lv5 card=14s lived min=1.80 avg=2.14 max=3.22 alive=15.4 amount=7 cd=1.05 splinterDmg=27.2
