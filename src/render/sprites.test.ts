@@ -8,7 +8,7 @@ vi.mock('../engine/pixelart', () => {
   const getImageData = (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4).fill(255) })
   const ctx = { drawImage: () => {}, clearRect: () => {}, fillRect: () => {}, getImageData, globalAlpha: 1, globalCompositeOperation: '', fillStyle: '' }
   const canvas = (width: number, height: number) => ({ width, height, getContext: () => ctx })
-  return { createCanvas: canvas, context2d: () => ctx, fromStrings: () => canvas(1, 1), onCanvasReset: () => {}, drawable: () => true }
+  return { createCanvas: canvas, context2d: () => ctx, fromStrings: () => canvas(1, 1), onCanvasReset: () => {}, onCanvasPressure: () => {}, canvasRoom: { compact: false, pressed: false }, drawable: () => true }
 })
 
 const ctx = { drawImage: () => {}, globalAlpha: 1 } as unknown as CanvasRenderingContext2D

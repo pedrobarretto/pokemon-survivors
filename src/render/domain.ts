@@ -183,15 +183,38 @@ const bakeChunk = (p: Painter, cx: number, cy: number) => {
   return canvas
 }
 
-/** Baked chunks by `legend:cx:cy` (null: nothing there). Dropped when the domain is left (`warmDomain`). */
+/**
+ * Baked chunks by `legend:cx:cy` (null: nothing there), least recently drawn first. Dropped when the
+ * domain is left (`warmDomain`).
+ */
 const chunks = canvasCache<string, HTMLCanvasElement | null>()
 const chunkKey = (legend: RiftLegend, cx: number, cy: number) => `${legend}:${cx}:${cy}`
 
+/** Chunks kept past what the view and the screen ahead `warmDomain` bakes touch, so turning back doesn't bake again. */
+const SPARE_CHUNKS = 8
+
+/**
+ * How many chunks stay baked for a `w`×`h` view: what it and the screen ahead touch, and a few spare.
+ * Without a cap a long fight kept every chunk it walked over (40-odd canvases for Ho-Oh's).
+ */
+const chunkCap = (w: number, h: number) => (Math.ceil(w / CHUNK) + 1) * (Math.ceil((h * 2) / CHUNK) + 1) + SPARE_CHUNKS
+let cap = chunkCap(480, 270)
+
 const chunkOf = (p: Painter, cx: number, cy: number) => {
   const key = chunkKey(p.legend, cx, cy)
-  if (chunks.has(key)) return chunks.get(key) ?? null
+  if (chunks.has(key)) {
+    const hit = chunks.get(key) ?? null
+    chunks.delete(key)
+    chunks.set(key, hit)
+    return hit
+  }
   const c = bakeChunk(p, cx, cy)
   chunks.set(key, c)
+  for (const [old, chunk] of chunks) {
+    if (chunks.size <= cap) break
+    chunks.delete(old)
+    freeCanvas(chunk)
+  }
   return c
 }
 
@@ -678,6 +701,7 @@ const drawTransform = (ctx: Ctx, p: Painter, t: ArenaTransform, stage: ReturnTyp
 export const drawDomainFloor = (ctx: Ctx, arena: RiftArena, d: DomainState, camX: number, camY: number, w: number, h: number, t: number) => {
   const p = painterOf(d.legend)
   if (!p) return
+  cap = chunkCap(w, h)
   drawVoid(ctx, p, camX, camY, w, h, t)
   const ox = arena.x - camX
   const oy = arena.y - camY
@@ -711,6 +735,7 @@ export const warmDomain = (g: Game) => {
     return false
   }
   const { w, h } = g.view
+  cap = chunkCap(w, h)
   // Before stepping in, the crossing's start; inside, the view and a screen ahead.
   const [sx, sy] = p.domain.crossing.start
   const ox = arena ? g.camera.x - arena.x : sx - w / 2

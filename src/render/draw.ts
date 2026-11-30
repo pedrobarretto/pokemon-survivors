@@ -1,5 +1,5 @@
 import { drawEvoItem } from './evoItemArt'
-import { beginRects, blitCentered, blitPacked, blitEllipse, blitRing, blitRotated, context2d, createCanvas, drawThrew, fillPlotted, lazy, plot, textSprite, traceEllipseAt } from '../engine/pixelart'
+import { beginRects, blitCentered, blitPacked, blitEllipse, blitRing, blitRotated, canvasRoom, context2d, createCanvas, drawThrew, fillPlotted, lazy, plot, textSprite, traceEllipseAt } from '../engine/pixelart'
 import { HAZARD_COLORS } from './hazardColors'
 import { capturePlaying, drawCapture, underCapture } from './capture'
 import { drawNightmareAir, drawNightmareDark, drawNightmareGround, shadeAlpha, SLEEP_TINT } from './darkrai'
@@ -94,7 +94,7 @@ import { bolt, dashedRing } from './strokes'
 import { dropFog, drawWeather, warmFog, type FogMode } from './weather'
 import { drawHauntedNight, drawTreat } from './halloweenArt'
 import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain } from './terrain'
-import { drawGround, GROUND_LOOKAHEAD, warmGround } from './world'
+import { drawGround, groundLookahead, warmGround } from './world'
 import { damageBudget, showsText, textAlpha, type DamageNumbers } from './damageNumbers'
 import { CALM_PERIOD, HURT_TINT, type Flashes } from './flashes'
 import { detail, safeShare } from './quality'
@@ -890,6 +890,15 @@ const STATUS_UNDER = 8
 const TERRAIN_MARGIN = 600
 /** How far past the screen terrain is needed first: features whose cells reach into view. */
 const TERRAIN_SOON = 320
+/**
+ * Both margins under the canvas budget's pressure (`canvasRoom.pressed`): terrain is built and kept
+ * only this close to the screen, so a phone where three regions meet doesn't hold a fourth's. A big
+ * piece of a biome farther off whose cell reaches into view is sculpted as it shows (a hitch, once).
+ */
+const TERRAIN_PRESSED = 160
+
+/** How far past the screen terrain is built first now. */
+const terrainSoon = () => (canvasRoom.pressed ? TERRAIN_PRESSED : TERRAIN_SOON)
 
 /**
  * Builds at most one piece of scenery not built yet, most needed first: the
@@ -914,8 +923,8 @@ export const warmScenery = (g: Game | null, calm: boolean, fog: FogMode) => {
   if (g && !roomOf(g) && !g.versus) {
     const { w, h } = g.view
     const { x, y } = g.camera
-    if (warmGround(groundMapOf(g), x, y, w, h, GROUND_LOOKAHEAD)) return true
-    if (biomesNear(g, localPlayer(g).biome, TERRAIN_SOON).some((b) => warmTerrain(b))) return true
+    if (warmGround(groundMapOf(g), x, y, w, h, groundLookahead())) return true
+    if (biomesNear(g, localPlayer(g).biome, terrainSoon()).some((b) => warmTerrain(b))) return true
     if (keep.some((b) => 'fog' in BIOMES[b].weather)) {
       if (warmFog(w, h, fog)) return true
     } else if (g.weather.id !== 'fog' && g.weather.prev !== 'fog') dropFog()
@@ -925,13 +934,15 @@ export const warmScenery = (g: Game | null, calm: boolean, fog: FogMode) => {
 
 /**
  * The biomes whose terrain stays sculpted: the ones within `TERRAIN_MARGIN`
- * of the screen (two or three where regions meet); inside a room, the one
- * left outside; before a run, the meadow. The rest is dropped (`keepTerrain`).
+ * of the screen (two or three where regions meet; under the canvas budget's
+ * pressure, `canvasRoom.pressed`, only those within `TERRAIN_PRESSED`, the
+ * same as are built ahead then); inside a room, the one left outside; before
+ * a run, the meadow. The rest is dropped (`keepTerrain`).
  */
 const terrainBiomes = (g: Game | null): BiomeId[] => {
   if (!g || g.versus) return [START_BIOME]
   if (roomOf(g)) return [localPlayer(g).biome]
-  return biomesNear(g, localPlayer(g).biome, TERRAIN_MARGIN)
+  return biomesNear(g, localPlayer(g).biome, canvasRoom.pressed ? TERRAIN_PRESSED : TERRAIN_MARGIN)
 }
 
 const TEXT_PASSES = [false, true] as const

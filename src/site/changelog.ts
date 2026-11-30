@@ -48,8 +48,27 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
         zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
+      {
+        pt: 'No iPad e no celular, o jogo agora tem um teto para as camadas de desenho que guarda: perto dele, solta primeiro o que não aparece há alguns segundos e encolhe os efeitos dos ataques. Numa onda de chefe no pesadelo com mais de 200 projéteis na tela, elas ficam abaixo de 150, onde antes passavam de 190 e o jogo fechava.',
+        en: 'On iPads and phones, the game now has a ceiling for the drawing layers it keeps: near it, it first lets go of what hasn’t shown for a few seconds and shrinks the attacks’ effects. In a nightmare boss wave with over 200 projectiles on screen, they stay under 150, where they used to pass 190 and the game closed.',
+        es: 'En el iPad y el celular, el juego ahora tiene un techo para las capas de dibujo que guarda: cerca de él, suelta primero lo que no aparece hace unos segundos y achica los efectos de los ataques. En una oleada de jefe en pesadilla con más de 200 proyectiles en pantalla, quedan por debajo de 150, donde antes pasaban de 190 y el juego se cerraba.',
+        fr: 'Sur iPad et mobile, le jeu a maintenant un plafond pour les calques de dessin qu’il garde : près de lui, il libère d’abord ce qui ne s’affiche plus depuis quelques secondes et réduit les effets des attaques. Dans une vague de boss en cauchemar avec plus de 200 projectiles à l’écran, ils restent sous 150, là où ils dépassaient 190 et où le jeu se fermait.',
+        zh: '在 iPad 和手機上，遊戲保留的繪圖圖層現在有上限：接近上限時，會先釋放幾秒沒出現的東西，並縮小攻擊特效。在惡夢難度的頭目波、畫面上超過 200 個飛行道具時，圖層維持在 150 以下；以前會超過 190，遊戲就關掉了。',
+      },
     ],
     changes: [
+      {
+        title: { pt: 'Desempenho', en: 'Performance', es: 'Rendimiento', fr: 'Performances', zh: '效能' },
+        notes: [
+          {
+            pt: 'No iPad e no celular, as folhas de formas dos ataques e as silhuetas de dano ocupam menos espaço, e o jogo guarda menos pedaços de chão. Quando as camadas guardadas chegam perto do teto, o terreno fica pronto só onde está para aparecer, e o resto volta a ser desenhado quando for preciso. Os rastros e efeitos da Boutique ficam fora desse corte: nunca são soltos para abrir espaço.',
+            en: 'On iPads and phones, the attacks’ shape sheets and the hit silhouettes take less room, and the game keeps fewer ground pieces. When the layers kept get near the ceiling, terrain is kept ready only where it’s about to show, and the rest is drawn again when needed. Boutique trails and effects are left out of this: they’re never let go to make room.',
+            es: 'En el iPad y el celular, las hojas de formas de los ataques y las siluetas de daño ocupan menos espacio, y el juego guarda menos pedazos de suelo. Cuando las capas guardadas se acercan al techo, el terreno queda listo solo donde está por aparecer, y el resto se vuelve a dibujar cuando hace falta. Los rastros y efectos de la Boutique quedan fuera de ese recorte: nunca se sueltan para hacer lugar.',
+            fr: 'Sur iPad et mobile, les feuilles de formes des attaques et les silhouettes de dégâts prennent moins de place, et le jeu garde moins de morceaux de sol. Quand les calques gardés approchent du plafond, le terrain n’est prêt que là où il va apparaître, et le reste est redessiné quand il le faut. Les traînées et effets de la Boutique restent hors de ce tri : ils ne sont jamais libérés pour faire de la place.',
+            zh: '在 iPad 和手機上，攻擊的形狀頁與受擊剪影佔用的空間更少，保留的地面區塊也更少。保留的圖層接近上限時，只會預先準備即將出現的地形，其餘需要時再重畫。精品店的軌跡與特效不在此限：絕不會為了騰出空間而被釋放。',
+          },
+        ],
+      },
       {
         title: { pt: 'Zona Safári', en: 'Safari Zone', es: 'Zona Safari', fr: 'Parc Safari', zh: '狩獵地帶' },
         notes: [
