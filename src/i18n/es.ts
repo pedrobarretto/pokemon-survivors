@@ -5239,7 +5239,7 @@ export const es: Messages = {
       upgrades: [
         '+10 de daño',
         '+1 astilla',
-        'Las astillas duran +4s y +15% de área',
+        'Las astillas duran +1s y +15% de área',
         '+12 de daño y +1 astilla',
       ],
     },

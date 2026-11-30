@@ -5234,7 +5234,7 @@ export const fr: Messages = {
       upgrades: [
         '+10 dégâts',
         '+1 éclat',
-        'Les éclats durent +4s et +15% de zone',
+        'Les éclats durent +1s et +15% de zone',
         '+12 dégâts et +1 éclat',
       ],
     },

@@ -5628,7 +5628,7 @@ export const pt = {
       upgrades: [
         '+10 de dano',
         '+1 lasca',
-        'Lascas duram +4s e +15% de área',
+        'Lascas duram +1s e +15% de área',
         '+12 de dano e +1 lasca',
       ],
     },
