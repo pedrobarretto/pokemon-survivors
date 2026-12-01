@@ -25,7 +25,7 @@ export type ChangelogUpdate = {
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
     date: '2026-11-30',
-    title: { pt: 'Pontes da Zona Safári', en: 'Safari Zone bridges', es: 'Puentes de la Zona Safari', fr: 'Ponts du Parc Safari', zh: '狩獵地帶的橋' },
+    title: { pt: 'Megas sem sprite, Dialga sem engasgos e pontes da Zona Safári', en: 'Megas without a sprite, Dialga without stutters, and Safari Zone bridges', es: 'Megas sin sprite, Dialga sin tirones y puentes de la Zona Safari', fr: 'Méga sans sprite, Dialga sans saccades et ponts du Parc Safari', zh: '沒有圖像的超級進化、不再卡頓的 Dialga，以及狩獵地帶的橋' },
     highlights: [
       {
         pt: 'Último dia da Black Friday: o Kecleon conta no lobby o que as gemas compram (skins, chapéus, rastros, títulos, placas e efeitos da Arena, tudo só visual) e lembra dos +50% de gemas em todo pacote pago, pelo mesmo preço. Um card no Hoje mostra o tempo que falta.',
@@ -35,25 +35,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '黑色星期五最後一天：Kecleon 在大廳告訴你寶石可以買什麼（造型皮膚、帽子、軌跡、稱號、名牌和競技場特效，全是外觀），並提醒所有付費寶石包多送 50%，價錢不變。「今日」裡的卡片會顯示剩下的時間。',
       },
       {
-        pt: 'No Brejo Sombrio da Zona Safári, a ponte da ilha do centro agora chega às margens: dá para atravessar dela para as quatro áreas de grama.',
-        en: 'In the Safari Zone’s Gloomy Marsh, the center island’s bridge now reaches the shores: you can cross from it to all four grass areas.',
-        es: 'En el Pantano Sombrío de la Zona Safari, el puente de la isla del centro ahora llega a las orillas: se puede cruzar desde ella a las cuatro zonas de hierba.',
-        fr: 'Dans le Marais Sombre du Parc Safari, le pont de l’île centrale atteint enfin les rives : on peut traverser vers les quatre zones d’herbes.',
-        zh: '在狩獵地帶的幽暗沼澤，中央小島的橋現在通到岸邊了：可以從小島走到四片草叢。',
+        pt: 'As Megas que ainda não têm sprite no PMD SpriteCollab (como Mega Venusaur e Mega Blaziken) ganharam uma aura arco-íris nos pés enquanto duram, e um aviso ao Mega Evoluir e na aba Mega da seleção de parceiro explica que elas ainda usam a aparência normal.',
+        en: 'Megas with no PMD SpriteCollab sprite yet (like Mega Venusaur and Mega Blaziken) now get a rainbow aura at their feet while they last, and a notice as they Mega Evolve and in the partner select’s Mega tab says they still use the regular look.',
+        es: 'Las Megas que aún no tienen sprite en PMD SpriteCollab (como Mega Venusaur y Mega Blaziken) ahora tienen un aura arcoíris a sus pies mientras duran, y un aviso al megaevolucionar y en la pestaña Mega de la selección de compañero explica que aún usan la apariencia normal.',
+        fr: 'Les Méga qui n’ont pas encore de sprite PMD SpriteCollab (comme Mega Venusaur et Mega Blaziken) ont maintenant une aura arc-en-ciel à leurs pieds tant qu’elles durent, et un message à la Méga-Évolution et dans l’onglet Méga de la sélection du partenaire explique qu’elles gardent l’apparence normale.',
+        zh: '還沒有 PMD SpriteCollab 圖像的超級進化（例如 Mega Venusaur 和 Mega Blaziken）持續期間，腳下會出現彩虹光環；超級進化時和夥伴選擇的超級進化分頁也會提示牠們仍使用一般外觀。',
       },
       {
-        pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana.',
-        en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth.',
-        es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta.',
-        fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane.',
-        zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。',
+        pt: 'O presságio, o portal e a luta contra o Dialga não engasgam mais em celulares mais simples: os anéis do tempo que cruzam a tela ficaram bem mais leves de desenhar, com o mesmo visual. Outros anéis grandes que crescem pela tela, como as ondas de choque dos chefes, também pesam menos.',
+        en: 'Dialga’s omen, portal and fight no longer stutter on simpler phones: the rings of time sweeping across the screen are much lighter to draw now, and look the same. Other big rings growing across the screen, such as bosses’ shockwaves, cost less too.',
+        es: 'El presagio, el portal y la pelea contra Dialga ya no se traban en celulares más sencillos: los anillos del tiempo que cruzan la pantalla ahora son mucho más livianos de dibujar, con el mismo aspecto. Otros anillos grandes que crecen por la pantalla, como las ondas de choque de los jefes, también pesan menos.',
+        fr: 'Le présage, le portail et le combat contre Dialga ne saccadent plus sur les mobiles plus modestes : les anneaux du temps qui traversent l’écran sont bien plus légers à dessiner, avec le même rendu. D’autres grands anneaux qui s’étendent sur l’écran, comme les ondes de choc des boss, pèsent moins aussi.',
+        zh: 'Dialga 的預兆、傳送門與戰鬥在較普通的手機上不再卡頓：橫越畫面的時間光環現在畫起來輕得多，外觀不變。其他在畫面上擴散的大光環，例如頭目的衝擊波，負擔也變輕了。',
       },
       {
-        pt: 'As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
-        en: 'Rocks and shrubs no longer show up on bridges or at their ends, in any preserve. In the Frozen Cove, the bridge no longer has a rock in the way.',
-        es: 'Las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva. En la Bahía Helada, el puente ya no tiene una piedra en medio del camino.',
-        fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
-        zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
+        pt: 'Na Zona Safári, a ponte da ilha do centro do Brejo Sombrio agora chega às margens e leva às quatro áreas de grama, a praça do brejo só tem entrada pelo portão e nenhuma reserva tem mais pedras ou arbustos em cima das pontes.',
+        en: 'In the Safari Zone, the Gloomy Marsh’s center island bridge now reaches the shores and leads to all four grass areas, the marsh’s plaza is entered only through the gate, and no preserve has rocks or shrubs on its bridges anymore.',
+        es: 'En la Zona Safari, el puente de la isla del centro del Pantano Sombrío ahora llega a las orillas y lleva a las cuatro zonas de hierba, a la plaza del pantano solo se entra por el portón y ninguna reserva tiene ya piedras ni arbustos encima de los puentes.',
+        fr: 'Dans le Parc Safari, le pont de l’île centrale du Marais Sombre atteint enfin les rives et mène aux quatre zones d’herbes, on n’entre plus sur la place du marais que par le portail, et aucune réserve n’a plus de rochers ni de buissons sur ses ponts.',
+        zh: '在狩獵地帶，幽暗沼澤中央小島的橋現在通到岸邊，可以走到四片草叢；沼澤的廣場只能從大門進去；所有保護區的橋上都不再有岩石或灌木。',
       },
       {
         pt: 'Boutique: os chapéus encaixam melhor de lado (em Onix, Eelektross, Galarian Linoone, Numel e Dondozo ficam na cabeça, não mais no meio das costas), e os rastros voltaram a aparecer na prévia da aba Loja e agora aparecem também no Poké Realm.',
@@ -110,6 +110,26 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Mega Evolução', en: 'Mega Evolution', es: 'Megaevolución', fr: 'Méga-Évolution', zh: '超級進化' },
+        notes: [
+          {
+            pt: 'As Megas que já têm sprite próprio, como Mega Sceptile e Mega Charizard X, continuam iguais. Quando os artistas do SpriteCollab publicarem o sprite de uma Mega, ela passa a usá-lo e o aviso some.',
+            en: 'Megas that already have their own sprite, like Mega Sceptile and Mega Charizard X, stay the same. Once the SpriteCollab artists publish a Mega’s sprite, it switches to it and the notice goes away.',
+            es: 'Las Megas que ya tienen sprite propio, como Mega Sceptile y Mega Charizard X, siguen igual. Cuando los artistas de SpriteCollab publiquen el sprite de una Mega, pasa a usarlo y el aviso desaparece.',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Desempenho', en: 'Performance', es: 'Rendimiento', fr: 'Performances', zh: '效能' },
+        notes: [
+          {
+            pt: 'Um anel grande que muda de tamanho a cada quadro agora é desenhado direto na tela, linha por linha, em vez de numa camada do tamanho da tela que era limpa e colada de novo a cada quadro. Os anéis que ficam do mesmo tamanho continuam guardados prontos. Num celular lento, a fenda do Dialga passou de cerca de 22 para 33 quadros por segundo nos nossos testes.',
+            en: 'A big ring that changes size every frame is now drawn straight onto the screen, row by row, instead of on a screen-sized layer that was cleared and pasted again every frame. Rings that keep their size are still kept ready. On a slow phone, Dialga’s rift went from about 22 to 33 frames per second in our tests.',
+            es: 'Un anillo grande que cambia de tamaño en cada cuadro ahora se dibuja directo en la pantalla, fila por fila, en vez de en una capa del tamaño de la pantalla que se limpiaba y se pegaba de nuevo en cada cuadro. Los anillos que mantienen su tamaño siguen guardados listos. En un celular lento, la grieta de Dialga pasó de unos 22 a 33 cuadros por segundo en nuestras pruebas.',
+          },
+        ],
+      },
+      {
         title: { pt: 'Zona Safári', en: 'Safari Zone', es: 'Zona Safari', fr: 'Parc Safari', zh: '狩獵地帶' },
         notes: [
           {
@@ -118,6 +138,37 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+          {
+            pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana. As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
+            en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth. Rocks and shrubs no longer show up on bridges or at their ends, in any preserve. In the Frozen Cove, the bridge no longer has a rock in the way.',
+            es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta. Las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva. En la Bahía Helada, el puente ya no tiene una piedra en medio del camino.',
+            fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane. Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
+            zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Espadas da Justiça', en: 'Swords of Justice', es: 'Espadas de la Justicia', fr: 'Épées de la Justice', zh: '正義之劍' },
+        notes: [
+          {
+            pt: 'Os golpes que carregam o Pokémon (Flame Charge, Aqua Step, Quick Attack e os outros de investida) agora param no círculo onde a Espada da Justiça espera, como já paravam em portais, baús, acampamentos e na toca da Tera Raid. Antes, eles tiravam o Pokémon do círculo a cada uso e o duelo nunca começava, o que impedia capturar as três Espadas e, com elas, o Keldeo.',
+            en: 'Moves that carry your Pokémon (Flame Charge, Aqua Step, Quick Attack and the other lunges) now stop in the circle where a Sword of Justice waits, as they already did at portals, chests, camps and Tera Raid dens. Before, they hopped your Pokémon out of the circle on every use and the duel never started, which kept you from catching the three Swords and, with them, Keldeo.',
+            es: 'Los movimientos que llevan a tu Pokémon (Flame Charge, Aqua Step, Quick Attack y las otras embestidas) ahora se detienen en el círculo donde espera una Espada de la Justicia, como ya hacían en portales, cofres, campamentos y en la guarida de la Tera Raid. Antes sacaban a tu Pokémon del círculo en cada uso y el duelo nunca empezaba, lo que impedía capturar las tres Espadas y, con ellas, a Keldeo.',
+            fr: 'Les capacités qui emportent ton Pokémon (Flame Charge, Aqua Step, Quick Attack et les autres charges) s’arrêtent désormais dans le cercle où attend une Épée de la Justice, comme elles le faisaient déjà aux portails, aux coffres, aux campements et à l’antre de la Tera Raid. Avant, elles sortaient ton Pokémon du cercle à chaque utilisation et le duel ne commençait jamais, ce qui empêchait de capturer les trois Épées et, avec elles, Keldeo.',
+            zh: '會帶著寶可夢移動的招式（Flame Charge、Aqua Step、Quick Attack 和其他衝刺招式）現在會停在正義之劍等待的圓圈裡，就像在傳送門、寶箱、營地和太晶團體戰巢穴一樣。之前每次使用都會把寶可夢帶出圓圈，決鬥一直無法開始，導致無法捕捉三把正義之劍，也就拿不到 Keldeo。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Golpes', en: 'Moves', es: 'Movimientos', fr: 'Capacités', zh: '招式' },
+        notes: [
+          {
+            pt: 'Stone Axe não tem mais limite de 16 lascas no chão: cada lasca fica os 5 s (6 s a partir do Lv 4) que o card mostra, então itens que aumentam a quantidade ou encurtam a recarga agora deixam mais lascas ao mesmo tempo. O upgrade do Lv 4 passa a dar +1 s em vez de +4 s, que o limite não deixava valer.',
+            en: 'Stone Axe no longer caps its splinters at 16 on the ground: each splinter stays the 5 s (6 s from Lv 4) its card shows, so items that add amount or shorten the cooldown now keep more splinters out at once. The Lv 4 upgrade now gives +1 s instead of +4 s, which the cap never let count.',
+            es: 'Stone Axe ya no limita sus astillas a 16 en el suelo: cada astilla se queda los 5 s (6 s desde el Nv 4) que muestra su tarjeta, así que los objetos que suman cantidad o acortan la recarga ahora dejan más astillas a la vez. La mejora del Nv 4 ahora da +1 s en vez de +4 s, que el límite nunca dejaba valer.',
+            fr: 'Stone Axe ne limite plus ses éclats à 16 au sol : chaque éclat reste les 5 s (6 s dès le Nv 4) qu’indique sa carte, donc les objets qui ajoutent des projectiles ou raccourcissent la recharge laissent maintenant plus d’éclats à la fois. L’amélioration du Nv 4 donne +1 s au lieu de +4 s, que la limite ne laissait jamais compter.',
+            zh: 'Stone Axe 地上的碎石不再有 16 個的上限：每塊碎石都會停留卡片上寫的 5 秒（Lv 4 起 6 秒），所以增加數量或縮短冷卻的道具現在能讓更多碎石同時留在場上。Lv 4 的強化改為 +1 秒，取代以前被上限抵消的 +4 秒。',
           },
         ],
       },
@@ -168,6 +219,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Si la mina rechaza un golpe, la pared se recarga tal como está de verdad, sin mostrar como hechos los golpes que no valieron.',
             fr: 'Si la mine refuse un coup, la paroi se recharge telle qu’elle est vraiment, sans montrer comme faits les coups qui n’ont pas compté.',
             zh: '如果礦坑拒絕了一下敲擊，岩壁會照實際的樣子重新載入，不會把沒算到的敲擊顯示成已完成。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Golpes', en: 'Moves', es: 'Movimientos', fr: 'Capacités', zh: '招式' },
+        notes: [
+          {
+            pt: 'Venom Drench (linha do Skrelp) com a Divisão: os dois projéteis que saem do acerto causavam dano infinito e derrubavam qualquer inimigo, chefes incluídos. Agora causam 55% do dano do glob, como a Divisão de qualquer outro golpe, e não crescem mais com a distância.',
+            en: 'Venom Drench (Skrelp’s line) with Split: the two shots that fan out from the hit dealt infinite damage and took down any foe, bosses included. They now deal 55% of the glob’s damage, like any other move’s Split, and no longer grow with distance.',
+            es: 'Venom Drench (línea de Skrelp) con División: los dos proyectiles que salen del impacto hacían daño infinito y derribaban a cualquier enemigo, jefes incluidos. Ahora hacen el 55% del daño del glóbulo, como la División de cualquier otro movimiento, y ya no crecen con la distancia.',
+            fr: 'Venom Drench (lignée de Skrelp) avec Division : les deux projectiles issus de l’impact infligeaient des dégâts infinis et abattaient n’importe quel ennemi, boss compris. Ils infligent désormais 55 % des dégâts du globule, comme la Division de toute autre capacité, et ne grossissent plus avec la distance.',
+            zh: 'Venom Drench（Skrelp 一族）帶分裂時：命中後分出的兩發投射物會造成無限傷害，任何敵人都一擊倒下，首領也不例外。現在它們造成毒液球 55% 的傷害，和其他招式的分裂一樣，也不再隨距離變大。',
           },
         ],
       },
