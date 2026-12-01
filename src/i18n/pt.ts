@@ -1285,7 +1285,7 @@ export const pt = {
       /** Back in the room while the others still play (the endless mode). */
       playing: 'A equipe está numa partida.',
       rejoin: 'Voltar para a partida',
-      rules: 'Co-op é o modo normal (ou o Modo Lendário, se o anfitrião ligar): sem Surto do dia, Noite das Bruxas, Mochila nem TMs da loja. As partidas entram no ranking de Duplas, Trios e Squads.',
+      rules: 'Co-op é o modo normal (ou o Modo Lendário, se o anfitrião ligar): sem Surto do dia, Noite das Bruxas nem Mochila; as TMs armadas e os itens de evolução valem como no solo. As partidas entram no ranking de Duplas, Trios e Squads.',
       /** The host's switch for the Desafio co-op do dia (run rooms): the day's seed and difficulty, upgrades off. */
       challenge: 'Desafio do dia',
       challengeModes: { off: 'Desligado', on: 'Ligado' },

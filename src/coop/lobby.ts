@@ -60,11 +60,28 @@ export const roomLegend = (captured: readonly LegendId[], wanted: readonly unkno
  * A room seat's loadout from the save: the regular partner, or in a legend
  * room the legend (`legend`, from `roomLegend`) with the partner beside it as
  * the fallback the relay plays when the API doesn't vouch for the legend.
+ * `carry`: what the save brings along as it does solo, the TMs armed at the
+ * shop (`armedTms`) and the evolution items owned; none when empty.
  */
-export const seatLoadout = (partner: PlayableId, legend: LegendId | null, ranks: CoopPick['ranks'], shinyOf: (id: PlayableId) => boolean): CoopPick => {
+export const seatLoadout = (
+  partner: PlayableId,
+  legend: LegendId | null,
+  ranks: CoopPick['ranks'],
+  shinyOf: (id: PlayableId) => boolean,
+  carry: Pick<CoopPick, 'tms' | 'evo'> = {},
+): CoopPick => {
   const regular = coopStarter(partner)
   const starter = legend ?? regular
-  return { starter, ranks, shiny: shinyOf(starter), ...(legend && { partner: regular, partnerShiny: shinyOf(regular) }) }
+  const tms = carry.tms ?? []
+  const evo = carry.evo ?? []
+  return {
+    starter,
+    ranks,
+    shiny: shinyOf(starter),
+    ...(legend && { partner: regular, partnerShiny: shinyOf(regular) }),
+    ...(tms.length > 0 && { tms: [...tms] }),
+    ...(evo.length > 0 && { evo: [...evo] }),
+  }
 }
 
 /**

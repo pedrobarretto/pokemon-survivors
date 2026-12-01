@@ -13,6 +13,9 @@ import { createVersusGame } from '../game/versus'
 import { MAPS, type MapId } from '../data/versusMaps'
 import { dailyCoopChallenge } from '../game/coopBoard'
 import { isDayKey, type DayKey } from '../game/day'
+import { parseTmList, type ShelfTm } from '../game/tmShelf'
+import { parseEvoItems } from '../game/evoItems'
+import { MAX_ARMED_TMS, type EvoItemId } from '../data/shop'
 
 /**
  * A co-op run's tick 0 from what the relay sends (`RunStart`): the seed, the
@@ -33,8 +36,22 @@ export type RegularId = (typeof PLAYABLE_IDS)[number]
  * doesn't stand (`parseLoadout`), shiny when `partnerShiny`. `legends`: the legends the API vouched the
  * account captured, written by the relay as the run starts (it strips any the
  * client sent); a legend starter stands only when it's among them.
+ * `tms` and `evo`: the TMs armed at the shop and the evolution items the save
+ * owns, which play for this seat alone as they do solo (`createCoopGame`);
+ * like the ranks, the run only reads them and the save keeps them.
  */
-export type CoopPick = { starter: PlayableId; ranks: Ranks; shiny: boolean; team?: Team; look?: WireLook; partner?: RegularId; partnerShiny?: boolean; legends?: readonly LegendId[] }
+export type CoopPick = {
+  starter: PlayableId
+  ranks: Ranks
+  shiny: boolean
+  team?: Team
+  look?: WireLook
+  partner?: RegularId
+  partnerShiny?: boolean
+  legends?: readonly LegendId[]
+  tms?: readonly ShelfTm[]
+  evo?: readonly EvoItemId[]
+}
 
 /**
  * What a room plays: a co-op run against the horde, or a Versus match (`game/versus.ts`):
@@ -63,6 +80,8 @@ export const loadoutOf = (pick: CoopPick): Loadout => ({
   ...(pick.partner !== undefined && { partner: pick.partner }),
   ...(pick.partnerShiny === true && { partnerShiny: true }),
   ...(pick.legends && pick.legends.length > 0 && { legends: [...pick.legends] }),
+  ...(pick.tms && pick.tms.length > 0 && { tms: [...pick.tms] }),
+  ...(pick.evo && pick.evo.length > 0 && { evo: [...pick.evo] }),
 })
 
 /**
@@ -93,7 +112,9 @@ const legendsOf = (raw: unknown): LegendId[] => (Array.isArray(raw) ? [...new Se
  * A regular Pokémon stands; a legend stands only in a Legend room
  * (`legendRoom`) and only when the relay vouched it (`legends`), else the seat
  * plays its `partner`, else the first starter (so does an unknown Pokémon).
- * Ranks are clamped to the Poké Mart's.
+ * Ranks are clamped to the Poké Mart's; the armed TMs are known shelf TMs,
+ * each once, at most `MAX_ARMED_TMS` (the first ones, the order armed), and
+ * the evolution items known ones, each once.
  */
 export const parseLoadout = (raw: Loadout, legendRoom = false): CoopPick => {
   const legends = legendsOf(raw.legends)
@@ -108,6 +129,8 @@ export const parseLoadout = (raw: Loadout, legendRoom = false): CoopPick => {
   if (isRecord(r)) for (const id of UPGRADE_IDS) ranks[id] = rankOf(r[id], UPGRADES[id].maxRank)
   const team = raw.team === 0 || raw.team === 1 ? raw.team : undefined
   const look = parseWireLook(raw.look)
+  const tms = parseTmList(raw.tms).slice(0, MAX_ARMED_TMS)
+  const evo = parseEvoItems(raw.evo)
   return {
     starter,
     ranks,
@@ -117,6 +140,8 @@ export const parseLoadout = (raw: Loadout, legendRoom = false): CoopPick => {
     ...(partner !== undefined && { partner }),
     ...(raw.partnerShiny === true && { partnerShiny: true }),
     ...(legends.length > 0 && { legends }),
+    ...(tms.length > 0 && { tms }),
+    ...(evo.length > 0 && { evo }),
   }
 }
 
@@ -138,12 +163,15 @@ export const parseSettings = (raw: Settings): CoopSettings => {
   }
 }
 
-/** The loadouts of a run, by slot (`RunStart.players` order), with each player's name; legends stand only in a Legend room (`parseLoadout`). */
+/**
+ * The loadouts of a run, by slot (`RunStart.players` order), with each player's name, armed TMs and evolution items;
+ * legends stand only in a Legend room (`parseLoadout`).
+ */
 export const runLoadouts = (start: RunStart): CoopLoadout[] => {
   const legendRoom = parseSettings(start.settings).legend === true
   return start.players.map((p) => {
-    const { starter, ranks, shiny } = parseLoadout(p.loadout, legendRoom)
-    return { starter, ranks, shiny, name: p.name }
+    const { starter, ranks, shiny, tms, evo } = parseLoadout(p.loadout, legendRoom)
+    return { starter, ranks, shiny, name: p.name, ...(tms && { tms }), ...(evo && { evo }) }
   })
 }
 
@@ -165,9 +193,9 @@ export const startGame = (start: RunStart): Game => {
     return createVersusGame(start.seed, humans, settings.format, settings.map)
   }
   if (settings.challenge) {
-    // The Desafio co-op do dia: the day's seed and difficulty, whatever the relay dealt, and every upgrade off.
+    // The Desafio co-op do dia: the day's seed and difficulty, whatever the relay dealt, every upgrade off and, as solo's, no armed TMs nor evolution items.
     const c = dailyCoopChallenge(settings.challenge)
-    const loadouts = runLoadouts(start).map((l) => ({ ...l, ranks: { ...NO_RANKS } }))
+    const loadouts = runLoadouts(start).map(({ tms: _tms, evo: _evo, ...l }) => ({ ...l, ranks: { ...NO_RANKS } }))
     return createCoopGame(c.seed, loadouts, { difficulty: c.difficulty, view: { ...COOP.view }, challenge: c.day, ...(settings.raid && { raidDay: settings.raid }) })
   }
   return createCoopGame(start.seed, runLoadouts(start), { difficulty: settings.difficulty, view: { ...COOP.view }, ...(settings.raid && { raidDay: settings.raid }) })

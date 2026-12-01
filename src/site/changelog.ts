@@ -28,6 +28,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     title: { pt: 'Pontes da Zona Safári', en: 'Safari Zone bridges', es: 'Puentes de la Zona Safari', fr: 'Ponts du Parc Safari', zh: '狩獵地帶的橋' },
     highlights: [
       {
+        pt: 'As TMs da loja agora valem no co-op: as que você armou antes da partida (como Rain Dance ou Thief) caem dos primeiros chefes só para você, como no solo. Seus itens de evolução também valem.',
+        en: 'Shop TMs now work in co-op: the ones you armed before the run (like Rain Dance or Thief) drop from the first bosses for you alone, as they do solo. Your evolution items work too.',
+        es: 'Las MT de la tienda ahora valen en el co-op: las que preparaste antes de la partida (como Rain Dance o Thief) caen de los primeros jefes solo para ti, como en solitario. Tus objetos de evolución también valen.',
+        fr: 'Les CT de la boutique comptent maintenant en coop : celles que tu as armées avant la partie (comme Rain Dance ou Thief) tombent des premiers boss pour toi seul, comme en solo. Tes objets d’évolution comptent aussi.',
+        zh: '商店的招式學習器現在在合作模式也有效：你在對局前裝備的（例如 Rain Dance 或 Thief）會從最初的頭目掉落，只給你，和單人一樣。你的進化道具也有效。',
+      },
+      {
         pt: 'Último dia da Black Friday: o Kecleon conta no lobby o que as gemas compram (skins, chapéus, rastros, títulos, placas e efeitos da Arena, tudo só visual) e lembra dos +50% de gemas em todo pacote pago, pelo mesmo preço. Um card no Hoje mostra o tempo que falta.',
         en: 'Last day of Black Friday: Kecleon tells you in the lobby what gems buy (skins, hats, trails, titles, name plates and Arena effects, all looks only) and reminds you of +50% gems on every paid pack, for the same price. A card in Today shows the time left.',
         es: 'Último día del Black Friday: Kecleon te cuenta en el lobby lo que compran las gemas (skins, sombreros, rastros, títulos, placas y efectos de la Arena, todo visual) y recuerda el +50% de gemas en todo paquete pagado, al mismo precio. Una tarjeta en Hoy muestra el tiempo que queda.',
@@ -42,18 +49,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '在狩獵地帶的幽暗沼澤，中央小島的橋現在通到岸邊了：可以從小島走到四片草叢。',
       },
       {
-        pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana.',
-        en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth.',
-        es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta.',
-        fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane.',
-        zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。',
-      },
-      {
-        pt: 'As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
-        en: 'Rocks and shrubs no longer show up on bridges or at their ends, in any preserve. In the Frozen Cove, the bridge no longer has a rock in the way.',
-        es: 'Las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva. En la Bahía Helada, el puente ya no tiene una piedra en medio del camino.',
-        fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
-        zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
+        pt: 'A praça do brejo fica fechada pelas árvores (a entrada é pelo portão), e pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva.',
+        en: 'The marsh’s plaza is closed off by the trees (you go in through the gate), and rocks and shrubs no longer show up on bridges or at their ends, in any preserve.',
+        es: 'La plaza del pantano queda cerrada por los árboles (se entra por el portón), y las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva.',
+        fr: 'La place du marais est fermée par les arbres (on entre par le portail), et les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve.',
+        zh: '沼澤的廣場被樹林圍起來了（要從大門進去），岩石和灌木也不再出現在任何保護區的橋上或橋頭。',
       },
       {
         pt: 'Os rastros voltaram a aparecer na prévia da Boutique: na aba Loja, com as escolhas do dia ao lado, o Pokémon andava sem rastro nenhum. E agora eles aparecem também no Poké Realm, atrás de quem anda com um.',
@@ -71,6 +71,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
       },
     ],
     changes: [
+      {
+        title: { pt: 'TMs e itens de evolução no co-op', en: 'TMs and evolution items in co-op', es: 'MT y objetos de evolución en el co-op', fr: 'CT et objets d’évolution en coop', zh: '合作模式的招式學習器與進化道具' },
+        notes: [
+          {
+            pt: 'As TMs armadas na loja (1 ou 2, conforme o nível da loja) entram com você na sala: os primeiros discos de TM que os seus chefes deixam e as primeiras aulas do Tutor ensinam as suas, na ordem em que você armou. Cada jogador vê só os próprios discos, e as TMs de um colega nunca aparecem para você.',
+            en: 'The TMs armed at the shop (1 or 2, by the shop’s level) come into the room with you: the first TM discs your bosses leave and the Move Tutor’s first lessons teach yours, in the order you armed them. Each player sees only their own discs, and a teammate’s TMs never show up for you.',
+            es: 'Las MT preparadas en la tienda (1 o 2, según el nivel de la tienda) entran contigo en la sala: los primeros discos de MT que dejan tus jefes y las primeras clases del Tutor enseñan las tuyas, en el orden en que las preparaste. Cada jugador ve solo sus propios discos, y las MT de un compañero nunca te aparecen.',
+            fr: 'Les CT armées à la boutique (1 ou 2, selon le niveau de la boutique) entrent avec toi dans le salon : les premiers disques de CT que laissent tes boss et les premières leçons du Maître des capacités enseignent les tiennes, dans l’ordre où tu les as armées. Chaque joueur ne voit que ses propres disques, et les CT d’un coéquipier n’apparaissent jamais pour toi.',
+            zh: '在商店裝備的招式學習器（依商店等級 1 或 2 張）會跟著你進入房間：你的頭目掉落的前幾張招式學習器和招式教學的前幾堂課，會依你裝備的順序教你的招式。每位玩家只看得到自己的光碟，隊友的招式學習器不會出現在你面前。',
+          },
+          {
+            pt: 'Os itens de evolução que você tem abrem as evoluções deles no co-op como no solo. Dá para armar ou desarmar as TMs na escolha do Pokémon da sala. Nada é gasto: as TMs e os itens continuam na sua conta. O Desafio co-op do dia continua sem eles, como o solo.',
+            en: 'The evolution items you own open their evolutions in co-op as they do solo. You can arm or disarm TMs on the room’s Pokémon select. Nothing is used up: the TMs and items stay on your account. The Daily co-op challenge still plays without them, as the solo one does.',
+            es: 'Los objetos de evolución que tienes abren sus evoluciones en el co-op como en solitario. Puedes preparar o quitar las MT en la elección de Pokémon de la sala. No se gasta nada: las MT y los objetos siguen en tu cuenta. El Desafío co-op del día sigue sin ellos, como el de solitario.',
+            fr: 'Les objets d’évolution que tu possèdes ouvrent leurs évolutions en coop comme en solo. Tu peux armer ou désarmer les CT au choix du Pokémon du salon. Rien n’est consommé : les CT et les objets restent sur ton compte. Le Défi coop du jour se joue toujours sans eux, comme en solo.',
+            zh: '你擁有的進化道具在合作模式和單人一樣能開啟對應的進化。可以在房間的寶可夢選擇畫面裝備或卸下招式學習器。不會消耗任何東西：招式學習器和道具都留在你的帳號裡。合作每日挑戰仍然不使用它們，和單人一樣。',
+          },
+        ],
+      },
       {
         title: { pt: 'Rastros', en: 'Trails', es: 'Rastros', fr: 'Traînées', zh: '軌跡' },
         notes: [
