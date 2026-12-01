@@ -161,6 +161,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Golpes', en: 'Moves', es: 'Movimientos', fr: 'Capacités', zh: '招式' },
+        notes: [
+          {
+            pt: 'Stone Axe não tem mais limite de 16 lascas no chão: cada lasca fica os 5 s (6 s a partir do Lv 4) que o card mostra, então itens que aumentam a quantidade ou encurtam a recarga agora deixam mais lascas ao mesmo tempo. O upgrade do Lv 4 passa a dar +1 s em vez de +4 s, que o limite não deixava valer.',
+            en: 'Stone Axe no longer caps its splinters at 16 on the ground: each splinter stays the 5 s (6 s from Lv 4) its card shows, so items that add amount or shorten the cooldown now keep more splinters out at once. The Lv 4 upgrade now gives +1 s instead of +4 s, which the cap never let count.',
+            es: 'Stone Axe ya no limita sus astillas a 16 en el suelo: cada astilla se queda los 5 s (6 s desde el Nv 4) que muestra su tarjeta, así que los objetos que suman cantidad o acortan la recarga ahora dejan más astillas a la vez. La mejora del Nv 4 ahora da +1 s en vez de +4 s, que el límite nunca dejaba valer.',
+            fr: 'Stone Axe ne limite plus ses éclats à 16 au sol : chaque éclat reste les 5 s (6 s dès le Nv 4) qu’indique sa carte, donc les objets qui ajoutent des projectiles ou raccourcissent la recharge laissent maintenant plus d’éclats à la fois. L’amélioration du Nv 4 donne +1 s au lieu de +4 s, que la limite ne laissait jamais compter.',
+            zh: 'Stone Axe 地上的碎石不再有 16 個的上限：每塊碎石都會停留卡片上寫的 5 秒（Lv 4 起 6 秒），所以增加數量或縮短冷卻的道具現在能讓更多碎石同時留在場上。Lv 4 的強化改為 +1 秒，取代以前被上限抵消的 +4 秒。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Conexão', en: 'Connection', es: 'Conexión', fr: 'Connexion', zh: '連線' },
         notes: [
           {

@@ -5241,7 +5241,7 @@ export const en: Messages = {
       upgrades: [
         '+10 damage',
         '+1 splinter',
-        'Splinters last +4s and +15% area',
+        'Splinters last +1s and +15% area',
         '+12 damage and +1 splinter',
       ],
     },
