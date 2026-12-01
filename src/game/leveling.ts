@@ -25,6 +25,7 @@ import { wingDeltas } from './place'
 import { CURSES, type CurseId } from '../data/curses'
 import { legendSignature } from '../data/legends'
 import { blocksNewMoves } from './curses'
+import { inherit, inheritedHeal } from './healInherit'
 import { readyDuos } from './duoRules'
 import { healPlayer } from './combat'
 import { burst, shakeScreen } from './effects'
@@ -380,12 +381,15 @@ const evolveMove = (g: Game, from: MoveId, to: MoveId) => {
   const p = g.player
   const owned = p.moves.find((m) => m.id === from)
   if (!owned) return
+  // Its heal on hit carries over (`healInherit.ts`), read before the forks' path goes.
+  const heal = inheritedHeal([owned])
   owned.id = to
   owned.level = 1
   owned.cooldown = 0.3
   // The evolved move's upgrades are its own: the old forks' path doesn't apply.
   owned.path = 0
   owned.echo = 0
+  inherit(owned, heal)
   // Drop lingering hitboxes of the old move (e.g. Whirlpool's permanent aura).
   retain(g.attacks, (a) => !ownAttack(g, a) || a.move !== from)
   const colors = [TYPE_COLORS[MOVES[to].type], '#ffffff', '#ffd830']
@@ -403,8 +407,12 @@ const evolveMove = (g: Game, from: MoveId, to: MoveId) => {
 const fuseMoves = (g: Game, from: readonly [MoveId, MoveId], to: MoveId) => {
   const p = g.player
   const slot = p.moves.find((m) => m.id === from[0])
-  if (!slot || !p.moves.some((m) => m.id === from[1])) return
+  const other = p.moves.find((m) => m.id === from[1])
+  if (!slot || !other) return
+  // The greater heal on hit of the two carries over (`healInherit.ts`), never their sum.
+  const heal = inheritedHeal([slot, other])
   Object.assign(slot, { id: to, level: 1, cooldown: 0.4, path: 0, echo: 0, stacks: 0 })
+  inherit(slot, heal)
   retain(p.moves, (m) => m.id !== from[1])
   for (const id of from) {
     g.player.banished.add(id)

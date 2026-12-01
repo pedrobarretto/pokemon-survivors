@@ -60,7 +60,7 @@ export const coopDriver = (client: CoopClient, onLobby: () => void = () => {}): 
         case 'emote':
           return void client.input({ k: e.kind })
         case 'pick':
-          return void client.input({ k: 'pick', screen: e.screen, round: e.round, index: e.index })
+          return void client.input({ k: 'pick', screen: e.screen, round: e.round, index: e.index, ...(e.pair !== undefined && { pair: e.pair }) })
         case 'reroll':
         case 'skip':
           return void client.input({ k: e.kind, round: e.round })

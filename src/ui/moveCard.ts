@@ -13,6 +13,7 @@ import { h } from './dom'
 import { typeBadge } from './screens'
 import { uiViewport, uiZoom } from './uiScale'
 import { localPlayer } from '../game/players'
+import { shownInherited } from '../game/healInherit'
 
 /** How long a finger rests on a move before its card opens. */
 const HOLD_MS = 280
@@ -34,6 +35,8 @@ type CardOptions = {
   describe?: boolean
   /** Whose move it is (a co-op teammate's build): their stats and items. The local player by default. */
   owner?: Player
+  /** The heal on hit it inherits (`healInherit.ts`): an evolution's or a duo's offer passes it; an owned move's comes from its slot. */
+  heal?: number
 }
 
 const formatRow = ({ stat, value }: Pick<SheetRow, 'stat' | 'value'>) => {
@@ -119,11 +122,18 @@ const boostLine = (g: Game, owner: Player, id: MoveId) => {
   return ability && h('div', { class: 'card-boost' }, h('img', { src: abilityIcon(ability), alt: '' }), t().moveCard.boosted(ABILITIES[ability].name))
 }
 
+/** "+ heals 20% of damage": the heal an evolved or duo move inherited, when it beats the move's own. */
+const healLine = (id: MoveId, level: number, path: number, share: number) => {
+  const shown = shownInherited(id, level, path, share)
+  return shown > 0 && h('div', { class: 'card-heal' }, t().moveCard.inheritedHeal(Math.round(shown * 100)))
+}
+
 /** The card's content: name, type, level, the stats with the player's modifiers and how the move evolves. */
-export const moveCard = (g: Game, id: MoveId, { level, from, path, describe = false, owner = localPlayer(g) }: CardOptions) => {
+export const moveCard = (g: Game, id: MoveId, { level, from, path, describe = false, owner = localPlayer(g), heal }: CardOptions) => {
   const m = t()
   const def: MoveDef = MOVES[id]
   const evolved = evolvedFrom(id) !== undefined
+  const inherited = heal ?? owner.moves.find((o) => o.id === id)?.drain ?? 0
   return h(
     'div',
     { class: 'move-card box' },
@@ -157,6 +167,7 @@ export const moveCard = (g: Game, id: MoveId, { level, from, path, describe = fa
     ),
     // A move as it stands (not an upgrade compared with it) says which way each fork went.
     from === undefined && pathLine(id, level, path ?? 0),
+    healLine(id, level, path ?? 0, inherited),
     boostLine(g, owner, id),
     evolutionLine(owner, id, level),
   )

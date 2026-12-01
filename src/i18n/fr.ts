@@ -2,10 +2,12 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
 import { WELCOME_WORDS } from './welcome'
+import { ARENA_GUIDE_WORDS } from './arenaGuide'
 import { RADIO_WORDS } from './radio'
 import { PROMO_CAMPAIGN_WORDS } from './promoCampaign'
 import { CREATOR_WORDS } from './creatorTag'
@@ -1137,8 +1139,11 @@ export const fr: Messages = {
   },
 
   itemDrop: ITEM_DROP_WORDS.fr,
+  duoPair: DUO_PAIR_WORDS.fr,
   support: SUPPORT_WORDS.fr,
   welcome: WELCOME_WORDS.fr,
+  /** Como jogar a Arena (`ui/arenaGuide.ts`). */
+  arenaGuide: ARENA_GUIDE_WORDS.fr,
   tutorial: TUTORIAL_WORDS.fr,
   lobbyTour: LOBBY_TOUR_WORDS.fr,
   radio: RADIO_WORDS.fr,
@@ -1238,6 +1243,7 @@ export const fr: Messages = {
     evolvedFrom: 'Évoluée de',
     path: 'Voie',
     boosted: (ability) => `${ability} renforce cette capacité`,
+    inheritedHeal: (pct) => `+ soigne ${pct} % des dégâts`,
   },
 
   settings: {
@@ -2473,6 +2479,8 @@ export const fr: Messages = {
     reacting: (stone) => `La *${stone}* réagit à la Key Stone !`,
     evolved: (from, to) => `${from} a méga-évolué en *${to}* !`,
     ended: (name) => `${name} est revenu à la normale.`,
+    noSprite: 'Pas encore de sprite à elle : elle garde l’apparence normale, avec un contour arc-en-ciel, une aura et le symbole Méga tant qu’elle dure.',
+    noSpriteActive: (name) => `${name} n’a pas encore de sprite : l’aura arc-en-ciel montre que la Méga est active.`,
     ready: 'La *Méga-Évolution* est de nouveau prête !',
     choose: (a, b) => `Le légendaire a laissé la *${a}* et la *${b}* : ramasses-en une et l’autre s’effrite.`,
     how: (stone, seconds, recharge) =>
@@ -5238,7 +5246,7 @@ export const fr: Messages = {
       upgrades: [
         '+10 dégâts',
         '+1 éclat',
-        'Les éclats durent +4s et +15% de zone',
+        'Les éclats durent +1s et +15% de zone',
         '+12 dégâts et +1 éclat',
       ],
     },

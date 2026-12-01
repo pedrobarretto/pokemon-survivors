@@ -1,0 +1,643 @@
+/* ---------- Como jogar a Arena (ui/arenaGuide.ts) ---------- */
+
+.arena-guide {
+  width: min(720px, 96 * var(--vw));
+  max-height: calc(100 * var(--vh, 1vh) - 16px);
+  padding: 14px 16px 10px;
+  gap: 8px;
+}
+
+.arena-guide-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.arena-guide-title img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+.arena-guide-count {
+  margin-left: 4px;
+  font-family: var(--body);
+  font-size: 18px;
+  color: var(--dk-ink-2, #505870);
+}
+
+.arena-guide-first {
+  margin: 0;
+  padding: 5px 10px;
+  font-size: 18px;
+  line-height: 1.05;
+  text-align: center;
+  background: color-mix(in srgb, #f8d030 22%, var(--dk-surface-1, #f0f0f8));
+  border: 2px solid #f8c030;
+  border-radius: 6px;
+}
+
+/* The format switch: 4v4 Padrão | 3v3 Rápida. */
+.arena-guide-formats {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.arena-guide-format {
+  padding: 3px 10px;
+  font-family: var(--body);
+  font-size: 18px;
+  color: var(--dk-ink-2, #505870);
+  background: var(--dk-surface-1, #f0f0f8);
+  border: 2px solid var(--dk-line, #c8d0e0);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.arena-guide-format b {
+  font-family: var(--title);
+}
+
+.arena-guide-format.on {
+  color: #fff;
+  background: #283040;
+  border-color: #283040;
+}
+
+/* A page: the picture beside its lines (stacked on a phone held upright). */
+.arena-guide-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 14px;
+  padding: 6px 2px;
+  touch-action: pan-y;
+}
+
+.arena-guide-page.turn {
+  animation: arena-guide-turn 0.18s steps(3) both;
+}
+
+@keyframes arena-guide-turn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.arena-guide-art {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.arena-guide-text h3 {
+  margin: 0 0 6px;
+  font-family: var(--title);
+  font-size: 26px;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.arena-guide-text ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 19px;
+  line-height: 1.05;
+}
+
+.arena-guide-note {
+  margin: 8px 0 0;
+  min-height: 2.1em;
+  font-size: 17px;
+  line-height: 1.05;
+  color: var(--dk-ink-2, #505870);
+}
+
+/* The pictures. */
+.arena-guide-face {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  border: 2px solid var(--dk-line, #c8d0e0);
+  border-radius: 8px;
+  background: var(--dk-surface-1, #f0f0f8);
+}
+
+.arena-guide-face.zapdos {
+  border-color: #f8c030;
+}
+
+.arena-guide-icon {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.arena-guide-flow,
+.arena-guide-duo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.arena-guide-duo .arena-guide-face {
+  width: 88px;
+  height: 88px;
+}
+
+.arena-guide-arrow {
+  font-family: var(--title);
+  font-size: 34px;
+  color: var(--dk-ink-2, #505870);
+}
+
+.arena-guide-channel {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+
+.arena-guide-channel img {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+/* The goal's ring fills like the channel bar, then starts over. */
+.arena-guide-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#f8d030 calc(var(--fill, 0) * 1%), color-mix(in srgb, #f05858 25%, transparent) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 74%);
+  mask: radial-gradient(closest-side, transparent 72%, #000 74%);
+  animation: arena-guide-fill 2.4s steps(12) infinite;
+}
+
+@property --fill {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes arena-guide-fill {
+  from {
+    --fill: 0;
+  }
+  to {
+    --fill: 100;
+  }
+}
+
+.arena-guide-double {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.arena-guide-double b {
+  font-family: var(--title);
+  font-size: 72px;
+  line-height: 0.9;
+  color: #f8c030;
+  text-shadow: 3px 3px 0 #283040;
+}
+
+.arena-guide-double small {
+  grid-column: 1;
+  font-family: var(--title);
+  font-size: 22px;
+  text-align: center;
+}
+
+.arena-guide-double .arena-guide-face {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+/* The map: both teams' goals and the center. */
+.arena-guide-map {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  background: color-mix(in srgb, #48b040 30%, var(--dk-surface-1, #f0f0f8));
+  border: 2px solid var(--dk-line, #c8d0e0);
+  border-radius: 8px;
+}
+
+.arena-guide-map-mid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 2px dashed color-mix(in srgb, #283040 35%, transparent);
+}
+
+.arena-guide-map > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.arena-guide-goal {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--team);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--team) 30%, #fff);
+}
+
+.arena-guide-goal.base {
+  width: 48px;
+  height: 48px;
+  border-style: dashed;
+}
+
+.arena-guide-goal b {
+  font-family: var(--title);
+  font-size: 18px;
+  line-height: 1;
+  color: #283040;
+}
+
+.arena-guide-goal small {
+  position: absolute;
+  top: 100%;
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #283040;
+}
+
+
+.arena-guide-center .arena-guide-face {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+/* The controls: four keys. */
+.arena-guide-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.arena-guide-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  text-align: center;
+  background: var(--dk-surface-1, #f0f0f8);
+  border: 2px solid var(--dk-line, #c8d0e0);
+  border-radius: 8px;
+}
+
+.arena-guide-key b {
+  min-width: 34px;
+  padding: 2px 6px;
+  font-family: var(--title);
+  font-size: 20px;
+  color: #fff;
+  background: #283040;
+  border-radius: 6px;
+}
+
+.arena-guide-key.unite {
+  border-color: #f8c030;
+}
+
+.arena-guide-key span {
+  font-family: var(--title);
+  font-size: 18px;
+}
+
+.arena-guide-key small {
+  font-size: 15px;
+  color: var(--dk-ink-2, #505870);
+}
+
+/* The roles. */
+.arena-guide-roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.arena-guide-roles li {
+  display: grid;
+  grid-template-columns: 24px 6em 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-left: 4px solid var(--role);
+  background: color-mix(in srgb, var(--role) 12%, var(--dk-surface-1, #f0f0f8));
+  border-radius: 4px;
+}
+
+.arena-guide-roles img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.arena-guide-roles b {
+  font-family: var(--title);
+  font-size: 18px;
+}
+
+.arena-guide-roles small {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--dk-ink-2, #505870);
+}
+
+/* The items: tap one to read it. */
+.arena-guide-items {
+  display: grid;
+  grid-template-columns: repeat(6, 40px);
+  gap: 5px;
+  justify-content: center;
+}
+
+.arena-guide-item {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--dk-surface-1, #f0f0f8);
+  border: 2px solid var(--dk-line, #c8d0e0);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.arena-guide-item img {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+
+.arena-guide-item.on {
+  border-color: #f8c030;
+  background: color-mix(in srgb, #f8d030 25%, var(--dk-surface-1, #f0f0f8));
+}
+
+.arena-guide-more {
+  grid-column: span 2;
+  align-self: center;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--dk-ink-2, #505870);
+}
+
+/* 4v4 against 3v3. */
+.arena-guide-page[data-page='formats'] {
+  grid-template-columns: 1fr;
+}
+
+.arena-guide-page[data-page='formats'] .arena-guide-art {
+  order: 2;
+}
+
+.arena-guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 17px;
+  line-height: 1.05;
+}
+
+.arena-guide-table th,
+.arena-guide-table td {
+  padding: 3px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--dk-line, #c8d0e0);
+}
+
+.arena-guide-table th {
+  font-weight: normal;
+  color: var(--dk-ink-2, #505870);
+}
+
+.arena-guide-table thead th {
+  font-family: var(--title);
+  font-size: 19px;
+  color: inherit;
+}
+
+.arena-guide-table .on {
+  background: color-mix(in srgb, #f8d030 18%, transparent);
+}
+
+/* Page dots and the buttons. */
+.arena-guide-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.arena-guide-dot {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 2px solid #283040;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.arena-guide-dot.on {
+  background: #f8c030;
+}
+
+.arena-guide-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.arena-guide-gap {
+  flex: 1;
+}
+
+.arena-guide .hint {
+  margin: 0;
+}
+
+/* A phone held upright: the picture over its lines. */
+@media (max-width: 560px) {
+  .arena-guide {
+    padding: 10px 10px 8px;
+  }
+  .arena-guide-page {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 8px;
+  }
+  .arena-guide-text h3 {
+    font-size: 23px;
+    text-align: center;
+  }
+  .arena-guide-text ul {
+    font-size: 17px;
+  }
+  .arena-guide-face {
+    width: 52px;
+    height: 52px;
+  }
+  .arena-guide-table {
+    font-size: 15px;
+  }
+  .arena-guide-foot .btn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* A phone held sideways: little height, so the picture shrinks and the chrome tightens. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .arena-guide {
+    padding: 6px 12px 6px;
+    gap: 4px;
+  }
+  .arena-guide-title {
+    font-size: 22px;
+  }
+  .arena-guide-first {
+    font-size: 15px;
+    padding: 2px 8px;
+  }
+  .arena-guide-format {
+    font-size: 15px;
+    padding: 1px 8px;
+  }
+  .arena-guide-page {
+    padding: 2px;
+    gap: 10px;
+  }
+  .arena-guide-text h3 {
+    font-size: 21px;
+    margin-bottom: 3px;
+  }
+  .arena-guide-text ul {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .arena-guide-duo .arena-guide-face {
+    width: 64px;
+    height: 64px;
+  }
+  .arena-guide-channel {
+    width: 84px;
+    height: 84px;
+  }
+  .arena-guide-map {
+    max-width: 240px;
+  }
+  .arena-guide-table {
+    font-size: 14px;
+  }
+  .arena-guide-table th,
+  .arena-guide-table td {
+    padding: 1px 5px;
+  }
+  .arena-guide-table thead th {
+    font-size: 16px;
+  }
+  .arena-guide .hint {
+    display: none;
+  }
+  /* The chrome on one line each: the title left, the format switch right; the dots between the buttons. */
+  .arena-guide {
+    position: relative;
+  }
+  .arena-guide-title {
+    justify-content: flex-start;
+  }
+  .arena-guide-formats {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+  }
+  .arena-guide-first {
+    display: none;
+  }
+  .arena-guide-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+  }
+  .arena-guide-foot .btn {
+    min-height: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .arena-guide-page[data-page='formats'] {
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+  }
+  .arena-guide-page[data-page='formats'] .arena-guide-art {
+    order: 0;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .arena-guide-roles li {
+    padding: 1px 6px;
+  }
+  .arena-guide-roles small {
+    font-size: 14px;
+  }
+}
+
+/* The Arena screen's Como jogar strip: its label and the way into the guide. */
+.arena-how-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arena-how-head .arena-guide-open {
+  padding: 2px 10px;
+  font-size: 16px;
+  min-height: 0;
+}
+
+.arena-hub-guide {
+  align-self: flex-start;
+  margin-bottom: 6px;
+}
+
+.arena-hub-guide img {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}

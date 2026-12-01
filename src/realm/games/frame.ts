@@ -14,6 +14,7 @@ import { openGameBoard } from './board'
 import { pieceName } from '../furniture'
 import { closeIcon } from '../../render/art'
 import { setRealmGame } from '../../realmMusic'
+import { frameInput, keyDown, keyUp, letGo, pointerDown, pointerLost, pointerUp, releaseKeys } from './frameInput'
 
 /**
  * The Poké Realm's mini game frame: an overlay holding the game's canvas at
@@ -226,9 +227,8 @@ const shell = (root: HTMLElement, game: MinigameId, size: { w: number; h: number
   resize.observe(el)
   fit()
 
-  const pointer: Pointer = { x: -1, y: -1, down: false, pressed: false, released: false }
-  /** The pointers pressed now, by id, in the order they went down. */
-  const pressing = new Map<number, { x: number; y: number }>()
+  const state = frameInput()
+  const { pointer, pressing, held, pressed } = state
   const toGame = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect()
     pointer.x = Math.floor(((e.clientX - r.left) / r.width) * size.w)
@@ -238,34 +238,38 @@ const shell = (root: HTMLElement, game: MinigameId, size: { w: number; h: number
   const onDown = (e: PointerEvent) => {
     e.preventDefault()
     canvas.setPointerCapture(e.pointerId)
-    pressing.set(e.pointerId, { x: 0, y: 0 })
+    pointerDown(state, e.pointerId, e.isPrimary)
     toGame(e)
-    pointer.down = true
-    pointer.pressed = true
   }
   const onMove = (e: PointerEvent) => toGame(e)
   const onUp = (e: PointerEvent) => {
     toGame(e)
-    pressing.delete(e.pointerId)
-    if (pointer.down && pressing.size === 0) pointer.released = true
-    pointer.down = pressing.size > 0
+    pointerUp(state, e.pointerId)
   }
+  const onLost = (e: PointerEvent) => pointerLost(state, e.pointerId)
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointercancel', onUp)
+  canvas.addEventListener('lostpointercapture', onLost)
 
-  const held = new Set<string>()
-  const pressed = new Set<string>()
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.code === 'Escape') return close()
-    if (!held.has(e.code)) pressed.add(e.code)
-    held.add(e.code)
+    keyDown(state, e.code)
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault()
   }
-  const onKeyUp = (e: KeyboardEvent) => held.delete(e.code)
+  const onKeyUp = (e: KeyboardEvent) => keyUp(state, e.code, e.key)
+  // Wherever a keyup or a pointerup can get lost, let go (`frameInput.ts`): Alt+Tab, another tab, a swipe home.
+  const onKeysLost = () => releaseKeys(state)
+  const onLetGo = () => letGo(state)
+  const onHidden = () => document.hidden && letGo(state)
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
+  window.addEventListener('resize', onKeysLost)
+  document.addEventListener('fullscreenchange', onKeysLost)
+  window.addEventListener('blur', onLetGo)
+  window.addEventListener('pagehide', onLetGo)
+  document.addEventListener('visibilitychange', onHidden)
 
   const input = (): GameInput => ({ pointer: { ...pointer }, pointers: [...pressing.values()], held: (c) => held.has(c), pressed: (c) => pressed.has(c) })
   const endStep = () => {
@@ -278,6 +282,11 @@ const shell = (root: HTMLElement, game: MinigameId, size: { w: number; h: number
     resize.disconnect()
     window.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('keyup', onKeyUp)
+    window.removeEventListener('resize', onKeysLost)
+    document.removeEventListener('fullscreenchange', onKeysLost)
+    window.removeEventListener('blur', onLetGo)
+    window.removeEventListener('pagehide', onLetGo)
+    document.removeEventListener('visibilitychange', onHidden)
     el.remove()
   }
   return { el, stage, canvas, g, sheet, input, endStep, board, covered: () => boardOpen !== null, dispose }

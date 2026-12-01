@@ -11,6 +11,7 @@ import { canBanish, drafting, playerDex } from '../game/game'
 import { rarityOf } from '../game/leveling'
 import { fusable, isDuo, reachableDuos, readyDuos, type DuoRecipe } from '../game/duoRules'
 import { CURSES } from '../data/curses'
+import { inheritedHeal, shownInherited } from '../game/healInherit'
 import { modsOf, type ModId } from '../game/mods'
 import { playerForm } from '../game/branch'
 import { runLearnset, unlockedAt } from '../game/learnsets'
@@ -269,13 +270,13 @@ export const offerView = (g: Game, offer: Offer) => {
       return { icon: berryIcon(), name: 'Oran Berry', tag: '', isNew: false, desc: m.levelUp.berry(PLAYABLE[localPlayer(g).starter].name), type: null, fork: false, mods: NO_MODS }
     case 'evolution': {
       const to: MoveDef = MOVES[offer.to]
-      const desc = m.levelUp.evolves(MOVES[offer.from].name, m.moves[offer.to].description)
+      const desc = m.levelUp.evolves(MOVES[offer.from].name, m.moves[offer.to].description) + healSuffix(g, offer)
       return { icon: moveIcon(offer.to), name: to.name, tag: m.levelUp.evolution, isNew: true, desc, type: to.type, fork: false, mods: NO_MODS }
     }
     case 'duo': {
       const to: MoveDef = MOVES[offer.to]
       // The recipe chip under it shows the two moves it spends.
-      return { icon: moveIcon(offer.to), name: to.name, tag: m.duo.tag, isNew: true, desc: m.moves[offer.to].description, type: to.type, fork: false, mods: NO_MODS }
+      return { icon: moveIcon(offer.to), name: to.name, tag: m.duo.tag, isNew: true, desc: m.moves[offer.to].description + healSuffix(g, offer), type: to.type, fork: false, mods: NO_MODS }
     }
     // Cursed items, branches and abilities have screens of their own (`ui/cursePick.ts`, `ui/abilityPick.ts`); this is their plain row.
     case 'curse':
@@ -313,13 +314,25 @@ const offerCard = (g: Game, offer: Offer) => {
     }
     case 'evolution':
     case 'duo':
-      return moveCard(g, offer.to, { level: 1 })
+      return moveCard(g, offer.to, { level: 1, heal: offerHeal(g, offer) })
     default:
       return null
   }
 }
 
 const NO_MODS: readonly ModId[] = []
+
+/** The heal on hit an evolution or a duo offer would carry over from the moves it spends (`healInherit.ts`). */
+const offerHeal = (g: Game, offer: Extract<Offer, { kind: 'evolution' | 'duo' }>) => {
+  const from: readonly MoveId[] = offer.kind === 'evolution' ? [offer.from] : offer.from
+  return inheritedHeal(localPlayer(g).moves.filter((m) => from.includes(m.id)))
+}
+
+/** " · + heals 20% of damage" after an evolution's or a duo's line, when it inherits a heal its own doesn't beat. */
+const healSuffix = (g: Game, offer: Extract<Offer, { kind: 'evolution' | 'duo' }>) => {
+  const shown = shownInherited(offer.to, 1, 0, offerHeal(g, offer))
+  return shown > 0 ? ` · ${t().moveCard.inheritedHeal(Math.round(shown * 100))}` : ''
+}
 
 /** Twinkles scattered over a shiny card's frame, as [left %, top %, delay s] (CSS animates them). */
 const SPARKLES = [

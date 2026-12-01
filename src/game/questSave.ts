@@ -1,4 +1,4 @@
-import { FORCE_LEGENDS, isForceLegend, LAKE_TRIO, LEGENDS, ROAMER_IDS, SWORDS, type ForceId, type LegendUnlock, type RoamerId } from '../data/legends'
+import { FORCE_LEGENDS, isForceLegend, LAKE_TRIO, LEGENDS, ROAMER_IDS, SWORDS, type ForceId, type LegendUnlock, type RoamerId, type SwordId } from '../data/legends'
 import { DIFFICULTY_IDS, type Difficulty } from './difficulty'
 import type { Captures } from './capture'
 import { isCaptured, legendWantIn } from './capture'
@@ -65,18 +65,23 @@ export const forceDue = (legends: Captures, id: ForceId) => !isCaptured(legends,
 export const stillRoams = (save: Pick<Save, 'legends' | 'shinyStarters'>, id: RoamerId) =>
   legendWantIn(save, id) !== null && (!isForceLegend(id) || forceTurn(save.legends, id))
 
+/** Whether a Sword of Justice still waits for duels in the save's runs: until it's caught, and once caught until its shiny is owned (`legendWantIn`). */
+export const stillDuels = (save: Pick<Save, 'legends' | 'shinyStarters'>, id: SwordId) => legendWantIn(save, id) !== null
+
 /**
  * What a run brings along: the lake legends and the Forces that still roam
- * (`stillRoams`) with their HP left, the Swords not caught yet, and `again`,
- * the roamers among them already caught, back for their shiny (absent when
- * none is, so a save that caught none starts runs as before).
+ * (`stillRoams`) with their HP left, the Swords that still duel
+ * (`stillDuels`), and `again`, the roamers and Swords among them already
+ * caught, back for their shiny (absent when none is, so a save that caught
+ * none starts runs as before).
  */
 export const wildOf = (save: Pick<Save, 'legends' | 'shinyStarters' | 'roamers'>): WildStart => {
   const forces = Object.fromEntries(FORCE_LEGENDS.flatMap((id) => (stillRoams(save, id) ? [[id, save.roamers[id] ?? 1]] : [])))
-  const again = ROAMER_IDS.filter((id) => stillRoams(save, id) && isCaptured(save.legends, id))
+  const swords = SWORDS.filter((id) => stillDuels(save, id))
+  const again = [...ROAMER_IDS.filter((id) => stillRoams(save, id)), ...swords].filter((id) => isCaptured(save.legends, id))
   return {
     lake: Object.fromEntries(LAKE_TRIO.flatMap((id) => (stillRoams(save, id) ? [[id, save.roamers[id] ?? 1]] : []))),
-    swords: SWORDS.filter((id) => !isCaptured(save.legends, id)),
+    swords,
     ...(Object.keys(forces).length > 0 ? { forces } : {}),
     ...(again.length > 0 ? { again } : {}),
   }

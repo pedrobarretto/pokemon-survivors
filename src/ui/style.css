@@ -138,6 +138,11 @@ canvas {
   zoom: var(--ui-zoom);
 }
 
+/* The UI's faces are still loading (ui/fonts.ts, at most FONT_WAIT_MS): its text waits rather than flash in the fallback. */
+:root.fonts-wait #ui {
+  visibility: hidden;
+}
+
 /* The game can't boot yet (`ui/bootNotice.ts`): words and a Reload button instead of the bare background. */
 .boot-notice {
   position: absolute;
@@ -167,6 +172,8 @@ canvas {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  /* Never drawn: a system face, so its text (index.html's "以繁體中文遊玩") doesn't fetch Cubic 11 on every page. */
+  font-family: sans-serif;
 }
 
 button {
@@ -2360,6 +2367,12 @@ button {
   color: var(--dk-ink-2, #606078);
 }
 
+/* A Mega SpriteCollab hasn't drawn yet: it keeps the regular look (`megaRow`). */
+.move-desc.mega-no-sprite {
+  margin-top: 3px;
+  color: color-mix(in srgb, #7038c0 var(--dk-lift, 100%), #fff);
+}
+
 .move-row .type-badge {
   font-size: 14px;
   padding: 3px 4px 2px;
@@ -4120,6 +4133,11 @@ button {
   50% {
     transform: translateY(var(--px));
   }
+}
+
+/* "Press start" shows with the logo, already in its place under it: alone a beat before, it jumped down as the logo came in. */
+.title-logo:not(.shown) ~ .press-start {
+  visibility: hidden;
 }
 
 .press-start {
@@ -18149,6 +18167,14 @@ button.hall-tile:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+/* An evolved or duo move's inherited heal on hit (`healInherit.ts`). */
+.card-heal {
+  padding-top: 6px;
+  border-top: 2px solid var(--dk-line, #d0d4e0);
+  font-size: 18px;
+  color: color-mix(in srgb, #208838 var(--dk-lift, 100%), #fff);
 }
 
 /* A move the ability boosts (`ui/abilityMark.ts`): its line on the move card, and the ability's icon on the slots and cards. */

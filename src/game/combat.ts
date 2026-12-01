@@ -52,6 +52,7 @@ import { fallInRaid, isRaidBoss, raidHarm, shieldTakes } from './teraRaid'
 import { TERA } from '../data/tera'
 import { rocketKitKill } from './rocketKitSystem'
 import * as dm from '../engine/dmath'
+import { inheritedDrain } from './healInherit'
 import { tutorialHp } from './tutorial'
 
 const TEXT_COLORS = { super: '#ffd830', normal: '#ffffff', weak: '#a8a8b8', warded: '#88b8f8', heal: '#78f878' } as const
@@ -99,7 +100,9 @@ export const damageEnemy = (g: Game, e: Enemy, attack: Attack) => {
   damageText(g, e, dmg, color, eff > 1)
   burst(g, e.x, e.y - e.radius, { colors: [TYPE_COLORS[attack.type], '#ffffff'], count: eff > 1 ? 6 : 3, speed: 70, ttl: 0.25 })
   g.events.push({ kind: 'hit', effective: eff })
-  if (attack.drain > 0) drainHeal(g, dmg, attack.drain, attack.move)
+  // An evolved or duo move also heals what the move it came from healed (`healInherit.ts`), the greater share.
+  const drain = Math.max(attack.drain, inheritedDrain(g.player, attack.move))
+  if (drain > 0) drainHeal(g, dmg, drain, attack.move)
   if (attack.move !== 'special' && attack.move !== 'ability') {
     moveEvent(g, attack.move, 'hit')
     moveHit(g, attack, e, unhurt)
