@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto'
 import type { TransactionSql } from 'postgres'
 import { PLAYABLE } from '../../src/data/hatchlings'
-import { CONTEST_GIFTS, DEX_ALL_GIFT, DEX_GIFT, HABITAT_REWARDS, SAFARI_HABITAT_IDS, SAFARI_ONLY, dexRewardKey, habitatDexDone, habitatDone, habitatResidents, isSafariHabitat, lackingFamilies, markLacking, openGated, sessionPool, type SafariHabitat } from '../../src/data/safari'
+import { CONTEST_GIFTS, DEX_ALL_GIFT, DEX_GIFT, GATED_SHINY, HABITAT_REWARDS, SAFARI_HABITAT_IDS, SAFARI_ONLY, dexRewardKey, gatedShinyKey, gatedShinyOf, habitatDexDone, habitatDone, habitatResidents, isSafariHabitat, lackingFamilies, markLacking, openGated, sessionPool, type SafariHabitat } from '../../src/data/safari'
 import { isCaptured } from '../../src/game/capture'
 import { addDays, brasiliaDay, weekStart, type DayKey } from '../../src/game/day'
 import { donateFrom } from '../../src/game/festival'
@@ -269,6 +269,19 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
     return row ? { id: row.id, content, reason } : null
   }
 
+  /**
+   * A gated family caught (Phione) is a try at its legend's shiny (Manaphy's,
+   * `gatedShinyOf`) while the stored save owns the legend without it: one in
+   * `GATED_SHINY` sends it as a gift, under a key of its own (so once only).
+   */
+  const gatedShiny = async (tx: TransactionSql, userId: string, family: HatchlingId) => {
+    const save = await saveOf(tx, userId)
+    const legend = save && gatedShinyOf(family, (l) => ({ legend: isCaptured(save.legends, l), shiny: l in save.shinyStarters }))
+    if (!legend || dice() >= GATED_SHINY) return
+    await sendGift(tx, userId, { kind: 'legend', legend, shiny: true }, { kind: 'season', way: 'safari' }, gatedShinyKey(legend))
+    console.log(`safari: ${userId} caught ${family}, bringing shiny ${legend}`)
+  }
+
   /** Whether the account still lacks what keeping `c` would bring: the family, or its shiny. */
   const keeps = async (tx: TransactionSql, userId: string, c: SafariCatch<HatchlingId>) => {
     const save = await saveOf(tx, userId)
@@ -504,6 +517,7 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
             gift = await giftFor(tx, userId, row.id, stored.log.length, got.turn.family, got.turn.shiny)
             const save = await saveOf(tx, userId)
             if (save?.hatched[got.turn.family] === undefined) fresh = true
+            await gatedShiny(tx, userId, got.turn.family)
           }
           await fillDex(tx, userId, habitat, got.turn.family)
           console.log(`safari: ${userId} caught ${got.turn.family}${got.turn.shiny ? ' (shiny)' : ''}${contest ? ` (contest, ${got.turn.score})` : ''}`)

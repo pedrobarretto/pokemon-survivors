@@ -4,10 +4,10 @@ import type { Input } from '../engine/input'
 import { context2d, createCanvas } from '../engine/pixelart'
 import { COSMOG, COSMOG_DEX, FLOORS, MELTAN, REGIGIGAS, TOWERS, TRIALS, ZYGARDE, type PathId, type Tower, type TrialDef, type TrialId } from '../data/legendPaths'
 import { LEGENDS } from '../data/legends'
-import { OWN_WAY_SHINIES } from '../data/ownWayShinies'
+import { OWN_WAY_SHINIES, type OwnWayShiny } from '../data/ownWayShinies'
 import { MOVES } from '../game/moves'
 import { isCaptured } from '../game/capture'
-import { cosmogHere, cosmogLean, cosmogStage, cubePieces, kubfuJoined, styleOf, sunHour, trialOpen } from '../game/legendPaths'
+import { cosmogHere, cosmogLean, cosmogStage, cosmogSure, cubePieces, KUBFU_FLOOR, kubfuHunt, kubfuJoined, styleOf, sunHour, trialOpen } from '../game/legendPaths'
 import type { Save } from '../game/meta'
 import { formatNumber, t } from '../i18n'
 import { closeIcon } from '../render/art'
@@ -126,12 +126,14 @@ const zygardeBody = (save: Save) => {
 
 /**
  * The row of a legend whose shiny comes its own way (`OWN_WAY_SHINIES`): ✓
- * once it's owned (or, for Zygarde, a shiny Core taken), and how it comes
- * until then.
+ * once it's owned (or on its way: Zygarde's shiny Core taken, Kubfu's floor,
+ * a Cosmog grown shiny), and how it comes until then.
  */
-const shinyRow = (save: Save, id: 'zygarde' | 'meltan', icon: string) => {
+const shinyRow = (save: Save, id: OwnWayShiny, icon: string | null) => {
   const m = t().paths.shiny
-  const owned = id in save.shinyStarters || (id === 'zygarde' && save.paths.shinyCore)
+  const c = save.paths.cosmog
+  const coming = (id === 'zygarde' && save.paths.shinyCore) || (id === 'kubfu' && save.paths.kubfuShiny) || ((id === 'solgaleo' || id === 'lunala') && c.shiny.includes(id))
+  const owned = id in save.shinyStarters || coming
   return h('div', {}, row(icon, m.row(LEGENDS[id].name), owned ? '✓' : '', owned), owned ? null : h('p', { class: 'path-note' }, rich(m[id](OWN_WAY_SHINIES[id]))))
 }
 
@@ -140,16 +142,19 @@ const cosmogBody = (save: Save) => {
   const c = save.paths.cosmog
   const stage = cosmogStage(c)
   const steps = COSMOG.research.map((s) => row(null, m.steps[s], c.research.includes(s) ? '✓' : '', c.research.includes(s)))
-  const raised = c.raised.length > 0 ? [h('p', { class: 'path-note' }, m.raised(c.raised.map((l) => LEGENDS[l].name).join(', ')))] : []
+  // Each legend raised, and how its shiny comes (`COSMOG.shiny`) until it's owned.
+  const raised = c.raised.length > 0 ? [h('p', { class: 'path-note' }, m.raised(c.raised.map((l) => LEGENDS[l].name).join(', '))), ...c.raised.map((l) => shinyRow(save, l, portraitUrl(LEGENDS[l].line[0].dex, true)))] : []
   if (!stage || !cosmogHere(c)) return [h('h3', { class: 'path-sub' }, m.researchHead), ...steps, h('p', { class: 'path-note' }, rich(c.research.length < COSMOG.research.length ? m.researchNote : m.none)), ...raised]
-  const missing = c.raised.length === 1
+  const sure = cosmogSure(c)
   const lean = cosmogLean(c, sunHour(new Date().getHours()))
+  // Sure because one was never raised (the second Cosmog), or because one's shiny is the last still to come.
+  const leanLine = sure === null ? m.lean(LEGENDS[lean].name) : c.raised.includes(sure) ? m.leanShiny(LEGENDS[lean].name) : m.leanMissing(LEGENDS[lean].name)
   const toNext = stage === 'cosmog' ? m.toCosmoem(COSMOG.cosmoem - c.runs) : m.toLegend(COSMOG.evolve - c.runs)
   const total = Math.max(1, c.sun + c.moon)
   return [
     h('div', { class: 'path-cosmog' }, h('img', { class: 'path-cosmog-face', src: portraitUrl(COSMOG_DEX[stage]), alt: '' }), h('div', {}, h('b', { class: 'path-cosmog-name' }, stage === 'cosmog' ? 'Cosmog' : 'Cosmoem'), h('p', { class: 'path-row-label' }, m.runs(String(c.runs), String(COSMOG.evolve))), bar(c.runs / COSMOG.evolve, 'green'), h('p', { class: 'path-note' }, toNext))),
     h('div', { class: 'path-sky' }, h('span', { class: 'path-sky-label sun' }, `☀ ${m.sun} ${c.sun}`), bar(c.sun / total, 'sun'), h('span', { class: 'path-sky-label moon' }, `☾ ${m.moon} ${c.moon}`), bar(c.moon / total, 'moon')),
-    h('p', { class: 'path-lean' }, rich(missing ? m.leanMissing(LEGENDS[lean].name) : m.lean(LEGENDS[lean].name))),
+    h('p', { class: 'path-lean' }, rich(leanLine)),
     h('p', { class: 'path-note' }, rich(m.how)),
     ...raised,
   ]
@@ -173,9 +178,12 @@ const kubfuBody = (save: Save, intro: HTMLElement, start: ((id: TrialId) => void
   const m = t().paths.tower
   const trials = save.paths.trials
   const tower = styleOf(save.paths)
+  // Once Kubfu has joined, its last floor stays open for its shiny (`kubfuHunt`).
+  const hunt = kubfuHunt(save.paths, 'kubfu' in save.shinyStarters)
   const card = (id: TrialId) => {
     const def: TrialDef = TRIALS[id]
     const cleared = trials.includes(id)
+    const retake = hunt && id === KUBFU_FLOOR
     const open = trialOpen(trials, id)
     const style = TOWERS.find((tw) => tw === id)
     const status = cleared ? (style === undefined ? m.cleared : style === tower ? m.chosen : '') : open ? '' : m.locked
@@ -188,13 +196,15 @@ const kubfuBody = (save: Save, intro: HTMLElement, start: ((id: TrialId) => void
       h('p', { class: 'path-trial-goal' }, trialGoal(def)),
       h('p', { class: 'path-trial-load' }, trialLoadout(def)),
       open && !cleared && start && h('button', { class: 'arc-btn arc-btn-small path-trial-go', type: 'button', onclick: () => (playSfx('select'), close(), later(() => start(id))) }, h('span', { class: 'arc-outline' }, m.start)),
+      cleared && retake && start && h('button', { class: 'arc-btn arc-btn-small path-trial-go', type: 'button', onclick: () => (playSfx('select'), close(), later(() => start(id))) }, h('span', { class: 'arc-outline' }, m.retake)),
       cleared && style !== undefined && style !== tower && h('button', { class: 'arc-btn arc-btn-small path-trial-go', type: 'button', onclick: () => (playSfx('select'), pick(style)) }, h('span', { class: 'arc-outline' }, m.use)),
     )
   }
   const styleLine = tower ? [h('p', { class: 'path-lean' }, rich(m.urshifu(m.styles[tower])))] : []
   const towers = [h('h3', { class: 'path-sub' }, LEGENDS.kubfu.name, ' → Urshifu'), h('div', { class: 'path-towers' }, ...TOWERS.map(card))]
   const floors = [h('h3', { class: 'path-sub' }, m.floorsHead), ...FLOORS.map(card)]
-  const info = h('div', { class: 'path-tower-info' }, intro, h('p', { class: 'path-note' }, m.intro), h('p', { class: 'path-note' }, m.chooseNote), ...styleLine)
+  const shiny = kubfuJoined(trials) ? [shinyRow(save, 'kubfu', portraitUrl(LEGENDS.kubfu.line[0].dex, true))] : []
+  const info = h('div', { class: 'path-tower-info' }, intro, h('p', { class: 'path-note' }, m.intro), h('p', { class: 'path-note' }, m.chooseNote), ...styleLine, ...shiny)
   // With every floor cleared, the towers come first: they're what's left.
   const list = h('div', { class: 'path-tower-list' }, ...(kubfuJoined(trials) ? [...towers, ...floors] : [...floors, ...towers]))
   return [h('div', { class: 'path-tower' }, info, list)]

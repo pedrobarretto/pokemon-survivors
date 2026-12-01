@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PlayableId } from '../data/hatchlings'
 import { spawnEnemy } from './enemies'
+import { createModState, MOD, modBits, modHit } from './mods'
 import { createGame, step } from './game'
 import type { Game } from './types'
 import {
@@ -115,5 +116,27 @@ describe('in a run', () => {
     const kit = g.player.megaB
     expect(kit?.kind === 'hop' && kit.down > 0).toBe(true)
     expect(g.player.x).toBeLessThan(from)
+  })
+
+  it('splits a Venom Drench glob into shots at Split’s share, never grown past it', () => {
+    const g = run('skrelp')
+    const foe = spawnEnemy(g, 'rattata', g.player.x + 160, g.player.y)
+    let glob = g.attacks.find((a) => a.visual === 'mbGlob' && a.age >= 0)
+    for (let i = 0; i < 240 && !glob; i++) {
+      ticks(g, 1)
+      glob = g.attacks.find((a) => a.visual === 'mbGlob' && a.age >= 0)
+    }
+    if (!glob) throw new Error('no glob spat')
+    glob.mod = createModState(modBits(['split']))
+    const before = g.attacks.length
+    modHit(g, glob, foe)
+    const shots = g.attacks.slice(before).filter((a) => a.visual === 'mbGlob')
+    expect(shots).toHaveLength(2)
+    const share = glob.damage * MOD.split.damage
+    ticks(g, 10)
+    for (const shot of shots) {
+      expect(Number.isFinite(shot.damage)).toBe(true)
+      expect(shot.damage).toBeCloseTo(share)
+    }
   })
 })

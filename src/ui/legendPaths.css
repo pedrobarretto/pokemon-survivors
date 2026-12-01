@@ -397,6 +397,24 @@
   padding: 8px 12px 10px;
 }
 
+/* With the minimap on (top right, ui/minimap.ts), the card stays centered but narrows to clear it on both sides (a phone on its side has it at the bottom, below). */
+@media (min-height: 501px) {
+  :root[data-minimap='on'] .trial-card {
+    width: min(420px, 100%, 100vw - 2 * (var(--minimap-w, 132px) + 20px));
+  }
+}
+
+/* Too narrow for that (a phone held upright): the card goes under the map, full width. */
+@media (max-width: 599px) and (min-height: 501px) {
+  :root[data-minimap='on'] .trial-hud {
+    padding-top: calc(var(--minimap-bottom, 160px) + 8px + var(--safe-t));
+  }
+
+  :root[data-minimap='on'] .trial-card {
+    width: min(420px, 100%);
+  }
+}
+
 .trial-top {
   display: flex;
   align-items: center;

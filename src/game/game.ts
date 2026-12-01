@@ -3,7 +3,7 @@ import { dir8, type Vec } from '../engine/math'
 import { createRng } from '../engine/rng'
 import { createGrid } from '../engine/spatial'
 import { bodyOf } from '../data/bodies'
-import { isLegend, LEGENDS, type LegendDef, type RuinsRegi } from '../data/legends'
+import { isLegend, legendSignature, LEGENDS, type LegendDef, type RuinsRegi } from '../data/legends'
 import type { EnemyId } from '../data/enemies'
 import { isHidden } from '../data/abilities'
 import { branchesAt } from '../data/branches'
@@ -59,7 +59,7 @@ import { rushCamera, updateRush } from './rush'
 import { createCurseState } from './curses'
 import { curseCast, decideCurse, updateCurses } from './curseSystem'
 import { updateDuos } from './duoMoves'
-import { recipeOf } from './duoRules'
+import { duoPairs, recipeOf } from './duoRules'
 import { createMegaState, updateMega, updateMegaIntro } from './mega'
 import { createTeraState, stellarForm, updateTera, updateTeraIntro } from './tera'
 import { createRaidState, raidCamera, updateRaid, updateRaidDen, updateRaidFall } from './teraRaid'
@@ -843,6 +843,18 @@ export const chooseOffer = (g: Game, offer: Offer, p: Player = g.player) => {
   const before = actAs(g, p)
   pickOffer(g, offer)
   actAs(g, before)
+}
+
+/**
+ * Points the duo card at `index` to the moves of its `pair` (`duoPairs`: the
+ * player chose which moves the fusion spends) before it's picked. Anything
+ * else (not a duo card, a pair out of range) leaves the card as it was.
+ */
+export const pairDuo = (g: Game, index: number, pair: number, p: Player = g.player) => {
+  const offer = p.offers[index]
+  if (offer?.kind !== 'duo') return
+  const from = duoPairs(p.moves, offer.to, legendSignature(p.starter))[pair]
+  if (from) p.offers[index] = { ...offer, from }
 }
 
 /**

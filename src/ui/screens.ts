@@ -11,6 +11,7 @@ import { canBanish, drafting, playerDex } from '../game/game'
 import { rarityOf } from '../game/leveling'
 import { fusable, isDuo, reachableDuos, readyDuos, type DuoRecipe } from '../game/duoRules'
 import { CURSES } from '../data/curses'
+import { inheritedHeal, shownInherited } from '../game/healInherit'
 import { modsOf, type ModId } from '../game/mods'
 import { playerForm } from '../game/branch'
 import { runLearnset, unlockedAt } from '../game/learnsets'
@@ -42,7 +43,7 @@ import type { ResultsInvite } from './invites'
 import { buildTag, followsBuild } from './buildMark'
 import { boundPadHint, glyphText, printedKeys } from './inputLabels'
 import { pressGuard } from './pressGuard'
-import { holdMoveCard, hoverMoveCard, moveCard, withMoveCard } from './moveCard'
+import { hideMoveCard, holdMoveCard, hoverMoveCard, moveCard, pinMoveCard, showsCardOf, withMoveCard } from './moveCard'
 import { actAs, localPlayer } from '../game/players'
 import { crossings } from '../game/terrain'
 import { MAP_ARCHETYPES, type MapArchetypeId } from '../data/mapArchetypes'
@@ -100,16 +101,23 @@ export const hint = (keys: string, touch: string) =>
  * still pick): the run's special key never lands on a screen the run opened
  * on its own. `off` stops it whole, keys and pointer: a screen that binds
  * its buttons again (back from a screen on top) doesn't stack a second click.
+ * `onFocus` hears every move of the cursor, and whether a pointer made it.
  */
-export const menu = (input: Input, buttons: HTMLElement[], activate: (i: number) => void, opts: { horizontal?: boolean; initial?: number; guard?: number; space?: boolean } = {}) => {
+export const menu = (
+  input: Input,
+  buttons: HTMLElement[],
+  activate: (i: number) => void,
+  opts: { horizontal?: boolean; initial?: number; guard?: number; space?: boolean; onFocus?: (i: number, pointer: boolean) => void } = {},
+) => {
   let index = opts.initial ?? 0
   const openedAt = performance.now()
   const takes = pressGuard(opts.guard ?? 0)
   const tapGuard = Math.max(TAP_GUARD_MS, opts.guard ?? 0)
-  const focus = (i: number, sound = true) => {
+  const focus = (i: number, sound = true, pointer = false) => {
     index = (i + buttons.length) % buttons.length
     buttons.forEach((b, j) => b.classList.toggle('selected', j === index))
     if (sound) playSfx('move')
+    opts.onFocus?.(index, pointer)
   }
   const pointer = new AbortController()
   // A button that holds the page's focus (clicked during the tap guard, say) also takes the browser's own click
@@ -117,7 +125,7 @@ export const menu = (input: Input, buttons: HTMLElement[], activate: (i: number)
   // The keys are this menu's to handle, so the click they make (`detail` 0) is dropped.
   let keyedAt = -Infinity
   buttons.forEach((b, i) => {
-    b.addEventListener('pointerenter', () => i !== index && focus(i), { signal: pointer.signal })
+    b.addEventListener('pointerenter', () => i !== index && focus(i, true, true), { signal: pointer.signal })
     b.addEventListener(
       'click',
       (e) => (e.detail > 0 || performance.now() - keyedAt > KEY_CLICK_MS) && performance.now() - openedAt > tapGuard && activate(i),
@@ -262,13 +270,13 @@ export const offerView = (g: Game, offer: Offer) => {
       return { icon: berryIcon(), name: 'Oran Berry', tag: '', isNew: false, desc: m.levelUp.berry(PLAYABLE[localPlayer(g).starter].name), type: null, fork: false, mods: NO_MODS }
     case 'evolution': {
       const to: MoveDef = MOVES[offer.to]
-      const desc = m.levelUp.evolves(MOVES[offer.from].name, m.moves[offer.to].description)
+      const desc = m.levelUp.evolves(MOVES[offer.from].name, m.moves[offer.to].description) + healSuffix(g, offer)
       return { icon: moveIcon(offer.to), name: to.name, tag: m.levelUp.evolution, isNew: true, desc, type: to.type, fork: false, mods: NO_MODS }
     }
     case 'duo': {
       const to: MoveDef = MOVES[offer.to]
       // The recipe chip under it shows the two moves it spends.
-      return { icon: moveIcon(offer.to), name: to.name, tag: m.duo.tag, isNew: true, desc: m.moves[offer.to].description, type: to.type, fork: false, mods: NO_MODS }
+      return { icon: moveIcon(offer.to), name: to.name, tag: m.duo.tag, isNew: true, desc: m.moves[offer.to].description + healSuffix(g, offer), type: to.type, fork: false, mods: NO_MODS }
     }
     // Cursed items, branches and abilities have screens of their own (`ui/cursePick.ts`, `ui/abilityPick.ts`); this is their plain row.
     case 'curse':
@@ -306,13 +314,25 @@ const offerCard = (g: Game, offer: Offer) => {
     }
     case 'evolution':
     case 'duo':
-      return moveCard(g, offer.to, { level: 1 })
+      return moveCard(g, offer.to, { level: 1, heal: offerHeal(g, offer) })
     default:
       return null
   }
 }
 
 const NO_MODS: readonly ModId[] = []
+
+/** The heal on hit an evolution or a duo offer would carry over from the moves it spends (`healInherit.ts`). */
+const offerHeal = (g: Game, offer: Extract<Offer, { kind: 'evolution' | 'duo' }>) => {
+  const from: readonly MoveId[] = offer.kind === 'evolution' ? [offer.from] : offer.from
+  return inheritedHeal(localPlayer(g).moves.filter((m) => from.includes(m.id)))
+}
+
+/** " · + heals 20% of damage" after an evolution's or a duo's line, when it inherits a heal its own doesn't beat. */
+const healSuffix = (g: Game, offer: Extract<Offer, { kind: 'evolution' | 'duo' }>) => {
+  const shown = shownInherited(offer.to, 1, 0, offerHeal(g, offer))
+  return shown > 0 ? ` · ${t().moveCard.inheritedHeal(Math.round(shown * 100))}` : ''
+}
 
 /** Twinkles scattered over a shiny card's frame, as [left %, top %, delay s] (CSS animates them). */
 const SPARKLES = [
@@ -415,6 +435,29 @@ export const offerTile = (g: Game, offer: Offer) => {
 }
 
 /**
+ * The moves the player holds, under the level-up's cards: icon and level, each
+ * opening its card (description, stats, the fork's path) under the mouse, a
+ * finger's hold or the keyboard and pad cursor, and never picking anything.
+ */
+const ownedMoves = (g: Game) =>
+  localPlayer(g).moves.map((o) => {
+    const tag = evolvedFrom(o.id) ? `★${o.level}` : isDuo(o.id) ? `✦${o.level}` : String(o.level)
+    const chip = h(
+      'button',
+      { type: 'button', class: o.level >= maxMoveLevel(o.id) ? 'levelup-move max' : 'levelup-move', 'aria-label': `${MOVES[o.id].name} ${t().level(o.level)}` },
+      h('img', { src: moveIcon(o.id), alt: '' }),
+      abilityMark(g, o.id, 'slot-ability'),
+      h('span', { class: 'slot-level' }, tag),
+    )
+    const card = () => moveCard(g, o.id, { level: o.level, path: o.path, describe: true })
+    withMoveCard(chip, card)
+    // The browser's Tab lands on it too.
+    chip.addEventListener('focus', () => chip.matches(':focus-visible') && pinMoveCard(chip, card()))
+    chip.addEventListener('blur', () => showsCardOf(chip) && hideMoveCard())
+    return { chip, card }
+  })
+
+/**
  * What the level-up screen can do besides picking: the Poké Mart charges and
  * Esquecer (`banish` forgets the card at an index; the run redraws that slot in place).
  */
@@ -447,6 +490,8 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
   const banish = charge(localPlayer(g).banishes, m.banish(localPlayer(g).banishes), 'btn btn-banish')
   const actions = [reroll, skip, banish].filter((b) => b !== null)
 
+  const owned = ownedMoves(g)
+  const chips = owned.map((o) => o.chip)
   const offersEl = h('div', { class: fork ? 'offers branches' : 'offers' }, ...buttons)
   const hintEl = h('div', { class: 'hint-slot' }, hint(fork ? m.pairHintKeys : m.hintKeys, m.hintTouch))
   let banishing = false
@@ -478,7 +523,19 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
   let done = false
   // Space also fires the special attack: ignore presses that were meant for the fight.
   const openedAt = performance.now()
-  const nav = menu(input, [...buttons, ...actions], (i) => {
+  /**
+   * The owned move the keyboard or pad cursor rests on shows its card, which goes when
+   * the cursor moves on. A pointer opens its own (hover, hold); a tap pins it like the cursor.
+   */
+  const peek = (i: number, pointer: boolean) => {
+    if (pointer) return
+    const o = owned[i - buttons.length - actions.length]
+    if (o) pinMoveCard(o.chip, o.card())
+    else if (chips.some(showsCardOf)) hideMoveCard()
+  }
+  const nav = menu(input, [...buttons, ...actions, ...chips], (i) => {
+    // An owned move only shows its card: Enter (or a tap) on one picks nothing.
+    if (i >= buttons.length + actions.length) return peek(i, false)
     if (done || performance.now() - openedAt < 400) return
     const offer = localPlayer(g).offers[i]
     const action = actions[i - buttons.length]
@@ -492,9 +549,10 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     if (offer) onChoose(offer)
     else if (action === reroll) extras?.reroll()
     else if (action === skip) extras?.skip()
-  })
+  }, { onFocus: peek })
   const offEscape = input.onKey((key) => {
-    if (key === 'Escape' && banishing) setBanishing(false)
+    if (key === 'Escape' && chips.some(showsCardOf)) hideMoveCard()
+    else if (key === 'Escape' && banishing) setBanishing(false)
     // A fork's two paths sit side by side (stacked only on a phone held upright): left and right move too.
     else if (fork && (key === 'ArrowLeft' || key === 'KeyA')) nav.focus(nav.index - 1)
     else if (fork && (key === 'ArrowRight' || key === 'KeyD')) nav.focus(nav.index + 1)
@@ -511,8 +569,29 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
       h('div', { class: 'dialog-title' }, title),
       offersEl,
       actions.length > 0 && h('div', { class: 'buttons' }, ...actions),
+      chips.length > 0 && h('div', { class: 'levelup-moves' }, h('span', { class: 'levelup-moves-label' }, m.yourMoves), ...chips),
       hintEl,
     ),
+  )
+  // While a tapped move's card covers the cards, the next tap only closes it: reading never picks.
+  let closing = false
+  el.addEventListener(
+    'pointerdown',
+    (e) => {
+      closing = chips.some(showsCardOf) && !chips.some((c) => c.contains(e.target as Node))
+      if (closing) hideMoveCard()
+    },
+    { capture: true },
+  )
+  el.addEventListener(
+    'click',
+    (e) => {
+      if (!closing) return
+      closing = false
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    },
+    { capture: true },
   )
   root.append(el)
   return { el, dispose: () => (nav.off(), offEscape(), el.remove()) }

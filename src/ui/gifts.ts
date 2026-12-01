@@ -65,9 +65,9 @@ export const contentLine = (gift: Pick<Gift, 'content'>): { src: string; text: s
     case 'bag':
       return { src: bagIcon(c.item), text: m.bag(c.count, BAG_ITEMS[c.item].name) }
     case 'legend':
-      // Manaphy comes as its egg, and hatches when opened (`ui/manaphyEgg.ts`).
-      if (eggLegend(c.legend)) return { src: manaphyEggIcon(), text: t().scWave.egg.gift }
-      // A legend's shiny: Poipole's, the shiny Ultra Beasts' gift (`game/ultraGifts.ts`), or Zygarde's, Meltan's and Diancie's (`OWN_WAY_SHINIES`).
+      // Manaphy comes as its egg, and hatches when opened (`ui/manaphyEgg.ts`); its shiny (a Phione's, `GATED_SHINY`) comes as itself.
+      if (eggLegend(c.legend) && !c.shiny) return { src: manaphyEggIcon(), text: t().scWave.egg.gift }
+      // A legend's shiny: Poipole's, the shiny Ultra Beasts' gift (`game/ultraGifts.ts`), or one that comes its own way (`OWN_WAY_SHINIES`: Zygarde's, Kubfu's, Keldeo's…).
       if (c.shiny) return { src: portraitUrl(LEGENDS[c.legend].line[0].dex, true), text: giftLegend(c.legend) ? t().ultra.shiny.gift : m.legendShiny(LEGENDS[c.legend].name) }
       return { src: portraitUrl(LEGENDS[c.legend].line[0].dex), text: m.legend(LEGENDS[c.legend].name) }
     case 'evoItem':
@@ -234,12 +234,13 @@ export const giftScreen = (root: HTMLElement, input: Input, actions: GiftScreenA
       return later(() => actions.hatch(hatch))
     }
     const content = gift.content
-    if (content.kind === 'legend' && eggLegend(content.legend)) {
+    // A legend's shiny (Manaphy's from a Phione, Solgaleo's from a Cosmog grown again) is revealed as itself, not hatched or evolved again.
+    if (content.kind === 'legend' && eggLegend(content.legend) && !content.shiny) {
       const legend = content.legend
       dispose()
       return later(() => actions.legendEgg(legend))
     }
-    if (gift.reason?.kind === 'path' && gift.reason.path === 'cosmog' && content.kind === 'legend' && (content.legend === 'solgaleo' || content.legend === 'lunala')) {
+    if (gift.reason?.kind === 'path' && gift.reason.path === 'cosmog' && content.kind === 'legend' && !content.shiny && (content.legend === 'solgaleo' || content.legend === 'lunala')) {
       const legend = content.legend
       dispose()
       return later(() => actions.evolve(legend))

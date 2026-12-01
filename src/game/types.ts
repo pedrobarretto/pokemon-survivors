@@ -108,6 +108,8 @@ export type OwnedMove = {
   walkedAt?: number
   /** Sketch's painting (`sketch.ts`): the move it copied and the casts it has left. */
   sketch?: { move: MoveId; left: number }
+  /** The heal on hit it inherited from the move(s) it evolved or fused from (`healInherit.ts`), a share of the damage. Absent = 0. */
+  drain?: number
 }
 
 /** A move's window on the player (guard, burrow): `left` seconds, and the move whose hook it calls. */

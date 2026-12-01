@@ -7,7 +7,7 @@ import { MEGAS, type MegaId } from '../data/megas'
 import { castVote, countAway, leaveRun, setAway, updateVote, worldHeld } from './coop'
 import { continueEndless } from './endlessSystem'
 import { dropItem, needsSwap } from './itemDrop'
-import { banishOffer, chooseOffer, openPendingPicks, rerollOffers, skipLevelUp, stepTeam, updateEvolution, type StepInput } from './game'
+import { banishOffer, chooseOffer, openPendingPicks, pairDuo, rerollOffers, skipLevelUp, stepTeam, updateEvolution, type StepInput } from './game'
 import { nothingToChoose } from './leveling'
 import { grantStone } from './mega'
 import { inPlay, setPhase } from './players'
@@ -37,9 +37,10 @@ export type TickEntry =
    * A card of the pick screen `screen`, shown as `round` (`Player.round`):
    * a level-up's card or a fork's branch, an evolution's branch, an Ability,
    * taking or leaving a cursed item, a TM's card, a move to forget or "pass",
-   * a Poké Ball's prize or "pass".
+   * a Poké Ball's prize or "pass". A duo card may carry the `pair` of moves
+   * the player chose for it to spend (`duoPairs`, `pairDuo`).
    */
-  | { slot: number; kind: 'pick'; screen: PickScreen; round: number; index: number }
+  | { slot: number; kind: 'pick'; screen: PickScreen; round: number; index: number; pair?: number }
   /** A level-up's Poké Mart reroll or skip, on the screen of `round`. */
   | { slot: number; kind: 'reroll' | 'skip'; round: number }
   /** Esquecer: forgets the level-up's card at `index`, on the screen of `round`. */
@@ -104,9 +105,10 @@ export const parseTickEntry = (raw: unknown, players: number): TickEntry | null 
     case 'leave':
       return { slot, kind }
     case 'pick': {
-      const { screen, round, index } = raw
+      const { screen, round, index, pair } = raw
       if (typeof screen !== 'string' || !SCREENS.has(screen) || !isIndex(round, Number.MAX_SAFE_INTEGER) || !isIndex(index, 15)) return null
-      return { slot, kind, screen: screen as PickScreen, round, index }
+      if (pair !== undefined && !isIndex(pair, 63)) return null
+      return pair === undefined ? { slot, kind, screen: screen as PickScreen, round, index } : { slot, kind, screen: screen as PickScreen, round, index, pair }
     }
     case 'reroll':
     case 'skip':
@@ -241,8 +243,9 @@ const applyEntry = (g: Game, e: TickEntry, inputs: StepInput[]) => {
       if (!p.away) input[e.kind] = true
       return
     case 'pick': {
-      const offer = p.offers[e.index]
-      if (!offer || !current(p, e.round, e.screen)) return
+      if (!p.offers[e.index] || !current(p, e.round, e.screen)) return
+      if (e.pair !== undefined) pairDuo(g, e.index, e.pair, p)
+      const offer = p.offers[e.index]!
       const before = seen(p)
       chooseOffer(g, offer, p)
       return nextRound(p, before, false, true)
