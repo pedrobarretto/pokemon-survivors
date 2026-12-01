@@ -75,6 +75,22 @@ export const readyDuos = (moves: readonly OwnedMove[], keep: MoveId | null = nul
   })
 }
 
+/**
+ * Every pair of moves that could make duo `to` (WAV-10: the player picks which
+ * moves it spends): each fusable move of the recipe's first type with each of
+ * its second, weakest first, so the first pair is always the one `readyDuos`
+ * offers. One pair: nothing to ask. None when the loadout can't make it.
+ */
+export const duoPairs = (moves: readonly OwnedMove[], to: MoveId, keep: MoveId | null = null): (readonly [MoveId, MoveId])[] => {
+  const recipe = recipeOf(to)
+  if (!recipe || moves.some((m) => isDuo(m.id))) return []
+  const of = (type: PokeType) =>
+    moves.filter((m) => MOVES[m.id].type === type && m.id !== keep && fusable(m)).map((m) => ({ id: m.id, power: movePower(m) })).sort((a, b) => a.power - b.power)
+  const firsts = of(recipe.types[0])
+  const seconds = of(recipe.types[1])
+  return firsts.flatMap((a) => seconds.map((b) => [a.id, b.id] as const))
+}
+
 /** Recipes a run could make: both types among the moves it can learn (the pause screen and the inspect panel list them). */
 export const reachableDuos = (types: ReadonlySet<PokeType>): readonly DuoRecipe[] =>
   DUO_RECIPES.filter((r) => types.has(r.types[0]) && types.has(r.types[1]))

@@ -3,8 +3,11 @@ import { createRng } from '../engine/rng'
 import { grantAbility } from './abilities'
 import { pickAlpha, spawnAlpha } from './alphas'
 import { spawnHazard } from './bosses'
-import { chooseOffer, step } from './game'
-import { gainXp, recomputeStats } from './leveling'
+import { advancePhase, chooseOffer, pairDuo, step } from './game'
+import { applyOffer, gainXp, recomputeStats } from './leveling'
+import { createDuel } from './duels'
+import { duoPairs } from './duoRules'
+import { legendSignature } from '../data/legends'
 import { grantStone } from './mega'
 import { NO_RANKS } from './meta'
 import { withBranch } from './moves'
@@ -323,6 +326,89 @@ const SCENARIOS = {
       gainXp(g, 3000)
     },
   },
+  /**
+   * A caught Cobalion back for its shiny (`WildStart.again`, WAV-152) waiting
+   * where the player stands, with Flame Charge carrying them: the lunge holds
+   * in the Sword's circle (`atDuel` in `holdsCarry`, WAV-159), so standing
+   * there starts the duel.
+   */
+  swordDuel: {
+    start: { ...START, starter: 'charmander' },
+    seconds: 20,
+    stage: (g) => {
+      g.time = 240
+      g.nextEvent = 99
+      g.player.revives = 2
+      g.player.moves.push({ id: 'flameCharge', level: 5, cooldown: 0, path: 0 })
+      const p = g.player
+      g.quests.duel = { ...createDuel('cobalion', START.seed, true), stage: 'waiting', x: Math.round(p.x), y: Math.round(p.y), left: 40, stand: 1 }
+      spawnAlpha(g, pickAlpha(g.rng, g.roster.stages[0]!)!, p.x + 50, p.y)
+    },
+  },
+  /** Stone Axe at Lv 5 against the 2:30 horde: its splinters last the 6 s the card shows, more than 16 at once, none crumbling early (WAV-158). */
+  stoneAxe: {
+    start: { ...START, starter: 'geodude' },
+    seconds: 20,
+    stage: (g) => {
+      g.time = 150
+      g.nextEvent = 99
+      g.player.revives = 2
+      gainXp(g, 900)
+      g.player.moves.push({ id: 'stoneAxe', level: 5, cooldown: 0, path: 0 })
+    },
+  },
+  /**
+   * Heal on hit carried over (WAV-39) and the duo's pair picked (WAV-10): a
+   * Whirlpool with its Drain fork evolves into Surf, which keeps its heal;
+   * then the level-up's Fire Pledge card, which two pairs could make, is taken
+   * with its second pair (Eruption and Vine Whip, Vine Whip's Drain fork
+   * carried into the duo), leaving Flame Charge. At half HP, the heals show.
+   */
+  healInherit: {
+    start: { ...START, starter: 'charmander' },
+    seconds: 25,
+    stage: (g) => {
+      g.time = 240
+      g.nextEvent = 99
+      g.player.revives = 2
+      gainXp(g, 900)
+      g.player.moves = [
+        { id: 'whirlpool', level: 8, cooldown: 0, path: withBranch(0, 4, 1) },
+        { id: 'flameCharge', level: 8, cooldown: 0.3, path: 0 },
+        { id: 'eruption', level: 8, cooldown: 0.6, path: 0 },
+        { id: 'vineWhip', level: 8, cooldown: 0.9, path: withBranch(0, 7, 1) },
+      ]
+      applyOffer(g, { kind: 'evolution', from: 'whirlpool', to: 'surf' })
+      g.player.hp = Math.round(g.player.stats.maxHp / 2)
+      g.player.level++
+      g.player.pendingLevelUps++
+      advancePhase(g)
+    },
+  },
+  /** Mega Dragalge's line at Venom Drench Lv 5 with its Split fork: the split shots carry Split's share, never growing as the spat globs do (#667). */
+  venomSplit: {
+    start: { ...START, starter: 'skrelp' },
+    seconds: 20,
+    stage: (g) => {
+      g.time = 150
+      g.nextEvent = 99
+      g.player.revives = 2
+      gainXp(g, 900)
+      for (const m of g.player.moves) if (m.id === 'venomDrench') Object.assign(m, { level: 5, path: withBranch(0, 4, 1) })
+      if (!g.player.moves.some((m) => m.id === 'venomDrench')) g.player.moves.push({ id: 'venomDrench', level: 5, cooldown: 0, path: withBranch(0, 4, 1) })
+    },
+  },
+  /** Galarian Slowpoke past Lv 20: both Galarian Slowbro and Galarian Slowking offered, never drawn (#642), the script picking one. */
+  slowpokeGalar: {
+    start: { ...START, starter: 'slowpokeGalar' },
+    seconds: 15,
+    stage: (g) => {
+      g.time = 240
+      g.nextEvent = 99
+      g.player.revives = 2
+      gainXp(g, 6000)
+    },
+  },
 } as const satisfies Record<string, Scenario>
 
 type ScenarioId = keyof typeof SCENARIOS
@@ -333,7 +419,7 @@ type ScenarioId = keyof typeof SCENARIOS
  * failing test prints.
  */
 const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
-  55: {
+  56: {
     levelUps: '2998·48·12·ad64acab',
     mega: '1892·32·2·4007bb5c',
     riftFall: '765·0·1·9fa6c9be',
@@ -354,6 +440,11 @@ const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
     magicGuard: '1188·41·19·62748ffd',
     endlessCeiling: '837·0·26·6bc0a593',
     endlessSwarm: '880·9·26·7a7f6eee',
+    swordDuel: '1210·30·3·8a86df5f',
+    stoneAxe: '1487·42·16·891469cc',
+    healInherit: '1787·71·16·186a1fc8',
+    venomSplit: '1210·39·15·f2523030',
+    slowpokeGalar: '1187·31·35·e1c9d0dd',
   },
 }
 
@@ -390,6 +481,14 @@ const record = ({ start, seconds, stage }: Scenario) => {
   let dir = 0
   while (g.time < end && g.phase !== 'gameover' && g.phase !== 'victory') {
     if (PICKS.has(g.phase)) {
+      // A duo card two pairs could make is taken with its second (`pairDuo`), as a player choosing which moves it spends.
+      const duo = g.player.offers.findIndex((o) => o.kind === 'duo' && duoPairs(g.player.moves, o.to, legendSignature(g.player.starter)).length > 1)
+      if (duo >= 0) {
+        recordEvent(rec, ['offer', duo, 1])
+        pairDuo(g, duo, 1)
+        chooseOffer(g, g.player.offers[duo]!)
+        continue
+      }
       const i = Math.floor(bot() * g.player.offers.length)
       recordEvent(rec, ['offer', i])
       chooseOffer(g, g.player.offers[i]!)
@@ -459,6 +558,16 @@ describe(`the simulation under RULES_VERSION ${RULES_VERSION}`, () => {
     expect([porygonGate.live.player.stage, porygonGate.live.player.evoFound.slice().sort(), porygonGate.live.player.evoHeld]).toEqual([2, ['dubiousDisc', 'upgrade'], false])
     expect(sketch.live.player.moves.find((m) => m.id === 'sketch')?.sketch).toBeDefined()
     expect(sketch.live.kills).toBeGreaterThan(0)
+    const { swordDuel, stoneAxe, healInherit, venomSplit, slowpokeGalar } = endings
+    expect(swordDuel.live.quests.duel?.stage).not.toBe('waiting')
+    expect(swordDuel.live.quests.duel?.again).toBe(true)
+    expect(stoneAxe.live.attacks.filter((a) => a.visual === 'axeSplinter').length).toBeGreaterThan(16)
+    const heal = (id: string) => healInherit.live.player.moves.find((m) => m.id === id)?.drain
+    expect([heal('surf'), heal('firePledge')]).toEqual([0.2, 0.2])
+    expect(healInherit.live.player.moves.some((m) => m.id === 'flameCharge')).toBe(true)
+    expect(venomSplit.live.player.moves.find((m) => m.id === 'venomDrench')?.path).toBe(withBranch(0, 4, 1))
+    expect(venomSplit.live.kills).toBeGreaterThan(0)
+    expect([slowpokeGalar.live.player.stage, ['slowbroGalar', 'slowkingGalar'].includes(slowpokeGalar.live.player.branch ?? '')]).toEqual([1, true])
     for (const e of Object.values(endings)) expect(e.sameEnd).toBe(true)
   })
 

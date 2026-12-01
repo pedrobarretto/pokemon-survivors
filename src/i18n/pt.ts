@@ -2,10 +2,12 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
 import { WELCOME_WORDS } from './welcome'
+import { ARENA_GUIDE_WORDS } from './arenaGuide'
 import { RADIO_WORDS } from './radio'
 import { PROMO_CAMPAIGN_WORDS } from './promoCampaign'
 import { CREATOR_WORDS } from './creatorTag'
@@ -1285,7 +1287,7 @@ export const pt = {
       /** Back in the room while the others still play (the endless mode). */
       playing: 'A equipe está numa partida.',
       rejoin: 'Voltar para a partida',
-      rules: 'Co-op é o modo normal (ou o Modo Lendário, se o anfitrião ligar): sem Surto do dia, Noite das Bruxas, Mochila nem TMs da loja. As partidas entram no ranking de Duplas, Trios e Squads.',
+      rules: 'Co-op é o modo normal (ou o Modo Lendário, se o anfitrião ligar): sem Surto do dia, Noite das Bruxas nem Mochila; as TMs armadas e os itens de evolução valem como no solo. As partidas entram no ranking de Duplas, Trios e Squads.',
       /** The host's switch for the Desafio co-op do dia (run rooms): the day's seed and difficulty, upgrades off. */
       challenge: 'Desafio do dia',
       challengeModes: { off: 'Desligado', on: 'Ligado' },
@@ -1352,8 +1354,11 @@ export const pt = {
   },
 
   itemDrop: ITEM_DROP_WORDS.pt,
+  duoPair: DUO_PAIR_WORDS.pt,
   support: SUPPORT_WORDS.pt,
   welcome: WELCOME_WORDS.pt,
+  /** Como jogar a Arena (`ui/arenaGuide.ts`). */
+  arenaGuide: ARENA_GUIDE_WORDS.pt,
   tutorial: TUTORIAL_WORDS.pt,
   lobbyTour: LOBBY_TOUR_WORDS.pt,
   radio: RADIO_WORDS.pt,
@@ -1385,6 +1390,8 @@ export const pt = {
     forkTag: '2 CAMINHOS',
     forkHint: (a: string, b: string) => `Caminho: ${a} ou ${b}`,
     branchOf: (move: string) => `Caminho de ${move}`,
+    /** The row of moves already held, under the cards (hold or hover one for its card). */
+    yourMoves: 'Seus golpes',
     /** A move the last evolution unlocked, while it still comes up more often. */
     freshTag: (form: string) => `✦ ${form}`,
     rare: 'RARO! +2 Nv',
@@ -1460,8 +1467,12 @@ export const pt = {
     seconds: (s: string) => `${s}s`,
     evolves: 'Evolução',
     evolvedFrom: 'Evoluiu de',
+    /** The fork branches a held move took, on its card. */
+    path: 'Caminho',
     /** The line on a move an ability boosts (the ability's icon marks it on the slots and cards too). */
     boosted: (ability: string) => `${ability} fortalece este golpe`,
+    /** An evolved or duo move's heal on hit, kept from the move it came from (`healInherit.ts`). */
+    inheritedHeal: (pct: number) => `+ cura ${pct}% do dano`,
   },
 
   settings: {
@@ -2819,6 +2830,9 @@ export const pt = {
     reacting: (stone: string) => `A *${stone}* reage à Pedra-chave!`,
     evolved: (from: string, to: string) => `${from} Mega Evoluiu em *${to}*!`,
     ended: (name: string) => `${name} voltou ao normal.`,
+    /** A Mega SpriteCollab hasn't drawn yet: the card's notice and the line as it Mega Evolves. */
+    noSprite: 'Ainda sem sprite próprio: usa a aparência normal, com contorno arco-íris, aura e o símbolo Mega enquanto dura.',
+    noSpriteActive: (name: string) => `${name} ainda não tem sprite: a aura arco-íris mostra que a Mega está ativa.`,
     ready: 'A *Mega Evolução* está pronta de novo!',
     choose: (a: string, b: string) => `O lendário deixou a *${a}* e a *${b}*: pegue uma e a outra se desfaz.`,
     how: (stone: string, seconds: number, recharge: number) =>
@@ -5630,7 +5644,7 @@ export const pt = {
       upgrades: [
         '+10 de dano',
         '+1 lasca',
-        'Lascas duram +4s e +15% de área',
+        'Lascas duram +1s e +15% de área',
         '+12 de dano e +1 lasca',
       ],
     },

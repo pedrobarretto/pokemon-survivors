@@ -4,6 +4,7 @@ import type { ContestPrize, SafariDaypart, SafariEntry, SafariMode, SafariRarity
 import { regionFamilies, regionOfWeek } from '../game/travel'
 import { isRegion } from './regionalForms'
 import type { LegendId } from './legends'
+import { legendWant } from '../game/legendHunt'
 
 /**
  * The Zona Safári's habitats and who lives in them (`realm/games/safari.rules.ts`
@@ -49,6 +50,23 @@ export const SAFARI_ONLY: readonly HatchlingId[] = SAFARI_HABITAT_IDS.flatMap((h
  * without them.
  */
 export const SAFARI_GATED: Readonly<Partial<Record<HatchlingId, LegendId>>> = { phione: 'manaphy' }
+
+/**
+ * The chance a gated family caught brings its legend's shiny, while the
+ * account owns the legend but not its shiny (`gatedShinyOf`): Manaphy is
+ * never fought, and the cove's Phione are its offspring, so each Phione
+ * caught is a try at shiny Manaphy, as a rift's legend comes shiny.
+ */
+export const GATED_SHINY = 1 / 8
+
+/** The gift key of a legend's shiny a gated catch brought (sent once, so a later roll is a no-op). */
+export const gatedShinyKey = (legend: LegendId) => `safari:${legend}Shiny`
+
+/** The legend whose shiny a catch of `family` is a try at (`GATED_SHINY`): its gate's legend, while `has` says the account owns it without its shiny (`legendWant`); null otherwise. */
+export const gatedShinyOf = (family: HatchlingId, has: (legend: LegendId) => { legend: boolean; shiny: boolean }): LegendId | null => {
+  const legend = SAFARI_GATED[family]
+  return legend !== undefined && legendWant(has(legend)) === 'shiny' ? legend : null
+}
 
 /** The gated families an account has opened: those whose legend `owns` says it has. */
 export const openGated = (owns: (legend: LegendId) => boolean): ReadonlySet<HatchlingId> =>

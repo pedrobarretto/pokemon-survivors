@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { artImages, canvasCache, canvasLosses, canvasRestored, canvasWatch, drawThrew, dropFightArt, fillPlotted, heldCanvases, lazy, lazySheet, onCanvasReset, plot, remember, resetCanvases, sweepArt, trimCanvases, weighCanvases, type Probe, type RectSink } from './pixelart'
+import { artImages, blitRing, canvasCache, canvasLosses, canvasRestored, canvasWatch, drawThrew, dropFightArt, eachRingSpan, fillPlotted, heldCanvases, lazy, lazySheet, onCanvasReset, plot, remember, resetCanvases, sweepArt, trimCanvases, weighCanvases, type Probe, type RectSink } from './pixelart'
 
 describe('resetCanvases', () => {
   it('drops cached art so it is drawn again after a GPU reset', () => {
@@ -239,6 +239,51 @@ describe('plot', () => {
     fillPlotted(sink)
     expect(calls.filter((c) => c.startsWith('rect'))).toHaveLength(500)
     expect(calls.at(-2)).toBe('rect 499,0,1,1')
+  })
+})
+
+describe('eachRingSpan', () => {
+  /** The ring's pixels, one by one: centers within r + 0.5 of the middle but past r + 0.5 - thickness. */
+  const scan = (r: number, thickness: number) => {
+    const set = new Set<string>()
+    for (let y = -r; y <= r; y++) {
+      for (let x = -r; x <= r; x++) {
+        const d = Math.hypot(x, y)
+        if (d <= r + 0.5 && !(d <= r + 0.5 - thickness)) set.add(`${x + r},${y + r}`)
+      }
+    }
+    return set
+  }
+
+  it('covers exactly the pixels of the ring, each once', () => {
+    for (const [r, thickness] of [[3, 1], [40, 1], [57, 2], [120, 3], [9, 12]] as const) {
+      const got: string[] = []
+      eachRingSpan(r, thickness, (x, y, w) => {
+        for (let i = 0; i < w; i++) got.push(`${x + i},${y}`)
+      })
+      expect(new Set(got).size).toBe(got.length)
+      expect(new Set(got)).toEqual(scan(r, thickness))
+    }
+  })
+
+  it('traces a big ring onto the context as one fill, where its sprite would be drawn', () => {
+    const calls: string[] = []
+    const ctx = {
+      set fillStyle(c: string) {
+        calls.push(`style ${c}`)
+      },
+      beginPath: () => calls.push('begin'),
+      rect: (x: number, y: number, w: number, h: number) => calls.push(`rect ${x},${y},${w},${h}`),
+      fill: () => calls.push('fill'),
+    } as unknown as CanvasRenderingContext2D
+    blitRing(ctx, 100, 1, '#a8f0f8', 300, 200)
+    expect(calls.slice(0, 2)).toEqual(['style #a8f0f8', 'begin'])
+    expect(calls.at(-1)).toBe('fill')
+    // The top row's span starts at the bounding box's top, 100 px over (x, y).
+    expect(calls[2]).toMatch(/^rect \d+,100,\d+,1$/)
+    // A span on each side of its 201 rows, but one across the top row and one across the bottom.
+    expect(calls.filter((c) => c.startsWith('rect'))).toHaveLength(400)
+    expect(calls.filter((c) => c === 'fill')).toHaveLength(1)
   })
 })
 

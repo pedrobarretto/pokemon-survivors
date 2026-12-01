@@ -121,7 +121,8 @@ describe('Cosmog', () => {
     expect(cosmogLean({ ...c, sun: 0, moon: 9 }, false)).toBe('solgaleo')
     for (let i = 0; i < COSMOG.evolve; i++) c = recordCosmog(c, win, 21, true)
     expect(c.raised).toEqual(['solgaleo', 'lunala'])
-    expect(cosmogStage(c)).toBeNull()
+    // Both raised: a third Cosmog comes back for their shinies (WAV-152).
+    expect(cosmogStage(c)).toBe('cosmog')
   })
 
   it('breaks a tie by the hour of the run that tips it', () => {
@@ -151,7 +152,7 @@ describe('the save', () => {
     const a = { ...NO_PATHS, cells: 30, cores: 1, nuts: 50, trials: ['fist', 'crowd', 'chase', 'dark'] as const, cosmog: { ...researched, runs: 4, sun: 4 } }
     const b = { ...NO_PATHS, cells: 12, cores: 3, nuts: 400, trials: ['fist', 'water'] as const, style: 'water' as const, cosmog: { ...NO_COSMOG, research: ['day'] as const, raised: ['lunala'] as const } }
     const m = mergePaths(a, b)
-    expect(m).toEqual({ cells: 30, cores: 3, shinyCore: false, nuts: 400, trials: ['fist', 'crowd', 'chase', 'dark', 'water'], style: 'water', cosmog: { research: [...COSMOG.research], runs: 0, sun: 0, moon: 0, raised: ['lunala'] } })
+    expect(m).toEqual({ cells: 30, cores: 3, shinyCore: false, nuts: 400, trials: ['fist', 'crowd', 'chase', 'dark', 'water'], style: 'water', kubfuShiny: false, cosmog: { research: [...COSMOG.research], runs: 0, sun: 0, moon: 0, raised: ['lunala'], shiny: [] } })
     expect(mergePaths(m, a)).toEqual(m)
     expect(parsePaths(JSON.parse(JSON.stringify(m)))).toEqual(m)
   })
