@@ -1390,6 +1390,8 @@ export const pt = {
     forkTag: '2 CAMINHOS',
     forkHint: (a: string, b: string) => `Caminho: ${a} ou ${b}`,
     branchOf: (move: string) => `Caminho de ${move}`,
+    /** The row of moves already held, under the cards (hold or hover one for its card). */
+    yourMoves: 'Seus golpes',
     /** A move the last evolution unlocked, while it still comes up more often. */
     freshTag: (form: string) => `✦ ${form}`,
     rare: 'RARO! +2 Nv',
@@ -1465,6 +1467,8 @@ export const pt = {
     seconds: (s: string) => `${s}s`,
     evolves: 'Evolução',
     evolvedFrom: 'Evoluiu de',
+    /** The fork branches a held move took, on its card. */
+    path: 'Caminho',
     /** The line on a move an ability boosts (the ability's icon marks it on the slots and cards too). */
     boosted: (ability: string) => `${ability} fortalece este golpe`,
     /** An evolved or duo move's heal on hit, kept from the move it came from (`healInherit.ts`). */

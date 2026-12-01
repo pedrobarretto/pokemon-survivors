@@ -16890,6 +16890,154 @@ button.hall-tile:hover {
   }
 }
 
+/* The moves already held, under the level-up's cards: hover, hold or the cursor opens each one's card (ui/screens.ts). */
+.levelup-moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.levelup-moves-label {
+  font-family: var(--title);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--dk-ink-2, #505870);
+}
+
+.levelup-move {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--kit-tinta);
+  border: 2px solid var(--kit-tinta);
+  border-radius: 8px;
+  cursor: help;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.levelup-move img {
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+
+.levelup-move .slot-level {
+  right: -6px;
+  bottom: -6px;
+  font-family: var(--title);
+  font-size: 18px;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    2px 2px 0 var(--kit-tinta),
+    -1px -1px 0 var(--kit-tinta),
+    1px -1px 0 var(--kit-tinta),
+    -1px 1px 0 var(--kit-tinta);
+}
+
+.levelup-move.max .slot-level {
+  color: var(--kit-ouro);
+}
+
+.levelup-move img.slot-ability {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #181818;
+}
+
+:root[data-cursor='keys'] .levelup-move.selected,
+:root[data-cursor='tab'] .levelup-move:focus-visible {
+  border-color: var(--kit-cursor);
+  outline: 2px solid var(--kit-cursor);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .levelup-moves-label {
+    display: none;
+  }
+  .levelup-move {
+    width: 32px;
+    height: 32px;
+  }
+  .levelup-move img {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Low landscape phones (~360 px tall): a wider, shorter card, its stats in two columns. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .move-card {
+    width: 400px;
+    gap: 4px;
+    padding: 8px 10px;
+    font-size: 17px;
+  }
+  .move-card .card-head img {
+    width: 26px;
+    height: 26px;
+  }
+  .move-card .card-title {
+    gap: 2px;
+  }
+  .move-card .card-desc {
+    font-size: 16px;
+  }
+  .move-card .card-stats {
+    grid-template-columns: 1fr auto 1fr auto;
+    gap: 1px 10px;
+    padding-top: 4px;
+  }
+  .move-card :is(.card-path, .card-evo) {
+    padding-top: 4px;
+    font-size: 16px;
+  }
+  .move-card .card-path .card-evo-label {
+    width: auto;
+  }
+}
+
+/* A held move's card: the branch it took at each fork. */
+.card-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 2px solid var(--dk-line, #d0d4e0);
+  font-size: 18px;
+}
+
+.card-path-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px 1px 3px;
+  border-radius: 4px;
+  color: #fff;
+  background: #8048d0;
+}
+
+.card-path-step small {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.card-path-step img {
+  width: 16px;
+  height: 16px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .levelup .offer,
   .levelup .offer-branch,

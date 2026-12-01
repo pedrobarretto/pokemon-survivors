@@ -3,11 +3,12 @@ import { evolutionOf, evolvedFrom } from '../data/evolutions'
 import { abilityBoosting } from '../game/abilities'
 import { abilityIcon } from '../render/abilityArt'
 import { ITEMS } from '../data/items'
-import { maxMoveLevel, MOVES, type MoveDef, type MoveId } from '../game/moves'
+import { branchAt, forkAt, maxMoveLevel, MOVES, type MoveDef, type MoveId } from '../game/moves'
 import { moveSheet, type SheetRow } from '../game/moveSheet'
 import type { Game, Player } from '../game/types'
 import { formatDecimal, t } from '../i18n'
 import { itemIcon, moveIcon } from '../render/art'
+import { modIcon } from '../render/modFx'
 import { h } from './dom'
 import { typeBadge } from './screens'
 import { uiViewport, uiZoom } from './uiScale'
@@ -91,6 +92,30 @@ const evolutionLine = (owner: Player, id: MoveId, level: number) => {
   )
 }
 
+/**
+ * "Path: Lv 4 [mod] Seed Bed · Lv 7 [mod] Burst Pod", the branch taken at each
+ * fork the move reached (`OwnedMove.path`), or null before its first fork.
+ */
+const pathLine = (id: MoveId, level: number, path: number) => {
+  const m = t()
+  const taken = Array.from({ length: level - 1 }, (_, i) => i + 2).flatMap((at) => {
+    const fork = forkAt(id, at)
+    const text = m.moves[id].upgrades[at - 2]
+    if (!fork || typeof text !== 'object') return []
+    const branch = branchAt(path, at - 2)
+    return [
+      h(
+        'span',
+        { class: `card-path-step branch-${branch === 0 ? 'a' : 'b'}` },
+        h('small', {}, m.level(at)),
+        ...(fork[branch]?.mods ?? []).map((mod) => h('img', { src: modIcon(mod), alt: '' })),
+        text.fork[branch].name,
+      ),
+    ]
+  })
+  return taken.length > 0 ? h('div', { class: 'card-path' }, h('span', { class: 'card-evo-label' }, m.moveCard.path), ...taken) : null
+}
+
 /** "[Sharpness] Sharpness boosts this move", when the owner's ability does (`abilityBoosting`). */
 const boostLine = (g: Game, owner: Player, id: MoveId) => {
   const ability = abilityBoosting(g, owner, id)
@@ -140,6 +165,8 @@ export const moveCard = (g: Game, id: MoveId, { level, from, path, describe = fa
         ),
       ]),
     ),
+    // A move as it stands (not an upgrade compared with it) says which way each fork went.
+    from === undefined && pathLine(id, level, path ?? 0),
     healLine(id, level, path ?? 0, inherited),
     boostLine(g, owner, id),
     evolutionLine(owner, id, level),
@@ -170,7 +197,8 @@ const place = (card: HTMLElement, t: Target) => {
   const hgt = card.offsetHeight
   const { w: vw, h: vh } = uiViewport()
   const centered = clamp((t.left + t.right) / 2 - w / 2, GAP, vw - GAP - w)
-  const at = (x: number, y: number) => (card.style.transform = `translate(${Math.round(x)}px, ${Math.round(clamp(y, GAP, vh - GAP - hgt))}px)`)
+  // A card taller than the screen keeps its head in view.
+  const at = (x: number, y: number) => (card.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(GAP, clamp(y, GAP, vh - GAP - hgt)))}px)`)
   if (t.top - GAP - hgt >= GAP) return at(centered, t.top - GAP - hgt)
   if (t.bottom + t.below + hgt <= vh - GAP) return at(centered, t.bottom + t.below)
   const middle = (t.top + t.bottom) / 2 - hgt / 2
@@ -203,6 +231,12 @@ const show = (anchor: HTMLElement, card: HTMLElement, finger?: { x: number; y: n
   }
   open = { card, anchor, frame: requestAnimationFrame(watch) }
 }
+
+/** Shows `card` by `anchor` until `hideMoveCard`: a keyboard or pad cursor resting on a move. */
+export const pinMoveCard = (anchor: HTMLElement, card: HTMLElement) => show(anchor, card)
+
+/** Whether the card on screen is `el`'s. */
+export const showsCardOf = (el: HTMLElement) => open?.anchor === el
 
 /** Opens the card from `build` while the mouse is over `el`. */
 export const hoverMoveCard = (el: HTMLElement, build: () => HTMLElement) => {
