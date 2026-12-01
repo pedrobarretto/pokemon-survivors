@@ -197,6 +197,7 @@ export const EGG_MOVES_3 = {
   bitterBlade: {
     name: 'Bitter Blade',
     type: 'fire',
+    drain: BITTER_DRAIN,
     tags: ['slice'],
     base: stats({ damage: 15, cooldown: 1.7, amount: 1, knockback: 60 }),
     status: { kind: 'burn', chance: 0.15, duration: 2.5, power: 0.3 },
@@ -233,6 +234,7 @@ export const EGG_MOVES_3 = {
   leechLife: {
     name: 'Leech Life',
     type: 'bug',
+    drain: LEECH_DRAIN,
     tags: ['bite'],
     base: stats({ damage: 5, cooldown: 0.5, amount: 1, knockback: 8 }),
     upgrades: [

@@ -18003,6 +18003,14 @@ button.hall-tile:hover {
   gap: 4px;
 }
 
+/* An evolved or duo move's inherited heal on hit (`healInherit.ts`). */
+.card-heal {
+  padding-top: 6px;
+  border-top: 2px solid var(--dk-line, #d0d4e0);
+  font-size: 18px;
+  color: color-mix(in srgb, #208838 var(--dk-lift, 100%), #fff);
+}
+
 /* A move the ability boosts (`ui/abilityMark.ts`): its line on the move card, and the ability's icon on the slots and cards. */
 .card-boost {
   display: flex;

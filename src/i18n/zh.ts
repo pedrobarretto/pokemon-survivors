@@ -1236,6 +1236,7 @@ export const zh: Messages = {
     evolves: '進化',
     evolvedFrom: '進化自',
     boosted: (ability) => `${ability} 強化此招式`,
+    inheritedHeal: (pct) => `+ 回復傷害的 ${pct}%`,
   },
 
   settings: {

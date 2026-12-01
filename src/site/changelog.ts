@@ -42,11 +42,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '在狩獵地帶的幽暗沼澤，中央小島的橋現在通到岸邊了：可以從小島走到四片草叢。',
       },
       {
-        pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana.',
-        en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth.',
-        es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta.',
-        fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane.',
-        zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。',
+        pt: 'Golpes que evoluem ou viram duo não perdem mais a cura: se o golpe base curava ao acertar (o fork de cura ou a cura do próprio golpe), o novo golpe cura a mesma % do dano. Ex.: Whirlpool com cura vira um Surf que cura 20% do dano.',
+        en: 'Moves that evolve or fuse into a duo no longer lose their healing: if the base move healed on hit (its healing fork or the move’s own), the new move heals the same % of damage. E.g. a healing Whirlpool becomes a Surf that heals 20% of damage.',
+        es: 'Los movimientos que evolucionan o se vuelven dúo ya no pierden la curación: si el movimiento base curaba al acertar (la bifurcación de curación o la del propio movimiento), el nuevo cura el mismo % del daño. Ej.: Whirlpool con curación se vuelve un Surf que cura 20% del daño.',
+        fr: 'Les capacités qui évoluent ou deviennent duo ne perdent plus leur soin : si la capacité de base soignait en touchant (la branche de soin ou son propre soin), la nouvelle soigne le même % des dégâts. Ex. : un Whirlpool qui soigne devient un Surf qui soigne 20 % des dégâts.',
+        zh: '進化或融合成雙重招式的招式不會再失去回復效果：如果原本的招式命中時會回復（回復分支或招式本身的回復），新招式會回復同樣百分比的傷害。例如：有回復的 Whirlpool 會變成回復 20% 傷害的 Surf。',
       },
       {
         pt: 'As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
@@ -110,6 +110,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Golpes', en: 'Moves', es: 'Movimientos', fr: 'Capacités', zh: '招式' },
+        notes: [
+          {
+            pt: 'A cura herdada é a do golpe base: a do fork de cura ou a do próprio golpe (como Giga Drain ou Bitter Blade). Num duo, vale a maior entre os dois golpes, sem somar; se o golpe novo já cura por conta própria, vale a maior das duas. Os outros efeitos do golpe base (ricochete, explosão, rastro…) não passam.',
+            en: 'The healing carried over is the base move’s: its healing fork’s or the move’s own (like Giga Drain or Bitter Blade). In a duo, the greater of the two moves counts, not their sum; if the new move already heals on its own, the greater of the two counts. The base move’s other effects (bounce, blast, trail…) don’t carry over.',
+            es: 'La curación heredada es la del movimiento base: la de su bifurcación de curación o la del propio movimiento (como Giga Drain o Bitter Blade). En un dúo vale la mayor de los dos movimientos, sin sumar; si el nuevo ya cura por su cuenta, vale la mayor de las dos. Los demás efectos del movimiento base (rebote, explosión, rastro…) no pasan.',
+            fr: 'Le soin hérité est celui de la capacité de base : celui de sa branche de soin ou le sien propre (comme Giga Drain ou Bitter Blade). Dans un duo, c’est le plus grand des deux qui compte, sans les additionner ; si la nouvelle capacité soigne déjà d’elle-même, c’est le plus grand des deux. Les autres effets de la capacité de base (rebond, explosion, traînée…) ne passent pas.',
+            zh: '繼承的是原本招式的回復：回復分支的，或招式本身的（例如 Giga Drain 或 Bitter Blade）。雙重招式取兩個招式中較高的那個，不會相加；如果新招式本身就會回復，也是取兩者中較高的。原本招式的其他效果（彈射、爆炸、軌跡…）不會繼承。',
+          },
+          {
+            pt: 'A cura herdada segue o mesmo teto por golpe de qualquer roubo de vida e cura pela metade no Pesadelo. A descrição do golpe evoluído ou do duo mostra a cura que ele herdou.',
+            en: 'The healing carried over follows the same per-move cap as any life drain, and heals half as much in Nightmare. The evolved or duo move’s description shows the healing it inherited.',
+            es: 'La curación heredada sigue el mismo tope por movimiento que cualquier robo de vida y cura la mitad en Pesadilla. La descripción del movimiento evolucionado o del dúo muestra la curación que heredó.',
+            fr: 'Le soin hérité suit le même plafond par capacité que tout vol de vie, et soigne moitié moins en Cauchemar. La description de la capacité évoluée ou du duo montre le soin hérité.',
+            zh: '繼承的回復和所有吸取一樣有每個招式的上限，在噩夢難度回復減半。進化招式或雙重招式的說明會顯示它繼承的回復。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Zona Safári', en: 'Safari Zone', es: 'Zona Safari', fr: 'Parc Safari', zh: '狩獵地帶' },
         notes: [
           {
@@ -118,6 +137,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El puente de la isla del centro va de la orilla oeste hasta el puente del este. Al oeste, el puente entre el norte y el sur lleva a las dos zonas de hierba de ese lado; al este, el otro hace lo mismo.',
             fr: 'Le pont de l’île centrale va de la rive ouest jusqu’au pont de l’est. À l’ouest, le pont entre le nord et le sud mène aux deux zones d’herbes de ce côté ; à l’est, l’autre fait de même.',
             zh: '中央小島的橋從西岸一直通到東邊的橋。西邊那座連接南北的橋通往該側的兩片草叢；東邊的另一座也一樣。',
+          },
+          {
+            pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana.',
+            en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth.',
+            es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta.',
+            fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane.',
+            zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。',
           },
         ],
       },

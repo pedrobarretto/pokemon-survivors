@@ -13,6 +13,7 @@ import { ownAttack } from './players'
 import type { Attack, Enemy, Game, OwnedMove, Visual } from './types'
 import type { PlayerStats } from './stats'
 import { modBits, modHit, refreshMods, type ModId } from './mods'
+import { DREAM_DRAIN } from './eggMoveRules'
 import { scaleStatus, type StatusSpec } from './status'
 import { SIGNATURE_MOVES } from './signatureMoves'
 import { EGG_MOVES_3 } from './eggMoves3'
@@ -123,6 +124,12 @@ export type MoveDef = {
   tags?: readonly MoveTag[]
   /** Per-move counter rule (`OwnedMove.stacks`, see `kitRules.ts`); `fire` reads `owned.stacks`. */
   stacks?: StackRule
+  /**
+   * The share of damage its hits heal on their own (`fire` sets it on its
+   * hitboxes), so an evolution or a duo made from it keeps it (`healOf` in
+   * `healInherit.ts`). A function when it grows with the move's stats.
+   */
+  drain?: number | ((s: CastStats) => number)
   /** Casts the move. `owned` is its slot: level, `stacks`, `walkedAt` (`moveKit.ts`). */
   fire: (g: Game, s: CastStats, owned: OwnedMove) => void
   /** A guard window it opened (`guard` in `moveKit.ts`) negated a hit from `from` (none for hazards): counter it. */
@@ -611,6 +618,7 @@ export const MOVES = {
   dreamEater: {
     name: 'Dream Eater',
     type: 'psychic',
+    drain: DREAM_DRAIN,
     base: stats({ damage: 11, cooldown: 2.6, amount: 2, knockback: 20 }),
     status: { kind: 'sleep', chance: 0.5, duration: 2.5, power: 0 },
     upgrades: [
@@ -2260,6 +2268,7 @@ export const MOVES = {
     base: stats({ damage: 13, cooldown: 1.7, amount: 4, duration: 1.5 }),
     status: { kind: 'slow', chance: 1, duration: 0.4, power: 0.5 },
     upgrades: [{ amount: 1 }, { damage: 4 }, { duration: 0.5 }, { amount: 2, damage: 3 }],
+    drain: evo.GIGA_DRAIN,
     fire: (g, s) => evo.gigaDrain(g, s, { move: 'gigaDrain', type: 'grass', visual: 'gigaDrain' }),
   },
 

@@ -1236,6 +1236,7 @@ export const fr: Messages = {
     evolves: 'Évolution',
     evolvedFrom: 'Évoluée de',
     boosted: (ability) => `${ability} renforce cette capacité`,
+    inheritedHeal: (pct) => `+ soigne ${pct} % des dégâts`,
   },
 
   settings: {
