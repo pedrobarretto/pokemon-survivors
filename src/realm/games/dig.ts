@@ -10,6 +10,7 @@ import { h, rich } from '../../ui/dom'
 import { loadSave } from '../../ui/save'
 import { isFailure, type Failure } from '../api'
 import { fetchDig, hitDig, landDigGifts, startWall, stopDig } from '../digApi'
+import { drainHits, reconnecting, type QueuedHit } from '../digSend'
 import { pieceName } from '../furniture'
 import { arcadeSize, burst, drawCentered, drawFx, drawText, image, plate, shakeOffset, stepFx, textWidth, type Particle, type Popup } from './arcadeKit'
 import { DIG, DIG_VEINS, digGroupOdds, digPowers, digVein, shapeOf, toolArea, toolCrack, wallPrice, type DigTool } from './dig.rules'
@@ -125,8 +126,12 @@ const start = (ctx: SoloCtx): GameRun => {
   let seq = 0
   let tool: DigTool = 'pick'
   /** Hits this client made but the API hasn't answered yet (the visible wall is a step ahead of them). */
-  const queue: { seq: number; tool: DigTool; cell: number }[] = []
+  const queue: QueuedHit[] = []
   let sending = false
+  /** Since when (`performance.now()`) a hit waits for its answer, or null: past `DIG_NET.slowMs` the screen says it's reconnecting. */
+  let waitSince: number | null = null
+  /** A wall being reloaded from the API after it refused a hit: what's drawn is put away until the API's wall comes back. */
+  let reloading = false
   let end: DigEnd | null = null
   const tiles = new Map<number, { t: number; id: DigTreasureId; col: number; row: number }>()
   const seen = new Set<number>()
@@ -162,6 +167,26 @@ const start = (ctx: SoloCtx): GameRun => {
   const go = (next: Phase) => {
     phase = next
     phaseT = 0
+  }
+
+  /** The connection's word over the wall (reconnecting, reloading), a DOM chip since the in-world font can't write every language. */
+  const netChip = h('div', { class: 'dig-net hidden', role: 'status', 'aria-live': 'polite' })
+  ctx.stage.append(netChip)
+  let netShown = ''
+  const trackNet = () => {
+    const text = reloading ? m().reloading : wall && reconnecting(waitSince, performance.now()) ? m().reconnecting : ''
+    if (text !== netShown) {
+      netShown = text
+      netChip.textContent = text
+      netChip.classList.toggle('hidden', text === '')
+    }
+    const c = text === '' ? null : ctx.stage.querySelector('canvas')
+    if (c) {
+      // Centered over the wall's top row, in the canvas's CSS pixels.
+      const k = c.clientWidth / size.w
+      netChip.style.left = `${c.offsetLeft + (grid.x + GRID_W / 2) * k}px`
+      netChip.style.top = `${c.offsetTop + grid.y * k + 6}px`
+    }
   }
 
   const say = sheet.show
@@ -491,51 +516,53 @@ const start = (ctx: SoloCtx): GameRun => {
     parts.push({ x, y: grid.y - 4 - Math.random() * 30, vx: (Math.random() - 0.5) * 30, vy: 40 + Math.random() * 80, life: 1 + Math.random() * 0.8, age: 0, color: palette[Math.floor(Math.random() * palette.length)]!, size: Math.random() < 0.5 ? 3 : 2, g: 260 })
   }
 
-  /** Sends queued hits, one at a time, in order; a network failure retries the same number (the API answers the repeat with the stored result). */
+  /** Sends queued hits in order (`drainHits`): one that doesn't arrive goes again under the same number (the API answers a repeat with the stored result); a refused one reloads the wall. */
   const pump = async () => {
     if (sending || !wall) return
+    const on = wall
     sending = true
-    let tries = 0
-    while (queue.length > 0 && !disposed) {
-      const hit = queue[0]!
-      const got: Awaited<ReturnType<typeof hitDig>> = await hitDig(wall, hit.seq, hit.tool, hit.cell)
-      if (disposed) return
-      if (isFailure(got)) {
-        if (got.error === 'offline' && tries < 4) {
-          tries++
-          await new Promise((res) => setTimeout(res, 800))
-          continue
-        }
-        // The wall didn't take that hit: reload it from the API, so what's drawn is the truth.
-        sending = false
-        return reconcile(got)
-      }
-      tries = 0
-      queue.shift()
-      absorb(got.cells, got.freed)
-      // With nothing else in flight the API's crack is the truth, whatever this device predicted.
-      if (queue.length === 0) crack = got.crack
-      if (got.end) {
-        sending = false
-        return endWall(got.end)
-      }
-    }
+    const got = await drainHits(queue, {
+      send: (hit) => hitDig(on, hit.seq, hit.tool, hit.cell),
+      wait: (ms) => new Promise((res) => setTimeout(res, ms)),
+      now: () => performance.now(),
+      alive: () => !disposed && wall === on,
+      waiting: (since) => (waitSince = since),
+      took: (answer) => {
+        absorb(answer.cells, answer.freed)
+        // With nothing else in flight the API's crack is the truth, whatever this device predicted.
+        if (queue.length === 0) crack = answer.crack
+        if (!answer.end) return false
+        endWall(answer.end)
+        return true
+      },
+    })
     sending = false
+    if (got.kind === 'refused') return reconcile(got.failure)
   }
 
+  /**
+   * The API didn't take a hit (or stayed out of reach through every try): the
+   * hits after it were dropped with it, so the wall drawn is put away at once
+   * (none of them counted) and the API's wall takes its place.
+   */
   const reconcile = async (failure: Failure) => {
     queue.length = 0
+    waitSince = null
     if (failure.error === 'profile' || failure.error === 'banned') return trouble(failure.error)
+    const id = wall?.id ?? null
+    wall = null
+    reloading = true
+    go('busy')
     const fresh0 = await fetchDig()
+    reloading = false
     if (disposed) return
     if (isFailure(fresh0)) return trouble(fresh0.error)
     view = fresh0
-    if (fresh0.open && wall && fresh0.open.id === wall.id) {
+    if (fresh0.open && fresh0.open.id === id) {
       restore(fresh0.open)
       go('dig')
       quiet()
     } else {
-      wall = null
       oddsPanel()
       go('ready')
     }
@@ -657,7 +684,8 @@ const start = (ctx: SoloCtx): GameRun => {
     quiet()
     go('busy')
     while (queue.length > 0 && !disposed) await new Promise((res) => setTimeout(res, 120))
-    if (disposed) return
+    // A refused hit put the wall away to reload it (`reconcile`), which takes the screen from here.
+    if (disposed || !wall || reloading) return
     const got = await stopDig(wall)
     if (disposed) return
     if (isFailure(got)) return trouble(got.error)
@@ -1136,6 +1164,7 @@ const start = (ctx: SoloCtx): GameRun => {
     g.fillStyle = '#1a1208'
     g.fillRect(0, 0, size.w, size.h)
     sheet.track()
+    trackNet()
     const tunnel = image('realm/dig/tunnel')
     if (tunnel && wall) {
       // Behind a wall, doubled and dim: only a hint of the mine around it.
@@ -1231,6 +1260,7 @@ const start = (ctx: SoloCtx): GameRun => {
     dispose: () => {
       disposed = true
       sheet.dispose()
+      netChip.remove()
     },
   }
 }
