@@ -7,6 +7,7 @@
  */
 export { arenaScreen } from './ui/arena'
 export { arenaHub } from './ui/arenaHub'
+export { arenaGuide } from './ui/arenaGuide'
 export { arenaQueue, arenaQueueLive } from './ui/arenaQueue'
 export { versusSplash } from './ui/versusSplash'
 export { createVersusHud, versusFeedback } from './ui/versusHud'

@@ -13,6 +13,7 @@ import { isHalloweenDay } from '../game/halloween'
 import { depositEggs, type Egg } from '../game/eggs'
 import { walkShadows } from '../game/shadow'
 import { parseSave, recordHatch, recordRun, type Save } from '../game/meta'
+import { cosmogGrew } from '../game/legendPaths'
 import type { RunSummary } from '../game/tally'
 import { BUTTON_SIDES, STICK_EDGES, STICK_HEIGHTS, STICK_MODES, type ButtonSide, type StickEdge, type StickHeight, type StickMode } from '../engine/input'
 import { DAMAGE_NUMBERS, type DamageNumbers } from '../render/damageNumbers'
@@ -160,9 +161,12 @@ export const vitrineToday = () => vitrineOf(brasiliaDay(today()))
  * reward eggs it can still take (see `recordRun`).
  */
 export const recordRunProgress = (summary: RunSummary, before: RunSummary | null, eggRoom: number) => {
-  const record = recordRun(loadSave(), summary, before, today(), eggRoom)
+  const date = today()
+  const save = loadSave()
+  // A Cosmog grown into a legend already raised brings its shiny on this roll (`COSMOG.shiny`).
+  const record = recordRun(save, summary, before, date, eggRoom, Math.random())
   writeSave(record.save)
-  return record
+  return { ...record, cosmog: cosmogGrew(save.paths.cosmog, record.save.paths.cosmog, date.getHours()) }
 }
 
 /** Saves a hatched egg (`hatchEgg`'s save) with what it did for the missions and achievements. */

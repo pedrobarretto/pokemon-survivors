@@ -815,16 +815,41 @@ const reach = (lim: number, y: number) => {
  */
 const paintRing = (ctx: CanvasRenderingContext2D, left: number, top: number, r: number, thickness: number, color: string) => {
   ctx.fillStyle = color
-  const outer = r + 0.5
-  const inner = outer - thickness
-  for (let y = -r; y <= r; y++) {
-    const xo = reach(outer, y)
+  eachRingSpan(r, thickness, (x, y, w) => ctx.fillRect(left + x, top + y, w, 1))
+}
+
+/** Each row's outer and inner reach of a ring, `[xo, xi]` from its top row down, by radius and thickness. */
+const ringRows = new Map<string, Int16Array>()
+
+/** How many radii and thicknesses `ringRows` keeps: a ripple sweeping the screen goes through a few hundred, and each is small. */
+const RING_ROWS = 512
+
+const rowsOf = (r: number, thickness: number) =>
+  remember(ringRows, `${r},${thickness}`, RING_ROWS, () => {
+    const rows = new Int16Array((r * 2 + 1) * 2)
+    const outer = r + 0.5
+    const inner = outer - thickness
+    for (let y = -r; y <= r; y++) {
+      rows[(y + r) * 2] = reach(outer, y)
+      rows[(y + r) * 2 + 1] = reach(inner, y)
+    }
+    return rows
+  })
+
+/**
+ * Calls `span(x, y, w)` for each row span of a ring of radius `r` (whole px) and `thickness`, (x, y) from
+ * its bounding box's corner: every pixel whose center lies within r + 0.5 of the middle but past r + 0.5 - thickness.
+ */
+export const eachRingSpan = (r: number, thickness: number, span: (x: number, y: number, w: number) => void) => {
+  const rows = rowsOf(r, thickness)
+  for (let y = 0; y <= r * 2; y++) {
+    const xo = rows[y * 2]!
     if (xo < 0) continue
-    const xi = reach(inner, y)
-    if (xi < 0) ctx.fillRect(left + r - xo, top + r + y, xo * 2 + 1, 1)
+    const xi = rows[y * 2 + 1]!
+    if (xi < 0) span(r - xo, y, xo * 2 + 1)
     else if (xo > xi) {
-      ctx.fillRect(left + r - xo, top + r + y, xo - xi, 1)
-      ctx.fillRect(left + r + xi + 1, top + r + y, xo - xi, 1)
+      span(r - xo, y, xo - xi)
+      span(r + xi + 1, y, xo - xi)
     }
   }
 }
@@ -926,22 +951,35 @@ fightResets.push(dropBig)
  * by row every frame cost more than the rest of the moves together.
  */
 const bigShape = (ctx: CanvasRenderingContext2D, key: string, w: number, h: number, x: number, y: number, paint: (s: CanvasRenderingContext2D) => void) => {
-  let canvas = keptBig.get(key)
-  if (canvas) {
-    keptBig.delete(key)
-    keptBig.set(key, canvas)
-  } else {
+  let canvas = keptShape(key)
+  if (!canvas) {
     if (!seenBig.has(key) || w * h > KEEP_BIG / 8) {
       if (seenBig.size >= 512) seenBig.clear()
       seenBig.add(key)
       return stamp(ctx, w, h, x, y, paint)
     }
-    canvas = createCanvas(w, h)
-    paint(context2d(canvas))
-    keptBig.set(key, canvas)
-    keptBigPx = trimCanvases(keptBig, keptBigPx + w * h, KEEP_BIG, KEEP_BIG_COUNT)
+    canvas = keepShape(key, w, h, paint)
   }
   ctx.drawImage(canvas, Math.round(x - w / 2), Math.round(y - h / 2))
+}
+
+/** The big shape kept under `key`, now the most recently drawn, if any. */
+const keptShape = (key: string) => {
+  const canvas = keptBig.get(key)
+  if (canvas) {
+    keptBig.delete(key)
+    keptBig.set(key, canvas)
+  }
+  return canvas
+}
+
+/** Paints a big shape on a canvas of its own and keeps it under `key`, letting go of the least recently drawn past the caps. */
+const keepShape = (key: string, w: number, h: number, paint: (s: CanvasRenderingContext2D) => void) => {
+  const canvas = createCanvas(w, h)
+  paint(context2d(canvas))
+  keptBig.set(key, canvas)
+  keptBigPx = trimCanvases(keptBig, keptBigPx + w * h, KEEP_BIG, KEEP_BIG_COUNT)
+  return canvas
 }
 
 /** `blitCentered(ctx, ellipse(rx, ry, color), x, y)`, with big ellipses painted fresh until one is drawn again (`bigShape`). */
@@ -952,12 +990,51 @@ export const blitEllipse = (ctx: CanvasRenderingContext2D, rx: number, ry: numbe
   bigShape(ctx, `e${rx},${ry},${color}`, w, h, x, y, (s) => paintEllipse(s, 0, 0, rx, ry, color))
 }
 
-/** `blitCentered(ctx, ring(radius, thickness, color), x, y)`, with big rings painted fresh until one is drawn again (`bigShape`). */
+/** Big rings drawn lately, by key: when each was last drawn (ms) and how many draws in a row held that size. */
+const ringRuns = new Map<string, { at: number; run: number }>()
+/** Draws in a row at one size, each within `RING_GAP` ms of the last, that earn a big ring a canvas of its own (`keepShape`). */
+const RING_RUN = 3
+const RING_GAP = 100
+
+/**
+ * `blitCentered(ctx, ring(radius, thickness, color), x, y)`. A big ring is traced row span by row
+ * span straight onto `ctx`, one fill (`beginRects`): the same pixels, at a few rects per row. A
+ * ripple or a clock ring sweeping the screen (Dialga's time, a shockwave) changes size every
+ * frame, and painting it on a staging canvas the size of the screen and compositing that, or
+ * making a canvas each time a size came back, made a weak phone drop frames all through a rift.
+ * Only a ring that holds its size frame after frame (`RING_RUN`) gets a canvas, drawn in one go.
+ */
 export const blitRing = (ctx: CanvasRenderingContext2D, radius: number, thickness: number, color: string, x: number, y: number) => {
   const r = Math.round(radius)
   const size = r * 2 + 1
   if (size * size <= BIG_SHAPE) return blitPacked(ctx, ring(radius, thickness, color), x, y)
-  bigShape(ctx, `r${r},${thickness},${color}`, size, size, x, y, (s) => paintRing(s, 0, 0, r, thickness, color))
+  const left = Math.round(x - size / 2)
+  const top = Math.round(y - size / 2)
+  const key = `r${r},${thickness},${color}`
+  let canvas = keptShape(key)
+  if (!canvas && size * size <= KEEP_BIG / 8 && holdsSize(key)) canvas = keepShape(key, size, size, (s) => paintRing(s, 0, 0, r, thickness, color))
+  if (canvas) ctx.drawImage(canvas, left, top)
+  else traceRing(ctx, left, top, r, thickness, color)
+}
+
+/** Counts a draw of the big ring `key`: true once it has been drawn `RING_RUN` times in a row at that size. */
+const holdsSize = (key: string) => {
+  const now = performance.now()
+  const last = ringRuns.get(key)
+  if (last && now - last.at <= RING_GAP) {
+    last.at = now
+    return ++last.run >= RING_RUN
+  }
+  if (!last && ringRuns.size >= 512) ringRuns.clear()
+  ringRuns.set(key, { at: now, run: 1 })
+  return false
+}
+
+/** Fills a big ring's row spans as one path, its bounding box at (left, top). */
+const traceRing = (ctx: CanvasRenderingContext2D, left: number, top: number, r: number, thickness: number, color: string) => {
+  beginRects(ctx, color)
+  eachRingSpan(r, thickness, (x, y, w) => ctx.rect(left + x, top + y, w, 1))
+  ctx.fill()
 }
 
 /** What filling rects as paths needs of a 2D context. */

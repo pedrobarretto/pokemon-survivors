@@ -17,8 +17,9 @@ const REMEASURE = 0.5
  * The HUD's mini map (`render/minimap.ts`) in the top-right corner, under the
  * counters (and under co-op's cards on a phone held upright). Settings → Jogo
  * picks its shape or turns it off. `update` redraws it at most `FPS` times a
- * second. While it shows, `--minimap-w` on the HUD and `--minimap-bottom` on
- * the page let the boss bar and the toasts make room (`style.css`).
+ * second. While it shows, `--minimap-w` (on the HUD and the page) and
+ * `--minimap-bottom` on the page let the boss bar, the toasts and a Torre
+ * trial's card make room (`style.css`, `legendPaths.css`).
  */
 export const createMinimap = (hud: HTMLElement) => {
   const canvas = createCanvas(MINIMAP.size, MINIMAP.size)
@@ -36,6 +37,8 @@ export const createMinimap = (hud: HTMLElement) => {
     const css = (MINIMAP.size * k) / dpr
     canvas.style.width = canvas.style.height = `${css}px`
     hud.style.setProperty('--minimap-w', `${css}px`)
+    // Screens over the run outside the HUD (a Torre trial's card) clear the map too.
+    document.documentElement.style.setProperty('--minimap-w', `${css}px`)
     measured = -Infinity
   }
 

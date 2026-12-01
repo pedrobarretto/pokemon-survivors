@@ -264,6 +264,7 @@ export const SHOP_TM_MOVES_2 = {
   drainPunch: {
     name: 'Drain Punch',
     type: 'fighting',
+    drain: (s) => punchDrain(s),
     tags: ['punch'],
     // The status chance is the share it heals on top of `DRAIN_PUNCH.share`.
     base: stats({ damage: 20, cooldown: 0.9, amount: 1, knockback: 70 }),

@@ -7,6 +7,7 @@ import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
 import { WELCOME_WORDS } from './welcome'
+import { ARENA_GUIDE_WORDS } from './arenaGuide'
 import { RADIO_WORDS } from './radio'
 import { PROMO_CAMPAIGN_WORDS } from './promoCampaign'
 import { CREATOR_WORDS } from './creatorTag'
@@ -1142,6 +1143,8 @@ export const es: Messages = {
   duoPair: DUO_PAIR_WORDS.es,
   support: SUPPORT_WORDS.es,
   welcome: WELCOME_WORDS.es,
+  /** Como jogar a Arena (`ui/arenaGuide.ts`). */
+  arenaGuide: ARENA_GUIDE_WORDS.es,
   tutorial: TUTORIAL_WORDS.es,
   lobbyTour: LOBBY_TOUR_WORDS.es,
   radio: RADIO_WORDS.es,
@@ -1239,6 +1242,7 @@ export const es: Messages = {
     evolves: 'Evolución',
     evolvedFrom: 'Evolucionó de',
     boosted: (ability) => `${ability} potencia este movimiento`,
+    inheritedHeal: (pct) => `+ cura ${pct}% del daño`,
   },
 
   settings: {
@@ -2477,6 +2481,8 @@ export const es: Messages = {
     reacting: (stone) => `¡La *${stone}* reacciona a la Piedra Activadora!`,
     evolved: (from, to) => `¡${from} megaevolucionó en *${to}*!`,
     ended: (name) => `${name} volvió a la normalidad.`,
+    noSprite: 'Aún sin sprite propio: mantiene la apariencia normal, con contorno arcoíris, aura y el símbolo Mega mientras dura.',
+    noSpriteActive: (name) => `${name} aún no tiene sprite: el aura arcoíris muestra que la Mega está activa.`,
     ready: '¡La *Megaevolución* está lista otra vez!',
     choose: (a, b) => `El legendario dejó la *${a}* y la *${b}*: toma una y la otra se deshace.`,
     how: (stone, seconds, recharge) =>
@@ -5243,7 +5249,7 @@ export const es: Messages = {
       upgrades: [
         '+10 de daño',
         '+1 astilla',
-        'Las astillas duran +4s y +15% de área',
+        'Las astillas duran +1s y +15% de área',
         '+12 de daño y +1 astilla',
       ],
     },
