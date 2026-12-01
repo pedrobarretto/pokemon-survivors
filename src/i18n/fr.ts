@@ -1078,7 +1078,7 @@ export const fr: Messages = {
       choosing: 'Choix du meilleur serveur…',
       playing: 'L’équipe est en partie.',
       rejoin: 'Retour à la partie',
-      rules: 'La coop se joue en mode standard (ou en Mode Légendaire, si l’hôte l’active) : pas d’Apparition massive du jour, de Nuit des Sorcières, de Sac ni de CT de la boutique. Les parties entrent dans les classements Duos, Trios et Escouades.',
+      rules: 'La coop se joue en mode standard (ou en Mode Légendaire, si l’hôte l’active) : pas d’Apparition massive du jour, de Nuit des Sorcières ni de Sac ; les CT armées et les objets d’évolution comptent comme en solo. Les parties entrent dans les classements Duos, Trios et Escouades.',
       challenge: 'Défi du jour',
       challengeModes: { off: 'Désactivé', on: 'Activé' },
       challengeBadge: (date) => `Défi coop du jour · ${date}`,

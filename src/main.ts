@@ -3789,8 +3789,9 @@ const watchCoop = (client: CoopClient) => {
 }
 
 /**
- * A co-op seat's loadout from the save: the partner (`coopStarter`), its ranks
- * and its shiny; in a room with the Modo Lendário on (`legend`), the device's
+ * A co-op seat's loadout from the save: the partner (`coopStarter`), its ranks,
+ * its shiny, the shop's armed TMs and the evolution items owned (they play for
+ * this seat as solo; nothing is used up); in a room with the Modo Lendário on (`legend`), the device's
  * legend (`roomLegend`) with the partner beside it as the fallback. A dev build
  * also claims its captured legends: only a dev relay without an API keeps the
  * claim (the relay writes the API's word otherwise).
@@ -3798,7 +3799,8 @@ const watchCoop = (client: CoopClient) => {
 const coopLoadout = (legend = false): CoopPick => {
   const save = loadSave()
   const captured = legend ? capturedLegends(save) : []
-  const pick = seatLoadout(save.partner, roomLegend(captured, [loadCoopLegend(), save.partner]), save.ranks, (id) => playsShiny(save, id))
+  const carry = { tms: armedTms(save.tms, tmLimit(save.shop.level)), evo: save.evo }
+  const pick = seatLoadout(save.partner, roomLegend(captured, [loadCoopLegend(), save.partner]), save.ranks, (id) => playsShiny(save, id), carry)
   return import.meta.env.DEV && captured.length > 0 ? { ...pick, legends: captured } : pick
 }
 
@@ -4351,13 +4353,21 @@ const showCoopPartner = () => {
     coopClient()?.setLoadout(coopLoadout(legendRoom))
     setTimeout(showRoom, 250)
   }
+  /** Back without a pick: TMs armed or disarmed on the select still reach the seat's loadout. */
+  const back = () => {
+    const client = coopClient()
+    const mine = client?.state().room?.members.find((m) => m.seat === client.state().seat)?.loadout
+    const want = coopLoadout(legendRoom)
+    if (client && mine && `${parseLoadout(mine).tms ?? []}` !== `${want.tms ?? []}`) client.setLoadout(want)
+    showRoom()
+  }
   const save = loadSave()
   const select = starterSelect(
     ui,
     input,
     {
       pick,
-      back: () => showRoom(),
+      back,
       settings: () => setScreen(openSettings(ui, input, () => showCoopPartner())),
       // A hatch's "Jogar com" takes the newcomer into the room, never into a solo run.
       incubator: () => showIncubator(() => showCoopPartner(), pick),
@@ -5704,7 +5714,7 @@ const devCoop = async (cmd?: string, arg?: string | number | boolean | null, ext
       const id = PLAYABLE_IDS.find((p) => p === arg)
       if (!id) return `ps.coop('pick', id): ${PLAYABLE_IDS.slice(0, 6).join(', ')}…`
       const save = loadSave()
-      return client.setLoadout({ starter: id, ranks: save.ranks, shiny: playsShiny(save, id) })
+      return client.setLoadout({ ...coopLoadout(), starter: id, shiny: playsShiny(save, id) })
     }
     case 'surrender':
       return surrenderBots()

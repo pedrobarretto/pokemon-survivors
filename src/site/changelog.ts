@@ -48,6 +48,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Il s’affiche une fois avant votre premier match d’Arène (on peut le passer), puis s’ouvre depuis « Voir le guide » sur l’écran de l’Arène, l’onglet Règles et « Revoir le tutoriel » des Réglages pendant un match.',
         zh: '第一次進入競技場比賽前會出現一次（可以跳過），之後可從競技場畫面的「看說明」、規則分頁，以及比賽中設定裡的「重看教學」打開。',
       },
+      {
+        pt: 'As TMs da loja agora valem no co-op: as que você armou antes da partida (como Rain Dance ou Thief) caem dos primeiros chefes só para você, como no solo. Seus itens de evolução também valem.',
+        en: 'Shop TMs now work in co-op: the ones you armed before the run (like Rain Dance or Thief) drop from the first bosses for you alone, as they do solo. Your evolution items work too.',
+        es: 'Las MT de la tienda ahora valen en el co-op: las que preparaste antes de la partida (como Rain Dance o Thief) caen de los primeros jefes solo para ti, como en solitario. Tus objetos de evolución también valen.',
+        fr: 'Les CT de la boutique comptent maintenant en coop : celles que tu as armées avant la partie (comme Rain Dance ou Thief) tombent des premiers boss pour toi seul, comme en solo. Tes objets d’évolution comptent aussi.',
+        zh: '商店的招式學習器現在在合作模式也有效：你在對局前裝備的（例如 Rain Dance 或 Thief）會從最初的頭目掉落，只給你，和單人一樣。你的進化道具也有效。',
+      },
     ],
     changes: [
       {
@@ -73,6 +80,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Funciona en el celular, vertical u horizontal (se puede deslizar entre páginas), y en la computadora con las flechas. Saltada o leída, queda marcada en la cuenta y en el dispositivo y no vuelve a aparecer sola.',
             fr: 'Il marche sur téléphone, en portrait ou en paysage (on glisse entre les pages), et sur ordinateur avec les flèches. Passé ou lu, il est noté sur le compte et l’appareil et ne revient plus tout seul.',
             zh: '手機直拿或橫拿都能用（可以滑動換頁），電腦上用方向鍵。跳過或看完後，帳號和裝置都會記住，不會再自己跳出來。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'TMs e itens de evolução no co-op', en: 'TMs and evolution items in co-op', es: 'MT y objetos de evolución en el co-op', fr: 'CT et objets d’évolution en coop', zh: '合作模式的招式學習器與進化道具' },
+        notes: [
+          {
+            pt: 'As TMs armadas na loja (1 ou 2, conforme o nível da loja) entram com você na sala: os primeiros discos de TM que os seus chefes deixam e as primeiras aulas do Tutor ensinam as suas, na ordem em que você armou. Cada jogador vê só os próprios discos, e as TMs de um colega nunca aparecem para você.',
+            en: 'The TMs armed at the shop (1 or 2, by the shop’s level) come into the room with you: the first TM discs your bosses leave and the Move Tutor’s first lessons teach yours, in the order you armed them. Each player sees only their own discs, and a teammate’s TMs never show up for you.',
+            es: 'Las MT preparadas en la tienda (1 o 2, según el nivel de la tienda) entran contigo en la sala: los primeros discos de MT que dejan tus jefes y las primeras clases del Tutor enseñan las tuyas, en el orden en que las preparaste. Cada jugador ve solo sus propios discos, y las MT de un compañero nunca te aparecen.',
+            fr: 'Les CT armées à la boutique (1 ou 2, selon le niveau de la boutique) entrent avec toi dans le salon : les premiers disques de CT que laissent tes boss et les premières leçons du Maître des capacités enseignent les tiennes, dans l’ordre où tu les as armées. Chaque joueur ne voit que ses propres disques, et les CT d’un coéquipier n’apparaissent jamais pour toi.',
+            zh: '在商店裝備的招式學習器（依商店等級 1 或 2 張）會跟著你進入房間：你的頭目掉落的前幾張招式學習器和招式教學的前幾堂課，會依你裝備的順序教你的招式。每位玩家只看得到自己的光碟，隊友的招式學習器不會出現在你面前。',
+          },
+          {
+            pt: 'Os itens de evolução que você tem abrem as evoluções deles no co-op como no solo. Dá para armar ou desarmar as TMs na escolha do Pokémon da sala. Nada é gasto: as TMs e os itens continuam na sua conta. O Desafio co-op do dia continua sem eles, como o solo.',
+            en: 'The evolution items you own open their evolutions in co-op as they do solo. You can arm or disarm TMs on the room’s Pokémon select. Nothing is used up: the TMs and items stay on your account. The Daily co-op challenge still plays without them, as the solo one does.',
+            es: 'Los objetos de evolución que tienes abren sus evoluciones en el co-op como en solitario. Puedes preparar o quitar las MT en la elección de Pokémon de la sala. No se gasta nada: las MT y los objetos siguen en tu cuenta. El Desafío co-op del día sigue sin ellos, como el de solitario.',
+            fr: 'Les objets d’évolution que tu possèdes ouvrent leurs évolutions en coop comme en solo. Tu peux armer ou désarmer les CT au choix du Pokémon du salon. Rien n’est consommé : les CT et les objets restent sur ton compte. Le Défi coop du jour se joue toujours sans eux, comme en solo.',
+            zh: '你擁有的進化道具在合作模式和單人一樣能開啟對應的進化。可以在房間的寶可夢選擇畫面裝備或卸下招式學習器。不會消耗任何東西：招式學習器和道具都留在你的帳號裡。合作每日挑戰仍然不使用它們，和單人一樣。',
           },
         ],
       },

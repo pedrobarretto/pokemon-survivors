@@ -141,8 +141,8 @@ type SelectActions = {
  * Selecting an unlocked Pokémon makes it the lobby's partner (`save.partner`) right away, so Back shows it there.
  * `selected` reads the selected Pokémon, so a rebuilt screen (language switch, back from a sub-screen) keeps it.
  * `tab`: opens on that tab (the lobby's Lendas). `coop`: picking the Pokémon for a co-op room, which plays the normal mode (`COOP_LOCKS`): no
- * Lendários tab, no Bag, TMs or Bottle Caps, no Poké Mart, and the host sets the difficulty, so the
- * bar is just "Escolher"; with `coopLegends` (a room with the Modo Lendário on) it's the other way round:
+ * Lendários tab, no Bag or Bottle Caps, no Poké Mart, and the host sets the difficulty, so the
+ * bar is the armed TMs (they play for the seat, as solo) and "Escolher"; with `coopLegends` (a room with the Modo Lendário on) it's the other way round:
  * only the Lendários tab, only the legends this save captured. `dojo`: picking who trains at the Dojo, the same plain bar ("Treinar"),
  * the captured legends included (they train with their awakenings).
  */
@@ -775,8 +775,11 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   renderTms()
   }
 
+  // A co-op room's select keeps the TMs: armed ones play for this seat as they do solo (`coopLoadout` in `main.ts`).
   const bar = plain
-    ? actionBar(go)
+    ? opts.coop
+      ? actionBar(h('div', { class: 'partner-bag' }, tmSlots), go)
+      : actionBar(go)
     : actionBar(
         h('div', { class: 'partner-bag' }, bagLabel, ...slots, tmSlots),
         h('div', { class: 'partner-diff' }, h('div', { class: 'partner-diff-row' }, seg.el, h('span', { class: 'key-hint' }, 'X')), blurb),

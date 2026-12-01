@@ -1078,7 +1078,7 @@ export const en: Messages = {
       choosing: 'Picking the best server…',
       playing: 'The team is in a run.',
       rejoin: 'Back to the run',
-      rules: "Co-op is the standard mode (or Legend Mode, if the host turns it on): no daily Outbreak, Halloween Night, Bag or shop TMs. Runs go on the Duos, Trios and Squads boards.",
+      rules: "Co-op is the standard mode (or Legend Mode, if the host turns it on): no daily Outbreak, Halloween Night or Bag; armed TMs and evolution items work as they do solo. Runs go on the Duos, Trios and Squads boards.",
       challenge: 'Daily challenge',
       challengeModes: { off: 'Off', on: 'On' },
       challengeBadge: (date) => `Daily co-op challenge · ${date}`,

@@ -427,9 +427,11 @@ export const createGame = (
  * What a player brings into a co-op run: their Pokémon (a starter or a hatched
  * family; in a Legend room, a legend the API vouched they captured,
  * `coop/start.ts`), Poké Mart ranks, whether it plays shiny, and the name the
- * team sees. Nothing else from the save comes along (`createCoopGame`).
+ * team sees, and as solo does, the TMs armed at the shop (`tms`, the first TM
+ * discs and lessons of that player alone) and the evolution items owned
+ * (`evo`). Nothing else from the save comes along (`createCoopGame`).
  */
-export type CoopLoadout = { starter: PlayableId; ranks: Ranks; shiny: boolean; name: string }
+export type CoopLoadout = { starter: PlayableId; ranks: Ranks; shiny: boolean; name: string; tms?: readonly MoveId[]; evo?: readonly EvoItemId[] }
 
 /**
  * A co-op run's settings, the same on every client: the difficulty, the opening draft (on by default), the simulated
@@ -442,15 +444,17 @@ export type CoopOptions = { difficulty?: Difficulty; draft?: boolean; view?: Gam
  * A fresh co-op run for 1 to `COOP.maxPlayers` loadouts (by slot). Every
  * client that calls it with the same seed, loadouts and options gets the same
  * game, so nothing here reads a save, the day or the clock (`COOP_LOCKS` in
- * `data/coop.ts`) — no outbreak, Noite das Bruxas, Bag, armed TMs, evolution
- * items or Bottle Caps, no lucky first egg, no path forms, and the roster from
+ * `data/coop.ts`) — no outbreak, Noite das Bruxas, Bag or Bottle Caps, no
+ * lucky first egg, no path forms, and the roster from
  * the run's rng (or `options.roster`, drawn the same way). A seat playing a
  * legend plays it as solo's Legend mode does, and the run is a co-op Legend
  * run (`CoopState.legend`): the lifted horde and Pressure, once for the team.
+ * Each seat's armed TMs and evolution items (`CoopLoadout`, from its loadout)
+ * are that player's only: its boss discs (`dropForEach`) and lessons teach them.
  */
 export const createCoopGame = (seed: number, loadouts: readonly CoopLoadout[], options: CoopOptions = {}): Game => {
   if (loadouts.length < 1 || loadouts.length > COOP.maxPlayers) throw new RangeError(`co-op takes 1 to ${COOP.maxPlayers} players, got ${loadouts.length}`)
-  const setups: PlayerSetup[] = loadouts.map(({ starter, ranks, shiny }) => ({ starter, ranks, shiny }))
+  const setups: PlayerSetup[] = loadouts.map(({ starter, ranks, shiny, tms, evo }) => ({ starter, ranks, shiny, tms, evo }))
   const view = { ...(options.view ?? COOP.view) }
   const g = createRun(view, seed, setups, options.roster, { difficulty: options.difficulty, draft: options.draft ?? true, raidDay: options.raidDay ?? null }, true)
   g.coop!.names = loadouts.map((l) => l.name)

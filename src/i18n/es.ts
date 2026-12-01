@@ -1079,7 +1079,7 @@ export const es: Messages = {
       choosing: 'Eligiendo el mejor servidor…',
       playing: 'El equipo está en una partida.',
       rejoin: 'Volver a la partida',
-      rules: 'El co-op es el modo normal (o el Modo Legendario, si el anfitrión lo activa): sin Horda del día, Noche de Brujas, Mochila ni MT de la tienda. Las partidas entran en las tablas de Dúos, Tríos y Escuadras.',
+      rules: 'El co-op es el modo normal (o el Modo Legendario, si el anfitrión lo activa): sin Horda del día, Noche de Brujas ni Mochila; las MT preparadas y los objetos de evolución valen como en solitario. Las partidas entran en las tablas de Dúos, Tríos y Escuadras.',
       challenge: 'Desafío del día',
       challengeModes: { off: 'Apagado', on: 'Encendido' },
       challengeBadge: (date) => `Desafío co-op del día · ${date}`,
