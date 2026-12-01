@@ -14,7 +14,7 @@ import { starterStats } from '../game/leveling'
 import { BASE_STATS } from '../game/stats'
 import { MOVES, type MoveDef, type MoveId } from '../game/moves'
 import { resolveSpecial } from '../game/special'
-import { megaIcon } from '../render/megaFx'
+import { megaHasSheets, megaIcon } from '../render/megaFx'
 import { moveIcon, sparkleIcon } from '../render/art'
 import { specialIcon } from '../render/specialFx'
 import { formPortraitUrl, portraitUrl } from '../render/sprites'
@@ -120,7 +120,7 @@ const branchNote = (id: PlayableId) => {
   return `${branches.filter((b) => branchNeeds(b) === null).length > 1 ? t().branch.noteDraw : t().branch.noteItems} `
 }
 
-/** One of a line's Mega Evolutions: how it's earned, how long it lasts, its ability and what it does. */
+/** One of a line's Mega Evolutions: how it's earned, how long it lasts, its ability and what it does (and, without sheets of its own yet, that it keeps the regular look). */
 const megaRow = (id: MegaId) => {
   const def = MEGAS[id]
   return h(
@@ -132,6 +132,7 @@ const megaRow = (id: MegaId) => {
       { class: 'move-text' },
       h('div', { class: 'move-name' }, `${def.name} · ${def.ability}`),
       h('div', { class: 'move-desc' }, `${t().mega.how(def.stone, MEGA.duration, MEGA.recharge)} ${t().mega.effects[id]}`),
+      megaHasSheets(id) ? null : h('div', { class: 'move-desc mega-no-sprite' }, t().mega.noSprite),
     ),
   )
 }
