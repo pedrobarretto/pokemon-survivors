@@ -1239,6 +1239,7 @@ export const en: Messages = {
     evolves: 'Evolution',
     evolvedFrom: 'Evolved from',
     boosted: (ability) => `${ability} boosts this move`,
+    inheritedHeal: (pct) => `+ heals ${pct}% of damage`,
   },
 
   settings: {
@@ -2476,6 +2477,8 @@ export const en: Messages = {
     reacting: (stone) => `The *${stone}* is reacting to the Key Stone!`,
     evolved: (from, to) => `${from} has Mega Evolved into *${to}*!`,
     ended: (name) => `${name} went back to normal.`,
+    noSprite: 'No sprite of its own yet: it keeps the regular look, with a rainbow outline, an aura and the Mega symbol while it lasts.',
+    noSpriteActive: (name) => `${name} has no sprite yet: the rainbow aura shows the Mega is active.`,
     ready: '*Mega Evolution* is ready again!',
     choose: (a, b) => `The legendary left the *${a}* and the *${b}*: pick one up and the other crumbles.`,
     how: (stone, seconds, recharge) =>
@@ -5242,7 +5245,7 @@ export const en: Messages = {
       upgrades: [
         '+10 damage',
         '+1 splinter',
-        'Splinters last +4s and +15% area',
+        'Splinters last +1s and +15% area',
         '+12 damage and +1 splinter',
       ],
     },

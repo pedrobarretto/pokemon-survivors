@@ -1239,6 +1239,7 @@ export const fr: Messages = {
     evolves: 'Évolution',
     evolvedFrom: 'Évoluée de',
     boosted: (ability) => `${ability} renforce cette capacité`,
+    inheritedHeal: (pct) => `+ soigne ${pct} % des dégâts`,
   },
 
   settings: {
@@ -2474,6 +2475,8 @@ export const fr: Messages = {
     reacting: (stone) => `La *${stone}* réagit à la Key Stone !`,
     evolved: (from, to) => `${from} a méga-évolué en *${to}* !`,
     ended: (name) => `${name} est revenu à la normale.`,
+    noSprite: 'Pas encore de sprite à elle : elle garde l’apparence normale, avec un contour arc-en-ciel, une aura et le symbole Méga tant qu’elle dure.',
+    noSpriteActive: (name) => `${name} n’a pas encore de sprite : l’aura arc-en-ciel montre que la Méga est active.`,
     ready: 'La *Méga-Évolution* est de nouveau prête !',
     choose: (a, b) => `Le légendaire a laissé la *${a}* et la *${b}* : ramasses-en une et l’autre s’effrite.`,
     how: (stone, seconds, recharge) =>
@@ -5239,7 +5242,7 @@ export const fr: Messages = {
       upgrades: [
         '+10 dégâts',
         '+1 éclat',
-        'Les éclats durent +4s et +15% de zone',
+        'Les éclats durent +1s et +15% de zone',
         '+12 dégâts et +1 éclat',
       ],
     },

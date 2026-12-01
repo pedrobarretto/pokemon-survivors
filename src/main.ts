@@ -27,7 +27,7 @@ import { isUltraBeast } from './data/ultraBeasts'
 import { domainTheme } from './game/domain'
 import { partnerOf } from './data/domains'
 import { captureOutcome, setCaptureOutcome } from './render/capture'
-import { captureByGift, captureOutcome as savedCapture, isCaptured } from './game/capture'
+import { captureByGift, captureOutcome as savedCapture, isCaptured, legendWantIn } from './game/capture'
 import { hideoutCleared, holdsPass, usePass } from './game/hideoutPass'
 import { bankRoamer, wildOf } from './game/questSave'
 import { createQuests } from './game/quests'
@@ -48,7 +48,7 @@ import { REGIONS, STARTER_IDS, STARTERS, type StarterId } from './data/starters'
 import { nextIsOfficial } from './game/attempt'
 import { challengeStart, type Challenge } from './game/challenge'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE, PLAYABLE_IDS, type HatchlingId, type PlayableId } from './data/hatchlings'
-import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, ROAMER_IDS, type LegendId } from './data/legends'
+import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, LEGENDS, ROAMER_IDS, type LegendId } from './data/legends'
 import { accountHandle, accountState, accountsEnabled, accountUserId, backFromSignIn, devEmailCodes, giftInbox, onAccountChange, signIn, stageGifts, stageSyncedSave, startAccount, syncSave } from './account'
 import { devCandyGoal, startCandyGoal } from './candyGoal'
 import { devFestival, festivalView, startFestival } from './festival'
@@ -95,7 +95,7 @@ import { jumpTutorial, startTutorial as beginTutorial, TUTORIAL_DEXES, type Tuto
 import { tutorialCoach, type TutorialCoach } from './ui/tutorialCoach'
 import { NO_RANKS } from './game/meta'
 import { COSMOG_DEX, PATH_FORMS, PATH_IDS, TOWERS, TRIALS, type TrialId } from './data/legendPaths'
-import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, ruinsRun, runPieces, templeRun } from './game/legendPaths'
+import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, retakeFloor, ruinsRun, runPieces, templeRun } from './game/legendPaths'
 import { FIELD, FIELD_MISSION_KINDS, TOGEPI_DEX, type FieldMissionKind } from './game/fieldMissionRules'
 import { advancePhase, banishOffer, chooseOffer, createGame, offerAbilities, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
 import { applyBuild, setDummies, setLens, startTraining } from './game/training'
@@ -181,7 +181,7 @@ import { frameRush, setRushRoom } from './render/rush'
 import { consumableIcon } from './render/props'
 import { berryIcon, curseIcon, eggIcon, itemIcon, moveIcon, ribbonIcon, warmIcon } from './render/art'
 import { TYPE_COLORS } from './data/types'
-import { megaStoneIcon } from './render/megaFx'
+import { megaHasSheets, megaStoneIcon } from './render/megaFx'
 import { denToast, dressBanner, raidBanner, shardToast, teraStrip } from './ui/teraNews'
 import { celebrateShop, createTitleScene, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
 import { festivalSprites, KECLEON_DEX, type PlazaFestival, type ShopLevel } from './render/plaza'
@@ -570,15 +570,22 @@ const openTower = () => {
   const sheet = r.overlay
 }
 
-/** A Torre trial won: into the save; returns a word on what it brought (Kubfu joining, Urshifu's style), or null. */
+/**
+ * A Torre trial won: into the save; returns a word on what it brought (Kubfu
+ * joining, Urshifu's style, or, the last floor cleared again once Kubfu has
+ * joined, its shiny one time in `KUBFU.shiny`, `retakeFloor`), or null.
+ */
 const bankTrial = (id: TrialId): string | null => {
-  const before = loadSave().paths.trials
+  const saved = loadSave()
+  const before = saved.paths.trials
   // A tower climbed for the first time becomes the style Urshifu wears.
   const tower = TOWERS.find((tw) => tw === id && !before.includes(tw)) ?? null
-  updateSave((s) => ({ ...s, paths: { ...s.paths, trials: clearTrial(s.paths.trials, id), ...(tower && { style: tower }) } }))
+  const retake = retakeFloor(saved.paths, id, 'kubfu' in saved.shinyStarters, Math.random())
+  updateSave((s) => ({ ...s, paths: { ...s.paths, trials: clearTrial(s.paths.trials, id), ...(tower && { style: tower }), ...(retake?.outcome === 'shiny' && { kubfuShiny: true }) } }))
   void syncSave()
   const after = loadSave().paths.trials
   const m = t().paths.tower
+  if (retake) return retake.outcome === 'shiny' ? t().quests.hunt.shinyGift(LEGENDS.kubfu.name) : t().quests.hunt.again(LEGENDS.kubfu.name)
   if (!kubfuJoined(before) && kubfuJoined(after)) return m.kubfu
   return tower && after.includes(tower) ? m.urshifu(m.styles[tower]) : null
 }
@@ -1349,8 +1356,8 @@ const showGifts = () => {
 const pathStart = (save: Save, starter: PlayableId, seed: number): Pick<ReplayStart, 'forms' | 'temple' | 'ruins'> => {
   const forms = openForms(save.paths, starter)
   const caught = (id: LegendId) => isCaptured(save.legends, id)
-  // Once Regigigas is captured, the Ruínas da Decisão may come in its temple's place.
-  const ruins = ruinsRun(seed, caught)
+  // Once Regigigas is captured, the Ruínas da Decisão may come in its temple's place, a Regi caught still in them until its shiny is owned.
+  const ruins = ruinsRun(seed, caught, (id) => legendWantIn(save, id) !== null)
   const temple = ruins.length === 0 && starter !== 'regigigas' && templeRun(seed, giantAwake(caught), caught('regigigas'))
   return { ...(forms.length > 0 ? { forms } : {}), ...(temple ? { temple } : {}), ...(ruins.length > 0 ? { ruins } : {}) }
 }
@@ -1400,6 +1407,9 @@ const recordProgress = (r: Run) => {
   // Reward eggs share the run's egg cap with the eggs it found.
   const record = recordRunProgress(summary, r.recorded, Math.max(0, EGGS.perRun - r.game.eggs.found.length - r.rewardEggs))
   r.recorded = summary
+  // A Cosmog grown into a legend already raised: its shiny (in the gift box), or nothing new. A first one shows as its gift's evolution.
+  const grew = record.cosmog
+  if (grew && grew.outcome !== 'new') news(rich(grew.outcome === 'shiny' ? t().quests.hunt.shinyGift(LEGENDS[grew.legend].name) : t().quests.hunt.again(LEGENDS[grew.legend].name)), 4200, 'cosmogGrew')
   r.unlocked.push(...record.unlocked)
   r.reward += record.reward
   r.rewardEggs += record.eggs.length
@@ -2737,6 +2747,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'mega': {
       playSfx('megaBurst', 0)
       playCry(playerCry(g), 0.9)
+      // A Mega SpriteCollab hasn't drawn keeps the regular look: say so, or it reads as a Mega that didn't happen.
+      const stone = localPlayer(g).mega.stone
+      if (stone && !megaHasSheets(stone)) news(t().mega.noSpriteActive(e.name), 4200, 'megaLook')
       return banner(ui, rich(t().mega.evolved(playerForm(g).name, e.name)), 2400)
     }
     case 'megaEnd':
@@ -2846,6 +2859,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       if (e.moment === 'sighted' && g.quests.roam?.shiny && !isForceLegend(e.legend)) news(rich(t().toast.shiny(ENEMIES[e.legend].name)), 3600, 'roamShiny')
       return showQuest(e)
     case 'duel':
+      // A caught Sword back for its shiny may wait shiny.
+      if (e.moment === 'waiting' && g.quests.duel?.shiny) news(rich(t().toast.shiny(ENEMIES[e.sword].name)), 3600, 'duelShiny')
       return showQuest(e)
     /* The mythicals (`data/mythicals.ts`): Zeraora's storm gathering or gone, Ogerpon's Embody Aspect. */
     case 'storm':
