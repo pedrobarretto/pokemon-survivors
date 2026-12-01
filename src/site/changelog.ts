@@ -146,6 +146,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane. Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
             zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
           },
+          {
+            pt: 'Uma tecla segurada quando a janela perde o foco, a aba fica escondida ou a página sai de cena é solta na hora, na Zona Safári e nos mini games do Realm (Máquina de Pelúcias, Chuva de Frutas e os outros). Antes, o Pokémon seguia andando sozinho até a tecla ser apertada de novo. Um toque que o sistema não terminou (um gesto do sistema, a troca de apps) também não prende mais o controle na tela.',
+            en: 'A key held when the window loses focus, the tab is hidden or the page goes away is let go at once, in the Safari Zone and the Realm’s mini games (Plush Claw Machine, Berry Rain and the rest). Before, your Pokémon kept walking on its own until the key was pressed again. A touch the system never ended (a system gesture, switching apps) no longer holds the on-screen stick down either.',
+            es: 'Una tecla apretada cuando la ventana pierde el foco, la pestaña se oculta o la página se va se suelta al instante, en la Zona Safari y en los minijuegos del Realm (Máquina de Peluches, Lluvia de Bayas y los demás). Antes, el Pokémon seguía caminando solo hasta volver a apretar la tecla. Un toque que el sistema no terminó (un gesto del sistema, cambiar de app) tampoco deja trabado el control en pantalla.',
+            fr: 'Une touche enfoncée quand la fenêtre perd le focus, que l’onglet est masqué ou que la page s’en va est relâchée aussitôt, dans le Parc Safari et les mini-jeux du Realm (Machine à Peluches, Pluie de Baies et les autres). Avant, le Pokémon continuait à marcher tout seul jusqu’à ce qu’on appuie de nouveau sur la touche. Un toucher que le système n’a jamais terminé (un geste système, un changement d’app) ne bloque plus non plus le joystick à l’écran.',
+            zh: '在狩獵地帶和 Realm 的小遊戲（玩偶夾娃娃機、樹果雨等）中，按住的按鍵在視窗失去焦點、分頁被隱藏或頁面離開時會立刻放開。以前寶可夢會一直自己走，直到再按一次那個鍵。系統沒有結束的觸控（系統手勢、切換 App）也不會再讓畫面上的搖桿卡住。',
+          },
         ],
       },
       {
