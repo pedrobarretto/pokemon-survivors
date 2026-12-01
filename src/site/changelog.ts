@@ -292,6 +292,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Textos no celular', en: 'Text on phones', es: 'Textos en el celular', fr: 'Textes sur mobile', zh: '手機上的文字' },
+        notes: [
+          {
+            pt: 'Ao abrir o jogo, principalmente no Android, as letras não piscam mais numa fonte comum antes de virar a fonte do jogo, nem dão um pulo: as fontes começam a carregar logo de cara e os textos esperam por elas um instante.',
+            en: 'Opening the game, Android especially, text no longer flashes in a plain font before turning into the game’s font, nor jumps: the fonts start loading right away and the text waits a moment for them.',
+            es: 'Al abrir el juego, sobre todo en Android, las letras ya no parpadean en una fuente común antes de pasar a la fuente del juego, ni dan un salto: las fuentes empiezan a cargar de inmediato y los textos las esperan un instante.',
+            fr: 'À l’ouverture du jeu, surtout sur Android, les lettres ne clignotent plus dans une police ordinaire avant de passer à celle du jeu, et ne sautent plus : les polices se chargent dès le début et les textes les attendent un instant.',
+            zh: '打開遊戲時（尤其是 Android），文字不會再先用普通字型閃一下才變成遊戲字型，也不會跳動了：字型一開始就會載入，文字會稍等它們一下。',
+          },
+          {
+            pt: 'Na tela de início, o “Toque para começar” aparece junto com o logo, já no lugar certo, em vez de surgir no meio da tela e descer quando o logo chega.',
+            en: 'On the start screen, “Tap to start” shows up together with the logo, already in its place, instead of appearing mid-screen and dropping down when the logo arrives.',
+            es: 'En la pantalla de inicio, el “Toca para empezar” aparece junto con el logo, ya en su lugar, en vez de surgir en medio de la pantalla y bajar cuando llega el logo.',
+            fr: 'Sur l’écran d’accueil, « Touche pour commencer » apparaît en même temps que le logo, déjà à sa place, au lieu de surgir au milieu de l’écran puis de descendre quand le logo arrive.',
+            zh: '在開始畫面，「點擊開始」會和標誌一起出現，直接在正確的位置，而不是先出現在畫面中間、等標誌出來再往下掉。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Escavação', en: 'Mine Dig', es: 'Excavación', fr: 'Excavation', zh: '礦坑挖掘' },
         notes: [
           {

@@ -316,6 +316,7 @@ import { parseLoadout, parseSettings, type CoopPick } from './coop/start'
 import { countFinale, mythicalHunt } from './game/mythicalHunt'
 import { jitGoesStale } from './staleJit'
 import { MYTHICAL_PITY } from './data/waves'
+import { holdTextForFonts } from './ui/fonts'
 
 /** Fixed simulation step: the replays the ranking re-simulates count on it. */
 const STEP = TICK
@@ -5228,6 +5229,8 @@ const boot = () => {
   if (accountState().kind === 'signedIn') setTimeout(() => void flushRuns(), 5000)
 }
 
+// The UI's faces load now, and its text waits for them (briefly), so it never shows in the fallback and swaps.
+holdTextForFonts()
 detectKeyLayout()
 // Nothing reads `t()` until the shown language has landed (see `src/i18n`). Its chunk failing once left the page dark for good
 // (Simplified Chinese's OpenCC chunk on a phone's network): the language falls back, a slow boot says so, and one that can't
