@@ -6,6 +6,7 @@ import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
 import { WELCOME_WORDS } from './welcome'
+import { ARENA_GUIDE_WORDS } from './arenaGuide'
 import { RADIO_WORDS } from './radio'
 import { PROMO_CAMPAIGN_WORDS } from './promoCampaign'
 import { CREATOR_WORDS } from './creatorTag'
@@ -1354,6 +1355,8 @@ export const pt = {
   itemDrop: ITEM_DROP_WORDS.pt,
   support: SUPPORT_WORDS.pt,
   welcome: WELCOME_WORDS.pt,
+  /** Como jogar a Arena (`ui/arenaGuide.ts`). */
+  arenaGuide: ARENA_GUIDE_WORDS.pt,
   tutorial: TUTORIAL_WORDS.pt,
   lobbyTour: LOBBY_TOUR_WORDS.pt,
   radio: RADIO_WORDS.pt,

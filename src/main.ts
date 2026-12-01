@@ -9,7 +9,7 @@ import type { BugCrash } from './game/bugReport'
 
 import { playCry, playSfx, unlockAudio, type Sfx } from './engine/audio'
 import { castSound } from './ui/castSounds'
-import { createInput } from './engine/input'
+import { createInput, type Input } from './engine/input'
 import type { Vec } from './engine/math'
 import { currentTheme, duckMusic, playTheme, type ThemeId } from './engine/music'
 import { devLobbyTheme, leaveLobby, lobbyTheme } from './lobbyMusic'
@@ -282,6 +282,8 @@ import type { Runner } from './coop/runner'
 import { coopOver } from './game/coop'
 import { createTeamLayer, type TeamLayer } from './ui/teamLayer'
 import { teamFeedback, teamMoment } from './ui/teamScreens'
+import { arenaGuideDue, forgetArenaGuide, markArenaGuideSeen } from './ui/arenaGuideSeen'
+import { replayOf } from './game/arenaGuideSeen'
 import { arenaFormat, arenaPick, isArenaHubTab, isVersusEvent, keepArenaPick, preseason, stagePreseason, type ArenaHubTab } from './ui/arenaBits'
 import { equippedLook, fakeGems, fetchGems, gemsFaked, gemsSignedIn, holdPromoDay, knownGems, livePromo, onGems, promoDay, stageCheckout, stageGems, stageRefusal, stageRunGems, takeCheckoutReturn, type CheckoutReturn } from './gems'
 import { runGemsLine } from './ui/gemBits'
@@ -890,7 +892,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       // Back home after the first partner pick's run (arm `tour`): the lobby tour, once the lobby is laid out (not on a trip to a shop).
       ready: () => ((pressedStart = true), firstStep('lobby'), hideInAppHint(), !opts.shop && queueTour()),
       // The language may change inside Settings, so closing them rebuilds the title on the same entry.
-      settings: (focus) => openSettings(ui, input, () => showTitle({ focus }), { tutorial: replayTutorial }),
+      settings: (focus) => openSettings(ui, input, () => showTitle({ focus }), lobbyReplay()),
       news: (focus) => newsScreen(ui, input, () => showTitle({ focus })),
       // Closed unanswered, the lobby highlights the survey's clipboard; answered, it's gone and JOGAR is.
       survey: () => surveyScreen(ui, input, () => showTitle({ focus: 'survey' })),
@@ -1123,6 +1125,9 @@ const playTour = (replay: boolean) => {
   })
 }
 
+/** Settings' "Rever tutorial" away from a run (`replayOf('lobby')`): the training run and the lobby tour, as ever. */
+const lobbyReplay = () => (replayOf('lobby') === 'tour' ? { tutorial: replayTutorial } : {})
+
 /** Settings' "Rever tutorial" (any device, any arm): the training run again, then the lobby with its tour. */
 const replayTutorial = () =>
   later(() =>
@@ -1170,7 +1175,7 @@ const showMenu = (initial: PlayableId = loadSave().partner, tab?: 'legends') => 
     pick: (id) => setTimeout(() => void startRun(id), 250),
     back: () => showTitle({ focus: 'play' }),
     mart: () => showShop(),
-    settings: () => setScreen(openSettings(ui, input, () => showMenu(select.selected()), { tutorial: replayTutorial })),
+    settings: () => setScreen(openSettings(ui, input, () => showMenu(select.selected()), lobbyReplay())),
     incubator: () => showIncubator(() => showMenu(select.selected())),
     // A skin not owned yet: the Boutique's Skins on it, then back here on the same Pokémon.
     boutique: (skin) => showBoutique('skins', () => showMenu(select.selected()), null, skin),
@@ -2328,9 +2333,23 @@ const syncMarkerInsets = () => {
   setRushRoom({ top: Math.max(0, Math.max(boss?.bottom ?? box.top, pill?.bottom ?? box.top) - box.top) / cssScale, bottom: (box.bottom - cover) / cssScale + 8 })
 }
 
-/** Settings from the pause menu. The HUD reads its labels once, so a language switch rebuilds it. */
+/**
+ * Settings from the pause menu. The HUD reads its labels once, so a language switch rebuilds it. In an Arena match
+ * "Rever tutorial" opens Como jogar a Arena on the match's format (`replayOf`); a run's pause has none.
+ */
 const runSettings = (r: Run, back: () => void) => {
   const before = locale()
+  const match = (r.coop ? r.coop.view.game : r.game).versus
+  const arena = arenaMode
+  const guide =
+    match && arena && replayOf(match ? 'arena' : 'run') === 'arenaGuide'
+      ? {
+          guide: (root: HTMLElement, keys: Input, close: () => void) => {
+            const screen = arena.arenaGuide(root, keys, { format: match.format, done: () => (screen.dispose(), markArenaGuideSeen(), close()) })
+            return screen
+          },
+        }
+      : {}
   return openSettings(ui, input, () => {
     if (locale() !== before) {
       r.hud.dispose()
@@ -2340,7 +2359,7 @@ const runSettings = (r: Run, back: () => void) => {
     dirty = true
     requestAnimationFrame(syncMarkerInsets)
     back()
-  })
+  }, guide)
 }
 
 /** Rebuilds the modal overlay whenever the simulation phase (or this player's offer set) changes. */
@@ -4384,11 +4403,12 @@ const showArena = () =>
     const relay = coopUrl() !== null
     setScreen(
       a.arenaScreen(ui, input, arenaStart(), {
-        bots: (id, format) => void playArenaBots(id, format),
-        queue: relay ? (id, kind, format) => enterArenaQueue(id, kind, format) : null,
-        friends: relay ? (id, format) => void openArenaRoom(id, format) : null,
+        bots: (id, format) => guideFirst(format, () => void playArenaBots(id, format)),
+        queue: relay ? (id, kind, format) => guideFirst(format, () => enterArenaQueue(id, kind, format)) : null,
+        friends: relay ? (id, format) => guideFirst(format, () => void openArenaRoom(id, format)) : null,
         needsAccount: coopAccess(accountsEnabled, accountState()) !== 'open',
         hub: () => showArenaHub('profile'),
+        guide: (format) => showArenaGuide(format, false, () => showArena()),
         shop: () => showBoutique('shop', () => showArena()),
         back: () => showTitle({ focus: 'arena' }),
       }),
@@ -4412,10 +4432,24 @@ const showArenaHub = (tab: ArenaHubTab = 'profile') => {
         pick: arenaStart(),
         keepPick: keepArenaPick,
         shop: (from) => showBoutique('shop', () => showArenaHub(from)),
+        guide: () => showArenaGuide(arenaFormat(), false, () => showArenaHub('rules')),
       }),
     )
   })
 }
+
+/**
+ * Como jogar a Arena (`ui/arenaGuide.ts`) on `format`, marked seen as it
+ * closes (read through or skipped), then `then`. `first`: opened by itself
+ * before the first match (Pular, and Jogar! on its last page).
+ */
+const showArenaGuide = (format: ArenaFormat, first: boolean, then: () => void) =>
+  withArena((a) => {
+    setScreen(a.arenaGuide(ui, input, { format, first, done: () => (markArenaGuideSeen(), then()) }))
+  })
+
+/** Before an Arena match from the Arena screen: the guide first when this player never saw it (`arenaGuideDue`), then the match. */
+const guideFirst = (format: ArenaFormat, play: () => void) => (arenaGuideDue() ? showArenaGuide(format, true, play) : play())
 
 /** The public queue's match this tab was sent to (`matched`): its room, how it counts (for the end screen and analytics), the queue it was asked from and its format. */
 let queueMatch: { room: string; kind: QueueKind; asked: QueueKind; format: ArenaFormat } | null = null
@@ -6268,6 +6302,16 @@ if (import.meta.env.DEV) {
        * after `localStorage.removeItem('ps:stadiumSeen')`), then the Arena's screen.
        */
       stadium: () => showTitle({ shop: 'stadium' }),
+      /**
+       * Como jogar a Arena (`ui/arenaGuide.ts`): `ps.arenaGuide()` opens it as from the Arena screen, `('first')` as before a
+       * first match (Pular, Jogar!), `('quick')` on the 3v3; `('reset')` forgets it was shown
+       * (device and save), so the Arena's next Treino, queue or room opens it first; `('due')` prints whether it would.
+       */
+      arenaGuide: (arg?: 'first' | 'quick' | 'reset' | 'due') => {
+        if (arg === 'reset') return forgetArenaGuide()
+        if (arg === 'due') return arenaGuideDue()
+        showArenaGuide(arg === 'quick' ? 'quick' : 'standard', arg === 'first', () => showArena())
+      },
       /**
        * Leavanny's Boutique on the plaza's north-west: `ps.boutique()` walks the lobby there, Leavanny's hello included (the first
        * visit's long one after `localStorage.removeItem('ps:boutiqueSeen')`, which brings back the NOVO tags too), then its sheet;

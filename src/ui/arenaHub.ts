@@ -10,6 +10,7 @@ import type { Input } from '../engine/input'
 import { matchesToRanked, mayQueue, queueHold, seasonAt, seasonById, tierOf, type ArenaHistoryEntry, type ArenaLeaderboardRow, type ArenaProfile, type FairPlayView, type Season, type TierView } from '../game/arenaRank'
 import { formatNumber, locale, LOCALES, t } from '../i18n'
 import { arenaIconUrl, tierBallUrl } from '../render/arenaArt'
+import { arenaIcon } from '../render/art'
 import { gemIconUrl, slotIconUrl } from '../render/gemArt'
 import type { VersusPick } from '../data/versus'
 import { gemChip, lockerTab, pickWearer, type GemTab, type GemTabsContext } from './gemShop'
@@ -36,8 +37,8 @@ const AWAY_AFTER = Math.round(ARENA_RANKED.fairPlay.afkAfter / ARENA_RANKED.fair
  * number and time left, the ladder with each tier's title, how the reset
  * works), Ranking (the season's board, this
  * player's row pinned when it's off the page), Histórico (the API's matches
- * merged with the device's practice, tagged Treino) and Regras (ranked in
- * plain words, its numbers from `ARENA_RANKED`). Before season 1 both
+ * merged with the device's practice, tagged Treino) and Regras (the way into
+ * Como jogar a Arena, `ui/arenaGuide.ts`, then ranked in plain words, its numbers from `ARENA_RANKED`). Before season 1 both
  * Perfil and Temporada say it's the pre-season (ranked matches kept unrated),
  * and a Fair Play penalty this device hasn't shown yet is told on top of
  * every tab ("Você saiu de uma partida"). A guest sees the device's
@@ -117,7 +118,15 @@ const meter = (value: number, max: number, level: 'good' | 'warn' | 'bad' | 'gol
  * `pick`: the Arena's Pokémon, Visual's preview (its picker changes it with `keepPick`). `shop`: Loja's shortcut, into
  * the Boutique's (the hub comes back on `from`, the tab it left).
  */
-export type ArenaHubActions = { back: () => void; signIn: ((tab: ArenaHubTab) => void) | null; pick: VersusPick; keepPick: (id: VersusPick) => void; shop: (from: ArenaHubTab) => void }
+export type ArenaHubActions = {
+  back: () => void
+  signIn: ((tab: ArenaHubTab) => void) | null
+  pick: VersusPick
+  keepPick: (id: VersusPick) => void
+  shop: (from: ArenaHubTab) => void
+  /** Como jogar a Arena (`ui/arenaGuide.ts`), from the top of Regras. */
+  guide?: () => void
+}
 
 export const arenaHub = (root: HTMLElement, input: Input, tab: ArenaHubTab, actions: ArenaHubActions): Screen => {
   const m = t().versus.hub
@@ -421,7 +430,13 @@ export const arenaHub = (root: HTMLElement, input: Input, tab: ArenaHubTab, acti
       second: VERSUS_KIT.secondMove,
       evo: { standard: VERSUS_FORMATS.standard.evolveAt, quick: VERSUS_FORMATS.quick.evolveAt },
     }
+    const guide = actions.guide
+    const guideButton = guide
+      ? h('button', { class: 'btn small confirm arena-hub-guide', type: 'button', onclick: () => (playSfx('select'), later(guide)) }, h('img', { src: arenaIcon(), alt: '' }), t().arenaGuide.open)
+      : null
+    primary = guideButton
     return [
+      guideButton,
       h('b', { class: 'arena-hub-rules-title' }, m.controls.title),
       h('ol', { class: 'arena-hub-rules' }, ...m.controls.items(keys).map((text) => h('li', {}, text))),
       h('b', { class: 'arena-hub-rules-title' }, m.rules.title),

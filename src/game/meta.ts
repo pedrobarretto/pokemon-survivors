@@ -40,6 +40,7 @@ import * as dm from '../engine/dmath'
 import { NO_MYTHICAL_PITY, parseMythicalPity, type MythicalPity } from './mythicalHunt'
 import { NO_SHADOWS, parseShadows, type ShadowSave } from './shadow'
 import { NO_HIDEOUT, parseHideout, type HideoutSave } from './hideoutPass'
+import { parseGuideSeen } from './arenaGuideSeen'
 import { parsePromosSeen } from './promoSeen'
 
 /**
@@ -206,6 +207,8 @@ export type Save = {
   paths: PathsSave
   /** The gem promotions (`GEM_PROMOS` ids) whose lobby campaign the player was shown (`game/promoSeen.ts`). */
   promos: readonly string[]
+  /** Como jogar a Arena was shown (or skipped), so it never opens by itself before a match again (`game/arenaGuideSeen.ts`). */
+  arenaGuide: boolean
 }
 
 /** The branch each branching family took in its latest run that got there. */
@@ -269,6 +272,7 @@ export const EMPTY_SAVE: Save = {
   hideout: NO_HIDEOUT,
   paths: NO_PATHS,
   promos: [],
+  arenaGuide: false,
 }
 
 /** Brings any older save shape up to the current version. Add a case per schema bump. */
@@ -356,6 +360,7 @@ export const parseSaveData = (json: unknown): Save => {
     hideout: parseHideout(data.hideout),
     paths: parsePaths(data.paths),
     promos: parsePromosSeen(data.promos),
+    arenaGuide: parseGuideSeen(data.arenaGuide),
   }
 }
 
