@@ -11,6 +11,7 @@ import { digDeeds } from './gameDeeds'
 import { isCaptured } from '../game/capture'
 import { loadSave } from '../ui/save'
 import { legendPrize, legendWant } from './games/digLegends'
+import { DIG_NET } from './digSend'
 import { buildWall, DIG, digPowers, fossilStreak, hitWall, labHalf, NO_POWERS, sortOut, startProgress, tileAt, treasureFree, wallPrice, type DigPowers, type DigProgress, type DigTool, type DigWall } from './games/dig.rules'
 
 /**
@@ -215,7 +216,7 @@ const fakeFinish = (w: FakeWall, outcome: DigEnd['outcome']): DigEnd => {
   return { outcome, kept: rewards, buried: sorted.buried, treasures: w.wall.treasures, gifts, dry: fake.dry }
 }
 
-/** One numbered hit. A repeat of a number the API answered returns the stored answer. */
+/** One numbered hit. A repeat of a number the API answered returns the stored answer, so a try that times out (`DIG_NET.timeoutMs`, short: the screen is waiting on it) is safe to send again. */
 export const hitDig = async (wall: DigWallView, seq: number, tool: DigTool, cell: number): Promise<DigHitAnswer | Failure> => {
   if (realmFaked()) {
     const w = fake.open
@@ -231,7 +232,7 @@ export const hitDig = async (wall: DigWallView, seq: number, tool: DigTool, cell
     w.answers.push(answer)
     return answer
   }
-  const { status, body } = await apiCall('/realm/dig/hit', { method: 'POST', body: { id: wall.id, seq, tool, cell }, auth: true })
+  const { status, body } = await apiCall('/realm/dig/hit', { method: 'POST', body: { id: wall.id, seq, tool, cell }, auth: true, timeoutMs: DIG_NET.timeoutMs })
   return (status === 200 ? parseAnswer(body) : null) ?? failed(status, body)
 }
 

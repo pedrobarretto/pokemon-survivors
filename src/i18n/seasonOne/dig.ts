@@ -56,6 +56,10 @@ type DigWords = {
     funds: string
     profile: string
     failed: string
+    /** While a hit waits too long for the API (it's being sent again). */
+    reconnecting: string
+    /** While the wall is reloaded from the API after it refused a hit. */
+    reloading: string
     retry: string
     stopTitle: string
     stopNote: (n: number) => string
@@ -127,6 +131,8 @@ export const SEASON_ONE_DIG_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', DigW
       funds: 'Faltam ₽ para outra parede.',
       profile: 'Crie o seu @ para escavar.',
       failed: 'A mina não respondeu. Tente de novo.',
+      reconnecting: 'Reconectando…',
+      reloading: 'Recarregando a parede…',
       retry: 'Tentar de novo',
       stopTitle: 'Parar e sair?',
       stopNote: (n) => (n === 0 ? 'Você ainda não tirou nada inteiro. O que ficou pela metade fica enterrado.' : `Você sai com ${n} ${n === 1 ? 'tesouro' : 'tesouros'}. O que ficou pela metade fica enterrado.`),
@@ -196,6 +202,8 @@ export const SEASON_ONE_DIG_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', DigW
       funds: 'Not enough ₽ for another wall.',
       profile: 'Create your @handle to dig.',
       failed: 'The mine didn’t answer. Try again.',
+      reconnecting: 'Reconnecting…',
+      reloading: 'Reloading the wall…',
       retry: 'Try again',
       stopTitle: 'Stop and leave?',
       stopNote: (n) => (n === 0 ? 'You haven’t gotten anything out whole yet. What’s half dug stays buried.' : `You leave with ${n} ${n === 1 ? 'treasure' : 'treasures'}. What’s half dug stays buried.`),
@@ -265,6 +273,8 @@ export const SEASON_ONE_DIG_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', DigW
       funds: 'No tienes suficientes ₽ para otra pared.',
       profile: 'Crea tu @ para excavar.',
       failed: 'La mina no respondió. Inténtalo de nuevo.',
+      reconnecting: 'Reconectando…',
+      reloading: 'Recargando la pared…',
       retry: 'Reintentar',
       stopTitle: '¿Parar y salir?',
       stopNote: (n) => (n === 0 ? 'Aún no sacaste nada entero. Lo que quedó a medias se queda enterrado.' : `Sales con ${n} ${n === 1 ? 'tesoro' : 'tesoros'}. Lo que quedó a medias se queda enterrado.`),
@@ -334,6 +344,8 @@ export const SEASON_ONE_DIG_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', DigW
       funds: 'Pas assez de ₽ pour une autre paroi.',
       profile: 'Crée ton @ pour creuser.',
       failed: 'La mine n’a pas répondu. Réessaie.',
+      reconnecting: 'Reconnexion…',
+      reloading: 'Rechargement de la paroi…',
       retry: 'Réessayer',
       stopTitle: 'Arrêter et sortir ?',
       stopNote: (n) => (n === 0 ? 'Tu n’as encore rien sorti d’entier. Ce qui est à moitié creusé reste enfoui.' : `Tu sors avec ${n} ${n === 1 ? 'trésor' : 'trésors'}. Ce qui est à moitié creusé reste enfoui.`),
@@ -403,6 +415,8 @@ export const SEASON_ONE_DIG_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', DigW
       funds: '₽ 不夠挖下一面岩壁。',
       profile: '建立你的 @ 才能挖掘。',
       failed: '礦坑沒有回應，請再試一次。',
+      reconnecting: '重新連線中…',
+      reloading: '重新載入岩壁…',
       retry: '再試一次',
       stopTitle: '要停手離開嗎？',
       stopNote: (n) => (n === 0 ? '你還沒有挖出完整的東西。挖到一半的會留在岩壁裡。' : `你會帶著 ${n} 件寶物離開。挖到一半的會留在岩壁裡。`),
