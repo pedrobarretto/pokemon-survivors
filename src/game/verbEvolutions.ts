@@ -558,13 +558,14 @@ const thousandArrows: Cast = (g, s) => {
 
 /* ---------------- Stone Axe (Stealth Rock + Hard Stone) ---------------- */
 
-/** Stone Axe: reach, the chop's hitbox and fall time, and the splinters it leaves (ring radius, size, hits, share, how many may stay). */
-export const AXE = { range: 110, r: 18, chop: 0.18, ring: 20, stone: 6, hitInterval: 0.6, share: 0.4, keep: 16 } as const
+/** Stone Axe: reach, the chop's hitbox and fall time, and the splinters it leaves (ring radius, size, hits, share). */
+export const AXE = { range: 110, r: 18, chop: 0.18, ring: 20, stone: 6, hitInterval: 0.6, share: 0.4 } as const
 
 /**
  * A great stone axe chops down on the nearest foe and the impact scatters
- * floating splinters around it, Stealth Rock style: they stay for `duration`
- * and hurt every foe that walks into them (the oldest crumble past `keep`).
+ * floating splinters around it, Stealth Rock style: they stay for the whole
+ * `duration` the card shows (no cap crumbles them early; the short duration
+ * is what bounds how many stay) and hurt every foe that walks into them.
  */
 const stoneAxe: Cast = (g, s) => {
   const p = g.player
@@ -577,9 +578,6 @@ const stoneAxe: Cast = (g, s) => {
     damage: s.damage, knockback: s.knockback, status: s.status, ttl: AXE.chop + 0.4, activeFrom: AXE.chop, activeUntil: AXE.chop + 0.05,
     from: { x: p.x, y: p.y - 10 }, flip: at.x < p.x,
   })
-  const splinters = g.attacks.filter((a) => ownAttack(g, a) && a.visual === 'axeSplinter')
-  const extra = splinters.length + s.amount - AXE.keep
-  for (let i = 0; i < extra && i < splinters.length; i++) splinters[i]!.ttl = splinters[i]!.age
   ringPoints({ x: e.x, y: e.y }, s.amount, AXE.ring * s.area, g.rng() * TAU).forEach((pt, i) => {
     spawnAttack(g, {
       move: 'stoneAxe', type: 'rock', visual: 'axeSplinter', x: pt.x, y: pt.y,
@@ -869,9 +867,9 @@ export const VERB_EVOLVED_MOVES = {
   stoneAxe: {
     name: 'Stone Axe',
     type: 'rock',
-    base: stats({ damage: 46, cooldown: 1.4, amount: 3, duration: 10, area: 1.15, knockback: 130 }),
+    base: stats({ damage: 46, cooldown: 1.4, amount: 3, duration: 5, area: 1.15, knockback: 130 }),
     tags: ['slice'],
-    upgrades: [{ damage: 10 }, { amount: 1 }, { duration: 4, area: 0.15 }, { damage: 12, amount: 1 }],
+    upgrades: [{ damage: 10 }, { amount: 1 }, { duration: 1, area: 0.15 }, { damage: 12, amount: 1 }],
     fire: (g, s, owned) => stoneAxe(g, s, owned),
   },
   firstImpression: {
