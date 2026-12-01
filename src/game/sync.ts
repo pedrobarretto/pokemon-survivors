@@ -27,6 +27,7 @@ import { mergeShinyPicks } from './shinyPicks'
 import { mergeCompanions } from './supporters'
 import { mergeShadows } from './shadow'
 import { mergeHideout } from './hideoutPass'
+import { mergeGuideSeen } from './arenaGuideSeen'
 import { mergePromosSeen } from './promoSeen'
 
 /**
@@ -93,6 +94,7 @@ const worth = (s: Save) => s.wallet + totalSpent(s.ranks) + shopInvested(s.shop.
  * - The legend paths: the Cube's Cells and Cores and Meltan's Hex Nuts at the larger side; Cosmog's research and the
  *   legends it grew into, unions, its run counts the side further along's; the Torre's trials a union (`mergePaths`).
  * - The gem promotions' lobby campaigns seen: a union (`mergePromosSeen`), so a campaign shown on one device never opens on another.
+ * - Como jogar a Arena seen: either side's (`mergeGuideSeen`), so it opens by itself once per account.
  */
 export const mergeSaves = (base: Save, incoming: Save): Save => {
   const ranks: Ranks = Object.fromEntries(UPGRADE_IDS.map((id) => [id, Math.max(base.ranks[id], incoming.ranks[id])])) as Record<UpgradeId, number>
@@ -145,6 +147,7 @@ export const mergeSaves = (base: Save, incoming: Save): Save => {
     hideout: mergeHideout(base.hideout, incoming.hideout),
     paths: mergePaths(base.paths, incoming.paths),
     promos: mergePromosSeen(base.promos, incoming.promos),
+    arenaGuide: mergeGuideSeen(base.arenaGuide, incoming.arenaGuide),
   }
 }
 

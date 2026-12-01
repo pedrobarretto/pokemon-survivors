@@ -79,6 +79,8 @@ export type ArenaActions = {
   needsAccount?: boolean
   /** The Arena's hub: profile, season, ranking, history and rules. */
   hub?: () => void
+  /** Como jogar a Arena (`ui/arenaGuide.ts`), from the Como jogar strip, on the format picked. */
+  guide?: (format: ArenaFormat) => void
   /** The hub's Loja: the gem chip in the title opens it. */
   shop?: () => void
   /** From a room: the pick goes back to it. */
@@ -86,14 +88,14 @@ export type ArenaActions = {
   back: () => void
 }
 
-/** The Como jogar strip: four steps, each with its picture. */
-const howToPlay = () => {
+/** The Como jogar strip: four steps, each with its picture, and the way into the whole guide (`guide`). */
+const howToPlay = (guide: HTMLButtonElement | null) => {
   const m = t().versus.lobby
   const icons = [portraitUrl(ENEMIES.bunnelby.dex), energyIcon(), arenaIcon(), portraitUrl(ENEMIES.zapdos.dex)]
   return h(
     'section',
     { class: 'arena-how', 'aria-label': m.how },
-    h('span', { class: 'field-label' }, m.how),
+    h('div', { class: 'arena-how-head' }, h('span', { class: 'field-label' }, m.how), guide),
     h(
       'ol',
       { class: 'arena-steps' },
@@ -276,7 +278,12 @@ export const arenaScreen = (root: HTMLElement, input: Input, pick: VersusPick, a
   const hub = actions.hub
   const hubButton = hub && !choose ? h('button', { class: 'btn small arena-hub-open', type: 'button', onclick: () => (playSfx('select'), later(hub)) }, h('img', { src: tierBallUrl('ultra'), alt: '' }), l.hub) : null
   const backButton = h('button', { class: 'btn small arena-back', type: 'button', onclick: back }, m.back)
-  const below = [...formatButtons, ...buttons, ...(hubButton ? [hubButton] : []), backButton]
+  const guide = actions.guide
+  const guideButton =
+    guide && !choose
+      ? h('button', { class: 'btn small arena-guide-open', type: 'button', onclick: () => (playSfx('select'), keepArenaFormat(format), later(() => guide(format))) }, `${t().arenaGuide.open} ▶`)
+      : null
+  const below = [...(guideButton ? [guideButton] : []), ...formatButtons, ...buttons, ...(hubButton ? [hubButton] : []), backButton]
 
   const paint = () => {
     const visible = new Set(shown())
@@ -331,7 +338,7 @@ export const arenaScreen = (root: HTMLElement, input: Input, pick: VersusPick, a
         hero,
         h('div', { class: 'arena-roster' }, h('div', { class: 'arena-pick-head' }, h('span', { class: 'field-label' }, m.pick), h('small', {}, m.free)), chips, grid),
       ),
-      choose ? null : howToPlay(),
+      choose ? null : howToPlay(guideButton),
       formatRow,
       h('div', { class: `arena-modes${choose ? ' choose' : ''}` }, ...buttons),
       h('div', { class: 'arena-foot' }, h('div', { class: 'arena-foot-buttons' }, backButton, hubButton), hint(m.hintKeys, m.hintTouch)),

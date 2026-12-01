@@ -24,6 +24,61 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-01',
+    title: { pt: 'Como jogar a Arena', en: 'How to play the Arena', es: 'Cómo jugar la Arena', fr: 'Comment jouer à l’Arène', zh: '競技場玩法' },
+    highlights: [
+      {
+        pt: 'Novo guia "Como jogar a Arena": páginas curtas com imagens sobre Energia e gols, como marcar, os gols de cada time, Drednaw e Zapdos, os pontos em dobro no fim, as funções, os controles e os itens.',
+        en: 'New "How to play the Arena" guide: short pages with pictures on Energy and goals, how to score, each team’s goals, Drednaw and Zapdos, double points at the end, roles, controls and items.',
+        es: 'Nueva guía "Cómo jugar la Arena": páginas cortas con imágenes sobre la Energía y las porterías, cómo anotar, las porterías de cada equipo, Drednaw y Zapdos, los puntos dobles al final, los roles, los controles y los objetos.',
+        fr: 'Nouveau guide « Comment jouer à l’Arène » : des pages courtes illustrées sur l’Énergie et les buts, comment marquer, les buts de chaque équipe, Drednaw et Zapdos, les points doublés à la fin, les rôles, les commandes et les objets.',
+        zh: '新的「競技場玩法」說明：幾頁簡短的圖文，介紹能量與得分區、怎麼得分、每隊的得分區、Drednaw 和 Zapdos、最後的分數加倍、定位、操作和道具。',
+      },
+      {
+        pt: 'Um botão alterna entre o 4v4 Padrão e o 3v3 Rápida, e a última página mostra lado a lado o que muda entre eles.',
+        en: 'A switch flips between 4v4 Standard and 3v3 Quick, and the last page shows side by side what changes between them.',
+        es: 'Un botón alterna entre el 4v4 Estándar y el 3v3 Rápida, y la última página muestra lado a lado lo que cambia entre ellos.',
+        fr: 'Un bouton bascule entre le 4v4 Standard et le 3v3 Rapide, et la dernière page montre côte à côte ce qui change entre eux.',
+        zh: '可以切換 4v4 標準和 3v3 快速，最後一頁並排列出兩者的不同。',
+      },
+      {
+        pt: 'Ele aparece uma vez antes da sua primeira partida na Arena (dá para pular) e depois abre pelo "Ver o guia" na tela da Arena, pela aba Regras e pelo "Rever tutorial" dos Ajustes durante uma partida.',
+        en: 'It shows once before your first Arena match (you can skip it), then opens from "Read the guide" on the Arena screen, the Rules tab and Settings’ "See the tutorial again" during a match.',
+        es: 'Aparece una vez antes de tu primera partida en la Arena (se puede saltar) y después se abre desde "Ver la guía" en la pantalla de la Arena, la pestaña Reglas y el "Ver el tutorial otra vez" de los Ajustes durante una partida.',
+        fr: 'Il s’affiche une fois avant votre premier match d’Arène (on peut le passer), puis s’ouvre depuis « Voir le guide » sur l’écran de l’Arène, l’onglet Règles et « Revoir le tutoriel » des Réglages pendant un match.',
+        zh: '第一次進入競技場比賽前會出現一次（可以跳過），之後可從競技場畫面的「看說明」、規則分頁，以及比賽中設定裡的「重看教學」打開。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Arena', en: 'Arena', es: 'Arena', fr: 'Arène', zh: '競技場' },
+        notes: [
+          {
+            pt: 'Novo guia "Como jogar a Arena", com os números tirados das regras da própria Arena: até 30 de Energia, metade dela perdida no nocaute, cada aliado no gol acelerando a marcação em 50%, o gol da base que só abre depois de cair um gol de rota, Drednaw e Zapdos e o que cada um dá.',
+            en: 'New "How to play the Arena" guide, its numbers taken from the Arena’s own rules: up to 30 Energy, half of it lost on a knockout, each ally in the goal speeding scoring up by 50%, the base goal that only opens after a lane goal falls, Drednaw and Zapdos and what each gives.',
+            es: 'Nueva guía "Cómo jugar la Arena", con los números sacados de las reglas de la propia Arena: hasta 30 de Energía, la mitad perdida al caer, cada aliado en la portería acelerando la anotación un 50%, la portería de la base que solo se abre tras caer una de carril, Drednaw y Zapdos y lo que da cada uno.',
+            fr: 'Nouveau guide « Comment jouer à l’Arène », ses chiffres tirés des règles de l’Arène elle-même : jusqu’à 30 d’Énergie, la moitié perdue au K.O., chaque allié dans le but qui accélère la marque de 50 %, le but de la base qui n’ouvre qu’après la chute d’un but de couloir, Drednaw et Zapdos et ce que chacun donne.',
+            zh: '新的「競技場玩法」說明，數字都取自競技場本身的規則：最多 30 點能量、被打倒會掉一半、同一得分區每多一位隊友得分快 50%、基地得分區要等路線得分區毀壞才開放，以及 Drednaw 和 Zapdos 各給什麼。',
+          },
+          {
+            pt: 'A página de itens mostra os itens segurados que as cartas de nível trazem na Arena: toque num deles para ver o que faz. Nada vem do seu save, então todos começam iguais.',
+            en: 'The items page shows the held items level-up cards bring in the Arena: tap one to see what it does. Nothing comes from your save, so everyone starts equal.',
+            es: 'La página de objetos muestra los objetos equipados que traen las cartas de nivel en la Arena: toca uno para ver qué hace. Nada viene de tu partida guardada, así que todos empiezan iguales.',
+            fr: 'La page des objets montre les objets tenus qu’apportent les cartes de niveau dans l’Arène : touchez-en un pour voir ce qu’il fait. Rien ne vient de votre sauvegarde, donc tout le monde part à égalité.',
+            zh: '道具頁列出競技場升級卡會給的攜帶道具：點一下就能看效果。存檔裡的東西都帶不進來，所以大家起點相同。',
+          },
+          {
+            pt: 'Funciona no celular, em pé ou deitado (dá para deslizar entre as páginas), e no computador com as setas. Pulado ou lido, ele fica marcado na conta e no aparelho e não aparece sozinho de novo.',
+            en: 'It works on phones, upright or sideways (swipe between pages), and on computers with the arrow keys. Skipped or read, it’s marked on your account and device and won’t show by itself again.',
+            es: 'Funciona en el celular, vertical u horizontal (se puede deslizar entre páginas), y en la computadora con las flechas. Saltada o leída, queda marcada en la cuenta y en el dispositivo y no vuelve a aparecer sola.',
+            fr: 'Il marche sur téléphone, en portrait ou en paysage (on glisse entre les pages), et sur ordinateur avec les flèches. Passé ou lu, il est noté sur le compte et l’appareil et ne revient plus tout seul.',
+            zh: '手機直拿或橫拿都能用（可以滑動換頁），電腦上用方向鍵。跳過或看完後，帳號和裝置都會記住，不會再自己跳出來。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-11-30',
     title: { pt: 'Megas sem sprite, Dialga sem engasgos e pontes da Zona Safári', en: 'Megas without a sprite, Dialga without stutters, and Safari Zone bridges', es: 'Megas sin sprite, Dialga sin tirones y puentes de la Zona Safari', fr: 'Méga sans sprite, Dialga sans saccades et ponts du Parc Safari', zh: '沒有圖像的超級進化、不再卡頓的 Dialga，以及狩獵地帶的橋' },
     highlights: [
