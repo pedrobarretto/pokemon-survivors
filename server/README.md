@@ -184,6 +184,10 @@ Friends are mutual follows (`src/friends.ts`, rules in `src/game/friends.ts`): f
 - An invite (`POST /coop-invites`) is one row per sender and friend (a new one replaces the last), shown in the friend's next heartbeat for 10 minutes unless dismissed, and only while both still follow each other. It goes whether the friend looks online or not, so appearing offline gives nothing away. The room code is checked loosely (`parseRoomCode`); the relay owns its format.
 - The rate limits (searches, follows, invites, heartbeats) are in memory per instance (`src/rateLimit.ts`).
 
+### The player's IP
+
+The limits by IP (friend search, donation checkouts, bug reports) read the player's address with `clientIp` (`src/clientIp.ts`). The API's socket is Traefik's, so the address that arrived is the hop before Traefik: `X-Real-IP` (Traefik, with no `forwardedHeaders.trustedIPs` on Dokploy's entry points, drops what a client sent and sets it to its TCP peer), else the last of `X-Forwarded-For` (which Traefik appends that peer to). When that address is one of Cloudflare's ranges (the `api` record proxied), the player is `CF-Connecting-IP`; from anyone else that header is ignored, so a forged one changes nothing. The ranges are copied into the code from https://www.cloudflare.com/ips-v4 and /ips-v6, never fetched at runtime: `npm run cloudflare-ips --prefix server` rewrites them (`-- --check` only compares).
+
 ### Supporters
 
 Supporting with an account brings a cosmetic thank-you, sent as Mystery Gifts (`src/game/supporters.ts`). Nothing of it touches a run. Three tiers, **Supporter**, **Gold** and **Diamond**; the account's tier (`effectiveTier`) is the highest of:
@@ -323,7 +327,7 @@ The game's "Reportar bug" (Settings → About, the pause menu, and the prompt af
 
 - Every report is stored in `bug_reports` first, so none is lost when Discord is down or not set up; without the bot the API just stores them.
 - With the bot, each one becomes a thread in the **#bug-reports** forum: titled by the report's first line and the device (`Android · Chrome`, 💥 first when the game closed mid-run), opened by the quoted text and the technical info in a code block, then one message per error the game caught. Tags `Open`, `Mobile` or `Desktop`, and `Crash`, matched by name. Posts send `allowed_mentions: { parse: [] }`, so nothing in a report pings anyone. The forum is `DISCORD_BUG_FORUM_ID`, or else the forum channel named `bug-reports`.
-- Rate limit: 5 reports per hour per IP (`X-Real-IP`, set by Traefik) and per account, in memory on each instance. The answer never waits for Discord.
+- Rate limit: 5 reports per hour per IP (`clientIp`, see [The player's IP](#the-players-ip)) and per account, in memory on each instance. The answer never waits for Discord.
 
 The bot's application has **Message Content** and **Server Members** on (Developer Portal → Bot → Privileged Gateway Intents), which needs no review under 100 servers.
 
