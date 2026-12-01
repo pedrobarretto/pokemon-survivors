@@ -181,7 +181,7 @@ import { frameRush, setRushRoom } from './render/rush'
 import { consumableIcon } from './render/props'
 import { berryIcon, curseIcon, eggIcon, itemIcon, moveIcon, ribbonIcon, warmIcon } from './render/art'
 import { TYPE_COLORS } from './data/types'
-import { megaStoneIcon } from './render/megaFx'
+import { megaHasSheets, megaStoneIcon } from './render/megaFx'
 import { denToast, dressBanner, raidBanner, shardToast, teraStrip } from './ui/teraNews'
 import { celebrateShop, createTitleScene, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
 import { festivalSprites, KECLEON_DEX, type PlazaFestival, type ShopLevel } from './render/plaza'
@@ -2728,6 +2728,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'mega': {
       playSfx('megaBurst', 0)
       playCry(playerCry(g), 0.9)
+      // A Mega SpriteCollab hasn't drawn keeps the regular look: say so, or it reads as a Mega that didn't happen.
+      const stone = localPlayer(g).mega.stone
+      if (stone && !megaHasSheets(stone)) news(t().mega.noSpriteActive(e.name), 4200, 'megaLook')
       return banner(ui, rich(t().mega.evolved(playerForm(g).name, e.name)), 2400)
     }
     case 'megaEnd':

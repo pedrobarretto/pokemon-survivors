@@ -14,7 +14,7 @@ import { standing } from './players'
 import { riftScale } from './rift'
 import { roomOf } from './room'
 import { clearSpot, footOf } from './terrain'
-import type { Enemy, Game } from './types'
+import type { Enemy, Game, Player } from './types'
 import * as dm from '../engine/dmath'
 
 /**
@@ -201,6 +201,17 @@ const leafMarks = (g: Game, d: DuelState, marks: number) => {
   d.mark = null
   notify(g, d, 'mark')
   return d.marks >= marks
+}
+
+/**
+ * Whether `p` stands in a waiting Sword's circle, where standing starts the
+ * duel: a lunge stops there (`holdsCarry` in `attacks.ts`), like at a doorway,
+ * so a move that keeps carrying the player (Flame Charge, Aqua Step) can't hop
+ * them out of it every time.
+ */
+export const atDuel = (g: Pick<Game, 'quests'>, p: Pick<Player, 'x' | 'y'>) => {
+  const d = g.quests.duel
+  return d !== null && d.stage === 'waiting' && dm.sq(p.x - d.x) + dm.sq(p.y - d.y) < DUEL.circle * DUEL.circle
 }
 
 /** Every tick on the open map: offers the duel in the right biome, starts it from the circle, and judges its test. */

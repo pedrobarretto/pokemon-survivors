@@ -6,7 +6,7 @@ import type { Dir8 } from '../engine/math'
 import { mirror, type PixelArt } from './wearArt'
 import { browOf, dress, MAX_LIFT, placeOf } from './wearDress'
 import { artDir, decodeRig, fixFrame, fixOf, isMirrored, layerOf, rigChunk, rigKey, wears, type RigChunk, type RigEntry, type WearSize } from './wearFit'
-import { measure, NONE, packRig, rigSheets, unpackRig, type Marks, type Pixels, type RigFrame } from './wearRig'
+import { HEAD_REACH, measure, NONE, packRig, rigSheets, unpackRig, type Marks, type Pixels, type RigFrame } from './wearRig'
 
 const art = (w: number, h: number, ox: number, oy: number, px: number[], extra: Partial<PixelArt> = {}): PixelArt => ({
   w,
@@ -197,6 +197,32 @@ describe('measuring a frame', () => {
     expect(placeOf(rig, 'head', 0, size, reaching(brow.y0 - rig.seatY - 1), { x: 0, y: 0 }).y).toBe(rig.seatY)
   })
 
+})
+
+/** In profile, facing east: a serpent whose head runs on level into its long back, the snout at the right end. */
+const serpent = (): Pixels => {
+  const w = 48
+  const h = 24
+  const rgba = new Uint8Array(w * h * 4)
+  const solid = (x: number, y: number) => x >= 4 && x <= 44 && y >= 9 && y <= 18
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!solid(x, y)) continue
+      const edge = !solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1)
+      rgba.set(edge ? [16, 16, 24, 255] : [120, 130, 140, 255], (y * w + x) * 4)
+    }
+  }
+  return { w, h, rgba }
+}
+
+describe('measuring a frame in profile', () => {
+  it("seats the hat a head's length behind the snout, not on the middle of a back the head runs into", () => {
+    const { rig } = measure(serpent(), 2, { mx: 44, my: 14, gx: 20, gy: 14 })
+    const reach = Math.max(HEAD_REACH.min, Math.round((14 - 9) * HEAD_REACH.perRow))
+    expect(rig.seatX - (rig.seatW >> 1)).toBeGreaterThanOrEqual(44 - reach - 1)
+    expect(rig.seatX).toBeGreaterThan(30)
+    expect(rig.seatW).toBeLessThanOrEqual(reach + 1)
+  })
 })
 
 describe('tracking the head', () => {
