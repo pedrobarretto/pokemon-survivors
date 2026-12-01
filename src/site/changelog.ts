@@ -25,7 +25,7 @@ export type ChangelogUpdate = {
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
     date: '2026-12-01',
-    title: { pt: 'Guia da Arena, TMs no co-op e o Slowpoke de Galar', en: 'Arena guide, TMs in co-op and Galarian Slowpoke', es: 'Guía de la Arena, MT en el co-op y el Slowpoke de Galar', fr: 'Guide de l’Arène, CT en coop et le Slowpoke de Galar', zh: '競技場說明、合作模式的招式學習器與伽勒爾呆呆獸' },
+    title: { pt: 'Guia da Arena, TMs no co-op, o Slowpoke de Galar e a Zona Safári mais firme', en: 'Arena guide, TMs in co-op, Galarian Slowpoke and a steadier Safari Zone', es: 'Guía de la Arena, MT en el co-op, el Slowpoke de Galar y una Zona Safari más firme', fr: 'Guide de l’Arène, CT en coop, le Slowpoke de Galar et un Parc Safari plus solide', zh: '競技場說明、合作模式的招式學習器、伽勒爾呆呆獸與更穩定的狩獵地帶' },
     highlights: [
       {
         pt: 'Novo guia "Como jogar a Arena": páginas curtas com imagens sobre Energia e gols, como marcar, os gols de cada time, Drednaw e Zapdos, os pontos em dobro no fim, as funções, os controles e os itens.',
@@ -63,11 +63,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '招式：進化或合體的招式會保留原本招式的回復，可以選擇合體招式要用掉哪兩招，升級畫面也會列出你已經有的招式和各自的效果。',
       },
       {
-        pt: 'As Megas que ainda não têm sprite próprio ganham uma aura arco-íris nos pés enquanto duram, e a fenda do Dialga não engasga mais nos celulares mais simples.',
-        en: 'Megas with no sprite of their own yet get a rainbow aura at their feet while they last, and Dialga’s rift no longer stutters on simpler phones.',
-        es: 'Las Megas que aún no tienen sprite propio tienen un aura arcoíris a sus pies mientras duran, y la grieta de Dialga ya no se traba en los celulares más sencillos.',
-        fr: 'Les Méga qui n’ont pas encore leur propre sprite ont une aura arc-en-ciel à leurs pieds tant qu’elles durent, et la faille de Dialga ne saccade plus sur les mobiles plus modestes.',
-        zh: '還沒有專屬圖像的超級進化持續期間腳下會出現彩虹光環，Dialga 的裂縫在較普通的手機上也不再卡頓。',
+        pt: 'A Zona Safári ficou mais firme na rede: se a resposta de uma bola, fruta, pedra ou isca se perde, o jogo pergunta de novo sozinho, e quando a Zona não responde o aviso aparece por cima do jogo, com a sua sessão salva, em vez de uma tela preta.',
+        en: 'The Safari Zone holds up better on the network: if the answer to a ball, berry, rock or bait gets lost, the game asks again on its own, and when the Zone doesn’t answer, the notice shows over the game with your session saved, instead of a black screen.',
+        es: 'La Zona Safari aguanta mejor en la red: si la respuesta a una bola, baya, piedra o cebo se pierde, el juego vuelve a preguntar solo, y cuando la Zona no responde, el aviso aparece sobre el juego con tu sesión guardada, en vez de una pantalla negra.',
+        fr: 'Le Parc Safari tient mieux sur le réseau : si la réponse à une Ball, une baie, une pierre ou un appât se perd, le jeu redemande tout seul, et quand le Parc ne répond pas, l’avis s’affiche par-dessus le jeu avec ta session sauvegardée, au lieu d’un écran noir.',
+        zh: '狩獵地帶的連線更穩定了：丟出球、樹果、石頭或誘餌後回應遺失時，遊戲會自動再問一次；狩獵地帶完全沒有回應時，提示會顯示在遊戲畫面上並告訴你進度已保存，不再是黑畫面。',
       },
     ],
     changes: [
@@ -328,6 +328,41 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Una tecla apretada cuando la ventana pierde el foco, la pestaña se oculta o la página se va se suelta al instante, en la Zona Safari y en los minijuegos del Realm (Máquina de Peluches, Lluvia de Bayas y los demás). Antes, el Pokémon seguía caminando solo hasta volver a apretar la tecla. Un toque que el sistema no terminó (un gesto del sistema, cambiar de app) tampoco deja trabado el control en pantalla.',
             fr: 'Une touche enfoncée quand la fenêtre perd le focus, que l’onglet est masqué ou que la page s’en va est relâchée aussitôt, dans le Parc Safari et les mini-jeux du Realm (Machine à Peluches, Pluie de Baies et les autres). Avant, le Pokémon continuait à marcher tout seul jusqu’à ce qu’on appuie de nouveau sur la touche. Un toucher que le système n’a jamais terminé (un geste système, un changement d’app) ne bloque plus non plus le joystick à l’écran.',
             zh: '在狩獵地帶和 Realm 的小遊戲（玩偶夾娃娃機、樹果雨等）中，按住的按鍵在視窗失去焦點、分頁被隱藏或頁面離開時會立刻放開。以前寶可夢會一直自己走，直到再按一次那個鍵。系統沒有結束的觸控（系統手勢、切換 App）也不會再讓畫面上的搖桿卡住。',
+          },
+          {
+            pt: 'Na Zona Safári, se a resposta de uma bola, fruta, pedra ou isca se perde numa rede instável, o jogo pergunta de novo sozinho e a batalha continua de onde estava.',
+            en: 'In the Safari Zone, if the answer to a ball, berry, rock or bait gets lost on a shaky network, the game asks again on its own and the battle goes on where it was.',
+            es: 'En la Zona Safari, si la respuesta a una bola, baya, piedra o cebo se pierde en una red inestable, el juego vuelve a preguntar solo y la batalla sigue donde estaba.',
+            fr: 'Dans le Parc Safari, si la réponse à une Ball, une baie, une pierre ou un appât se perd sur un réseau instable, le jeu redemande tout seul et le combat reprend là où il en était.',
+            zh: '在狩獵地帶，如果在不穩定的網路上丟出球、樹果、石頭或誘餌後回應遺失，遊戲會自動再問一次，戰鬥從原處繼續。',
+          },
+          {
+            pt: 'Quando a Zona não responde de jeito nenhum, o aviso aparece por cima do campo ou da batalha, e não mais numa tela preta que parecia travada.',
+            en: 'When the Zone doesn’t answer at all, the notice shows over the field or the battle, no longer on a black screen that looked frozen.',
+            es: 'Cuando la Zona no responde de ninguna forma, el aviso aparece sobre el campo o la batalla, y ya no en una pantalla negra que parecía colgada.',
+            fr: 'Quand le Parc ne répond vraiment pas, l’avis s’affiche par-dessus le terrain ou le combat, et non plus sur un écran noir qui semblait figé.',
+            zh: '當狩獵地帶完全沒有回應時，提示會顯示在草原或戰鬥畫面上，不再是看起來像當機的黑畫面。',
+          },
+          {
+            pt: 'O aviso diz que a sua sessão está salva, e “Tentar de novo” volta para ela do jeito que estava, com o mesmo Pokémon na sua frente.',
+            en: 'The notice says your session is saved, and “Try again” takes you back to it as it was, with the same Pokémon in front of you.',
+            es: 'El aviso dice que tu sesión está guardada, y “Reintentar” te devuelve a ella tal como estaba, con el mismo Pokémon delante.',
+            fr: 'L’avis indique que ta session est sauvegardée, et « Réessayer » te ramène dedans telle qu’elle était, avec le même Pokémon devant toi.',
+            zh: '提示會告訴你進度已保存，按「再試一次」就會回到原本的狀態，面前還是同一隻寶可夢。',
+          },
+          {
+            pt: 'Uma ação cuja resposta se perde na volta é enviada de novo, até duas vezes, como a mesma jogada: o servidor devolve o resultado que já tinha guardado, sem rolar os dados outra vez. Recusas de verdade (sem bolas, sem ₽, sessão encerrada) continuam aparecendo na hora.',
+            en: 'An action whose answer gets lost on the way back is sent again, up to twice, as the same move: the server hands back the result it had already kept, without rolling the dice again. Real refusals (no balls, no ₽, session over) still show at once.',
+            es: 'Una acción cuya respuesta se pierde de vuelta se envía de nuevo, hasta dos veces, como la misma jugada: el servidor devuelve el resultado que ya había guardado, sin volver a tirar los dados. Los rechazos de verdad (sin bolas, sin ₽, sesión terminada) siguen apareciendo al momento.',
+            fr: 'Une action dont la réponse se perd au retour est renvoyée, jusqu’à deux fois, comme le même coup : le serveur rend le résultat qu’il avait déjà gardé, sans relancer les dés. Les vrais refus (plus de Balls, pas assez de ₽, session finie) s’affichent toujours tout de suite.',
+            zh: '回應在回程中遺失的動作會以同一步再送出，最多兩次：伺服器會交回已經保存的結果，不會重新擲骰。真正的拒絕（沒有球、₽ 不夠、這一輪已結束）仍會立即顯示。',
+          },
+          {
+            pt: 'Abrir a Zona também tenta de novo sozinho quando a resposta não chega.',
+            en: 'Opening the Zone also tries again on its own when the answer doesn’t arrive.',
+            es: 'Abrir la Zona también vuelve a intentarlo solo cuando la respuesta no llega.',
+            fr: 'Ouvrir le Parc réessaie aussi tout seul quand la réponse n’arrive pas.',
+            zh: '開啟狩獵地帶時如果沒收到回應，也會自動再試。',
           },
         ],
       },

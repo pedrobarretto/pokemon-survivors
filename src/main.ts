@@ -6151,9 +6151,11 @@ if (import.meta.env.DEV) {
        * `ps.safari('done', 'meadow')` marks a habitat completed before its residents grew, `ps.safari('rewards', 'cove')` puts a completed habitat's gifts
        * in the gift box (the cove's with the Ovo de Manaphy, whose hatching plays as it opens),
        * and `ps.safari('say', text)` puts a line in the message box (to check that it fits).
+       * `ps.safari('lose')` loses the next action's answer on the way back (the action still applies; the screen asks again with the same turn),
+       * `ps.safari('lose', 'always')` every one (the error over the scene; Try again resumes the session), `ps.safari('lose', null)` none.
        */
       safari: async (
-        what?: 'sure' | 'catch' | 'flee' | 'real' | 'dry' | 'used' | 'habitat' | 'meet' | 'grass' | 'phase' | 'hour' | 'contest' | 'dex' | 'sneakup' | 'stalk' | 'prize' | 'say' | 'done' | 'rewards',
+        what?: 'sure' | 'catch' | 'flee' | 'real' | 'dry' | 'used' | 'habitat' | 'meet' | 'grass' | 'phase' | 'hour' | 'contest' | 'dex' | 'sneakup' | 'stalk' | 'prize' | 'say' | 'done' | 'rewards' | 'lose',
         arg?: number | string | boolean | null,
         shiny?: boolean | string,
       ) => {
@@ -6171,6 +6173,7 @@ if (import.meta.env.DEV) {
         if (what === 'contest') return stageSafari({ contest: typeof arg === 'boolean' ? arg : null })
         if (what === 'dex') return isSafariHabitat(arg) ? stageSafari({ dex: { habitat: arg, fill: shiny === 'all' || shiny === 'empty' || shiny === 'half' ? shiny : 'almost' } }) : null
         if (what === 'sneakup') return safariDev.run?.sneakUp(arg === 'front')
+        if (what === 'lose') return stageSafari({ lose: arg === null ? null : arg === 'always' ? 'always' : 'once' })
         if (what === 'done') return isSafariHabitat(arg) ? stageSafari({ done: [arg] }) : null
         if (what === 'rewards') {
           const { fakeRewards } = await import('./realm/safariApi')

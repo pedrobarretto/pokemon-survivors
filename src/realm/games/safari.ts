@@ -17,6 +17,7 @@ import { h, rich } from '../../ui/dom'
 import { loadSave } from '../../ui/save'
 import { setRealmGame } from '../../realmMusic'
 import { isFailure } from '../api'
+import { withRetries } from '../safariRetry'
 import { actSafari, fetchSafari, localDaypart, savedOpen, startSafari } from '../safariApi'
 import { openGameBoard } from './board'
 import { image, partnerDex } from './arcadeKit'
@@ -224,12 +225,25 @@ const start = (ctx: SoloCtx): GameRun => {
     playSfx('move', 80)
   }
 
+  /**
+   * The API's refusal, or the Zone out of reach: the message over the scene
+   * that was up (the field or the battle, dimmed by `draw`), never a black
+   * screen. A lost answer says the session is safe: the API kept it, and
+   * Try again (`load`) picks it up where it stands.
+   */
   const trouble = (error: string) => {
     go('trouble')
     const w = m()
+    const known = error === 'cap' || error === 'funds' || error === 'profile' || error === 'closed'
     const text = error === 'cap' ? w.cap : error === 'funds' ? w.funds : error === 'profile' ? w.profile : error === 'closed' ? w.contest.closed : w.failed
+    // The booth's card, not the battle's band: the battle stays drawn behind it.
+    showBand(false)
+    wildPanel.classList.add('hidden')
+    nearPanel.classList.add('hidden')
+    showWalkHud(false)
+    readBtn.classList.add('hidden')
     face.classList.add('hidden')
-    say(text)
+    say(text, known || !session ? '' : w.safe)
     commands([{ label: w.retry, run: () => void load(), hot: true }])
   }
 
@@ -299,9 +313,21 @@ const start = (ctx: SoloCtx): GameRun => {
 
   /* ---------------- The API ---------------- */
 
+  /** Waits `ms`, on the page's clock (the screen's own clock stops with it). */
+  const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+  /**
+   * One action to the API. An answer lost on the way back (a flaky phone
+   * network: `lostOnTheWay`) is asked for again with the same action and the
+   * same `session.turn`, after the pauses in `SAFARI_RETRY`, before the
+   * screen gives up: safe, since the API answers a turn it already took with
+   * the answer it stored and rolls nothing again. The commands stay down
+   * meanwhile, as they do while any answer is on its way.
+   */
   const send = (action: SafariAction, then: (got: SafariActed) => void) => {
     if (!session) return
-    void actSafari(session, action).then((got) => {
+    const asked = session
+    void withRetries(() => actSafari(asked, action), isFailure, pause, () => !disposed).then((got) => {
       if (disposed) return
       if (isFailure(got)) return trouble(got.error)
       session = got.session
@@ -400,11 +426,18 @@ const start = (ctx: SoloCtx): GameRun => {
     say('')
     commands([])
     report.classList.add('hidden')
-    const got = await fetchSafari()
+    // A read: asking again changes nothing, so a lost answer is asked for again too.
+    const got = await withRetries(fetchSafari, isFailure, pause, () => !disposed)
     if (disposed) return
     if (isFailure(got)) return trouble(got.error)
     view = got
     session = got.open
+    // The battle drawn behind a message goes once the session says there's none to resume (`openBattle` replaces it otherwise).
+    if (!session?.encounter) {
+      battle?.release()
+      battle = null
+      showBand(false)
+    }
     daypart = session?.daypart ?? localDaypart()
     makeField(got.habitat)
     field?.setDaypart(daypart)
@@ -954,13 +987,23 @@ const start = (ctx: SoloCtx): GameRun => {
     fitText()
   }
 
+  /** The scene behind a message, darkened so the message reads. */
+  const dim = (g: CanvasRenderingContext2D, W: number, H: number) => {
+    g.fillStyle = 'rgba(12,14,20,0.45)'
+    g.fillRect(0, 0, W, H)
+  }
+
   const draw = (g: CanvasRenderingContext2D) => {
     const W = g.canvas.width
     const H = g.canvas.height
     place(W, H)
     const theme = THEMES[habitat]
     if (phase === 'battle') battle?.draw(g, layoutBattle(W, H, canvasK))
-    else if (phase === 'wipeOut') {
+    else if ((phase === 'trouble' || phase === 'load') && battle) {
+      // A message (or a retry on its way) over a battle: the battle stays, dimmed.
+      battle.draw(g, layoutBattle(W, H, canvasK))
+      dim(g, W, H)
+    } else if (phase === 'wipeOut') {
       const k = Math.min(1, phaseT / WIPE)
       if (k < 0.5) {
         battle?.draw(g, layoutBattle(W, H, canvasK))
@@ -970,11 +1013,12 @@ const start = (ctx: SoloCtx): GameRun => {
         drawGrassWipe(g, W, H, (1 - k) * 2, theme)
       }
     } else {
-      if (field) field.draw(g, W, H, canvasK, phase === 'lobby' ? (W > H ? 44 : 104) : phase === 'walk' && !box.classList.contains('hidden') ? (W > H ? 40 : 56) : 0)
+      if (field) field.draw(g, W, H, canvasK, phase === 'lobby' || phase === 'trouble' ? (W > H ? 44 : 104) : phase === 'walk' && !box.classList.contains('hidden') ? (W > H ? 40 : 56) : 0)
       else {
         g.fillStyle = '#20242c'
         g.fillRect(0, 0, W, H)
       }
+      if (phase === 'trouble' && field) dim(g, W, H)
       if (phase === 'wipeIn') drawGrassWipe(g, W, H, Math.min(1, phaseT / WIPE), theme)
       if (phase === 'alert') {
         // Two flashes before the grass closes in.

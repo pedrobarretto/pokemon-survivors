@@ -8,7 +8,7 @@ import { parseGift, type Gift } from '../game/gifts'
 import { isRecord } from '../game/parse'
 import type { SafariActed, SafariContest, SafariEncounterView, SafariSession, SafariStarted, SafariState, SafariWanderer } from '../net/realmApi'
 import { loadSave } from '../ui/save'
-import { fakeBoardScore, fakeGameDeeds, realmFaked, type Failure } from './api'
+import { fakeBoardScore, fakeGameDeeds, isFailure, realmFaked, type Failure } from './api'
 import { safariDeeds } from './gameDeeds'
 import {
   CONTEST,
@@ -65,6 +65,10 @@ type FakeSafari = {
   stagedNext: HatchlingId | null
   stagedShiny: boolean
   stagedContest: boolean | null
+  /** Each turn's answer, so a repeated turn reads it back as the API does. */
+  log: SafariActed[]
+  /** Dev: the act answers lost on the way back (the action still applied): the next one only, or every one. */
+  lose: 'once' | 'always' | null
 }
 
 const thisWeek = () => weekStart(brasiliaDay(new Date()))
@@ -93,6 +97,8 @@ const fake: FakeSafari = {
   stagedNext: null,
   stagedShiny: false,
   stagedContest: null,
+  log: [],
+  lose: null,
 }
 
 /** This device's offset from UTC in minutes east (what the API reads the hour from). */
@@ -122,7 +128,10 @@ export const stageSafari = (opts: {
   dex?: { habitat: SafariHabitat; fill: 'almost' | 'half' | 'empty' | 'all' }
   /** Habitats marked completed before (as if their gifts went out under fewer residents). */
   done?: readonly SafariHabitat[]
+  /** The act answers lost on the way back: `once`, `always`, or null for none. */
+  lose?: 'once' | 'always' | null
 }) => {
+  if (opts.lose !== undefined) fake.lose = opts.lose
   if (opts.sure) fake.dry = SAFARI.guarantee
   if (opts.dry !== undefined) fake.dry = opts.dry
   if (opts.used !== undefined) {
@@ -142,7 +151,7 @@ export const stageSafari = (opts: {
     if (opts.dex.fill !== 'all') fake.done = fake.done.filter((h) => h !== opts.dex?.habitat)
   }
   if (opts.done) fake.done = [...new Set([...fake.done, ...opts.done])]
-  return { dry: fake.dry, used: fake.used, catches: fake.forceCatch, flees: fake.forceFlee, habitat: fake.stagedHabitat, daypart: fake.stagedDaypart, next: fake.stagedNext, shiny: fake.stagedShiny, contest: fake.stagedContest }
+  return { dry: fake.dry, used: fake.used, catches: fake.forceCatch, flees: fake.forceFlee, habitat: fake.stagedHabitat, daypart: fake.stagedDaypart, next: fake.stagedNext, shiny: fake.stagedShiny, contest: fake.stagedContest, lose: fake.lose }
 }
 
 /** The habitat a fake session plays. */
@@ -361,6 +370,7 @@ export const startSafari = async (used: number, mode: SafariMode = 'safari'): Pr
       fake.plays += 1
       fake.fresh = false
       fake.turn = 0
+      fake.log = []
       fake.id = `fake-${fake.plays}`
       fake.week = week
       fake.habitat = fakeHabitat(week)
@@ -413,46 +423,61 @@ export const fakeRewards = (habitat: SafariHabitat): Gift[] => [
 /** One action on the session: the API's dice (faked, the same rules here). */
 export const actSafari = async (session: SafariSession, action: SafariAction): Promise<SafariActed | Failure> => {
   if (realmFaked()) {
-    const run = fake.run
-    if (!run) return { status: 404, error: 'missing' }
-    // A staged encounter takes the place of the next one met (`ps.safari('meet', id)`).
-    const staged = fake.stagedNext
-    const slot = action.kind === 'grass' ? nextInGrass(run) : action.kind === 'stalk' ? action.slot : -1
-    const queued = slot >= 0 && staged ? { ...run, queue: run.queue.map((s, i) => (i === slot ? { ...s, family: staged, rarity: safariEntry(staged).rarity, level: SAFARI.levelBase[safariEntry(staged).rarity] + (s.level - SAFARI.levelBase[s.rarity]) } : s)) } : run
-    if (slot >= 0) fake.stagedNext = null
-    const shinyRoll = fake.stagedShiny && slot >= 0 ? () => 0 : Math.random
-    if (slot >= 0) fake.stagedShiny = false
-    const got = applyAction(queued, action, action.kind === 'grass' || action.kind === 'stalk' ? shinyRoll : action.kind !== 'ball' ? Math.random : fake.forceCatch ? allHold : fake.forceFlee ? breaksAndFlees() : Math.random)
-    if (!got) return { status: 409, error: 'illegal' }
-    fake.run = got.run
-    fake.turn += 1
-    let gift: Gift | null = null
-    const contest = got.run.mode === 'contest'
-    const registered = got.turn.kind === 'appear' && loadSave().hatched[got.turn.family] !== undefined && fakeDex(got.turn.family)
-    if (got.turn.kind === 'ball' && got.turn.caught) {
-      if (!contest) {
-        gift = devGift(fake.turn, got.turn.family, got.turn.shiny)
-        if (loadSave().hatched[got.turn.family] === undefined) fake.fresh = true
-      }
-      fakeDex(got.turn.family)
-      fakeGameDeeds(safariDeeds(true, got.turn.shiny))
+    const acted = fakeAct(session, action)
+    // `ps.safari('lose')`: the action went through, its answer never came back.
+    if (fake.lose && !isFailure(acted)) {
+      if (fake.lose === 'once') fake.lose = null
+      return { status: 0, error: 'offline' }
     }
-    if (got.run.over && contest) {
-      const best = bestCatch(got.run.catches)
-      if (best) {
-        fake.contestBest = Math.max(fake.contestBest ?? 0, best.score)
-        fakeBoardScore('safari', best.score)
-        const had = loadSave().hatched[best.family]
-        if (best.shiny ? had?.shiny !== true : had === undefined) gift = devGift(fake.turn, best.family, best.shiny)
-      }
-    }
-    const view = fakeView()!
-    if (got.run.over) {
-      if (!contest) fake.dry = fake.fresh ? 0 : fake.dry + 1
-      fake.run = null
-    }
-    return { turn: got.turn, gift, registered, session: view }
+    return acted
   }
   const { status, body } = await apiCall('/realm/safari/act', { method: 'POST', body: { id: session.id, turn: session.turn, action: action.kind, ...(action.kind === 'stalk' ? { slot: action.slot } : {}) }, auth: true })
   return (status === 200 ? parseActed(body) : null) ?? failed(status, body)
+}
+
+/** `actSafari` faked: the API's rules, a turn already answered read back from the log. */
+const fakeAct = (session: SafariSession, action: SafariAction): SafariActed | Failure => {
+  if (session.id === fake.id && session.turn < fake.log.length) return fake.log[session.turn]!
+  if (session.id === fake.id && session.turn > fake.log.length) return { status: 409, error: 'stale' }
+  const run = fake.run
+  if (!run) return { status: 404, error: 'missing' }
+  // A staged encounter takes the place of the next one met (`ps.safari('meet', id)`).
+  const staged = fake.stagedNext
+  const slot = action.kind === 'grass' ? nextInGrass(run) : action.kind === 'stalk' ? action.slot : -1
+  const queued = slot >= 0 && staged ? { ...run, queue: run.queue.map((s, i) => (i === slot ? { ...s, family: staged, rarity: safariEntry(staged).rarity, level: SAFARI.levelBase[safariEntry(staged).rarity] + (s.level - SAFARI.levelBase[s.rarity]) } : s)) } : run
+  if (slot >= 0) fake.stagedNext = null
+  const shinyRoll = fake.stagedShiny && slot >= 0 ? () => 0 : Math.random
+  if (slot >= 0) fake.stagedShiny = false
+  const got = applyAction(queued, action, action.kind === 'grass' || action.kind === 'stalk' ? shinyRoll : action.kind !== 'ball' ? Math.random : fake.forceCatch ? allHold : fake.forceFlee ? breaksAndFlees() : Math.random)
+  if (!got) return { status: 409, error: 'illegal' }
+  fake.run = got.run
+  fake.turn += 1
+  let gift: Gift | null = null
+  const contest = got.run.mode === 'contest'
+  const registered = got.turn.kind === 'appear' && loadSave().hatched[got.turn.family] !== undefined && fakeDex(got.turn.family)
+  if (got.turn.kind === 'ball' && got.turn.caught) {
+    if (!contest) {
+      gift = devGift(fake.turn, got.turn.family, got.turn.shiny)
+      if (loadSave().hatched[got.turn.family] === undefined) fake.fresh = true
+    }
+    fakeDex(got.turn.family)
+    fakeGameDeeds(safariDeeds(true, got.turn.shiny))
+  }
+  if (got.run.over && contest) {
+    const best = bestCatch(got.run.catches)
+    if (best) {
+      fake.contestBest = Math.max(fake.contestBest ?? 0, best.score)
+      fakeBoardScore('safari', best.score)
+      const had = loadSave().hatched[best.family]
+      if (best.shiny ? had?.shiny !== true : had === undefined) gift = devGift(fake.turn, best.family, best.shiny)
+    }
+  }
+  const view = fakeView()!
+  if (got.run.over) {
+    if (!contest) fake.dry = fake.fresh ? 0 : fake.dry + 1
+    fake.run = null
+  }
+  const acted = { turn: got.turn, gift, registered, session: view }
+  fake.log.push(acted)
+  return acted
 }
