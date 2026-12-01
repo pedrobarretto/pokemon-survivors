@@ -2367,6 +2367,12 @@ button {
   color: var(--dk-ink-2, #606078);
 }
 
+/* A Mega SpriteCollab hasn't drawn yet: it keeps the regular look (`megaRow`). */
+.move-desc.mega-no-sprite {
+  margin-top: 3px;
+  color: color-mix(in srgb, #7038c0 var(--dk-lift, 100%), #fff);
+}
+
 .move-row .type-badge {
   font-size: 14px;
   padding: 3px 4px 2px;
@@ -18013,6 +18019,14 @@ button.hall-tile:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+/* An evolved or duo move's inherited heal on hit (`healInherit.ts`). */
+.card-heal {
+  padding-top: 6px;
+  border-top: 2px solid var(--dk-line, #d0d4e0);
+  font-size: 18px;
+  color: color-mix(in srgb, #208838 var(--dk-lift, 100%), #fff);
 }
 
 /* A move the ability boosts (`ui/abilityMark.ts`): its line on the move card, and the ability's icon on the slots and cards. */

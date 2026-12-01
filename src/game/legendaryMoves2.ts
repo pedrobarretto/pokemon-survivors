@@ -281,6 +281,7 @@ export const LEGENDARY_MOVES_2 = {
   aquaRing: {
     name: 'Aqua Ring',
     type: 'water',
+    drain: AQUA.drain,
     legendary: true,
     base: stats({ damage: 34, cooldown: 3.6, amount: 14, speed: 0.5, duration: 3, knockback: 150 }),
     upgrades: [

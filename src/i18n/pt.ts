@@ -6,6 +6,7 @@ import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
 import { WELCOME_WORDS } from './welcome'
+import { ARENA_GUIDE_WORDS } from './arenaGuide'
 import { RADIO_WORDS } from './radio'
 import { PROMO_CAMPAIGN_WORDS } from './promoCampaign'
 import { CREATOR_WORDS } from './creatorTag'
@@ -1354,6 +1355,8 @@ export const pt = {
   itemDrop: ITEM_DROP_WORDS.pt,
   support: SUPPORT_WORDS.pt,
   welcome: WELCOME_WORDS.pt,
+  /** Como jogar a Arena (`ui/arenaGuide.ts`). */
+  arenaGuide: ARENA_GUIDE_WORDS.pt,
   tutorial: TUTORIAL_WORDS.pt,
   lobbyTour: LOBBY_TOUR_WORDS.pt,
   radio: RADIO_WORDS.pt,
@@ -1462,6 +1465,8 @@ export const pt = {
     evolvedFrom: 'Evoluiu de',
     /** The line on a move an ability boosts (the ability's icon marks it on the slots and cards too). */
     boosted: (ability: string) => `${ability} fortalece este golpe`,
+    /** An evolved or duo move's heal on hit, kept from the move it came from (`healInherit.ts`). */
+    inheritedHeal: (pct: number) => `+ cura ${pct}% do dano`,
   },
 
   settings: {
@@ -2819,6 +2824,9 @@ export const pt = {
     reacting: (stone: string) => `A *${stone}* reage à Pedra-chave!`,
     evolved: (from: string, to: string) => `${from} Mega Evoluiu em *${to}*!`,
     ended: (name: string) => `${name} voltou ao normal.`,
+    /** A Mega SpriteCollab hasn't drawn yet: the card's notice and the line as it Mega Evolves. */
+    noSprite: 'Ainda sem sprite próprio: usa a aparência normal, com contorno arco-íris, aura e o símbolo Mega enquanto dura.',
+    noSpriteActive: (name: string) => `${name} ainda não tem sprite: a aura arco-íris mostra que a Mega está ativa.`,
     ready: 'A *Mega Evolução* está pronta de novo!',
     choose: (a: string, b: string) => `O lendário deixou a *${a}* e a *${b}*: pegue uma e a outra se desfaz.`,
     how: (stone: string, seconds: number, recharge: number) =>
@@ -5630,7 +5638,7 @@ export const pt = {
       upgrades: [
         '+10 de dano',
         '+1 lasca',
-        'Lascas duram +4s e +15% de área',
+        'Lascas duram +1s e +15% de área',
         '+12 de dano e +1 lasca',
       ],
     },

@@ -9,7 +9,7 @@ import type { BugCrash } from './game/bugReport'
 
 import { playCry, playSfx, unlockAudio, type Sfx } from './engine/audio'
 import { castSound } from './ui/castSounds'
-import { createInput } from './engine/input'
+import { createInput, type Input } from './engine/input'
 import type { Vec } from './engine/math'
 import { currentTheme, duckMusic, playTheme, type ThemeId } from './engine/music'
 import { devLobbyTheme, leaveLobby, lobbyTheme } from './lobbyMusic'
@@ -27,7 +27,7 @@ import { isUltraBeast } from './data/ultraBeasts'
 import { domainTheme } from './game/domain'
 import { partnerOf } from './data/domains'
 import { captureOutcome, setCaptureOutcome } from './render/capture'
-import { captureByGift, captureOutcome as savedCapture, isCaptured } from './game/capture'
+import { captureByGift, captureOutcome as savedCapture, isCaptured, legendWantIn } from './game/capture'
 import { hideoutCleared, holdsPass, usePass } from './game/hideoutPass'
 import { bankRoamer, wildOf } from './game/questSave'
 import { createQuests } from './game/quests'
@@ -48,7 +48,7 @@ import { REGIONS, STARTER_IDS, STARTERS, type StarterId } from './data/starters'
 import { nextIsOfficial } from './game/attempt'
 import { challengeStart, type Challenge } from './game/challenge'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE, PLAYABLE_IDS, type HatchlingId, type PlayableId } from './data/hatchlings'
-import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, ROAMER_IDS, type LegendId } from './data/legends'
+import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, LEGENDS, ROAMER_IDS, type LegendId } from './data/legends'
 import { accountHandle, accountState, accountsEnabled, accountUserId, backFromSignIn, devEmailCodes, giftInbox, onAccountChange, signIn, stageGifts, stageSyncedSave, startAccount, syncSave } from './account'
 import { devCandyGoal, startCandyGoal } from './candyGoal'
 import { devFestival, festivalView, startFestival } from './festival'
@@ -95,7 +95,7 @@ import { jumpTutorial, startTutorial as beginTutorial, TUTORIAL_DEXES, type Tuto
 import { tutorialCoach, type TutorialCoach } from './ui/tutorialCoach'
 import { NO_RANKS } from './game/meta'
 import { COSMOG_DEX, PATH_FORMS, PATH_IDS, TOWERS, TRIALS, type TrialId } from './data/legendPaths'
-import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, ruinsRun, runPieces, templeRun } from './game/legendPaths'
+import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, retakeFloor, ruinsRun, runPieces, templeRun } from './game/legendPaths'
 import { FIELD, FIELD_MISSION_KINDS, TOGEPI_DEX, type FieldMissionKind } from './game/fieldMissionRules'
 import { advancePhase, banishOffer, chooseOffer, createGame, offerAbilities, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
 import { applyBuild, setDummies, setLens, startTraining } from './game/training'
@@ -181,7 +181,7 @@ import { frameRush, setRushRoom } from './render/rush'
 import { consumableIcon } from './render/props'
 import { berryIcon, curseIcon, eggIcon, itemIcon, moveIcon, ribbonIcon, warmIcon } from './render/art'
 import { TYPE_COLORS } from './data/types'
-import { megaStoneIcon } from './render/megaFx'
+import { megaHasSheets, megaStoneIcon } from './render/megaFx'
 import { denToast, dressBanner, raidBanner, shardToast, teraStrip } from './ui/teraNews'
 import { celebrateShop, createTitleScene, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
 import { festivalSprites, KECLEON_DEX, type PlazaFestival, type ShopLevel } from './render/plaza'
@@ -282,6 +282,8 @@ import type { Runner } from './coop/runner'
 import { coopOver } from './game/coop'
 import { createTeamLayer, type TeamLayer } from './ui/teamLayer'
 import { teamFeedback, teamMoment } from './ui/teamScreens'
+import { arenaGuideDue, forgetArenaGuide, markArenaGuideSeen } from './ui/arenaGuideSeen'
+import { replayOf } from './game/arenaGuideSeen'
 import { arenaFormat, arenaPick, isArenaHubTab, isVersusEvent, keepArenaPick, preseason, stagePreseason, type ArenaHubTab } from './ui/arenaBits'
 import { equippedLook, fakeGems, fetchGems, gemsFaked, gemsSignedIn, holdPromoDay, knownGems, livePromo, onGems, promoDay, stageCheckout, stageGems, stageRefusal, stageRunGems, takeCheckoutReturn, type CheckoutReturn } from './gems'
 import { runGemsLine } from './ui/gemBits'
@@ -569,15 +571,22 @@ const openTower = () => {
   const sheet = r.overlay
 }
 
-/** A Torre trial won: into the save; returns a word on what it brought (Kubfu joining, Urshifu's style), or null. */
+/**
+ * A Torre trial won: into the save; returns a word on what it brought (Kubfu
+ * joining, Urshifu's style, or, the last floor cleared again once Kubfu has
+ * joined, its shiny one time in `KUBFU.shiny`, `retakeFloor`), or null.
+ */
 const bankTrial = (id: TrialId): string | null => {
-  const before = loadSave().paths.trials
+  const saved = loadSave()
+  const before = saved.paths.trials
   // A tower climbed for the first time becomes the style Urshifu wears.
   const tower = TOWERS.find((tw) => tw === id && !before.includes(tw)) ?? null
-  updateSave((s) => ({ ...s, paths: { ...s.paths, trials: clearTrial(s.paths.trials, id), ...(tower && { style: tower }) } }))
+  const retake = retakeFloor(saved.paths, id, 'kubfu' in saved.shinyStarters, Math.random())
+  updateSave((s) => ({ ...s, paths: { ...s.paths, trials: clearTrial(s.paths.trials, id), ...(tower && { style: tower }), ...(retake?.outcome === 'shiny' && { kubfuShiny: true }) } }))
   void syncSave()
   const after = loadSave().paths.trials
   const m = t().paths.tower
+  if (retake) return retake.outcome === 'shiny' ? t().quests.hunt.shinyGift(LEGENDS.kubfu.name) : t().quests.hunt.again(LEGENDS.kubfu.name)
   if (!kubfuJoined(before) && kubfuJoined(after)) return m.kubfu
   return tower && after.includes(tower) ? m.urshifu(m.styles[tower]) : null
 }
@@ -891,7 +900,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       // Back home after the first partner pick's run (arm `tour`): the lobby tour, once the lobby is laid out (not on a trip to a shop).
       ready: () => ((pressedStart = true), firstStep('lobby'), hideInAppHint(), !opts.shop && queueTour()),
       // The language may change inside Settings, so closing them rebuilds the title on the same entry.
-      settings: (focus) => openSettings(ui, input, () => showTitle({ focus }), { tutorial: replayTutorial }),
+      settings: (focus) => openSettings(ui, input, () => showTitle({ focus }), lobbyReplay()),
       news: (focus) => newsScreen(ui, input, () => showTitle({ focus })),
       // Closed unanswered, the lobby highlights the survey's clipboard; answered, it's gone and JOGAR is.
       survey: () => surveyScreen(ui, input, () => showTitle({ focus: 'survey' })),
@@ -1124,6 +1133,9 @@ const playTour = (replay: boolean) => {
   })
 }
 
+/** Settings' "Rever tutorial" away from a run (`replayOf('lobby')`): the training run and the lobby tour, as ever. */
+const lobbyReplay = () => (replayOf('lobby') === 'tour' ? { tutorial: replayTutorial } : {})
+
 /** Settings' "Rever tutorial" (any device, any arm): the training run again, then the lobby with its tour. */
 const replayTutorial = () =>
   later(() =>
@@ -1171,7 +1183,7 @@ const showMenu = (initial: PlayableId = loadSave().partner, tab?: 'legends') => 
     pick: (id) => setTimeout(() => void startRun(id), 250),
     back: () => showTitle({ focus: 'play' }),
     mart: () => showShop(),
-    settings: () => setScreen(openSettings(ui, input, () => showMenu(select.selected()), { tutorial: replayTutorial })),
+    settings: () => setScreen(openSettings(ui, input, () => showMenu(select.selected()), lobbyReplay())),
     incubator: () => showIncubator(() => showMenu(select.selected())),
     // A skin not owned yet: the Boutique's Skins on it, then back here on the same Pokémon.
     boutique: (skin) => showBoutique('skins', () => showMenu(select.selected()), null, skin),
@@ -1345,8 +1357,8 @@ const showGifts = () => {
 const pathStart = (save: Save, starter: PlayableId, seed: number): Pick<ReplayStart, 'forms' | 'temple' | 'ruins'> => {
   const forms = openForms(save.paths, starter)
   const caught = (id: LegendId) => isCaptured(save.legends, id)
-  // Once Regigigas is captured, the Ruínas da Decisão may come in its temple's place.
-  const ruins = ruinsRun(seed, caught)
+  // Once Regigigas is captured, the Ruínas da Decisão may come in its temple's place, a Regi caught still in them until its shiny is owned.
+  const ruins = ruinsRun(seed, caught, (id) => legendWantIn(save, id) !== null)
   const temple = ruins.length === 0 && starter !== 'regigigas' && templeRun(seed, giantAwake(caught), caught('regigigas'))
   return { ...(forms.length > 0 ? { forms } : {}), ...(temple ? { temple } : {}), ...(ruins.length > 0 ? { ruins } : {}) }
 }
@@ -1396,6 +1408,9 @@ const recordProgress = (r: Run) => {
   // Reward eggs share the run's egg cap with the eggs it found.
   const record = recordRunProgress(summary, r.recorded, Math.max(0, EGGS.perRun - r.game.eggs.found.length - r.rewardEggs))
   r.recorded = summary
+  // A Cosmog grown into a legend already raised: its shiny (in the gift box), or nothing new. A first one shows as its gift's evolution.
+  const grew = record.cosmog
+  if (grew && grew.outcome !== 'new') news(rich(grew.outcome === 'shiny' ? t().quests.hunt.shinyGift(LEGENDS[grew.legend].name) : t().quests.hunt.again(LEGENDS[grew.legend].name)), 4200, 'cosmogGrew')
   r.unlocked.push(...record.unlocked)
   r.reward += record.reward
   r.rewardEggs += record.eggs.length
@@ -2329,9 +2344,23 @@ const syncMarkerInsets = () => {
   setRushRoom({ top: Math.max(0, Math.max(boss?.bottom ?? box.top, pill?.bottom ?? box.top) - box.top) / cssScale, bottom: (box.bottom - cover) / cssScale + 8 })
 }
 
-/** Settings from the pause menu. The HUD reads its labels once, so a language switch rebuilds it. */
+/**
+ * Settings from the pause menu. The HUD reads its labels once, so a language switch rebuilds it. In an Arena match
+ * "Rever tutorial" opens Como jogar a Arena on the match's format (`replayOf`); a run's pause has none.
+ */
 const runSettings = (r: Run, back: () => void) => {
   const before = locale()
+  const match = (r.coop ? r.coop.view.game : r.game).versus
+  const arena = arenaMode
+  const guide =
+    match && arena && replayOf(match ? 'arena' : 'run') === 'arenaGuide'
+      ? {
+          guide: (root: HTMLElement, keys: Input, close: () => void) => {
+            const screen = arena.arenaGuide(root, keys, { format: match.format, done: () => (screen.dispose(), markArenaGuideSeen(), close()) })
+            return screen
+          },
+        }
+      : {}
   return openSettings(ui, input, () => {
     if (locale() !== before) {
       r.hud.dispose()
@@ -2341,7 +2370,7 @@ const runSettings = (r: Run, back: () => void) => {
     dirty = true
     requestAnimationFrame(syncMarkerInsets)
     back()
-  })
+  }, guide)
 }
 
 /** Rebuilds the modal overlay whenever the simulation phase (or this player's offer set) changes. */
@@ -2719,6 +2748,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'mega': {
       playSfx('megaBurst', 0)
       playCry(playerCry(g), 0.9)
+      // A Mega SpriteCollab hasn't drawn keeps the regular look: say so, or it reads as a Mega that didn't happen.
+      const stone = localPlayer(g).mega.stone
+      if (stone && !megaHasSheets(stone)) news(t().mega.noSpriteActive(e.name), 4200, 'megaLook')
       return banner(ui, rich(t().mega.evolved(playerForm(g).name, e.name)), 2400)
     }
     case 'megaEnd':
@@ -2828,6 +2860,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       if (e.moment === 'sighted' && g.quests.roam?.shiny && !isForceLegend(e.legend)) news(rich(t().toast.shiny(ENEMIES[e.legend].name)), 3600, 'roamShiny')
       return showQuest(e)
     case 'duel':
+      // A caught Sword back for its shiny may wait shiny.
+      if (e.moment === 'waiting' && g.quests.duel?.shiny) news(rich(t().toast.shiny(ENEMIES[e.sword].name)), 3600, 'duelShiny')
       return showQuest(e)
     /* The mythicals (`data/mythicals.ts`): Zeraora's storm gathering or gone, Ogerpon's Embody Aspect. */
     case 'storm':
@@ -4385,11 +4419,12 @@ const showArena = () =>
     const relay = coopUrl() !== null
     setScreen(
       a.arenaScreen(ui, input, arenaStart(), {
-        bots: (id, format) => void playArenaBots(id, format),
-        queue: relay ? (id, kind, format) => enterArenaQueue(id, kind, format) : null,
-        friends: relay ? (id, format) => void openArenaRoom(id, format) : null,
+        bots: (id, format) => guideFirst(format, () => void playArenaBots(id, format)),
+        queue: relay ? (id, kind, format) => guideFirst(format, () => enterArenaQueue(id, kind, format)) : null,
+        friends: relay ? (id, format) => guideFirst(format, () => void openArenaRoom(id, format)) : null,
         needsAccount: coopAccess(accountsEnabled, accountState()) !== 'open',
         hub: () => showArenaHub('profile'),
+        guide: (format) => showArenaGuide(format, false, () => showArena()),
         shop: () => showBoutique('shop', () => showArena()),
         back: () => showTitle({ focus: 'arena' }),
       }),
@@ -4413,10 +4448,24 @@ const showArenaHub = (tab: ArenaHubTab = 'profile') => {
         pick: arenaStart(),
         keepPick: keepArenaPick,
         shop: (from) => showBoutique('shop', () => showArenaHub(from)),
+        guide: () => showArenaGuide(arenaFormat(), false, () => showArenaHub('rules')),
       }),
     )
   })
 }
+
+/**
+ * Como jogar a Arena (`ui/arenaGuide.ts`) on `format`, marked seen as it
+ * closes (read through or skipped), then `then`. `first`: opened by itself
+ * before the first match (Pular, and Jogar! on its last page).
+ */
+const showArenaGuide = (format: ArenaFormat, first: boolean, then: () => void) =>
+  withArena((a) => {
+    setScreen(a.arenaGuide(ui, input, { format, first, done: () => (markArenaGuideSeen(), then()) }))
+  })
+
+/** Before an Arena match from the Arena screen: the guide first when this player never saw it (`arenaGuideDue`), then the match. */
+const guideFirst = (format: ArenaFormat, play: () => void) => (arenaGuideDue() ? showArenaGuide(format, true, play) : play())
 
 /** The public queue's match this tab was sent to (`matched`): its room, how it counts (for the end screen and analytics), the queue it was asked from and its format. */
 let queueMatch: { room: string; kind: QueueKind; asked: QueueKind; format: ArenaFormat } | null = null
@@ -6271,6 +6320,16 @@ if (import.meta.env.DEV) {
        * after `localStorage.removeItem('ps:stadiumSeen')`), then the Arena's screen.
        */
       stadium: () => showTitle({ shop: 'stadium' }),
+      /**
+       * Como jogar a Arena (`ui/arenaGuide.ts`): `ps.arenaGuide()` opens it as from the Arena screen, `('first')` as before a
+       * first match (Pular, Jogar!), `('quick')` on the 3v3; `('reset')` forgets it was shown
+       * (device and save), so the Arena's next Treino, queue or room opens it first; `('due')` prints whether it would.
+       */
+      arenaGuide: (arg?: 'first' | 'quick' | 'reset' | 'due') => {
+        if (arg === 'reset') return forgetArenaGuide()
+        if (arg === 'due') return arenaGuideDue()
+        showArenaGuide(arg === 'quick' ? 'quick' : 'standard', arg === 'first', () => showArena())
+      },
       /**
        * Leavanny's Boutique on the plaza's north-west: `ps.boutique()` walks the lobby there, Leavanny's hello included (the first
        * visit's long one after `localStorage.removeItem('ps:boutiqueSeen')`, which brings back the NOVO tags too), then its sheet;

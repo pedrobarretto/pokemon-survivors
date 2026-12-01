@@ -40,6 +40,7 @@ import * as dm from '../engine/dmath'
 import { NO_MYTHICAL_PITY, parseMythicalPity, type MythicalPity } from './mythicalHunt'
 import { NO_SHADOWS, parseShadows, type ShadowSave } from './shadow'
 import { NO_HIDEOUT, parseHideout, type HideoutSave } from './hideoutPass'
+import { parseGuideSeen } from './arenaGuideSeen'
 import { parsePromosSeen } from './promoSeen'
 
 /**
@@ -206,6 +207,8 @@ export type Save = {
   paths: PathsSave
   /** The gem promotions (`GEM_PROMOS` ids) whose lobby campaign the player was shown (`game/promoSeen.ts`). */
   promos: readonly string[]
+  /** Como jogar a Arena was shown (or skipped), so it never opens by itself before a match again (`game/arenaGuideSeen.ts`). */
+  arenaGuide: boolean
 }
 
 /** The branch each branching family took in its latest run that got there. */
@@ -269,6 +272,7 @@ export const EMPTY_SAVE: Save = {
   hideout: NO_HIDEOUT,
   paths: NO_PATHS,
   promos: [],
+  arenaGuide: false,
 }
 
 /** Brings any older save shape up to the current version. Add a case per schema bump. */
@@ -356,6 +360,7 @@ export const parseSaveData = (json: unknown): Save => {
     hideout: parseHideout(data.hideout),
     paths: parsePaths(data.paths),
     promos: parsePromosSeen(data.promos),
+    arenaGuide: parseGuideSeen(data.arenaGuide),
   }
 }
 
@@ -481,13 +486,14 @@ const settle = (save: Save, m: Progress, a: Medals, eggRoom: number) => {
  * Records a run (or what changed since `before`, the snapshot already recorded
  * for it) into the missions, lifetime records, clears, the Caça aos Fantasmas,
  * the TM shelf's list of TMs found in runs and Cosmog (by the hour of `date`
- * on the device's clock, `recordCosmog`), and pays the rewards. `save`
- * already has the run's Pokédex log; `eggRoom` is how many reward eggs the run
- * can still take (`EGGS.perRun` minus the eggs it found or got already).
+ * on the device's clock, `recordCosmog`, with `cosmogRoll` for a shiny), and
+ * pays the rewards. `save` already has the run's Pokédex log; `eggRoom` is how
+ * many reward eggs the run can still take (`EGGS.perRun` minus the eggs it
+ * found or got already).
  */
-export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | null, date: Date, eggRoom: number = EGGS.perRun) => {
+export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | null, date: Date, eggRoom: number = EGGS.perRun, cosmogRoll = 1) => {
   const m = recordMissions(save.missions, summary, before, date)
-  const cosmog = recordCosmog(save.paths.cosmog, { time: summary.time, victory: summary.victory, rift: summary.legends.length > 0 }, date.getHours(), before === null)
+  const cosmog = recordCosmog(save.paths.cosmog, { time: summary.time, victory: summary.victory, rift: summary.legends.length > 0 }, date.getHours(), before === null, cosmogRoll)
   const ticked = {
     ...save,
     clears: addClear(save.clears, summary),

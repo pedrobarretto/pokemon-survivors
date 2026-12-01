@@ -477,6 +477,7 @@ export const LEGENDARY_MOVES = {
   wish: {
     name: 'Wish',
     type: 'normal',
+    drain: WISH.drain,
     legendary: true,
     base: stats({ damage: 62, cooldown: 3.6, amount: 6, knockback: 70 }),
     upgrades: [
