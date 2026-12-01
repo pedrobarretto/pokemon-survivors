@@ -1164,6 +1164,7 @@ export const zh: Messages = {
     forkTag: '2條分支',
     forkHint: (a, b) => `分支：${a} 或 ${b}`,
     branchOf: (move) => `${move} 分支`,
+    yourMoves: '你的招式',
     freshTag: (form) => `✦ ${form}`,
     rare: '稀有！+2 Lv',
     shiny: '異色！',
@@ -1235,6 +1236,7 @@ export const zh: Messages = {
     seconds: (s) => `${s}秒`,
     evolves: '進化',
     evolvedFrom: '進化自',
+    path: '分支',
     boosted: (ability) => `${ability} 強化此招式`,
   },
 

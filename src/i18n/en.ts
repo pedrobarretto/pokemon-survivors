@@ -1164,6 +1164,7 @@ export const en: Messages = {
     forkTag: '2 PATHS',
     forkHint: (a, b) => `Path: ${a} or ${b}`,
     branchOf: (move) => `${move} path`,
+    yourMoves: 'Your moves',
     freshTag: (form) => `✦ ${form}`,
     rare: 'RARE! +2 Lv',
     shiny: 'SHINY!',
@@ -1235,6 +1236,7 @@ export const en: Messages = {
     seconds: (s) => `${s}s`,
     evolves: 'Evolution',
     evolvedFrom: 'Evolved from',
+    path: 'Path',
     boosted: (ability) => `${ability} boosts this move`,
   },
 

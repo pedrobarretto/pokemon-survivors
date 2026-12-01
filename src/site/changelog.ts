@@ -72,6 +72,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
     changes: [
       {
+        title: { pt: 'Subir de nível', en: 'Level up', es: 'Subir de nivel', fr: 'Montée de niveau', zh: '升級' },
+        notes: [
+          {
+            pt: 'A tela de escolher golpe ao subir de nível mostra embaixo dos cards os golpes que você já tem, com o nível de cada um. Segure um deles no celular, passe o mouse ou pare o cursor do teclado ou do controle nele para ver o que ele faz: descrição, nível, números e o caminho escolhido em cada bifurcação. Olhar nunca escolhe um card, e a escolha continua igual.',
+            en: 'The level-up screen now shows the moves you already have under the cards, with each one’s level. Hold one on your phone, hover it with the mouse or rest the keyboard or controller cursor on it to see what it does: description, level, numbers and the path taken at each fork. Looking never picks a card, and picking works as before.',
+            es: 'La pantalla de elegir movimiento al subir de nivel muestra debajo de las cartas los movimientos que ya tienes, con el nivel de cada uno. Mantén uno en el celular, pasa el mouse o deja el cursor del teclado o del control sobre él para ver lo que hace: descripción, nivel, números y el camino elegido en cada bifurcación. Mirar nunca elige una carta, y elegir sigue igual.',
+            fr: 'L’écran de montée de niveau affiche sous les cartes les capacités que tu as déjà, avec le niveau de chacune. Maintiens-en une sur ton téléphone, survole-la à la souris ou pose dessus le curseur du clavier ou de la manette pour voir ce qu’elle fait : description, niveau, chiffres et la voie prise à chaque embranchement. Regarder ne choisit jamais une carte, et le choix reste le même.',
+            zh: '升級選招式的畫面現在會在卡片下方列出你已經有的招式和各自的等級。在手機上長按、用滑鼠移過去，或用鍵盤、手把的游標停在上面，就能看到它的效果：說明、等級、數值，以及每個分支選了哪條路。查看不會選到卡片，選擇方式也和以前一樣。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Rastros', en: 'Trails', es: 'Rastros', fr: 'Traînées', zh: '軌跡' },
         notes: [
           {

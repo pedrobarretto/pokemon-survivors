@@ -1164,6 +1164,7 @@ export const fr: Messages = {
     forkTag: '2 VOIES',
     forkHint: (a, b) => `Voie : ${a} ou ${b}`,
     branchOf: (move) => `Voie de ${move}`,
+    yourMoves: 'Tes capacités',
     freshTag: (form) => `✦ ${form}`,
     rare: 'RARE! +2 Nv',
     shiny: 'SHINY!',
@@ -1235,6 +1236,7 @@ export const fr: Messages = {
     seconds: (s) => `${s}s`,
     evolves: 'Évolution',
     evolvedFrom: 'Évoluée de',
+    path: 'Voie',
     boosted: (ability) => `${ability} renforce cette capacité`,
   },
 
