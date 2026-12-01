@@ -1,6 +1,7 @@
 import type { PathId, TrialId } from '../data/legendPaths'
 import type { PATH_LEGENDS } from '../data/legends'
 import type { PathLegendMoveId } from '../game/pathLegendMoves'
+import type { OwnWayShiny } from '../data/ownWayShinies'
 
 /**
  * The legend paths' words (`data/legendPaths.ts`), a table per language (`pt`
@@ -88,6 +89,8 @@ export type PathWords = {
       moon: string
       lean: (name: string) => string
       leanMissing: (name: string) => string
+      /** Both raised, one's shiny still to come: this Cosmog grows into that one. */
+      leanShiny: (name: string) => string
       how: string
       none: string
       raised: (names: string) => string
@@ -113,6 +116,8 @@ export type PathWords = {
       chosen: string
       /** The button on a climbed tower that isn't the style worn: wear its style. */
       use: string
+      /** The button on the last floor, cleared, while Kubfu's shiny is still to come (`kubfuHunt`). */
+      retake: string
       /** The trial under way and how it ended. */
       timeLeft: (s: string) => string
       progress: (n: string, need: string) => string
@@ -144,12 +149,15 @@ export type PathWords = {
      * The legends whose shiny comes their own way (`OWN_WAY_SHINIES`): how,
      * with one in `n` of their pieces shining, and the row that marks it owned.
      */
-    shiny: { zygarde: (n: number) => string; meltan: (n: number) => string; diancie: (n: number) => string; row: (name: string) => string }
+    shiny: Record<OwnWayShiny, (n: number) => string> & { row: (name: string) => string }
   }
 }
 
 /** Upgrade lines shared in shape: the Lv2 and Lv3 steps, the Lv4 fork, the Lv5 step. */
 const lines = (a: string, b: string, fork: readonly [Branch, Branch], d: string) => [a, b, { fork }, d] as const
+
+const sword = (n: number) => `*Shiny:* depois de capturada, a Espada segue esperando duelos nas suas partidas até sair o _shiny_ (1 em ${n} duelos). O normal fica com você.`
+const ruins = (n: number) => `*Shiny:* depois de capturado, ele segue dormindo nas *Ruínas da Decisão* até sair o _shiny_ (1 em ${n} despertares). O normal fica com você.`
 
 const pt: PathWords = {
   abilities: {
@@ -283,6 +291,7 @@ const pt: PathWords = {
       moon: 'Lua',
       lean: (name: string) => `Está puxando para *${name}*.`,
       leanMissing: (name: string) => `Este sente falta do outro céu: vai virar *${name}*.`,
+      leanShiny: (name: string) => `Este vai virar *${name}*: o shiny dele ainda falta.`,
       how: 'Contam as partidas de 5 minutos ou mais. As que terminam de dia (6h às 18h) são do Sol; as de noite, da Lua. Quem tiver mais decide: Solgaleo ou Lunala.',
       none: 'Termine a Pesquisa estelar para o Cosmog chegar.',
       raised: (names: string) => `Já criou: ${names}.`,
@@ -315,6 +324,7 @@ const pt: PathWords = {
       cleared: 'Vencida',
       chosen: 'Em uso',
       use: 'Usar este estilo',
+      retake: 'De novo pelo shiny',
       timeLeft: (s: string) => `${s} s`,
       progress: (n: string, need: string) => `${n}/${need}`,
       won: 'Prova vencida!',
@@ -343,10 +353,23 @@ const pt: PathWords = {
       zygarde: (n: number) => `*Shiny:* 1 em ${n} *Zygarde Cores* brilha. Pegue um e o Zygarde shiny vem para o Modo Lendário, sem perder o normal.`,
       meltan: (n: number) => `*Shiny:* 1 em ${n} *Mystery Boxes* traz o Meltan shiny (e o Melmetal shiny com ele). Depois de ganhar o Meltan, a caixa segue aparecendo na Escavação até o shiny sair.`,
       diancie: (n: number) => `*Shiny:* 1 em ${n} *Pink Diamonds* traz a Diancie shiny. Depois de ganhar a Diancie, o diamante segue aparecendo na Escavação até a shiny sair.`,
+      kubfu: (n: number) => `*Shiny:* depois que o Kubfu vem, o último andar da *Torre* (Alvos em fuga) segue aberto: cada vitória nele traz o Kubfu shiny 1 em ${n} vezes, sem perder o normal.`,
+      solgaleo: (n: number) => `*Shiny:* depois do Solgaleo, os Cosmogs continuam chegando: 1 em ${n} dos que viram Solgaleo de novo vem shiny. O normal fica com você.`,
+      lunala: (n: number) => `*Shiny:* depois da Lunala, os Cosmogs continuam chegando: 1 em ${n} dos que viram Lunala de novo vem shiny. A normal fica com você.`,
+      keldeo: (_n: number) => `*Shiny:* o Keldeo shiny chega de presente quando você tiver o shiny das três *Espadas da Justiça*.`,
+      manaphy: (n: number) => `*Shiny:* com o Manaphy, cada *Phione* capturado na Baía Gelada da Zona Safári traz o Manaphy shiny 1 em ${n} vezes, sem perder o normal.`,
+      cobalion: sword,
+      terrakion: sword,
+      virizion: sword,
+      regieleki: ruins,
+      regidrago: ruins,
       row: (name: string) => `${name} shiny`,
     },
   },
 }
+
+const swordEn = (n: number) => `*Shiny:* once caught, the Sword keeps waiting for duels in your runs until its _shiny_ shows up (1 in ${n} duels). You keep the normal one.`
+const ruinsEn = (n: number) => `*Shiny:* once caught, it keeps sleeping in the *Split-Decision Ruins* until its _shiny_ shows up (1 in ${n} awakenings). You keep the normal one.`
 
 const en: PathWords = {
   abilities: {
@@ -480,6 +503,7 @@ const en: PathWords = {
       moon: 'Moon',
       lean: (name: string) => `It’s leaning toward *${name}*.`,
       leanMissing: (name: string) => `This one misses the other sky: it will become *${name}*.`,
+      leanShiny: (name: string) => `This one will become *${name}*: its shiny is still missing.`,
       how: 'Runs of 5 minutes or more count. Those ending by day (6 am to 6 pm) are the Sun’s; by night, the Moon’s. Whichever has more decides: Solgaleo or Lunala.',
       none: 'Finish the Star research for Cosmog to come.',
       raised: (names: string) => `Raised so far: ${names}.`,
@@ -512,6 +536,7 @@ const en: PathWords = {
       cleared: 'Cleared',
       chosen: 'In use',
       use: 'Use this style',
+      retake: 'Again for the shiny',
       timeLeft: (s: string) => `${s} s`,
       progress: (n: string, need: string) => `${n}/${need}`,
       won: 'Trial cleared!',
@@ -540,10 +565,23 @@ const en: PathWords = {
       zygarde: (n: number) => `*Shiny:* 1 in ${n} *Zygarde Cores* shines. Take one and shiny Zygarde joins Legend Mode, and you keep the normal one.`,
       meltan: (n: number) => `*Shiny:* 1 in ${n} *Mystery Boxes* holds shiny Meltan (and shiny Melmetal with it). Once you have Meltan, the box keeps turning up at the Mine Dig until the shiny comes.`,
       diancie: (n: number) => `*Shiny:* 1 in ${n} *Pink Diamonds* brings shiny Diancie. Once you have Diancie, the diamond keeps turning up at the Mine Dig until the shiny comes.`,
+      kubfu: (n: number) => `*Shiny:* once Kubfu joins, the *Tower*’s last floor (Fleeing targets) stays open: each win there brings shiny Kubfu 1 in ${n} times, and you keep the normal one.`,
+      solgaleo: (n: number) => `*Shiny:* after Solgaleo, Cosmogs keep coming: 1 in ${n} of those that become Solgaleo again is shiny. You keep the normal one.`,
+      lunala: (n: number) => `*Shiny:* after Lunala, Cosmogs keep coming: 1 in ${n} of those that become Lunala again is shiny. You keep the normal one.`,
+      keldeo: (_n: number) => `*Shiny:* shiny Keldeo comes as a gift once you have the shinies of all three *Swords of Justice*.`,
+      manaphy: (n: number) => `*Shiny:* with Manaphy, each *Phione* caught in the Safari Zone’s Frozen Cove brings shiny Manaphy 1 in ${n} times, and you keep the normal one.`,
+      cobalion: swordEn,
+      terrakion: swordEn,
+      virizion: swordEn,
+      regieleki: ruinsEn,
+      regidrago: ruinsEn,
       row: (name: string) => `Shiny ${name}`,
     },
   },
 }
+
+const swordEs = (n: number) => `*Shiny:* después de capturarla, la Espada sigue esperando duelos en tus partidas hasta que salga el _shiny_ (1 de cada ${n} duelos). El normal se queda contigo.`
+const ruinsEs = (n: number) => `*Shiny:* después de capturarlo, sigue durmiendo en las *Ruinas de la Elección* hasta que salga el _shiny_ (1 de cada ${n} despertares). El normal se queda contigo.`
 
 const es: PathWords = {
   abilities: {
@@ -677,6 +715,7 @@ const es: PathWords = {
       moon: 'Luna',
       lean: (name: string) => `Se inclina hacia *${name}*.`,
       leanMissing: (name: string) => `Este extraña el otro cielo: se volverá *${name}*.`,
+      leanShiny: (name: string) => `Este se volverá *${name}*: todavía le falta su shiny.`,
       how: 'Cuentan las partidas de 5 minutos o más. Las que terminan de día (6 h a 18 h) son del Sol; de noche, de la Luna. La que tenga más decide: Solgaleo o Lunala.',
       none: 'Termina la Investigación estelar para que llegue Cosmog.',
       raised: (names: string) => `Ya criaste: ${names}.`,
@@ -709,6 +748,7 @@ const es: PathWords = {
       cleared: 'Superada',
       chosen: 'En uso',
       use: 'Usar este estilo',
+      retake: 'Otra vez por el shiny',
       timeLeft: (s: string) => `${s} s`,
       progress: (n: string, need: string) => `${n}/${need}`,
       won: '¡Prueba superada!',
@@ -737,10 +777,23 @@ const es: PathWords = {
       zygarde: (n: number) => `*Shiny:* 1 de cada ${n} *Zygarde Cores* brilla. Atrapa uno y el Zygarde shiny llega al Modo Legendario, sin perder el normal.`,
       meltan: (n: number) => `*Shiny:* 1 de cada ${n} *Mystery Boxes* trae a Meltan shiny (y a Melmetal shiny con él). Después de conseguir a Meltan, la caja sigue apareciendo en la Excavación hasta que salga el shiny.`,
       diancie: (n: number) => `*Shiny:* 1 de cada ${n} *Pink Diamonds* trae a Diancie shiny. Después de conseguir a Diancie, el diamante sigue apareciendo en la Excavación hasta que salga la shiny.`,
+      kubfu: (n: number) => `*Shiny:* cuando Kubfu llega, el último piso de la *Torre* (Blancos en fuga) sigue abierto: cada victoria ahí trae a Kubfu shiny 1 de cada ${n} veces, sin perder el normal.`,
+      solgaleo: (n: number) => `*Shiny:* después de Solgaleo, siguen llegando Cosmogs: 1 de cada ${n} de los que vuelven a ser Solgaleo sale shiny. El normal se queda contigo.`,
+      lunala: (n: number) => `*Shiny:* después de Lunala, siguen llegando Cosmogs: 1 de cada ${n} de los que vuelven a ser Lunala sale shiny. La normal se queda contigo.`,
+      keldeo: (_n: number) => `*Shiny:* Keldeo shiny llega de regalo cuando tengas el shiny de las tres *Espadas de la Justicia*.`,
+      manaphy: (n: number) => `*Shiny:* con Manaphy, cada *Phione* capturado en la Bahía Helada de la Zona Safari trae a Manaphy shiny 1 de cada ${n} veces, sin perder el normal.`,
+      cobalion: swordEs,
+      terrakion: swordEs,
+      virizion: swordEs,
+      regieleki: ruinsEs,
+      regidrago: ruinsEs,
       row: (name: string) => `${name} shiny`,
     },
   },
 }
+
+const swordFr = (n: number) => `*Chromatique :* une fois capturée, l’Épée continue d’attendre des duels dans vos parties jusqu’à ce que son _chromatique_ apparaisse (1 duel sur ${n}). Vous gardez le normal.`
+const ruinsFr = (n: number) => `*Chromatique :* une fois capturé, il continue de dormir dans les *Ruines du Choix* jusqu’à ce que son _chromatique_ apparaisse (1 réveil sur ${n}). Vous gardez le normal.`
 
 const fr: PathWords = {
   abilities: {
@@ -874,6 +927,7 @@ const fr: PathWords = {
       moon: 'Lune',
       lean: (name: string) => `Il penche vers *${name}*.`,
       leanMissing: (name: string) => `Celui-ci regrette l’autre ciel : il deviendra *${name}*.`,
+      leanShiny: (name: string) => `Celui-ci deviendra *${name}* : il manque encore son chromatique.`,
       how: 'Les parties de 5 minutes ou plus comptent. Celles finies de jour (6 h à 18 h) sont au Soleil ; de nuit, à la Lune. Le plus grand total décide : Solgaleo ou Lunala.',
       none: 'Terminez la Recherche stellaire pour que Cosmog arrive.',
       raised: (names: string) => `Déjà élevés : ${names}.`,
@@ -906,6 +960,7 @@ const fr: PathWords = {
       cleared: 'Réussie',
       chosen: 'Actif',
       use: 'Prendre ce style',
+      retake: 'Encore, pour le chromatique',
       timeLeft: (s: string) => `${s} s`,
       progress: (n: string, need: string) => `${n}/${need}`,
       won: 'Épreuve réussie !',
@@ -934,10 +989,23 @@ const fr: PathWords = {
       zygarde: (n: number) => `*Chromatique :* 1 *Zygarde Core* sur ${n} brille. Attrapez-en un et le Zygarde chromatique rejoint le Mode Légende, sans perdre le normal.`,
       meltan: (n: number) => `*Chromatique :* 1 *Mystery Box* sur ${n} contient Meltan chromatique (et Melmetal chromatique avec lui). Une fois Meltan obtenu, la boîte continue d’apparaître à l’Excavation jusqu’à ce que le chromatique sorte.`,
       diancie: (n: number) => `*Chromatique :* 1 *Pink Diamond* sur ${n} apporte Diancie chromatique. Une fois Diancie obtenue, le diamant continue d’apparaître à l’Excavation jusqu’à ce que la chromatique sorte.`,
+      kubfu: (n: number) => `*Chromatique :* une fois Kubfu arrivé, le dernier étage de la *Tour* (Cibles en fuite) reste ouvert : chaque victoire y amène Kubfu chromatique 1 fois sur ${n}, sans perdre le normal.`,
+      solgaleo: (n: number) => `*Chromatique :* après Solgaleo, les Cosmog continuent d’arriver : 1 sur ${n} de ceux qui redeviennent Solgaleo est chromatique. Vous gardez le normal.`,
+      lunala: (n: number) => `*Chromatique :* après Lunala, les Cosmog continuent d’arriver : 1 sur ${n} de ceux qui redeviennent Lunala est chromatique. Vous gardez la normale.`,
+      keldeo: (_n: number) => `*Chromatique :* Keldeo chromatique arrive en cadeau quand vous avez le chromatique des trois *Épées de la Justice*.`,
+      manaphy: (n: number) => `*Chromatique :* avec Manaphy, chaque *Phione* capturé dans la Crique Gelée du Parc Safari amène Manaphy chromatique 1 fois sur ${n}, sans perdre le normal.`,
+      cobalion: swordFr,
+      terrakion: swordFr,
+      virizion: swordFr,
+      regieleki: ruinsFr,
+      regidrago: ruinsFr,
       row: (name: string) => `${name} chromatique`,
     },
   },
 }
+
+const swordZh = (n: number) => `*異色：*捕捉之後，這把劍還會在你的遊戲中等待決鬥，直到出現_異色_（每 ${n} 場決鬥 1 次）。原本的留在你身邊。`
+const ruinsZh = (n: number) => `*異色：*捕捉之後，牠還會在*抉擇遺跡*裡沉睡，直到出現_異色_（每 ${n} 次甦醒 1 次）。原本的留在你身邊。`
 
 const zh: PathWords = {
   abilities: {
@@ -1071,6 +1139,7 @@ const zh: PathWords = {
       moon: '月亮',
       lean: (name: string) => `它偏向 *${name}*。`,
       leanMissing: (name: string) => `這隻想念另一片天空：它會變成 *${name}*。`,
+      leanShiny: (name: string) => `這隻會變成 *${name}*：牠的異色還沒到手。`,
       how: '5 分鐘以上的對戰才算。白天（6 點到 18 點）結束的算太陽；晚上的算月亮。哪邊多就決定：Solgaleo或Lunala。',
       none: '完成星空研究，Cosmog才會來。',
       raised: (names: string) => `已經養大：${names}。`,
@@ -1103,6 +1172,7 @@ const zh: PathWords = {
       cleared: '已通過',
       chosen: '使用中',
       use: '使用這個流派',
+      retake: '為了異色再來一次',
       timeLeft: (s: string) => `${s} 秒`,
       progress: (n: string, need: string) => `${n}/${need}`,
       won: '考驗通過！',
@@ -1131,6 +1201,16 @@ const zh: PathWords = {
       zygarde: (n: number) => `*異色：*每 ${n} 個 *Zygarde Core* 就有 1 個會發光。抓到一個，異色 Zygarde 就會加入傳說模式，原本的也不會失去。`,
       meltan: (n: number) => `*異色：*每 ${n} 個 *Mystery Box* 就有 1 個裝著異色 Meltan（異色 Melmetal 也一起）。得到 Meltan 之後，礦坑挖掘裡還會繼續出現盒子，直到異色出現為止。`,
       diancie: (n: number) => `*異色：*每 ${n} 顆 *Pink Diamond* 就有 1 顆帶來異色 Diancie。得到 Diancie 之後，礦坑挖掘裡還會繼續出現鑽石，直到異色出現為止。`,
+      kubfu: (n: number) => `*異色：*Kubfu 加入後，*道館之塔*的最後一層（逃跑的目標）會繼續開放：每次在那裡獲勝，有 ${n} 分之 1 的機會得到異色 Kubfu，原本的也不會失去。`,
+      solgaleo: (n: number) => `*異色：*得到 Solgaleo 之後，Cosmog 還會繼續到來：再次變成 Solgaleo 的，每 ${n} 隻有 1 隻是異色。原本的留在你身邊。`,
+      lunala: (n: number) => `*異色：*得到 Lunala 之後，Cosmog 還會繼續到來：再次變成 Lunala 的，每 ${n} 隻有 1 隻是異色。原本的留在你身邊。`,
+      keldeo: (_n: number) => `*異色：*集齊三把*正義之劍*的異色後，異色 Keldeo 會以禮物的形式到來。`,
+      manaphy: (n: number) => `*異色：*擁有 Manaphy 後，在狩獵地帶的冰封海灣每捕捉一隻 *Phione*，就有 ${n} 分之 1 的機會帶來異色 Manaphy，原本的也不會失去。`,
+      cobalion: swordZh,
+      terrakion: swordZh,
+      virizion: swordZh,
+      regieleki: ruinsZh,
+      regidrago: ruinsZh,
       row: (name: string) => `異色 ${name}`,
     },
   },

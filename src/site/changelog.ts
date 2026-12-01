@@ -63,11 +63,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '精品店：帽子從側面看更服貼了（Onix、Eelektross、Galarian Linoone、Numel、Dondozo 的帽子會戴在頭上，不再跑到背中間），商店分頁預覽裡的軌跡也又出現了，現在 Poké Realm 裡也看得到。',
       },
       {
-        pt: 'Na Escavação, quando a conexão falha, a tela avisa “Reconectando…” e os golpes seguem sozinhos assim que a rede volta, sem perder nenhum.',
-        en: 'In Mine Dig, when the connection drops, the screen says “Reconnecting…” and your hits go through on their own as soon as the network is back, none lost.',
-        es: 'En la Excavación, cuando falla la conexión, la pantalla avisa “Reconectando…” y los golpes siguen solos en cuanto vuelve la red, sin perder ninguno.',
-        fr: 'Dans l’Excavation, quand la connexion lâche, l’écran affiche « Reconnexion… » et les coups repartent seuls dès que le réseau revient, sans en perdre un seul.',
-        zh: '在礦坑挖掘，連線中斷時畫面會顯示「重新連線中…」，網路一恢復，敲擊就會自動送出，一下都不會少。',
+        pt: 'Os lendários que só apareciam uma vez agora têm caminho para o shiny depois da captura, 1 em 8: as Espadas da Justiça seguem duelando, Regieleki e Regidrago seguem nas Ruínas, a Torre do Kubfu e o Cosmog continuam, e o Phione da Baía Gelada traz o Manaphy shiny.',
+        en: 'Legends you could only meet once now have a way to their shiny after the catch, 1 in 8: the Swords of Justice keep dueling, Regieleki and Regidrago keep sleeping in the Ruins, Kubfu’s Tower and Cosmog go on, and the Frozen Cove’s Phione brings shiny Manaphy.',
+        es: 'Los legendarios que solo aparecían una vez ahora tienen camino al shiny después de capturarlos, 1 de cada 8: las Espadas de la Justicia siguen en duelo, Regieleki y Regidrago siguen en las Ruinas, la Torre de Kubfu y Cosmog continúan, y el Phione de la Bahía Helada trae a Manaphy shiny.',
+        fr: 'Les légendaires qu’on ne croisait qu’une fois ont maintenant un chemin vers leur chromatique après la capture, 1 sur 8 : les Épées de la Justice continuent les duels, Regieleki et Regidrago restent dans les Ruines, la Tour de Kubfu et Cosmog continuent, et le Phione de la Crique Gelée amène Manaphy chromatique.',
+        zh: '只會出現一次的傳說寶可夢，收服後也有拿到異色的路了，機率 8 分之 1：正義之劍會繼續決鬥，Regieleki 和 Regidrago 會繼續待在遺跡，Kubfu 的塔和 Cosmog 也會繼續，冰封海灣的 Phione 會帶來異色 Manaphy。',
       },
     ],
     changes: [
@@ -231,6 +231,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Venom Drench (línea de Skrelp) con División: los dos proyectiles que salen del impacto hacían daño infinito y derribaban a cualquier enemigo, jefes incluidos. Ahora hacen el 55% del daño del glóbulo, como la División de cualquier otro movimiento, y ya no crecen con la distancia.',
             fr: 'Venom Drench (lignée de Skrelp) avec Division : les deux projectiles issus de l’impact infligeaient des dégâts infinis et abattaient n’importe quel ennemi, boss compris. Ils infligent désormais 55 % des dégâts du globule, comme la Division de toute autre capacité, et ne grossissent plus avec la distance.',
             zh: 'Venom Drench（Skrelp 一族）帶分裂時：命中後分出的兩發投射物會造成無限傷害，任何敵人都一擊倒下，首領也不例外。現在它們造成毒液球 55% 的傷害，和其他招式的分裂一樣，也不再隨距離變大。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Shiny dos lendários de encontro único', en: 'Shinies of the legends met once', es: 'Shiny de los legendarios de encuentro único', fr: 'Chromatiques des légendaires rencontrés une seule fois', zh: '只出現一次的傳說的異色' },
+        notes: [
+          {
+            pt: 'Depois de capturados, eles continuam aparecendo do jeito de sempre até sair o shiny, com 1 chance em 8: Cobalion, Terrakion e Virizion seguem esperando duelos, e Regieleki e Regidrago seguem dormindo nas Ruínas da Decisão. Capturar o shiny libera a versão shiny no Modo Lendário e o normal fica com você; capturar o normal de novo não dá nada novo, só um aviso.',
+            en: 'Once caught, they keep showing up the usual way until their shiny comes, with a 1 in 8 chance: Cobalion, Terrakion and Virizion keep waiting for duels, and Regieleki and Regidrago keep sleeping in the Split-Decision Ruins. Catching the shiny unlocks it in Legend Mode and you keep the normal one; catching the normal one again brings nothing new, just a short note.',
+            es: 'Después de capturarlos, siguen apareciendo como siempre hasta que sale el shiny, con 1 posibilidad entre 8: Cobalion, Terrakion y Virizion siguen esperando duelos, y Regieleki y Regidrago siguen durmiendo en las Ruinas de la Elección. Capturar el shiny lo desbloquea en el Modo Legendario y el normal se queda contigo; capturar el normal otra vez no da nada nuevo, solo un aviso.',
+            fr: 'Une fois capturés, ils continuent d’apparaître comme d’habitude jusqu’à ce que leur chromatique arrive, avec 1 chance sur 8 : Cobalion, Terrakion et Virizion attendent toujours des duels, et Regieleki et Regidrago dorment toujours dans les Ruines du Choix. Capturer le chromatique le débloque en Mode Légendaire et tu gardes le normal ; capturer de nouveau le normal n’apporte rien de neuf, juste un petit message.',
+            zh: '收服之後，牠們會照舊出現，直到異色出現，機率 8 分之 1：Cobalion、Terrakion 和 Virizion 會繼續等待決鬥，Regieleki 和 Regidrago 會繼續在抉擇遺跡沉睡。收服異色會在傳說模式解鎖異色，普通的也留在你身邊；再次收服普通的不會得到新東西，只有一則提示。',
+          },
+          {
+            pt: 'Os que nunca aparecem shiny ganham o shiny pelo próprio caminho, também 1 em 8: com o Kubfu, o último andar da Torre do Dojo fica aberto; com o Solgaleo e a Lunala, os Cosmogs continuam chegando; com o Manaphy, cada Phione capturado na Baía Gelada pode trazer o Manaphy shiny; e o Keldeo shiny chega de presente quando você tiver o shiny das três Espadas. O shiny chega no Presente do lobby.',
+            en: 'The ones never met shiny get it their own way, also 1 in 8: with Kubfu, the Dojo Tower’s last floor stays open; with Solgaleo and Lunala, Cosmogs keep coming; with Manaphy, each Phione caught in the Frozen Cove may bring shiny Manaphy; and shiny Keldeo comes as a gift once you have all three Swords’ shinies. The shiny arrives in the lobby’s Gift.',
+            es: 'Los que nunca aparecen shiny lo consiguen por su propio camino, también 1 de cada 8: con Kubfu, el último piso de la Torre del Dojo queda abierto; con Solgaleo y Lunala, siguen llegando Cosmogs; con Manaphy, cada Phione capturado en la Bahía Helada puede traer a Manaphy shiny; y Keldeo shiny llega de regalo cuando tengas el shiny de las tres Espadas. El shiny llega al Regalo del lobby.',
+            fr: 'Ceux qu’on ne croise jamais chromatiques l’obtiennent par leur propre chemin, aussi 1 sur 8 : avec Kubfu, le dernier étage de la Tour du Dojo reste ouvert ; avec Solgaleo et Lunala, les Cosmog continuent d’arriver ; avec Manaphy, chaque Phione capturé dans la Crique Gelée peut amener Manaphy chromatique ; et Keldeo chromatique arrive en cadeau quand tu as le chromatique des trois Épées. Le chromatique arrive dans le Cadeau du lobby.',
+            zh: '從不以異色出現的，就靠自己的路線拿到異色，同樣是 8 分之 1：有了 Kubfu，道館之塔的最後一層會繼續開放；有了 Solgaleo 和 Lunala，Cosmog 會繼續到來；有了 Manaphy，在冰封海灣每捕捉一隻 Phione 都可能帶來異色 Manaphy；集齊三把劍的異色後，異色 Keldeo 會以禮物送達。異色會送到大廳的禮物裡。',
           },
         ],
       },

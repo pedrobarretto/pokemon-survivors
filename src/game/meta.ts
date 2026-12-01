@@ -481,13 +481,14 @@ const settle = (save: Save, m: Progress, a: Medals, eggRoom: number) => {
  * Records a run (or what changed since `before`, the snapshot already recorded
  * for it) into the missions, lifetime records, clears, the Caça aos Fantasmas,
  * the TM shelf's list of TMs found in runs and Cosmog (by the hour of `date`
- * on the device's clock, `recordCosmog`), and pays the rewards. `save`
- * already has the run's Pokédex log; `eggRoom` is how many reward eggs the run
- * can still take (`EGGS.perRun` minus the eggs it found or got already).
+ * on the device's clock, `recordCosmog`, with `cosmogRoll` for a shiny), and
+ * pays the rewards. `save` already has the run's Pokédex log; `eggRoom` is how
+ * many reward eggs the run can still take (`EGGS.perRun` minus the eggs it
+ * found or got already).
  */
-export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | null, date: Date, eggRoom: number = EGGS.perRun) => {
+export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | null, date: Date, eggRoom: number = EGGS.perRun, cosmogRoll = 1) => {
   const m = recordMissions(save.missions, summary, before, date)
-  const cosmog = recordCosmog(save.paths.cosmog, { time: summary.time, victory: summary.victory, rift: summary.legends.length > 0 }, date.getHours(), before === null)
+  const cosmog = recordCosmog(save.paths.cosmog, { time: summary.time, victory: summary.victory, rift: summary.legends.length > 0 }, date.getHours(), before === null, cosmogRoll)
   const ticked = {
     ...save,
     clears: addClear(save.clears, summary),
