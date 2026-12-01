@@ -203,6 +203,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Golpes', en: 'Moves', es: 'Movimientos', fr: 'Capacités', zh: '招式' },
+        notes: [
+          {
+            pt: 'Venom Drench (linha do Skrelp) com a Divisão: os dois projéteis que saem do acerto causavam dano infinito e derrubavam qualquer inimigo, chefes incluídos. Agora causam 55% do dano do glob, como a Divisão de qualquer outro golpe, e não crescem mais com a distância.',
+            en: 'Venom Drench (Skrelp’s line) with Split: the two shots that fan out from the hit dealt infinite damage and took down any foe, bosses included. They now deal 55% of the glob’s damage, like any other move’s Split, and no longer grow with distance.',
+            es: 'Venom Drench (línea de Skrelp) con División: los dos proyectiles que salen del impacto hacían daño infinito y derribaban a cualquier enemigo, jefes incluidos. Ahora hacen el 55% del daño del glóbulo, como la División de cualquier otro movimiento, y ya no crecen con la distancia.',
+            fr: 'Venom Drench (lignée de Skrelp) avec Division : les deux projectiles issus de l’impact infligeaient des dégâts infinis et abattaient n’importe quel ennemi, boss compris. Ils infligent désormais 55 % des dégâts du globule, comme la Division de toute autre capacité, et ne grossissent plus avec la distance.',
+            zh: 'Venom Drench（Skrelp 一族）帶分裂時：命中後分出的兩發投射物會造成無限傷害，任何敵人都一擊倒下，首領也不例外。現在它們造成毒液球 55% 的傷害，和其他招式的分裂一樣，也不再隨距離變大。',
+          },
+        ],
+      },
     ],
   },
   {
