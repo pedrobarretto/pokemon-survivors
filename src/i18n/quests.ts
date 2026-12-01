@@ -109,6 +109,11 @@ const pt = {
       levelLocked: (n: number, need: number) => `Capture ${need} lendários (${n}/${need})`,
     },
     gifts: { swords: 'Por conquistar o respeito das três Espadas da Justiça', creation: 'Por capturar Dialga e Palkia: o tempo e o espaço' },
+    /** A legend caught again while its shiny is still to come (a Sword, a Regi of the Ruins, Kubfu's floor, a Cosmog grown): nothing new; and its shiny unlocked, waiting in the lobby's Gift. */
+    hunt: {
+      again: (name: string) => `*${name}* já está com você: nada novo desta vez. O _shiny_ ainda pode aparecer.`,
+      shinyGift: (name: string) => `*${name} shiny* liberado! Ele está no Presente do lobby, e o normal continua com você.`,
+    },
     roam: {
       sighted: (name: string, pct: number) => `*${name}* apareceu por perto! Ele foge quando você chega perto, mas o HP que você tirar fica guardado (${pct}%).`,
       fled: (name: string, pct: number) => `*${name}* fugiu… Ainda tem _${pct}%_ do HP. Ele volta em outra partida.`,
@@ -246,6 +251,10 @@ const en: typeof pt = {
       levelLocked: (n: number, need: number) => `Catch ${need} legends (${n}/${need})`,
     },
     gifts: { swords: 'For earning the respect of all three Swords of Justice', creation: 'For catching Dialga and Palkia: time and space' },
+    hunt: {
+      again: (name: string) => `*${name}* is already yours: nothing new this time. Its _shiny_ may still come.`,
+      shinyGift: (name: string) => `*Shiny ${name}* unlocked! It’s waiting in the lobby’s Gift, and you keep the normal one.`,
+    },
     roam: {
       sighted: (name: string, pct: number) => `*${name}* showed up nearby! It flees when you get close, but the HP you take stays taken (${pct}%).`,
       fled: (name: string, pct: number) => `*${name}* fled… It still has _${pct}%_ of its HP. It’ll be back in another run.`,
@@ -379,6 +388,10 @@ const es: typeof pt = {
       levelLocked: (n: number, need: number) => `Captura ${need} legendarios (${n}/${need})`,
     },
     gifts: { swords: 'Por ganarte el respeto de las tres Espadas de la Justicia', creation: 'Por capturar a Dialga y a Palkia: el tiempo y el espacio' },
+    hunt: {
+      again: (name: string) => `*${name}* ya es tuyo: nada nuevo esta vez. Su _shiny_ todavía puede salir.`,
+      shinyGift: (name: string) => `¡*${name} shiny* desbloqueado! Te espera en el Regalo del lobby, y el normal se queda contigo.`,
+    },
     roam: {
       sighted: (name: string, pct: number) => `¡*${name}* apareció cerca! Huye cuando te acercas, pero la vida que le quitas se queda (${pct}%).`,
       fled: (name: string, pct: number) => `*${name}* huyó… Aún tiene _${pct}%_ de su vida. Volverá en otra partida.`,
@@ -512,6 +525,10 @@ const fr: typeof pt = {
       levelLocked: (n: number, need: number) => `Capture ${need} légendaires (${n}/${need})`,
     },
     gifts: { swords: 'Pour avoir gagné le respect des trois Épées de la Justice', creation: 'Pour avoir capturé Dialga et Palkia : le temps et l’espace' },
+    hunt: {
+      again: (name: string) => `*${name}* est déjà à toi : rien de nouveau cette fois. Son _chromatique_ peut encore venir.`,
+      shinyGift: (name: string) => `*${name} chromatique* débloqué ! Il t’attend dans le Cadeau du lobby, et tu gardes le normal.`,
+    },
     roam: {
       sighted: (name: string, pct: number) => `*${name}* est apparu tout près ! Il fuit quand tu approches, mais les PV que tu lui retires restent retirés (${pct} %).`,
       fled: (name: string, pct: number) => `*${name}* s’est enfui… Il lui reste _${pct} %_ de ses PV. Il reviendra dans une autre partie.`,
@@ -645,6 +662,10 @@ const zh: typeof pt = {
       levelLocked: (n: number, need: number) => `捕捉${need}隻傳說寶可夢（${n}/${need}）`,
     },
     gifts: { swords: '贏得三把正義之劍的認可', creation: '捕捉了 Dialga 與 Palkia：時間與空間' },
+    hunt: {
+      again: (name: string) => `*${name}* 已經是你的了：這次沒有新東西。牠的_異色_還有機會出現。`,
+      shinyGift: (name: string) => `*異色${name}* 解鎖了！牠在大廳的禮物裡等你，一般的也還是你的。`,
+    },
     roam: {
       sighted: (name: string, pct: number) => `*${name}* 出現在附近！你一靠近牠就逃走，但你打掉的HP會保留下來（${pct}%）。`,
       fled: (name: string, pct: number) => `*${name}* 逃走了…還剩 _${pct}%_ 的HP。牠會在另一局再出現。`,
