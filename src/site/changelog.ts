@@ -360,6 +360,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Golpes em dupla', en: 'Duo moves', es: 'Movimientos dúo', fr: 'Capacités duo', zh: '合體招式' },
+        notes: [
+          {
+            pt: 'Quando dá para fazer o mesmo golpe em dupla com mais de um par dos seus golpes (dois golpes de Fogo no máximo e um de Planta, por exemplo), tocar na carta do duo agora pergunta quais golpes ele gasta, mostrando o par que sai, o duo que entra e o que fica. Antes o jogo gastava sozinho os mais fracos. Com um par só, nada muda, e Voltar devolve as cartas como estavam.',
+            en: 'When more than one pair of your moves can make the same duo move (two maxed Fire moves and a Grass one, say), tapping the duo card now asks which moves it spends, showing the pair that goes, the duo that comes and what stays. Before, the game spent the weakest ones on its own. With a single pair nothing changes, and Back returns the cards as they were.',
+            es: 'Cuando se puede hacer el mismo movimiento dúo con más de un par de tus movimientos (dos de Fuego al máximo y uno de Planta, por ejemplo), tocar la carta del dúo ahora pregunta qué movimientos gasta, mostrando el par que se va, el dúo que entra y lo que se queda. Antes el juego gastaba solo los más débiles. Con un solo par nada cambia, y Volver devuelve las cartas como estaban.',
+            fr: 'Quand plusieurs paires de vos capacités peuvent donner la même capacité duo (deux capacités Feu au maximum et une Plante, par exemple), toucher la carte du duo demande maintenant lesquelles il consomme, en montrant la paire qui part, le duo qui arrive et ce qui reste. Avant, le jeu consommait tout seul les plus faibles. Avec une seule paire, rien ne change, et Retour rend les cartes telles qu’elles étaient.',
+            zh: '當你有不只一組招式能合成同一個合體招式時（例如兩招滿級的火屬性和一招草屬性），點選合體卡片現在會問要用掉哪兩招，並顯示用掉的兩招、合成的招式和留下來的招式。以前遊戲會自己用掉最弱的。只有一組時什麼都不變，按「返回」會回到原本的卡片。',
+          },
+        ],
+      },
     ],
   },
   {

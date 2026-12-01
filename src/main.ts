@@ -48,7 +48,7 @@ import { REGIONS, STARTER_IDS, STARTERS, type StarterId } from './data/starters'
 import { nextIsOfficial } from './game/attempt'
 import { challengeStart, type Challenge } from './game/challenge'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE, PLAYABLE_IDS, type HatchlingId, type PlayableId } from './data/hatchlings'
-import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, LEGENDS, ROAMER_IDS, type LegendId } from './data/legends'
+import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, LEGENDS, legendSignature, ROAMER_IDS, type LegendId } from './data/legends'
 import { accountHandle, accountState, accountsEnabled, accountUserId, backFromSignIn, devEmailCodes, giftInbox, onAccountChange, signIn, stageGifts, stageSyncedSave, startAccount, syncSave } from './account'
 import { devCandyGoal, startCandyGoal } from './candyGoal'
 import { devFestival, festivalView, startFestival } from './festival'
@@ -97,7 +97,7 @@ import { NO_RANKS } from './game/meta'
 import { COSMOG_DEX, PATH_FORMS, PATH_IDS, TOWERS, TRIALS, type TrialId } from './data/legendPaths'
 import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, retakeFloor, ruinsRun, runPieces, templeRun } from './game/legendPaths'
 import { FIELD, FIELD_MISSION_KINDS, TOGEPI_DEX, type FieldMissionKind } from './game/fieldMissionRules'
-import { advancePhase, banishOffer, chooseOffer, createGame, offerAbilities, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
+import { advancePhase, banishOffer, chooseOffer, createGame, offerAbilities, pairDuo, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
 import { applyBuild, setDummies, setLens, startTraining } from './game/training'
 import { buildOf } from './game/builds'
 import { TRAINING } from './data/training'
@@ -236,6 +236,8 @@ import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
 import { confirmDialog, flashScreen, levelUp, pauseMenu, results, textBox, type Screen } from './ui/screens'
 import { itemSwap } from './ui/itemSwap'
+import { duoPair } from './ui/duoPair'
+import { duoPairs } from './game/duoRules'
 import { dropItem, needsSwap } from './game/itemDrop'
 import { abilityPick, branchPick } from './ui/abilityPick'
 import { tmPick } from './ui/tmPick'
@@ -2398,12 +2400,33 @@ const syncOverlay = (r: Run) => {
   const drop = (index: number) =>
     c ? c.team.drop(index) : r.training ? dropItem(g, index) : (recordEvent(r.recorder, ['drop', index]), dropItem(g, index))
   // A pick: solo it plays on the spot (and goes into the replay); co-op sends it with the screen's round (`ui/teamLayer.ts`).
-  const take = (offer: Offer) => {
+  // A duo card may carry the pair of moves the player chose (`pairDuo`); the first pair is the card's own, sent as a plain pick.
+  const take = (offer: Offer, pair = 0) => {
     runMoment('pick')
-    return c ? c.team.pick(me, offer) : (recordEvent(r.recorder, ['offer', me.offers.indexOf(offer)]), chooseOffer(g, offer))
+    const index = me.offers.indexOf(offer)
+    if (c) return c.team.pick(me, offer, pair > 0 ? pair : undefined)
+    if (pair <= 0) {
+      recordEvent(r.recorder, ['offer', index])
+      return chooseOffer(g, offer)
+    }
+    recordEvent(r.recorder, ['offer', index, pair])
+    pairDuo(g, index, pair)
+    chooseOffer(g, me.offers[index]!)
   }
   // A new item's card on a full build is a swap: which item goes first, then the pick (back reopens the cards).
   const pick = (offer: Offer) => {
+    // A duo more than one pair of moves can make asks which pair it spends (back reopens the cards).
+    const pairs = offer.kind === 'duo' ? duoPairs(me.moves, offer.to, legendSignature(me.starter)) : []
+    if (offer.kind === 'duo' && pairs.length > 1) {
+      r.overlay?.dispose()
+      r.overlay = duoPair(ui, input, g, offer.to, pairs, (pair) => {
+        if (pair !== null) return take(offer, pair)
+        r.shown = null
+        syncOverlay(r)
+      })
+      if (c) c.team.decorate(r.overlay, g, me, phase)
+      return
+    }
     if (!needsSwap(me, offer) || offer.kind !== 'item') return take(offer)
     r.overlay?.dispose()
     r.overlay = itemSwap(ui, input, g, offer.id, (index) => {

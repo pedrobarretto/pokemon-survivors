@@ -2,6 +2,7 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1138,6 +1139,7 @@ export const zh: Messages = {
   },
 
   itemDrop: ITEM_DROP_WORDS.zh,
+  duoPair: DUO_PAIR_WORDS.zh,
   support: SUPPORT_WORDS.zh,
   welcome: WELCOME_WORDS.zh,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */

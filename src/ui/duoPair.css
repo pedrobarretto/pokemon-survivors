@@ -1,0 +1,130 @@
+/* The duo pair picker (`ui/duoPair.ts`): which moves a duo fusion spends. Rows reuse the item swap's (`.swap-row`). */
+/* Over the HUD and the map's signs: on a phone the box fills the screen and a sign would cover its buttons. */
+.duo-pair {
+  z-index: 3;
+}
+
+.duo-pair .duo-pair-box {
+  max-width: min(520px, 94vw);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border-color: #e0a020;
+  box-shadow: 0 0 0 2px #503010, 0 0 22px rgba(248, 208, 48, 0.35);
+}
+
+.duo-pair-incoming {
+  background: var(--dk-wash-gold, #fff4c0);
+  border-color: #e0a020;
+}
+
+.duo-pair-incoming b {
+  font-weight: normal;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.duo-pair-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.duo-pair-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 3px;
+}
+
+.duo-pair-row.selected,
+.duo-pair-row:hover {
+  border-color: #e0a020;
+  background: var(--dk-wash-gold, #fff8d8);
+}
+
+.duo-pair-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.duo-pair-move,
+.duo-pair-to {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.duo-pair-move .tag {
+  margin-left: 4px;
+}
+
+.duo-pair-move img,
+.duo-pair-to img {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.duo-pair-to b {
+  font-weight: normal;
+  color: color-mix(in srgb, #a05800 var(--dk-lift, 100%), #fff);
+}
+
+.duo-pair-plus,
+.duo-pair-arrow {
+  font-size: 18px;
+  color: var(--dk-ink-3, #808898);
+}
+
+.duo-pair-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--dk-ink-3, #707088);
+}
+
+.duo-pair-usual {
+  padding: 2px 4px 1px;
+  border-radius: 3px;
+  color: #fff;
+  background: #a05800;
+}
+
+.duo-pair .swap-note {
+  font-size: 15px;
+  color: var(--dk-ink-3, #808898);
+}
+
+/* A phone held upright: the duo goes under the pair. */
+@media (max-width: 420px) {
+  .duo-pair-row {
+    grid-template-columns: 1fr;
+  }
+  .duo-pair-arrow {
+    display: none;
+  }
+}
+
+/* On its side: the note and the hint go so the rows fit. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .duo-pair .duo-pair-box {
+    padding: 8px 14px;
+    gap: 5px;
+  }
+  .duo-pair .swap-note,
+  .duo-pair .hint,
+  .duo-pair .swap-prompt {
+    display: none;
+  }
+}
