@@ -2,6 +2,7 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1352,6 +1353,7 @@ export const pt = {
   },
 
   itemDrop: ITEM_DROP_WORDS.pt,
+  duoPair: DUO_PAIR_WORDS.pt,
   support: SUPPORT_WORDS.pt,
   welcome: WELCOME_WORDS.pt,
   tutorial: TUTORIAL_WORDS.pt,

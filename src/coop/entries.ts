@@ -19,7 +19,8 @@ export type Input =
   | { k: 'move'; code: number; sample: number }
   | { k: 'special'; sample: number }
   | { k: 'mega' | 'tera' | 'lunge' }
-  | { k: 'pick'; screen: PickScreen; round: number; index: number }
+  /** `pair`: the moves a duo card spends, when the player chose (`pairDuo`); sent after the nonce, so older entries read the same. */
+  | { k: 'pick'; screen: PickScreen; round: number; index: number; pair?: number }
   | { k: 'reroll' | 'skip'; round: number }
   | { k: 'banish'; round: number; index: number }
   /** Largar item: the held item at `index` goes (`game/itemDrop.ts`). */
@@ -60,7 +61,7 @@ export const inputValues = (i: Input, nonce = 0): Scalar[] => {
     case 'emote':
       return []
     case 'pick':
-      return [i.screen, i.round, i.index, nonce]
+      return i.pair === undefined ? [i.screen, i.round, i.index, nonce] : [i.screen, i.round, i.index, nonce, i.pair]
     case 'reroll':
     case 'skip':
       return [i.round, nonce]
@@ -103,6 +104,7 @@ export const toTickEntry = (e: Entry, slots: ReadonlyMap<number, number>): TickE
       raw.screen = a
       raw.round = b
       raw.index = c
+      if (e[6] !== undefined) raw.pair = e[6]
       break
     case 'reroll':
     case 'skip':

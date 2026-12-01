@@ -13,7 +13,7 @@ import { parseTmList, type ShelfTm } from './tmShelf'
 import { isDifficulty, type Difficulty } from './difficulty'
 import { continueEndless } from './endlessSystem'
 import { dropItem } from './itemDrop'
-import { banishOffer, chooseOffer, createGame, rerollOffers, skipLevelUp, step } from './game'
+import { banishOffer, chooseOffer, createGame, pairDuo, rerollOffers, skipLevelUp, step } from './game'
 import { UPGRADE_IDS, UPGRADES, type Ranks } from './meta'
 import { LEGEND_HORDE } from './legend'
 import { isRecord, wholeNumber } from './parse'
@@ -119,6 +119,8 @@ type Press = 'special' | 'mega' | 'tera' | 'lunge'
 export type ReplayEvent =
   | readonly [tick: number, kind: Press | 'reroll' | 'skip' | 'endless']
   | readonly [tick: number, kind: 'offer' | 'banish' | 'drop', index: number]
+  /** A duo card picked with the pair of moves it spends (`duoPairs`, `pairDuo`): only when the player chose one other than the first. */
+  | readonly [tick: number, kind: 'offer', index: number, pair: number]
   | readonly [tick: number, kind: 'view', w: number, h: number]
 
 /**
@@ -207,6 +209,7 @@ export const parseView = (w: unknown, h: unknown) =>
 export const parseEvent = (raw: unknown): ReplayEvent | null => {
   if (!Array.isArray(raw) || !isWhole(raw[0])) return null
   const [tick, kind, a, b] = raw
+  if (kind === 'offer' && b !== undefined) return isWhole(a) && a < 8 && isWhole(b) && b < 64 ? [tick, kind, a, b] : null
   if (kind === 'offer' || kind === 'banish' || kind === 'drop') return isWhole(a) && a < 8 ? [tick, kind, a] : null
   if (kind === 'view') {
     const view = parseView(a, b)
@@ -338,6 +341,7 @@ const applyEvent = (g: Game, e: ReplayEvent) => {
     case 'lunge':
       return
     case 'offer': {
+      if (e.length === 4) pairDuo(g, e[2], e[3])
       const offer = g.player.offers[e[2]]
       if (offer) chooseOffer(g, offer)
       return

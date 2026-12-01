@@ -108,10 +108,10 @@ export const createTeamLayer = (root: HTMLElement, input: Input, driver: CoopDri
   }
 
   /** A card picked on this player's screen, sent with that screen's round (read now); the screen closes until the round moves. */
-  const pick = (self: Player, offer: Offer) => {
+  const pick = (self: Player, offer: Offer, pair?: number) => {
     const index = self.offers.indexOf(offer)
     if (index < 0 || !onScreen(self)) return
-    driver.send({ kind: 'pick', screen: self.phase as PickScreen, round: self.round, index })
+    driver.send({ kind: 'pick', screen: self.phase as PickScreen, round: self.round, index, ...(pair !== undefined && { pair }) })
     sent = self.round
   }
 
