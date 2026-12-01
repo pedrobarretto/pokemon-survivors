@@ -3,7 +3,7 @@ import type { PlayableId } from '../data/hatchlings'
 import { ENEMIES } from '../data/enemies'
 import { RUINS_LEGENDS, type RuinsRegi } from '../data/legends'
 import { spawnMapEvent } from '../game/mapEvents'
-import { NO_COSMOG } from '../game/legendPaths'
+import { NO_COSMOG, type CosmogLegend } from '../game/legendPaths'
 import type { Game } from '../game/types'
 import { loadSpecies } from '../render/sprites'
 import { DEV_SHINY_CORE } from './pathRun'
@@ -48,9 +48,15 @@ export const pathDevTools = (game: () => Game | undefined, open: { menu: (id: Pl
     cube: (cells: number = ZYGARDE.cells, cores: number = ZYGARDE.cores) => setPaths({ cells, cores }),
     /** `ps.nuts(399)` sets Meltan's Hex Nuts (`ps.nuts()`: enough for Melmetal). */
     nuts: (n: number = MELTAN.nuts) => setPaths({ nuts: n }),
-    /** `ps.cosmog(10, 7)` finishes Cosmog's research and sets its counted runs and how many were by day (`ps.cosmog('reset')` takes it back). */
-    cosmog: (runs: number | 'reset' = 0, sun: number = 0) =>
-      setPaths({ cosmog: runs === 'reset' ? NO_COSMOG : { research: [...COSMOG.research], runs, sun: Math.min(sun, runs), moon: Math.max(0, runs - sun), raised: loadSave().paths.cosmog.raised } }),
+    /**
+     * `ps.cosmog(10, 7)` finishes Cosmog's research and sets its counted runs and how many were by day (`ps.cosmog('reset')` takes it back);
+     * a third argument sets the legends raised (`ps.cosmog(23, 23, ['solgaleo', 'lunala'])`: the next 5-minute run grows a Cosmog back for a shiny).
+     */
+    cosmog: (runs: number | 'reset' = 0, sun: number = 0, raised?: readonly CosmogLegend[]) => {
+      const c = loadSave().paths.cosmog
+      const kept = raised ?? c.raised
+      return setPaths({ cosmog: runs === 'reset' ? NO_COSMOG : { research: [...COSMOG.research], runs, sun: Math.min(sun, runs), moon: Math.max(0, runs - sun), raised: kept, shiny: c.shiny.filter((l) => kept.includes(l)) } })
+    },
     /** `ps.paths('zygarde')` opens a path's sheet (`zygarde`, `cosmog`, `kubfu`, `meltan`, `regigigas`); `ps.paths('zygarde', 'menu')` the partner select's Lendários tab on that legend instead. */
     paths: (path: PathId = 'zygarde', where: 'sheet' | 'menu' = 'sheet') => {
       if (where === 'sheet') return open.sheet(path)

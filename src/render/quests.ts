@@ -227,7 +227,7 @@ export const drawQuestAir = (ctx: Ctx, g: Game, t: number) => {
   const d = g.quests.duel
   if (d?.stage === 'waiting') {
     // Asking for them keeps them streaming in (a puff of dust until they land).
-    const s = sprites(ENEMIES[d.sword].dex)
+    const s = sprites(ENEMIES[d.sword].dex, d.shiny === true)
     const sx = d.x
     const sy = d.y - 36
     blitEllipse(ctx, Math.max(6, Math.round(s.bodyW * 0.6)), 3, 'rgba(10,8,30,0.4)', sx, sy)

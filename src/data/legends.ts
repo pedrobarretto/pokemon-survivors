@@ -101,6 +101,9 @@ export type LakeId = (typeof LAKE_TRIO)[number]
 export const isLakeLegend = (id: string): id is LakeId => LAKE_TRIO.some((l) => l === id)
 export type SwordId = (typeof SWORDS)[number]
 
+/** Whether a legend is one of the Swords of Justice. */
+export const isSword = (id: string): id is SwordId => SWORDS.some((s) => s === id)
+
 /**
  * Regieleki and Regidrago, out of the Ruínas da Decisão (Crown Tundra's
  * Split-Decision Ruins): once Regigigas is captured its temple may bring the
