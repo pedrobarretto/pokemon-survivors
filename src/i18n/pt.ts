@@ -1462,6 +1462,8 @@ export const pt = {
     evolvedFrom: 'Evoluiu de',
     /** The line on a move an ability boosts (the ability's icon marks it on the slots and cards too). */
     boosted: (ability: string) => `${ability} fortalece este golpe`,
+    /** An evolved or duo move's heal on hit, kept from the move it came from (`healInherit.ts`). */
+    inheritedHeal: (pct: number) => `+ cura ${pct}% do dano`,
   },
 
   settings: {

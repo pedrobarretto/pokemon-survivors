@@ -824,6 +824,7 @@ export const VERB_EVOLVED_MOVES = {
     type: 'flying',
     base: stats({ damage: 36, cooldown: 1.3, amount: 2, knockback: 70 }),
     upgrades: [{ damage: 9 }, { amount: 1 }, { cooldown: -0.2 }, { amount: 1, damage: 9 }],
+    drain: OBLIVION.drain,
     fire: (g, s, owned) => oblivionWing(g, s, owned),
   },
   skyUppercut: {

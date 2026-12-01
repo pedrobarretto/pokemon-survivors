@@ -28,13 +28,6 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     title: { pt: 'Megas sem sprite, Dialga sem engasgos e pontes da Zona Safári', en: 'Megas without a sprite, Dialga without stutters, and Safari Zone bridges', es: 'Megas sin sprite, Dialga sin tirones y puentes de la Zona Safari', fr: 'Méga sans sprite, Dialga sans saccades et ponts du Parc Safari', zh: '沒有圖像的超級進化、不再卡頓的 Dialga，以及狩獵地帶的橋' },
     highlights: [
       {
-        pt: 'Último dia da Black Friday: o Kecleon conta no lobby o que as gemas compram (skins, chapéus, rastros, títulos, placas e efeitos da Arena, tudo só visual) e lembra dos +50% de gemas em todo pacote pago, pelo mesmo preço. Um card no Hoje mostra o tempo que falta.',
-        en: 'Last day of Black Friday: Kecleon tells you in the lobby what gems buy (skins, hats, trails, titles, name plates and Arena effects, all looks only) and reminds you of +50% gems on every paid pack, for the same price. A card in Today shows the time left.',
-        es: 'Último día del Black Friday: Kecleon te cuenta en el lobby lo que compran las gemas (skins, sombreros, rastros, títulos, placas y efectos de la Arena, todo visual) y recuerda el +50% de gemas en todo paquete pagado, al mismo precio. Una tarjeta en Hoy muestra el tiempo que queda.',
-        fr: 'Dernier jour du Black Friday : Kecleon raconte dans le lobby ce que les gemmes achètent (skins, chapeaux, traînées, titres, plaques et effets de l’Arène, que du style) et rappelle les +50 % de gemmes sur chaque pack payant, au même prix. Une carte dans Aujourd’hui montre le temps restant.',
-        zh: '黑色星期五最後一天：Kecleon 在大廳告訴你寶石可以買什麼（造型皮膚、帽子、軌跡、稱號、名牌和競技場特效，全是外觀），並提醒所有付費寶石包多送 50%，價錢不變。「今日」裡的卡片會顯示剩下的時間。',
-      },
-      {
         pt: 'As Megas que ainda não têm sprite no PMD SpriteCollab (como Mega Venusaur e Mega Blaziken) ganharam uma aura arco-íris nos pés enquanto duram, e um aviso ao Mega Evoluir e na aba Mega da seleção de parceiro explica que elas ainda usam a aparência normal.',
         en: 'Megas with no PMD SpriteCollab sprite yet (like Mega Venusaur and Mega Blaziken) now get a rainbow aura at their feet while they last, and a notice as they Mega Evolve and in the partner select’s Mega tab says they still use the regular look.',
         es: 'Las Megas que aún no tienen sprite en PMD SpriteCollab (como Mega Venusaur y Mega Blaziken) ahora tienen un aura arcoíris a sus pies mientras duran, y un aviso al megaevolucionar y en la pestaña Mega de la selección de compañero explica que aún usan la apariencia normal.',
@@ -68,6 +61,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         es: 'Los legendarios que solo aparecían una vez ahora tienen camino al shiny después de capturarlos, 1 de cada 8: las Espadas de la Justicia siguen en duelo, Regieleki y Regidrago siguen en las Ruinas, la Torre de Kubfu y Cosmog continúan, y el Phione de la Bahía Helada trae a Manaphy shiny.',
         fr: 'Les légendaires qu’on ne croisait qu’une fois ont maintenant un chemin vers leur chromatique après la capture, 1 sur 8 : les Épées de la Justice continuent les duels, Regieleki et Regidrago restent dans les Ruines, la Tour de Kubfu et Cosmog continuent, et le Phione de la Crique Gelée amène Manaphy chromatique.',
         zh: '只會出現一次的傳說寶可夢，收服後也有拿到異色的路了，機率 8 分之 1：正義之劍會繼續決鬥，Regieleki 和 Regidrago 會繼續待在遺跡，Kubfu 的塔和 Cosmog 也會繼續，冰封海灣的 Phione 會帶來異色 Manaphy。',
+      },
+      {
+        pt: 'Golpes que evoluem ou viram duo não perdem mais a cura: se o golpe base curava ao acertar (o fork de cura ou a cura do próprio golpe), o novo golpe cura a mesma % do dano. Ex.: Whirlpool com cura vira um Surf que cura 20% do dano.',
+        en: 'Moves that evolve or fuse into a duo no longer lose their healing: if the base move healed on hit (its healing fork or the move’s own), the new move heals the same % of damage. E.g. a healing Whirlpool becomes a Surf that heals 20% of damage.',
+        es: 'Los movimientos que evolucionan o se vuelven dúo ya no pierden la curación: si el movimiento base curaba al acertar (la bifurcación de curación o la del propio movimiento), el nuevo cura el mismo % del daño. Ej.: Whirlpool con curación se vuelve un Surf que cura 20% del daño.',
+        fr: 'Les capacités qui évoluent ou deviennent duo ne perdent plus leur soin : si la capacité de base soignait en touchant (la branche de soin ou son propre soin), la nouvelle soigne le même % des dégâts. Ex. : un Whirlpool qui soigne devient un Surf qui soigne 20 % des dégâts.',
+        zh: '進化或融合成雙重招式的招式不會再失去回復效果：如果原本的招式命中時會回復（回復分支或招式本身的回復），新招式會回復同樣百分比的傷害。例如：有回復的 Whirlpool 會變成回復 20% 傷害的 Surf。',
       },
     ],
     changes: [
@@ -176,6 +176,20 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Stone Axe ya no limita sus astillas a 16 en el suelo: cada astilla se queda los 5 s (6 s desde el Nv 4) que muestra su tarjeta, así que los objetos que suman cantidad o acortan la recarga ahora dejan más astillas a la vez. La mejora del Nv 4 ahora da +1 s en vez de +4 s, que el límite nunca dejaba valer.',
             fr: 'Stone Axe ne limite plus ses éclats à 16 au sol : chaque éclat reste les 5 s (6 s dès le Nv 4) qu’indique sa carte, donc les objets qui ajoutent des projectiles ou raccourcissent la recharge laissent maintenant plus d’éclats à la fois. L’amélioration du Nv 4 donne +1 s au lieu de +4 s, que la limite ne laissait jamais compter.',
             zh: 'Stone Axe 地上的碎石不再有 16 個的上限：每塊碎石都會停留卡片上寫的 5 秒（Lv 4 起 6 秒），所以增加數量或縮短冷卻的道具現在能讓更多碎石同時留在場上。Lv 4 的強化改為 +1 秒，取代以前被上限抵消的 +4 秒。',
+          },
+          {
+            pt: 'A cura herdada é a do golpe base: a do fork de cura ou a do próprio golpe (como Giga Drain ou Bitter Blade). Num duo, vale a maior entre os dois golpes, sem somar; se o golpe novo já cura por conta própria, vale a maior das duas. Os outros efeitos do golpe base (ricochete, explosão, rastro…) não passam.',
+            en: 'The healing carried over is the base move’s: its healing fork’s or the move’s own (like Giga Drain or Bitter Blade). In a duo, the greater of the two moves counts, not their sum; if the new move already heals on its own, the greater of the two counts. The base move’s other effects (bounce, blast, trail…) don’t carry over.',
+            es: 'La curación heredada es la del movimiento base: la de su bifurcación de curación o la del propio movimiento (como Giga Drain o Bitter Blade). En un dúo vale la mayor de los dos movimientos, sin sumar; si el nuevo ya cura por su cuenta, vale la mayor de las dos. Los demás efectos del movimiento base (rebote, explosión, rastro…) no pasan.',
+            fr: 'Le soin hérité est celui de la capacité de base : celui de sa branche de soin ou le sien propre (comme Giga Drain ou Bitter Blade). Dans un duo, c’est le plus grand des deux qui compte, sans les additionner ; si la nouvelle capacité soigne déjà d’elle-même, c’est le plus grand des deux. Les autres effets de la capacité de base (rebond, explosion, traînée…) ne passent pas.',
+            zh: '繼承的是原本招式的回復：回復分支的，或招式本身的（例如 Giga Drain 或 Bitter Blade）。雙重招式取兩個招式中較高的那個，不會相加；如果新招式本身就會回復，也是取兩者中較高的。原本招式的其他效果（彈射、爆炸、軌跡…）不會繼承。',
+          },
+          {
+            pt: 'A cura herdada segue o mesmo teto por golpe de qualquer roubo de vida e cura pela metade no Pesadelo. A descrição do golpe evoluído ou do duo mostra a cura que ele herdou.',
+            en: 'The healing carried over follows the same per-move cap as any life drain, and heals half as much in Nightmare. The evolved or duo move’s description shows the healing it inherited.',
+            es: 'La curación heredada sigue el mismo tope por movimiento que cualquier robo de vida y cura la mitad en Pesadilla. La descripción del movimiento evolucionado o del dúo muestra la curación que heredó.',
+            fr: 'Le soin hérité suit le même plafond par capacité que tout vol de vie, et soigne moitié moins en Cauchemar. La description de la capacité évoluée ou du duo montre le soin hérité.',
+            zh: '繼承的回復和所有吸取一樣有每個招式的上限，在噩夢難度回復減半。進化招式或雙重招式的說明會顯示它繼承的回復。',
           },
         ],
       },
