@@ -149,6 +149,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Espadas da Justiça', en: 'Swords of Justice', es: 'Espadas de la Justicia', fr: 'Épées de la Justice', zh: '正義之劍' },
+        notes: [
+          {
+            pt: 'Os golpes que carregam o Pokémon (Flame Charge, Aqua Step, Quick Attack e os outros de investida) agora param no círculo onde a Espada da Justiça espera, como já paravam em portais, baús, acampamentos e na toca da Tera Raid. Antes, eles tiravam o Pokémon do círculo a cada uso e o duelo nunca começava, o que impedia capturar as três Espadas e, com elas, o Keldeo.',
+            en: 'Moves that carry your Pokémon (Flame Charge, Aqua Step, Quick Attack and the other lunges) now stop in the circle where a Sword of Justice waits, as they already did at portals, chests, camps and Tera Raid dens. Before, they hopped your Pokémon out of the circle on every use and the duel never started, which kept you from catching the three Swords and, with them, Keldeo.',
+            es: 'Los movimientos que llevan a tu Pokémon (Flame Charge, Aqua Step, Quick Attack y las otras embestidas) ahora se detienen en el círculo donde espera una Espada de la Justicia, como ya hacían en portales, cofres, campamentos y en la guarida de la Tera Raid. Antes sacaban a tu Pokémon del círculo en cada uso y el duelo nunca empezaba, lo que impedía capturar las tres Espadas y, con ellas, a Keldeo.',
+            fr: 'Les capacités qui emportent ton Pokémon (Flame Charge, Aqua Step, Quick Attack et les autres charges) s’arrêtent désormais dans le cercle où attend une Épée de la Justice, comme elles le faisaient déjà aux portails, aux coffres, aux campements et à l’antre de la Tera Raid. Avant, elles sortaient ton Pokémon du cercle à chaque utilisation et le duel ne commençait jamais, ce qui empêchait de capturer les trois Épées et, avec elles, Keldeo.',
+            zh: '會帶著寶可夢移動的招式（Flame Charge、Aqua Step、Quick Attack 和其他衝刺招式）現在會停在正義之劍等待的圓圈裡，就像在傳送門、寶箱、營地和太晶團體戰巢穴一樣。之前每次使用都會把寶可夢帶出圓圈，決鬥一直無法開始，導致無法捕捉三把正義之劍，也就拿不到 Keldeo。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Conexão', en: 'Connection', es: 'Conexión', fr: 'Connexion', zh: '連線' },
         notes: [
           {
