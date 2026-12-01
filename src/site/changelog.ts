@@ -56,11 +56,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '在狩獵地帶，幽暗沼澤中央小島的橋現在通到岸邊，可以走到四片草叢；沼澤的廣場只能從大門進去；所有保護區的橋上都不再有岩石或灌木。',
       },
       {
-        pt: 'Os rastros voltaram a aparecer na prévia da Boutique: na aba Loja, com as escolhas do dia ao lado, o Pokémon andava sem rastro nenhum. E agora eles aparecem também no Poké Realm, atrás de quem anda com um.',
-        en: 'Trails show again in the Boutique’s preview: on the Shop tab, with the day’s picks beside it, the Pokémon walked with no trail at all. And they now show in the Poké Realm too, behind whoever walks with one.',
-        es: 'Los rastros vuelven a aparecer en la vista previa de la Boutique: en la pestaña Tienda, con las elecciones del día al lado, el Pokémon caminaba sin ningún rastro. Y ahora también aparecen en el Poké Realm, detrás de quien camina con uno.',
-        fr: 'Les traînées réapparaissent dans l’aperçu de la Boutique : dans l’onglet Boutique, avec les choix du jour à côté, le Pokémon marchait sans aucune traînée. Et elles apparaissent maintenant aussi dans le Poké Realm, derrière ceux qui marchent avec une.',
-        zh: '精品服飾店預覽裡的軌跡又出現了：在商店分頁、旁邊有今日精選時，寶可夢走路完全沒有軌跡。現在 Poké Realm 裡也看得到軌跡，跟在裝備軌跡的人身後。',
+        pt: 'Boutique: os chapéus encaixam melhor de lado (em Onix, Eelektross, Galarian Linoone, Numel e Dondozo ficam na cabeça, não mais no meio das costas), e os rastros voltaram a aparecer na prévia da aba Loja e agora aparecem também no Poké Realm.',
+        en: 'Boutique: hats fit better from the side (on Onix, Eelektross, Galarian Linoone, Numel and Dondozo they sit on the head, not the middle of the back), and trails show again in the Shop tab’s preview and now in the Poké Realm too.',
+        es: 'Boutique: los sombreros encajan mejor de lado (en Onix, Eelektross, Galarian Linoone, Numel y Dondozo van en la cabeza, ya no en medio de la espalda), y los rastros vuelven a aparecer en la vista previa de la pestaña Tienda y ahora también en el Poké Realm.',
+        fr: 'Boutique : les chapeaux tiennent mieux de profil (sur Onix, Eelektross, Galarian Linoone, Numel et Dondozo, ils se posent sur la tête et non plus au milieu du dos), et les traînées réapparaissent dans l’aperçu de l’onglet Boutique et désormais aussi dans le Poké Realm.',
+        zh: '精品店：帽子從側面看更服貼了（Onix、Eelektross、Galarian Linoone、Numel、Dondozo 的帽子會戴在頭上，不再跑到背中間），商店分頁預覽裡的軌跡也又出現了，現在 Poké Realm 裡也看得到。',
       },
       {
         pt: 'Na Escavação, quando a conexão falha, a tela avisa “Reconectando…” e os golpes seguem sozinhos assim que a rede volta, sem perder nenhum.',
@@ -169,6 +169,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Stone Axe ya no limita sus astillas a 16 en el suelo: cada astilla se queda los 5 s (6 s desde el Nv 4) que muestra su tarjeta, así que los objetos que suman cantidad o acortan la recarga ahora dejan más astillas a la vez. La mejora del Nv 4 ahora da +1 s en vez de +4 s, que el límite nunca dejaba valer.',
             fr: 'Stone Axe ne limite plus ses éclats à 16 au sol : chaque éclat reste les 5 s (6 s dès le Nv 4) qu’indique sa carte, donc les objets qui ajoutent des projectiles ou raccourcissent la recharge laissent maintenant plus d’éclats à la fois. L’amélioration du Nv 4 donne +1 s au lieu de +4 s, que la limite ne laissait jamais compter.',
             zh: 'Stone Axe 地上的碎石不再有 16 個的上限：每塊碎石都會停留卡片上寫的 5 秒（Lv 4 起 6 秒），所以增加數量或縮短冷卻的道具現在能讓更多碎石同時留在場上。Lv 4 的強化改為 +1 秒，取代以前被上限抵消的 +4 秒。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Chapéus da Boutique', en: 'Boutique hats', es: 'Sombreros de la Boutique', fr: 'Chapeaux de la Boutique', zh: '精品店的帽子' },
+        notes: [
+          {
+            pt: 'De lado, o chapéu procura a cabeça perto do focinho: quando a cabeça emenda no corpo (cobras, peixes, quadrúpedes de corpo comprido, corcovas e bulbos atrás da cabeça), ele não se espalha mais pelas costas, e fica do tamanho da cabeça.',
+            en: 'From the side, the hat looks for the head near the snout: when the head runs into the body (serpents, fish, long-bodied quadrupeds, humps and bulbs behind the head), it no longer spreads over the back, and it’s sized to the head.',
+            es: 'De lado, el sombrero busca la cabeza cerca del hocico: cuando la cabeza se une al cuerpo (serpientes, peces, cuadrúpedos de cuerpo largo, jorobas y bulbos detrás de la cabeza), ya no se extiende por la espalda y queda del tamaño de la cabeza.',
+            fr: 'De profil, le chapeau cherche la tête près du museau : quand la tête se fond dans le corps (serpents, poissons, quadrupèdes au long corps, bosses et bulbes derrière la tête), il ne s’étale plus sur le dos et prend la taille de la tête.',
+            zh: '從側面看，帽子會在口鼻附近找頭：頭和身體連在一起時（蛇、魚、身體長的四足寶可夢、頭後面的駝峰或花苞），帽子不再攤在背上，大小也配合頭部。',
+          },
+          {
+            pt: 'Onix, Palkia e Dondozo ganharam ajuste à mão: o chapéu não cai mais no rosto do Onix nem do Dondozo, e o da Palkia deixou de ser do tamanho do corpo inteiro. A Stakataka não usa mais chapéu: ele caía no meio do muro.',
+            en: 'Onix, Palkia and Dondozo were fitted by hand: the hat no longer lands on Onix’s or Dondozo’s face, and Palkia’s is no longer as big as its whole body. Stakataka no longer wears hats: they landed in the middle of its wall.',
+            es: 'Onix, Palkia y Dondozo recibieron un ajuste a mano: el sombrero ya no cae en la cara de Onix ni de Dondozo, y el de Palkia ya no es del tamaño de todo su cuerpo. Stakataka ya no usa sombrero: caía en medio de su muro.',
+            fr: 'Onix, Palkia et Dondozo ont été ajustés à la main : le chapeau ne tombe plus sur le visage d’Onix ni de Dondozo, et celui de Palkia n’est plus aussi grand que tout son corps. Stakataka ne porte plus de chapeau : il tombait au milieu de son mur.',
+            zh: 'Onix、Palkia 和 Dondozo 經過手動調整：帽子不會再落到 Onix 和 Dondozo 的臉上，Palkia 的帽子也不再和整個身體一樣大。Stakataka 不再戴帽子：帽子會落在牆的中間。',
           },
         ],
       },

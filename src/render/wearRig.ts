@@ -7,7 +7,8 @@
  * - the seat: the skull's top, where a hat's opening rests once the thin
  *   parts above it (ears, horns, crests, leaf stalks) are opened away and the
  *   lobes an outline sets apart (a leaf, a bulb) are left out, as wide as the
- *   skull (not its ears or wings beside it);
+ *   skull (not its ears or wings beside it), and in profile no further back
+ *   than a head's length behind the snout (`HEAD_REACH`);
  * - the eyes (their box and centers) and the head's span at their line: no
  *   hat may cover them, and a hat's band stops short of them;
  * - the neck (the narrowest row under the chin) and the back (the body's axis
@@ -461,6 +462,13 @@ const topOf = (mask: Uint8Array, w: number, x: number, y0: number, colors?: { f:
   return { top, widest, span }
 }
 
+/**
+ * How far behind the snout (the mouth marker) a skull in profile may reach
+ * (`measure`): `perRow` px for each row from its top down to the mouth, never
+ * less than `min`; an opening that runs on `past` px or more behind it is cut there.
+ */
+export const HEAD_REACH = { perRow: 2.8, min: 10, past: 3 }
+
 /** The disk an opening rolls for a head `width` px wide: wider heads lose wider ears. */
 const diskFor = (width: number) => (width >= 9 ? 2 : 1)
 
@@ -540,6 +548,14 @@ export const measure = (
       const sp = spanAt(opened, w, ax, y)
       if (sp && (!wide || sp[1] - sp[0] > wide[1] - wide[0])) wide = sp
       if (y - top.top >= 6) break
+    }
+    // In profile, the skull ends a head's length behind the snout (the mouth marker): where the head runs on level
+    // into the back (a serpent, a long body, a bulb or a hump behind the head), the rest of the opening is back.
+    if (wide && (row === 2 || row === 6)) {
+      const reach = Math.max(HEAD_REACH.min, Math.round((my - top.top) * HEAD_REACH.perRow))
+      const end = mx - s * reach
+      if (s > 0 && end - wide[0] >= HEAD_REACH.past) wide = [Math.min(end, wide[1]), wide[1]]
+      if (s < 0 && wide[1] - end >= HEAD_REACH.past) wide = [wide[0], Math.max(end, wide[0])]
     }
     if (wide) {
       seatW = Math.max(5, wide[1] - wide[0] + 1)
