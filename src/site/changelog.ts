@@ -25,7 +25,7 @@ export type ChangelogUpdate = {
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
     date: '2026-11-30',
-    title: { pt: 'Pontes da Zona Safári', en: 'Safari Zone bridges', es: 'Puentes de la Zona Safari', fr: 'Ponts du Parc Safari', zh: '狩獵地帶的橋' },
+    title: { pt: 'Megas sem sprite mais fáceis de ver e pontes da Zona Safári', en: 'Megas without a sprite easier to spot, and Safari Zone bridges', es: 'Megas sin sprite más fáciles de ver y puentes de la Zona Safari', fr: 'Les Méga sans sprite se voient mieux, et les ponts du Parc Safari', zh: '沒有圖像的超級進化更容易辨認，以及狩獵地帶的橋' },
     highlights: [
       {
         pt: 'Último dia da Black Friday: o Kecleon conta no lobby o que as gemas compram (skins, chapéus, rastros, títulos, placas e efeitos da Arena, tudo só visual) e lembra dos +50% de gemas em todo pacote pago, pelo mesmo preço. Um card no Hoje mostra o tempo que falta.',
@@ -35,6 +35,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '黑色星期五最後一天：Kecleon 在大廳告訴你寶石可以買什麼（造型皮膚、帽子、軌跡、稱號、名牌和競技場特效，全是外觀），並提醒所有付費寶石包多送 50%，價錢不變。「今日」裡的卡片會顯示剩下的時間。',
       },
       {
+        pt: 'As Megas que ainda não têm sprite no PMD SpriteCollab (como Mega Venusaur e Mega Blaziken) ganharam uma aura arco-íris nos pés enquanto duram, e um aviso ao Mega Evoluir e na aba Mega da seleção de parceiro explica que elas ainda usam a aparência normal.',
+        en: 'Megas with no PMD SpriteCollab sprite yet (like Mega Venusaur and Mega Blaziken) now get a rainbow aura at their feet while they last, and a notice as they Mega Evolve and in the partner select’s Mega tab says they still use the regular look.',
+        es: 'Las Megas que aún no tienen sprite en PMD SpriteCollab (como Mega Venusaur y Mega Blaziken) ahora tienen un aura arcoíris a sus pies mientras duran, y un aviso al megaevolucionar y en la pestaña Mega de la selección de compañero explica que aún usan la apariencia normal.',
+        fr: 'Les Méga qui n’ont pas encore de sprite PMD SpriteCollab (comme Mega Venusaur et Mega Blaziken) ont maintenant une aura arc-en-ciel à leurs pieds tant qu’elles durent, et un message à la Méga-Évolution et dans l’onglet Méga de la sélection du partenaire explique qu’elles gardent l’apparence normale.',
+        zh: '還沒有 PMD SpriteCollab 圖像的超級進化（例如 Mega Venusaur 和 Mega Blaziken）持續期間，腳下會出現彩虹光環；超級進化時和夥伴選擇的超級進化分頁也會提示牠們仍使用一般外觀。',
+      },
+      {
         pt: 'No Brejo Sombrio da Zona Safári, a ponte da ilha do centro agora chega às margens: dá para atravessar dela para as quatro áreas de grama.',
         en: 'In the Safari Zone’s Gloomy Marsh, the center island’s bridge now reaches the shores: you can cross from it to all four grass areas.',
         es: 'En el Pantano Sombrío de la Zona Safari, el puente de la isla del centro ahora llega a las orillas: se puede cruzar desde ella a las cuatro zonas de hierba.',
@@ -42,18 +49,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '在狩獵地帶的幽暗沼澤，中央小島的橋現在通到岸邊了：可以從小島走到四片草叢。',
       },
       {
-        pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana.',
-        en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth.',
-        es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta.',
-        fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane.',
-        zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。',
-      },
-      {
-        pt: 'As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
-        en: 'Rocks and shrubs no longer show up on bridges or at their ends, in any preserve. In the Frozen Cove, the bridge no longer has a rock in the way.',
-        es: 'Las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva. En la Bahía Helada, el puente ya no tiene una piedra en medio del camino.',
-        fr: 'Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
-        zh: '岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
+        pt: 'A praça do brejo fica fechada pelas árvores: a entrada é pelo portão, e não dá mais para andar por dentro da mata ao lado da cabana. As pedras e arbustos não aparecem mais em cima das pontes nem nas pontas delas, em nenhuma reserva. Na Baía Gelada, a ponte não tem mais uma pedra no meio do caminho.',
+        en: 'The marsh’s plaza is closed off by the trees: you go in through the gate, and you can no longer walk through the woods beside the booth. Rocks and shrubs no longer show up on bridges or at their ends, in any preserve. In the Frozen Cove, the bridge no longer has a rock in the way.',
+        es: 'La plaza del pantano queda cerrada por los árboles: se entra por el portón, y ya no se puede caminar por dentro del bosque junto a la caseta. Las piedras y los arbustos ya no aparecen encima de los puentes ni en sus extremos, en ninguna reserva. En la Bahía Helada, el puente ya no tiene una piedra en medio del camino.',
+        fr: 'La place du marais est fermée par les arbres : on entre par le portail, et on ne peut plus marcher à travers le bois à côté de la cabane. Les rochers et les buissons n’apparaissent plus sur les ponts ni à leurs extrémités, dans aucune réserve. Dans la Crique Gelée, le pont n’a plus de rocher au milieu du passage.',
+        zh: '沼澤的廣場被樹林圍起來了：要從大門進去，也不能再穿過小屋旁的樹林。岩石和灌木不再出現在任何保護區的橋上或橋頭。在冰封海灣，橋中間不再有擋路的岩石。',
       },
       {
         pt: 'Os rastros voltaram a aparecer na prévia da Boutique: na aba Loja, com as escolhas do dia ao lado, o Pokémon andava sem rastro nenhum. E agora eles aparecem também no Poké Realm, atrás de quem anda com um.',
@@ -106,6 +106,16 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Mientras dure la promoción, una tarjeta animada en Hoy abre el mensaje de nuevo; desaparece sola cuando termina el Black Friday.',
             fr: 'Tant que l’offre dure, une carte animée dans Aujourd’hui rouvre le message ; elle disparaît d’elle-même à la fin du Black Friday.',
             zh: '優惠期間，「今日」裡會有一張動態卡片，可以再打開這則訊息；黑色星期五結束後它會自己消失。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Mega Evolução', en: 'Mega Evolution', es: 'Megaevolución', fr: 'Méga-Évolution', zh: '超級進化' },
+        notes: [
+          {
+            pt: 'As Megas que já têm sprite próprio, como Mega Sceptile e Mega Charizard X, continuam iguais. Quando os artistas do SpriteCollab publicarem o sprite de uma Mega, ela passa a usá-lo e o aviso some.',
+            en: 'Megas that already have their own sprite, like Mega Sceptile and Mega Charizard X, stay the same. Once the SpriteCollab artists publish a Mega’s sprite, it switches to it and the notice goes away.',
+            es: 'Las Megas que ya tienen sprite propio, como Mega Sceptile y Mega Charizard X, siguen igual. Cuando los artistas de SpriteCollab publiquen el sprite de una Mega, pasa a usarlo y el aviso desaparece.',
           },
         ],
       },
