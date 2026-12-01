@@ -43,10 +43,10 @@ describe('the open map’s legends', () => {
     expect([legendSource('uxie'), legendSource('cobalion'), legendSource('keldeo'), legendSource('hoopa'), legendSource('palkia')]).toEqual(['roam', 'duel', 'swords', 'rush', 'rift'])
     expect(winCounts(NO_CAPTURES, 'keldeo', false)).toBe(false)
     const two = captureByGift(captureByGift(NO_CAPTURES, 'cobalion'), 'terrakion')
-    expect(questGifts({ legends: two, gifts: [] }).map((g) => g.id)).toEqual([])
+    expect(questGifts({ legends: two, shinyStarters: {}, gifts: [] }).map((g) => g.id)).toEqual([])
     const three = captureByGift(two, 'virizion')
-    expect(questGifts({ legends: three, gifts: [] }).map((g) => g.content)).toEqual([{ kind: 'legend', legend: 'keldeo' }])
-    expect(questGifts({ legends: three, gifts: ['quest:keldeo'] })).toEqual([])
+    expect(questGifts({ legends: three, shinyStarters: {}, gifts: [] }).map((g) => g.content)).toEqual([{ kind: 'legend', legend: 'keldeo' }])
+    expect(questGifts({ legends: three, shinyStarters: {}, gifts: ['quest:keldeo'] })).toEqual([])
   })
 
   it('keep Keldeo on the API only with its gift, as a festival’s or a path’s legend', () => {

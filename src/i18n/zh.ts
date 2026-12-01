@@ -2471,6 +2471,8 @@ export const zh: Messages = {
     reacting: (stone) => `*${stone}*正在和 Key Stone 產生反應！`,
     evolved: (from, to) => `${from} 超級進化成了*${to}*！`,
     ended: (name) => `${name} 恢復原狀了。`,
+    noSprite: '尚無專屬圖像：維持一般外觀，持續期間會有彩虹輪廓、光環與超級進化標誌。',
+    noSpriteActive: (name) => `${name} 尚無圖像：彩虹光環代表超級進化正在進行。`,
     ready: '*超級進化*再次準備就緒！',
     choose: (a, b) => `傳說寶可夢留下了*${a}*和*${b}*：撿起其中一個，另一個就會碎掉。`,
     how: (stone, seconds, recharge) =>
@@ -5236,7 +5238,7 @@ export const zh: Messages = {
       upgrades: [
         '傷害+10',
         '碎石+1',
-        '碎石持續時間+4秒，範圍+15%',
+        '碎石持續時間+1秒，範圍+15%',
         '傷害+12，碎石+1',
       ],
     },

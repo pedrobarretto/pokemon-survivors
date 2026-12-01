@@ -2819,6 +2819,9 @@ export const pt = {
     reacting: (stone: string) => `A *${stone}* reage à Pedra-chave!`,
     evolved: (from: string, to: string) => `${from} Mega Evoluiu em *${to}*!`,
     ended: (name: string) => `${name} voltou ao normal.`,
+    /** A Mega SpriteCollab hasn't drawn yet: the card's notice and the line as it Mega Evolves. */
+    noSprite: 'Ainda sem sprite próprio: usa a aparência normal, com contorno arco-íris, aura e o símbolo Mega enquanto dura.',
+    noSpriteActive: (name: string) => `${name} ainda não tem sprite: a aura arco-íris mostra que a Mega está ativa.`,
     ready: 'A *Mega Evolução* está pronta de novo!',
     choose: (a: string, b: string) => `O lendário deixou a *${a}* e a *${b}*: pegue uma e a outra se desfaz.`,
     how: (stone: string, seconds: number, recharge: number) =>
@@ -5630,7 +5633,7 @@ export const pt = {
       upgrades: [
         '+10 de dano',
         '+1 lasca',
-        'Lascas duram +4s e +15% de área',
+        'Lascas duram +1s e +15% de área',
         '+12 de dano e +1 lasca',
       ],
     },

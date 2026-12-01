@@ -235,12 +235,16 @@ const stepGarden = (g: Game, kit: Kit<'garden'>, dt: number) => {
 
 /* ---------------- Long-range venom ---------------- */
 
-/** Venom Drench's globs grow as they fly: bigger, and harder by the share they hadn't carried yet (`memo`). */
+/**
+ * Venom Drench's globs grow as they fly: bigger, and harder by the share they hadn't carried yet (`memo`).
+ * Only a glob the move spat (`memo` from 1): the shots Split fans out wear its look with no share carried
+ * (`memo` 0), and hit for Split's share of the glob, as every move's split shots do.
+ */
 const growVenom = (g: Game) => {
   const p = g.player
   const mega = megaOn(p)
   for (const a of g.attacks) {
-    if (a.visual !== 'mbGlob' || a.age < 0 || !ownAttack(g, a) || a.shape.kind !== 'circle') continue
+    if (a.visual !== 'mbGlob' || a.memo < 1 || a.age < 0 || !ownAttack(g, a) || a.shape.kind !== 'circle') continue
     const dist = dm.hypot(a.x - a.from.x, a.y - a.from.y)
     const mult = venomMult(dist, p.stage, mega)
     if (mult <= a.memo) continue
