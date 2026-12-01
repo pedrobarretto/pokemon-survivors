@@ -24,6 +24,54 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-01',
+    title: { pt: 'Zona Safári mais firme na rede', en: 'A steadier Safari Zone on the network', es: 'Zona Safari más firme en la red', fr: 'Un Parc Safari plus solide sur le réseau', zh: '狩獵地帶連線更穩定' },
+    highlights: [
+      {
+        pt: 'Na Zona Safári, se a resposta de uma bola, fruta, pedra ou isca se perde numa rede instável, o jogo pergunta de novo sozinho e a batalha continua de onde estava.',
+        en: 'In the Safari Zone, if the answer to a ball, berry, rock or bait gets lost on a shaky network, the game asks again on its own and the battle goes on where it was.',
+        es: 'En la Zona Safari, si la respuesta a una bola, baya, piedra o cebo se pierde en una red inestable, el juego vuelve a preguntar solo y la batalla sigue donde estaba.',
+        fr: 'Dans le Parc Safari, si la réponse à une Ball, une baie, une pierre ou un appât se perd sur un réseau instable, le jeu redemande tout seul et le combat reprend là où il en était.',
+        zh: '在狩獵地帶，如果在不穩定的網路上丟出球、樹果、石頭或誘餌後回應遺失，遊戲會自動再問一次，戰鬥從原處繼續。',
+      },
+      {
+        pt: 'Quando a Zona não responde de jeito nenhum, o aviso aparece por cima do campo ou da batalha, e não mais numa tela preta que parecia travada.',
+        en: 'When the Zone doesn’t answer at all, the notice shows over the field or the battle, no longer on a black screen that looked frozen.',
+        es: 'Cuando la Zona no responde de ninguna forma, el aviso aparece sobre el campo o la batalla, y ya no en una pantalla negra que parecía colgada.',
+        fr: 'Quand le Parc ne répond vraiment pas, l’avis s’affiche par-dessus le terrain ou le combat, et non plus sur un écran noir qui semblait figé.',
+        zh: '當狩獵地帶完全沒有回應時，提示會顯示在草原或戰鬥畫面上，不再是看起來像當機的黑畫面。',
+      },
+      {
+        pt: 'O aviso diz que a sua sessão está salva, e “Tentar de novo” volta para ela do jeito que estava, com o mesmo Pokémon na sua frente.',
+        en: 'The notice says your session is saved, and “Try again” takes you back to it as it was, with the same Pokémon in front of you.',
+        es: 'El aviso dice que tu sesión está guardada, y “Reintentar” te devuelve a ella tal como estaba, con el mismo Pokémon delante.',
+        fr: 'L’avis indique que ta session est sauvegardée, et « Réessayer » te ramène dedans telle qu’elle était, avec le même Pokémon devant toi.',
+        zh: '提示會告訴你進度已保存，按「再試一次」就會回到原本的狀態，面前還是同一隻寶可夢。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Zona Safári', en: 'Safari Zone', es: 'Zona Safari', fr: 'Parc Safari', zh: '狩獵地帶' },
+        notes: [
+          {
+            pt: 'Uma ação cuja resposta se perde na volta é enviada de novo, até duas vezes, como a mesma jogada: o servidor devolve o resultado que já tinha guardado, sem rolar os dados outra vez. Recusas de verdade (sem bolas, sem ₽, sessão encerrada) continuam aparecendo na hora.',
+            en: 'An action whose answer gets lost on the way back is sent again, up to twice, as the same move: the server hands back the result it had already kept, without rolling the dice again. Real refusals (no balls, no ₽, session over) still show at once.',
+            es: 'Una acción cuya respuesta se pierde de vuelta se envía de nuevo, hasta dos veces, como la misma jugada: el servidor devuelve el resultado que ya había guardado, sin volver a tirar los dados. Los rechazos de verdad (sin bolas, sin ₽, sesión terminada) siguen apareciendo al momento.',
+            fr: 'Une action dont la réponse se perd au retour est renvoyée, jusqu’à deux fois, comme le même coup : le serveur rend le résultat qu’il avait déjà gardé, sans relancer les dés. Les vrais refus (plus de Balls, pas assez de ₽, session finie) s’affichent toujours tout de suite.',
+            zh: '回應在回程中遺失的動作會以同一步再送出，最多兩次：伺服器會交回已經保存的結果，不會重新擲骰。真正的拒絕（沒有球、₽ 不夠、這一輪已結束）仍會立即顯示。',
+          },
+          {
+            pt: 'Abrir a Zona também tenta de novo sozinho quando a resposta não chega.',
+            en: 'Opening the Zone also tries again on its own when the answer doesn’t arrive.',
+            es: 'Abrir la Zona también vuelve a intentarlo solo cuando la respuesta no llega.',
+            fr: 'Ouvrir le Parc réessaie aussi tout seul quand la réponse n’arrive pas.',
+            zh: '開啟狩獵地帶時如果沒收到回應，也會自動再試。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-11-30',
     title: { pt: 'Pontes da Zona Safári', en: 'Safari Zone bridges', es: 'Puentes de la Zona Safari', fr: 'Ponts du Parc Safari', zh: '狩獵地帶的橋' },
     highlights: [
