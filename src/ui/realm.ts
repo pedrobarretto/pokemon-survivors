@@ -73,6 +73,7 @@ import { REALM_EVENTS, type RealmHour } from '../data/realmEvents'
 import { hourNotice } from '../realm/hours'
 import { routeToward } from '../realm/route'
 import { drawHourGround, drawHourOverhead } from '../render/realmHours'
+import { drawNatalSiteGround, NATAL_SITE, natalSitePieces } from '../render/natalSite'
 import { realmHourBar } from './realmHour'
 import { STAMPS, isStampId, type StampId } from '../data/realmStamps'
 import { STAMP_FX_SECONDS, drawStampFx, type StampFx } from '../render/stampFx'
@@ -80,7 +81,7 @@ import { stampArtReady, stampCanvas } from '../render/stampArt'
 import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
-import { loadSave, today, updateSave } from './save'
+import { loadSave, natalToday, today, updateSave } from './save'
 import { holdsPass, readPoster } from '../game/hideoutPass'
 import { STAIRS_OPENING, drawCornerStairs } from '../render/cornerStairs'
 import { brasiliaDay } from '../game/day'
@@ -225,9 +226,18 @@ const trailBy = (kind: SpotKind) => {
 /** The Game Corner with the stairs to the Hideout open (`CORNER_STAIRS`): the trainer walks round the hole. */
 const STAIRS_GROUND: Ground = { ...REALM_ROOMS.gameCorner, solid: [...REALM_ROOMS.gameCorner.solid, { kind: 'rect', ...CORNER_STAIRS.hole }] }
 
-/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open. */
-const groundOf = (room: RoomKey, base: BaseView | null, stairs = false): Ground =>
-  room === 'gameCorner' && stairs ? STAIRS_GROUND : isTownRoomId(room) ? REALM_ROOMS[room] : { w: BASE_ROOM.w, h: BASE_ROOM.h, solid: base ? baseSolids(base.layout) : [] }
+/** The plaza while the Chalé do Delibird is being built on it (`render/natalSite.ts`): the trainer walks round the site. */
+const SITE_GROUND: Ground = { ...REALM_ROOMS.plaza, solid: [...REALM_ROOMS.plaza.solid, ...NATAL_SITE.solids] }
+
+/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open; `site`: Natal's construction site stands on the plaza. */
+const groundOf = (room: RoomKey, base: BaseView | null, stairs = false, site = false): Ground =>
+  room === 'gameCorner' && stairs
+    ? STAIRS_GROUND
+    : room === 'plaza' && site
+      ? SITE_GROUND
+      : isTownRoomId(room)
+        ? REALM_ROOMS[room]
+        : { w: BASE_ROOM.w, h: BASE_ROOM.h, solid: base ? baseSolids(base.layout) : [] }
 
 const doorsOf = (room: RoomKey): readonly Door[] => (isTownRoomId(room) ? REALM_ROOMS[room].doors : [{ at: BASE_EXIT, to: 'trail', spawn: trailBy('myBase') }])
 
@@ -365,6 +375,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
   const { client } = deps
   const el = h('div', { class: 'screen realm' })
   root.append(el)
+  // Natal's construction site (`render/natalSite.ts`), decided as the Realm opens: its solid never turns up around a trainer already walking the plaza.
+  const natalSite = natalToday() === 'teaser'
 
   let disposed = false
   let auto: AutoEntry | null = null
@@ -1402,7 +1414,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (st.kind === 'connecting' || st.kind === 'retrying') status.textContent = st.kind === 'connecting' ? m().status.connecting : m().status.retrying
       if (st.kind === 'refused' && status.childElementCount === 0) refused(st.why)
       const seated = st.kind === 'open' && room !== null
-      const ground = room ? groundOf(room, base, stairs !== null) : REALM_ROOMS[LANDING]
+      const ground = room ? groundOf(room, base, stairs !== null, natalSite) : REALM_ROOMS[LANDING]
       const scale = deps.scale()
 
       if (seated && room && !sub) {
@@ -1454,6 +1466,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       const town = isTownRoomId(room) ? room : null
       setRealmRoom(town ?? 'base')
       if (town) drawTownGround(ctx, town, cam.x, cam.y, w, hgt, clock, exterior)
+      if (town === 'plaza' && natalSite) drawNatalSiteGround(ctx, cam.x, cam.y, clock)
       if (town === 'gameCorner' && stairs !== null) drawCornerStairs(ctx, cam.x, cam.y, clock - stairs, clock)
       else if (base) drawBaseRoom(ctx, base, cam.x, cam.y, clock)
       const hourHere = hour && town === REALM_EVENTS[hour.kind].room ? hour : null
@@ -1489,6 +1502,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       trailFx.draw(ctx, cam.x, cam.y, clock)
       const pieces = [
         ...(town ? townPieces(town, exterior) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
+        ...(town === 'plaza' && natalSite ? natalSitePieces() : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, v, cam.x, cam.y, clock) })),
         ...[...trainers.values()].filter((tr) => tr.av.act === 'arcade').map((tr) => ({ y: tr.y - 0.5, draw: () => drawScreenGlow(ctx, tr, cam.x, cam.y, clock) })),
       ]

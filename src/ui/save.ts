@@ -10,6 +10,7 @@ import { brasiliaDay } from '../game/day'
 import { vitrineOf } from '../game/shop'
 import { outbreakAt } from '../game/outbreak'
 import { isHalloweenDay } from '../game/halloween'
+import { christmasStanding, type ChristmasStanding } from '../game/christmas'
 import { depositEggs, type Egg } from '../game/eggs'
 import { walkShadows } from '../game/shadow'
 import { parseSave, recordHatch, recordRun, type Save } from '../game/meta'
@@ -75,12 +76,16 @@ let clockOffset = 0
 /** `halloweenToday`'s answer and the minute it was worked out for. */
 let haunted = { minute: -1, on: false }
 
+/** `natalToday`'s answer and the minute it was worked out for. */
+let natal: { minute: number; standing: ChristmasStanding } = { minute: -1, standing: 'before' }
+
 /** The date missions are drawn for: the local clock, unless the dev console moved it. */
 export const today = () => new Date(Date.now() + clockOffset)
 
 export const setToday = (date: Date | null) => {
   clockOffset = date ? date.getTime() - Date.now() : 0
   haunted = { minute: -1, on: false }
+  natal = { minute: -1, standing: 'before' }
 }
 
 /** Dev-only outbreak held instead of the day's (`ps.outbreak`). */
@@ -119,6 +124,18 @@ export const halloweenToday = (dealt: boolean | null = null) => {
   const minute = Math.floor(now.getTime() / 60_000)
   if (haunted.minute !== minute) haunted = { minute, on: isHalloweenDay(brasiliaDay(now)) }
   return haunted.on
+}
+
+/**
+ * Where today (Brasília, on the missions' clock) stands to Natal 2026
+ * (`game/christmas.ts`): the lobby's countdown, the event, its grace. Asked
+ * every frame (the meadow's snow), so it's worked out once a minute.
+ */
+export const natalToday = () => {
+  const now = today()
+  const minute = Math.floor(now.getTime() / 60_000)
+  if (natal.minute !== minute) natal = { minute, standing: christmasStanding(brasiliaDay(now)) }
+  return natal.standing
 }
 
 /** Today's Desafio do dia (Brasília day, on the missions' clock). */

@@ -24,6 +24,54 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-03',
+    title: { pt: 'O Natal chega em 12/12', en: 'Christmas arrives on December 12', es: 'La Navidad llega el 12/12', fr: 'Noël arrive le 12/12', zh: '聖誕節將在 12 月 12 日到來' },
+    highlights: [
+      {
+        pt: 'O Natal chega em 12/12! A partir de 8/12, o lobby faz a contagem regressiva com o Delibird.',
+        en: 'Christmas arrives on December 12! From December 8, the lobby counts down with Delibird.',
+        es: '¡La Navidad llega el 12/12! Desde el 8/12, el lobby hace la cuenta regresiva con Delibird.',
+        fr: 'Noël arrive le 12/12 ! Dès le 8/12, le lobby fait le compte à rebours avec Delibird.',
+        zh: '聖誕節將在 12 月 12 日到來！從 12 月 8 日起，大廳會和 Delibird 一起倒數。',
+      },
+      {
+        pt: 'Na contagem, a primeira neve cai no lobby e um presente espera ao lado do seu Pokémon, para abrir em 12/12.',
+        en: 'During the countdown, the first snow falls on the lobby and a present waits beside your Pokémon, to open on December 12.',
+        es: 'Durante la cuenta regresiva, cae la primera nieve en el lobby y un regalo espera junto a tu Pokémon, para abrir el 12/12.',
+        fr: 'Pendant le compte à rebours, la première neige tombe sur le lobby et un cadeau attend près de votre Pokémon, à ouvrir le 12/12.',
+        zh: '倒數期間，大廳會飄下初雪，你的寶可夢身旁還有一份禮物，等到 12 月 12 日拆開。',
+      },
+      {
+        pt: 'Na praça do Poké Realm, o Chalé do Delibird está em obras: Bibarel e Timburr já estão trabalhando.',
+        en: 'On the Poké Realm’s plaza, Delibird’s Chalet is going up: Bibarel and Timburr are already at work.',
+        es: 'En la plaza del Poké Realm, el Chalet de Delibird está en obras: Bibarel y Timburr ya están trabajando.',
+        fr: 'Sur la place du Poké Realm, le Chalet de Delibird est en chantier : Bibarel et Timburr sont déjà au travail.',
+        zh: '在 Poké Realm 的廣場上，Delibird 的小木屋正在施工：Bibarel 和 Timburr 已經開工了。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Contagem regressiva para o Natal', en: 'Countdown to Christmas', es: 'Cuenta regresiva para la Navidad', fr: 'Compte à rebours avant Noël', zh: '聖誕節倒數' },
+        notes: [
+          {
+            pt: 'De 8/12 a 11/12, o card "Natal" no Hoje mostra quantos dias faltam. Toque nele, ou no presente ao lado do seu Pokémon, para ver uma prévia do que vem por aí.',
+            en: 'From December 8 to 11, the "Christmas" card in Today shows how many days are left. Tap it, or the present beside your Pokémon, for a preview of what’s coming.',
+            es: 'Del 8/12 al 11/12, la tarjeta "Navidad" en Hoy muestra cuántos días faltan. Tócala, o toca el regalo junto a tu Pokémon, para ver un adelanto de lo que viene.',
+            fr: 'Du 8/12 au 11/12, la carte « Noël » dans Aujourd’hui indique le nombre de jours restants. Touchez-la, ou le cadeau près de votre Pokémon, pour un aperçu de ce qui arrive.',
+            zh: '12 月 8 日至 11 日，「今日」裡的「聖誕節」卡片會顯示還剩幾天。點它，或點你寶可夢身旁的禮物，就能搶先看看即將到來的內容。',
+          },
+          {
+            pt: 'O evento abre em 12/12 e vai até 28/12.',
+            en: 'The event opens on December 12 and runs until December 28.',
+            es: 'El evento abre el 12/12 y dura hasta el 28/12.',
+            fr: 'L’événement ouvre le 12/12 et dure jusqu’au 28/12.',
+            zh: '活動於 12 月 12 日開始，持續到 12 月 28 日。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-01',
     title: { pt: 'Guia da Arena, TMs no co-op, o Slowpoke de Galar e a Zona Safári mais firme', en: 'Arena guide, TMs in co-op, Galarian Slowpoke and a steadier Safari Zone', es: 'Guía de la Arena, MT en el co-op, el Slowpoke de Galar y una Zona Safari más firme', fr: 'Guide de l’Arène, CT en coop, le Slowpoke de Galar et un Parc Safari plus solide', zh: '競技場說明、合作模式的招式學習器、伽勒爾呆呆獸與更穩定的狩獵地帶' },
     highlights: [

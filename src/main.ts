@@ -74,6 +74,7 @@ import { depositEggs, EGG_TIERS, eggRoom, EGGS, freeSlots, grantEgg, hatchEgg, i
 import { useQuick } from './game/incubator'
 import { biomeDevTools } from './ui/biomeDev'
 import { addCandies, HAUNT_DEX, recordHunt } from './game/halloween'
+import { christmasDaysLeft, christmasPhase, christmasStanding, daysToChristmas } from './game/christmas'
 import { HALLOWEEN, isNightBoss, NIGHT_BOSSES } from './data/halloween'
 import { jackIcon, treatIcon } from './render/halloweenArt'
 import { brasiliaDay, isDayKey, previousDay, type DayKey } from './game/day'
@@ -216,7 +217,7 @@ import { discordScreen } from './ui/discord'
 import { createHud, type Hud } from './ui/hud'
 import { openGameModes } from './ui/gameModes'
 import { loadLobbyMode, saveLobbyMode } from './ui/lobbyMode'
-import { bankEggs, challengeToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
+import { bankEggs, challengeToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, natalToday, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
 import { challengeScreen, challengeShiny, type ChallengeSide } from './ui/challenge'
 import { manaphyEggScene } from './ui/manaphyEgg'
 import { hatchScene, incubator } from './ui/incubator'
@@ -231,6 +232,7 @@ import { pcBoxScreen } from './ui/pcBox'
 import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
+import { natalScreen } from './ui/natal'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
@@ -911,6 +913,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
       // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
+      natal: (focus) => natalScreen(ui, input, () => showTitle({ focus })),
       halloween: (focus) =>
         halloweenScreen(ui, input, {
           gifts: showGifts,
@@ -4944,6 +4947,7 @@ const frame = (now: number) => {
     menuAcc = 0
     // The meadow holds the lobby and its trips; the Noite das Bruxas haunts it and the rest screen's stage.
     scene.haunted = halloweenToday()
+    scene.snow = natalToday() === 'teaser'
     scene.plaza.level = plazaLevel()
     refreshVisitors(performance.now())
     // The Poké Realm draws its town in the meadow's place.
@@ -6427,6 +6431,21 @@ if (import.meta.env.DEV) {
       surprise: () => {
         devSurprise = true
         showTitle({ shop: 'shop' })
+      },
+      /**
+       * Natal 2026 (`data/christmas.ts`): `ps.natal('2026-12-24')` moves the missions' clock to that Brasília day and rebuilds the
+       * lobby (`'2026-12-08'` to `'2026-12-11'` the countdown: the card, the present, the snow, and the Realm's construction site
+       * once it's opened again; `'2026-12-12'` the opening day), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
+       * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
+       */
+      natal: (day?: string | false) => {
+        if (day !== undefined) {
+          setToday(day ? new Date(`${day}T12:00-03:00`) : null)
+          upcoming = planRun()
+          showTitle()
+        }
+        const key = brasiliaDay(today())
+        return { day: key, standing: christmasStanding(key), phase: christmasPhase(key), opensIn: daysToChristmas(key), daysLeft: christmasDaysLeft(key) }
       },
       /**
        * Noite das Bruxas: moves the missions' clock to an event day (`2026-10-31` by default; `ps.halloween('2026-10-22')` for the
