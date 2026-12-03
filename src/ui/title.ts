@@ -48,6 +48,8 @@ import { COSMOG, COSMOG_DEX } from '../data/legendPaths'
 import { pathSheet } from './legendPaths'
 import { festivalBanner, festivalCard, festivalCardShows, type FestivalTab } from './festival'
 import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './halloween'
+import { natalCard, natalCardShows, natalTeasing, presentButton } from './natal'
+import { presentSprite } from '../render/natalArt'
 import { contentLine } from './gifts'
 import { isUnread, latestUpdate } from './news'
 import { hallFace, hallPortrait, type HallOpen } from './supporters'
@@ -84,6 +86,7 @@ export type LobbyFocus =
   | 'settings'
   | 'radio'
   | 'halloween'
+  | 'natal'
   | 'campaign'
   | 'festival'
   | 'outbreak'
@@ -163,6 +166,8 @@ export type TitleActions = {
   settings: (focus: LobbyFocus) => Screen
   /** Opens the Noite das Bruxas screen (its Hoje card) over the title, like `settings`. */
   halloween: (focus: LobbyFocus) => Screen
+  /** Opens Natal's preview sheet (`ui/natal.ts`: its Hoje card, the present beside the cast) over the title, like `settings`. */
+  natal: (focus: LobbyFocus) => Screen
   /** Opens Novidades (the newest update's highlights) over the title, like `settings`. */
   news: (focus: LobbyFocus) => Screen
   /** Opens the difficulty survey over the title, like `settings`; the lobby also opens it by itself once (`takeSurveyOffer`). */
@@ -616,13 +621,18 @@ const castOf = (mode: GameModeId): Cast => {
 /** How big the cast stands in each layout, in CSS px per art px; the mockups' sizes. */
 const CAST_CSS = { wide: 4, narrow: 3, landscape: 3 } as const
 
+/** How far (art px) Natal's present stands from the cast's side. */
+const GIFT_GAP = 6
+
 /**
  * The mode's cast on its own canvas over its slot in the meadow: in whole
  * device pixels per art pixel, as big as the layout asks and as the slot has
  * room for (a big legend's wings, a two-team Arena), the feet at the slot's
- * bottom, each with its shadow on the grass.
+ * bottom, each with its shadow on the grass. `gift` (Natal's countdown,
+ * `presentButton`): a wrapped present stands on the grass right of a cast of
+ * Pokémon where the slot has room for it, and the button is laid over it.
  */
-const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement) => {
+const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLElement | null = null) => {
   let cast: Cast = { figures: [] }
   let picture: HTMLImageElement | null = null
   /** The cast's half width and height (local CSS px), which the meadow's wild keep clear of. */
@@ -630,6 +640,8 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement) => {
   const pose = newCafePose()
   const ribbon = new Image()
   ribbon.src = ribbonIcon('gold')
+  /** Where the present's button was last laid, so the styles are only written when it moves. */
+  let giftKey = ''
   const set = (mode: GameModeId) => {
     cast = castOf(mode)
     picture = null
@@ -650,7 +662,10 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement) => {
     const half = Math.max(16, picture?.complete ? (picture.naturalWidth / 2 + Math.abs(cast.img!.x)) : 0, ...sprites.map((s, i) => Math.abs(cast.figures[i]!.x) + (s ? s.bodyW / 2 + 6 : 16)))
     const tall = Math.max(40, picture?.complete ? picture.naturalHeight + 4 : 0, ...sprites.map((s) => (s ? s.bodyH + 18 : 40)))
     const k = Math.max(1, Math.min(want, Math.floor((slotW * dpr) / (half * 2)), Math.floor((slotH * dpr) / tall)))
-    box.half = Math.round((half * k) / dpr)
+    const wrapped = gift && !cast.shrink ? presentSprite() : null
+    const giftAt = half + GIFT_GAP
+    const giftFits = wrapped !== null && (giftAt + wrapped.width + 2) * 2 * k <= slotW * dpr
+    box.half = Math.round(((giftFits ? giftAt + wrapped.width : half) * k) / dpr)
     box.tall = Math.round((tall * k) / dpr)
     const w = Math.ceil((slotW * dpr) / k)
     const h = Math.ceil((slotH * dpr) / k)
@@ -667,6 +682,21 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement) => {
       if (s) drawPokemon(ctx, s, 'Idle', f.dir, time + i * 0.4, mid + f.x, feet)
     }
     if (picture?.complete && picture.naturalWidth > 0 && cast.img) ctx.drawImage(picture, mid + cast.img.x - Math.floor(picture.naturalWidth / 2), feet + 2 - picture.naturalHeight)
+    if (gift) {
+      gift.hidden = !giftFits
+      if (giftFits) {
+        blitPacked(ctx, ellipse(8, 2, 'rgba(16,24,16,0.3)'), mid + giftAt + Math.floor(wrapped.width / 2), feet)
+        ctx.drawImage(wrapped, mid + giftAt, feet + 1 - wrapped.height)
+        // The button over it, at least a fingertip wide, centered on the art.
+        const size = Math.max(44, Math.round((wrapped.width * k) / dpr))
+        const left = Math.round(((giftAt + wrapped.width / 2) * k) / dpr - size / 2)
+        const key = `${left},${size}`
+        if (key !== giftKey) {
+          giftKey = key
+          Object.assign(gift.style, { translate: `${left}px 0`, width: `${size}px`, height: `${size}px` })
+        }
+      }
+    }
     if (cast.cafe) {
       for (const p of CAFE_PATRONS) {
         cafePose(p, time, pose)
@@ -689,7 +719,7 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement) => {
 /* ---------------- What covers the meadow ---------------- */
 
 /** What the lobby puts over the meadow, top bar included. Hoje's row scrolls sideways on a phone: its whole strip counts there. */
-const COVERING = '.shell-slot > *, .lobby-col-head, .lobby-wide .lobby-today-cards > *, .lobby-narrow .lobby-today-cards, .lobby-landscape .lobby-today-cards, .lobby-plaza > :not(header), .lobby-notice > *, .lobby-mode-title, .lobby-pills > *, .lobby-arrow, .lobby-modes, .lobby-bottom > *, .lobby-play, .lobby-tabs'
+const COVERING = '.shell-slot > *, .lobby-col-head, .lobby-wide .lobby-today-cards > *, .lobby-narrow .lobby-today-cards, .lobby-landscape .lobby-today-cards, .lobby-plaza > :not(header), .lobby-notice > *, .lobby-mode-title, .lobby-pills > *, .lobby-arrow, .lobby-modes, .lobby-bottom > *, .lobby-play, .lobby-tabs, .lobby-present-tag'
 
 /** The boxes of the lobby's blocks and of its cast (view px), for the wild in the meadow to keep clear of. */
 const lobbyCovers = (screen: HTMLElement, slot: DOMRect, cast: { half: number; tall: number }, zoom: number, scale: number): Cover[] => {
@@ -921,6 +951,7 @@ export const titleScreen = (
     news: () => openOver(actions.news),
     survey: () => openOver(waitingSurvey() === 'design' ? actions.designSurvey : actions.survey),
     halloween: () => openOver(actions.halloween),
+    natal: () => openOver(actions.natal),
     campaign: () => {
       const promo = livePromo()
       if (promo) openOver((focus) => actions.campaign(promo, 'card', focus))
@@ -1158,6 +1189,8 @@ export const titleScreen = (
     const promo = livePromo()
     const dayCards = [
       ...(promo ? [pressable(campaignCard(promo), 'campaign')] : []),
+      // Natal's countdown (and, from its opening day, that it's open): up front, so an upright phone shows it without scrolling.
+      ...(natalCardShows() ? [pressable(natalCard(), 'natal')] : []),
       ...(ultraBadge ? [ultra()] : []),
       ...(halloweenCardShows() ? [pressable((candyCard = halloweenCard()), 'halloween')] : []),
       pressable(giftsCard(), 'gifts'),
@@ -1225,7 +1258,10 @@ export const titleScreen = (
     const stageEl = h('div', { class: 'lobby-stage' })
     slot = stageEl
     const castCanvas = h('canvas', { class: 'lobby-cast', 'aria-hidden': 'true' })
-    const painter = castPainter(castCanvas, stageEl)
+    // Natal's countdown leaves a wrapped present beside the cast; a press opens the preview, like its Hoje card.
+    const present = natalTeasing() ? presentButton() : null
+    present?.addEventListener('click', press('natal'))
+    const painter = castPainter(castCanvas, stageEl, present)
     const arrow = (side: 'prev' | 'next') => {
       const label = h('span', { class: 'lobby-arrow-name' })
       const icon = iconImg(chevronIcon(side === 'prev' ? 'left' : 'right'), 'lobby-arrow-icon')
@@ -1237,7 +1273,7 @@ export const titleScreen = (
     const next = arrow('next')
     const castHit = pressable(h('button', { class: 'lobby-cast-hit', type: 'button', 'aria-label': m.change }), 'partner')
     navs = navs.filter((n) => n.el !== castHit)
-    stageEl.append(castCanvas, castHit, prev.button, next.button)
+    stageEl.append(castCanvas, castHit, ...(present ? [present] : []), prev.button, next.button)
     const center = h('section', { class: 'lobby-center' }, title, pills, stageEl)
 
     /* The modes bar and JOGAR. */

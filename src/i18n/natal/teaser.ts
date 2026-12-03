@@ -1,0 +1,106 @@
+import { natalWords } from './words'
+
+/**
+ * The countdown's words (`ui/natal.ts`): the lobby's card, the present's tag
+ * on the meadow and the preview sheet. No spoilers: snow, Delibird, its
+ * chalet, presents and the day, nothing of what the event brings. Dates come
+ * in already written for the language (`formatDay`).
+ */
+const pt = {
+  /** The card's title. */
+  name: 'Natal',
+  /** The card's line while it counts down. */
+  countdown: (days: number) => (days === 1 ? 'Falta 1 dia' : `Faltam ${days} dias`),
+  /** The whole sentence: the card's label for screen readers and the sheet's line. */
+  countdownFull: (days: number) => (days === 1 ? 'Falta 1 dia para o Natal' : `Faltam ${days} dias para o Natal`),
+  /** The card's line from the opening day on. */
+  open: 'Evento aberto',
+  /** The tag on the present beside the lobby's Pokémon. */
+  tag: (date: string) => `Abrir em ${date}`,
+  present: 'Presente do Delibird',
+  sheet: {
+    title: 'O Natal vem aí',
+    lead: (date: string) => `Delibird já está de sacola cheia. A festa começa em ${date}.`,
+    snow: 'A primeira neve já está caindo',
+    chalet: 'O Chalé do Delibird está em obras na praça do Poké Realm',
+    presents: 'Presentes para abrir',
+    openTitle: 'O Natal chegou!',
+    openLead: (from: string, to: string) => `O evento vai de ${from} a ${to}.`,
+    close: 'Fechar',
+  },
+}
+
+export const teaserWords = natalWords(pt, {
+  en: {
+    name: 'Christmas',
+    countdown: (days) => (days === 1 ? '1 day to go' : `${days} days to go`),
+    countdownFull: (days) => (days === 1 ? '1 day until Christmas' : `${days} days until Christmas`),
+    open: 'Event open',
+    tag: (date) => `Open on ${date}`,
+    present: "Delibird's present",
+    sheet: {
+      title: 'Christmas is coming',
+      lead: (date) => `Delibird's sack is already full. The party starts on ${date}.`,
+      snow: 'The first snow is already falling',
+      chalet: "Delibird's Chalet is going up on the Poké Realm's plaza",
+      presents: 'Presents to open',
+      openTitle: 'Christmas is here!',
+      openLead: (from, to) => `The event runs from ${from} to ${to}.`,
+      close: 'Close',
+    },
+  },
+  es: {
+    name: 'Navidad',
+    countdown: (days) => (days === 1 ? 'Falta 1 día' : `Faltan ${days} días`),
+    countdownFull: (days) => (days === 1 ? 'Falta 1 día para la Navidad' : `Faltan ${days} días para la Navidad`),
+    open: 'Evento abierto',
+    tag: (date) => `Abrir el ${date}`,
+    present: 'Regalo de Delibird',
+    sheet: {
+      title: 'Se acerca la Navidad',
+      lead: (date) => `Delibird ya tiene el saco lleno. La fiesta empieza el ${date}.`,
+      snow: 'Ya cae la primera nieve',
+      chalet: 'El Chalet de Delibird está en obras en la plaza del Poké Realm',
+      presents: 'Regalos para abrir',
+      openTitle: '¡Llegó la Navidad!',
+      openLead: (from, to) => `El evento va del ${from} al ${to}.`,
+      close: 'Cerrar',
+    },
+  },
+  fr: {
+    name: 'Noël',
+    countdown: (days) => (days === 1 ? 'Plus qu’1 jour' : `Plus que ${days} jours`),
+    countdownFull: (days) => (days === 1 ? 'Plus qu’1 jour avant Noël' : `Plus que ${days} jours avant Noël`),
+    open: 'Événement ouvert',
+    tag: (date) => `À ouvrir le ${date}`,
+    present: 'Cadeau de Delibird',
+    sheet: {
+      title: 'Noël approche',
+      lead: (date) => `Le sac de Delibird est déjà plein. La fête commence le ${date}.`,
+      snow: 'La première neige tombe déjà',
+      chalet: 'Le Chalet de Delibird est en chantier sur la place du Poké Realm',
+      presents: 'Des cadeaux à ouvrir',
+      openTitle: 'Noël est là !',
+      openLead: (from, to) => `L’événement dure du ${from} au ${to}.`,
+      close: 'Fermer',
+    },
+  },
+  zh: {
+    name: '聖誕節',
+    countdown: (days) => `還有 ${days} 天`,
+    countdownFull: (days) => `距離聖誕節還有 ${days} 天`,
+    open: '活動進行中',
+    tag: (date) => `${date} 開啟`,
+    present: 'Delibird 的禮物',
+    sheet: {
+      title: '聖誕節快到了',
+      lead: (date) => `Delibird 的袋子已經裝滿了。慶典將在 ${date} 開始。`,
+      snow: '初雪已經飄下',
+      chalet: 'Delibird 的小木屋正在 Poké Realm 廣場施工',
+      presents: '等你拆開的禮物',
+      openTitle: '聖誕節來了！',
+      openLead: (from, to) => `活動期間：${from} 至 ${to}。`,
+      close: '關閉',
+    },
+  },
+})

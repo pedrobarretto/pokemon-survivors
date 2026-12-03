@@ -106,8 +106,8 @@ const post = (x: number, y: number) => oval(x, y - 1, 5, 3)
  * The town, matching its art (`render/realmLayout.ts`, where each piece
  * stands; `render/realmLayout.test.ts` holds the two together). The plaza is
  * where every trainer lands: the co-op portal on the west and the Arena's on
- * the east, the board (today's Desafio, the Festival, events) by the café,
- * whose door is the café's, and the roads west to the trail and east to the
+ * the east, the board (today's Desafio, the Festival, events) on the north-west,
+ * the café on the north, whose door is the café's, and the roads west to the trail and east to the
  * pier. The pier has the lagoon Water types swim in (it doesn't block: the
  * others wade), a bench and, off the boardwalk's end, a fishing platform with
  * two fishing spots; the sea around it does block. The café has its
@@ -166,7 +166,7 @@ export const REALM_ROOMS = {
       rect(272, 108, 40, 14),
       rect(331, 112, 14, 10),
       rect(352, 108, 34, 14),
-      rect(170, 100, 52, 12),
+      rect(78, 102, 52, 12),
       // The Rocket Game Corner's building on the north-east, its double door the way in.
       rect(412, 62, 116, 50),
       rect(414, 108, 44, 12),
@@ -184,7 +184,7 @@ export const REALM_ROOMS = {
       oval(436, 390, 40, 20),
       post(28, 236),
       post(612, 236),
-      ...[trunk(40, 104), trunk(92, 64), shrub(128, 120), trunk(600, 104), trunk(560, 58), trunk(44, 400), trunk(36, 470), shrub(92, 462)],
+      ...[trunk(40, 104), trunk(92, 64), trunk(600, 104), trunk(560, 58), trunk(44, 400), trunk(36, 470), shrub(92, 462)],
       ...[trunk(600, 404), trunk(604, 474), shrub(548, 466)],
     ],
     doors: [
@@ -196,7 +196,7 @@ export const REALM_ROOMS = {
     spots: [
       { kind: 'coopPortal', at: { x: 150, y: 252 }, reach: 28 },
       { kind: 'arenaPortal', at: { x: 490, y: 252 }, reach: 28 },
-      { kind: 'board', at: { x: 196, y: 128 }, reach: 24 },
+      { kind: 'board', at: { x: 104, y: 130 }, reach: 24 },
       { kind: 'bench', at: { x: 172, y: 314 }, reach: 20, seats: benchSeats(172, 300) },
       { kind: 'bench', at: { x: 468, y: 314 }, reach: 20, seats: benchSeats(468, 300, true) },
     ],

@@ -1,5 +1,6 @@
 import type { EggTier } from '../game/eggs'
 import type { GiftContent } from '../game/gifts'
+import { CHRISTMAS } from './christmas'
 import { HALLOWEEN } from './halloween'
 import type { PokeType } from './types'
 
@@ -108,8 +109,11 @@ export const STALLS = {
     art: 'stall-duskull',
     goods: { hauntedEgg: { egg: 'haunted', price: 6_000, pay: 'coins' }, hauntedEggCandies: { egg: 'haunted', price: 1_000, pay: 'candies' } },
   },
-  /** Christmas: Delibird Presentes (a talk for now, no shop). */
-  christmas: { from: '2026-12-15', to: '2026-12-31', dex: 225, name: 'Delibird', art: 'stall-delibird', goods: {} },
+  /**
+   * Natal: Delibird's stall, on the plaza from the event's opening through its grace (`CHRISTMAS`). No goods yet: a stall
+   * without any only stands on the plaza, its shelf never opens in the shop (`stallSelling`), so nobody meets an empty one.
+   */
+  christmas: { from: CHRISTMAS.from, to: CHRISTMAS.grace, dex: 225, name: 'Delibird', art: 'stall-delibird', goods: {} },
 } as const satisfies Record<string, { from: string; to: string; dex: number; name: string; art: string; goods: StallGoods }>
 
 export type StallId = keyof typeof STALLS

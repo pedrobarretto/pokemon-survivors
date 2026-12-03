@@ -1,0 +1,284 @@
+/* Natal 2026's teaser (ui/natal.ts): the Hoje card, the present beside the lobby's Pokémon and the preview sheet. */
+
+/* ---------- The Hoje card: a winter-night card under a line of snow, laid out like the other Hoje cards ---------- */
+
+.lobby-day.natal {
+  --kit-paper: #1b3a72;
+  --kit-ink: #f4f8ff;
+  --kit-ink-2: #bfe0f8;
+  --kit-tag: #2a4f92;
+  border-color: #e8f0fa;
+  border-top-color: #fff;
+}
+
+.lobby-day.natal:hover,
+.lobby-day.natal.selected {
+  border-color: #ffd86a;
+}
+
+.lobby-day.natal .lobby-day-text > b {
+  color: #fff;
+}
+
+.lobby-day.natal .lobby-day-icon {
+  overflow: hidden;
+  border-color: #e8f0fa;
+}
+
+.lobby-day.natal .lobby-badge.natal-date {
+  flex: none;
+  color: #fff;
+  background: #d83a3a;
+}
+
+/* Delibird's portrait at 1× (cropped to the slot on the small cards, like the Ultra Beast's). */
+.lobby-natal-face {
+  width: 40px;
+  height: 40px;
+  object-fit: none;
+  image-rendering: pixelated;
+  border-radius: 6px;
+}
+
+.lobby-landscape .lobby-natal-face {
+  width: 30px;
+  height: 30px;
+}
+
+/* An upright phone's Hoje cards are narrow: the present's tag already says the day, so the badge gives its room to the countdown. */
+.lobby-narrow .lobby-day.natal .lobby-badge.natal-date {
+  display: none;
+}
+
+/* ---------- The present beside the lobby's Pokémon: its art is the cast canvas's, this is its press and its tag ---------- */
+
+.lobby-present {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lobby-present[hidden] {
+  display: none;
+}
+
+/* A paper gift tag hanging over the bow. */
+.lobby-present-tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  padding: 1px 7px 2px;
+  color: #5a1420;
+  font-family: var(--kit-body);
+  font-size: 16px;
+  line-height: 1.1;
+  white-space: nowrap;
+  background: #fff6dc;
+  border: 2px solid #5a1420;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+  translate: -50% 0;
+  rotate: -3deg;
+}
+
+/* Its string, down to the bow. */
+.lobby-present-tag::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 6px;
+  background: #5a1420;
+}
+
+:root[data-cursor='pointer'] .lobby-present:hover .lobby-present-tag,
+.lobby-present:focus-visible .lobby-present-tag {
+  background: #ffe98a;
+}
+
+/* ---------- The preview sheet: the body scrolls between the × and the button, so a short screen always reaches a way out ---------- */
+
+.dialog.natal-sheet {
+  position: relative;
+  width: min(600px, 94 * var(--vw));
+  max-height: 100%;
+  min-height: 0;
+  flex-shrink: 1;
+  gap: 10px;
+  padding: 16px 16px 12px;
+}
+
+.natal-close {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--kit-ink);
+  font-family: var(--title);
+  font-size: 30px;
+  line-height: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.natal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* The picture: 176 × 112 art px at 2× (3× where the sheet has the room); a narrower phone crops its sides. */
+.natal-hero {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 352px;
+  max-width: 100%;
+  height: 224px;
+  overflow: hidden;
+  background: #1c2a5e;
+  border: 3px solid var(--kit-tinta, #1b2040);
+  border-radius: 10px;
+}
+
+.natal-hero-art {
+  width: 352px;
+  max-width: none;
+  height: 224px;
+  image-rendering: pixelated;
+}
+
+/* The opening day, big over the night sky. */
+.natal-mark {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  color: #fff;
+  font-family: var(--title);
+  font-size: 46px;
+  line-height: 1;
+  text-shadow:
+    2px 0 0 #101c44,
+    -2px 0 0 #101c44,
+    0 2px 0 #101c44,
+    0 -2px 0 #101c44,
+    0 4px 0 #101c44;
+}
+
+.natal-words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.natal-title {
+  font-size: 30px;
+}
+
+.natal-count {
+  align-self: center;
+  margin: 0;
+  padding: 2px 12px 3px;
+  color: #fff;
+  font-family: var(--title);
+  font-size: 22px;
+  line-height: 1;
+  background: #d83a3a;
+  border-radius: 12px;
+}
+
+.natal-lead {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.natal-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.natal-hints li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.natal-hints img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .natal-hero,
+  .natal-hero-art {
+    width: 528px;
+    height: 336px;
+  }
+
+  .natal-mark {
+    top: 10px;
+    right: 18px;
+    font-size: 64px;
+  }
+}
+
+/* A phone lying down: the picture beside the words. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .dialog.natal-sheet {
+    width: min(760px, 94 * var(--vw));
+    padding: 10px 14px 8px;
+    gap: 6px;
+  }
+
+  .natal-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  .natal-words {
+    flex: 1 1 0;
+  }
+
+  .natal-title {
+    font-size: 26px;
+  }
+
+  .natal-lead {
+    font-size: 18px;
+  }
+
+  .natal-hints li {
+    font-size: 17px;
+  }
+}

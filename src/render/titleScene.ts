@@ -9,6 +9,7 @@ import { drawSparkles, shadow } from './draw'
 import { drawPokemon, hasShiny, loadedSprites, loadSpecies, type Dex } from './sprites'
 import { drawGround } from './world'
 import { drawMeadowJacks, drawMeadowNight } from './halloweenArt'
+import { drawSnow } from './natalArt'
 import {
   celebratePlaza,
   createPlaza,
@@ -136,6 +137,8 @@ export type TitleScene = {
   puffs: { x: number; y: number; at: number }[]
   /** The Noite das Bruxas (set by the shell): night falls, jack-o'-lanterns light the meadow and ghosts roam it. */
   haunted: boolean
+  /** Natal's countdown (set by the shell): the first snow falls over the meadow, behind the title and the lobby (`drawSnow`). */
+  snow: boolean
 }
 
 /** Every species that may roam: wild Pokémon and the starter lines (evolutions show up once a run has loaded them). */
@@ -223,6 +226,7 @@ export const createTitleScene = (seed: number): TitleScene => {
     cries: [],
     puffs: [],
     haunted: false,
+    snow: false,
   }
 }
 
@@ -647,4 +651,5 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   drawPlazaParty(ctx, s.plaza, camX, camY, s.time)
   drawPlazaDusk(ctx, s.plaza, camX, camY, w, h, s.time)
   if (s.haunted) drawMeadowNight(ctx, camX, camY, w, h, s.time)
+  if (s.snow) drawSnow(ctx, w, h, s.time)
 }

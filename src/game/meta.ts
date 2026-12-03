@@ -11,6 +11,7 @@ import { NO_INCUBATOR, parseIncubator, type IncubatorSave } from './incubator'
 import { ENDLESS, overtime } from './endless'
 import { parseClaimedGifts } from './gifts'
 import { NO_HALLOWEEN, parseHalloween, recordHunt, type HalloweenSave } from './halloween'
+import { NO_CHRISTMAS, parseChristmas, type ChristmasSave } from './christmasSave'
 import { NO_MISSIONS, parseMissions, recordHatchMissions, recordMissions, type Mission, type MissionsSave } from './missions'
 import { addToBag, EMPTY_BAG, parseBag, type Bag, type BagItem } from './bag'
 import { NO_SHOP, parseShop, type ShopSave } from './shop'
@@ -173,6 +174,8 @@ export type Save = {
   clears: Clears
   /** The Noite das Bruxas candy jar (`game/halloween.ts`): what it holds pays the event's rewards. */
   halloween: HalloweenSave
+  /** Natal 2026 (`game/christmasSave.ts`): the presents earned and spent and the winter bosses hunted. */
+  christmas: ChristmasSave
   /** Wins toward capturing each legend for the Legend mode (`game/capture.ts`); its shiny lives in `shinyStarters`. */
   legends: Captures
   /** Each roaming lake legend's share of HP left, carried from run to run (`game/questSave.ts`). */
@@ -254,6 +257,7 @@ export const EMPTY_SAVE: Save = {
   branches: {},
   clears: {},
   halloween: NO_HALLOWEEN,
+  christmas: NO_CHRISTMAS,
   legends: NO_CAPTURES,
   roamers: NO_ROAMERS,
   rush: NO_RUSH,
@@ -343,6 +347,7 @@ export const parseSaveData = (json: unknown): Save => {
     // Plus the clears the lifetime records prove, for wins from before clears were tracked.
     clears: mergeClears(pastClears(achievements.lifetime), parseClears(data.clears)),
     halloween: parseHalloween(data.halloween),
+    christmas: parseChristmas(data.christmas),
     legends,
     roamers: parseRoamers(data.roamers),
     rush: parseRushBest(data.rush),
