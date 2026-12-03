@@ -18,29 +18,27 @@ import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
 type Ctx = CanvasRenderingContext2D
 
 /**
- * Where the site stands (room px): the paved corner north-west of the
- * fountain, between the co-op portal and the café's path. `at` is the art's
- * bottom middle; `solids` the walls' footprint, which leaves the ladder's
- * foot open so the way down from the café's door (x 308 on) stays clear, and
- * the sign's post.
+ * Where the site stands (room px): the lot west of the café, in the row of
+ * buildings along the plaza's north, off the paving. `at` is the art's bottom
+ * middle; `solids` the walls' footprint and the sign's post.
  */
 export const NATAL_SITE = {
-  at: { x: 255, y: 198 },
+  at: { x: 204, y: 122 },
   solids: [
-    { kind: 'rect', x: 204, y: 174, w: 100, h: 24 },
-    { kind: 'rect', x: 292, y: 213, w: 5, h: 3 },
+    { kind: 'rect', x: 153, y: 98, w: 100, h: 24 },
+    { kind: 'rect', x: 241, y: 137, w: 5, h: 3 },
   ],
-  sign: { x: 294, y: 216, text: '12.12' },
+  sign: { x: 243, y: 140, text: '12.12' },
 } as const satisfies { at: { x: number; y: number }; solids: readonly Shape[]; sign: { x: number; y: number; text: string } }
 
 /** A Pokémon at work: standing, or (with `to`) carrying along the front between `x` and `to`. */
 type Builder = { dex: number; x: number; y: number; facing: Dir8; to?: number }
 
-/** Bibarel (the Realm's carpenter) by the logs, Delibird out front minding the work, Timburr carrying its log along the wall, short of the sign, and back. */
+/** Bibarel (the Realm's carpenter) on the doorstep, Delibird out front minding the work, Timburr carrying its log from the logs along the front, short of the sign, and back. None stands west of the logs: the co-op portal's label floats there, wider on a phone. */
 const BUILDERS: readonly Builder[] = [
-  { dex: 400, x: 216, y: 212, facing: 1 },
-  { dex: 225, x: 266, y: 226, facing: 0 },
-  { dex: 532, x: 240, y: 205, facing: 5, to: 272 },
+  { dex: 400, x: 204, y: 126, facing: 0 },
+  { dex: 225, x: 206, y: 152, facing: 0 },
+  { dex: 532, x: 184, y: 133, facing: 5, to: 222 },
 ]
 
 /** A carrier's pace (px/s) and its rest at each end (s). */
