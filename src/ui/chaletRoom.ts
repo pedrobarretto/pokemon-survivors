@@ -6,12 +6,18 @@ import { CHRISTMAS } from '../data/christmas'
 import type { Spot, SpotKind } from '../data/realmMap'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
+import { blizzardHuntShows } from '../game/blizzardHunt'
+import { brasiliaDay } from '../game/day'
 import { tierRank } from '../game/supporters'
-import { formatDay } from '../i18n'
+import { formatDay, formatNumber } from '../i18n'
+import { bossWords } from '../i18n/natal/bosses'
 import { chaletWords } from '../i18n/natal/chalet'
-import { presentIconUrl } from '../natalIcons'
+import { economyWords } from '../i18n/natal/economy'
+import { linkWords } from '../i18n/natal/links'
+import { natalIconUrl, presentIconUrl } from '../natalIcons'
 import { playNow } from '../radioRules'
 import { radio, setRadio } from '../radio'
+import { wireChaletFakes } from '../realm/chaletFakes'
 import { chaletView } from '../realm/chaletView'
 import { SNORLAX_POKES, chaletOpenedFx, playChaletEgg } from '../render/chaletArt'
 import { fetchWall } from '../supporters'
@@ -19,6 +25,9 @@ import { openChaletGift } from './chaletOpen'
 import { prizeView } from './chaletPrize'
 import { dialogue, emotionUrl, type Speaker } from './dialogue'
 import { h, later } from './dom'
+import { blizzardHuntCount } from './natalBosses'
+import { presentWallet, presentsBalance } from './natalEconomy'
+import { today } from './save'
 import type { Screen } from './screens'
 import { toast } from './toasts'
 import './chalet.css'
@@ -26,14 +35,15 @@ import './chalet.css'
 /**
  * The Chalé do Delibird inside the Poké Realm's screen (`ui/realm.ts` hands
  * the chalet's spots over to these): what each spot is called and does (a
- * present opens its scene, an easter egg plays, Delibird talks), and the strip
- * that keeps the player's progress in sight.
+ * present opens its scene, an easter egg plays, Delibird talks, his sack
+ * opens the Presentes de Natal sheet), and the strip that keeps the player's
+ * progress in sight, with its doors to the sack and the Caça da Nevasca.
  */
 
 /** The chalet's own spot kinds. */
-export type ChaletSpotKind = 'present' | 'chaletEgg' | 'chaletHost'
+export type ChaletSpotKind = 'present' | 'chaletEgg' | 'chaletHost' | 'chaletSack'
 
-export const isChaletKind = (kind: SpotKind): kind is ChaletSpotKind => kind === 'present' || kind === 'chaletEgg' || kind === 'chaletHost'
+export const isChaletKind = (kind: SpotKind): kind is ChaletSpotKind => kind === 'present' || kind === 'chaletEgg' || kind === 'chaletHost' || kind === 'chaletSack'
 
 const boxOf = (spot: Spot): ChaletBoxId | null => (isChaletBox(spot.id) ? spot.id : null)
 const eggOf = (spot: Spot): ChaletEggId | null => (isChaletEgg(spot.id) ? spot.id : null)
@@ -53,6 +63,7 @@ const goldenDay = () => formatDay(CHRISTMAS.chalet.golden)
 export const chaletSpotLabel = (spot: Spot): string => {
   const w = chaletWords().spots
   if (spot.kind === 'chaletHost') return w.host
+  if (spot.kind === 'chaletSack') return economyWords().card.name
   const egg = eggOf(spot)
   if (egg) return w.eggs[egg]
   const box = boxOf(spot)
@@ -91,8 +102,21 @@ const markSeen = () => {
 
 const pick = <T>(lines: readonly T[]) => lines[Math.floor(Math.random() * lines.length)]!
 
-/** What the Realm's screen lends the chalet: where sheets open, how they close, and the room's clock (s). */
-export type ChaletHost = { root: HTMLElement; input: Input; openSub: (make: (root: HTMLElement) => Screen) => void; closeSub: () => void; clock: () => number }
+/**
+ * What the Realm's screen lends the chalet: where sheets open, how they
+ * close, the room's clock (s), the way to tell the relay a secret was used
+ * (the Estampas hang on what it saw, `natal:egg:<id>`), and the sack's door:
+ * the Presentes de Natal sheet.
+ */
+export type ChaletHost = {
+  root: HTMLElement
+  input: Input
+  openSub: (make: (root: HTMLElement) => Screen) => void
+  closeSub: () => void
+  clock: () => number
+  secret: (id: ChaletEggId) => void
+  sack: () => void
+}
 
 /** Delibird talks: the house's rules the first time, then where the player's presents stand. */
 const hostTalk = (host: ChaletHost) => {
@@ -122,6 +146,7 @@ const hostTalk = (host: ChaletHost) => {
  */
 export const chaletArrived = (host: ChaletHost, idle: () => boolean) => {
   inside = host
+  wireChaletFakes()
   void fetchChalet()
   chaletStep('inside')
   if (!seen()) later(() => idle() && hostTalk(host))
@@ -177,6 +202,8 @@ const useEgg = (id: ChaletEggId, host: ChaletHost) => {
       void stockingNames().then((names) => say(names.length ? w.stockings(names.join(', ')) : w.stockingsEmpty, 5200))
       break
   }
+  // The relay hears of every use, not only the first on this device: it's what vouches for the secret's Estampa.
+  host.secret(id)
   if (foundChaletEgg(id)) {
     playSfx('treeBell')
     later(() => toast(host.root, w.found(chaletEggsFound().length, CHALET_EGGS.length), 3000, 'chaletFound', 'shiny'))
@@ -194,6 +221,7 @@ export const devChaletEgg = (id: ChaletEggId) => (inside ? (useEgg(id, inside), 
 /** A chalet spot used (E, or a tap on its prompt). */
 export const useChaletSpot = (spot: Spot, host: ChaletHost) => {
   if (spot.kind === 'chaletHost') return hostTalk(host)
+  if (spot.kind === 'chaletSack') return host.sack()
   const egg = eggOf(spot)
   if (egg) return useEgg(egg, host)
   const box = boxOf(spot)
@@ -219,30 +247,55 @@ export const boxWaits = (spot: Spot) => {
 /**
  * The player's presents, always in sight inside the chalet: how many of the
  * fourteen are open, whether today's waits (or how long until the next), the
- * golden one's day, and the chalet's last days once the event is over.
- * `sync(inside)` shows it in the chalet only; it counts down on its own.
+ * golden one's day, and the chalet's last days once the event is over. Beside
+ * it, its doors: Delibird's sack with the presents left to spend (the event's
+ * currency; the Presentes de Natal sheet) and the Caça da Nevasca with how
+ * many winter bosses fell (on the days it shows). `sync(inside)` shows it in
+ * the chalet only; it counts down on its own.
  */
-export const chaletHud = () => {
+export const chaletHud = (doors: { sack: () => void; hunt: () => void }) => {
   const count = h('b', { class: 'chalet-hud-count' })
   const line = h('span', { class: 'chalet-hud-line' })
   const golden = h('small', { class: 'chalet-hud-golden' })
-  const el = h('div', { class: 'chalet-hud box hidden', role: 'status' }, h('img', { src: presentIconUrl(), alt: '' }), h('span', { class: 'chalet-hud-text' }, h('span', { class: 'chalet-hud-top' }, count, line), golden))
+  const strip = h('div', { class: 'chalet-hud box', role: 'status' }, h('img', { src: presentIconUrl(), alt: '' }), h('span', { class: 'chalet-hud-text' }, h('span', { class: 'chalet-hud-top' }, count, line), golden))
+  const wallet = presentWallet()
+  const press = (run: () => void) => () => (playSfx('select'), run())
+  const sack = h('button', { class: 'chalet-door box', type: 'button', onclick: press(doors.sack) }, h('img', { class: 'chalet-door-icon', src: natalIconUrl('lootSack'), alt: '' }), wallet.el)
+  const huntCount = h('b', {})
+  const hunt = h('button', { class: 'chalet-door hunt box', type: 'button', onclick: press(doors.hunt) }, h('img', { class: 'chalet-door-icon', src: natalIconUrl('neverMeltIce'), alt: '' }), h('span', { class: 'chalet-door-name' }, bossWords().hunt), huntCount)
+  const el = h('div', { class: 'chalet-bar hidden' }, strip, h('div', { class: 'chalet-doors' }, sack, hunt))
   let shown = false
   const paint = () => {
     const w = chaletWords().hud
     const now = chaletNow()
     const s = chaletStanding()
     const opened = CHALET_BOXES.length - s.left
-    el.setAttribute('aria-label', w.label)
+    strip.setAttribute('aria-label', w.label)
     count.textContent = w.count(opened, CHALET_BOXES.length)
     const text = !now.known ? w.loading : s.golden === 'ready' ? w.golden : s.today ? w.today : s.left === 0 ? w.done : w.next(span(now.nextMs))
     if (line.textContent !== text) line.textContent = text
-    el.classList.toggle('waits', now.known && (s.today || s.golden === 'ready'))
+    strip.classList.toggle('waits', now.known && (s.today || s.golden === 'ready'))
     const last = s.days <= 7 && s.left > 0 ? w.lastDays(s.days) : null
     const gold = s.golden === 'opened' ? w.goldenDone : s.golden === 'locked' ? w.goldenDay(goldenDay()) : null
     const under = [gold, last].filter((v): v is string => v !== null).join(' · ')
     if (golden.textContent !== under) golden.textContent = under
     golden.classList.toggle('hidden', under === '')
+    // The doors: what's left to spend, and how the hunt stands (only on the days it shows).
+    wallet.update()
+    const sackLabel = linkWords().sack.door(formatNumber(presentsBalance().left))
+    if (sack.getAttribute('aria-label') !== sackLabel) (sack.setAttribute('aria-label', sackLabel), (sack.title = sackLabel))
+    const hunting = blizzardHuntShows(brasiliaDay(today()))
+    hunt.classList.toggle('hidden', !hunting)
+    if (hunting) {
+      const { hunted, total } = blizzardHuntCount()
+      const tally = bossWords().count(hunted, total)
+      if (huntCount.textContent !== tally) {
+        huntCount.textContent = tally
+        const huntLabel = linkWords().hunt.door(hunted, total)
+        hunt.setAttribute('aria-label', huntLabel)
+        hunt.title = huntLabel
+      }
+    }
   }
   const off = onChalet(() => shown && paint())
   const tick = setInterval(() => shown && paint(), 1000)

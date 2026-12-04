@@ -8,12 +8,14 @@ import { BAG_ITEMS } from '../data/shop'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { isWinterDay } from '../game/christmas'
+import { blizzardHuntShows, isBlizzardGift } from '../game/blizzardHunt'
 import { finalPrizeOut, goalGiftId, isGoalGift } from '../game/christmasGoal'
 import { isSackGift, nextRung, sackFill, sackGiftId } from '../game/christmasSack'
 import { presentsLeft } from '../game/christmasSave'
 import { brasiliaDay } from '../game/day'
 import type { GiftContent } from '../game/gifts'
 import { formatDay, formatDecimal, formatNumber, t } from '../i18n'
+import { bossWords } from '../i18n/natal/bosses'
 import { economyWords } from '../i18n/natal/economy'
 import { natalIconUrl, presentIconUrl } from '../natalIcons'
 import { loadPresentGoal, onPresentGoal, presentGoal, presentGoalNumbers } from '../presentGoal'
@@ -21,6 +23,7 @@ import { loadWearables, wearableIcon } from '../render/wearables'
 import { h, later, rich } from './dom'
 import { itemName } from './gemBits'
 import { contentLine } from './gifts'
+import { blizzardHuntBody } from './natalBosses'
 import { loadSave, today } from './save'
 import { hint, type Screen } from './screens'
 import './natalEconomy.css'
@@ -29,8 +32,8 @@ import './natalEconomy.css'
  * Natal 2026's economy in the lobby (`data/christmasEconomy.ts`): the
  * presents' balance (for whoever shows it: the stall, the lobby's card, the
  * chalet), the Saco do Delibird's Hoje card and the sheet it opens, with the
- * Meta da comunidade and the sack's ladder. Switched on by the Brasília day
- * alone; outside the winter nothing here shows.
+ * Meta da comunidade, the sack's ladder and the Caça da Nevasca. Switched on
+ * by the Brasília day alone; outside the winter nothing here shows.
  */
 
 /* ---------------- The balance ---------------- */
@@ -288,13 +291,14 @@ const sackBox = (waiting: readonly string[]) => {
 
 /* ---------------- The sheet ---------------- */
 
-export type NatalEconomyTab = 'goal' | 'sack'
+export type NatalEconomyTab = 'goal' | 'sack' | 'hunt'
 
-const TABS: readonly NatalEconomyTab[] = ['sack', 'goal']
+/** The sheet's tabs today: the sack and the goal, and the Caça da Nevasca on the days it shows (`blizzardHuntShows`). */
+const tabsToday = (): readonly NatalEconomyTab[] => ['sack', 'goal', ...(blizzardHuntShows(brasiliaDay(today())) ? (['hunt'] as const) : [])]
 
 export type NatalEconomyActions = {
-  /** Opens the gift box (the prizes reached wait there). */
-  gifts: () => void
+  /** Opens the gift box (the prizes reached wait there); left out where there's none to go to. */
+  gifts?: () => void
   /** Goes to Delibird's stall, where the presents are spent; left out when it isn't up. */
   stall?: () => void
   /** Back to where the sheet was opened from. */
@@ -302,30 +306,34 @@ export type NatalEconomyActions = {
 }
 
 /**
- * The sheet the sack's card opens, over the lobby: the balance always in
- * sight (to spend and earned, apart), then two tabs, the Saco do Delibird's
- * ladder and the Meta da comunidade. Abrir presentes goes to the gift box
- * when a prize waits there; Ir à barraca to Delibird's stall. ← → switch
- * tabs, Esc or Backspace close it. The Realm tree's point opens it on `goal`.
+ * The sheet the sack's card opens, over the lobby (and, in the Poké Realm,
+ * the chalet's sack and the community tree): the balance always in sight (to
+ * spend and earned, apart), then its tabs, the Saco do Delibird's ladder, the
+ * Meta da comunidade and the Caça da Nevasca (`blizzardHuntBody`, on the days
+ * it shows). Abrir presentes goes to the gift box when a prize waits there;
+ * Ir à barraca to Delibird's stall. ← → switch tabs, Esc or Backspace close
+ * it. `first`: the tab it opens on (the sack's when that one isn't there today).
  */
 export const natalEconomyScreen = (root: HTMLElement, input: Input, actions: NatalEconomyActions, first: NatalEconomyTab = 'sack'): Screen => {
   const w = economyWords()
-  const waiting = giftInbox().flatMap((g) => (isGoalGift(g.id) || isSackGift(g.id) ? [g.id] : []))
-  let tab = first
+  const TABS = tabsToday()
+  const waiting = giftInbox().flatMap((g) => (isGoalGift(g.id) || isSackGift(g.id) || isBlizzardGift(g.id) ? [g.id] : []))
+  let tab: NatalEconomyTab = TABS.includes(first) ? first : 'sack'
   let closed = false
 
-  const tabs = TABS.map((id) => h('button', { class: 'tab', type: 'button', role: 'tab' }, w.sheet.tabs[id]))
+  const tabName = (id: NatalEconomyTab) => (id === 'hunt' ? bossWords().hunt : w.sheet.tabs[id])
+  const tabs = TABS.map((id) => h('button', { class: 'tab', type: 'button', role: 'tab' }, tabName(id)))
   const body = h('div', { class: 'natal-eco-body' })
-  const stall = actions.stall
+  const { gifts, stall } = actions
   const buttons = [
-    ...(waiting.length > 0 ? [{ el: h('button', { class: 'btn confirm', type: 'button' }, w.sheet.openGifts(waiting.length)), run: () => (dispose(), later(actions.gifts)) }] : []),
+    ...(gifts && waiting.length > 0 ? [{ el: h('button', { class: 'btn confirm', type: 'button' }, w.sheet.openGifts(waiting.length)), run: () => (dispose(), later(gifts)) }] : []),
     ...(stall ? [{ el: h('button', { class: 'btn', type: 'button' }, w.sheet.stall), run: () => (dispose(), later(stall)) }] : []),
     { el: h('button', { class: 'btn', type: 'button' }, w.sheet.close), run: () => close() },
   ]
   let index = 0
 
   const render = () => {
-    body.replaceChildren(tab === 'goal' ? goalBox(waiting) : sackBox(waiting))
+    body.replaceChildren(tab === 'goal' ? goalBox(waiting) : tab === 'hunt' ? h('section', { class: 'natal-eco-hunt' }, blizzardHuntBody()) : sackBox(waiting))
     body.scrollTop = 0
     tabs.forEach((el, i) => {
       el.classList.toggle('on', TABS[i] === tab)
@@ -356,7 +364,7 @@ export const natalEconomyScreen = (root: HTMLElement, input: Input, actions: Nat
     { class: 'screen dim natal-eco-screen' },
     h(
       'div',
-      { class: 'dialog box pop natal-eco-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': w.sheet.title },
+      { class: `dialog box pop natal-eco-dialog${TABS.length > 2 ? ' tabs3' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': w.sheet.title },
       h('div', { class: 'natal-eco-head' }, h('img', { src: presentIconUrl(), alt: '' }), h('div', { class: 'dialog-title' }, w.sheet.title), h('img', { src: natalIconUrl('presentGreen'), alt: '' })),
       balanceLine(),
       h('div', { class: 'tabs', role: 'tablist' }, ...tabs),

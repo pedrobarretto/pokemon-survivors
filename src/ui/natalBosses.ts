@@ -25,7 +25,7 @@ import './natalBosses.css'
  * and of the Caça da Nevasca (`game/blizzardHunt.ts`): the bosses' entrances
  * and defeats in a run, Delibird Noel's name on the boss bar, and the hunt's
  * sheet. Nothing here shows before the event opens: the bosses only
- * come in a run dealt for it, and the sheet's doors ask `blizzardHuntShows`.
+ * come in a run dealt for it, and the hunt's doors ask `blizzardHuntShows`.
  */
 
 const toast = (icon: string, text: string, hintLine?: string) =>
@@ -149,13 +149,13 @@ const poolBox = (label: string, pool: readonly EnemyId[], hunted: readonly Enemy
   h('section', { class: 'blizzard-pool' }, h('small', { class: 'blizzard-section' }, label), h('ul', { class: 'blizzard-bosses' }, ...pool.map((id) => bossTile(id, hunted))))
 
 /**
- * The Caça da Nevasca's sheet: the ten winter bosses in their two pools, each
- * a shadow until beaten in a Christmas run, how many fell, the player's
- * presents, what each first defeat pays and the rewards for beating them all.
- * The lobby's and the chalet's doors to it are wired where they live; they ask
- * `blizzardHuntShows` first, so nothing of the hunt shows before the event opens.
+ * The Caça da Nevasca as it stands in the save, for whatever shows it (its
+ * own sheet, and the Presentes de Natal sheet's tab, `ui/natalEconomy.ts`):
+ * the ten winter bosses in their two pools, each a shadow until beaten in a
+ * Christmas run, how many fell, the player's presents, what each first defeat
+ * pays and the rewards for beating them all.
  */
-export const openBlizzardHunt = (root: HTMLElement, input: Input, close: () => void): Screen => {
+export const blizzardHuntBody = (): HTMLElement => {
   const m = bossWords()
   const save = loadSave()
   const hunted = save.christmas.hunted
@@ -164,39 +164,46 @@ export const openBlizzardHunt = (root: HTMLElement, input: Input, close: () => v
   const done = blizzardHuntDone(save.christmas)
   const count = m.count(hunted.length, total)
   const lead = done ? m.done : blizzardHuntOpen(brasiliaDay(today())) ? m.blurb(WINTER_BOSS.hunt.presents) : m.ended
+  return h(
+    'div',
+    { class: 'blizzard-body' },
+    h(
+      'div',
+      { class: 'blizzard-side' },
+      h('div', { class: 'blizzard-head' }, h('div', { class: 'dialog-title blizzard-title' }, m.hunt), h('b', { class: 'blizzard-count', 'aria-label': m.ahead(hunted.length, total) }, count)),
+      h('span', { class: 'blizzard-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((hunted.length / total) * 100)}%` })),
+      h('p', { class: 'blizzard-lead' }, rich(lead)),
+      h('p', { class: 'blizzard-balance' }, h('img', { src: presentIconUrl(), alt: '' }), h('span', {}, m.balance), h('b', {}, formatNumber(presentsLeft(save.christmas)))),
+      h('small', { class: 'blizzard-section' }, m.rewards),
+      h('ul', { class: 'blizzard-rewards' }, ...BLIZZARD_REWARDS.map((content, i) => rewardTile(content, blizzardGiftId(i), m.ahead(hunted.length, total), waiting, save.gifts))),
+    ),
+    h(
+      'div',
+      { class: 'blizzard-list' },
+      poolBox(m.early, WINTER_BOSS.pools.onix, hunted),
+      poolBox(m.late, WINTER_BOSS.pools.snorlax, hunted),
+      h('p', { class: 'blizzard-tip' }, h('img', { src: kindGiftIcon(), alt: '' }), m.tip),
+    ),
+  )
+}
+
+/** How far the Caça da Nevasca is in the save: winter bosses beaten, out of how many. */
+export const blizzardHuntCount = () => ({ hunted: loadSave().christmas.hunted.length, total: WINTER_BOSSES.length })
+
+/**
+ * The Caça da Nevasca's sheet (`blizzardHuntBody` on its own). Its doors: the
+ * chalet's strip (`ui/chaletRoom.ts`) opens it, and the lobby reaches the same
+ * hunt as a tab of the Presentes de Natal sheet; both ask `blizzardHuntShows`
+ * first, so nothing of the hunt shows before the event opens.
+ */
+export const openBlizzardHunt = (root: HTMLElement, input: Input, close: () => void): Screen => {
+  const m = bossWords()
   const ok = h('button', { class: 'btn confirm', type: 'button' }, m.close)
   const x = h('button', { class: 'natal-close blizzard-close', type: 'button', 'aria-label': m.close, title: m.close }, '×')
   const el = h(
     'div',
     { class: 'screen dim' },
-    h(
-      'div',
-      { class: 'dialog box pop blizzard-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': m.hunt },
-      x,
-      h(
-        'div',
-        { class: 'blizzard-body' },
-        h(
-          'div',
-          { class: 'blizzard-side' },
-          h('div', { class: 'blizzard-head' }, h('div', { class: 'dialog-title blizzard-title' }, m.hunt), h('b', { class: 'blizzard-count', 'aria-label': m.ahead(hunted.length, total) }, count)),
-          h('span', { class: 'blizzard-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((hunted.length / total) * 100)}%` })),
-          h('p', { class: 'blizzard-lead' }, rich(lead)),
-          h('p', { class: 'blizzard-balance' }, h('img', { src: presentIconUrl(), alt: '' }), h('span', {}, m.balance), h('b', {}, formatNumber(presentsLeft(save.christmas)))),
-          h('small', { class: 'blizzard-section' }, m.rewards),
-          h('ul', { class: 'blizzard-rewards' }, ...BLIZZARD_REWARDS.map((content, i) => rewardTile(content, blizzardGiftId(i), m.ahead(hunted.length, total), waiting, save.gifts))),
-        ),
-        h(
-          'div',
-          { class: 'blizzard-list' },
-          poolBox(m.early, WINTER_BOSS.pools.onix, hunted),
-          poolBox(m.late, WINTER_BOSS.pools.snorlax, hunted),
-          h('p', { class: 'blizzard-tip' }, h('img', { src: kindGiftIcon(), alt: '' }), m.tip),
-        ),
-      ),
-      h('div', { class: 'buttons' }, ok),
-      hint(t().account.hintKeys, t().account.hintTouch),
-    ),
+    h('div', { class: 'dialog box pop blizzard-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': m.hunt }, x, blizzardHuntBody(), h('div', { class: 'buttons' }, ok), hint(t().account.hintKeys, t().account.hintTouch)),
   )
   let closed = false
   const leave = () => {

@@ -281,3 +281,33 @@
     height: 18px;
   }
 }
+
+/* The way on to the Meta da comunidade (the Presentes de Natal sheet), under the goal's stage. */
+.ntree-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 34px;
+  margin-top: 2px;
+  padding: 4px 10px 4px 7px;
+  font: 18px/1 var(--title);
+  color: #2a1a08;
+  background: #ffe98a;
+  border: 2px solid #0c2416;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #0c2416;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ntree-more:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #0c2416;
+}
+
+.ntree-more img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}

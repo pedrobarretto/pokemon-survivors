@@ -531,3 +531,36 @@
 .lobby-narrow .lobby-day.natal-sack .lobby-day-progress b {
   font-size: 16px;
 }
+
+/* ---------- The Caça da Nevasca's tab: the hunt's own body (`ui/natalBosses.css`), laid in the sheet ---------- */
+
+/* The sheet scrolls it and has no × to keep clear of. */
+.natal-eco-hunt .blizzard-body {
+  overflow: visible;
+  padding-right: 0;
+}
+
+.natal-eco-hunt .blizzard-head {
+  padding-right: 0;
+}
+
+/* The tab says its name and the sheet's own line the presents: the count alone leads. */
+.natal-eco-hunt .blizzard-title,
+.natal-eco-hunt .blizzard-balance {
+  display: none;
+}
+
+.natal-eco-hunt .blizzard-head {
+  justify-content: flex-start;
+}
+
+/* Three tabs: each name on two lines at most, on the narrowest phone too. */
+.natal-eco-dialog.tabs3 .tabs .tab {
+  padding-inline: 4px;
+}
+
+@media (max-width: 380px) {
+  .natal-eco-dialog.tabs3 .tabs .tab {
+    font-size: 15px;
+  }
+}

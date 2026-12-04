@@ -899,6 +899,7 @@ export const zh: Messages = {
       present: CHALET_WORDS.zh.spots.open,
       chaletEgg: CHALET_WORDS.zh.name,
       chaletHost: CHALET_WORDS.zh.spots.host,
+      chaletSack: 'Delibird的禮物袋',
     },
     use: '使用',
     pieces: {
