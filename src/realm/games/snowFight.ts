@@ -188,6 +188,9 @@ const hash = (a: number, b: number) => {
   return ((x ^ (x >>> 12)) >>> 0) / 4294967296
 }
 
+/** The canvas' only writing: numbers and capitals, at the Latin pixel font's size in every language. */
+const caps = (text: string, color: string, outline: string = INK) => label(text, color, outline, true)
+
 /* ---------------- Layout ---------------- */
 
 type Point = { x: number; y: number }
@@ -627,7 +630,7 @@ const start = (ctx: TableCtx): TableRun => {
               'button',
               { class: 'arc-btn arc-btn-small snow-btn snow-target', type: 'button', style: `--mode: ${SEAT_COLORS[to]!.mid}`, onclick: () => send(open, { k: 'throw', to }) },
               h('span', { class: 'arc-outline' }, nameOf(seated, to)),
-              h('small', {}, `${'♥'.repeat(open.seats[to]!.hearts)}${open.seats[to]!.tired ? ' ·' : ''}`),
+              h('small', {}, `${'♥'.repeat(open.seats[to]!.hearts)}${open.seats[to]!.tired ? ` · ${w.duck.off}` : ''}`),
             ),
           ),
           h('button', { class: 'btn snow-back', type: 'button', onclick: () => ((aiming = false), playSfx('select')) }, w.back),
@@ -738,7 +741,7 @@ const start = (ctx: TableCtx): TableRun => {
 
   /* ----- Drawing ----- */
 
-  const drawPlate = (g: CanvasRenderingContext2D, seat: number, who: Seated | null, s: Shown, playingNow: boolean, time: number) => {
+  const drawPlate = (g: CanvasRenderingContext2D, seat: number, who: Seated | null, s: Shown, playingNow: boolean) => {
     const at = L.plates[placeOf(seat)]!
     const col = SEAT_COLORS[seat]!
     const out = s.hearts <= 0
@@ -747,19 +750,13 @@ const start = (ctx: TableCtx): TableRun => {
     box(g, at.x + 1, at.y + 1, PLATE.w - 2, 11, out ? '#3a4260' : col.dark)
     g.fillStyle = out ? '#4a5270' : col.mid
     g.fillRect(at.x + 2, at.y + 1, PLATE.w - 4, 9)
-    if (!who) return centered(g, label('...', '#9098b8'), at.x + PLATE.w / 2, at.y + 17)
+    if (!who) return centered(g, caps('...', '#9098b8'), at.x + PLATE.w / 2, at.y + 17)
     // The name, in capitals; this player's own plate wears a gold rim instead of a word.
     const name = who.you ? 'P1' : clip(who.name.toUpperCase(), 7)
-    centered(g, label(name, out ? '#aab0c8' : col.ink, out ? '#3a4260' : col.dark), at.x + PLATE.w / 2, at.y + 6)
+    centered(g, caps(name, out ? '#aab0c8' : col.ink, out ? '#3a4260' : col.dark), at.x + PLATE.w / 2, at.y + 6)
     if (!playingNow) return
     for (let i = 0; i < SNOW.hearts; i++) g.drawImage(i < s.hearts ? hearts().full : hearts().none, at.x + 3 + i * 9, at.y + 14)
     for (let i = 0; i < SNOW.maxBalls; i++) g.drawImage(i < s.balls ? ballIcons().full : ballIcons().none, at.x + 32 + i * 8, at.y + 14)
-    // Out of breath (it ducked last round): its fort can't save it this one.
-    if (s.tired && !out && Math.floor(time * 3) % 2 === 0) {
-      g.fillStyle = '#78c8ff'
-      g.fillRect(at.x + PLATE.w - 4, at.y + 3, 2, 3)
-      g.fillRect(at.x + PLATE.w - 7, at.y + 5, 2, 3)
-    }
   }
 
   /** A little speech bubble over a head, `icon` inside. */
@@ -783,6 +780,10 @@ const start = (ctx: TableCtx): TableRun => {
       g.fillRect(bx + 4 + i * 4, by + 5, 2, 2)
     }
   }
+
+  /** A drop of sweat: a seat out of breath. */
+  const SWEAT = ['..k..', '.kbk.', '.kbk.', 'kbbbk', 'kwbbk', '.kkk.']
+  const sweat = lazy(() => fromStrings(SWEAT, { k: INK, b: '#78c8ff', w: '#e0f4ff' }))
 
   /** The gold arrow over this player's own Pokémon while its pick is awaited. */
   const ARROW = ['kkkkkkk', 'kyyyyyk', '.kyyyk.', '..kyk..', '...k...']
@@ -839,7 +840,7 @@ const start = (ctx: TableCtx): TableRun => {
     }
     if (clock - pose.plusAt < 0.7) {
       const up = Math.round(((clock - pose.plusAt) / 0.7) * 10)
-      const plus = label('+1', '#f8e070')
+      const plus = caps('+1', '#f8e070')
       g.drawImage(plus, Math.round(f.x - plus.width), Math.round(f.y - hh - 12 - up - plus.height), plus.width * 2, plus.height * 2)
     }
     if (!who || !v || !tb || tb.phase === 'waiting') return
@@ -853,6 +854,12 @@ const start = (ctx: TableCtx): TableRun => {
       return
     }
     if (v.winner !== null || v.seats[seat]!.hearts <= 0 || !idle()) return
+    // Out of breath (it ducked last round, so it can't this one): drops of sweat by its head.
+    if (v.seats[seat]!.tired) {
+      const drip = Math.floor(time * 3 + seat) % 3
+      g.drawImage(sweat(), f.x + 8 * S, top + 2 + drip * 2)
+      g.drawImage(sweat(), f.x - 8 * S - 5, top + 7 + ((drip + 1) % 3) * 2)
+    }
     if (seat === mySeat()) {
       if (v.pick) bubble(g, at.x, at.y, icons[v.pick.k], time)
       else g.drawImage(arrow(), f.x - 3, top - 8 + Math.round(Math.sin(time * 6) * 2))
@@ -887,7 +894,7 @@ const start = (ctx: TableCtx): TableRun => {
 
     // The round, stamped in the snow of the clearing.
     if (v && tb && tb.phase !== 'waiting') {
-      const n = label(`${playing ? playing.round.n : Math.min(v.round, v.last && v.winner !== null ? v.last.n : v.round)}`, '#9cb2e0', '#a8bcea')
+      const n = caps(`${playing ? playing.round.n : Math.min(v.round, v.last && v.winner !== null ? v.last.n : v.round)}`, '#9cb2e0', '#a8bcea')
       g.drawImage(n, Math.round(L.mid.x - n.width * L.s), Math.round(L.mid.y - n.height * L.s), n.width * 2 * L.s, n.height * 2 * L.s)
     }
 
@@ -939,7 +946,7 @@ const start = (ctx: TableCtx): TableRun => {
     drawBits(g, bits)
 
     // The plates, over everything on the snow.
-    for (let seat = 0; seat < SNOW.seats; seat++) drawPlate(g, seat, seated[seat] ?? null, drawn(seat), !!v && !!tb && tb.phase !== 'waiting', time)
+    for (let seat = 0; seat < SNOW.seats; seat++) drawPlate(g, seat, seated[seat] ?? null, drawn(seat), !!v && !!tb && tb.phase !== 'waiting')
     for (const p of pops) g.drawImage(p.life > 0.75 ? hearts().broken : hearts().full, Math.round(p.x), Math.round(p.y))
     g.restore()
 
@@ -962,7 +969,7 @@ const start = (ctx: TableCtx): TableRun => {
       g.fillStyle = share > 0.5 ? '#58c058' : share > 0.25 ? '#f8c830' : Math.floor(time * 6) % 2 ? '#f85838' : '#f8a088'
       g.fillRect(b.x, b.y, Math.round(b.w * share), 4)
       const left = Math.ceil(tb.leftMs / 1000)
-      if (left <= 5 && open) centered(g, label(`${left}`, '#f85838'), L.w / 2, b.y + 14)
+      if (left <= 5 && open) centered(g, caps(`${left}`, '#f85838'), L.w / 2, b.y + 14)
     }
   }
 
