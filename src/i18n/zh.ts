@@ -578,6 +578,7 @@ export const zh: Messages = {
     squirtleNinja: 'Squirtle 忍者',
     torchicGi: 'Torchic 空手道服',
     gengarSuit: 'Gengar 西裝',
+    gengarElf: 'Gengar 聖誕小精靈',
     froakieDart: 'Froakie 箭毒蛙',
     froakieSuit: 'Froakie 西裝',
     rioluSuit: 'Riolu 西裝',

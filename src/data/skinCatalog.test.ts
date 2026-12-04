@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { CHRISTMAS } from './christmas'
 import { cosmeticPrice } from './cosmetics'
 import { PLAYABLE } from './hatchlings'
 import { SKIN_BUNDLES, SKIN_IDS, SKINS } from './skinCatalog'
+import { onSale } from '../game/gems'
 
 /** Each source's variants (`src/data/skins/<id>.json`), by id. */
 const sources = Object.fromEntries(
@@ -40,5 +42,11 @@ describe('the skins catalog', () => {
     expect(SKIN_BUNDLES.bulbasaurSeasons.items).toEqual(['bulbasaurSakura', 'bulbasaurAutumn', 'bulbasaurWinter'])
     expect(SKIN_BUNDLES.shroomishSeasons.price).toBe(900)
     expect(SKIN_BUNDLES.winterLaunch.items).toHaveLength(9)
+  })
+
+  it("sells Natal 2026's skins from the event's opening, never before", () => {
+    expect(cosmeticPrice('gengarElf')).toBe(750)
+    expect(onSale('gengarElf', '2026-12-11')).toBe(false)
+    expect(onSale('gengarElf', CHRISTMAS.from)).toBe(true)
   })
 })

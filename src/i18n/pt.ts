@@ -755,6 +755,7 @@ export const pt = {
     squirtleNinja: 'Squirtle Ninja',
     torchicGi: 'Torchic de Quimono',
     gengarSuit: 'Gengar de Terno',
+    gengarElf: 'Gengar Duende',
     froakieDart: 'Froakie Rã-Flecha',
     froakieSuit: 'Froakie de Terno',
     rioluSuit: 'Riolu de Terno',

@@ -578,6 +578,7 @@ export const en: Messages = {
     squirtleNinja: 'Ninja Squirtle',
     torchicGi: 'Karate Gi Torchic',
     gengarSuit: 'Suited Gengar',
+    gengarElf: 'Elf Gengar',
     froakieDart: 'Dart Frog Froakie',
     froakieSuit: 'Suited Froakie',
     rioluSuit: 'Suited Riolu',
