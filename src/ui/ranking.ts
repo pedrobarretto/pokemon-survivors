@@ -7,6 +7,7 @@ import { REGIONS } from '../data/starters'
 import { shownLegends } from '../game/festival'
 import { dailyChallenge } from '../game/challenge'
 import { brasiliaDay, previousDay, type DayKey } from '../game/day'
+import { familyRanked } from '../game/eventFamilies'
 import { DIFFICULTY_IDS, type Difficulty } from '../game/difficulty'
 import { pumpkinRow } from '../game/halloween'
 import { isPlayable, LIVE_PERIODS, RUN_MODES, runMode, type Board, type BoardEntry, type BoardPeriod, type RunMode } from '../game/ranking'
@@ -73,7 +74,7 @@ const pokemonSelect = (mode: RunMode, value: PlayableId | null, onPick: (id: Pla
   const groups =
     mode === 'legend'
       ? [h('optgroup', { label: m.legendGroup }, ...shownLegends(brasiliaDay(today())).map(option))]
-      : [...REGIONS.map((r) => h('optgroup', { label: r.name }, ...r.starters.map(option))), h('optgroup', { label: m.eggGroup }, ...HATCHLING_IDS.map(option))]
+      : [...REGIONS.map((r) => h('optgroup', { label: r.name }, ...r.starters.map(option))), h('optgroup', { label: m.eggGroup }, ...HATCHLING_IDS.filter((id) => familyRanked(id, brasiliaDay(today()))).map(option))]
   const select = h('select', { class: 'rank-select', 'aria-label': m.pokemon }, h('option', { value: '' }, m.allPokemon), ...groups)
   select.addEventListener('change', () => {
     // Back to the game's keys: the arrows move through the board again.

@@ -27,7 +27,7 @@ export const WINTER_KIT_A = {
    * moves (a jump past `jump` px drops none), each putting the foes on it to sleep.
    */
   antlers: {
-    evolve: 70,
+    evolve: 45,
     shield: { hold: 2.6, armor: [2, 3], damageTaken: [-0.06, -0.1] },
     /** Psyshield Bash on a sleeping foe. */
     asleep: 1.6,

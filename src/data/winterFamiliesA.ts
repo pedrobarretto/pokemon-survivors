@@ -23,12 +23,12 @@ import { line2, line3, type HatchlingDef } from './playableLines'
  */
 export const WINTER_FAMILIES_A = {
   delibird: {
-    name: 'Delibird', color: '#e04848', egg: 'found', stats: { maxHp: 25, might: 0.16, speed: 4, cooldown: -0.04 }, signature: 'present',
+    name: 'Delibird', color: '#e04848', egg: 'found', stats: { maxHp: 25, might: 0.12, speed: 4, cooldown: -0.04 }, signature: 'present',
     learnset: [['present', 'iceShard', 'drillPeck', 'quickAttack', 'gust', 'bounce', 'roost', 'sheerCold', 'braveBird', 'swift']],
     line: [{ name: 'Delibird', dex: 225, types: ['ice', 'flying'], bonus: {} }],
   },
   stantler: {
-    name: 'Stantler', color: '#b08858', egg: 'found', stats: { maxHp: 10, speed: 4 }, signature: 'psyshieldBash',
+    name: 'Stantler', color: '#b08858', egg: 'found', stats: { maxHp: 15, speed: 4, might: 0.04 }, signature: 'psyshieldBash',
     learnset: [['psyshieldBash', 'hornAttack', 'swift', 'wildCharge', 'suckerPunch'], ['psyshock', 'futureSight', 'earthquake', 'thunder']],
     line: line2(['Stantler', 234, ['normal']], ['Wyrdeer', 899, ['normal', 'psychic']], { maxHp: 55, might: 0.22, speed: 3 }),
   },
@@ -42,7 +42,7 @@ export const WINTER_FAMILIES_A = {
     ]),
   },
   eiscue: {
-    name: 'Eiscue', color: '#88c8f0', egg: 'found', stats: { maxHp: 30, might: 0.18, area: 0.04 }, signature: 'headbutt',
+    name: 'Eiscue', color: '#88c8f0', egg: 'found', stats: { maxHp: 30, might: 0.22, area: 0.04 }, signature: 'headbutt',
     learnset: [['headbutt', 'iceShard', 'icicleCrash', 'powderSnow', 'auroraVeil', 'brine', 'waterfall', 'dive', 'whirlpool', 'sheerCold']],
     line: [{ name: 'Eiscue', dex: 875, types: ['ice'], bonus: {} }],
   },

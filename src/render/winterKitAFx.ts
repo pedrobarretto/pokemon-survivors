@@ -71,7 +71,11 @@ export const drawWinterAAttack = (ctx: Ctx, a: Attack, t: number) => {
       const r = radiusOf(a, 20)
       const k = clamp01(a.age / a.ttl)
       ctx.globalAlpha = fadeOut(a, 0.18)
-      if (k < 0.35) blitEllipse(ctx, Math.round(r * (0.35 + k)), Math.round(r * (0.2 + k * 0.5)), k < 0.15 ? '#ffffff' : PRESENT_RINGS[kind]![0], a.x, a.y + 2)
+      if (k < 0.35) {
+        ctx.globalAlpha = 0.75 - k
+        blitEllipse(ctx, Math.round(r * (0.35 + k)), Math.round(r * (0.2 + k * 0.5)), k < 0.12 ? '#ffffff' : PRESENT_RINGS[kind]![0], a.x, a.y + 2)
+        ctx.globalAlpha = fadeOut(a, 0.18)
+      }
       dashedRing(ctx, a.x, a.y + 2, r * (0.45 + 0.55 * Math.min(1, k * 2.2)), a.id, PRESENT_RINGS[kind]!, 0.85, 0.55)
       if (big) {
         rays(ctx, a.x, a.y, Math.min(1, k * 1.6), r + 6, '#fff0a0', 10, a.id)
@@ -128,15 +132,17 @@ export const drawWinterAAttack = (ctx: Ctx, a: Attack, t: number) => {
     }
     case 'waTrail': {
       // Wyrdeer's light on the ground: a glowing ribbon that pulses down its length and sheds motes.
-      const r = radiusOf(a, 9)
+      // Each patch is wide enough to run into the next, so the trail is one band; it thins out toward its tail.
+      const thin = 0.4 + 0.6 * clamp01((a.ttl - a.age) / a.ttl)
+      const r = radiusOf(a, 9) * thin
       const life = fadeOut(a, 0.6) * clamp01(a.age / 0.12 + 0.3)
-      const pulse = 0.5 + 0.5 * Math.sin(t * 6 - a.id * 0.9)
-      ctx.globalAlpha = life * 0.4
-      blitEllipse(ctx, Math.round(r), Math.max(2, Math.round(r * 0.5)), '#7038b0', a.x, a.y)
-      ctx.globalAlpha = life * (0.55 + 0.25 * pulse)
-      blitEllipse(ctx, Math.max(2, Math.round(r * 0.65)), Math.max(1, Math.round(r * 0.32)), '#d880f0', a.x, a.y)
-      ctx.globalAlpha = life * (0.6 + 0.4 * pulse)
-      blitEllipse(ctx, Math.max(1, Math.round(r * 0.3)), 1, '#ffffff', a.x, a.y)
+      const pulse = 0.5 + 0.5 * Math.sin(t * 7 - a.id * 0.8)
+      ctx.globalAlpha = life * 0.35
+      blitEllipse(ctx, Math.round(r + 3), Math.max(2, Math.round(r * 0.55) + 1), '#6030a8', a.x, a.y)
+      ctx.globalAlpha = life * 0.75
+      blitEllipse(ctx, Math.max(2, Math.round(r)), Math.max(1, Math.round(r * 0.4)), '#c868e8', a.x, a.y)
+      ctx.globalAlpha = life * (0.55 + 0.45 * pulse)
+      blitEllipse(ctx, Math.max(2, Math.round(r * 0.8)), Math.max(1, Math.round(r * 0.2)), pulse > 0.6 ? '#ffffff' : '#f8c8f8', a.x, a.y)
       if (!detail.lean) {
         // A ring ripples out as the light is laid: the antlers' pull.
         if (a.age < 0.4) {
@@ -274,29 +280,46 @@ const drawMeter = (ctx: Ctx, x: number, y: number, fill: number, color: string, 
   blitCentered(ctx, mark, lx - 6, y + 1)
 }
 
-/** The cold gathering round Vanillite's line: the reach it draws from, and wisps drifting in from each foe inside it. */
-const drawChillGround = (ctx: Ctx, g: Game, p: Player, t: number) => {
+/** The reach Vanillite's line draws cold from: a frosted patch of ground, whiter as the cold gathers, its rim turning. */
+const drawChillGround = (ctx: Ctx, p: Player, t: number) => {
   const kit = p.kitWA
   if (kit?.kind !== 'chill') return
   const C = WINTER_KIT_A.chill
   const r = atStage(C.r, p.stage) * p.stats.area
   const k = kit.cold / C.full
-  ctx.globalAlpha = 0.25 + 0.35 * k
-  dashedRing(ctx, p.x, p.y, r, Math.floor(t * 2), ['#c8ecf8', '#ffffff'], 0.3 + 0.3 * k, 0.55)
+  if (!detail.lean) {
+    ctx.globalAlpha = 0.08 + 0.14 * k
+    blitEllipse(ctx, Math.round(r), Math.round(r * 0.55), '#d8f0ff', p.x, p.y)
+  }
+  ctx.globalAlpha = 0.45 + 0.45 * k
+  dashedRing(ctx, p.x, p.y, r, Math.floor(t * 3), ['#ffffff', '#98d8f8'], 0.45 + 0.4 * k, 0.55)
   ctx.globalAlpha = 1
-  if (detail.lean || kit.near <= 0) return
+}
+
+/** Wisps of cold drifting in from each foe inside the reach: what fills the meter. */
+const drawChillWisps = (ctx: Ctx, g: Game, p: Player, t: number) => {
+  const kit = p.kitWA
+  if (kit?.kind !== 'chill' || detail.lean || kit.near <= 0) return
+  const C = WINTER_KIT_A.chill
+  const r = atStage(C.r, p.stage) * p.stats.area
   let drawn = 0
   const reach = r * r
   for (const e of g.enemies) {
     const dx = e.x - p.x
     const dy = e.y - p.y
     if (e.dying >= 0 || dx * dx + dy * dy > reach) continue
-    // Three motes of cold on their way from the foe to Vanillite.
-    for (let i = 0; i < 3; i++) {
-      const q = (t * 1.3 + i / 3 + e.id * 0.37) % 1
-      ctx.globalAlpha = 0.9 - q * 0.5
-      ctx.fillStyle = i === 0 ? '#ffffff' : '#b8e4f8'
-      ctx.fillRect(Math.round(e.x - dx * q + Math.sin(q * 9 + e.id) * 2), Math.round(e.y - e.radius - dy * q - (p.radius + 4) * q + Math.cos(q * 9 + e.id) * 2), i === 0 ? 2 : 1, 1)
+    // Motes of cold on their way from the foe's head to Vanillite's, each a small cross of frost, shrinking as it arrives.
+    for (let i = 0; i < 4; i++) {
+      const q = (t * 0.9 + i / 4 + e.id * 0.37) % 1
+      const wob = Math.sin(q * 7 + e.id) * 3 * (1 - q)
+      const x = e.x - dx * q + wob
+      const y = e.y - e.radius * 1.4 - (dy - e.radius * 1.4 + 12) * q + wob * 0.5
+      ctx.globalAlpha = q < 0.1 ? q * 10 : 1
+      if (q < 0.75) blitCentered(ctx, WINTER_A_FX.frostMote(), x, y)
+      else {
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(Math.round(x), Math.round(y), 1, 1)
+      }
     }
     if (++drawn >= atStage(C.foes, p.stage)) break
   }
@@ -306,7 +329,7 @@ const drawChillGround = (ctx: Ctx, g: Game, p: Player, t: number) => {
 /** What lies on the ground around a player of the batch: the reach of Vanillite's cold. */
 export const drawWinterAGround = (ctx: Ctx, g: Game, t: number) => {
   const p = localPlayer(g)
-  if (p.kitWA?.kind === 'chill') drawChillGround(ctx, g, p, t)
+  if (p.kitWA?.kind === 'chill') drawChillGround(ctx, p, t)
 }
 
 /** What rides on a player of the batch: the sack and its rain, the shield and Stantler's antlers, the gathered cold, the block growing back. */
@@ -323,6 +346,17 @@ export const drawWinterAAir = (ctx: Ctx, g: Game, t: number) => {
       const flash = raining && Math.floor(t * 10) % 2 === 0
       drawMeter(ctx, p.x, y, fill, flash ? '#ffffff' : fill > 0.8 ? '#f8d848' : '#e03c40', WINTER_A_FX.sack())
       if (detail.lean || (!raining && fill < 0.8)) return
+      if (raining) {
+        // Confetti drifting down all round while the presents fall.
+        for (let i = 0; i < 18; i++) {
+          const fall = (t * (0.7 + 0.3 * hash2(i, 3, 5)) + hash2(i, 7, 11)) % 1
+          ctx.globalAlpha = fall < 0.85 ? 0.9 : (1 - fall) * 6
+          ctx.fillStyle = ['#f8d848', '#ffffff', '#e03c40', '#3cac58'][i % 4]!
+          const flip = Math.floor(t * 8 + i) % 2 === 0
+          ctx.fillRect(Math.round(p.x + (hash2(i, 13, 17) - 0.5) * 280 + Math.sin(t * 3 + i) * 4), Math.round(p.y - 120 + fall * 170), flip ? 2 : 1, flip ? 1 : 2)
+        }
+        ctx.globalAlpha = 1
+      }
       // Nearly full, and all through the rain: the sack sparkles.
       for (let i = 0; i < (raining ? 6 : 3); i++) {
         const q = (t * 1.1 + i / 6) % 1
@@ -337,11 +371,25 @@ export const drawWinterAAir = (ctx: Ctx, g: Game, t: number) => {
     case 'antlers': {
       if (kit.shield > 0) {
         // The shield still standing: a pane turning round the body, fading as it runs out.
-        ctx.globalAlpha = Math.min(1, kit.shield / 0.5) * 0.85
-        dashedRing(ctx, p.x, p.y - 8, p.radius + 9, Math.floor(t * 8), ['#d070e8', '#ffffff'], 0.5, 0.75)
+        // The shield still standing: a dome of psychic light over the body, its facets glinting, fading as it runs out.
+        const left = Math.min(1, kit.shield / 0.5)
+        const r = p.radius + 11
+        const cy = p.y - 10
+        ctx.globalAlpha = left * 0.2
+        blitEllipse(ctx, r, Math.round(r * 0.85), '#d070e8', p.x, cy)
+        ctx.globalAlpha = left
+        dashedRing(ctx, p.x, cy, r, 0, ['#f8b8f8', '#d070e8'], 1, 0.85)
         if (!detail.lean) {
-          const ang = t * 3
-          for (let i = 0; i < 3; i++) blitRotated(ctx, WINTER_A_FX.shield(), p.x + Math.cos(ang + (i * TAU) / 3) * (p.radius + 9), p.y - 8 + Math.sin(ang + (i * TAU) / 3) * (p.radius + 9) * 0.75, ang + (i * TAU) / 3)
+          // Six facets round the dome; a glint runs from one to the next.
+          const lit = Math.floor(t * 9) % 6
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * TAU) / 6 + 0.5
+            ctx.fillStyle = i === lit ? '#ffffff' : '#f8b8f8'
+            const fx = Math.round(p.x + Math.cos(ang) * r * 0.62)
+            const fy = Math.round(cy + Math.sin(ang) * r * 0.5)
+            ctx.fillRect(fx - 1, fy, 3, 1)
+            ctx.fillRect(fx, fy - 1, 1, 3)
+          }
         }
         ctx.globalAlpha = 1
       }
@@ -356,6 +404,7 @@ export const drawWinterAAir = (ctx: Ctx, g: Game, t: number) => {
     case 'chill': {
       const C = WINTER_KIT_A.chill
       const k = kit.cold / C.full
+      drawChillWisps(ctx, g, p, t)
       drawMeter(ctx, p.x, y, k, k > 0.85 && Math.floor(t * 10) % 2 === 0 ? '#ffffff' : '#98d8f8', WINTER_A_FX.flake())
       // Crystals of ice gather round it, one more with every sixth of the cold.
       const crystals = Math.floor(k * 6)

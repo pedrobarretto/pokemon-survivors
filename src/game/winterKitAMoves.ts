@@ -145,14 +145,14 @@ const ON_SLEEPERS = [{ when: 'asleep', mult: WINTER_KIT_A.antlers.asleep }] as c
 const ON_CHILLED = [{ when: 'chilled', mult: 1.3 }] as const
 
 /** Headbutt with the Ice Face on: the block's weight; without it, two quick pecks. */
-export const HEADBUTT = { block: { power: 1.5, knockback: 1.7, r: 16, dist: 22 }, peck: { power: 0.62, r: 10, dist: 18, gap: 0.12 } } as const
+export const HEADBUTT = { block: { power: 1.5, knockback: 1.7, r: 18, dist: 22 }, peck: { power: 0.62, r: 10, dist: 18, gap: 0.12 } } as const
 
 export const WINTER_KIT_A_MOVES = {
   /* Delibird: presents lobbed onto the nearest foes. Each is a surprise: a small, a medium or a big blast, or one that heals whoever opens it. */
   present: {
     name: 'Present',
     type: 'normal',
-    base: stats({ damage: 11, cooldown: 1.7, knockback: 50 }),
+    base: stats({ damage: 10, cooldown: 1.7, knockback: 50 }),
     upgrades: WINTER_KIT_A_UPGRADES.present,
     fire: (g, s) => {
       const p = g.player
@@ -179,7 +179,7 @@ export const WINTER_KIT_A_MOVES = {
   psyshieldBash: {
     name: 'Psyshield Bash',
     type: 'psychic',
-    base: stats({ damage: 11, cooldown: 1.7, speed: 270, knockback: 60 }),
+    base: stats({ damage: 13, cooldown: 1.7, speed: 270, knockback: 60 }),
     status: { kind: 'confuse', chance: 0.25, duration: 1.6, power: 0 },
     minCooldown: LUNGE_MIN_COOLDOWN,
     upgrades: WINTER_KIT_A_UPGRADES.psyshieldBash,
@@ -217,7 +217,7 @@ export const WINTER_KIT_A_MOVES = {
   headbutt: {
     name: 'Headbutt',
     type: 'normal',
-    base: stats({ damage: 13, cooldown: 1.5, knockback: 60 }),
+    base: stats({ damage: 15, cooldown: 1.5, knockback: 60 }),
     status: { kind: 'freeze', chance: 0.2, duration: 1.2, power: 0 },
     upgrades: WINTER_KIT_A_UPGRADES.headbutt,
     fire: (g, s) => {

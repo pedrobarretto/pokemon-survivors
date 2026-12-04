@@ -175,6 +175,7 @@ export const WINTER_A_FX = {
   mote: lazy(() => sprite(MOTE, { 1: '#d070e8', 2: '#ffffff' })),
   antler: lazy(() => outline(sprite(ANTLER, { 1: '#785838', 2: '#e8d8b0', 3: '#d070e8' }), '#281810')),
   flake: lazy(() => sprite(FLAKE, { 1: '#b8e4f8', 2: '#ffffff' })),
+  frostMote: lazy(() => sprite(MOTE, { 1: '#98d8f8', 2: '#ffffff' })),
   flakeTwin: lazy(() => sprite(FLAKE, { 1: '#c0b8f8', 2: '#ffffff' })),
   crystal: lazy(() => outline(sprite(CRYSTAL, ICE), '#204870')),
   mirror: lazy(() => outline(sprite(MIRROR, { 1: '#6890b8', 2: '#a8d0f0', 3: '#e0f4ff', 4: '#ffffff' }), '#284868')),
