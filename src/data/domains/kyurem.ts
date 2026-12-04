@@ -74,13 +74,13 @@ export const CATHEDRAL = {
    * `lasts` s, `widen` px wider than the lance each side; at most `max`
    * strips at once (the oldest thaws).
    */
-  frost: { lasts: 9, max: 12, minLength: 400, widen: 3 },
+  frost: { lasts: 8, max: 12, minLength: 400, widen: 3 },
   /**
    * The closing walls (`phase`): `wait` s into the phase the glacier starts
    * growing in from the rim (`from`), `pace` px a second, down to `min`. A
    * pillar broken throws it back `open` px over `ease` s.
    */
-  walls: { phase: 1, from: R, min: 88, wait: 2.6, pace: 3.6, open: 42, ease: 0.6 },
+  walls: { phase: 1, from: R, min: 88, wait: 2.6, pace: 6, open: 36, ease: 0.6 },
   /**
    * The ice pillars that hold the walls: where they stand (arena px, all
    * inside the walls at their closest), their HP as a share of Kyurem's, the
@@ -90,7 +90,7 @@ export const CATHEDRAL = {
   pillars: {
     id: PILLAR,
     posts: [[-54, -42], [54, -42], [-50, 46], [50, 46]] as readonly Pt[],
-    hp: 0.022,
+    hp: 0.055,
     radius: 9,
     rise: 1.2,
     regrow: 13,

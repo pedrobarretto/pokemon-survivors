@@ -1,6 +1,6 @@
 import { retain } from '../engine/math'
 import { range } from '../engine/rng'
-import { circle, lane, type ArenaShape, type Pt } from '../data/arenas'
+import { circle, lane, type ArenaShape } from '../data/arenas'
 import type { ArenaTransform } from '../data/domains'
 import { CATHEDRAL, KYUREM_DOMAIN } from '../data/domains/kyurem'
 import { spawnHazard } from './bosses'
@@ -273,9 +273,6 @@ const cracks = (g: Game, d: DomainState, boss: Enemy) => {
 export const cracksOpen = (d: DomainState) => (ours(d) ? slot(d, CRACKED) : 0)
 
 /* ---------------- Hooks ---------------- */
-
-/** A point of the choir in domain px, for the tests. */
-export const choirPoint = ([x, y]: Pt): Pt => [KYUREM_DOMAIN.arena.at[0] + x, KYUREM_DOMAIN.arena.at[1] + y]
 
 export const KYUREM_HOOKS: DomainHooks = {
   crossing: (g, d, dt) => {

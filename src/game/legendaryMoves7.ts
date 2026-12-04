@@ -1,4 +1,4 @@
-import { aimAt, cast, crowdTargets, fan, look, stats, tookB } from './legendaryMoves'
+import { aimAt, cast, crowdTargets, fan, look, stats } from './legendaryMoves'
 import type { MoveDef } from './moves'
 import { dropPatch, spawnAttack } from './spawn'
 import { shakeScreen } from './effects'

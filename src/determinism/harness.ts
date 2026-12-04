@@ -79,6 +79,8 @@ export const HARNESS_SCENARIOS: ReadonlyArray<{ name: string; scenario: AnyScena
   { name: 'pichu-christmas-night-14min', scenario: { seed: 2512, starter: 'pichu', difficulty: 'normal', maxRanks: true, christmas: '2026-12-24' }, minutes: 14 },
   { name: 'kyogre-legend-christmas-8min', scenario: { seed: 2513, starter: 'kyogre', difficulty: 'hard', maxRanks: true, christmas: '2026-12-13' }, minutes: 8 },
   { name: 'coop-3-christmas-10min', scenario: { seed: 9012, team: ['squirtle', 'snorunt', 'gible'], difficulty: 'normal', maxRanks: true, christmas: '2026-12-20' }, minutes: 10 },
+  // Natal's event rift in a second-week run: the first rift of this seed is Kyurem's Ice Cathedral, and the bot crosses it, fights its three phases (the frost, the closing walls and their pillars, the cracks) and captures it.
+  { name: 'squirtle-christmas-kyurem-9min', scenario: { seed: 2526, starter: 'squirtle', difficulty: 'normal', maxRanks: true, christmas: '2026-12-20' }, minutes: 9 },
   {
     name: 'bulbasaur-bag-tms-caps-10min',
     scenario: { seed: 777, starter: 'bulbasaur', difficulty: 'hard', maxRanks: true, bag: ['rareCandy', 'luckyEgg', 'xAttack', 'maxRevive'], tms: ['payDay', 'thief', 'rainDance', 'swordsDance'], caps: 3 },
