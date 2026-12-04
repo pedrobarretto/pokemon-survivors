@@ -110,8 +110,8 @@ export const BOSSES = [95, 143, 144, 145, 146, 243, 244, 245, 377, 378, 379, 150
 export const CRITTERS = [52, 175]
 /** Rift legendaries (src/data/rifts.ts), which can also roll shiny. */
 export const RIFT_LEGENDS = [249, 250, 382, 383, 384, 483, 380, 381, 386]
-/** The Noite das Bruxas' event rift (src/data/rifts.ts): Darkrai, which can roll shiny. */
-export const EVENT_LEGENDS = [491]
+/** The event rifts (src/data/rifts.ts), which can roll shiny: the Noite das Bruxas' Darkrai and Natal's Kyurem (its base form only). */
+export const EVENT_LEGENDS = [491, 646]
 /** Cresselia, whose Lunar Wing breaks Darkrai's nightmare at its capture (a cameo, never fought). */
 export const CAMEOS = [488]
 /** The Festival das Lanternas' last prize (`FESTIVAL_LEGENDS` in src/data/legends.ts): Cresselia, playable in Legend mode, shiny through a shiny pick. */
