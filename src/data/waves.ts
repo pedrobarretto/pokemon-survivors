@@ -166,7 +166,7 @@ export const bossOf = (e: BossEvent, trio: TrioId, mythical: Mythical): EnemyId 
 export const nightCandidates = (e: BossEvent): readonly EnemyId[] =>
   'enemy' in e ? ((HALLOWEEN.bosses as Partial<Record<EnemyId, readonly EnemyId[]>>)[e.enemy] ?? []) : []
 
-/** Natal 2026's winter bosses that may take a boss event's slot in a Christmas run from the event's second week on (`WINTER_BOSS.pools`). */
+/** Natal 2026's winter bosses that may take a boss event's slot in a Christmas run (`WINTER_BOSS.pools`). */
 export const winterCandidates = (e: BossEvent): readonly EnemyId[] =>
   'enemy' in e ? ((WINTER_BOSS.pools as Partial<Record<EnemyId, readonly EnemyId[]>>)[e.enemy] ?? []) : []
 

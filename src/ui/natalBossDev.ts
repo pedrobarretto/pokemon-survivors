@@ -11,14 +11,14 @@ import { loadSave, updateSave } from './save'
  *
  * - `ps.blizzardHunt(n)` ticks the first `n` winter bosses off the Caça da
  *   Nevasca (one short of all by default, so beating the last one in a
- *   second-week Christmas run completes it and its title and frame land in the
+ *   Christmas run completes it and its title and frame land in the
  *   gift box; `ps.blizzardHunt(10)` completes it now, 0 clears it and takes
  *   its gifts back); `ps.blizzardHunt('open')` opens its sheet over the lobby;
  *   `ps.blizzardHunt()` with no run prints the checklist.
  * - `ps.blizzard()` prints the running run's side: its winter bosses, the
  *   surprise bosses still to come and the ones beaten. `ps.blizzard('santa')`
- *   or `('bundle')` makes that surprise due in 3 s (a Christmas run of the
- *   second week: `ps.natal('2026-12-24')` then `ps.startRun()`).
+ *   or `('bundle')` makes that surprise due in 3 s (a Christmas run:
+ *   `ps.natal('2026-12-13')` then `ps.startRun()`; the night's guest only on 24 and 25/12).
  * - The bosses themselves come with `ps.boss('bearticBoss')` (`froslassBoss`,
  *   `jynxBoss`, `glalieBoss`, `cetitanBoss`, `abomasnowBoss`, `mamoswineBoss`,
  *   `avaluggBoss`, `walreinBoss`, `baxcaliburBoss`, `delibirdNoel`,
@@ -40,7 +40,7 @@ export const natalBossDevTools = (tools: { game: () => Game | undefined; open: (
     const g = tools.game()
     if (!g) return 'ps: start a run first'
     const c = g.christmas
-    if (c === null || c.blizzard === undefined) return "ps.blizzard: a Christmas run of the second week (ps.natal('2026-12-24'), then ps.startRun())"
+    if (c === null) return "ps.blizzard: a Christmas run (ps.natal('2026-12-13'), then ps.startRun())"
     if (due) {
       const s = WINTER_BOSS[due]
       c.blizzard.surprises = [{ enemy: s.enemy, at: g.time + 3, until: g.time + 120, wait: 0, wave: s.wave }, ...c.blizzard.surprises.filter((x) => x.enemy !== s.enemy)]

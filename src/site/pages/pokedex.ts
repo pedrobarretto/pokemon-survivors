@@ -185,7 +185,7 @@ export const appearance = (a: Appearance, m: SiteMessages) => {
     case 'night':
       return m.pokedex.night(clock(a.at), a.chance * 100)
     case 'winter':
-      // Natal 2026's bosses have no card of their own, and their slots are a surprise until the event's second week: no line yet.
+      // Natal 2026's bosses have no card of their own, and the site's copy doesn't tell of the event's bosses yet: no line.
       return ''
     case 'rift':
       return m.pokedex.rift(clock(a.from))

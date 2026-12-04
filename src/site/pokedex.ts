@@ -287,9 +287,9 @@ export type Appearance =
   /** A Noite das Bruxas night boss (`HALLOWEEN.bosses`): takes the boss slot at `at` in haunted runs, drawn among its pool (`chance` each). */
   | { kind: 'night'; at: number; chance: number }
   /**
-   * One of Natal 2026's bosses (`data/winterBosses.ts`), in a Christmas run from the event's second week on: a winter boss
+   * One of Natal 2026's bosses (`data/winterBosses.ts`), in a Christmas run: a winter boss
    * in the slot at `at`, Delibird Noel or the Christmas Night's guest around `at`. Only the boss's own entry has it, which
-   * has no card (its species' card is the horde's): the slots stay a surprise until the second week, so no page says them.
+   * has no card (its species' card is the horde's): the site's copy doesn't tell of the event's bosses yet, so no page says them.
    */
   | { kind: 'winter'; at: number }
   /** A trio slot's boss, in the runs that draw `trio`. */

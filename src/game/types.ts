@@ -875,7 +875,7 @@ export type GameEvent =
   | { kind: 'presentFlurry'; moment: 'warn' | 'start' | 'end' }
   /** Something happened at a Christmas run's map event (`game/christmasEvents.ts`): the Pinheiro de luzes, the Delibird viajante. */
   | { kind: 'natalMap'; notice: ChristmasNotice }
-  /** One of Natal 2026's bosses fell in a second-week Christmas run (`winterBossDown`): a winter boss (`WINTER_BOSS.pools`, one for the Caça da Nevasca), Delibird Noel or the Christmas Night's guest. */
+  /** One of Natal 2026's bosses fell in a Christmas run (`winterBossDown`): a winter boss (`WINTER_BOSS.pools`, one for the Caça da Nevasca), Delibird Noel or the Christmas Night's guest. */
   | { kind: 'winterBoss'; enemy: EnemyId }
   /** A kind present landed (Delibird Noel's, `kindGiftLands`): `caught` when it healed someone. */
   | { kind: 'kindGift'; caught: boolean }
