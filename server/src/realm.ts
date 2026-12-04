@@ -731,7 +731,6 @@ export const realmStore = (sql: Sql, deps: { staff?: StaffChannel | null; now?: 
           ok: true,
           coins: paid,
           today: Math.min(MINIGAME_DAILY, paidAll + paid),
-          presents,
           trophies,
           furniture: trophies.length > 0 ? await ownedBy(tx, userId, await slimOf(tx, userId)) : null,
           family,
