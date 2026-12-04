@@ -47,6 +47,9 @@ export type Trophy = { furniture: string; after: { stat: 'plays' | 'wins' | 'bes
 /** How a solo game of an event pays the event's currency (Natal's presents), like `SoloPay`, and the Brasília days it does (each included). */
 export type EventPay = { perPoint: number; perPlay: number; daily: number; from: string; to: string }
 
+/** How a table game of an event pays the event's currency for a win, a draw and a loss against a person (`BOT_PAY` of it against the bot, like the ₽), under its own `daily` cap, on the Brasília days it does (each included). */
+export type TableEventPay = { win: number; draw: number; loss: number; daily: number; from: string; to: string }
+
 /** The Brasília days a game exists on, each included: outside them no spot opens it and the API refuses its claims. */
 export type GameDays = { from: string; to: string }
 
@@ -86,6 +89,10 @@ type TableDef = {
   minMs: number
   feats: readonly string[]
   trophies: readonly Trophy[]
+  /** An event's game: there only on these days (`gameOpen`). */
+  days?: GameDays
+  /** What it pays in the event's currency beside the ₽ (`presentsFor`): Natal's presents. */
+  presents?: TableEventPay
 }
 
 export type MinigameDef = SoloDef | TableDef
@@ -342,6 +349,31 @@ export const MINIGAMES = {
     feats: ['mewFinish'],
     trophies: [{ furniture: 'unownPlaque', after: { stat: 'wins', at: 10 } }],
   },
+  /**
+   * The Guerra de Neve, Natal 2026's table game (`realm/games/snowFight.ts`,
+   * rules in `snowFight.rules.ts`), at the café's round tables on its days
+   * only (`days`: from the event's opening through its grace): 4 seats, bots
+   * in the empty ones, everyone picks at once (a snowball made, thrown or
+   * ducked) and the last one standing wins. A match runs 1–2 minutes, so it
+   * pays a little less than Unown; through the event's last day it also pays
+   * presents (`presents`). `untouched`: won without losing a heart.
+   */
+  snowFight: {
+    kind: 'table',
+    where: 'cafe',
+    theme: 'natalGames',
+    seats: 4,
+    pay: { win: 120, draw: 50, loss: 25, daily: 600 },
+    /** The quickest 5% of 4000 bot matches end in 8 rounds, over 28 s at the bots' think. */
+    minMs: 20_000,
+    feats: ['untouched'],
+    trophies: [
+      { furniture: 'snowFightTrophy', after: { stat: 'wins', at: 10 } },
+      { furniture: 'snowFightPennant', after: { feat: 'untouched' } },
+    ],
+    days: { from: '2026-12-12', to: '2027-01-04' },
+    presents: { win: 16, draw: 8, loss: 6, daily: 60, from: '2026-12-12', to: '2026-12-28' },
+  },
 } as const satisfies Record<string, MinigameDef>
 
 export type MinigameId = keyof typeof MINIGAMES
@@ -368,10 +400,15 @@ export const hasBoard = (id: MinigameId): boolean => !('board' in MINIGAMES[id])
 /** Whether a game pays through `POST /realm/game/claim` (the claw, the Safári and the Escavação run on their own routes). */
 export const claimable = (id: MinigameId): boolean => !('claim' in MINIGAMES[id])
 
-/** Whether `game` exists on the Brasília `day`: always, but for an event's game outside its `days`. */
+/**
+ * Whether `game` exists on the Brasília `day`: always, but for an event's
+ * game outside its `days`. Outside them it's nowhere: no spot or table offers
+ * it, the relay sits nobody at it, the API pays no claim of it and no Placar
+ * lists it.
+ */
 export const gameOpen = (game: MinigameId, day: string): boolean => {
   const def: MinigameDef = MINIGAMES[game]
-  return def.kind !== 'solo' || def.days === undefined || (day >= def.days.from && day <= def.days.to)
+  return def.days === undefined || (day >= def.days.from && day <= def.days.to)
 }
 
 /**
@@ -416,20 +453,21 @@ export const capped = (game: MinigameId, coins: number, paidGame: number, paidAl
 /**
  * The event's currency a finished game is worth on the Brasília `day` before
  * its daily cap (whole presents): 0 for a game that pays none, outside its
- * days or for an outcome that isn't a score.
+ * days or for an outcome that doesn't fit it. A solo game pays by its score;
+ * a table game by its result, `BOT_PAY` of it against the bot.
  */
 export const presentsFor = (game: MinigameId, outcome: GameOutcome, day: string): number => {
   const def: MinigameDef = MINIGAMES[game]
-  const pay = def.kind === 'solo' ? def.presents : undefined
-  if (!pay || day < pay.from || day > pay.to || !('score' in outcome)) return 0
-  return Math.min(pay.perPlay, Math.floor(outcome.score * pay.perPoint))
+  const pay = def.presents
+  if (!pay || day < pay.from || day > pay.to) return 0
+  if (def.kind === 'solo') return 'score' in outcome && def.presents ? Math.min(def.presents.perPlay, Math.floor(outcome.score * def.presents.perPoint)) : 0
+  return 'result' in outcome && def.presents ? Math.floor(def.presents[outcome.result] * (outcome.vs === 'bot' ? BOT_PAY : 1)) : 0
 }
 
 /** What the game's daily cap leaves of `presents`, `paid` already today. */
 export const presentsCapped = (game: MinigameId, presents: number, paid: number): number => {
   const def: MinigameDef = MINIGAMES[game]
-  const daily = def.kind === 'solo' ? (def.presents?.daily ?? 0) : 0
-  return Math.max(0, Math.min(presents, daily - paid))
+  return Math.max(0, Math.min(presents, (def.presents?.daily ?? 0) - paid))
 }
 
 /** A game's running stats, as the API keeps them per account (what trophies count from). */

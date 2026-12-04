@@ -441,7 +441,8 @@ const realm = (locale: Locale, m: SiteMessages) => {
   const inBases = new Set(Object.values(FURNITURE_GAMES).flat())
   const pieces: Readonly<Record<string, string>> = game.furniture.names
   const names = new Intl.ListFormat(m.lang.tag, { type: 'conjunction' })
-  const rows = MINIGAME_IDS.map((id) => {
+  // The games that are always there: one that only exists on some days (`days`: an event's) isn't the guide's to tell, the build has no day.
+  const rows = MINIGAME_IDS.filter((id) => !('days' in MINIGAMES[id])).map((id) => {
     const def: MinigameDef = MINIGAMES[id]
     const where = def.where === null ? '' : r.where(game.realm.rooms[def.where], inBases.has(id))
     const pay = def.kind === 'solo' ? r.solo(money(def.pay.perPlay)) : r.table(money(def.pay.win), money(def.pay.draw), money(def.pay.loss))

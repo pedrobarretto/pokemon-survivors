@@ -5,6 +5,7 @@ import { scoreFits } from '../realm/games/scoreChecks'
 import { CHRISTMAS } from './christmas'
 import { FURNITURE_GAMES, MINIGAMES, MINIGAME_DAILY, MINIGAME_IDS, NATAL_GAMES, capped, coinsFor, gameOpen, presentsCapped, presentsFor, trophiesEarned, type Trophy } from './minigames'
 import { REALM_EVENTS, hourPay } from './realmEvents'
+import { REALM_ROOMS, type Spot } from './realmMap'
 
 describe('minigames', () => {
   it('pays a solo score per point up to the play cap, and nothing for a made-up or too quick game', () => {
@@ -41,6 +42,37 @@ describe('minigames', () => {
     for (const id of Object.keys(FURNITURE_GAMES)) expect(isFurnitureId(id), id).toBe(true)
   })
 
+  it('opens Natal’s Guerra de Neve from the event’s opening through its grace, at the café’s round tables only', () => {
+    expect(MINIGAMES.snowFight.days).toEqual({ from: CHRISTMAS.from, to: CHRISTMAS.grace })
+    expect(gameOpen('snowFight', '2026-12-11')).toBe(false)
+    expect(gameOpen('snowFight', '2026-12-12')).toBe(true)
+    expect(gameOpen('snowFight', '2027-01-04')).toBe(true)
+    expect(gameOpen('snowFight', '2027-01-05')).toBe(false)
+    // Its trophies are dated like it, so the trophies' page never tells of it early.
+    for (const t of MINIGAMES.snowFight.trophies) expect(FURNITURE[t.furniture]).toMatchObject({ from: MINIGAMES.snowFight.days.from, until: MINIGAMES.snowFight.days.to })
+    // The Nevasca pays it double, and only the café's round tables of four play it.
+    expect(REALM_EVENTS.blizzard.games).toContain('snowFight')
+    const tables = Object.values(REALM_ROOMS).flatMap((room) => room.spots.filter((s: Spot) => s.games?.includes('snowFight')).map((s: Spot) => s.id))
+    expect(tables).toEqual(['cafe-3', 'cafe-4'])
+    expect(Object.values(FURNITURE_GAMES).flat()).not.toContain('snowFight')
+  })
+
+  it('pays the event’s presents for a table result on event days, halved against the bot, under the game’s own daily cap', () => {
+    const pay = MINIGAMES.snowFight.presents
+    expect(pay).toMatchObject({ from: CHRISTMAS.from, to: CHRISTMAS.to })
+    expect(presentsFor('snowFight', { result: 'win', vs: 'human' }, '2026-12-12')).toBe(pay.win)
+    expect(presentsFor('snowFight', { result: 'loss', vs: 'bot' }, '2026-12-28')).toBe(Math.floor(pay.loss / 2))
+    // Never before the event nor in its grace, nor for a score.
+    expect(presentsFor('snowFight', { result: 'win', vs: 'human' }, '2026-12-11')).toBe(0)
+    expect(presentsFor('snowFight', { result: 'win', vs: 'human' }, '2026-12-29')).toBe(0)
+    expect(presentsFor('snowFight', { score: 500 }, '2026-12-12')).toBe(0)
+    expect(presentsFor('unown', { result: 'win', vs: 'human' }, '2026-12-12')).toBe(0)
+    expect(presentsCapped('snowFight', pay.win, 0)).toBe(pay.win)
+    expect(presentsCapped('snowFight', pay.win, pay.daily - 5)).toBe(5)
+    expect(presentsCapped('snowFight', pay.win, pay.daily)).toBe(0)
+    expect(presentsCapped('unown', 10, 0)).toBe(0)
+  })
+
   describe("Natal 2026's games", () => {
     it('are there only on their days: both from the opening through the grace', () => {
       for (const game of NATAL_GAMES) expect(MINIGAMES[game].days, game).toEqual({ from: CHRISTMAS.from, to: CHRISTMAS.grace })
@@ -49,7 +81,7 @@ describe('minigames', () => {
       expect(NATAL_GAMES.map((g) => gameOpen(g, '2027-01-04'))).toEqual([true, true])
       expect(NATAL_GAMES.map((g) => gameOpen(g, '2027-01-05'))).toEqual([false, false])
       // The games of every day of the year are always there.
-      for (const id of MINIGAME_IDS) if (!(NATAL_GAMES as readonly string[]).includes(id)) expect(gameOpen(id, '2026-07-01'), id).toBe(true)
+      for (const id of MINIGAME_IDS) if (!('days' in MINIGAMES[id])) expect(gameOpen(id, '2026-07-01'), id).toBe(true)
     })
 
     it('pay presents only on event days, never before nor in the grace', () => {

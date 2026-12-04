@@ -5,7 +5,7 @@ import { PLAYABLE } from '../data/hatchlings'
 import { BASE_GRID, BASE_ROOM, CORNER_STAIRS, LANDING, REALM_ROOMS, isTownRoomId, openDoors, roomOpen, type Door, type Point, type Rect, type Spot, type SpotKind, type TownRoomId } from '../data/realmMap'
 import type { BaseExterior, BaseLayout } from '../data/secretBases'
 import { footprint } from '../data/furniture'
-import { FURNITURE_GAMES, hasBoard, isMinigameId, isTableGame, MINIGAME_IDS, MINIGAMES, type MinigameId, type TableGameId } from '../data/minigames'
+import { FURNITURE_GAMES, gameOpen, hasBoard, isMinigameId, isTableGame, MINIGAME_IDS, MINIGAMES, type MinigameId, type TableGameId } from '../data/minigames'
 import { baseTableId, type TableView } from '../net/realmTables'
 import { localTable } from '../realm/games/localTable'
 import { openGameBoard } from '../realm/games/board'
@@ -302,14 +302,17 @@ const spotLabel = (s: Spot) => {
   return game !== undefined && isMinigameId(game) ? t().minigames.games[game].name : t().realm.spots[kind]
 }
 
-/** The games whose Placar a spot opens: a game spot's (a fishing spot fishes), every arcade game at the arcade's prizes counter. */
-const spotBoards = (s: Spot): MinigameId[] =>
+/** The mini games a spot plays on `day` (a Brasília day): its `games`, less the ones outside their days (`gameOpen`: Natal's games). */
+const spotGames = (s: Spot, day: string): MinigameId[] => (s.games ?? []).filter(isMinigameId).filter((g) => gameOpen(g, day))
+
+/** The games whose Placar a spot opens on `day`: a game spot's (a fishing spot fishes), every arcade game at the arcade's prizes counter. */
+const spotBoards = (s: Spot, day: string): MinigameId[] =>
   s.kind === 'fishing'
     ? ['fishing']
     : s.kind === 'prizes'
-      ? MINIGAME_IDS.filter((g) => MINIGAMES[g].where === 'arcade' && hasBoard(g))
+      ? MINIGAME_IDS.filter((g) => MINIGAMES[g].where === 'arcade' && hasBoard(g) && gameOpen(g, day))
       : s.kind === 'cabinet' || s.kind === 'gameTable'
-        ? (s.games ?? []).filter(isMinigameId).filter(hasBoard)
+        ? spotGames(s, day).filter(hasBoard)
         : []
 
 /** South of this row (world px) a trainer at an arcade game is at the claw machines by the west wall, not a cabinet on the back wall. */
@@ -1282,7 +1285,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     function playAt(spot: Spot) {
       const id = spot.id
       const live = id ? tables.get(id) : undefined
-      const games = spot.kind === 'fishing' ? ['fishing' as const] : live && isMinigameId(live.game) ? [live.game] : (spot.games ?? []).filter(isMinigameId)
+      const games = spot.kind === 'fishing' ? ['fishing' as const] : live && isMinigameId(live.game) ? [live.game] : spotGames(spot, townDay)
       if (games.length === 0) return
       // A fishing spot stands the trainer at the edge, facing the water, so the room sees them fish there.
       if (spot.kind === 'fishing') {
@@ -1320,7 +1323,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
      * arcade's prizes counter every arcade game's. Nothing for other spots.
      */
     function boardAt(spot: Spot | null) {
-      const games = spot ? spotBoards(spot) : []
+      const games = spot ? spotBoards(spot, townDay) : []
       if (games.length === 0) return
       playSfx('select')
       openSub((r) => openGameBoard(r, games, { close: closeSub, ...(spot?.kind === 'prizes' ? { note: m().prizes } : {}) }))
@@ -1620,9 +1623,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       const claim = (p: ReturnType<typeof place>) => placed.push({ l: p.x - p.half, r: p.x + p.half, t: p.y - p.h, b: p.y })
       // One prompt for a spot, a usable piece or the seat the trainer is on; the spot's games add their Placar beside it.
       usePrompt.classList.toggle('hidden', (!near && !nearPiece && !onSeat) || sub !== null)
-      boardButton.classList.toggle('hidden', !near || near.kind === 'prizes' || spotBoards(near).length === 0)
+      boardButton.classList.toggle('hidden', !near || near.kind === 'prizes' || spotBoards(near, townDay).length === 0)
       if (near) {
-        boardButton.classList.toggle('hidden', near.kind === 'prizes' || spotBoards(near).length === 0)
+        boardButton.classList.toggle('hidden', near.kind === 'prizes' || spotBoards(near, townDay).length === 0)
         const tb = near.kind === 'gameTable' && near.id ? tables.get(near.id) : undefined
         const label = tb && !tb.seats.includes(null) ? t().minigames.tables.watch : spotLabel(near)
         if (useLabel.textContent !== label) useLabel.textContent = label

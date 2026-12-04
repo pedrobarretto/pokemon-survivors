@@ -6200,7 +6200,7 @@ if (import.meta.env.DEV) {
         import('./ui/realmArtDev').then((m) => m.openRealmArt(view, opts)),
       /**
        * A Poké Realm mini game on its own, over whatever is on screen (`realm/games/registry.ts`): `ps.minigame('fishing')`,
-       * a table game against the bot (`'fourInRow'`, `'typeDuel'`, the café's 4-seat `'ludo'` and `'unown'`; `ps.minigame('ludo', 'auto')`
+       * a table game against the bot (`'fourInRow'`, `'typeDuel'`, the café's 4-seat `'ludo'` and `'unown'`, Natal's `'snowFight'`; `ps.minigame('ludo', 'auto')`
        * lets the bot play your seat too). Its claim goes to the API (or `ps.realm('fake')`'s fakes).
        */
       minigame: devMinigame,

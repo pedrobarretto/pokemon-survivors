@@ -285,8 +285,8 @@ export const REALM_ROOMS = {
       { kind: 'gameTable', at: { x: 110, y: 280 }, reach: 26, id: 'cafe-1', games: ['fourInRow', 'typeDuel'] },
       { kind: 'gameTable', at: { x: 290, y: 280 }, reach: 26, id: 'cafe-2', games: ['fourInRow', 'typeDuel'] },
       // The round tables of four (the open tables, `TableRules.open`): 2 to 4 trainers, bots in the empty seats, one on each side.
-      { kind: 'gameTable', at: { x: 150, y: 228 }, reach: 30, id: 'cafe-3', games: ['ludo', 'unown'] },
-      { kind: 'gameTable', at: { x: 250, y: 228 }, reach: 30, id: 'cafe-4', games: ['unown', 'ludo'] },
+      { kind: 'gameTable', at: { x: 150, y: 228 }, reach: 30, id: 'cafe-3', games: ['ludo', 'unown', 'snowFight'] },
+      { kind: 'gameTable', at: { x: 250, y: 228 }, reach: 30, id: 'cafe-4', games: ['unown', 'ludo', 'snowFight'] },
     ],
   },
   trail: {

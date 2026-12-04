@@ -26,7 +26,7 @@ export const REALM_EVENTS = {
   storm: { room: 'arcade', games: ['berryCatch', 'whackDiglett'], payMult: 2 },
   tables: { room: 'cafe', games: ['fourInRow', 'typeDuel', 'ludo', 'unown'], payMult: 2 },
   /** Natal's Nevasca: the event's own mini games (their ids are the mini games' fronts'). */
-  blizzard: { room: 'trail', games: ['iceSlide', 'delivery', 'snowWar'], payMult: 2 },
+  blizzard: { room: 'trail', games: ['iceSlide', 'delivery', 'snowFight'], payMult: 2 },
 } as const satisfies Record<string, RealmEventDef>
 
 export type RealmEventKind = keyof typeof REALM_EVENTS

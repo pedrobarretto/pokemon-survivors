@@ -1287,7 +1287,8 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.get('/realm/boards/:game', maybeAuth, async (c) => {
     const game = c.req.param('game')
     const period = c.req.query('period') ?? 'day'
-    if (!isMinigameId(game) || !isGameBoardPeriod(period)) return c.json({ error: 'unknown board' }, 400)
+    // A game outside its days (`gameOpen`) has no board to show.
+    if (!isMinigameId(game) || !isGameBoardPeriod(period) || !gameOpen(game, brasiliaDay(new Date()))) return c.json({ error: 'unknown board' }, 400)
     // Signed in, never from the browser's cache: "Ver placar" right after a claim must show it.
     c.header('Cache-Control', c.var.userId ? 'private, no-store' : 'public, max-age=30')
     return c.json((await realm.board(game, period, brasiliaDay(new Date()), c.var.userId)) satisfies GameBoard)

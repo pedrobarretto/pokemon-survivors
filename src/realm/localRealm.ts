@@ -18,7 +18,7 @@ import { COSMETIC_IDS, slotOf, type CosmeticSlot } from '../data/cosmetics'
 import { PLAYABLE_IDS } from '../data/hatchlings'
 import { BASE_ROOM, REALM_ROOMS, brasiliaDayAt, isTownRoomId, openDoors, type Door, type Point, type Shape, type Spot, type TownRoomId } from '../data/realmMap'
 import { tableAt } from '../../relay/src/realmTables'
-import { isMinigameId, isTableGame } from '../data/minigames'
+import { gameOpen, isMinigameId, isTableGame } from '../data/minigames'
 import { TABLE_GAMES } from './games/tables'
 import type { TableView } from '../net/realmTables'
 import { REALM, REALM_LINES, REALM_EMOTES, baseRoom, type CityId, type Facing, type RealmIdentity, type RealmServerMessage, type RoomKey } from '../net/realm'
@@ -373,7 +373,9 @@ export const startLocalRealm = (opts: LocalRealmOptions): LocalRealm => {
     }
     const table = staged ? staged.spot : tableToSit(bot)
     // The staged game, else one the table plays.
-    bot.sitGame = (staged ? bot.stageGame : null) ?? (table?.games && table.games.length > 0 ? pick(table.games) : null)
+    // A table's games today: one outside its days (`MINIGAMES[id].days`) isn't on offer.
+    const games = (table?.games ?? []).filter((g) => isMinigameId(g) && gameOpen(g, brasiliaDayAt(now())))
+    bot.sitGame = (staged ? bot.stageGame : null) ?? (games.length > 0 ? pick(games) : null)
     if (staged) bot.stage = null
     if (table?.id && clearPath(bot.room, from, table.at)) {
       bot.target = { ...table.at }
