@@ -202,7 +202,9 @@ const drawIgnite = (ctx: Ctx, a: Attack, t: number) => {
   }
   ctx.globalAlpha = fade * 0.32 * (1 - k)
   blitEllipse(ctx, Math.round(r), Math.round(r * SQUASH), '#b8f0ff', a.x, y)
-  // The band: three rings close together, white on the crest.
+  // The band: rings close together, white on the crest, a deep edge ahead of it so it reads on snow too.
+  ctx.globalAlpha = fade * 0.85
+  dashedRing(ctx, a.x, y, r + 1, a.id + 4, ['#2060c0', '#3890e0'], 1, SQUASH)
   ctx.globalAlpha = fade
   dashedRing(ctx, a.x, y, r, a.id, ['#ffffff'], 1, SQUASH)
   dashedRing(ctx, a.x, y, Math.max(1, r - 1), a.id + 1, ['#ffffff', '#b8f0ff'], 1, SQUASH)
@@ -359,9 +361,14 @@ export const drawWinterCAir = (ctx: Ctx, g: Game, t: number) => {
     const puffs = hot > 0.6 ? 4 : 2
     for (let i = 0; i < puffs; i++) {
       const q = (t * 0.9 + i / puffs) % 1
-      ctx.globalAlpha = (1 - q) * 0.9
       const br = 2 + Math.round(q * 2)
-      blitEllipse(ctx, br, br, i % 2 === 0 ? '#ffffff' : '#a8bcd0', s.x + s.bx * 3 + Math.sin(t * 2 + i * 2) * 3, s.y + s.by * 2 - 3 - q * 18)
+      const px = s.x + s.bx * 3 + Math.sin(t * 2 + i * 2) * 3
+      const py = s.y + s.by * 2 - 3 - q * 18
+      // A shade under each puff, so the steam shows on snow.
+      ctx.globalAlpha = (1 - q) * 0.45
+      blitEllipse(ctx, br + 1, br + 1, '#587898', px, py + 1)
+      ctx.globalAlpha = (1 - q) * 0.9
+      blitEllipse(ctx, br, br, i % 2 === 0 ? '#ffffff' : '#c8d8e8', px, py)
     }
     ctx.globalAlpha = 1
     return
