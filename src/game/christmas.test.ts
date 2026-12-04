@@ -1,12 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import { CHRISTMAS } from '../data/christmas'
-import { christmasDaysLeft, christmasPhase, christmasShows, christmasStanding, daysToChristmas, isChristmasDay, isChristmasNight, isWinterDay, secondWeekOpen } from './christmas'
+import { christmasDaysLeft, christmasPhase, christmasShows, christmasStanding, daysToChristmas, isChristmasDay, isChristmasNight, isWinterDay, secondWeekOpen, snowDepth } from './christmas'
 import { mergeChristmas, parseChristmas, presentsLeft } from './christmasSave'
 import { addDays } from './day'
 import { EMPTY_SAVE, parseSaveData } from './meta'
 import { applyPush, mergeSaves } from './sync'
 
 describe('the Natal calendar', () => {
+  it('lets the snow settle from the opening, whole on the Christmas Night and through the grace', () => {
+    expect(snowDepth(CHRISTMAS.teaser)).toBe(0)
+    expect(snowDepth(addDays(CHRISTMAS.from, -1))).toBe(0)
+    expect(snowDepth(CHRISTMAS.from)).toBe(0.25)
+    expect(snowDepth('2026-12-18')).toBeCloseTo(0.625)
+    expect(snowDepth(CHRISTMAS.phases.night.from)).toBe(1)
+    expect(snowDepth(CHRISTMAS.to)).toBe(1)
+    expect(snowDepth(CHRISTMAS.grace)).toBe(1)
+    expect(snowDepth(addDays(CHRISTMAS.grace, 1))).toBe(0)
+    let last = 0
+    for (let day: string = CHRISTMAS.from; day <= CHRISTMAS.grace; day = addDays(day, 1)) {
+      expect(snowDepth(day)).toBeGreaterThanOrEqual(last)
+      last = snowDepth(day)
+    }
+  })
+
   it('stands before, on the teaser, open, in the grace and over, each day included', () => {
     expect(christmasStanding(addDays(CHRISTMAS.teaser, -1))).toBe('before')
     expect(christmasStanding(CHRISTMAS.teaser)).toBe('teaser')

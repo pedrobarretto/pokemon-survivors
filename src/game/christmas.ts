@@ -51,3 +51,21 @@ export const secondWeekOpen = (day: DayKey) => isChristmasDay(day) && day >= CHR
 
 /** Whether `day` is one of the Christmas Night's two days. */
 export const isChristmasNight = (day: DayKey) => christmasPhase(day) === 'night'
+
+/** The share of the snow already down on the opening day (`snowDepth`). */
+const FIRST_SNOW = 0.25
+
+/**
+ * How far the snow has come on `day`, from 0 (none) to 1 (everything white):
+ * nothing settles before the opening (the teaser only has flakes in the air),
+ * the opening day has the edges covered (`FIRST_SNOW`), it grows evenly each
+ * day up to the Christmas Night and stays whole through the grace. Looks
+ * only: the lobby's meadow, the plaza, the Realm and a run's ground all draw
+ * from this one number, so the snow is as deep everywhere on the same day.
+ */
+export const snowDepth = (day: DayKey): number => {
+  if (!isWinterDay(day)) return 0
+  const from = dayNumber(CHRISTMAS.from)
+  const whole = dayNumber(CHRISTMAS.phases.night.from)
+  return Math.min(1, FIRST_SNOW + ((1 - FIRST_SNOW) * (dayNumber(day) - from)) / (whole - from))
+}
