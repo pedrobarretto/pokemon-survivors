@@ -759,6 +759,7 @@ export const pt = {
     rayquazaCelestial: 'Rayquaza Celestial',
     groudonObsidian: 'Groudon Obsidiana',
     ponytaPink: 'Ponyta Rosa',
+    dragoniteCourier: 'Dragonite Entregador',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

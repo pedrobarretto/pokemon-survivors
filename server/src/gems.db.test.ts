@@ -3,7 +3,7 @@ import { GEM_PACKS, GEM_PATREON, GEM_PLAY, packGems } from '../../src/data/gems'
 import { seasonById, type ArenaResult } from '../../src/game/arenaRank'
 import { arenaStore, parseArenaReport } from './arena'
 import type { Sql } from './db'
-import { creditRun, gemStore, moveGems } from './gems'
+import { creditRun, gemStore, grantCosmetic, moveGems } from './gems'
 import { supporterStore } from './supporters'
 import { ownTestDatabase } from './testDatabase'
 
@@ -188,6 +188,14 @@ describe.skipIf(!url)('gem ledger (Postgres)', () => {
     // The dispute won gives the gems back: nothing locked.
     await gems.event({ kind: 'disputeWon', provider: 'stripe', purchase: { payment: 'pi_test_1' }, dispute: 'dispute:stripe:du_1', key: 'dispute-won:stripe:du_1' })
     expect((await gems.status('u_a')).locked).toEqual([])
+  })
+
+  it('grants a gift skin once, owned and wearable though never sold', async () => {
+    await sql`insert into users (id) values ('u_a')`
+    expect(await grantCosmetic(sql, 'u_a', 'dragoniteCourier')).toBe(true)
+    expect(await grantCosmetic(sql, 'u_a', 'dragoniteCourier')).toBe(false)
+    expect((await gems.status('u_a')).owned).toContain('dragoniteCourier')
+    expect(await gems.setLook('u_a', { skins: ['dragoniteCourier'] })).toEqual({ skins: ['dragoniteCourier'] })
   })
 
   it('keeps only owned cosmetics in the stored look', async () => {
