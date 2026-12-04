@@ -64,6 +64,8 @@ export const REGIONAL_LINES = [
  * `FORMS`), Minior (its Core colors, `FORMS`), Tyrogue and its three branches, Plusle and Minun.
  */
 export const GA_FAMILIES_HOOK = [664, 665, 666, 774, 236, 106, 107, 237, 311, 312]
+/** Natal 2026's second batch of families (src/data/winterFamiliesB.ts), whole lines: Chingling, Cubchoo, Cetoddle and Bergmite's. */
+export const WINTER_FAMILIES_B = [433, 358, 613, 614, 974, 975, 712, 713]
 /** Families that hatch from eggs (src/data/hatchlings.ts), whole lines. Some also roam the horde. */
 export const HATCHLINGS = [
   172, 25, 26, 66, 67, 68, 133, 197, 175, 176, 468, 363, 364, 365, 396, 397, 398, 406, 315, 407, 744, 745, 736, 737, 738, // common
@@ -97,6 +99,7 @@ export const HATCHLINGS = [
   // The Safári and Game Corner wave's families (src/data/scFamilies.ts): the Celadon prizes, both Nidoran lines and Cleffa's, and Phione
   29, 30, 31, 32, 33, 34, 173, 35, 36, 489,
   ...GA_FAMILIES_HOOK,
+  ...WINTER_FAMILIES_B,
 ]
 export const HORDE = Object.values(roster).map((s) => s.dex)
 /** Horde species with a behavior trait (`src/data/enemies.ts`), plus Nidoqueen's summons. */
