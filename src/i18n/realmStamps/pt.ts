@@ -20,7 +20,7 @@ export const realmBookPt = {
     roomHidden: (handle: string) => `@${handle} achou uma Estampa escondida!`,
     hiddenName: '???',
     hiddenDesc: 'Uma Estampa escondida. O que será que precisa fazer?',
-    groups: { town: 'A vila', social: 'Treinadores', bases: 'Bases', games: 'Mini games', events: 'Hora do Realm' } satisfies Record<StampGroup, string>,
+    groups: { town: 'A vila', social: 'Treinadores', bases: 'Bases', games: 'Mini games', events: 'Hora do Realm', natal: 'Natal' } satisfies Record<StampGroup, string>,
     tiers: { easy: 'Fácil', medium: 'Média', hard: 'Difícil', extreme: 'Extrema' } satisfies Record<StampTier, string>,
     milestones: {
       at: (n: number) => `Com ${n} Estampas`,
@@ -86,6 +86,13 @@ export const realmBookPt = {
       tableNight: { name: 'Noite das Mesas', desc: 'Estava no café durante a Hora das Mesas.' },
       everyHour: { name: 'Toda Hora É Hora', desc: 'Compareceu aos três tipos de Hora do Realm.' },
       neverMissed: { name: 'Nunca Faltou', desc: 'Compareceu a 25 Horas do Realm. Tem até cadeira cativa.' },
+      natalTree: { name: 'Em Volta da Árvore', desc: 'Visitou a árvore de Natal da praça.' },
+      natalTour: { name: 'Cidade Iluminada', desc: 'Passeou por todos os cantos da cidade enfeitada.' },
+      natalSleigh: { name: 'Pronto para Partir', desc: 'Foi ver de perto o trenó do Delibird e os Stantler.' },
+      natalBlizzard: { name: 'No Olho da Nevasca', desc: 'Estava na trilha durante a Hora da Nevasca.' },
+      natalCarol: { name: 'Coral de Natal', desc: 'Cantou para a árvore de Natal. Afinado? Isso ninguém garante.' },
+      natalSnom: { name: 'Tem Alguém Aí?', desc: 'Achou o Snom escondido na neve da trilha.' },
+      natalEve: { name: 'Noite Feliz', desc: 'Estava ao pé da árvore na Noite de Natal.' },
     } satisfies Record<StampId, { name: string; desc: string }>,
   },
   errands: {
@@ -120,6 +127,9 @@ export const realmBookPt = {
       say: (n: number) => (n === 1 ? 'Diga uma frase rápida' : `Diga ${n} frases rápidas`),
       'emote:wave': () => 'Dê um aceno',
       'emote:heart': () => 'Mande um coração',
+      'natal:tree': () => 'Visite a árvore de Natal na praça',
+      'natal:carol': () => 'Cante para a árvore de Natal (emote de música)',
+      'natal:sleigh': () => 'Vá ver o trenó do Delibird na praça',
     },
   },
 }

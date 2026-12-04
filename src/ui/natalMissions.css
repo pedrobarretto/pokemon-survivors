@@ -1,0 +1,24 @@
+/* Natal 2026's missions on the Missões tab (ui/natalMissions.ts): the game's rows, under a winter heading, paid in presents. */
+
+.missions-head.natal-missions-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, #a02020 var(--dk-lift, 100%), #fff);
+}
+
+.natal-missions-head img,
+.natal-mission .mission-reward img,
+.natal-mission-chip img {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+
+.mission-row.natal-mission {
+  border-left: 4px solid #d83a3a;
+}
+
+.mission-row.natal-mission.done {
+  border-left-color: #78b868;
+}

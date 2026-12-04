@@ -6,6 +6,7 @@ import { SWORD_PHASES } from './quests'
 import { RUSH_PHASES } from './rush'
 import { OGERPON_RAID_PATTERNS } from './mythicals'
 import { FORCE_BOSS_PHASES } from './forces'
+import { WINTER_BOSS_PATTERNS } from './winterBossPatterns'
 import type { EnemyId } from './enemies'
 
 /** How an enemy hazard looks (and sounds when it lands). */
@@ -19,6 +20,8 @@ export type HazardVisual =
   | 'mist' | 'luster'
   /** Palkia's Spacial Rend: tears in space, pearl and pink (Dragon). */
   | 'space'
+  /** Present (Natal 2026's Delibird Noel, `data/winterBossPatterns.ts`): a dark wrapped box that blows up, and the kind green one that heals who stands where it lands instead (`kindGiftLands`). */
+  | 'gift' | 'giftKind'
 
 export type SpitVisual = 'fireball' | 'bubble' | 'sludge' | 'spark' | 'seed' | 'orb'
 
@@ -436,6 +439,8 @@ export const BOSS_PATTERNS: Partial<Record<EnemyId, readonly BossPattern[]>> = {
     { below: 0.5, kind: 'whirlpool', every: 8, target: 'self', count: 1, spread: 0, radius: 18, reach: 180, pull: 45, windup: 1, ttl: 2.5, damage: 20, visual: 'shadow' },
     { from: 'nightmare', stance: 'ranged', kind: 'volley', every: 5, count: 4, arc: 0.6, speed: 110, windup: 0.9, radius: 5, damage: 18, visual: 'shadow' },
   ],
+  // Natal 2026's winter bosses, Delibird Noel and the Christmas Night's guest (`data/winterBosses.ts`).
+  ...WINTER_BOSS_PATTERNS,
   // The trios, the mythicals and Mewtwo fight in phases: `data/legendBosses.ts`.
   // Rift legendaries: each leans on its signature move and types.
   /** Aeroblast rings and a Hurricane around itself. */

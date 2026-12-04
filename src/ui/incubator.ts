@@ -221,7 +221,9 @@ export const hatchScene = (root: HTMLElement, input: Input, hatch: Hatch, action
   // Before the reveal, any key or tap skips the animation.
   const offSkip = input.onKey(() => !revealed && start >= 0 && performance.now() / 1000 - start > 0.4 && reveal())
   const haunted = hatch.tier === 'haunted'
-  const box = h('div', { class: haunted ? 'dialog box pop hatch haunted' : 'dialog box pop hatch' }, canvas, text, buttons, skipHint)
+  // The Ovo de Natal hatches on a winter night, snow falling over it.
+  const natal = hatch.tier === 'christmas'
+  const box = h('div', { class: haunted ? 'dialog box pop hatch haunted' : natal ? 'dialog box pop hatch christmas' : 'dialog box pop hatch' }, canvas, text, buttons, skipHint)
   box.addEventListener('click', () => !revealed && reveal())
   const el = h('div', { class: 'screen dim' }, box)
   root.append(el)
@@ -275,12 +277,24 @@ export const hatchScene = (root: HTMLElement, input: Input, hatch: Hatch, action
     }
   }
 
+  /** Snow drifting down the scene, behind the egg (and the newborn): each flake its own column, pace and sway. */
+  const drawSnowfall = (k: number) => {
+    for (let i = 0; i < 18; i++) {
+      const pace = 14 + (i % 5) * 4
+      const x = Math.round(((i * 37) % W) + Math.sin(k * 1.3 + i) * 3)
+      const y = Math.round((k * pace + i * 23) % (H + 4)) - 2
+      ctx.fillStyle = i % 3 === 0 ? '#ffffff' : '#c4d6ee'
+      ctx.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1)
+    }
+  }
+
   const tick = (now: number) => {
     if (start < 0) start = now
     const k = holdAt ?? now - start
     if (k >= HATCH.reveal && !revealed) reveal()
     ctx.clearRect(0, 0, W, H)
-    blitEllipse(ctx, 14, 3, haunted ? 'rgba(24,8,40,0.4)' : 'rgba(16,40,16,0.3)', cx, floor)
+    if (natal) drawSnowfall(k)
+    blitEllipse(ctx, 14, 3, haunted ? 'rgba(24,8,40,0.4)' : natal ? 'rgba(10,24,60,0.45)' : 'rgba(16,40,16,0.3)', cx, floor)
     if (k < HATCH.burst) drawEgg(k)
     else drawNewborn(k)
     if (haunted) drawWisps(k)

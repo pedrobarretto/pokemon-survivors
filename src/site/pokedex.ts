@@ -18,10 +18,12 @@ import { DOMAINS } from '../data/domains'
 import { HIDEOUT, HIDEOUT_BOSSES } from '../data/rocketHideout'
 import { GRAVEYARD, HIDDEN, hiddenOf, PLACE, PLACE_IDS, PLACES, type PlaceId } from '../data/places'
 import { SUMMONS } from '../data/traits'
-import { bossCandidates, EVENTS, nightCandidates, RUN_LENGTH, STAGES, TRIO_IDS, TRIOS, type TrioId } from '../data/waves'
+import { bossCandidates, EVENTS, nightCandidates, RUN_LENGTH, STAGES, TRIO_IDS, TRIOS, winterCandidates, type TrioId } from '../data/waves'
 import { NIGHT_BOSSES } from '../data/halloween'
 import { ENDLESS, REAPER } from '../game/endless'
 import { MEOWTH_DEX } from '../game/mapEventRules'
+import { LISTED_ENEMIES } from '../data/species'
+import { WINTER_BOSS } from '../data/winterBosses'
 import { SPECIAL_COMPANION_IDS, SPECIAL_COMPANIONS, type SpecialCompanionId } from '../data/companions'
 import { TAILOR } from '../data/visitors'
 import { isUltraBeast, WORMHOLE } from '../data/ultraBeasts'
@@ -128,8 +130,8 @@ const base = (dex: number, name: string, types: readonly PokeType[]) => ({
   sprites: spritesOf(dex),
 })
 
-/** The first enemy of each species: the horde's own, ahead of a night boss of the same species (`HALLOWEEN.bosses`), which shares its card. */
-const wildByDex = (Object.keys(ENEMIES) as EnemyId[]).reduce((byDex, id) => (byDex.has(ENEMIES[id].dex) ? byDex : byDex.set(ENEMIES[id].dex, id)), new Map<number, EnemyId>())
+/** The first enemy of each species: the horde's own, ahead of a night boss of the same species (`HALLOWEEN.bosses`), which shares its card. A secret enemy has none (`LISTED_ENEMIES`). */
+const wildByDex = LISTED_ENEMIES.reduce((byDex, id) => (byDex.has(ENEMIES[id].dex) ? byDex : byDex.set(ENEMIES[id].dex, id)), new Map<number, EnemyId>())
 
 /** The Noite das Bruxas night boss of a species, if it has one: its card shows that boss's attacks. */
 export const nightBossOf = (dex: number): EnemyId | null => NIGHT_BOSSES.find((id) => ENEMIES[id].dex === dex) ?? null
@@ -297,6 +299,12 @@ export type Appearance =
   | { kind: 'boss'; at: number; chance: number }
   /** A Noite das Bruxas night boss (`HALLOWEEN.bosses`): takes the boss slot at `at` in haunted runs, drawn among its pool (`chance` each). */
   | { kind: 'night'; at: number; chance: number }
+  /**
+   * One of Natal 2026's bosses (`data/winterBosses.ts`), in a Christmas run from the event's second week on: a winter boss
+   * in the slot at `at`, Delibird Noel or the Christmas Night's guest around `at`. Only the boss's own entry has it, which
+   * has no card (its species' card is the horde's): the slots stay a surprise until the second week, so no page says them.
+   */
+  | { kind: 'winter'; at: number }
   /** A trio slot's boss, in the runs that draw `trio`. */
   | { kind: 'trio'; at: number; trio: TrioId }
   /** Waits behind a legendary rift, which first opens at `from`. */
@@ -406,7 +414,9 @@ export const appearances = (id: EnemyId, secret: ReadonlySet<number> = secretTod
     ...(id === 'hoopa' || RUSH_ORDER.some((l) => l === id) ? [{ kind: 'rush' as const, last: id === 'hoopa' }] : []),
     ...(id === 'zeraora' ? [{ kind: 'storm' as const, from: ZERAORA.from }] : []),
   ]
-  return [...windows, ...events, ...rift, ...raid, ...reaper, ...temple, ...placed, ...summoned, ...retinue, ...quest]
+  const slot = EVENTS.find((e) => e.kind === 'boss' && winterCandidates(e).includes(id))
+  const winter: Appearance[] = slot ? [{ kind: 'winter', at: slot.at }] : id === WINTER_BOSS.santa.enemy ? [{ kind: 'winter', at: WINTER_BOSS.santa.at }] : id === WINTER_BOSS.bundle.enemy ? [{ kind: 'winter', at: WINTER_BOSS.bundle.at }] : []
+  return [...windows, ...events, ...rift, ...raid, ...reaper, ...temple, ...placed, ...summoned, ...retinue, ...quest, ...winter]
 }
 
 /** Everyone a legendary's domain brings besides its legendaries: the crossing's retinue, its adds and its barrier's keepers. */

@@ -28,6 +28,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -755,13 +756,17 @@ export const pt = {
     squirtleNinja: 'Squirtle Ninja',
     torchicGi: 'Torchic de Quimono',
     gengarSuit: 'Gengar de Terno',
+    gengarElf: 'Gengar Duende',
     froakieDart: 'Froakie Rã-Flecha',
     froakieSuit: 'Froakie de Terno',
     rioluSuit: 'Riolu de Terno',
     scorbunnySuit: 'Scorbunny de Terno',
+    pikachuXmas: 'Pikachu de Natal',
     rayquazaCelestial: 'Rayquaza Celestial',
     groudonObsidian: 'Groudon Obsidiana',
     ponytaPink: 'Ponyta Rosa',
+    dragoniteCourier: 'Dragonite Entregador',
+    snorlaxSanta: 'Snorlax Noel',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',
@@ -936,7 +941,7 @@ export const pt = {
       boughtBundle: (name: string) => `${name} é sua! Escolha qual usar em cada linha.`,
       /** Before the skins' launch day (`SKIN_LAUNCH`). */
       soon: (day: string) => `À venda a partir de ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno' } satisfies Record<Season, string>,
+      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno', christmas: 'Natal' } satisfies Record<Season, string>,
       /** Visual's skins section: one per line. */
       locker: 'Skins',
       lockerNote: 'Uma skin por linha: ela aparece em todos os estágios que veste.',
@@ -1013,7 +1018,7 @@ export const pt = {
       offline: 'Não deu para ver as cidades agora. Você ainda pode entrar.',
       back: 'Voltar',
     },
-    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name },
+    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name, chalet: CHALET_WORDS.pt.name },
     base: (handle: string) => `Base de @${handle}`,
     status: {
       connecting: 'Conectando…',
@@ -1085,6 +1090,10 @@ export const pt = {
       rocketPrizes: ROCKET_WORDS.pt.corner.spots.prizes,
       poster: ROCKET_WORDS.pt.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.pt.corner.spots.stairs,
+      natalTree: 'Árvore de Natal',
+      present: CHALET_WORDS.pt.spots.open,
+      chaletEgg: CHALET_WORDS.pt.name,
+      chaletHost: CHALET_WORDS.pt.spots.host,
     } satisfies Record<SpotKind, string>,
     use: 'Usar',
     pieces: {
@@ -1115,8 +1124,8 @@ export const pt = {
     prizes: 'Bata recordes nos fliperamas e ganhe troféus para enfeitar a sua base secreta!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas' },
-      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro' },
+      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas', blizzard: 'Nevasca' },
+      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro', blizzard: 'Mini games de Natal em dobro' },
       go: 'Ir',
       starts: (c: string) => `em ${c}`,
       ends: (c: string) => `resta ${c}`,
@@ -2180,7 +2189,7 @@ export const pt = {
       stock: 'Só na Noite das Bruxas (volta no ano que vem). Leve quantos couberem na incubadora.',
       /** The candies card: what's left to spend (the jar keeps counting every candy for its prizes). */
       candies: (n: string) => `Você tem ${n} doces para gastar: o pote continua contando todos para os prêmios.`,
-      blocks: { closed: 'Fechada', full: 'Incubadora cheia', poor: 'Faltam ₽' } satisfies Record<StallBlock, string>,
+      blocks: { closed: 'Fechada', full: 'Incubadora cheia', soldOut: 'Esgotado hoje', poor: 'Faltam ₽' } satisfies Record<StallBlock, string>,
     },
     /** The loyalty card (`game/loyalty.ts`). */
     loyalty: {
@@ -3125,7 +3134,7 @@ export const pt = {
   },
   /** Eggs: the incubator, the hatching scene and the egg box in the Pokémon select. */
   eggs: {
-    tiers: { common: 'Ovo comum', rare: 'Ovo raro', ultra: 'Ovo ultra raro', friend: 'Ovo da Amizade', haunted: 'Ovo Assombrado', kecleon: 'Ovo do Kecleon', kecleonShiny: 'Ovo do Kecleon brilhante', fossil: 'Ovo Fóssil', found: 'Encontro', dig: 'Fóssil da Escavação', ...REGIONAL_WORDS.pt.tiers } satisfies Record<EggTier, string>,
+    tiers: { common: 'Ovo comum', rare: 'Ovo raro', ultra: 'Ovo ultra raro', friend: 'Ovo da Amizade', haunted: 'Ovo Assombrado', kecleon: 'Ovo do Kecleon', kecleonShiny: 'Ovo do Kecleon brilhante', christmas: 'Ovo de Natal', fossil: 'Ovo Fóssil', found: 'Encontro', dig: 'Fóssil da Escavação', ...REGIONAL_WORDS.pt.tiers } satisfies Record<EggTier, string>,
     found: (egg: string) => `Você achou um *${egg}*! Ele vai para a incubadora.`,
     /** Found mid-run with no slot and no place in line left: it will be paid in ₽ when the run ends. */
     foundFull: (egg: string, coins: string) => `Você achou um *${egg}*! A incubadora e a fila estão cheias, então ele vai virar *${coins}*.`,
@@ -6820,13 +6829,21 @@ export const pt = {
       fishingRodRack: 'Suporte de varas',
       goldenMagikarpPlaque: 'Placa do Magikarp Dourado',
       shinyGyaradosTrophy: 'Troféu do Gyarados Shiny',
+      xmasTree: 'Árvore de Natal',
+      xmasSnowman: 'Boneco de neve',
+      xmasRug: 'Tapete de Natal',
+      xmasStockings: 'Meias de Natal',
+      xmasWreath: 'Guirlanda',
+      xmasLights: 'Luzes de Natal',
+      xmasFireplace: 'Lareira de Natal',
+      xmasGifts: 'Pilha de presentes',
     } satisfies Record<ShopFurnitureId, string>,
     doll: (legend: string) => `Boneco de ${legend}`,
     plush: SEASON_ONE_CLAW_WORDS.pt.plush,
     dig: SEASON_ONE_DIG_WORDS.pt.pieces,
     kinds: { floor: 'Móvel', rug: 'Tapete', top: 'Enfeite', wall: 'Parede', wallpaper: 'Papel de parede', flooring: 'Piso' } satisfies Record<FurnitureKind, string>,
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Clássico', cozy: 'Aconchego', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardim', aqua: 'Aquático', arcade: 'Fliperama', kitchen: 'Cozinha', trainer: 'Treinador', center: 'Centro Pokémon', gallery: 'Galeria', trophies: 'Troféus' } satisfies Record<FurnitureSet, string>,
+    sets: { christmas: 'Natal', classic: 'Clássico', cozy: 'Aconchego', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardim', aqua: 'Aquático', arcade: 'Fliperama', kitchen: 'Cozinha', trainer: 'Treinador', center: 'Centro Pokémon', gallery: 'Galeria', trophies: 'Troféus' } satisfies Record<FurnitureSet, string>,
   },
 
   /** Secret bases: the editor (`ui/baseEditor.ts`) and the trail's board (`ui/baseBoard.ts`). */
@@ -6942,6 +6959,7 @@ export const pt = {
     paintingNote: 'Este quadro chega quando você captura os lendários dele. Não está à venda!',
     /** Each collection's line on its page. */
     blurbs: {
+      christmas: 'Árvore, lareira e meias penduradas: a base pronta para o Natal. Só durante o evento!',
       classic: 'Madeira boa e tijolo: o básico que nunca sai de moda.',
       cozy: 'Lareira, almofada e luz baixa. Dá até sono.',
       elegant: 'Mármore, cristal e dourado para uma base de gala.',

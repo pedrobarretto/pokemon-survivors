@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { claimable, MINIGAME_IDS, MINIGAMES } from './minigames'
 import { REALM_EVENTS } from './realmEvents'
-import { REALM_ROOMS, TOWN_ROOMS } from './realmMap'
+import { REALM_ROOMS, ROOM_DAYS, TOWN_ROOMS } from './realmMap'
 import { isDeed, STAMP_IDS, STAMP_MILESTONES, STAMPS, type StampCondition } from './realmStamps'
 import { REALM_EMOTES } from '../net/realm'
 import { drawErrands } from '../realm/errands'
@@ -13,7 +13,8 @@ describe('the stamp book', () => {
   it('names every town room, bench and free emote', () => {
     const benches = TOWN_ROOMS.flatMap((room) => REALM_ROOMS[room].spots.flatMap((s, i) => (s.kind === 'bench' ? [`bench:${room}:${i}`] : [])))
     expect(STAMPS.benchWarmer.when.all).toEqual(benches)
-    expect(STAMPS.tourist.when.all).toEqual(TOWN_ROOMS.map((r) => `room:${r}`))
+    // The rooms that are always there: one that only exists on some days (`ROOM_DAYS`: Natal's chalet) is no part of the tour.
+    expect(STAMPS.tourist.when.all).toEqual(TOWN_ROOMS.filter((r) => !(r in ROOM_DAYS)).map((r) => `room:${r}`))
     expect(STAMPS.expressive.when.all).toEqual(REALM_EMOTES.filter((e) => e !== 'look').map((e) => `emote:${e}`))
   })
 

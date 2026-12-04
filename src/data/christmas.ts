@@ -1,4 +1,5 @@
 import type { EnemyId } from './enemies'
+import { WINTER_BOSS_IDS } from './winterBosses'
 
 /**
  * Natal 2026: the event's calendar, the one place every front reads its days
@@ -28,6 +29,8 @@ export const CHRISTMAS = {
    * teaser); a Patreon pledge counts whenever it's active.
    */
   support: { donatedBy: '2026-12-07' },
+  /** The Chalé do Delibird (`data/chaletGifts.ts`): its golden present opens from `golden` on, through the grace. */
+  chalet: { golden: '2026-12-25' },
 } as const satisfies {
   teaser: string
   from: string
@@ -35,12 +38,13 @@ export const CHRISTMAS = {
   grace: string
   phases: { secondWeek: string; night: { from: string; to: string } }
   support: { donatedBy: string }
+  chalet: { golden: string }
 }
 
 /**
- * The winter bosses the event's hunt ticks off, in checklist order (the save
- * keeps them in it, `ChristmasSave.hunted`). Empty until the bosses' front
- * lists them: an id missing here is dropped from every save that's parsed,
- * the API's too.
+ * The winter bosses the event's hunt ticks off (the Caça da Nevasca,
+ * `game/blizzardHunt.ts`), in checklist order (the save keeps them in it,
+ * `ChristmasSave.hunted`): the ten of `WINTER_BOSS.pools`. An id missing here
+ * is dropped from every save that's parsed, the API's too.
  */
-export const WINTER_BOSSES: readonly EnemyId[] = []
+export const WINTER_BOSSES: readonly EnemyId[] = WINTER_BOSS_IDS

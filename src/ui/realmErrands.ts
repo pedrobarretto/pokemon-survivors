@@ -37,6 +37,9 @@ const ICON_OF: Readonly<Record<string, SheetCell>> = {
   say: 'hello',
   'emote:wave': 'hello',
   'emote:heart': 'fanMail',
+  'natal:tree': 'natalTree',
+  'natal:carol': 'natalCarol',
+  'natal:sleigh': 'natalSleigh',
 }
 
 export const errandIcon = (deed: string): SheetCell => ICON_OF[deed] ?? (deed.startsWith('room:') ? 'tourist' : 'errandRunner')

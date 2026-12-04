@@ -80,8 +80,10 @@ const IDS = Object.keys(WINTER_KIT_B_UPGRADES) as MoveId[]
 type Words = {
   blurbs: Record<FamilyId, string>
   moves: Record<MoveId, string>
-  /** The partner select's locked card: where each one comes from (the event's economy sets the final line). */
+  /** The partner select's locked card: where each one comes from on Natal's days (the event's economy sets Chingling's final line). */
   where: Record<FamilyId, string>
+  /** The Safári de Natal's three once the event is over: at home in the Safari's cove (`winterWhereB`). */
+  whereAfter: Record<SafariId, string>
 }
 
 const wordsOf = (v: Vocab, w: Words) => ({
@@ -89,8 +91,14 @@ const wordsOf = (v: Vocab, w: Words) => ({
   moves: Object.fromEntries(IDS.map((id) => [id, { description: w.moves[id], upgrades: linesOf(v, id) }])) as Record<MoveId, { description: string; upgrades: Lines }>,
 })
 
-/** The same line for the four, until each has its way in. */
-const everyFamily = (text: string): Record<FamilyId, string> => ({ chingling: text, cubchoo: text, cetoddle: text, bergmite: text })
+/** The Safári de Natal's families (`WINTER_VISITORS` in `data/safari.ts`): the Zona Safári's, not the event's own. */
+type SafariId = Exclude<FamilyId, 'chingling'>
+
+/** Chingling's line (the Ovo de Natal's, Delibird's stall) and the Safari's three: `safari` while they visit every habitat, `after` once they're home. */
+const whereOf = (event: string, safari: string, after: string): Pick<Words, 'where' | 'whereAfter'> => ({
+  where: { chingling: event, cubchoo: safari, cetoddle: safari, bergmite: safari },
+  whereAfter: { cubchoo: after, cetoddle: after, bergmite: after },
+})
 
 const pt = wordsOf(
   {
@@ -123,7 +131,7 @@ const pt = wordsOf(
       iceSpinner: 'Investe girando contra o inimigo mais próximo, com a bola de neve na frente. Uma bola cheia estoura onde acerta.',
       bodyPress: 'Ergue o corpo todo e cai: um impacto à sua volta, mais forte a cada placa de gelo.',
     },
-    where: everyFamily('Só no *Evento de Natal*.'),
+    ...whereOf('Só sai do *Ovo de Natal*, que o Delibird vende na praça durante o evento de Natal.', 'Na *Zona Safári*, no Bosque das Bases do Poké Realm: no *Natal*, visita todos os habitats. Precisa de conta.', 'Só na *Zona Safári*, na *Baía Gelada*, no Bosque das Bases do Poké Realm. Precisa de conta.'),
   },
 )
 
@@ -158,7 +166,7 @@ const en = wordsOf(
       iceSpinner: 'A spinning charge into the nearest foe, snowball first. A full snowball bursts where it lands.',
       bodyPress: 'Heaves its whole body up and drops: a slam around you, harder for each ice plate.',
     },
-    where: everyFamily('Only in the *Christmas Event*.'),
+    ...whereOf('Only hatches from the *Christmas Egg*, which Delibird sells at the plaza during the Christmas event.', 'In the *Safari Zone*, at the Poké Realm’s Secret Base Grove: at *Christmas* it visits every habitat. Needs an account.', 'Only in the *Safari Zone*, in the *Frozen Cove*, at the Poké Realm’s Secret Base Grove. Needs an account.'),
   },
 )
 
@@ -193,7 +201,7 @@ const es = wordsOf(
       iceSpinner: 'Embiste girando contra el enemigo más cercano, con la bola de nieve al frente. Una bola llena estalla donde acierta.',
       bodyPress: 'Levanta todo el cuerpo y cae: un impacto a tu alrededor, más fuerte por cada placa de hielo.',
     },
-    where: everyFamily('Solo en el *Evento de Navidad*.'),
+    ...whereOf('Solo sale del *Huevo de Navidad*, que Delibird vende en la plaza durante el evento de Navidad.', 'En la *Zona Safari*, en el Bosque de Bases del Poké Realm: en *Navidad* visita todos los hábitats. Necesita cuenta.', 'Solo en la *Zona Safari*, en la *Bahía Helada*, en el Bosque de Bases del Poké Realm. Necesita cuenta.'),
   },
 )
 
@@ -228,7 +236,7 @@ const fr = wordsOf(
       iceSpinner: 'Charge en tournoyant sur l’ennemi le plus proche, boule de neige en tête. Une boule pleine éclate là où elle touche.',
       bodyPress: 'Soulève tout son corps et retombe : un choc autour de toi, plus fort à chaque plaque de glace.',
     },
-    where: everyFamily('Seulement pendant l’*Événement de Noël*.'),
+    ...whereOf('N’éclot que de l’*Œuf de Noël*, que Delibird vend sur la place pendant l’événement de Noël.', 'Au *Parc Safari*, au Bosquet des bases du Poké Realm : à *Noël*, il visite tous les habitats. Compte requis.', 'Uniquement au *Parc Safari*, dans la *Crique Gelée*, au Bosquet des bases du Poké Realm. Compte requis.'),
   },
 )
 
@@ -263,8 +271,16 @@ const zh = wordsOf(
       iceSpinner: '推著雪球旋轉衝向最近的敵人。滿的雪球會在命中處炸開。',
       bodyPress: '抬起整個身體再壓下：衝擊你周圍，每有一塊冰板就更強。',
     },
-    where: everyFamily('只在*聖誕活動*期間。'),
+    ...whereOf('只會從*聖誕蛋*孵出，由 Delibird 在聖誕活動期間於廣場販售。', '在*狩獵地帶*，位於Poké Realm的秘密基地樹林：*聖誕*期間會造訪所有棲息地。需要帳號。', '只出現在*狩獵地帶*的*冰封海灣*，位於Poké Realm的秘密基地樹林。需要帳號。'),
   },
 )
 
 export const WINTER_FAMILIES_B_WORDS = { pt, en, es, fr, zh } as const
+
+/**
+ * The locked card's line for each of the batch (`lockedWhere`): on Natal's
+ * days (`visiting`) the Safári de Natal's three say they're about in every
+ * habitat; once it's over they say their home, the cove.
+ */
+export const winterWhereB = (words: (typeof WINTER_FAMILIES_B_WORDS)[keyof typeof WINTER_FAMILIES_B_WORDS], visiting: boolean): Record<FamilyId, string> =>
+  visiting ? words.where : { ...words.where, ...words.whereAfter }

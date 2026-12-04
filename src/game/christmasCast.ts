@@ -4,7 +4,9 @@ import { STAGES } from '../data/waves'
 import * as dm from '../engine/dmath'
 import { hash2 } from '../engine/rng'
 import type { DayKey } from './day'
+import { secondWeekOpen } from './christmas'
 import type { Roster } from './roster'
+import { drawWinterBosses } from './winterBossCast'
 
 /**
  * Who a Christmas run meets (Natal 2026, `data/christmasRun.ts`): the event
@@ -52,20 +54,23 @@ export const winterAt = (stage: number, legend = false): EnemyId => {
 const winterWeight = (pool: Roster['stages'][number]) => pool.reduce((sum, [, w]) => sum + w, 0) / Math.max(1, pool.length)
 
 /**
- * The cast of a Christmas run dealt for `day` (null: any other run, the roster
- * as it was): the stage's winter Pokémon (`winterAt`, a legend's own) in each
- * stage. Done after the draw, so the rest of the cast stays the same; doing it
- * again changes nothing. The boss slots stay as drawn: the fronts stacked on
- * this one put the winter bosses in here.
+ * The cast of a Christmas run with `seed` dealt for `day` (null: any other
+ * run, the roster as it was): the stage's winter Pokémon (`winterAt`, a
+ * legend's own) in each stage and, from the event's second week on, the winter
+ * bosses in the regular boss slots (`drawWinterBosses`; before it the slots
+ * stay as drawn). Done after the draw, so the rest of the cast stays the same;
+ * doing it again changes nothing.
  */
-export const withWinter = (roster: Roster, day: DayKey | null, legend = false): Roster => {
+export const withWinter = (roster: Roster, day: DayKey | null, seed: number, legend = false): Roster => {
   if (day === null) return roster
+  const bosses = secondWeekOpen(day) ? drawWinterBosses(seed) : null
   return {
     ...roster,
     stages: roster.stages.map((pool, i) => {
       const winter = winterAt(i, legend)
       return pool.some(([id]) => id === winter) ? pool : [...pool, [winter, winterWeight(pool)] as const]
     }),
+    ...(bosses ? { events: roster.events.map((id, i) => bosses[i] ?? id) } : {}),
   }
 }
 

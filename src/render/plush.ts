@@ -11,6 +11,13 @@ const made = new Map<string, HTMLCanvasElement>()
 /** Room to draw a sprite in before it's cropped, and the feet's height in it. */
 const ROOM = { w: 96, h: 96, feet: 88 } as const
 
+/** How a plush is sewn the year round: its tag, no hat. */
+const PLAIN = { holly: false, hat: false } as const
+
+/** A Santa hat, its fur band on the last rows: 1 its outline, 2 red, 3 its light, 4 the fur. */
+const HAT = ['.....11..', '...11221.', '..1223214', '.12222144', '144444441', '144444441', '.1111111.']
+const HAT_INK: Record<string, string> = { 1: '#6a1420', 2: '#d83a3a', 3: '#f27a6a', 4: '#ffffff' }
+
 const STITCH = { thread: [248, 236, 208], shade: [106, 74, 56] } as const
 
 /** Whether a pixel of the sheet's data is drawn. */
@@ -20,8 +27,8 @@ const inked = (d: Uint8ClampedArray, x: number, y: number) => x >= 0 && y >= 0 &
  * The plush of species `dex` at most `max` px wide, its feet on the canvas's
  * bottom row; null until the sprite is in (it loads on the first ask).
  */
-export const plushArt = (dex: number, max: number): HTMLCanvasElement | null => {
-  const key = `${dex}:${max}`
+export const plushArt = (dex: number, max: number, dress: { holly: boolean; hat: boolean } = PLAIN): HTMLCanvasElement | null => {
+  const key = `${dex}:${max}:${dress.holly ? 'h' : ''}${dress.hat ? 'H' : ''}`
   const hit = made.get(key)
   if (hit) return hit
   const raw = sprites(dex)
@@ -62,17 +69,43 @@ export const plushArt = (dex: number, max: number): HTMLCanvasElement | null => 
     }
   }
   g.putImageData(new ImageData(out, ROOM.w, ROOM.h), 0, 0)
-  // The sewn-on tag, by the feet.
-  g.fillStyle = '#e85048'
-  g.fillRect(box.r - 1, box.b - 3, 3, 3)
-  g.fillStyle = '#ffffff'
-  g.fillRect(box.r, box.b - 2, 1, 1)
-  const w = box.r - box.l + 3
-  const h = box.b - box.t + 3
+  if (dress.holly) {
+    // Natal's: a sprig of holly sewn on by the feet, two leaves and a berry.
+    g.fillStyle = '#17542c'
+    g.fillRect(box.r - 4, box.b - 4, 3, 2)
+    g.fillRect(box.r, box.b - 4, 3, 2)
+    g.fillStyle = '#3f9a52'
+    g.fillRect(box.r - 3, box.b - 4, 1, 1)
+    g.fillRect(box.r + 1, box.b - 4, 1, 1)
+    g.fillStyle = '#d83a3a'
+    g.fillRect(box.r - 1, box.b - 3, 2, 2)
+    g.fillStyle = '#ffb0a0'
+    g.fillRect(box.r - 1, box.b - 3, 1, 1)
+  } else {
+    // The sewn-on tag, by the feet.
+    g.fillStyle = '#e85048'
+    g.fillRect(box.r - 1, box.b - 3, 3, 3)
+    g.fillStyle = '#ffffff'
+    g.fillRect(box.r, box.b - 2, 1, 1)
+  }
+  let top = box.t - 1
+  if (dress.hat) {
+    // A Santa hat on the top of its head: found on the sprite's top rows, where it's widest.
+    let left: number = ROOM.w
+    let right = -1
+    for (let y = box.t; y <= box.t + 2; y++) for (let x = box.l; x <= box.r; x++) if (inked(d, x, y)) ((left = Math.min(left, x)), (right = Math.max(right, x)))
+    const hx = Math.round((left + right) / 2) - 4
+    const hy = box.t - 5
+    HAT.forEach((row, dy) => [...row].forEach((ch, dx) => HAT_INK[ch] && ((g.fillStyle = HAT_INK[ch]!), g.fillRect(hx + dx, hy + dy, 1, 1))))
+    top = Math.min(top, hy)
+  }
+  const left = Math.min(box.l - 1, dress.holly ? box.r - 4 : box.l - 1)
+  const w = Math.max(box.r + 1, dress.holly ? box.r + 2 : 0) - left + 1
+  const h = box.b - top + 2
   const crop = document.createElement('canvas')
   crop.width = w
   crop.height = h
-  crop.getContext('2d')?.drawImage(c, box.l - 1, box.t - 1, w, h, 0, 0, w, h)
+  crop.getContext('2d')?.drawImage(c, left, top, w, h, 0, 0, w, h)
   made.set(key, crop)
   return crop
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import manifest from '../data/sprites.generated.json'
 import { ENEMIES, type EnemyId } from '../data/enemies'
 import { GAME_SPECIES } from '../data/species'
+import { SECRET_ENEMIES } from '../data/winterBosses'
 import { RUN_LENGTH } from '../data/waves'
 import { DEX_REGIONS, dexRegionOf } from '../data/nationalDex'
 import { dexGoal } from '../game/dexRegions'
@@ -71,7 +72,9 @@ describe('pokedex', () => {
   const entries = pokedex(NO_SECRET)
 
   it('lists every species the game loads exactly once, with unique anchors', () => {
-    expect(entries.map((e) => e.dex).sort((a, b) => a - b)).toEqual(Object.keys(manifest).map(Number).sort((a, b) => a - b))
+    // A secret enemy's species (Natal 2026's Christmas Night guest) is loaded but has no card until something else lists it.
+    const secret = new Set(SECRET_ENEMIES.map((id) => ENEMIES[id].dex).filter((dex) => !GAME_SPECIES.has(dex)))
+    expect(entries.map((e) => e.dex).sort((a, b) => a - b)).toEqual(Object.keys(manifest).map(Number).filter((dex) => !secret.has(dex)).sort((a, b) => a - b))
     expect(new Set(entries.map((e) => e.slug)).size).toBe(entries.length)
   })
 
@@ -111,7 +114,7 @@ describe('appearances', () => {
     for (const id of ids) {
       const found = appearances(id, NO_SECRET)
       expect(found.length).toBeGreaterThan(0)
-      if ('boss' in ENEMIES[id]) expect(found.some((a) => a.kind === 'boss' || a.kind === 'trio' || a.kind === 'rift' || a.kind === 'eventRift' || a.kind === 'wormhole' || a.kind === 'raid' || a.kind === 'reaper' || a.kind === 'temple' || (a.kind === 'place' && a.boss) || a.kind === 'night' || a.kind === 'roam' || a.kind === 'duel' || a.kind === 'rush' || a.kind === 'storm' || a.kind === 'maskRaid')).toBe(true)
+      if ('boss' in ENEMIES[id]) expect(found.some((a) => a.kind === 'boss' || a.kind === 'trio' || a.kind === 'rift' || a.kind === 'eventRift' || a.kind === 'wormhole' || a.kind === 'raid' || a.kind === 'reaper' || a.kind === 'temple' || (a.kind === 'place' && a.boss) || a.kind === 'night' || a.kind === 'roam' || a.kind === 'duel' || a.kind === 'rush' || a.kind === 'storm' || a.kind === 'maskRaid' || a.kind === 'winter')).toBe(true)
     }
   })
 })

@@ -754,8 +754,8 @@ export const PLAYABLE_IDS: readonly (StarterId | HatchlingId)[] = [...STARTER_ID
 
 export const isHatchling = (id: PlayableId): id is HatchlingId => id in HATCHLINGS
 
-/** The eggs whose families come from nowhere else: the Haunted Egg (Duskull's stall), the Kecleon Egg (the Vitrine's fixed card), the Fossil Egg (the Underground's Old Amber), the Ovo de Viagem's regions (the Vitrine's travel card), the families found without one and the Escavação's fossils. */
-const EXCLUSIVE_EGGS: readonly EggTier[] = ['haunted', 'kecleon', 'fossil', 'alola', 'galar', 'hisui', 'paldea', 'found', 'dig']
+/** The eggs whose families come from nowhere else: the Haunted Egg (Duskull's stall), the Kecleon Egg (the Vitrine's fixed card), the Ovo de Natal (Delibird's stall), the Fossil Egg (the Underground's Old Amber), the Ovo de Viagem's regions (the Vitrine's travel card), the families found without one and the Escavação's fossils. */
+const EXCLUSIVE_EGGS: readonly EggTier[] = ['haunted', 'kecleon', 'christmas', 'fossil', 'alola', 'galar', 'hisui', 'paldea', 'found', 'dig']
 
 /**
  * A family only its own egg brings (the Haunted Egg's ghosts, the Kecleon

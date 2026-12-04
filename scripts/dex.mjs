@@ -133,6 +133,12 @@ export const COMPANIONS = [710]
  * wave bosses, they never roll shiny (the ones the horde has come with its shinies).
  */
 export const HALLOWEEN_BOSSES = [778, 354, 302, 426, 429, 229, 94, 609, 711, 709, 430, 477]
+/**
+ * Natal 2026's bosses that no other list brings (src/data/winterBosses.ts): Iron Bundle, the Christmas Night's guest.
+ * The ten winter bosses and Delibird Noel are species the horde or a family already has. Like the wave bosses, it never
+ * rolls shiny (its playable family, WAV-266, lists the species on its own for that).
+ */
+export const CHRISTMAS_BOSSES = [991]
 /** The lobby's shopkeepers (render/plaza.ts): Kecleon (and its purple brother, recolored from the same sheets), Leavanny, the Boutique's tailor, and Bibarel, the carpentry's carpenter. */
 export const SHOPKEEPERS = [352, 542, 400]
 /**
@@ -173,7 +179,7 @@ export const SAFARI_LEGENDS = [490]
 export const MYTHICAL_LEGENDS = [719, 807, 1017]
 /** The Ruínas da Decisão's Regis (Regieleki, Regidrago) and the Forces of Nature (Tornadus, Thundurus, Landorus, Enamorus), src/data/forces.ts. */
 export const RUINS_FORCES = [894, 895, 641, 642, 645, 905]
-export const DEX = [...new Set([...STARTERS, ...HATCHLINGS, ...ROCKET_FAMILIES, ...ROCKET_CAST, ...HORDE, ...TRAITS, ...BOSSES, ...CRITTERS, ...RIFT_LEGENDS, ...EVENT_LEGENDS, ...CAMEOS, ...FESTIVAL_LEGENDS, ...REAPER, ...PLACE_BOSSES, ...HIDDEN_DWELLERS, ...COMPANIONS, ...HALLOWEEN_BOSSES, ...SHOPKEEPERS, ...TERA_LEGENDS, ...ULTRA_BEASTS, ...LEGEND_PATHS, ...QUEST_LEGENDS, ...CAFE_CARDS, ...SAFARI_LEGENDS, ...MYTHICAL_LEGENDS, ...RUINS_FORCES])]
+export const DEX = [...new Set([...STARTERS, ...HATCHLINGS, ...ROCKET_FAMILIES, ...ROCKET_CAST, ...HORDE, ...TRAITS, ...BOSSES, ...CRITTERS, ...RIFT_LEGENDS, ...EVENT_LEGENDS, ...CAMEOS, ...FESTIVAL_LEGENDS, ...REAPER, ...PLACE_BOSSES, ...HIDDEN_DWELLERS, ...COMPANIONS, ...HALLOWEEN_BOSSES, ...CHRISTMAS_BOSSES, ...SHOPKEEPERS, ...TERA_LEGENDS, ...ULTRA_BEASTS, ...LEGEND_PATHS, ...QUEST_LEGENDS, ...CAFE_CARDS, ...SAFARI_LEGENDS, ...MYTHICAL_LEGENDS, ...RUINS_FORCES])]
 /**
  * The Arena's emotes (`emote` in src/data/arenaEffects.ts, `EMOTE_ANIMS` there too): extra SpriteCollab
  * animations, only for the species the Arena plays (the starters' lines) and only their front row

@@ -1,7 +1,7 @@
 // Natal 2026's item icons (src/data/natalIcons.ts): the official item sprites
 // (PokeAPI's `sprites/items`), trimmed to the art and padded to a square like
-// the fossils', and the presents, drawn here from the table's colors, into
-// `public/assets/items/<id>.png`. `npm run natal-icons`; `--sheet <file.png>`
+// the fossils', and the presents and the wreath, drawn here, into
+// `public/assets/items/<id>.png`. `npm run natal-icons` (`-- --only wreath` makes one); `--sheet <file.png>`
 // also writes a numbered contact sheet of every icon (×4, nearest neighbor) and
 // prints its legend. Needs a Node that imports TypeScript (22.18 or newer).
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -120,12 +120,65 @@ const present = ({ paper, ribbon, outline }) => {
   return { size, out }
 }
 
+/** The wreath's bow: `o` the outline, `h r R` the ribbon's ramp, `g` its golden knot. */
+const BOW = ['.oo...oo.', 'ohro.orho', 'ohrRoRrho', '.oRRgRRo.', '.orRoRro.', '.oro.oro.', '..o...o..']
+
+/**
+ * The wreath (the Galarica Wreath's place: the official sprite isn't pixel
+ * art): a ring of pine lit from the top left, its needles in scallops, three
+ * holly berries and a red bow at the foot. A square of RGBA bytes.
+ */
+const wreath = () => {
+  const size = 22
+  const out = new Uint8Array(size * size * 4)
+  const put = (x, y, hex) => out.set([...rgb(hex), 255], (y * size + x) * 4)
+  const [cx, cy] = [11, 10]
+  const GREEN = ['#68d070', '#30a050', '#186838']
+  const polar = (x, y) => ({ d: Math.hypot(x + 0.5 - cx, y + 0.5 - cy), a: Math.atan2(y + 0.5 - cy, x + 0.5 - cx) })
+  // The ring's edges bump in and out, branch by branch.
+  const inRing = (x, y) => {
+    const { d, a } = polar(x, y)
+    return x >= 0 && y >= 0 && x < size && y < size && d >= 4.1 - 0.4 * Math.sin(a * 8) && d <= 9.4 + 0.5 * Math.sin(a * 8)
+  }
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (!inRing(x, y)) continue
+      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => inRing(x + dx, y + dy))) {
+        put(x, y, '#103020')
+        continue
+      }
+      const { d, a } = polar(x, y)
+      // Lit from the top left; every other scallop of needles a shade lighter.
+      const lit = (x + 0.5 - cx + (y + 0.5 - cy)) / 14
+      const scallop = (Math.floor(((a + Math.PI) * 16) / (2 * Math.PI)) + Math.round(d)) % 2 === 0
+      const shade = (lit < -0.2 ? 0 : lit < 0.35 ? 1 : 2) + (scallop ? 0 : 1)
+      put(x, y, GREEN[Math.min(2, shade)])
+    }
+  }
+  for (const [x, y] of [[5, 5], [16, 6], [4, 12]]) {
+    put(x, y, '#f86858')
+    put(x + 1, y, '#d83038')
+    put(x, y + 1, '#d83038')
+    put(x + 1, y + 1, '#981828')
+  }
+  const ink = { o: '#401018', h: '#f86858', r: '#d83038', R: '#981828', g: '#f8c030' }
+  BOW.forEach((row, dy) => [...row].forEach((ch, dx) => ch !== '.' && put(7 + dx, 14 + dy, ink[ch])))
+  return { size, out }
+}
+
+/** The icons drawn here that aren't presents, by id. */
+const DRAWN = { wreath }
+
+/** `--only <id>`: makes that icon alone (a drawn one needs no download). */
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null
+
 const tmp = join(tmpdir(), 'ps-natal-icons')
 await mkdir(tmp, { recursive: true })
 
 /** Each icon's pixels: downloaded, drawn, or read from the file the game already has. */
 const icons = []
 for (const [id, def] of Object.entries(NATAL_ICONS)) {
+  if (only !== null && id !== only) continue
   const file = join(ROOT, 'public/assets', def.file)
   if (def.source === 'shared') {
     const { width, rgba } = await readPng(file)
@@ -133,7 +186,7 @@ for (const [id, def] of Object.entries(NATAL_ICONS)) {
     continue
   }
   let art
-  if (def.source === 'drawn') art = present(PRESENT_COLORS[id])
+  if (def.source === 'drawn') art = id in DRAWN ? DRAWN[id]() : present(PRESENT_COLORS[id])
   else {
     const name = def.slug ?? kebab(id)
     const res = await fetch(`${ITEMS}/${name}.png`)
