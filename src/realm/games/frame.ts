@@ -15,6 +15,7 @@ import { pieceName } from '../furniture'
 import { closeIcon } from '../../render/art'
 import { setRealmGame } from '../../realmMusic'
 import { frameInput, keyDown, keyUp, letGo, pointerDown, pointerLost, pointerUp, releaseKeys } from './frameInput'
+import { landGamePresents } from '../gamePresents'
 
 /**
  * The Poké Realm's mini game frame: an overlay holding the game's canvas at
@@ -116,10 +117,11 @@ export type Sitter = { handle: string; partner: string; shiny: boolean }
 
 /**
  * What a table game's screen gets: the source of its table, the player's
- * partner, and who an avatar id of a seat is (null: unknown here, like the
- * local table's bot, whose ids are negative).
+ * partner, who an avatar id of a seat is (null: unknown here, like the
+ * local table's bot, whose ids are negative) and the stage over its canvas
+ * (for the kit's sheet, `gameSheet.ts`: words the in-world font can't write).
  */
-export type TableCtx = { source: TableSource; partner: string; shiny: boolean; who: (avatar: number) => Sitter | null }
+export type TableCtx = { source: TableSource; partner: string; shiny: boolean; who: (avatar: number) => Sitter | null; stage: HTMLElement }
 
 /** A table game's screen in progress: the table drawn and played from `source.table()`, moves sent with `source.play`. */
 export type TableRun = {
@@ -358,6 +360,9 @@ const endSheet = async (s: Shell, headline: string, claim: Parameters<typeof cla
   }
   if (res.coins > 0) depositPokeDollars(res.coins)
   paid.textContent = res.coins > 0 ? m.end.paid(res.coins) : m.end.capped
+  // Natal's presents, for the games that pay them (`GAME_PRESENTS`): banked here, told under the ₽.
+  const presents = landGamePresents(res.presents)
+  if (presents) paid.after(presents)
   for (const id of res.trophies) paid.after(h('p', { class: 'minigame-trophy' }, m.end.trophy(pieceName(id))))
   if (res.trophies.length > 0) playSfx('select')
   // A family comes as a gift from the API: a sync brings it to the lobby's box.
@@ -440,7 +445,7 @@ export const openTableGame = (root: HTMLElement, game: TableGameId, ui: TableUi,
     opts.close()
   }
   const s = shell(root, game, { ...ui.size }, close, ui.fluid)
-  const run = ui.start({ source, partner: opts.partner, shiny: opts.shiny, who: (id) => opts.realm?.who(id) ?? null })
+  const run = ui.start({ source, partner: opts.partner, shiny: opts.shiny, who: (id) => opts.realm?.who(id) ?? null, stage: s.stage })
   const lobby = lobbyBar(s, source)
   opts.realm?.act(actOf(game))
   setRealmGame(MINIGAMES[game].theme)

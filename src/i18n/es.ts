@@ -28,6 +28,7 @@ import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
 import { CHALET_WORDS } from './natal/chalet'
+import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -6212,6 +6213,7 @@ export const es: Messages = {
   furniture: {
     names: {
       ...CAFE_TABLES_WORDS.es.furniture,
+      ...SNOW_FIGHT_WORDS.es.furniture,
       woodChair: 'Silla de madera',
       stool: 'Taburete',
       woodTable: 'Mesa de madera',
@@ -6746,6 +6748,7 @@ export const es: Messages = {
     cafe: CAFE_TABLES_WORDS.es,
     games: {
       ...CAFE_TABLES_WORDS.es.games,
+      snowFight: SNOW_FIGHT_WORDS.es.game,
       fishing: { name: 'Pesca en el Muelle', blurb: 'Lanza la caña y atrapa lo que pique.' },
       berryCatch: { name: 'Lluvia de Bayas', blurb: 'Atrapa las bayas y esquiva a los Voltorb.' },
       whackDiglett: { name: 'Golpea al Diglett', blurb: 'Golpea a los Diglett antes de que se escondan.' },
@@ -6757,7 +6760,7 @@ export const es: Messages = {
       slots: { name: ROCKET_WORDS.es.slots.name, blurb: ROCKET_WORDS.es.slots.blurb },
       sweep: { name: ROCKET_WORDS.es.sweep.name, blurb: ROCKET_WORDS.es.sweep.blurb },
     },
-    feats: { ...CAFE_TABLES_WORDS.es.feats, fishing: { feebas: '¡Pesqué un Feebas!', shinyGyarados: '¡¡Pesqué un Gyarados shiny!!', wishiwashi: '¡Pesqué un Wishiwashi!', bigHaul: '¡Pesca de 300 puntos!' }, berryCatch: { flawless: '¡Lluvia de Bayas sin perder una vida!', goldRush: '¡Tres bayas doradas en una ronda!', combo50: '¡Combo de 50 bayas!' }, whackDiglett: { combo30: '¡Combo de 30 golpes!', dugtrio: '¡Golpeó a 5 Dugtrio en una ronda!' }, fourInRow: {}, typeDuel: { perfectDuel: '¡Duelo perfecto, sin perder una ronda!' }, claw: SEASON_ONE_CLAW_WORDS.es.feats, safari: SEASON_ONE_SAFARI_WORDS.es.feats, dig: SEASON_ONE_DIG_WORDS.es.feats, slots: ROCKET_WORDS.es.feats.slots, sweep: ROCKET_WORDS.es.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.es.feats, snowFight: SNOW_FIGHT_WORDS.es.feats, fishing: { feebas: '¡Pesqué un Feebas!', shinyGyarados: '¡¡Pesqué un Gyarados shiny!!', wishiwashi: '¡Pesqué un Wishiwashi!', bigHaul: '¡Pesca de 300 puntos!' }, berryCatch: { flawless: '¡Lluvia de Bayas sin perder una vida!', goldRush: '¡Tres bayas doradas en una ronda!', combo50: '¡Combo de 50 bayas!' }, whackDiglett: { combo30: '¡Combo de 30 golpes!', dugtrio: '¡Golpeó a 5 Dugtrio en una ronda!' }, fourInRow: {}, typeDuel: { perfectDuel: '¡Duelo perfecto, sin perder una ronda!' }, claw: SEASON_ONE_CLAW_WORDS.es.feats, safari: SEASON_ONE_SAFARI_WORDS.es.feats, dig: SEASON_ONE_DIG_WORDS.es.feats, slots: ROCKET_WORDS.es.feats.slots, sweep: ROCKET_WORDS.es.feats.sweep },
     duel: {
       pick: 'Elige una carta',
       play: 'Jugar',

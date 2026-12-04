@@ -28,6 +28,7 @@ import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
 import { CHALET_WORDS } from './natal/chalet'
+import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -6206,6 +6207,7 @@ export const zh: Messages = {
   furniture: {
     names: {
       ...CAFE_TABLES_WORDS.zh.furniture,
+      ...SNOW_FIGHT_WORDS.zh.furniture,
       woodChair: '木椅',
       stool: '小圓凳',
       woodTable: '木桌',
@@ -6740,6 +6742,7 @@ export const zh: Messages = {
     cafe: CAFE_TABLES_WORDS.zh,
     games: {
       ...CAFE_TABLES_WORDS.zh.games,
+      snowFight: SNOW_FIGHT_WORDS.zh.game,
       fishing: { name: '碼頭釣魚', blurb: '拋出釣線，釣起上鉤的寶可夢。' },
       berryCatch: { name: '樹果雨', blurb: '接住樹果，躲開 Voltorb。' },
       whackDiglett: { name: '敲敲 Diglett', blurb: '趁 Diglett 躲起來前敲下去。' },
@@ -6751,7 +6754,7 @@ export const zh: Messages = {
       slots: { name: ROCKET_WORDS.zh.slots.name, blurb: ROCKET_WORDS.zh.slots.blurb },
       sweep: { name: ROCKET_WORDS.zh.sweep.name, blurb: ROCKET_WORDS.zh.sweep.blurb },
     },
-    feats: { ...CAFE_TABLES_WORDS.zh.feats, fishing: { feebas: '我釣到了 Feebas！', shinyGyarados: '我釣到了異色 Gyarados！！', wishiwashi: '我釣到了 Wishiwashi！', bigHaul: '一輪釣到 300 分！' }, berryCatch: { flawless: '樹果雨零失誤！', goldRush: '一局接到三顆金色樹果！', combo50: '樹果 50 連擊！' }, whackDiglett: { combo30: '30 連敲！', dugtrio: '一局敲中 5 隻 Dugtrio！' }, fourInRow: {}, typeDuel: { perfectDuel: '完美對決,一回合都沒輸!' }, claw: SEASON_ONE_CLAW_WORDS.zh.feats, safari: SEASON_ONE_SAFARI_WORDS.zh.feats, dig: SEASON_ONE_DIG_WORDS.zh.feats, slots: ROCKET_WORDS.zh.feats.slots, sweep: ROCKET_WORDS.zh.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.zh.feats, snowFight: SNOW_FIGHT_WORDS.zh.feats, fishing: { feebas: '我釣到了 Feebas！', shinyGyarados: '我釣到了異色 Gyarados！！', wishiwashi: '我釣到了 Wishiwashi！', bigHaul: '一輪釣到 300 分！' }, berryCatch: { flawless: '樹果雨零失誤！', goldRush: '一局接到三顆金色樹果！', combo50: '樹果 50 連擊！' }, whackDiglett: { combo30: '30 連敲！', dugtrio: '一局敲中 5 隻 Dugtrio！' }, fourInRow: {}, typeDuel: { perfectDuel: '完美對決,一回合都沒輸!' }, claw: SEASON_ONE_CLAW_WORDS.zh.feats, safari: SEASON_ONE_SAFARI_WORDS.zh.feats, dig: SEASON_ONE_DIG_WORDS.zh.feats, slots: ROCKET_WORDS.zh.feats.slots, sweep: ROCKET_WORDS.zh.feats.sweep },
     duel: {
       pick: '選一張牌',
       play: '出牌',

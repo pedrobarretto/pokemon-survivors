@@ -38,6 +38,17 @@ const CAFE_TABLES = {
   unownPlaque: { kind: 'wall', set: 'trophies', size: [2, 1], rarity: 'epic', price: null, source: 'trophy', turn: 'still' },
 } as const satisfies Record<string, FurnitureDef>
 
+/**
+ * Natal 2026's Guerra de Neve (`MINIGAMES.snowFight`): the golden snowman
+ * after 10 wins, the pennant for a match won without losing a heart. Dated
+ * like the game (`GAME_DAYS`): the trophies' page lists them only on its
+ * days; whoever earned one keeps it.
+ */
+const SNOW_FIGHT = {
+  snowFightTrophy: { kind: 'top', set: 'trophies', size: [1, 1], rarity: 'epic', price: null, source: 'trophy', turn: 'still', from: '2026-12-19', until: '2027-01-04' },
+  snowFightPennant: { kind: 'wall', set: 'trophies', size: [2, 1], rarity: 'legendary', price: null, source: 'trophy', turn: 'still', from: '2026-12-19', until: '2027-01-04' },
+} as const satisfies Record<string, FurnitureDef>
+
 /** The arcade's: a basket of berries for a 2500 at Berry Rain, a golden mallet for a 2500 at Whack-a-Diglett. */
 const ARCADE = {
   berryBasket: { kind: 'floor', set: 'trophies', size: [1, 1], rarity: 'epic', price: null, source: 'trophy', blocks: true },
@@ -51,4 +62,4 @@ const STAMPS = {
   goldenStampPress: { kind: 'floor', set: 'trophies', size: [2, 1], rarity: 'legendary', price: null, source: 'trophy', blocks: true },
 } as const satisfies Record<string, FurnitureDef>
 
-export const GAME_FURNITURE = { ...FISHING, ...TABLES, ...DUEL, ...CAFE_TABLES, ...ARCADE, ...STAMPS } as const satisfies Record<string, FurnitureDef>
+export const GAME_FURNITURE = { ...FISHING, ...TABLES, ...DUEL, ...CAFE_TABLES, ...SNOW_FIGHT, ...ARCADE, ...STAMPS } as const satisfies Record<string, FurnitureDef>

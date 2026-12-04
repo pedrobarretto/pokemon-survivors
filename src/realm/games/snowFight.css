@@ -1,0 +1,205 @@
+/*
+ * ---------- The Guerra de Neve's sheet (`realm/games/snowFight.ts`) ----------
+ * Natal 2026's table game: the canvas is the snowfield, and this is the kit's sheet docked under it upright and
+ * beside it sideways (`gameSheet.ts`): the round, what happened, and three big buttons a thumb can't miss.
+ */
+.minigame-screen[data-game='snowFight'] {
+  background: #101a36;
+}
+
+.minigame-screen[data-game='snowFight'] .minigame-canvas {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 var(--kit-edge) var(--kit-tinta),
+    0 6px 0 var(--kit-edge) var(--kit-tinta);
+}
+
+.minigame-screen[data-game='snowFight'] .mg-sheet-body {
+  gap: 6px;
+  padding: 10px 12px 14px;
+}
+
+.snow-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.snow-help {
+  min-height: 30px;
+  padding: 0 4px;
+  color: inherit;
+  font-family: var(--kit-body);
+  font-size: 17px;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+.snow-main {
+  margin: 0;
+  font-family: var(--kit-title);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.snow-sub {
+  min-height: 1.15em;
+  margin: 0;
+  font-size: 18px;
+  opacity: 0.85;
+}
+
+.snow-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+  /* Room for the buttons' hard shadow. */
+  padding-bottom: 4px;
+}
+
+.snow-btn.arc-btn {
+  min-width: 0;
+  min-height: 84px;
+  padding: 6px 4px 12px;
+  gap: 1px;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.snow-btn img {
+  width: 39px;
+  height: 39px;
+  image-rendering: pixelated;
+}
+
+.snow-btn small {
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.snow-btn .arc-outline {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.snow-make {
+  --mode: #2f8fe0;
+}
+
+.snow-throw {
+  --mode: #e8552f;
+}
+
+.snow-duck {
+  --mode: #1fa57a;
+}
+
+.snow-btn:disabled {
+  filter: saturate(0.2) brightness(0.82);
+  opacity: 0.7;
+}
+
+/* The pick locked in: lit while the others wait greyed. */
+.snow-btn.snow-chosen:disabled {
+  filter: none;
+  opacity: 1;
+  border-color: var(--kit-ouro);
+  translate: 0 2px;
+}
+
+.snow-targets {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.snow-target.arc-btn {
+  min-height: 60px;
+  padding: 6px 6px 12px;
+  font-size: 20px;
+}
+
+.snow-target small {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+
+.snow-back {
+  grid-column: 1 / -1;
+  min-height: 44px;
+}
+
+.snow-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 19px;
+}
+
+/* Natal's presents on a mini game's end sheet (`realm/gamePresents.ts`). */
+.minigame-presents {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 20px;
+}
+
+.minigame-presents img {
+  image-rendering: pixelated;
+}
+
+/* Sideways the sheet stands beside the scene: the buttons stack, each a row with its icon on the left. */
+.mg-sheet.mg-wide .snow-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.mg-sheet.mg-wide .snow-btn.arc-btn {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  justify-items: start;
+  min-height: 48px;
+  padding: 3px 10px 9px;
+  text-align: left;
+}
+
+.mg-sheet.mg-wide .snow-btn img {
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 34px;
+}
+
+.mg-sheet.mg-wide .snow-target.arc-btn {
+  display: flex;
+  min-height: 44px;
+}
+
+.mg-sheet.mg-wide .snow-main {
+  font-size: 23px;
+}
+
+.mg-sheet.mg-wide .snow-sub {
+  font-size: 17px;
+}
+
+@media (max-height: 360px) {
+  .mg-sheet.mg-wide .snow-btn.arc-btn {
+    min-height: 42px;
+  }
+
+  .mg-sheet.mg-wide .snow-sub {
+    font-size: 16px;
+  }
+}
