@@ -3,9 +3,10 @@ import { CHRISTMAS_RUN } from '../data/christmasRun'
 import { PROPS } from '../data/consumables'
 import { isChristmasDay } from '../game/christmas'
 import { createChristmasRun, flurryAt } from '../game/christmasRun'
-import { withWinter } from '../game/christmasCast'
+import { lakeFreezes, withWinter } from '../game/christmasCast'
 import { isDayKey } from '../game/day'
 import { teamLegend } from '../game/legend'
+import { featuresNear } from '../game/terrain'
 import type { Game } from '../game/types'
 import { loadSave, updateSave } from './save'
 
@@ -23,6 +24,8 @@ import { loadSave, updateSave } from './save'
  * - `ps.presents(500)` sets the run's sack (`ps.presents()` prints the run's
  *   and the save's; `ps.presents(500, 'save')` sets what the save earned).
  * - `ps.snowman()` puts a snowman 40 px to the right of the player.
+ * - `ps.frozenLake()` walks you to the nearest lake the run froze over, 46 px
+ *   south of it (a number sets the distance).
  * - `ps.flurry()` starts the Nevasca de presentes now (`ps.flurry('times')`
  *   prints when the run's come).
  */
@@ -56,6 +59,21 @@ export const natalRunDevTools = (game: () => Game | undefined) => ({
     const prop = { id: g.nextId++, cell: -g.nextId, kind: 'snowman' as const, x: Math.round(g.player.x + dx), y: Math.round(g.player.y + dy), hp: PROPS.snowman.hp, hitCooldown: 0, shake: 0 }
     g.props.push(prop)
     return prop
+  },
+  frozenLake: (distance = 46) => {
+    const g = game()
+    if (!g?.christmas) return 'ps.frozenLake: not in a Christmas run'
+    const p = g.player
+    // The nearest lake the run froze over, widening the search until one turns up.
+    for (const reach of [1500, 4000, 9000]) {
+      const lakes = featuresNear(g, p.x, p.y, reach).flatMap((f) => (f.lake && f.biome !== 'snow' && lakeFreezes(f.lake) ? [f.lake] : []))
+      if (lakes.length === 0) continue
+      const lake = lakes.reduce((a, b) => (Math.hypot(a.x - p.x, a.y - p.y) <= Math.hypot(b.x - p.x, b.y - p.y) ? a : b))
+      const south = Math.max(...lake.foot.map((e) => e.y + e.ry))
+      Object.assign(p, { x: Math.round(lake.foot[0]!.x), y: Math.round(south + distance) })
+      return lake
+    }
+    return 'ps.frozenLake: no frozen lake nearby'
   },
   flurry: (what?: 'times') => {
     const g = game()

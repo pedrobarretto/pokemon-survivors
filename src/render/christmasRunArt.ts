@@ -31,7 +31,7 @@ const PRESENT_COLORS = { 1: '#6a1420', 2: '#d83a3a', 3: '#f27a6a', 4: '#f2b824',
 const PRESENT_ART = lazy(() => art(PRESENT, PRESENT_COLORS))
 
 /** The present's warm light in the Christmas Night, added over the dark. */
-const PRESENT_GLOW = lazy(() => glow(8, '#ffc860', 0.2))
+const PRESENT_GLOW = lazy(() => glow(8, '#ffc860', 0.14))
 
 /** A present's light at (x, y) on the Christmas Night (after the night falls, so the sack's coin still catches the eye). */
 export const drawPresentGlow = (ctx: Ctx, x: number, y: number) => blitCentered(ctx, PRESENT_GLOW(), Math.round(x), Math.round(y))

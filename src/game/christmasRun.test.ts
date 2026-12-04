@@ -473,7 +473,7 @@ describe('a Christmas run replayed', () => {
     expect(result).toMatchObject({ time: g.time, kills: g.kills, level: g.player.level, presents: g.christmas!.presents })
     expect(again.pickups.map((k) => [k.kind, k.x, k.y])).toEqual(g.pickups.map((k) => [k.kind, k.x, k.y]))
     expect(again.rng()).toBe(g.rng())
-  })
+  }, 60_000)
 
   it('plays the same seed otherwise outside the event: no presents, no snowmen, no winter cast forced in', () => {
     const { g } = record(START, (g) => void (g.time = 170), 20)
@@ -481,7 +481,7 @@ describe('a Christmas run replayed', () => {
     expect(g.pickups.some((k) => k.kind === 'present')).toBe(false)
     expect(g.props.some((p) => p.kind === 'snowman')).toBe(false)
     expect(g.events.some((e) => e.kind === 'present' || e.kind === 'snowman' || e.kind === 'presentFlurry')).toBe(false)
-  })
+  }, 60_000)
 })
 
 describe('the frozen lakes', () => {

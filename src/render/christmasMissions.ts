@@ -78,19 +78,22 @@ const MARKS = lazy(() => ({
 export const chimneyMark = (): PixelSprite => MARKS().chimney
 export const sledMark = (): PixelSprite => MARKS().sled
 
-/** Smoke rising from a chimney once its present went down: a few puffs on the clock alone. */
+/** Smoke rising from a chimney once its present went down: a few round puffs on the clock alone, grey enough to read against the snow. */
 const smoke = (ctx: Ctx, x: number, y: number, t: number, seed: number) => {
   for (let i = 0; i < 3; i++) {
     const k = ((t * 0.5 + i / 3 + seed * 0.37) % 1 + 1) % 1
     const px = Math.round(x + Math.sin(k * 5 + seed + i) * 2.5)
     const py = Math.round(y - k * 16)
-    const r = k < 0.35 ? 1 : 2
-    // Grey enough to read against the snow it rises over.
     ctx.globalAlpha = (1 - k) * 0.85
-    ctx.fillStyle = '#6c7888'
-    ctx.fillRect(px - r, py - r + 1, r * 2 + 1, r * 2 - 1)
-    ctx.fillStyle = k < 0.5 ? '#aab4c2' : '#8e9aaa'
-    ctx.fillRect(px - r + 1, py - r + 1, r * 2 - 1, r * 2 - 2)
+    // A puff grows as it rises: a dot, then a small round cloud with a lit top.
+    ctx.fillStyle = '#7a8696'
+    if (k < 0.3) ctx.fillRect(px, py, 2, 2)
+    else {
+      ctx.fillRect(px - 1, py, 4, 2)
+      ctx.fillRect(px, py - 1, 2, 4)
+      ctx.fillStyle = '#b4bcc8'
+      ctx.fillRect(px, py - 1, 2, 2)
+    }
   }
   ctx.globalAlpha = 1
 }
