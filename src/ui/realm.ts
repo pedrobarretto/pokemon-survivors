@@ -74,6 +74,7 @@ import { hourNotice } from '../realm/hours'
 import { routeToward } from '../realm/route'
 import { drawHourGround, drawHourOverhead } from '../render/realmHours'
 import { drawNatalSiteGround, NATAL_SITE, natalSitePieces } from '../render/natalSite'
+import { drawNatalGround, drawNatalOverhead, natalPieces } from '../render/realmNatal'
 import { realmHourBar } from './realmHour'
 import { STAMPS, isStampId, type StampId } from '../data/realmStamps'
 import { STAMP_FX_SECONDS, drawStampFx, type StampFx } from '../render/stampFx'
@@ -81,6 +82,7 @@ import { stampArtReady, stampCanvas } from '../render/stampArt'
 import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
+import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterUp, treeLabelAt } from './realmNatal'
 import { loadSave, natalToday, today, updateSave } from './save'
 import { holdsPass, readPoster } from '../game/hideoutPass'
 import { STAIRS_OPENING, drawCornerStairs } from '../render/cornerStairs'
@@ -229,14 +231,14 @@ const STAIRS_GROUND: Ground = { ...REALM_ROOMS.gameCorner, solid: [...REALM_ROOM
 /** The plaza while the Chalé do Delibird is being built on it (`render/natalSite.ts`): the trainer walks round the site. */
 const SITE_GROUND: Ground = { ...REALM_ROOMS.plaza, solid: [...REALM_ROOMS.plaza.solid, ...NATAL_SITE.solids] }
 
-/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open; `site`: Natal's construction site stands on the plaza. */
-const groundOf = (room: RoomKey, base: BaseView | null, stairs = false, site = false): Ground =>
+/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open; `site`: Natal's construction site stands on the plaza; `winter`: Natal's decoration stands in the town (`natalGround`). */
+const groundOf = (room: RoomKey, base: BaseView | null, stairs = false, site = false, winter = false): Ground =>
   room === 'gameCorner' && stairs
     ? STAIRS_GROUND
     : room === 'plaza' && site
       ? SITE_GROUND
       : isTownRoomId(room)
-        ? REALM_ROOMS[room]
+        ? (natalGround(room, winter) ?? REALM_ROOMS[room])
         : { w: BASE_ROOM.w, h: BASE_ROOM.h, solid: base ? baseSolids(base.layout) : [] }
 
 const doorsOf = (room: RoomKey): readonly Door[] => (isTownRoomId(room) ? REALM_ROOMS[room].doors : [{ at: BASE_EXIT, to: 'trail', spawn: trailBy('myBase') }])
@@ -258,9 +260,12 @@ export const gameSpots = (layout: BaseLayout): Spot[] =>
 /** The Game Corner's spots with the stairs open: the room's, then the stairs' own. */
 const STAIRS_SPOTS: readonly Spot[] = [...REALM_ROOMS.gameCorner.spots, CORNER_STAIRS.spot]
 
-/** A room's spots: a town room's (`stairs`: the Game Corner's way down is open), or the game spots of a base (once its layout loaded). */
+/** Whether Natal's winter stood in the town as the Realm last opened: its tree's spot and its decoration's ground are decided then, never around a trainer already walking. */
+let natalWinter = false
+
+/** A room's spots: a town room's (`stairs`: the Game Corner's way down is open; the plaza's with Natal's tree while its winter is up), or the game spots of a base (once its layout loaded). */
 const spotsOf = (room: RoomKey, base: BaseView | null = null, stairs = false): readonly Spot[] =>
-  room === 'gameCorner' && stairs ? STAIRS_SPOTS : isTownRoomId(room) ? REALM_ROOMS[room].spots : base ? gameSpots(base.layout) : []
+  room === 'gameCorner' && stairs ? STAIRS_SPOTS : room === 'plaza' && natalWinter ? NATAL_PLAZA_SPOTS : isTownRoomId(room) ? REALM_ROOMS[room].spots : base ? gameSpots(base.layout) : []
 
 const inRect = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h
 
@@ -377,6 +382,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
   root.append(el)
   // Natal's construction site (`render/natalSite.ts`), decided as the Realm opens: its solid never turns up around a trainer already walking the plaza.
   const natalSite = natalToday() === 'teaser'
+  natalWinter = realmWinterUp()
 
   let disposed = false
   let auto: AutoEntry | null = null
@@ -1206,6 +1212,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
           return readTheposter()
         case 'hideoutStairs':
           return goDownstairs()
+        case 'natalTree':
+          return openSub((r) => openNatalTree(r, input, { close: closeSub }))
         case 'pool':
           return void toast(root, m().pool, 2600, 'realmSpot')
         case 'bench':
@@ -1414,7 +1422,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (st.kind === 'connecting' || st.kind === 'retrying') status.textContent = st.kind === 'connecting' ? m().status.connecting : m().status.retrying
       if (st.kind === 'refused' && status.childElementCount === 0) refused(st.why)
       const seated = st.kind === 'open' && room !== null
-      const ground = room ? groundOf(room, base, stairs !== null, natalSite) : REALM_ROOMS[LANDING]
+      const ground = room ? groundOf(room, base, stairs !== null, natalSite, natalWinter) : REALM_ROOMS[LANDING]
       const scale = deps.scale()
 
       if (seated && room && !sub) {
@@ -1465,7 +1473,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (!room) return
       const town = isTownRoomId(room) ? room : null
       setRealmRoom(town ?? 'base')
+      natalFrame(town, seated ? walker : null, hour?.kind ?? null, clock)
       if (town) drawTownGround(ctx, town, cam.x, cam.y, w, hgt, clock, exterior)
+      if (town) drawNatalGround(ctx, town, cam.x, cam.y, clock)
       if (town === 'plaza' && natalSite) drawNatalSiteGround(ctx, cam.x, cam.y, clock)
       if (town === 'gameCorner' && stairs !== null) drawCornerStairs(ctx, cam.x, cam.y, clock - stairs, clock)
       else if (base) drawBaseRoom(ctx, base, cam.x, cam.y, clock)
@@ -1503,6 +1513,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       const pieces = [
         ...(town ? townPieces(town, exterior) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town === 'plaza' && natalSite ? natalSitePieces() : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
+        ...(town ? natalPieces(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, v, cam.x, cam.y, clock) })),
         ...[...trainers.values()].filter((tr) => tr.av.act === 'arcade').map((tr) => ({ y: tr.y - 0.5, draw: () => drawScreenGlow(ctx, tr, cam.x, cam.y, clock) })),
       ]
@@ -1510,6 +1521,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       for (const p of pieces) p.draw()
       if (town) drawTownOverhead(ctx, town, cam.x, cam.y, w, hgt, clock)
       if (hourHere) drawHourOverhead(ctx, hourHere, cam.x, cam.y, w, hgt, clock)
+      if (town) drawNatalOverhead(ctx, town, cam.x, cam.y, w, hgt, clock)
       // A base's tables in use wear a bubble (a town room's say so in their labels).
       if (!town)
         for (const spot of spots) {
@@ -1546,7 +1558,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       /** A label (`el`) over `at`, as a transform: floating over the piece it names, kept below the top bar and inside the screen's sides. */
       /** Where a label over `at` stands on screen (CSS px: its bottom middle, and its half width). */
       const place = (at: Point, el: HTMLElement) => {
-        const y = town ? labelTop(town, at, exterior) : at.y - 30
+        const y = town ? ((town === 'plaza' && natalWinter ? treeLabelAt(at) : null) ?? labelTop(town, at, exterior)) : at.y - 30
         const half = el.offsetWidth / 2 + 4
         const x = Math.min(Math.max(Math.round(((at.x - cam.x) * scale) / zoom), half), (w * scale) / zoom - half)
         return { x: Math.round(x), y: Math.max(LABEL_FLOOR, Math.round(((y - cam.y) * scale) / zoom)), half, h: el.offsetHeight }

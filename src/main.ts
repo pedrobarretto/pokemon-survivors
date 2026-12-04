@@ -238,6 +238,7 @@ import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
+import { realmNatalDev } from './ui/realmNatal'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
@@ -6497,6 +6498,8 @@ if (import.meta.env.DEV) {
        * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
        */
       natalDecor: natalDecorDev((opts) => showTitle(opts)),
+      /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
+      realmNatal: realmNatalDev,
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)

@@ -14,8 +14,10 @@ describe("Natal 2026's item icons", () => {
   })
 
   it('has the colors of every drawn present, the currency among them', () => {
-    const drawn = icons.filter(([, def]) => def.source === 'drawn').map(([id]) => id)
+    // The presents are drawn from their colors; the wreath, the other drawn icon, has its own art in the script.
+    const drawn = icons.filter(([, def]) => def.source === 'drawn' && def.group === 'present').map(([id]) => id)
     expect(Object.keys(PRESENT_COLORS).sort()).toEqual(drawn.sort())
     expect(drawn).toContain(PRESENT_ICON)
+    expect(icons.filter(([, def]) => def.source === 'drawn' && def.group !== 'present').map(([id]) => id)).toEqual(['wreath'])
   })
 })

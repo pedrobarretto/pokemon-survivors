@@ -886,6 +886,7 @@ export const en: Messages = {
       rocketPrizes: ROCKET_WORDS.en.corner.spots.prizes,
       poster: ROCKET_WORDS.en.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.en.corner.spots.stairs,
+      natalTree: 'Christmas tree',
     },
     use: 'Use',
     pieces: {
@@ -916,8 +917,8 @@ export const en: Messages = {
     prizes: 'Beat records at the cabinets to win trophies for your secret base!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night' },
-      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay' },
+      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night', blizzard: 'Blizzard' },
+      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay', blizzard: 'Double pay in the Christmas mini games' },
       go: 'Go',
       starts: (c: string) => `in ${c}`,
       ends: (c: string) => `${c} left`,
@@ -6387,13 +6388,21 @@ export const en: Messages = {
       fishingRodRack: 'Fishing Rod Rack',
       goldenMagikarpPlaque: 'Golden Magikarp Plaque',
       shinyGyaradosTrophy: 'Shiny Gyarados Trophy',
+      xmasTree: 'Christmas tree',
+      xmasSnowman: 'Snowman',
+      xmasRug: 'Christmas rug',
+      xmasStockings: 'Christmas stockings',
+      xmasWreath: 'Wreath',
+      xmasLights: 'Christmas lights',
+      xmasFireplace: 'Christmas fireplace',
+      xmasGifts: 'Pile of presents',
     },
     doll: (legend) => `${legend} Doll`,
     plush: SEASON_ONE_CLAW_WORDS.en.plush,
     dig: SEASON_ONE_DIG_WORDS.en.pieces,
     kinds: { floor: 'Furniture', rug: 'Rug', top: 'Ornament', wall: 'Wall', wallpaper: 'Wallpaper', flooring: 'Flooring' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Classic', cozy: 'Cozy', elegant: 'Elegant', modern: 'Modern', pop: 'Pop', garden: 'Garden', aqua: 'Aquatic', arcade: 'Arcade', kitchen: 'Kitchen', trainer: 'Trainer', center: 'Pokémon Center', gallery: 'Gallery', trophies: 'Trophies' },
+    sets: { christmas: 'Christmas', classic: 'Classic', cozy: 'Cozy', elegant: 'Elegant', modern: 'Modern', pop: 'Pop', garden: 'Garden', aqua: 'Aquatic', arcade: 'Arcade', kitchen: 'Kitchen', trainer: 'Trainer', center: 'Pokémon Center', gallery: 'Gallery', trophies: 'Trophies' },
   },
 
   bases: {
@@ -6499,6 +6508,7 @@ export const en: Messages = {
     dollNote: 'This doll arrives when you capture its legend. Not for sale!',
     paintingNote: 'This painting arrives when you capture its legends. Not for sale!',
     blurbs: {
+      christmas: 'A tree, a fireplace and stockings on the wall: a base ready for Christmas. Only during the event!',
       classic: 'Good wood and brick: the basics that never go out of style.',
       cozy: 'A fireplace, cushions and low light. Makes you sleepy.',
       elegant: 'Marble, crystal and gold for a gala base.',

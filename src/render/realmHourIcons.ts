@@ -50,6 +50,9 @@ const BERRY = [
   '.111111.',
 ] as const
 
+/** Natal's Nevasca: a snowflake, `1` its arms, `2` their tips, `3` its heart. */
+const SNOWFLAKE = ['....2....', '.2..1..2.', '..1.1.1..', '...131...', '211333112', '...131...', '..1.1.1..', '.2..1..2.', '....2....'] as const
+
 const url = (make: () => HTMLCanvasElement) => {
   let got: string | null = null
   return () => (got ??= make().toDataURL())
@@ -59,6 +62,7 @@ const ICONS: Record<RealmEventKind, () => string> = {
   tide: url(() => fromStrings(FISH, { 1: '#6a2010', 2: '#f07830', 3: '#fff0d8', 4: '#181820' })),
   storm: url(() => fromStrings(BERRY, { 1: '#3a2868', 2: '#7080e8', 3: '#d0d8ff', 4: '#48a048', 5: '#4858c0' })),
   tables: url(() => fromStrings(LANTERN, LANTERN_COLORS[0])),
+  blizzard: url(() => fromStrings(SNOWFLAKE, { 1: '#3f8fe0', 2: '#8fc4f4', 3: '#ffffff' })),
 }
 
 /** A kind of hour's little icon, as an image URL for the HTML. */
