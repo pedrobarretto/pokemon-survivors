@@ -10,6 +10,7 @@ import { rocketKitDeltas } from './rocketKitRules'
 import { megaKitBDeltas } from './megaKitBRules'
 import { winterKitBDeltas } from './winterKitBRules'
 import { winterKitADeltas } from './winterKitARules'
+import { winterKitCDeltas } from './winterKitCRules'
 import { winterKitAEvolves } from './winterKitASystem'
 import { rocketEvolves } from './rocketKitSystem'
 import { variantDeltas } from './shadow'
@@ -321,6 +322,7 @@ export const recomputeStats = (g: Game) => {
     ...megaKitBDeltas(p.megaB),
     ...winterKitBDeltas(p.kitWB, p.stage),
     ...winterKitADeltas(p.kitWA, p.stage),
+    ...winterKitCDeltas(p.kitWC),
     ...variantDeltas(p.variant),
   ])
   // A held evolution (no item for any branch yet) is as strong as with an Everstone.

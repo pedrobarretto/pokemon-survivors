@@ -81461,7 +81461,7 @@
           ]
         }
       },
-      "portrait": false,
+      "portrait": true,
       "body": {
         "bodyW": 20,
         "bodyH": 23,
@@ -84938,7 +84938,45 @@
       "bodyH": 23,
       "footY": 6
     },
-    "cry": true
+    "cry": true,
+    "shiny": {
+      "anims": {
+        "Walk": {
+          "frameWidth": 40,
+          "frameHeight": 40,
+          "durations": [
+            8,
+            10,
+            8,
+            10
+          ]
+        },
+        "Idle": {
+          "frameWidth": 40,
+          "frameHeight": 48,
+          "durations": [
+            20,
+            8,
+            8,
+            8
+          ]
+        },
+        "Hurt": {
+          "frameWidth": 56,
+          "frameHeight": 64,
+          "durations": [
+            2,
+            8
+          ]
+        }
+      },
+      "portrait": true,
+      "body": {
+        "bodyW": 21,
+        "bodyH": 23,
+        "footY": 6
+      }
+    }
   },
   "996": {
     "anims": {

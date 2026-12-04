@@ -20,6 +20,7 @@ import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -3353,6 +3354,7 @@ export const en: Messages = {
     ...MEGA_FAMILIES_B_WORDS.en.moves,
     ...WINTER_FAMILIES_B_WORDS.en.moves,
     ...WINTER_FAMILIES_A_WORDS.en.moves,
+    ...WINTER_FAMILIES_C_WORDS.en.moves,
     ...GA_FAMILIES_A_WORDS.en.moves,
     ...GA_FOSSILS_WORDS.en.moves,
     ...ROCKET_FAMILY_WORDS.en.moves,
@@ -5842,6 +5844,7 @@ export const en: Messages = {
     ...MEGA_FAMILIES_B_WORDS.en.blurbs,
     ...WINTER_FAMILIES_B_WORDS.en.blurbs,
     ...WINTER_FAMILIES_A_WORDS.en.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.en.blurbs,
     ...GA_FAMILIES_A_WORDS.en.blurbs,
     ...GA_FOSSILS_WORDS.en.blurbs,
     ...ROCKET_FAMILY_WORDS.en.blurbs,

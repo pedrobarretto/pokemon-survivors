@@ -12,6 +12,8 @@ import { HATCHLING_IDS, PLAYABLE, type HatchlingId, type PlayableId } from '../d
 import { STARTER_IDS, type Region, type StarterId } from '../data/starters'
 import { dexRegionOf, NATIONAL_LAST, regionOf, SHEETLESS, type DexRegion } from '../data/nationalDex'
 import { inDexGoal } from '../game/dexRegions'
+import { brasiliaDay } from '../game/day'
+import { familySecret, secretFamilyDex } from '../game/eventFamilies'
 import type { PokeType } from '../data/types'
 import { isRiftLegend, RIFT, type RiftLegend } from '../data/rifts'
 import { DOMAINS } from '../data/domains'
@@ -214,13 +216,31 @@ const byDex = (a: DexEntry, b: DexEntry) => nationalDex(a.dex) - nationalDex(b.d
  * so exactly what the save may hold (`GAME_SPECIES`). The Pokédex screen, the
  * Caixa do PC, the Trainer Card and the profile count these. Egg families that
  * also roam the horde get one card, the playable one; a night boss shares its
- * species' card.
+ * species' card. `secret` species have no card yet (a secret event family
+ * before the day it comes out, `secretFamilyDex`): today's by the clock when not
+ * given, which is the build's day for the site; the game passes its own
+ * day's (`ui/dexToday.ts`).
  */
-export const gameDex = (): DexEntry[] => {
+export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[] => {
   const playable = [...STARTER_IDS.flatMap((id) => playableEntries(id, 'starter')), ...HATCHLING_IDS.flatMap((id) => playableEntries(id, 'egg'))]
   const listed = new Set(playable.map((e) => e.dex))
   const wild = [...wildByDex].filter(([dex]) => !listed.has(dex)).map(([, id]) => wildEntry(id))
-  return [...playable, ...wild, ...giftEntries(), ...pathEntries(), eventEntry()].sort(byDex)
+  return [...playable, ...wild, ...giftEntries(), ...pathEntries(), eventEntry()].filter((e) => !secret.has(e.dex)).sort(byDex)
+}
+
+/** The species still secret today, by the clock (`secretFamilyDex`). */
+export const secretToday = () => secretFamilyDex(brasiliaDay(new Date()))
+
+/** The families the site may name today, by the clock (the build's day): every one but a secret one not out yet (`familySecret`). */
+export const siteFamilies = (): ReadonlyArray<StarterId | HatchlingId> => {
+  const today = brasiliaDay(new Date())
+  return [...STARTER_IDS, ...HATCHLING_IDS.filter((id) => !familySecret(id, today))]
+}
+
+/** The signature moves of the families still secret today: the site's lists of moves leave them out too. */
+export const secretMoves = (): ReadonlySet<string> => {
+  const today = brasiliaDay(new Date())
+  return new Set(HATCHLING_IDS.filter((id) => familySecret(id, today)).map((id) => PLAYABLE[id].signature))
 }
 
 /**
@@ -266,8 +286,8 @@ export const regionCounts = (region: DexRegion, entries: readonly DexEntry[] = g
  * gift-only companions, the domains' cameos, the lobby's Leavanny and the
  * café cards' Unown (never met in a run, so never counted in game).
  */
-export const pokedex = (): DexEntry[] => {
-  const game = gameDex()
+export const pokedex = (secret: ReadonlySet<number> = secretToday()): DexEntry[] => {
+  const game = gameDex(secret)
   const listed = new Set(game.map((e) => e.dex))
   // Leavanny roams the horde too: its wild card stands for the tailor's.
   const extras = [...SPECIAL_COMPANION_IDS.map(companionEntry), ...cameoEntries(), ...lobbyEntries(), ...cardEntries(), ...summonEntries(), ...cosmogEntries()].filter((e) => !listed.has(e.dex))
@@ -438,7 +458,8 @@ let pages: readonly DexPage[] | null = null
 export const dexPages = (): readonly DexPage[] => {
   if (pages) return pages
   const entries = pokedex()
-  const families = [...STARTER_IDS, ...HATCHLING_IDS].map((id): DexPage => {
+  // A secret event family's page (Iron Bundle's) comes with the first build on or after the day it comes out.
+  const families = siteFamilies().map((id): DexPage => {
     const own = entries.filter((e) => e.source.kind === 'starter' && e.source.id === id)
     const stage = (e: DexEntry) => (e.source.kind === 'starter' ? e.source.stage : 0)
     return { kind: 'family', id, slug: slugOf(PLAYABLE[id].line[0].name), entries: own.sort((a, b) => stage(a) - stage(b) || a.dex - b.dex) }

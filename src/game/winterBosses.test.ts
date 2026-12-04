@@ -8,6 +8,8 @@ import { isSurpriseBoss, isWinterBoss, SECRET_ENEMIES, WINTER_BOSS } from '../da
 import { createRng } from '../engine/rng'
 import { BLIZZARD_REWARDS, blizzardGiftId, blizzardGifts, blizzardHuntDone, blizzardHuntShows, recordBlizzardHunt } from './blizzardHunt'
 import { withWinter } from './christmasCast'
+import { previousDay } from './day'
+import { secretFamilyDex } from './eventFamilies'
 import { createChristmasRun } from './christmasRun'
 import { mergeChristmas, NO_CHRISTMAS, parseChristmas } from './christmasSave'
 import { gameGifts, gameGiftsApplied, isGameGift } from './gameGifts'
@@ -125,9 +127,12 @@ describe('the surprise bosses', () => {
     }
   })
 
-  it("keeps the night's guest a secret: no Pokédex slot for it", () => {
+  it("keeps the night's guest a secret: no Pokédex slot for it before the night", () => {
     expect(SECRET_ENEMIES).toEqual([WINTER_BOSS.bundle.enemy])
-    expect(GAME_SPECIES.has(ENEMIES[WINTER_BOSS.bundle.enemy].dex)).toBe(false)
+    // Its species is the playable family's (`data/winterFamiliesC.ts`): the Pokédex leaves the slot out until the family's own day.
+    const dex = ENEMIES[WINTER_BOSS.bundle.enemy].dex
+    expect(secretFamilyDex(previousDay(CHRISTMAS.phases.night.from)).has(dex)).toBe(true)
+    expect(secretFamilyDex(CHRISTMAS.phases.night.from).has(dex)).toBe(false)
     expect(GAME_SPECIES.has(ENEMIES.delibirdNoel.dex)).toBe(true)
   })
 })
