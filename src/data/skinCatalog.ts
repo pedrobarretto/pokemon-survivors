@@ -1,3 +1,4 @@
+import { CHRISTMAS } from './christmas'
 import type { CosmeticBase } from './cosmetics'
 
 /**
@@ -23,7 +24,8 @@ export const SKIN_OFFER_DAYS = 14
 /** The seasonal series: each 3-stage and 2-stage grass line wears all three. */
 export const SEASONS = ['sakura', 'autumn', 'winter'] as const
 
-export type Season = (typeof SEASONS)[number]
+/** A skin's series: one of the grass lines' seasons, or an event's collection (`christmas`: Natal 2026's, on sale from the event's opening). */
+export type Season = (typeof SEASONS)[number] | 'christmas'
 
 /**
  * `line`: the evolution line it dresses, by its first stage's `PlayableId`
@@ -48,6 +50,9 @@ export const SKINS = {
   rioluSuit: { ...at, rarity: 'epic', price: 750, line: 'riolu', dexes: [447, 448] },
   rayquazaCelestial: { ...at, rarity: 'epic', line: 'rayquaza', dexes: [384] },
   groudonObsidian: { ...at, rarity: 'epic', line: 'groudon', dexes: [383] },
+
+  /* ---------- Natal 2026: on sale from the event's opening (`CHRISTMAS.from`) ---------- */
+  pikachuXmas: { slot: 'skin', from: CHRISTMAS.from, rarity: 'epic', price: 750, line: 'pichu', dexes: [172, 25, 26], season: 'christmas' },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
@@ -110,7 +115,7 @@ export type SkinBundle = { items: readonly SkinId[]; price: number; days?: numbe
 const seasonsOf = (line: SkinLine) =>
   SKIN_IDS.filter((id) => {
     const def: SkinDef = SKINS[id]
-    return def.line === line && def.season !== undefined
+    return def.line === line && def.season !== undefined && def.season !== 'christmas'
   })
 
 const lineBundle = (line: SkinLine, price: number): SkinBundle => ({ items: seasonsOf(line), price, line })
