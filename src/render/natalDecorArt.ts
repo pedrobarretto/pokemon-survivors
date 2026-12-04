@@ -249,3 +249,29 @@ export const logoGarland = (w: number): PixelSprite => {
   for (let i = 0; i <= swags; i++) ctx.drawImage(knot, Math.min(w - 5, Math.max(0, Math.round((i * w) / swags) - 2)), 0)
   return canvas
 }
+
+/* ---------------- The plaza's string between the shop's lamps ---------------- */
+
+const lampStrings = new Map<number, readonly [PixelSprite, PixelSprite]>()
+
+/** How far the plaza's string hangs down in its middle (art px). */
+const LAMP_SAG = 13
+
+/** A string of lights `w` px long in one long swag, tied at both ends, in its two blink frames. Its ties are its top corners. */
+export const lampString = (w: number) => {
+  let frames = lampStrings.get(w)
+  if (!frames) {
+    const make = (frame: number) => {
+      const canvas = createCanvas(w, LAMP_SAG + 9)
+      const ctx = context2d(canvas)
+      ctx.fillStyle = WIRE
+      for (let i = 0; i < w; i++) ctx.fillRect(i, wireAt(i, w, LAMP_SAG), 1, 1)
+      let n = 0
+      for (let i = 8; i < w - 6; i += 11, n++) bulb(ctx, i - 2, wireAt(i, w, LAMP_SAG) + 1, BULBS[n % BULBS.length]!, n % 2 === frame)
+      return canvas
+    }
+    frames = [make(0), make(1)]
+    lampStrings.set(w, frames)
+  }
+  return frames
+}

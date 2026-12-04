@@ -4,7 +4,8 @@ import { blitCentered, blitPacked, canvasCache, context2d, createCanvas, drawabl
 import { EMOTES, type Emote } from './art'
 import { drawSparkles, shadow } from './draw'
 import { LANTERN_ART, lanternString, stringLanterns, type LanternKind, type LanternString } from './lanterns'
-import { floorSnow, snowyArt } from './natalDress'
+import { lampString } from './natalDecorArt'
+import { floorSnow, snowyArt, winterLook } from './natalDress'
 import { detail } from './quality'
 import { drawPokemon, loadedSprites, loadSpecies, type SpeciesSprites } from './sprites'
 import { meadowPath, meadowPathRgb } from './world'
@@ -1612,6 +1613,14 @@ export const plazaPieces = (plaza: Plaza): readonly Piece[] => {
     }),
     ...visitorPieces(plaza, layout),
     ...festivalPieces(plaza, layout.festival),
+    // Natal's winter: a string of lights between the shop's two lamps, blinking, where a festival hangs its bunting.
+    {
+      y: plaza.y + LAMP_Y - 0.5,
+      draw: (ctx, camX, camY, time) => {
+        if (!winterLook.on || layout.festival?.bunting) return
+        ctx.drawImage(lampString(LAMP_X * 2 - 4)[Math.floor(time / 0.7) % 2]!, Math.round(plaza.x - LAMP_X + 2 - camX), Math.round(plaza.y + LAMP_Y - LAMP_TIE - 2 - camY))
+      },
+    },
   ]
   pieceCache.set(plaza, { layout, pieces })
   return pieces

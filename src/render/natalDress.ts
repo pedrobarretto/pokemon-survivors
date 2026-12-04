@@ -63,8 +63,9 @@ const floors = canvasCache<string, { floor: HTMLCanvasElement; depth: number; sn
 
 /**
  * The snow lying on a place's paved floor (`floor`, its cached canvas; `key`
- * names the place), to draw right over it: drifts gathered at its rim, deeper
- * in as the days go, snow in the stones' joints and a dusting everywhere.
+ * names the place), to draw right over it: broken drifts along its rim, a
+ * little further in as the days go, snow in the stones' joints and a dusting
+ * everywhere. The middle stays swept.
  * `radius` says how far a pixel of the floor is from its middle (1 at the
  * rim), `joints` are the colors of its mortar, `keep` the colors no snow
  * hides (a chalk line). Null outside the winter, and when the floor can't be
@@ -86,8 +87,8 @@ export const floorSnow = (key: string, floor: HTMLCanvasElement, radius: (x: num
   /** Whether a drift covers the floor's pixel (x, y): more of them towards the rim, and everywhere as the snow deepens. */
   const drift = (x: number, y: number) => {
     if (x < 0 || y < 0 || x >= w || y >= h || src[(y * w + x) * 4 + 3] === 0) return false
-    const edge = smooth(Math.min(1, Math.max(0, (radius(x, y) - 0.5) / 0.5)))
-    return 0.7 * noise(x, y, 30, 77) + 0.3 * noise(x, y, 11, 78) + edge * 0.62 + depth * 0.2 > 0.98
+    const edge = smooth(Math.min(1, Math.max(0, (radius(x, y) - 0.74) / 0.26)))
+    return edge > 0 && 0.7 * noise(x, y, 30, 77) + 0.3 * noise(x, y, 11, 78) + edge * 0.45 + depth * 0.1 > 1
   }
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {

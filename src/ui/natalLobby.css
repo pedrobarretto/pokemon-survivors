@@ -46,17 +46,25 @@
 
 /* ---------- Snow lying on the lobby's cards and buttons ---------- */
 
-.natal-lobby .lobby-day,
+/*
+ * Only on what has open meadow above it: a stack's first card (the cards under it would wear the snow over the
+ * shadow of the one above), an upright phone's row of cards, the plaza's list, the mode bar, the docks and JOGAR.
+ */
+.natal-lobby .lobby-today-cards > .lobby-day:first-child,
+.natal-lobby .lobby-narrow .lobby-today-cards > .lobby-day,
+.natal-lobby .lobby-shops,
+.natal-lobby .lobby-modes,
 .natal-lobby .lobby-play,
-.natal-lobby .lobby-bottom > .arc-card,
-.natal-lobby .lobby-hall {
+.natal-lobby .lobby-dock > .arc-card {
   position: relative;
 }
 
-.natal-lobby .lobby-day::before,
+.natal-lobby .lobby-today-cards > .lobby-day:first-child::before,
+.natal-lobby .lobby-narrow .lobby-today-cards > .lobby-day::before,
+.natal-lobby .lobby-shops::before,
+.natal-lobby .lobby-modes::before,
 .natal-lobby .lobby-play::before,
-.natal-lobby .lobby-bottom > .arc-card::before,
-.natal-lobby .lobby-hall::before {
+.natal-lobby .lobby-dock > .arc-card::before {
   content: '';
   position: absolute;
   left: 7px;

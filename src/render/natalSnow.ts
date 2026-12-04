@@ -20,15 +20,15 @@ type Rgb = readonly [number, number, number]
 export type SnowLook = { key: string; depth: number; home: Vec; level: number; pull: number }
 
 /** How far from home (world px) the snow starts gaining on the grass, and where it has gained all it will. */
-const HOME = { near: 60, far: 250 } as const
+const HOME = { near: 46, far: 190 } as const
 
 /** The snow's lie for `depth` (0 to 1) around `home`: the deeper, the lower the bar a spot has to clear and the less home holds it off. */
 export const snowLook = (depth: number, home: Vec): SnowLook => ({
   key: `${Math.round(depth * 100)}:${home.x},${home.y}`,
   depth,
   home,
-  level: depth >= 1 ? -9 : 0.62 - 0.34 * depth,
-  pull: (1 - depth) * 0.54,
+  level: depth >= 1 ? -9 : 0.675 - 0.38 * depth,
+  pull: (1 - depth) * 0.37,
 })
 
 const smooth = (t: number) => t * t * (3 - 2 * t)

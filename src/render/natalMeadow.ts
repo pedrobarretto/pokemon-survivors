@@ -136,7 +136,7 @@ export const drawNatalPic = (ctx: Ctx, id: NatalPic, x: number, y: number, time:
 
 /* ---------------- What stands on the meadow ---------------- */
 
-type DecorKind = 'tree' | 'snowman' | 'pine' | 'pineLights'
+export type DecorKind = 'tree' | 'snowman' | 'pine' | 'pineLights'
 
 /** Something standing on the meadow: its feet (world px), and the scene time it was put there (it fades in). */
 type Decor = { kind: DecorKind; x: number; y: number; at: number; id: number }
@@ -176,6 +176,8 @@ export type Winter = {
   placed: { covers: readonly Box[] | null; w: number; h: number } | null
   /** The height (view px) Delibird's sleigh crosses at: the band the lobby leaves freest. */
   lane: number
+  /** Scene time of a crossing asked for out of turn (the dev console's), else far in the past. */
+  flyAt: number
   /** Footprints in the snow, oldest first. */
   prints: Print[]
   /** Where each walker left its last footprint, by its id. */
@@ -186,7 +188,7 @@ export type Winter = {
 
 export const createWinter = (home: Vec, keep: readonly Keep[], depth: number, night: boolean, stage: TreeStage): Winter => {
   loadWinterArt()
-  return { depth, night, stage, look: snowLook(depth, home), home, keep, decor: [], placed: null, lane: 0, prints: [], trod: new Map(), around: { key: '', items: [] } }
+  return { depth, night, stage, look: snowLook(depth, home), home, keep, decor: [], placed: null, lane: 0, flyAt: -99, prints: [], trod: new Map(), around: { key: '', items: [] } }
 }
 
 /** Brings a winter up to date (a new day, the tree grown): the same object while nothing changed. */
@@ -212,7 +214,7 @@ const touches = (boxes: readonly Box[], b: Box, gap: number) => {
   return false
 }
 
-const boxOf = (kind: DecorKind, x: number, y: number): Box => ({ left: x - BODY[kind].half, right: x + BODY[kind].half, top: y - BODY[kind].tall, bottom: y + 2 })
+export const boxOf = (kind: DecorKind, x: number, y: number): Box => ({ left: x - BODY[kind].half, right: x + BODY[kind].half, top: y - BODY[kind].tall, bottom: y + 2 })
 
 /**
  * Where the winter's pieces stand in a `w`×`h` view at home (view px, their
@@ -221,7 +223,7 @@ const boxOf = (kind: DecorKind, x: number, y: number): Box => ({ left: x - BODY[
  * side, and pines as far from everything as the view allows. With no lobby
  * (the title), around the middle of the view, under the logo.
  */
-const arrange = (covers: readonly Box[] | null, w: number, h: number): { kind: DecorKind; x: number; y: number }[] => {
+export const arrange = (covers: readonly Box[] | null, w: number, h: number): { kind: DecorKind; x: number; y: number }[] => {
   const out: { kind: DecorKind; x: number; y: number }[] = []
   const blocks: Box[] = covers ? [...covers] : []
   const cast = covers?.[covers.length - 1]
@@ -461,9 +463,9 @@ export const winterPieces = (winter: Winter, camX: number, camY: number, w: numb
 /** The night's blue over the meadow (multiplied), and the aurora's ribbons: each one's color, where it hangs (share of the view's height) and its beat. */
 const NIGHT = '#a4b2e4'
 const RIBBONS = [
-  { color: '64,240,150', at: 0.05, beat: 0 },
-  { color: '70,214,240', at: 0.16, beat: 2.1 },
-  { color: '176,116,246', at: 0.27, beat: 4.4 },
+  { color: '64,240,150', at: 0.02, beat: 0 },
+  { color: '70,214,240', at: 0.09, beat: 2.1 },
+  { color: '176,116,246', at: 0.16, beat: 4.4 },
 ] as const
 /** A ribbon's light from its bright lower edge up: how tall each band is (share of the ribbon) and how strong. */
 const BANDS = [
@@ -479,7 +481,7 @@ const drawAurora = (ctx: Ctx, w: number, h: number, time: number) => {
   for (const r of RIBBONS) {
     for (let x = 0; x < w; x += step) {
       const sway = Math.sin(x * 0.011 + time * 0.22 + r.beat) * h * 0.035 + Math.sin(x * 0.033 - time * 0.37 + r.beat * 1.7) * 5
-      const bottom = Math.round(h * r.at + 34 + sway)
+      const bottom = Math.round(h * r.at + 30 + sway)
       const tall = 38 + Math.sin(x * 0.019 + time * 0.45 + r.beat * 0.8) * 14 + Math.sin(x * 0.07 + time * 0.9) * 4
       // Curtains: columns brighten and dim along the ribbon.
       const lit = 0.55 + 0.45 * Math.sin(x * 0.045 + time * 0.6 + r.beat * 2.3)
@@ -530,8 +532,9 @@ export const drawSleighTeam = (ctx: Ctx, x: number, y: number, time: number, run
 }
 
 const drawFlight = (ctx: Ctx, winter: Winter, w: number, time: number) => {
-  const k = ((time - FLIGHT.first + FLIGHT.every) % FLIGHT.every) / FLIGHT.time
-  if (k < 0 || k > 1 || time < FLIGHT.first) return
+  const asked = (time - winter.flyAt) / FLIGHT.time
+  const k = asked >= 0 && asked <= 1 ? asked : time < FLIGHT.first ? -1 : ((time - FLIGHT.first) % FLIGHT.every) / FLIGHT.time
+  if (k < 0 || k > 1) return
   const x = Math.round(-150 + k * (w + 300))
   const y = Math.round(winter.lane - Math.sin(k * Math.PI) * 10 + Math.sin(time * 2.4) * 2)
   // Stardust behind the runners.

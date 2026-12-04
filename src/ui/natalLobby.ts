@@ -52,7 +52,7 @@ const giftFeed = (): boolean => false
 const goalFeed = (): NatalCardState['goal'] => null
 
 /** What the dev console holds whatever the day and the feeds say (`ps.natalDecor`); null follows them. */
-const held: { stage: TreeStage | null; night: boolean | null; gift: boolean | null } = { stage: null, night: null, gift: null }
+const held: { stage: TreeStage | null; night: boolean | null; gift: boolean | null; fly: boolean } = { stage: null, night: null, gift: null, fly: false }
 
 export const natalCardState = (): NatalCardState => ({ gift: held.gift ?? giftFeed(), goal: held.stage !== null ? { stage: held.stage } : goalFeed() })
 
@@ -223,6 +223,10 @@ export const dressMeadow = (scene: TitleScene) => {
   winterLook.depth = dress.depth
   if (!dress.winter) scene.winter = null
   else scene.winter = scene.winter ? tuneWinter(scene.winter, dress.depth, night, natalTreeStage()) : createWinter(scene.home, placesOf(scene), dress.depth, night, natalTreeStage())
+  if (held.fly && scene.winter) {
+    held.fly = false
+    scene.winter.flyAt = scene.time
+  }
 }
 
 /** The meadow's places, which no pine or snowman stands in: the sleigh stop, the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt (world px). */
@@ -240,19 +244,21 @@ const placesOf = ({ plaza, dojo, stadium, sleigh }: TitleScene) => [
  * day: `('stage', 3)` holds the community tree at a stage, 0 to 5 (the tree
  * on the meadow and the card's pips), `('gift', true)` the dot of a present
  * waiting, `('night', true)` the Christmas Night (the aurora, the sleigh
- * crossing) on any winter day, `('sleigh')` goes to the Parada do trenó,
+ * crossing) on any winter day, `('fly')` sends the sleigh across now (on the
+ * Christmas Night), `('sleigh')` goes to the Parada do trenó,
  * `('intro')` shows the title's intro again, `('reset')` lets go of what's
  * held, and no argument prints it. `rebuild` shows the lobby again.
  */
 export const natalDecorDev =
   (rebuild: (opts?: { intro?: boolean; shop?: 'sleigh' }) => void) =>
-  (what?: 'stage' | 'gift' | 'night' | 'sleigh' | 'intro' | 'reset', value?: number | boolean) => {
+  (what?: 'stage' | 'gift' | 'night' | 'fly' | 'sleigh' | 'intro' | 'reset', value?: number | boolean) => {
     if (what === 'stage') held.stage = typeof value === 'number' ? (Math.max(0, Math.min(TREE_STAGES, Math.round(value))) as TreeStage) : null
     if (what === 'gift') held.gift = typeof value === 'boolean' ? value : null
     if (what === 'night') held.night = typeof value === 'boolean' ? value : null
     if (what === 'reset') held.stage = held.night = held.gift = null
-    if (what === 'sleigh') rebuild({ shop: 'sleigh' })
+    if (what === 'fly') held.fly = true
+    else if (what === 'sleigh') rebuild({ shop: 'sleigh' })
     else if (what === 'intro') rebuild({ intro: true })
     else if (what !== undefined) rebuild()
-    return { ...held, shown: natalCardState() }
+    return { stage: held.stage, night: held.night, gift: held.gift, shown: natalCardState() }
   }
