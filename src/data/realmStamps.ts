@@ -27,7 +27,7 @@ const BENCHES = ['plaza:3', 'plaza:4', 'pier:1', 'cafe:1', 'cafe:2', 'trail:4', 
 /** `REALM_EMOTES` less `look`, which only some trainers have. */
 const EMOTES = ['wave', 'heart', 'laugh', 'music', 'sleep', 'angry', 'question', 'exclaim'] as const
 /** The games claimed through `POST /realm/game/claim` (`claimable` in `data/minigames.ts`). */
-const GAMES = ['fishing', 'berryCatch', 'whackDiglett', 'fourInRow', 'typeDuel', 'ludo', 'unown'] as const
+const GAMES = ['fishing', 'berryCatch', 'whackDiglett', 'fourInRow', 'typeDuel', 'ludo', 'unown', 'snowFight'] as const
 /** `<game>:<feat>` of those games' `MINIGAMES` feats (held to it by `realmStamps.test.ts`). */
 const FEATS = [
   'fishing:feebas',
@@ -42,6 +42,7 @@ const FEATS = [
   'typeDuel:perfectDuel',
   'ludo:untouchable',
   'unown:mewFinish',
+  'snowFight:untouched',
 ] as const
 /** The kinds of Hora do Realm the year round (`REALM_ROTATION` in `data/realmEvents.ts`); Natal's Nevasca is a deed of its own. */
 const EVENT_KINDS = ['tide', 'storm', 'tables'] as const

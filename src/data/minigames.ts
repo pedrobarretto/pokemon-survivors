@@ -290,6 +290,29 @@ export const MINIGAMES = {
     feats: ['mewFinish'],
     trophies: [{ furniture: 'unownPlaque', after: { stat: 'wins', at: 10 } }],
   },
+  /**
+   * The Guerra de Neve, Natal 2026's table game (`realm/games/snowFight.ts`,
+   * rules in `snowFight.rules.ts`), at the café's round tables on its days
+   * only (`GAME_DAYS`): 4 seats, bots in the empty ones, everyone picks at
+   * once (a snowball made, thrown or ducked) and the last one standing wins.
+   * A match runs 1–2 minutes, so it pays a little less than Unown; it also
+   * pays the event's presents (`GAME_PRESENTS`). `untouched`: won without
+   * losing a heart.
+   */
+  snowFight: {
+    kind: 'table',
+    where: 'cafe',
+    theme: 'natalGames',
+    seats: 4,
+    pay: { win: 120, draw: 50, loss: 25, daily: 600 },
+    /** The quickest 5% of 4000 bot matches end in 8 rounds, over 28 s at the bots' think. */
+    minMs: 20_000,
+    feats: ['untouched'],
+    trophies: [
+      { furniture: 'snowFightTrophy', after: { stat: 'wins', at: 10 } },
+      { furniture: 'snowFightPennant', after: { feat: 'untouched' } },
+    ],
+  },
 } as const satisfies Record<string, MinigameDef>
 
 export type MinigameId = keyof typeof MINIGAMES
@@ -309,6 +332,23 @@ export const isTableGame = (id: MinigameId): id is TableGameId => MINIGAMES[id].
 /** Whether `feat` is one of `game`'s feats (what the relay lets a trainer brag about). */
 export const isFeat = (game: unknown, feat: unknown): boolean =>
   isMinigameId(game) && typeof feat === 'string' && (MINIGAMES[game].feats as readonly string[]).includes(feat)
+
+/**
+ * The games that only exist on some Brasília days (`from` to `to`, both
+ * included, as `YYYY-MM-DD` like `ROOM_DAYS` in `data/realmMap.ts`): Natal
+ * 2026's Guerra de Neve, from the event's second week through its grace
+ * (`CHRISTMAS` in `data/christmas.ts`, which this import-free file can't
+ * read; `minigames.test.ts` holds the two together). Outside its days a game
+ * is nowhere: no table offers it, the relay sits nobody at it, the API pays
+ * no claim of it and no Placar lists it.
+ */
+export const GAME_DAYS: Partial<Record<MinigameId, { from: string; to: string }>> = { snowFight: { from: '2026-12-19', to: '2027-01-04' } }
+
+/** Whether `game` exists on `day` (a Brasília day key): always, but for the games of `GAME_DAYS` outside their days. */
+export const gameOpen = (game: string, day: string): boolean => {
+  const days = isMinigameId(game) ? GAME_DAYS[game] : undefined
+  return days === undefined || (day >= days.from && day <= days.to)
+}
 
 /** Whether a game has a Placar (`board.ts`). */
 export const hasBoard = (id: MinigameId): boolean => !('board' in MINIGAMES[id])
@@ -348,6 +388,28 @@ export const coinsFor = (game: MinigameId, outcome: GameOutcome, ms: number): nu
 /** What the caps leave of `coins`: the game's `daily` minus what it paid today, and `MINIGAME_DAILY` minus what all paid. */
 export const capped = (game: MinigameId, coins: number, paidGame: number, paidAll: number): number =>
   Math.max(0, Math.min(coins, MINIGAMES[game].pay.daily - paidGame, MINIGAME_DAILY - paidAll))
+
+/**
+ * Natal 2026's presents (`Save.christmas.presents`) a finished game pays
+ * beside its ₽, by game: for a win, a draw and a loss against a person
+ * (`BOT_PAY` of it against the bot, like the ₽), at most `daily` a Brasília
+ * day. The API decides them on a claim (`presentsFor`, `presentsCapped`, kept
+ * per account and day beside the ₽ paid) and only while the game is open
+ * (`gameOpen`); the client only banks what the answer says.
+ */
+export const GAME_PRESENTS: Partial<Record<MinigameId, { win: number; draw: number; loss: number; daily: number }>> = {
+  snowFight: { win: 16, draw: 8, loss: 6, daily: 60 },
+}
+
+/** The presents a finished game is worth before its daily cap (whole presents): 0 for a game that pays none, or an outcome with no result. */
+export const presentsFor = (game: MinigameId, outcome: GameOutcome): number => {
+  const pay = GAME_PRESENTS[game]
+  if (!pay || !('result' in outcome)) return 0
+  return Math.floor(pay[outcome.result] * (outcome.vs === 'bot' ? BOT_PAY : 1))
+}
+
+/** What the game's daily cap leaves of `presents`, with `paid` of them paid today already. */
+export const presentsCapped = (game: MinigameId, presents: number, paid: number): number => Math.max(0, Math.min(presents, (GAME_PRESENTS[game]?.daily ?? 0) - paid))
 
 /** A game's running stats, as the API keeps them per account (what trophies count from). */
 export type GameStats = { plays: number; wins: number; best: number; feats: readonly string[] }

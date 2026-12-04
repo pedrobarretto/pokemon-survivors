@@ -7,7 +7,7 @@ import type { PresenceReport } from '../net/realmRelay'
 import { ACTIVITIES } from '../game/friends'
 import { ROOM_CAP } from '../data/realmMap'
 import { friendsFrom, parseReportRoom, type Followed, type HeldPresence } from './friends'
-import { MINIGAME_DAILY, capped, coinsFor, isMinigameId, trophiesEarned, type GameStats, type MinigameId } from '../data/minigames'
+import { MINIGAME_DAILY, capped, coinsFor, isMinigameId, presentsCapped, presentsFor, trophiesEarned, type GameStats, type MinigameId } from '../data/minigames'
 import { BASE_EXTERIORS, isBaseExterior, isBaseVisibility, parseLayout, type BaseLayout, type LayoutError } from '../data/secretBases'
 import { FURNITURE, FURNITURE_IDS, isFurnitureId, type FurnitureCounts, type FurnitureId } from '../data/furniture'
 import { LEGEND_IDS } from '../data/legends'
@@ -40,7 +40,7 @@ type Fake = {
   me: RealmMe
   bases: Map<string, BaseView>
   /** What the faked claims paid today and counted, and what they put on the boards (`boardPoints`, the same for the day and the week). */
-  games: { day: Partial<Record<MinigameId, number>>; stats: Partial<Record<MinigameId, GameStats>>; board: Partial<Record<MinigameId, number>> }
+  games: { day: Partial<Record<MinigameId, number>>; presents: Partial<Record<MinigameId, number>>; stats: Partial<Record<MinigameId, GameStats>>; board: Partial<Record<MinigameId, number>> }
   showWhere: boolean
   /** The book as the API would keep it (`fakeBookStart`). */
   book: RealmBook
@@ -110,7 +110,7 @@ const fakeBookStart = (now: number): RealmBook => {
 export const fakeRealm = (on: boolean, handle = 'ash') => {
   if (on && fake) return
   const bases = [fakeBase('misty', DEMO_BASES.misty, 'squirtle', 87, 24), fakeBase('brock', DEMO_BASES.brock, 'geodude', 41, 9)]
-  fake = on ? { me: { handle, furniture: fakeFurniture(), base: fakeBase(handle) }, bases: new Map(bases.map((b) => [b.handle, b])), games: { day: {}, stats: {}, board: {} }, showWhere: true, book: fakeBookStart(Date.now()) } : null
+  fake = on ? { me: { handle, furniture: fakeFurniture(), base: fakeBase(handle) }, bases: new Map(bases.map((b) => [b.handle, b])), games: { day: {}, presents: {}, stats: {}, board: {} }, showWhere: true, book: fakeBookStart(Date.now()) } : null
 }
 
 export const realmFaked = () => fake !== null
@@ -336,6 +336,8 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     const paidAll = Object.values(g.day).reduce((a, b) => a + (b ?? 0), 0)
     const paid = capped(claim.game, coins, g.day[claim.game] ?? 0, paidAll)
     g.day[claim.game] = (g.day[claim.game] ?? 0) + paid
+    const presents = presentsCapped(claim.game, presentsFor(claim.game, claim.outcome), g.presents[claim.game] ?? 0)
+    g.presents[claim.game] = (g.presents[claim.game] ?? 0) + presents
     const was = g.stats[claim.game] ?? { plays: 0, wins: 0, best: 0, feats: [] }
     const o = claim.outcome
     const stats: GameStats = {
@@ -355,7 +357,7 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     const again = repeatFeatFamily(claim.game, was.feats, claim.feats)
     const shiny = again && (fakeClaims.shiny || repeatShinyHit(again, Math.random())) ? again : null
     if (shiny) fakeClaims.shiny = false
-    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny }
+    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), presents, trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny }
   }
   const { status, body } = await apiCall('/realm/game/claim', { method: 'POST', body: claim, auth: true })
   if (status !== 200 || !isRecord(body)) return failed(status, body)
@@ -365,6 +367,8 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
   return {
     coins,
     today,
+    // An API from before Natal's mini games answers none.
+    presents: count(body.presents) ?? 0,
     trophies: Array.isArray(body.trophies) ? body.trophies.filter(isFurnitureId) : [],
     furniture: isRecord(body.furniture) ? parseFurnitureCounts(body.furniture) : null,
     family: typeof body.family === 'string' ? body.family : null,

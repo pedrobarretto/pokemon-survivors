@@ -29,6 +29,7 @@ const TABLES: Record<TableGameId, () => Promise<TableUi>> = {
   typeDuel: () => import('./typeDuel').then((m) => m.typeDuel),
   ludo: () => import('./ludo').then((m) => m.ludo),
   unown: () => import('./unown').then((m) => m.unown),
+  snowFight: () => import('./snowFight').then((m) => m.snowFight),
 }
 
 /**

@@ -27,7 +27,7 @@ import { ultraAt } from '../../src/game/ultraWeek'
 import { isRecord } from '../../src/game/parse'
 import type { LooksResponse } from '../../src/net/looks'
 import type { ClawInserted as ClawInsertedBody, ClawState, CornerRedeemed, CornerSpun, CornerState, CornerSwept, DigStarted as DigStartedBody, DigState, ErrandClaimed, GameClaimed, RealmBook, RealmCities, RealmFriends, RealmMe, RealmSettings, SafariActed, SafariStarted as SafariStartedBody, SafariState } from '../../src/net/realmApi'
-import { coinsFor, isMinigameId } from '../../src/data/minigames'
+import { coinsFor, gameOpen, isMinigameId } from '../../src/data/minigames'
 import type { DeedsAnswer, IdentityRequest } from '../../src/net/realmRelay'
 import { parseRealmModeration } from '../../src/realm/moderation'
 import { isGameBoardPeriod, type GameBoard } from '../../src/realm/boards'
@@ -1077,8 +1077,8 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     if (coins === null) return c.json({ error: 'outcome' }, 400)
     if (!realm.takeGame(c.var.userId)) return c.json({ error: 'too many claims' }, 429)
     const got = await realm.claim(c.var.userId, claim, coins, brasiliaDay(new Date()))
-    if (!got.ok) return c.json({ error: got.error }, 403)
-    return c.json({ coins: got.coins, today: got.today, trophies: got.trophies, furniture: got.furniture, family: got.family, shiny: got.shiny } satisfies GameClaimed)
+    if (!got.ok) return c.json({ error: got.error }, got.error === 'closed' ? 409 : 403)
+    return c.json({ coins: got.coins, today: got.today, presents: got.presents, trophies: got.trophies, furniture: got.furniture, family: got.family, shiny: got.shiny } satisfies GameClaimed)
   })
 
   const CLAW_REFUSALS = { profile: 403, banned: 403, cap: 403, funds: 402, nosave: 409, stale: 409 } as const satisfies Record<ClawRefusal, number>
@@ -1256,7 +1256,8 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.get('/realm/boards/:game', maybeAuth, async (c) => {
     const game = c.req.param('game')
     const period = c.req.query('period') ?? 'day'
-    if (!isMinigameId(game) || !isGameBoardPeriod(period)) return c.json({ error: 'unknown board' }, 400)
+    // A game outside its days (`GAME_DAYS`) has no board to show.
+    if (!isMinigameId(game) || !isGameBoardPeriod(period) || !gameOpen(game, brasiliaDay(new Date()))) return c.json({ error: 'unknown board' }, 400)
     // Signed in, never from the browser's cache: "Ver placar" right after a claim must show it.
     c.header('Cache-Control', c.var.userId ? 'private, no-store' : 'public, max-age=30')
     return c.json((await realm.board(game, period, brasiliaDay(new Date()), c.var.userId)) satisfies GameBoard)

@@ -1,5 +1,5 @@
-import { isTableGame, isMinigameId, type TableGameId } from '../../src/data/minigames'
-import { REALM_ROOMS, isTownRoomId, type Spot } from '../../src/data/realmMap'
+import { gameOpen, isTableGame, isMinigameId, type TableGameId } from '../../src/data/minigames'
+import { REALM_ROOMS, brasiliaDayAt, isTownRoomId, type Spot } from '../../src/data/realmMap'
 import { BASE_PREFIX, type RealmServerMessage, type RoomKey } from '../../src/net/realm'
 import { TABLE, turnMsOf, type TableMatch, type TableResult, type TableView } from '../../src/net/realmTables'
 import { TABLE_GAMES } from '../../src/realm/games/tables'
@@ -36,6 +36,16 @@ import type { City, RealmEffect, Trainer } from './realm'
  * sitting down takes a bot's seat over; a seat awaited past `open.turnMs`
  * gets the bot's move instead of forfeiting, and is stood up after
  * `TABLE.idleStand` of those in a row.
+ *
+ * Where every seat moves at once (`open.together`: the Guerra de Neve) the
+ * clock is the round's: it starts when a round does, the bots lock their
+ * moves in one after the other once they've thought, and every person still
+ * awaited when it runs out gets the bot's move. Someone sitting down
+ * mid-match takes a bot's seat that's still in the match first
+ * (`TableMatch.live`).
+ *
+ * A game that only exists on some days (`GAME_DAYS`: Natal's Guerra de Neve)
+ * can't be sat at outside them (`tableGameAt` reads the Brasília day of `now`).
  */
 
 export type Table = {
@@ -66,12 +76,13 @@ export const SIT_SLACK = 24
 const BASE_TABLE = /^f\d{1,2}-\d{1,2}$/
 
 /**
- * The game a trainer may start at table `id` of `room` from where it stands,
- * or null: a town room's `gameTable` spot that plays `game` within reach, or
- * any furniture id in a base.
+ * The game a trainer may start at table `id` of `room` from where it stands
+ * at `now`, or null: a town room's `gameTable` spot that plays `game` within
+ * reach, or any furniture id in a base; never a game outside its days
+ * (`gameOpen`).
  */
-export const tableGameAt = (room: RoomKey, id: string, game: string, x: number, y: number): TableGameId | null => {
-  if (!isMinigameId(game) || !isTableGame(game)) return null
+export const tableGameAt = (room: RoomKey, id: string, game: string, x: number, y: number, now: number): TableGameId | null => {
+  if (!isMinigameId(game) || !isTableGame(game) || !gameOpen(game, brasiliaDayAt(now))) return null
   if (room.startsWith(BASE_PREFIX)) return BASE_TABLE.test(id) ? game : null
   if (!isTownRoomId(room)) return null
   const spots: readonly Spot[] = REALM_ROOMS[room].spots
@@ -118,10 +129,16 @@ const seedOf = (city: City, now: number) => {
 
 const event = (ev: string, data: Record<string, string | number | boolean | null>): RealmEffect => ({ k: 'event', ev, data })
 
-/** Restarts the turn clock when a seat not awaited before is awaited now (at an open table, after every move: a roll and its move are two turns). */
+/**
+ * Restarts the turn clock when a seat not awaited before is awaited now (at
+ * an open table, after every move: a roll and its move are two turns; unless
+ * its seats move at once, `together`, where a move leaves the round's clock
+ * running for the others).
+ */
 const awaitNext = (tb: Table, now: number) => {
   const next = tb.match ? tb.match.pending() : []
-  if (TABLE_GAMES[tb.game].open || next.some((s) => !tb.awaited.includes(s))) tb.since = now
+  const open = TABLE_GAMES[tb.game].open
+  if ((open && !open.together) || next.some((s) => !tb.awaited.includes(s))) tb.since = now
   tb.awaited = [...next]
 }
 
@@ -184,12 +201,15 @@ export const sit = (city: City, t: Trainer, id: string, game: string, now: numbe
   const out = stand(city, t, now)
   let tb = city.tables.get(key)
   if (!tb) {
-    const g = tableGameAt(t.room, id, game, t.x, t.y)
+    const g = tableGameAt(t.room, id, game, t.x, t.y, now)
     if (!g) return out
     tb = { room: t.room, id, game: g, seats: Array.from({ length: TABLE_GAMES[g].seats }, () => null), match: null, phase: 'waiting', awaited: [], since: now, ready: [], result: null, idle: [] }
     city.tables.set(key, tb)
-  } else if (!tableGameAt(t.room, id, tb.game, t.x, t.y)) return out
-  const free = tb.seats.indexOf(null)
+  } else if (!tableGameAt(t.room, id, tb.game, t.x, t.y, now)) return out
+  // Mid-match, a bot's seat that's still in the match before one that's out of it.
+  const match = tb.phase === 'playing' ? tb.match : null
+  const live = match ? tb.seats.findIndex((s, seat) => s === null && match.live(seat)) : -1
+  const free = live >= 0 ? live : tb.seats.indexOf(null)
   if (free < 0) return [...out, send(t.conn, { t: 'table', table: viewOf(tb, t.id, now) })]
   tb.seats[free] = t.id
   tb.idle[free] = 0
@@ -249,6 +269,41 @@ const botSeed = (now: number, seat: number) => {
 }
 
 /**
+ * The beat of an open table whose seats move at once: each bot seat awaited
+ * locks its move in once it has thought (the n-th of them `stagger` ms after
+ * the one before), and once the round's clock runs out every person still
+ * awaited gets the bot's move (standing up after `TABLE.idleStand` rounds of
+ * that running).
+ */
+const tickTogether = (city: City, tb: Table, open: { turnMs: number; botMs: number }, stagger: number, now: number): RealmEffect[] => {
+  const match = tb.match
+  if (!match) return []
+  const waited = now - tb.since
+  const round = tb.since
+  const late: Trainer[] = []
+  let moved = false
+  /** A bot seat's place among the bots still in the match: its turn to lock in, the same all round. */
+  const rank = (seat: number) => tb.seats.slice(0, seat).filter((s, i) => s === null && match.live(i)).length
+  for (const seat of [...tb.awaited]) {
+    const id = tb.seats[seat] ?? null
+    const due = id === null ? open.botMs + rank(seat) * stagger : open.turnMs
+    if (waited < due || !match.play(seat, match.bot(seat, botSeed(now, seat)))) continue
+    moved = true
+    const t = id === null ? undefined : city.trainers.get(id)
+    if (t && ++tb.idle[seat]! >= TABLE.idleStand) late.push(t)
+    awaitNext(tb, now)
+    // The round played out: the next one's clock has started.
+    if (tb.since !== round) break
+  }
+  if (!moved) return []
+  const out = [...settle(city, tb, now)]
+  const standing = tb.phase === 'playing' ? late : []
+  for (const t of standing) out.push(...stand(city, t, now))
+  if (standing.length === 0) out.push(...broadcast(city, tb, now))
+  return out
+}
+
+/**
  * An open table's beat: the bot moves for a seat nobody holds once it has
  * thought, and for a person whose clock ran out (standing them up after
  * `TABLE.idleStand` of those running).
@@ -257,6 +312,7 @@ const tickOpen = (city: City, tb: Table, now: number): RealmEffect[] => {
   const open = TABLE_GAMES[tb.game].open
   const seat = tb.awaited[0]
   if (!open || !tb.match || seat === undefined) return []
+  if (open.together) return tickTogether(city, tb, open, open.together.stagger, now)
   const id = tb.seats[seat] ?? null
   if (now - tb.since < (id === null ? open.botMs : open.turnMs)) return []
   if (!tb.match.play(seat, tb.match.bot(seat, botSeed(now, seat)))) return []
