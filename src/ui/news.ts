@@ -1,26 +1,28 @@
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
+import { brasiliaDay } from '../game/day'
 import { formatDay, locale, t } from '../i18n'
 import type { ChangelogUpdate } from '../site/changelog'
 import { localized } from '../site/localized'
 import { ROUTES } from '../site/routes'
 import { h, later } from './dom'
+import { today } from './save'
 import { hint, menu, type Screen } from './screens'
 
 /** The date of the newest update the player opened in Novidades, on this device. */
 const SEEN = 'ps:newsSeen'
 
-let newest: Promise<ChangelogUpdate> | null = null
+let changelog: Promise<typeof import('../site/changelog')> | null = null
 
-/** The newest update. The changelog is its own chunk, loaded on the first ask: the game's bundle doesn't carry it. A failed load is asked again next time. */
+/**
+ * The newest update out today (Brasília, on the missions' clock: an update dated ahead waits for its day, `updatesBy`).
+ * The changelog is its own chunk, loaded on the first ask: the game's bundle doesn't carry it. A failed load is asked again next time.
+ */
 export const latestUpdate = () =>
-  (newest ??= import('../site/changelog').then(
-    (m) => m.CHANGELOG[0]!,
-    (err: unknown) => {
-      newest = null
-      throw err
-    },
-  ))
+  (changelog ??= import('../site/changelog').catch((err: unknown) => {
+    changelog = null
+    throw err
+  })).then((m) => m.updatesBy(brasiliaDay(today()))[0] ?? m.CHANGELOG.at(-1)!)
 
 /** Whether `update` came out after the last one opened here (always, the first time). */
 export const isUnread = (update: ChangelogUpdate) => {
