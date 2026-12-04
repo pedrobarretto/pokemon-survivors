@@ -5,11 +5,13 @@ import { COSMOG, COSMOG_DEX } from '../data/legendPaths'
 import { researchStatus } from '../game/seasonOneUnlocks'
 import { formatNumber, t, inLanguage } from '../i18n'
 import { MEGA_FAMILIES_B_WORDS } from '../i18n/megaFamiliesB'
-import { WINTER_FAMILIES_B_WORDS } from '../i18n/winterFamiliesB'
+import { WINTER_FAMILIES_B_WORDS, winterWhereB as whereB } from '../i18n/winterFamiliesB'
+import { isWinterDay } from '../game/christmas'
+import { brasiliaDay } from '../game/day'
 import { WINTER_FAMILIES_A_WORDS } from '../i18n/winterFamiliesA'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
-import { loadSave } from './save'
+import { loadSave, today } from './save'
 
 /**
  * The research chains' screen (the Missions dialog's third tab) and the words
@@ -37,7 +39,8 @@ export const lockedWhere = (id: HatchlingId): string | null => {
   const where: Partial<Record<HatchlingId, string>> = { ...words.where, ...t().megaFamiliesWhere, ...t().scWave.where }
   const megaWhere: Partial<Record<HatchlingId, string>> = inLanguage(MEGA_FAMILIES_B_WORDS).where
   const winterA: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_A_WORDS).where
-  const winterWhereB: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_B_WORDS).where
+  // The Safári de Natal's three say the cove once the winter is over (`winterWhereB`).
+  const winterWhereB: Partial<Record<HatchlingId, string>> = whereB(inLanguage(WINTER_FAMILIES_B_WORDS), isWinterDay(brasiliaDay(today())))
   return where[id] ?? megaWhere[id] ?? winterWhereB[id] ?? winterA[id] ?? null
 }
 

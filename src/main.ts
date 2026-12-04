@@ -6205,14 +6205,22 @@ if (import.meta.env.DEV) {
        * and `ps.safari('say', text)` puts a line in the message box (to check that it fits).
        * `ps.safari('lose')` loses the next action's answer on the way back (the action still applies; the screen asks again with the same turn),
        * `ps.safari('lose', 'always')` every one (the error over the scene; Try again resumes the session), `ps.safari('lose', null)` none.
+       * Natal's Safári de Natal: `ps.safari('natal', '2026-12-20')` moves the missions' clock to that Brasília day (the opening day's snow with
+       * `'2026-12-12'`, the deepest from `'2026-12-24'`; a day after `'2027-01-04'` shows the three at home in the cove; `false` back to now) and
+       * prints where the winter families stand and their shares in each habitat by day; open the Zone after it (`ps.safari()`), since its snow and
+       * its faked sessions read the day as they start. `ps.safari('meet', 'cubchoo')` then makes one the next encounter.
        */
       safari: async (
-        what?: 'sure' | 'catch' | 'flee' | 'real' | 'dry' | 'used' | 'habitat' | 'meet' | 'grass' | 'phase' | 'hour' | 'contest' | 'dex' | 'sneakup' | 'stalk' | 'prize' | 'say' | 'done' | 'rewards' | 'lose',
+        what?: 'sure' | 'catch' | 'flee' | 'real' | 'dry' | 'used' | 'habitat' | 'meet' | 'grass' | 'phase' | 'hour' | 'contest' | 'dex' | 'sneakup' | 'stalk' | 'prize' | 'say' | 'done' | 'rewards' | 'lose' | 'natal',
         arg?: number | string | boolean | null,
         shiny?: boolean | string,
       ) => {
         await devRealm('fake')
         if (what === undefined) return devMinigame('safari')
+        if (what === 'natal') {
+          if (arg !== undefined) setToday(typeof arg === 'string' ? new Date(`${arg}T12:00-03:00`) : null)
+          return (await import('./realm/games/safariDev')).winterReport(brasiliaDay(today()))
+        }
         const { stageSafari } = await import('./realm/safariApi')
         const { safariDev } = await import('./realm/games/safari')
         const { isSafariHabitat } = await import('./data/safari')
