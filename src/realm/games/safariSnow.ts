@@ -93,7 +93,8 @@ export const snowGround = (ground: HTMLCanvasElement, world: SafariWorld, depth:
       // Toward a path or the shore the edge wanders, so it never runs along a tile's side.
       const edge = 1 - smooth(land)
       const wander = (noise(x, y, 7, seed + SEED + 4) - 0.5) * Math.min(1, edge * 4) * 1.1
-      if (cover - n - edge * 1.9 + wander > 0) lies[y * w + x] = 1
+      // Never past the middle of the way to a path or the water, however deep it lies.
+      if (land > 0.5 && cover - n - edge * 1.9 + wander > 0) lies[y * w + x] = 1
     }
   }
   const thick = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && lies[y * w + x] === 1
