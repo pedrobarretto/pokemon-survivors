@@ -197,39 +197,51 @@ type Point = { x: number; y: number }
  * 2 across, 3 right; each point is the Pokémon's feet), their plates, the
  * clearing and the clock's bar.
  */
-type Layout = { w: number; h: number; feet: readonly Point[]; plates: readonly Point[]; mid: Point; rx: number; ry: number; bar: { x: number; y: number; w: number } }
+type Layout = { w: number; h: number; s: number; feet: readonly Point[]; plates: readonly Point[]; mid: Point; rx: number; ry: number; bar: { x: number; y: number; w: number } }
 
-const PLATE = { w: 58, h: 25 } as const
+const PLATE = { w: 60, h: 25 } as const
+
+/** A Pokémon taller than this (px of its sheet) is drawn at the sheet's own size where the scene doubles the others. */
+const TALL = 34
 
 const layoutOf = (w: number, hh: number): Layout => {
-  const top = 12
-  const bottom = hh - 4
-  // The forts spread with the room, up to a clearing that still reads as one place.
-  const spanY = Math.min(bottom - top - 60, 210)
-  const midY = Math.round((top + bottom) / 2 + 20)
-  const spanX = Math.min(w / 2 - 30, 150)
+  // The scene's own scale: its Pokémon, forts, trees and snowballs doubled wherever four of them and their plates still fit (the plates and bubbles never are).
+  const s = (w >= 160 && hh >= 216) || (w >= 304 && hh >= 176) ? 2 : 1
+  // With the height to spare, the fort across leaves room for the bubble over its head.
+  const roomy = hh >= 250
+  const topFeet = 12 + 30 * s + (roomy ? 18 : 0)
+  const bottomFeet = Math.max(topFeet + 40, Math.min(hh - 3 - 4 * s, topFeet + 130 * s))
+  const midY = Math.round((topFeet + bottomFeet) / 2)
+  const side = Math.max(24, 15 * s + 3)
+  const spanX = Math.min(w / 2 - side, 120 * s)
   const cx = Math.round(w / 2)
-  const feet: Point[] = [
-    { x: cx, y: Math.round(midY + spanY / 2) },
-    { x: Math.round(cx - spanX), y: midY + 4 },
-    { x: cx, y: Math.round(midY - spanY / 2) },
-    { x: Math.round(cx + spanX), y: midY + 4 },
-  ]
   // The plates: beside the two forts on the middle line, under the two on the sides.
-  const sideY = Math.min(feet[1]!.y + 7, hh - PLATE.h - 1)
+  const beside = Math.min(cx + 13 * s + (roomy ? 8 : 2), w - PLATE.w - 1)
+  const rightPlate = Math.min(w - PLATE.w - 1, Math.round(cx + spanX - PLATE.w / 2))
+  // The side forts stand a little under the middle; on a narrow canvas, where their plates would run into this player's, higher (but clear of the plate of the fort across).
+  const crowded = rightPlate < beside + PLATE.w + 1
+  const sideY = crowded ? Math.max(topFeet + 26 * s, Math.min(midY + 7 * s, bottomFeet - 2 * PLATE.h - 4 * s - 5)) : midY + (roomy ? 7 : 3) * s
+  const feet: Point[] = [
+    { x: cx, y: bottomFeet },
+    { x: Math.round(cx - spanX), y: sideY },
+    { x: cx, y: topFeet },
+    { x: Math.round(cx + spanX), y: sideY },
+  ]
+  const under = Math.min(sideY + 4 * s + 2, hh - PLATE.h - 1)
   const plates: Point[] = [
-    { x: Math.min(cx + 20, w - PLATE.w - 1), y: feet[0]!.y - 22 },
-    { x: Math.max(1, feet[1]!.x - PLATE.w / 2), y: sideY },
-    { x: Math.min(cx + 20, w - PLATE.w - 1), y: feet[2]!.y - 30 },
-    { x: Math.min(w - PLATE.w - 1, feet[3]!.x - PLATE.w / 2), y: sideY },
-  ].map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }))
-  return { w, h: hh, feet, plates, mid: { x: cx, y: midY - 8 }, rx: Math.round(spanX + 24), ry: Math.round(spanY / 2 + 12), bar: { x: 6, y: 4, w: w - 12 } }
+    { x: beside, y: bottomFeet - PLATE.h },
+    { x: Math.max(1, Math.round(feet[1]!.x - PLATE.w / 2)), y: under },
+    { x: beside, y: topFeet - PLATE.h - 4 * s },
+    { x: rightPlate, y: under },
+  ]
+  return { w, h: hh, s, feet, plates, mid: { x: cx, y: midY - 6 * s }, rx: Math.round(spanX + 14 * s), ry: Math.round((bottomFeet - topFeet) / 2 + 6 * s), bar: { x: 6, y: 4, w: w - 12 } }
 }
 
 /** The dusk clearing behind everything, painted once per size: snow, the trodden ring, trees along the back, a snowman. */
 const grounds = canvasCache<string, PixelSprite>()
 const groundOf = (W: number, H: number, L: Layout): PixelSprite => {
   const key = `${W}x${H}|${L.w}x${L.h}`
+  const S = L.s
   const hit = grounds.get(key)
   if (hit) return hit
   grounds.clear()
@@ -259,26 +271,30 @@ const groundOf = (W: number, H: number, L: Layout): PixelSprite => {
   }
   // Trees along the back and down the sides, clear of the forts and their plates.
   const t = tree()
+  const tw = t.width * S
+  const th = t.height * S
   const spots: Point[] = []
-  for (let x = 4; x < W - 10; x += 21) spots.push({ x: x + Math.floor(hash(x, 9) * 6), y: 10 + Math.floor(hash(x, 5) * 8) })
-  for (let y = 46; y < L.h - 30; y += 34) {
-    spots.push({ x: -3 + Math.floor(hash(y, 2) * 5), y })
-    spots.push({ x: W - 13 + Math.floor(hash(y, 6) * 5), y: y + 9 })
+  for (let x = 3; x < W - tw + 4; x += tw + 5) spots.push({ x: x + Math.floor(hash(x, 9) * 5), y: 10 + Math.floor(hash(x, 5) * 7) })
+  for (let y = 10 + th; y < L.h - th; y += th - 2) {
+    spots.push({ x: -4 * S + Math.floor(hash(y, 2) * 5), y })
+    spots.push({ x: W - tw + 3 * S + Math.floor(hash(y, 6) * 5), y: y + 7 })
   }
-  const taken = (p: Point) =>
-    L.feet.some((f) => Math.abs(f.x - (p.x + 7)) < 26 && p.y + 19 > f.y - 44 && p.y < f.y + 10) || L.plates.some((q) => p.x + 15 > q.x - 2 && p.x < q.x + PLATE.w + 2 && p.y + 19 > q.y - 2 && p.y < q.y + PLATE.h + 2)
+  const taken = (p: Point, w = tw, hh = th) =>
+    L.feet.some((f) => Math.abs(f.x - (p.x + w / 2)) < 15 * S + w / 2 && p.y + hh > f.y - 34 * S && p.y < f.y + 6 * S) ||
+    L.plates.some((q) => p.x + w > q.x - 2 && p.x < q.x + PLATE.w + 2 && p.y + hh > q.y - 2 && p.y < q.y + PLATE.h + 2)
   for (const p of spots.sort((a, b) => a.y - b.y)) {
     if (taken(p)) continue
     g.fillStyle = '#6f88c0'
-    g.fillRect(p.x + 2, p.y + 18, 12, 2)
-    g.drawImage(t, p.x, p.y)
+    g.fillRect(p.x + 2 * S, p.y + th - S, tw - 3 * S, 2 * S)
+    g.drawImage(t, p.x, p.y, tw, th)
   }
-  // A snowman watching from the back, on the left of the clearing.
-  const sm = { x: Math.round(L.mid.x - L.rx * 0.62), y: Math.round(L.mid.y - L.ry * 0.78) }
-  if (!taken({ x: sm.x, y: sm.y })) {
+  // A snowman watching from the back of the clearing.
+  const man = snowman()
+  const sm = { x: Math.round(L.mid.x - L.rx * 0.6), y: Math.round(L.mid.y - L.ry * 0.74) }
+  if (!taken(sm, man.width * S, man.height * S)) {
     g.fillStyle = '#7f96c8'
-    g.fillRect(sm.x + 1, sm.y + 14, 12, 2)
-    g.drawImage(snowman(), sm.x, sm.y)
+    g.fillRect(sm.x + S, sm.y + (man.height - 1) * S, (man.width - 1) * S, 2 * S)
+    g.drawImage(man, sm.x, sm.y, man.width * S, man.height * S)
   }
   grounds.set(key, c)
   return c
@@ -351,7 +367,16 @@ const start = (ctx: TableCtx): TableRun => {
 
   const feetOf = (seat: number) => L.feet[placeOf(seat)]!
   const facing = (place: number): Dir8 => ([4, 2, 0, 6] as const)[place]!
-  const heightOf = (who: Seated | null) => Math.max(14, Math.min(44, who ? sprites(who.dex, who.shiny).bodyH : 24))
+  /** The scale a seat's Pokémon is drawn at: the scene's, but a tall one keeps its sheet's size. */
+  const scaleOf = (who: Seated | null) => (who && sprites(who.dex, who.shiny).bodyH > TALL ? 1 : L.s)
+  /** How tall a seat's Pokémon stands on the canvas. */
+  const heightOf = (who: Seated | null) => Math.max(14, Math.min(70, who ? sprites(who.dex, who.shiny).bodyH : 24)) * scaleOf(who)
+  /** A burst of snow (or confetti) in the scene's own pixels. */
+  const puff = (x: number, y: number, n: number, colors: readonly string[], speed: number) => {
+    const from = bits.length
+    burst(bits, x, y, n, colors, speed * (L.s === 2 ? 1.4 : 1))
+    for (let i = from; i < bits.length; i++) bits[i]!.size *= L.s
+  }
   /** The middle of a seat's Pokémon (where a ball leaves from and lands). */
   const chestOf = (seat: number, who: Seated | null): Point => {
     const f = feetOf(seat)
@@ -438,7 +463,7 @@ const start = (ctx: TableCtx): TableRun => {
         const hits = r.picks[th.to]?.k !== 'duck'
         // A ball its target ducked sails on past the fort.
         const d = Math.hypot(at.x - from.x, at.y - from.y) || 1
-        const to = hits ? at : { x: at.x + ((at.x - from.x) / d) * 22, y: at.y + ((at.y - from.y) / d) * 22 + 10 }
+        const to = hits ? at : { x: at.x + ((at.x - from.x) / d) * 20 * L.s, y: at.y + ((at.y - from.y) / d) * 20 * L.s + 8 * L.s }
         flights.push({ from, to, t0: clock, dur: (BEAT.land - BEAT.launch) / speed, hits, lean: n % 2 === 0 ? 1 : -1, landed: false, target: th.to })
         poses[th.from]!.lungeAt = clock
         poses[th.from]!.lungeTo = at
@@ -454,7 +479,7 @@ const start = (ctx: TableCtx): TableRun => {
         if (!hit) return
         poses[i]!.hurtAt = clock
         const c = chestOf(i, seated[i]!)
-        burst(bits, c.x, c.y, 14, ['#ffffff', '#dce8ff', '#a8c0f0'], 90)
+        puff(c.x, c.y, 14, ['#ffffff', '#dce8ff', '#a8c0f0'], 90)
         const plate = L.plates[placeOf(i)]!
         const lost = shown[i]!.hearts - 1
         pops.push({ x: plate.x + 3 + lost * 9, y: plate.y + 14, vx: (hash(i, r.n) - 0.5) * 40, vy: -70, life: 0.9 })
@@ -470,7 +495,7 @@ const start = (ctx: TableCtx): TableRun => {
       r.out.forEach((o, i) => {
         if (!o) return
         const f = feetOf(i)
-        burst(bits, f.x, f.y - 8, 18, ['#ffffff', '#dce8ff'], 70)
+        puff(f.x, f.y - 8 * L.s, 18, ['#ffffff', '#dce8ff'], 70)
       })
       playSfx(me !== null && r.out[me] && !r.back[me] ? 'denied' : 'trip')
     }
@@ -479,7 +504,7 @@ const start = (ctx: TableCtx): TableRun => {
         if (!b) return
         poses[i]!.popAt = clock
         const f = feetOf(i)
-        burst(bits, f.x, f.y - 10, 16, ['#ffffff', '#f8e070', '#ffc0c8'], 110)
+        puff(f.x, f.y - 10 * L.s, 16, ['#ffffff', '#f8e070', '#ffc0c8'], 110)
       })
       playSfx('heal')
     }
@@ -538,13 +563,14 @@ const start = (ctx: TableCtx): TableRun => {
 
   /* ----- The sheet ----- */
 
-  const pickButton = (kind: PickKind, text: { label: string; note: string; off: string }, on: boolean, chosen: boolean, run: () => void) =>
+  /** One of the three buttons: live (`on`), or greyed: with why (`off`) when it's the player's move and this one can't be picked, lit when it's the pick made. */
+  const pickButton = (kind: PickKind, text: { label: string; note: string; off: string }, on: boolean, off: boolean, chosen: boolean, run: () => void) =>
     h(
       'button',
-      { class: `arc-btn arc-btn-small snow-btn snow-${kind}${chosen ? ' snow-chosen' : ''}`, type: 'button', disabled: !on, onclick: run },
+      { class: `arc-btn arc-btn-small snow-btn snow-${kind}${chosen ? ' snow-chosen' : ''}${off ? ' snow-off' : ''}`, type: 'button', disabled: !on, onclick: run },
       h('img', { src: pickUrls()[kind], alt: '' }),
       h('span', { class: 'arc-outline' }, text.label),
-      h('small', {}, on || chosen ? text.note : text.off),
+      h('small', {}, off ? text.off : text.note),
     )
 
   const lines = (main: string, sub = '') => [h('p', { class: 'snow-main' }, main), h('p', { class: 'snow-sub' }, sub)]
@@ -594,7 +620,7 @@ const start = (ctx: TableCtx): TableRun => {
         ...lines(w.whom),
         h(
           'div',
-          { class: 'snow-row snow-targets' },
+          { class: 'snow-row snow-targets', style: `--n: ${ts.length}` },
           ...ts.map((to) =>
             h(
               'button',
@@ -616,13 +642,13 @@ const start = (ctx: TableCtx): TableRun => {
   const buttons = (v: SnowView, mine: SnowPick | null, open: boolean) => {
     const w = words()
     const seat = mySeat() ?? 0
-    const can = (p: SnowPick) => open && allowed(v.seats, seat, p)
+    const can = { make: allowed(v.seats, seat, { k: 'make' }), throw: targets(v).length > 0, duck: allowed(v.seats, seat, { k: 'duck' }) }
     return h(
       'div',
       { class: 'snow-row' },
-      pickButton('make', w.make, can({ k: 'make' }), mine?.k === 'make', () => send(v, { k: 'make' })),
-      pickButton('throw', w.throwIt, open && targets(v).length > 0, mine?.k === 'throw', () => aim(v)),
-      pickButton('duck', w.duck, can({ k: 'duck' }), mine?.k === 'duck', () => send(v, { k: 'duck' })),
+      pickButton('make', w.make, open && can.make, open && !can.make, mine?.k === 'make', () => send(v, { k: 'make' })),
+      pickButton('throw', w.throwIt, open && can.throw, open && !can.throw, mine?.k === 'throw', () => aim(v)),
+      pickButton('duck', w.duck, open && can.duck, open && !can.duck, mine?.k === 'duck', () => send(v, { k: 'duck' })),
     )
   }
 
@@ -634,7 +660,7 @@ const start = (ctx: TableCtx): TableRun => {
       const seat = seatAt(place)
       const f = feetOf(seat)
       const hh = heightOf(seated[seat] ?? null)
-      if (Math.abs(x - f.x) <= 18 && y >= f.y - hh - 10 && y <= f.y + 8) return seat
+      if (Math.abs(x - f.x) <= 13 * L.s + 6 && y >= f.y - hh - 10 && y <= f.y + 6 * L.s) return seat
     }
     return null
   }
@@ -659,7 +685,7 @@ const start = (ctx: TableCtx): TableRun => {
     for (const f of flights) {
       if (!f.landed && clock - f.t0 >= f.dur) {
         f.landed = true
-        if (!f.hits) burst(bits, f.to.x, f.to.y, 6, ['#ffffff', '#c4d6f4'], 50)
+        if (!f.hits) puff(f.to.x, f.to.y, 6, ['#ffffff', '#c4d6f4'], 50)
       }
     }
     flights = flights.filter((f) => clock - f.t0 < f.dur)
@@ -678,7 +704,7 @@ const start = (ctx: TableCtx): TableRun => {
     if (v && v.winner !== null && idle() && wonAt === null) {
       wonAt = clock
       const f = feetOf(v.winner)
-      for (let i = 0; i < 3; i++) burst(bits, f.x, f.y - 16, 16, ['#f8e070', '#ffffff', '#f04860', '#48c868', '#78a4f0'], 150)
+      for (let i = 0; i < 3; i++) puff(f.x, f.y - 16 * L.s, 16, ['#f8e070', '#ffffff', '#f04860', '#48c868', '#78a4f0'], 150)
       playSfx(mySeat() === v.winner ? 'levelUp' : mySeat() === null ? 'coin' : 'gameOver')
     }
 
@@ -722,7 +748,7 @@ const start = (ctx: TableCtx): TableRun => {
     g.fillRect(at.x + 2, at.y + 1, PLATE.w - 4, 9)
     if (!who) return centered(g, label('...', '#9098b8'), at.x + PLATE.w / 2, at.y + 17)
     // The name, in capitals; this player's own plate wears a gold rim instead of a word.
-    const name = who.you ? 'P1' : clip(who.name.toUpperCase(), 6)
+    const name = who.you ? 'P1' : clip(who.name.toUpperCase(), 7)
     centered(g, label(name, out ? '#aab0c8' : col.ink, out ? '#3a4260' : col.dark), at.x + PLATE.w / 2, at.y + 6)
     if (!playingNow) return
     for (let i = 0; i < SNOW.hearts; i++) g.drawImage(i < s.hearts ? hearts().full : hearts().none, at.x + 3 + i * 9, at.y + 14)
@@ -757,34 +783,40 @@ const start = (ctx: TableCtx): TableRun => {
     }
   }
 
+  /** The gold arrow over this player's own Pokémon while its pick is awaited. */
+  const ARROW = ['kkkkkkk', 'kyyyyyk', '.kyyyk.', '..kyk..', '...k...']
+  const arrow = lazy(() => fromStrings(ARROW, { k: INK, y: '#f8e070' }))
+
   const drawSeat = (g: CanvasRenderingContext2D, tb: TableView | null, v: SnowView | null, seat: number, who: Seated | null, time: number) => {
     const place = placeOf(seat)
     const f = feetOf(seat)
     const pose = poses[seat]!
+    const S = L.s
     const hh = heightOf(who)
     // The fort's hollow, then the Pokémon standing (or ducked down) in it, then its wall in front.
     g.fillStyle = '#6f88c0'
-    g.fillRect(f.x - 13, f.y - 3, 26, 5)
-    g.fillRect(f.x - 11, f.y - 5, 22, 9)
+    g.fillRect(f.x - 13 * S, f.y - 3 * S, 26 * S, 5 * S)
+    g.fillRect(f.x - 11 * S, f.y - 5 * S, 22 * S, 9 * S)
     if (who) {
-      const s = sprites(who.dex, who.shiny)
+      const sp = sprites(who.dex, who.shiny)
       const r = playing?.round
       const hurt = clock - pose.hurtAt < 0.45
-      const lunge = pose.lungeTo && clock - pose.lungeAt < 0.22 ? Math.sin(((clock - pose.lungeAt) / 0.22) * Math.PI) * 5 : 0
+      const lunge = pose.lungeTo && clock - pose.lungeAt < 0.22 ? Math.sin(((clock - pose.lungeAt) / 0.22) * Math.PI) * 5 * S : 0
       const to = pose.lungeTo ?? f
       const d = Math.hypot(to.x - f.x, to.y - f.y) || 1
       const won = wonAt !== null && v?.winner === seat
-      const hop = won ? Math.round(Math.abs(Math.sin((time - (wonAt ?? 0)) * 8)) * 5) : clock - pose.popAt < 0.4 ? Math.round(Math.sin(((clock - pose.popAt) / 0.4) * Math.PI) * 8) : 0
+      const hop = won ? Math.round(Math.abs(Math.sin((time - (wonAt ?? 0)) * 8)) * 5 * S) : clock - pose.popAt < 0.4 ? Math.round(Math.sin(((clock - pose.popAt) / 0.4) * Math.PI) * 8 * S) : 0
       const making = !!r && r.picks[seat]?.k === 'make' && playing!.t < BEAT.land
-      const sunk = Math.round(Math.max(pose.sink * hh * 0.6, pose.buried * hh * 0.8))
-      const x = Math.round(f.x + ((to.x - f.x) / d) * lunge + (hurt ? (Math.floor(time * 40) % 2 ? 1 : -1) : 0))
-      const y = f.y - hop + (making ? Math.round(Math.abs(Math.sin(time * 14))) : 0)
+      const sunk = Math.round(Math.max(pose.sink * hh * 0.45, pose.buried * hh * 0.6))
+      const x = Math.round(f.x + ((to.x - f.x) / d) * lunge + (hurt ? (Math.floor(time * 40) % 2 ? S : -S) : 0))
+      const y = f.y - hop + (making ? Math.round(Math.abs(Math.sin(time * 14))) * S : 0)
       const dir = pose.lungeTo && clock - pose.lungeAt < 0.6 ? dir8(to.x - f.x, to.y - f.y) : facing(place)
       g.save()
       g.beginPath()
-      g.rect(f.x - 40, f.y - 90, 80, 91)
+      g.rect(f.x - 60, f.y - 160, 120, 161)
       g.clip()
-      drawPokemon(g, s, hurt ? 'Hurt' : making || lunge > 0 ? 'Walk' : 'Idle', dir, time + seat * 0.37, x, y + sunk, {
+      drawPokemon(g, sp, hurt ? 'Hurt' : making || lunge > 0 ? 'Walk' : 'Idle', dir, time + seat * 0.37, x, y + sunk, {
+        scale: scaleOf(who),
         flash: clock - pose.hurtAt < 0.12 ? 0.9 : 0,
         ...(pose.buried > 0.5 ? { tint: { color: '#8fb4f0', amount: 0.45 } } : {}),
       })
@@ -792,41 +824,40 @@ const start = (ctx: TableCtx): TableRun => {
       // The ball it's rolling, growing at its feet.
       if (making) {
         const grow = Math.min(1, playing!.t / BEAT.land)
-        const rad = 1 + Math.round(grow * 2)
-        const bx = f.x + (place === 1 ? 12 : -12)
-        g.fillStyle = INK
-        g.fillRect(bx - rad - 1, f.y - rad * 2 - 1, rad * 2 + 2, rad * 2 + 2)
-        g.fillStyle = '#ffffff'
-        g.fillRect(bx - rad, f.y - rad * 2, rad * 2, rad * 2)
+        const size = (3 + Math.round(grow * 4)) * S
+        const bx = f.x + (place === 1 ? 13 : -13) * S
+        g.drawImage(ballIcons().full, Math.round(bx - size / 2), f.y - size + S, size, size)
       }
     }
     const wall = mound(30, 7)
-    g.drawImage(wall, f.x - 15, f.y - 3)
+    g.drawImage(wall, f.x - 15 * S, f.y - 3 * S, 30 * S, 7 * S)
     // Fallen: a heap of snow over it.
     if (pose.buried > 0.05) {
-      const heap = mound(28, Math.max(3, Math.round(12 * pose.buried)))
-      g.drawImage(heap, f.x - 14, f.y + 2 - heap.height)
+      const heap = mound(28, Math.max(3, Math.round(9 * pose.buried)))
+      g.drawImage(heap, f.x - 14 * S, f.y + 3 * S - heap.height * S, 28 * S, heap.height * S)
     }
     if (clock - pose.plusAt < 0.7) {
       const up = Math.round(((clock - pose.plusAt) / 0.7) * 10)
-      centered(g, label('+1', '#f8e070'), f.x, f.y - hh - 6 - up)
+      const plus = label('+1', '#f8e070')
+      g.drawImage(plus, Math.round(f.x - plus.width), Math.round(f.y - hh - 12 - up - plus.height), plus.width * 2, plus.height * 2)
     }
-    if (!who || !v || tb?.phase !== 'playing') return
-    // Over its head: its pick once the round shows, else whether it has locked one in.
-    const top = f.y - hh - 6
+    if (!who || !v || !tb || tb.phase === 'waiting') return
+    // Over its head (beside it, where the canvas ends just above): its pick once the round shows, else whether it has locked one in.
+    const top = f.y - hh - 5
+    const at = top >= 32 ? { x: f.x, y: top } : { x: f.x - Math.round(hh * 0.4) - 12, y: f.y - Math.round(hh * 0.45) }
     const icons = pickIcons()
     if (playing) {
       const p = playing.round.picks[seat]
-      if (p && playing.t < lengthOf(playing.round) - 0.2) bubble(g, f.x, top, icons[p.k], time, Math.min(1, playing.t / 0.12))
+      if (p && playing.t < lengthOf(playing.round) - 0.2) bubble(g, at.x, at.y, icons[p.k], time, Math.min(1, playing.t / 0.12))
       return
     }
     if (v.winner !== null || v.seats[seat]!.hearts <= 0 || !idle()) return
     if (seat === mySeat()) {
-      if (v.pick) bubble(g, f.x, top, icons[v.pick.k], time)
-      else if (Math.floor(time * 2.5) % 2 === 0) centered(g, label('V', '#f8e070'), f.x, top - 4)
+      if (v.pick) bubble(g, at.x, at.y, icons[v.pick.k], time)
+      else g.drawImage(arrow(), f.x - 3, top - 8 + Math.round(Math.sin(time * 6) * 2))
       return
     }
-    bubble(g, f.x, top, v.seats[seat]!.chose ? checkIcon() : null, time)
+    bubble(g, at.x, at.y, v.seats[seat]!.chose ? checkIcon() : null, time)
   }
 
   const draw = (g: CanvasRenderingContext2D, time: number) => {
@@ -842,7 +873,7 @@ const start = (ctx: TableCtx): TableRun => {
       sheet.setKeep({ x: 0, y: Math.max(150, H - Math.ceil(300 / k)) })
       L = layoutOf(W, Math.max(150, H - taken))
     } else {
-      const right = Math.min(Math.floor(W * 0.46), Math.ceil(250 / k))
+      const right = Math.min(Math.floor(W * 0.46), Math.ceil(236 / k))
       sheet.setKeep({ x: W - right, y: 0 })
       L = layoutOf(W - right, H)
     }
@@ -854,9 +885,9 @@ const start = (ctx: TableCtx): TableRun => {
     if (shake > 0) g.translate(Math.floor(time * 40) % 2 === 0 ? 1 : -1, 0)
 
     // The round, stamped in the snow of the clearing.
-    if (v && tb?.phase === 'playing') {
+    if (v && tb && tb.phase !== 'waiting') {
       const n = label(`${playing ? playing.round.n : Math.min(v.round, v.last && v.winner !== null ? v.last.n : v.round)}`, '#9cb2e0', '#a8bcea')
-      g.drawImage(n, Math.round(L.mid.x - n.width), Math.round(L.mid.y - n.height), n.width * 2, n.height * 2)
+      g.drawImage(n, Math.round(L.mid.x - n.width * L.s), Math.round(L.mid.y - n.height * L.s), n.width * 2 * L.s, n.height * 2 * L.s)
     }
 
     // The rival a finger is on, and the ones to pick from while aiming: a ring at their feet.
@@ -867,7 +898,11 @@ const start = (ctx: TableCtx): TableRun => {
         const f = feetOf(to)
         g.globalAlpha = to === pressed ? 0.9 : 0.45 + 0.3 * Math.sin(time * 7)
         g.strokeStyle = '#f8e070'
-        g.strokeRect(f.x - 17.5, f.y - heightOf(seated[to] ?? null) - 6.5, 35, heightOf(seated[to] ?? null) + 12)
+        const hh = heightOf(seated[to] ?? null)
+        const half = 14 * L.s + 4
+        g.lineWidth = L.s
+        g.strokeRect(f.x - half + 0.5 * L.s, f.y - hh - 6 + 0.5 * L.s, half * 2 - L.s, hh + 6 + 5 * L.s - L.s)
+        g.lineWidth = 1
         g.globalAlpha = 1
       }
     }
@@ -879,24 +914,31 @@ const start = (ctx: TableCtx): TableRun => {
     }
 
     // Balls in the air, each over its shadow.
+    const S = L.s
     for (const f of flights) {
       const u = Math.max(0, Math.min(1, (clock - f.t0) / f.dur))
       const d = Math.hypot(f.to.x - f.from.x, f.to.y - f.from.y) || 1
-      const arc = Math.sin(u * Math.PI) * (12 + d * 0.12)
-      const nx = (-(f.to.y - f.from.y) / d) * f.lean * 4 * Math.sin(u * Math.PI)
-      const ny = ((f.to.x - f.from.x) / d) * f.lean * 4 * Math.sin(u * Math.PI)
-      const x = f.from.x + (f.to.x - f.from.x) * u + nx
-      const y = f.from.y + (f.to.y - f.from.y) * u + ny
+      const arc = Math.sin(u * Math.PI) * (10 * S + d * 0.12)
+      const bow = f.lean * 4 * S * Math.sin(u * Math.PI)
+      const x = Math.round(f.from.x + (f.to.x - f.from.x) * u - ((f.to.y - f.from.y) / d) * bow)
+      const y = Math.round(f.from.y + (f.to.y - f.from.y) * u + ((f.to.x - f.from.x) / d) * bow)
       g.fillStyle = '#6f88c0'
-      g.fillRect(Math.round(x) - 2, Math.round(y) + 9, 5, 2)
-      g.drawImage(ballIcons().full, Math.round(x) - 3, Math.round(y - arc) - 3)
+      g.fillRect(x - 2 * S, y + 9 * S, 5 * S, 2 * S)
+      // A trail of snow behind it.
       g.fillStyle = '#e8f0ff'
-      g.fillRect(Math.round(x - (f.to.x - f.from.x) * 0.04), Math.round(y - arc + 2 - (f.to.y - f.from.y) * 0.04), 1, 1)
+      for (let i = 1; i <= 3; i++) {
+        const back = Math.max(0, u - i * 0.06)
+        const bx = f.from.x + (f.to.x - f.from.x) * back
+        const by = f.from.y + (f.to.y - f.from.y) * back - Math.sin(back * Math.PI) * (10 * S + d * 0.12)
+        g.fillRect(Math.round(bx), Math.round(by), S, S)
+      }
+      const ball = ballIcons().full
+      g.drawImage(ball, x - 3 * S, Math.round(y - arc) - 3 * S, ball.width * S, ball.height * S)
     }
     drawBits(g, bits)
 
     // The plates, over everything on the snow.
-    for (let seat = 0; seat < SNOW.seats; seat++) drawPlate(g, seat, seated[seat] ?? null, drawn(seat), !!v && tb?.phase === 'playing', time)
+    for (let seat = 0; seat < SNOW.seats; seat++) drawPlate(g, seat, seated[seat] ?? null, drawn(seat), !!v && !!tb && tb.phase !== 'waiting', time)
     for (const p of pops) g.drawImage(p.life > 0.75 ? hearts().broken : hearts().full, Math.round(p.x), Math.round(p.y))
     g.restore()
 

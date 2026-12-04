@@ -40,10 +40,10 @@ describe('minigames', () => {
     for (const id of Object.keys(FURNITURE_GAMES)) expect(isFurnitureId(id), id).toBe(true)
   })
 
-  it('opens Natal’s Guerra de Neve from the second week through the grace, and every other game always', () => {
-    expect(GAME_DAYS.snowFight).toEqual({ from: CHRISTMAS.phases.secondWeek, to: CHRISTMAS.grace })
-    expect(gameOpen('snowFight', '2026-12-18')).toBe(false)
-    expect(gameOpen('snowFight', '2026-12-19')).toBe(true)
+  it('opens Natal’s Guerra de Neve from the event’s opening through its grace, and every other game always', () => {
+    expect(GAME_DAYS.snowFight).toEqual({ from: CHRISTMAS.from, to: CHRISTMAS.grace })
+    expect(gameOpen('snowFight', '2026-12-11')).toBe(false)
+    expect(gameOpen('snowFight', '2026-12-12')).toBe(true)
     expect(gameOpen('snowFight', '2027-01-04')).toBe(true)
     expect(gameOpen('snowFight', '2027-01-05')).toBe(false)
     for (const id of MINIGAME_IDS) if (!(id in GAME_DAYS)) expect(gameOpen(id, '2026-06-01'), id).toBe(true)

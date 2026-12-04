@@ -31,8 +31,8 @@ describe('pageOf', () => {
   })
 
   it('lists a dated trophy only on its days (the Guerra de Neve’s, with the game)', () => {
-    for (const day of ['2026-12-18', '2027-01-05'] as const) expect(pageOf('trophies', day)).not.toContain('snowFightTrophy')
-    const open = pageOf('trophies', '2026-12-19')
+    for (const day of ['2026-12-11', '2027-01-05'] as const) expect(pageOf('trophies', day)).not.toContain('snowFightTrophy')
+    const open = pageOf('trophies', '2026-12-12')
     expect(open).toContain('snowFightTrophy')
     expect(open).toContain('snowFightPennant')
     expect(earnWayOf('snowFightTrophy')).toEqual({ kind: 'game', game: 'snowFight', after: { stat: 'wins', at: 10 } })

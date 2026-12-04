@@ -101,9 +101,15 @@
   --mode: #1fa57a;
 }
 
+/* Not this player's move: the buttons wait, dimmed. One that can't be picked this round is greyed out. */
 .snow-btn:disabled {
-  filter: saturate(0.2) brightness(0.82);
-  opacity: 0.7;
+  filter: saturate(0.55) brightness(0.9);
+  opacity: 0.6;
+}
+
+.snow-btn.snow-off:disabled {
+  filter: saturate(0) brightness(0.8);
+  opacity: 0.75;
 }
 
 /* The pick locked in: lit while the others wait greyed. */
@@ -115,7 +121,7 @@
 }
 
 .snow-targets {
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
 }
 
 .snow-target.arc-btn {
@@ -181,9 +187,16 @@
   height: 34px;
 }
 
+.mg-sheet.mg-wide .snow-targets {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .mg-sheet.mg-wide .snow-target.arc-btn {
   display: flex;
+  flex-direction: row;
+  justify-content: space-between;
   min-height: 44px;
+  padding: 3px 12px 9px;
 }
 
 .mg-sheet.mg-wide .snow-main {

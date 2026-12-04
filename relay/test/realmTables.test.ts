@@ -233,8 +233,8 @@ describe('the realm’s tables', () => {
 
   describe('an open table where every seat moves at once (the Guerra de Neve)', () => {
     const at = { x: 150, y: 228 }
-    /** A moment of Natal 2026's second week (the game's days, `GAME_DAYS`): 15:00 in Brasília on December 20. */
-    const N0 = Date.UTC(2026, 11, 20, 18)
+    /** A moment of Natal 2026's opening day (the game's days, `GAME_DAYS`): 15:00 in Brasília on December 12. */
+    const N0 = Date.UTC(2026, 11, 12, 18)
     const SNOW_OPEN = snowFightRules.open!
     const STAGGER = SNOW_OPEN.together!.stagger
     type Seen = { round: number; seats: { hearts: number; chose: boolean }[]; pick: unknown; last: unknown }
@@ -251,8 +251,9 @@ describe('the realm’s tables', () => {
       return { state, a, b, on, tb, seen: (seat: number | null) => tb.match!.view(seat) as Seen }
     }
 
-    it('is nowhere outside its days: no table takes it before the second week or after the grace', () => {
-      for (const day of [T0, Date.UTC(2026, 11, 18, 12), Date.UTC(2027, 0, 5, 12)]) {
+    it('is nowhere outside its days: no table takes it before the event opens or after its grace', () => {
+      // The day turns at midnight in Brasília (03:00 UTC): the last hour of December 11 there is still closed.
+      for (const day of [T0, Date.UTC(2026, 11, 12, 2, 59), Date.UTC(2027, 0, 5, 12)]) {
         const state = createRealm('sa', day)
         join(state, 'a', 'u1', 'cafe', at, day)
         expect(sit(state, 'a', 'cafe-3', 'snowFight', day)).toEqual([])

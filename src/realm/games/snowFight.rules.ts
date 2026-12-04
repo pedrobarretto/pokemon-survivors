@@ -216,11 +216,16 @@ const parsePick = (v: unknown): SnowPick | null => {
   return v.k === 'throw' && isSeat(v.to) ? { k: 'throw', to: v.to } : null
 }
 
-/** A list of exactly one entry per seat, each read with `read` (null: the wire is wrong). */
+/** A list of exactly one entry per seat, each read with `read` (undefined: the wire is wrong, and so is the list). */
 const perSeat = <T>(v: unknown, read: (x: unknown) => T | undefined): T[] | null => {
   if (!Array.isArray(v) || v.length !== SNOW.seats) return null
-  const out = v.map(read)
-  return out.every((x) => x !== undefined) ? out.filter((x): x is T => x !== undefined) : null
+  const out: T[] = []
+  for (const x of v) {
+    const got = read(x)
+    if (got === undefined) return null
+    out.push(got)
+  }
+  return out
 }
 
 const flag = (x: unknown) => (typeof x === 'boolean' ? x : undefined)

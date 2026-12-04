@@ -336,13 +336,13 @@ export const isFeat = (game: unknown, feat: unknown): boolean =>
 /**
  * The games that only exist on some Brasília days (`from` to `to`, both
  * included, as `YYYY-MM-DD` like `ROOM_DAYS` in `data/realmMap.ts`): Natal
- * 2026's Guerra de Neve, from the event's second week through its grace
+ * 2026's Guerra de Neve, from the event's opening day through its grace
  * (`CHRISTMAS` in `data/christmas.ts`, which this import-free file can't
  * read; `minigames.test.ts` holds the two together). Outside its days a game
  * is nowhere: no table offers it, the relay sits nobody at it, the API pays
  * no claim of it and no Placar lists it.
  */
-export const GAME_DAYS: Partial<Record<MinigameId, { from: string; to: string }>> = { snowFight: { from: '2026-12-19', to: '2027-01-04' } }
+export const GAME_DAYS: Partial<Record<MinigameId, { from: string; to: string }>> = { snowFight: { from: '2026-12-12', to: '2027-01-04' } }
 
 /** Whether `game` exists on `day` (a Brasília day key): always, but for the games of `GAME_DAYS` outside their days. */
 export const gameOpen = (game: string, day: string): boolean => {
