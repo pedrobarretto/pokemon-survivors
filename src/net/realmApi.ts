@@ -153,14 +153,14 @@ export type RealmBook = {
   day: string
 }
 
-/** One of the day's errands (`realm/errands.ts`): how far along, and whether its reward was collected. */
-export type ErrandView = { id: string; deed: string; target: number; reward: number; progress: number; claimed: boolean }
+/** One of the day's errands (`realm/errands.ts`): how far along, and whether its reward was collected. `presents`: an event's currency it pays too (Natal's). */
+export type ErrandView = { id: string; deed: string; target: number; reward: number; presents?: number; progress: number; claimed: boolean }
 
 /** `POST /realm/errands/claim` (auth) `{ id }`: collects a finished errand. */
 export type ErrandClaim = { id: string }
 
-/** ₽ paid (the day's bonus included when this was the last one, `ERRANDS_BONUS`), and the book as it stands. 409 `{ error: 'unfinished' | 'claimed' }`. */
-export type ErrandClaimed = { coins: number; book: RealmBook }
+/** ₽ paid (the day's bonus included when this was the last one, `ERRANDS_BONUS`), the presents an event's errand paid (Natal's; none from an API before them) and the book as it stands. 409 `{ error: 'unfinished' | 'claimed' }`. */
+export type ErrandClaimed = { coins: number; presents?: number; book: RealmBook }
 
 /**
  * What the game paid (₽ after the caps), what the account's mini games paid

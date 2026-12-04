@@ -155,21 +155,23 @@ export const bookOf = async (q: Q, userId: string, day: DayKey): Promise<RealmBo
     stamps: stamps.map((s) => ({ id: s.stamp, at: s.at.getTime() })),
     counts: Object.fromEntries(counts.map((c) => [c.deed, c.count])),
     milestones: milestones.map((m) => m.at),
-    errands: drawErrands(day).map(({ id, deed, target, reward }) => {
+    errands: drawErrands(day).map(({ id, deed, target, reward, presents }) => {
       const row = rows.find((r) => r.errand === id)
-      return { id, deed, target, reward, progress: row?.progress ?? 0, claimed: Boolean(row?.claimed_at) }
+      return { id, deed, target, reward, ...(presents ? { presents } : {}), progress: row?.progress ?? 0, claimed: Boolean(row?.claimed_at) }
     }),
     day,
   }
 }
 
-export type ErrandOutcome = { ok: true; coins: number; book: RealmBook } | { ok: false; error: 'unfinished' | 'claimed' }
+export type ErrandOutcome = { ok: true; coins: number; presents: number; book: RealmBook } | { ok: false; error: 'unfinished' | 'claimed' }
 
 /**
  * Collects a finished errand of the Brasília `day` (the caller holds the
  * account's row lock): its reward, and `ERRANDS_BONUS` with the last of the
- * three. An id that isn't one of the day's reads as unfinished (a screen left
- * open past midnight). The ₽ goes to the wallet on the device, like a run's.
+ * three, and the presents of an event's errand (Natal's, `Errand.presents`:
+ * the day's draw decides, never the caller). An id that isn't one of the
+ * day's reads as unfinished (a screen left open past midnight). The ₽ goes to
+ * the wallet on the device, like a run's, and the presents into the save's.
  */
 export const collectErrand = async (tx: TransactionSql, userId: string, id: string, day: DayKey): Promise<ErrandOutcome> => {
   const errands = drawErrands(day)
@@ -181,5 +183,5 @@ export const collectErrand = async (tx: TransactionSql, userId: string, id: stri
   if (!row || row.progress < errand.target) return { ok: false, error: 'unfinished' }
   await tx`update realm_errand_days set claimed_at = now() where user_id = ${userId} and day = ${day}::date and errand = ${id}`
   const last = errands.every((e) => e.id === id || rows.some((r) => r.errand === e.id && r.claimed_at))
-  return { ok: true, coins: errand.reward + (last ? ERRANDS_BONUS : 0), book: await bookOf(tx, userId, day) }
+  return { ok: true, coins: errand.reward + (last ? ERRANDS_BONUS : 0), presents: errand.presents ?? 0, book: await bookOf(tx, userId, day) }
 }
