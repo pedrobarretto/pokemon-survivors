@@ -806,9 +806,13 @@ export const pt = {
     crown: 'Coroa',
     halo: 'Auréola',
     balloon: 'Balão',
+    antlers: 'Galhadas de rena',
+    treeStar: 'Estrela de árvore',
+    elfHat: 'Gorro de duende',
+    snowBalloon: 'Balão floco de neve',
   } satisfies Record<WearableId, string>,
   /** The cosmetics that aren't worn (`data/arenaEffects.ts`), by id. */
-  arenaEffects: { sparkTrail: 'Rastro de faíscas', petalTrail: 'Rastro de pétalas', bubbleTrail: 'Rastro de bolhas', emberTrail: 'Rastro de brasas', snowTrail: 'Rastro de neve', heartTrail: 'Rastro de corações', starTrail: 'Poeira estelar', rainbowTrail: 'Rastro arco-íris', spawnBeam: 'Feixe de luz', spawnLeaves: 'Redemoinho de folhas', spawnSplash: 'Chegada molhada', spawnThunder: 'Chegada trovejante', spawnPokeball: 'Saída da Poké Ball', koStars: 'Estrelinhas', koPuff: 'Nuvem de poeira', koGhost: 'Fantasminha', koLightning: 'Raio final', koSupernova: 'Supernova', goalConfetti: 'Confete', goalCoins: 'Chuva de moedas', goalBalloons: 'Balões', goalHearts: 'Explosão de corações', goalRainbow: 'Arco-íris triunfal', cheerEmote: 'Comemorar', spinEmote: 'Giro', napEmote: 'Soneca', powerEmote: 'Concentrar', danceEmote: 'Dança', victoryEmote: 'Pose da vitória', rookieTitle: 'Estreante', teamTitle: 'Espírito de equipe', goalTitle: 'Faro de gol', wallTitle: 'Muralha', jungleTitle: 'Terror da selva', unstoppableTitle: 'Imparável', legendTitle: 'Lenda da Arena', plateSteel: 'Placa de aço', plateLeaf: 'Placa folha', plateWave: 'Placa onda', plateFlame: 'Placa chama', plateGold: 'Placa dourada', plateMaster: 'Placa Master Ball' } satisfies Record<ArenaEffectId, string>,
+  arenaEffects: { sparkTrail: 'Rastro de faíscas', petalTrail: 'Rastro de pétalas', bubbleTrail: 'Rastro de bolhas', emberTrail: 'Rastro de brasas', snowTrail: 'Rastro de neve', heartTrail: 'Rastro de corações', starTrail: 'Poeira estelar', rainbowTrail: 'Rastro arco-íris', spawnBeam: 'Feixe de luz', spawnLeaves: 'Redemoinho de folhas', spawnSplash: 'Chegada molhada', spawnThunder: 'Chegada trovejante', spawnPokeball: 'Saída da Poké Ball', koStars: 'Estrelinhas', koPuff: 'Nuvem de poeira', koGhost: 'Fantasminha', koLightning: 'Raio final', koSupernova: 'Supernova', goalConfetti: 'Confete', goalCoins: 'Chuva de moedas', goalBalloons: 'Balões', goalHearts: 'Explosão de corações', goalRainbow: 'Arco-íris triunfal', cheerEmote: 'Comemorar', spinEmote: 'Giro', napEmote: 'Soneca', powerEmote: 'Concentrar', danceEmote: 'Dança', victoryEmote: 'Pose da vitória', rookieTitle: 'Estreante', teamTitle: 'Espírito de equipe', goalTitle: 'Faro de gol', wallTitle: 'Muralha', jungleTitle: 'Terror da selva', unstoppableTitle: 'Imparável', legendTitle: 'Lenda da Arena', plateSteel: 'Placa de aço', plateLeaf: 'Placa folha', plateWave: 'Placa onda', plateFlame: 'Placa chama', plateGold: 'Placa dourada', plateMaster: 'Placa Master Ball', candyTrail: 'Rastro de bengalas doces', giftTrail: 'Rastro de presentes', lightsTrail: 'Luzes de Natal', spawnGift: 'Caixa de presente', spawnChimney: 'Pela chaminé', koGifts: 'Explosão de presentes', goalBlizzard: 'Nevasca', goalFireworks: 'Fogos de Natal', bellEmote: 'Sino', spiritTitle: 'Espírito Natalino', santaTitle: 'Bom Velhinho', helperTitle: 'Ajudante do Delibird', blizzardTitle: 'Caçador da Nevasca', plateXmas: 'Placa natalina' } satisfies Record<ArenaEffectId, string>,
   /** The Arena's cosmetic effects' own copy (`render/arenaFx.ts`, `ui/versusTalk.ts`): the emote button and its wait. */
   arenaFx: { emote: 'Emote', emoteWait: 'Espere para o próximo emote.' },
   /** The gem shop (`ui/gemShop.ts`): the gem chip, the Loja and Visual tabs, a pack's checkout and its return. Gems buy looks for every mode. */
@@ -952,7 +956,7 @@ export const pt = {
     },
     /** A gem promotion (`GEM_PROMOS`): its name, the packs' tag, the Loja's banner, the split of a pack's gems, the time left (and short, for the lobby's Boutique row). */
     promo: {
-      names: { blackFriday: 'Black Friday' } satisfies Record<GemPromoName, string>,
+      names: { blackFriday: 'Black Friday', christmas: 'Natal' } satisfies Record<GemPromoName, string>,
       tag: (pct: string, name: string) => `+${pct}% ${name}`,
       banner: (name: string, pct: string) => `${name}: +${pct}% de gemas em todos os pacotes`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} da ${name}`,
@@ -2007,9 +2011,9 @@ export const pt = {
       wallpaper: 'Papel de parede da Caixa do PC.',
     } satisfies Record<StyleSlot, string>,
     styles: {
-      frame: { classic: 'Clássica', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Embaixador(a)', supporter: 'Apoiador(a)', pumpkin: 'Abóbora', spectral: 'Espectral', regular: 'Freguês', kecleon: 'Kecleon Dourado', meowth: 'Meowth', lantern: 'Lanterna', creator: 'Criador(a)', grotto: 'Gruta Oculta', stampFrame: 'Estampas', era1: 'Era 1', era1Champion: 'Coroa da Era 1', bugContest: 'Concurso de Insetos', rocket: ROCKET_WORDS.pt.frame, nationalDex: 'Pokédex Nacional' } satisfies Record<FrameId, string>,
-      background: { night: 'Noite estrelada', meadow: 'Rota 1', forest: 'Floresta de Viridian', cave: 'Monte Moon', snow: 'Monte Prateado', tower: 'Torre de Lavender', supporter: 'Céu dourado', halloween: 'Noite das Bruxas', friendship: 'Amizade', era1Champion: 'Trono da Era 1' } satisfies Record<BackgroundId, string>,
-      wallpaper: { classic: 'Clássico', forest: 'Folhas', cave: 'Pedrinhas', snow: 'Flocos de neve', tower: 'Fantasminhas', supporter: 'Estrelas douradas', haunted: 'Casa Assombrada', secretBase: 'Base Secreta' } satisfies Record<WallpaperId, string>,
+      frame: { classic: 'Clássica', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Embaixador(a)', supporter: 'Apoiador(a)', pumpkin: 'Abóbora', spectral: 'Espectral', regular: 'Freguês', kecleon: 'Kecleon Dourado', meowth: 'Meowth', lantern: 'Lanterna', creator: 'Criador(a)', grotto: 'Gruta Oculta', stampFrame: 'Estampas', era1: 'Era 1', era1Champion: 'Coroa da Era 1', bugContest: 'Concurso de Insetos', rocket: ROCKET_WORDS.pt.frame, nationalDex: 'Pokédex Nacional', christmas: 'Natalina', blizzard: 'Nevasca' } satisfies Record<FrameId, string>,
+      background: { night: 'Noite estrelada', meadow: 'Rota 1', forest: 'Floresta de Viridian', cave: 'Monte Moon', snow: 'Monte Prateado', tower: 'Torre de Lavender', supporter: 'Céu dourado', halloween: 'Noite das Bruxas', friendship: 'Amizade', era1Champion: 'Trono da Era 1', christmasSnow: 'Neve de Natal' } satisfies Record<BackgroundId, string>,
+      wallpaper: { classic: 'Clássico', forest: 'Folhas', cave: 'Pedrinhas', snow: 'Flocos de neve', tower: 'Fantasminhas', supporter: 'Estrelas douradas', haunted: 'Casa Assombrada', secretBase: 'Base Secreta', christmas: 'Natal' } satisfies Record<WallpaperId, string>,
     },
   },
 

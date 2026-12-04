@@ -628,8 +628,12 @@ export const en: Messages = {
     crown: 'Crown',
     halo: 'Halo',
     balloon: 'Balloon',
+    antlers: 'Reindeer Antlers',
+    treeStar: 'Tree-top Star',
+    elfHat: 'Elf Hat',
+    snowBalloon: 'Snowflake Balloon',
   },
-  arenaEffects: { sparkTrail: 'Spark Trail', petalTrail: 'Petal Trail', bubbleTrail: 'Bubble Trail', emberTrail: 'Ember Trail', snowTrail: 'Snowflake Trail', heartTrail: 'Heart Trail', starTrail: 'Stardust Trail', rainbowTrail: 'Rainbow Trail', spawnBeam: 'Beam of Light', spawnLeaves: 'Leaf Whirl', spawnSplash: 'Splash Landing', spawnThunder: 'Thunder Drop', spawnPokeball: 'Poké Ball Entrance', koStars: 'Dizzy Stars', koPuff: 'Dust Cloud', koGhost: 'Little Ghost', koLightning: 'Final Bolt', koSupernova: 'Supernova', goalConfetti: 'Confetti', goalCoins: 'Pay Day', goalBalloons: 'Balloons', goalHearts: 'Heart Burst', goalRainbow: 'Rainbow Triumph', cheerEmote: 'Cheer', spinEmote: 'Spin', napEmote: 'Nap', powerEmote: 'Power Up', danceEmote: 'Dance', victoryEmote: 'Victory Pose', rookieTitle: 'Rookie', teamTitle: 'Team Spirit', goalTitle: 'Goal Getter', wallTitle: 'The Wall', jungleTitle: 'Jungle Terror', unstoppableTitle: 'Unstoppable', legendTitle: 'Arena Legend', plateSteel: 'Steel Plate', plateLeaf: 'Leaf Plate', plateWave: 'Wave Plate', plateFlame: 'Flame Plate', plateGold: 'Gold Plate', plateMaster: 'Master Ball Plate' },
+  arenaEffects: { sparkTrail: 'Spark Trail', petalTrail: 'Petal Trail', bubbleTrail: 'Bubble Trail', emberTrail: 'Ember Trail', snowTrail: 'Snowflake Trail', heartTrail: 'Heart Trail', starTrail: 'Stardust Trail', rainbowTrail: 'Rainbow Trail', spawnBeam: 'Beam of Light', spawnLeaves: 'Leaf Whirl', spawnSplash: 'Splash Landing', spawnThunder: 'Thunder Drop', spawnPokeball: 'Poké Ball Entrance', koStars: 'Dizzy Stars', koPuff: 'Dust Cloud', koGhost: 'Little Ghost', koLightning: 'Final Bolt', koSupernova: 'Supernova', goalConfetti: 'Confetti', goalCoins: 'Pay Day', goalBalloons: 'Balloons', goalHearts: 'Heart Burst', goalRainbow: 'Rainbow Triumph', cheerEmote: 'Cheer', spinEmote: 'Spin', napEmote: 'Nap', powerEmote: 'Power Up', danceEmote: 'Dance', victoryEmote: 'Victory Pose', rookieTitle: 'Rookie', teamTitle: 'Team Spirit', goalTitle: 'Goal Getter', wallTitle: 'The Wall', jungleTitle: 'Jungle Terror', unstoppableTitle: 'Unstoppable', legendTitle: 'Arena Legend', plateSteel: 'Steel Plate', plateLeaf: 'Leaf Plate', plateWave: 'Wave Plate', plateFlame: 'Flame Plate', plateGold: 'Gold Plate', plateMaster: 'Master Ball Plate', candyTrail: 'Candy Cane Trail', giftTrail: 'Gift Trail', lightsTrail: 'Christmas Lights', spawnGift: 'Gift Box', spawnChimney: 'Down the Chimney', koGifts: 'Gift Burst', goalBlizzard: 'Blizzard', goalFireworks: 'Christmas Fireworks', bellEmote: 'Bell', spiritTitle: 'Christmas Spirit', santaTitle: 'Old Saint Nick', helperTitle: 'Delibird\'s Helper', blizzardTitle: 'Blizzard Hunter', plateXmas: 'Christmas Plate' },
   arenaFx: { emote: 'Emote', emoteWait: 'Wait for your next emote.' },
   gems: {
     chip: (n: string) => `${n} gems`,
@@ -756,7 +760,7 @@ export const en: Messages = {
       see: (name: string) => `${name}: see it at the Boutique`,
     },
     promo: {
-      names: { blackFriday: 'Black Friday' },
+      names: { blackFriday: 'Black Friday', christmas: 'Christmas' },
       tag: (pct: string, name: string) => `+${pct}% ${name}`,
       banner: (name: string, pct: string) => `${name}: +${pct}% gems on every pack`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} ${name}`,
@@ -1724,9 +1728,9 @@ export const en: Messages = {
       wallpaper: 'Wallpaper of the PC Box.',
     },
     styles: {
-      frame: { classic: 'Classic', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Ambassador', supporter: 'Supporter', pumpkin: 'Pumpkin', spectral: 'Spectral', regular: 'Regular', kecleon: 'Golden Kecleon', meowth: 'Meowth', lantern: 'Lantern', creator: 'Creator', grotto: 'Hidden Grotto', stampFrame: 'Stamp Book', era1: 'Era 1', era1Champion: 'Era 1 Crown', bugContest: 'Bug-Catching Contest', rocket: ROCKET_WORDS.en.frame, nationalDex: 'National Dex' },
-      background: { night: 'Starry night', meadow: 'Route 1', forest: 'Viridian Forest', cave: 'Mt. Moon', snow: 'Mt. Silver', tower: 'Lavender Tower', supporter: 'Golden sky', halloween: 'Halloween Night', friendship: 'Friendship', era1Champion: 'Era 1 Throne' },
-      wallpaper: { classic: 'Classic', forest: 'Leaves', cave: 'Pebbles', snow: 'Snowflakes', tower: 'Little ghosts', supporter: 'Golden stars', haunted: 'Haunted House', secretBase: 'Secret Base' },
+      frame: { classic: 'Classic', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Ambassador', supporter: 'Supporter', pumpkin: 'Pumpkin', spectral: 'Spectral', regular: 'Regular', kecleon: 'Golden Kecleon', meowth: 'Meowth', lantern: 'Lantern', creator: 'Creator', grotto: 'Hidden Grotto', stampFrame: 'Stamp Book', era1: 'Era 1', era1Champion: 'Era 1 Crown', bugContest: 'Bug-Catching Contest', rocket: ROCKET_WORDS.en.frame, nationalDex: 'National Dex', christmas: 'Christmas', blizzard: 'Blizzard' },
+      background: { night: 'Starry night', meadow: 'Route 1', forest: 'Viridian Forest', cave: 'Mt. Moon', snow: 'Mt. Silver', tower: 'Lavender Tower', supporter: 'Golden sky', halloween: 'Halloween Night', friendship: 'Friendship', era1Champion: 'Era 1 Throne', christmasSnow: 'Christmas snow' },
+      wallpaper: { classic: 'Classic', forest: 'Leaves', cave: 'Pebbles', snow: 'Snowflakes', tower: 'Little ghosts', supporter: 'Golden stars', haunted: 'Haunted House', secretBase: 'Secret Base', christmas: 'Christmas' },
     },
   },
 

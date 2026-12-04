@@ -34825,6 +34825,15 @@ span.arena-hub-face {
   --campaign-ink: #fff4d6;
 }
 
+/* Natal: fir green and gold. */
+.campaign-christmas {
+  --campaign-dark: #10301f;
+  --campaign-dark-2: #1c4a30;
+  --campaign-gold: #ffd75e;
+  --campaign-gold-2: #fff0b0;
+  --campaign-ink: #f4fff0;
+}
+
 /* The Hoje card: dark, gold-edged, the speaker's face winking now and then and a shine sweeping across. */
 .lobby-day.campaign {
   overflow: hidden;

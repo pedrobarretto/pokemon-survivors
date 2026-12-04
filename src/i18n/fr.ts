@@ -628,8 +628,12 @@ export const fr: Messages = {
     crown: 'Couronne',
     halo: 'Auréole',
     balloon: 'Ballon',
+    antlers: 'Bois de renne',
+    treeStar: 'Étoile de sapin',
+    elfHat: 'Bonnet de lutin',
+    snowBalloon: 'Ballon flocon',
   },
-  arenaEffects: { sparkTrail: 'Traînée d\'étincelles', petalTrail: 'Traînée de pétales', bubbleTrail: 'Traînée de bulles', emberTrail: 'Traînée de braises', snowTrail: 'Traînée de flocons', heartTrail: 'Traînée de cœurs', starTrail: 'Poussière d\'étoiles', rainbowTrail: 'Traînée arc-en-ciel', spawnBeam: 'Rayon de lumière', spawnLeaves: 'Tourbillon de feuilles', spawnSplash: 'Arrivée éclaboussante', spawnThunder: 'Arrivée foudroyante', spawnPokeball: 'Sortie de Poké Ball', koStars: 'Étoiles étourdies', koPuff: 'Nuage de poussière', koGhost: 'Petit fantôme', koLightning: 'Éclair final', koSupernova: 'Supernova', goalConfetti: 'Confettis', goalCoins: 'Jackpot', goalBalloons: 'Ballons', goalHearts: 'Explosion de cœurs', goalRainbow: 'Arc-en-ciel triomphal', cheerEmote: 'Acclamer', spinEmote: 'Toupie', napEmote: 'Sieste', powerEmote: 'Concentration', danceEmote: 'Danse', victoryEmote: 'Pose de victoire', rookieTitle: 'Recrue', teamTitle: 'Esprit d\'équipe', goalTitle: 'Flair du but', wallTitle: 'La Muraille', jungleTitle: 'Terreur de la jungle', unstoppableTitle: 'Inarrêtable', legendTitle: 'Légende de l\'Arène', plateSteel: 'Plaque d\'acier', plateLeaf: 'Plaque feuille', plateWave: 'Plaque vague', plateFlame: 'Plaque flamme', plateGold: 'Plaque dorée', plateMaster: 'Plaque Master Ball' },
+  arenaEffects: { sparkTrail: 'Traînée d\'étincelles', petalTrail: 'Traînée de pétales', bubbleTrail: 'Traînée de bulles', emberTrail: 'Traînée de braises', snowTrail: 'Traînée de flocons', heartTrail: 'Traînée de cœurs', starTrail: 'Poussière d\'étoiles', rainbowTrail: 'Traînée arc-en-ciel', spawnBeam: 'Rayon de lumière', spawnLeaves: 'Tourbillon de feuilles', spawnSplash: 'Arrivée éclaboussante', spawnThunder: 'Arrivée foudroyante', spawnPokeball: 'Sortie de Poké Ball', koStars: 'Étoiles étourdies', koPuff: 'Nuage de poussière', koGhost: 'Petit fantôme', koLightning: 'Éclair final', koSupernova: 'Supernova', goalConfetti: 'Confettis', goalCoins: 'Jackpot', goalBalloons: 'Ballons', goalHearts: 'Explosion de cœurs', goalRainbow: 'Arc-en-ciel triomphal', cheerEmote: 'Acclamer', spinEmote: 'Toupie', napEmote: 'Sieste', powerEmote: 'Concentration', danceEmote: 'Danse', victoryEmote: 'Pose de victoire', rookieTitle: 'Recrue', teamTitle: 'Esprit d\'équipe', goalTitle: 'Flair du but', wallTitle: 'La Muraille', jungleTitle: 'Terreur de la jungle', unstoppableTitle: 'Inarrêtable', legendTitle: 'Légende de l\'Arène', plateSteel: 'Plaque d\'acier', plateLeaf: 'Plaque feuille', plateWave: 'Plaque vague', plateFlame: 'Plaque flamme', plateGold: 'Plaque dorée', plateMaster: 'Plaque Master Ball', candyTrail: 'Traînée de sucres d’orge', giftTrail: 'Traînée de cadeaux', lightsTrail: 'Guirlande de Noël', spawnGift: 'Boîte cadeau', spawnChimney: 'Par la cheminée', koGifts: 'Explosion de cadeaux', goalBlizzard: 'Blizzard', goalFireworks: 'Feux de Noël', bellEmote: 'Cloche', spiritTitle: 'Esprit de Noël', santaTitle: 'Père Noël', helperTitle: 'Lutin de Delibird', blizzardTitle: 'Chasseur du Blizzard', plateXmas: 'Plaque de Noël' },
   arenaFx: { emote: 'Emote', emoteWait: 'Attends ton prochain emote.' },
   gems: {
     chip: (n: string) => `${n} gemmes`,
@@ -756,7 +760,7 @@ export const fr: Messages = {
       see: (name: string) => `${name} : voir à la Boutique`,
     },
     promo: {
-      names: { blackFriday: 'Black Friday' },
+      names: { blackFriday: 'Black Friday', christmas: 'Noël' },
       tag: (pct: string, name: string) => `+${pct} % ${name}`,
       banner: (name: string, pct: string) => `${name} : +${pct} % de gemmes sur tous les packs`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} du ${name}`,
@@ -1723,9 +1727,9 @@ export const fr: Messages = {
       wallpaper: 'Fond d’écran de la Boîte PC.',
     },
     styles: {
-      frame: { classic: 'Classique', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Ambassadeur', supporter: 'Soutien', pumpkin: 'Citrouille', spectral: 'Spectral', regular: 'Habitué', kecleon: 'Kecleon doré', meowth: 'Meowth', lantern: 'Lanterne', creator: 'Créateur', grotto: 'Grotte Cachée', stampFrame: 'Estampes', era1: 'Ère 1', era1Champion: 'Couronne de l’Ère 1', bugContest: 'Concours d’Insectes', rocket: ROCKET_WORDS.fr.frame, nationalDex: 'Pokédex National' },
-      background: { night: 'Nuit étoilée', meadow: 'Route 1', forest: 'Forêt de Jade', cave: 'Mont Sélénite', snow: 'Mont Argenté', tower: 'Tour Pokémon de Lavanville', supporter: 'Ciel doré', halloween: 'Nuit des Sorcières', friendship: 'Amitié', era1Champion: 'Trône de l’Ère 1' },
-      wallpaper: { classic: 'Classique', forest: 'Feuilles', cave: 'Cailloux', snow: 'Flocons', tower: 'Petits fantômes', supporter: 'Étoiles dorées', haunted: 'Maison hantée', secretBase: 'Base Secrète' },
+      frame: { classic: 'Classique', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Ambassadeur', supporter: 'Soutien', pumpkin: 'Citrouille', spectral: 'Spectral', regular: 'Habitué', kecleon: 'Kecleon doré', meowth: 'Meowth', lantern: 'Lanterne', creator: 'Créateur', grotto: 'Grotte Cachée', stampFrame: 'Estampes', era1: 'Ère 1', era1Champion: 'Couronne de l’Ère 1', bugContest: 'Concours d’Insectes', rocket: ROCKET_WORDS.fr.frame, nationalDex: 'Pokédex National', christmas: 'Noël', blizzard: 'Blizzard' },
+      background: { night: 'Nuit étoilée', meadow: 'Route 1', forest: 'Forêt de Jade', cave: 'Mont Sélénite', snow: 'Mont Argenté', tower: 'Tour Pokémon de Lavanville', supporter: 'Ciel doré', halloween: 'Nuit des Sorcières', friendship: 'Amitié', era1Champion: 'Trône de l’Ère 1', christmasSnow: 'Neige de Noël' },
+      wallpaper: { classic: 'Classique', forest: 'Feuilles', cave: 'Cailloux', snow: 'Flocons', tower: 'Petits fantômes', supporter: 'Étoiles dorées', haunted: 'Maison hantée', secretBase: 'Base Secrète', christmas: 'Noël' },
     },
   },
 
