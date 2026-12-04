@@ -35169,3 +35169,81 @@ span.arena-hub-face {
     animation: none;
   }
 }
+
+/* Natal 2026: the supporters' snowflake seal (`ui/natalSupport.ts`), after the heart and the OG plate: 11 px of art at 1.5× or 2×, like the plate. */
+.snow-seal,
+.rank-row .snow-seal {
+  width: 16.5px;
+  height: 16.5px;
+  margin-left: 2px;
+  vertical-align: -3px;
+  image-rendering: pixelated;
+}
+
+.profile-name .snow-seal {
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+}
+
+/* A sealed supporter's line during the event (`snowRow`): frosted, with a flake on its edge. */
+.rank-row.snow {
+  position: relative;
+  background: linear-gradient(100deg, rgba(150, 215, 255, 0.3), rgba(60, 110, 190, 0.34) 60%, rgba(40, 70, 150, 0.4));
+  box-shadow: 0 0 0 2px #9cd8ff, 0 0 10px 2px rgba(150, 215, 255, 0.45);
+}
+
+.rank-row.snow.selected {
+  box-shadow: 0 0 10px 2px rgba(150, 215, 255, 0.45);
+}
+
+.rank-row.snow .rank-who b {
+  color: #e4f6ff;
+  text-shadow: 0 0 6px rgba(140, 210, 255, 0.8);
+}
+
+.rank-row img.rank-flake {
+  position: absolute;
+  right: 88px;
+  bottom: -5px;
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: rank-flake 3.2s steps(4) infinite;
+}
+
+.rank-list:has(.rank-row.snow) {
+  gap: 8px;
+  padding: 8px;
+}
+
+@keyframes rank-flake {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-row img.rank-flake {
+    animation: none;
+  }
+}
+
+/* The Patreon card's and the lobby ask's Christmas line: Snom and the seal, for patrons. */
+.patreon-card-snow,
+.support-ask-snow {
+  color: #bfe6ff;
+}
+
+.patreon-card-snow img,
+.support-ask-snow img {
+  width: 16.5px;
+  height: 16.5px;
+  margin-right: 5px;
+  vertical-align: -3px;
+  image-rendering: pixelated;
+}

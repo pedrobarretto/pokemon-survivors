@@ -165,7 +165,7 @@ import { gameSpecial } from './game/special'
 import { unlockShinyStarter } from './game/shinyStarters'
 import { playsShiny } from './game/shinyPicks'
 import { grantShadow, pickShadow, purifySteps, runVariant, type ShadowSave } from './game/shadow'
-import { canWalkWith, companionForm, OG_GIFT, SUPPORTER_TIERS, TIER_GIFTS, type CompanionId, type SupporterTier } from './game/supporters'
+import { canWalkWith, companionForm, companionSparkles, OG_GIFT, SUPPORTER_TIERS, TIER_GIFTS, type CompanionId, type SupporterTier } from './game/supporters'
 import { createCompanion, stepCompanion, type CompanionView } from './render/companion'
 import { MOVES } from './game/moves'
 import type { Game, GameEvent, Offer, Phase, Player } from './game/types'
@@ -1234,9 +1234,9 @@ const runCompanion = (at: Vec): CompanionView | null => {
   const save = loadSave()
   const c = save.companion
   if (!c || !canWalkWith(save, c, knownTier(save))) return null
-  const { dex, sparkles } = companionForm(c.id)
+  const { dex } = companionForm(c.id)
   void (c.shiny ? preloadShinies([dex]) : loadSpecies(dex)).catch(() => {})
-  return createCompanion(dex, c.shiny, at, sparkles ?? null)
+  return createCompanion(dex, c.shiny, at, companionSparkles(save, c.id))
 }
 
 /** The shop from the partner select's wallet: straight to the plaza, and back to the select. */
