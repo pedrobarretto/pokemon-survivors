@@ -400,7 +400,7 @@ const start = (ctx: SoloCtx): GameRun => {
   const view = { w: 164, h: 280 }
   const sheet = gameSheet(ctx.stage, view, { x: WIDE_KEEP, y: 0 })
   let L: Layout = layoutOf(view.w, view.h, { x: 0, y: 0, ...view }, puzzle)
-  /** What the sheet keeps of the canvas (its foot upright, at least its tallest banner's 86 CSS px; its right side sideways), never given back while the phone is held the same way: the pond doesn't jump when a line changes. */
+  /** What the sheet keeps of the canvas (its foot upright, at least a banner's 60 CSS px; its right side sideways), never given back while the phone is held the same way: the pond doesn't jump when a line changes. */
   let kept = 0
   let said = ''
 
@@ -670,7 +670,7 @@ const start = (ctx: SoloCtx): GameRun => {
     if (turned) kept = 0
     const flip = cw > ch
     const free = sheet.free()
-    kept = Math.max(kept, flip ? cw - free.w : Math.max(Math.ceil(86 / css), ch - free.h))
+    kept = Math.max(kept, flip ? cw - free.w : Math.max(Math.ceil(60 / css), ch - free.h))
     L = layoutOf(cw, ch, flip ? { x: 0, y: 0, w: cw - kept, h: ch } : { x: 0, y: 0, w: cw, h: ch - kept }, puzzle)
     say()
 
