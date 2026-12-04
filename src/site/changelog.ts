@@ -24,6 +24,174 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-24',
+    title: { pt: 'Noite de Natal', en: 'Christmas Night', es: 'Noche de Navidad', fr: 'Nuit de Noël', zh: '聖誕夜' },
+    highlights: [
+      {
+        pt: 'Noite de Natal: nos dias 24 e 25/12, cada presente das partidas vale por dois, a aurora cruza o céu e o Delibird passa de trenó pelo lobby e pelo Poké Realm.',
+        en: 'Christmas Night: on December 24 and 25, every present in your runs counts double, the aurora crosses the sky and Delibird flies its sleigh over the lobby and the Poké Realm.',
+        es: 'Noche de Navidad: el 24 y el 25/12, cada regalo de las partidas vale por dos, la aurora cruza el cielo y Delibird pasa en trineo por el lobby y el Poké Realm.',
+        fr: 'Nuit de Noël : les 24 et 25/12, chaque cadeau des parties compte double, l’aurore traverse le ciel et Delibird passe en traîneau au-dessus du lobby et du Poké Realm.',
+        zh: '聖誕夜：12 月 24 日和 25 日，對局中的每個禮物都算兩個，極光劃過天空，Delibird 還會駕著雪橇飛過大廳和 Poké Realm。',
+      },
+      {
+        pt: 'Um visitante do futuro invade as partidas da Noite de Natal: o Iron Bundle. Vença-o para salvar o Natal.',
+        en: 'A visitor from the future crashes the Christmas Night’s runs: Iron Bundle. Beat it to save Christmas.',
+        es: 'Un visitante del futuro invade las partidas de la Noche de Navidad: Iron Bundle. Véncelo para salvar la Navidad.',
+        fr: 'Un visiteur du futur s’invite dans les parties de la Nuit de Noël : Iron Bundle. Bats-le pour sauver Noël.',
+        zh: '來自未來的訪客闖進了聖誕夜的對局：Iron Bundle。打倒牠，拯救聖誕節。',
+      },
+      {
+        pt: 'No dia 25, o presente dourado do Chalé do Delibird finalmente abre.',
+        en: 'On the 25th, the golden present at Delibird’s Chalet finally opens.',
+        es: 'El día 25, el regalo dorado del Chalet de Delibird por fin se abre.',
+        fr: 'Le 25, le cadeau doré du Chalet de Delibird s’ouvre enfin.',
+        zh: '25 日，Delibird 的小木屋裡那份金色禮物終於可以打開了。',
+      },
+      {
+        pt: 'O último prêmio da Meta da comunidade sai a partir de 25/12: o Iron Bundle para jogar, já com o shiny, para todo mundo.',
+        en: 'The Community goal’s last prize is out from December 25: a playable Iron Bundle, shiny included, for everyone.',
+        es: 'El último premio de la Meta de la comunidad sale a partir del 25/12: Iron Bundle para jugar, ya con su shiny, para todos.',
+        fr: 'La dernière récompense de l’Objectif commun arrive à partir du 25/12 : Iron Bundle jouable, chromatique compris, pour tout le monde.',
+        zh: '社群目標的最後一份獎勵從 12 月 25 日起發放：可遊玩的 Iron Bundle，連同異色，人人都有。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Noite de Natal', en: 'Christmas Night', es: 'Noche de Navidad', fr: 'Nuit de Noël', zh: '聖誕夜' },
+        notes: [
+          {
+            pt: 'Nos dias 24 e 25/12 (horário de Brasília), cada presente que você pega numa partida vale por dois, e a aurora ilumina o céu das partidas e do lobby. No lobby e no Poké Realm, o Delibird cruza o céu de trenó.',
+            en: 'On December 24 and 25 (Brasília time), every present you pick up in a run counts double, and the aurora lights the sky of your runs and of the lobby. In the lobby and the Poké Realm, Delibird crosses the sky on its sleigh.',
+            es: 'El 24 y el 25/12 (hora de Brasilia), cada regalo que recoges en una partida vale por dos, y la aurora ilumina el cielo de las partidas y del lobby. En el lobby y en el Poké Realm, Delibird cruza el cielo en trineo.',
+            fr: 'Les 24 et 25/12 (heure de Brasília), chaque cadeau ramassé en partie compte double, et l’aurore illumine le ciel des parties et du lobby. Dans le lobby et le Poké Realm, Delibird traverse le ciel en traîneau.',
+            zh: '12 月 24 日和 25 日（巴西利亞時間），你在對局中撿到的每個禮物都算兩個，極光照亮了對局和大廳的天空。在大廳和 Poké Realm，Delibird 會駕著雪橇劃過天際。',
+          },
+          {
+            pt: 'Em toda partida desses dois dias, por volta dos 6 minutos, o Iron Bundle invade o mapa: um Delibird robô vindo do futuro. Vencê-lo rende mais presentes do que qualquer chefe.',
+            en: 'In every run of these two days, around the 6-minute mark, Iron Bundle crashes the map: a robot Delibird from the future. Beating it brings more presents than any boss.',
+            es: 'En cada partida de estos dos días, alrededor de los 6 minutos, Iron Bundle invade el mapa: un Delibird robot venido del futuro. Vencerlo da más regalos que cualquier jefe.',
+            fr: 'Dans chaque partie de ces deux jours, vers la 6e minute, Iron Bundle débarque sur la carte : un Delibird robot venu du futur. Le battre rapporte plus de cadeaux que n’importe quel boss.',
+            zh: '在這兩天的每場對局中，大約第 6 分鐘時，Iron Bundle 會闖進地圖：一隻來自未來的機器 Delibird。打倒牠得到的禮物比任何頭目都多。',
+          },
+          {
+            pt: 'O presente dourado do Chalé do Delibird abre no dia 25, fora da vez do presente do dia, e pode ser aberto até 04/01.',
+            en: 'The golden present at Delibird’s Chalet opens on the 25th, on top of the day’s present, and can be opened until January 4.',
+            es: 'El regalo dorado del Chalet de Delibird se abre el día 25, aparte del regalo del día, y puede abrirse hasta el 04/01.',
+            fr: 'Le cadeau doré du Chalet de Delibird s’ouvre le 25, en plus du cadeau du jour, et peut être ouvert jusqu’au 04/01.',
+            zh: 'Delibird 的小木屋裡的金色禮物在 25 日開放，不佔當天的每日禮物名額，而且可以一直拆到 1 月 4 日。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Iron Bundle', en: 'Iron Bundle', es: 'Iron Bundle', fr: 'Iron Bundle', zh: 'Iron Bundle' },
+        notes: [
+          {
+            pt: 'O Iron Bundle é o último prêmio da Meta da comunidade, a partir de 25/12: quando a comunidade completar a árvore, todo mundo ganha ele para jogar, já com o shiny. É o primeiro Pokémon Paradoxo do jogo e tem uma seção só dele na seleção de parceiro.',
+            en: 'Iron Bundle is the Community goal’s last prize, from December 25: once the community finishes the tree, everyone gets it to play, shiny included. It’s the game’s first Paradox Pokémon and has a section of its own in the partner select.',
+            es: 'Iron Bundle es el último premio de la Meta de la comunidad, a partir del 25/12: cuando la comunidad complete el árbol, todos lo ganan para jugar, ya con su shiny. Es el primer Pokémon Paradoja del juego y tiene una sección propia en la selección de compañero.',
+            fr: 'Iron Bundle est la dernière récompense de l’Objectif commun, à partir du 25/12 : quand la communauté aura terminé le sapin, tout le monde le reçoit pour le jouer, chromatique compris. C’est le premier Pokémon Paradoxe du jeu, avec sa propre section dans le choix du partenaire.',
+            zh: 'Iron Bundle 是社群目標的最後一份獎勵，從 12 月 25 日起發放：只要社群完成聖誕樹，所有人都能得到牠，連同異色。牠是遊戲裡第一隻悖謬寶可夢，在夥伴選擇畫面有自己的分類。',
+          },
+          {
+            pt: 'Quark Drive: o saco dele carrega com tudo o que você coleta. Cheio, liga os propulsores por alguns segundos e aumenta o seu melhor atributo: Velocidade, Dano, Recarga ou Área, conforme a sua build.',
+            en: 'Quark Drive: its sack charges with everything you pick up. Once full, it fires its thrusters for a few seconds and raises your best stat: Speed, Might, Cooldown or Area, depending on your build.',
+            es: 'Quark Drive: su saco se carga con todo lo que recoges. Lleno, enciende los propulsores por unos segundos y sube tu mejor atributo: Velocidad, Daño, Recarga o Área, según tu build.',
+            fr: 'Quark Drive : son sac se charge avec tout ce que tu ramasses. Une fois plein, il allume ses propulseurs quelques secondes et augmente ta meilleure stat : Vitesse, Dégâts, Recharge ou Zone, selon ton build.',
+            zh: 'Quark Drive：牠的袋子會隨著你撿到的每樣東西充能。充滿後會點燃推進器幾秒鐘，並提升你最強的能力：速度、傷害、冷卻或範圍，依你的配置而定。',
+          },
+          {
+            pt: 'Chilling Water: um jato de água gelada sai do saco e o coice joga o Iron Bundle para o outro lado. Com o Quark Drive ligado, o jato congela.',
+            en: 'Chilling Water: a jet of icy water shoots out of the sack and the kick throws Iron Bundle the other way. While Quark Drive is on, the jet freezes.',
+            es: 'Chilling Water: un chorro de agua helada sale del saco y el retroceso lanza a Iron Bundle hacia el otro lado. Con Quark Drive encendido, el chorro congela.',
+            fr: 'Chilling Water : un jet d’eau glacée sort du sac et le recul projette Iron Bundle de l’autre côté. Tant que Quark Drive est actif, le jet gèle.',
+            zh: 'Chilling Water：一道冰水從袋子裡噴出，後座力會把 Iron Bundle 推向另一邊。Quark Drive 啟動期間，這道水柱還能冰凍敵人。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-19',
+    title: {
+      pt: 'Natal: Kyurem e a Catedral de Gelo',
+      en: 'Christmas: Kyurem and the Ice Cathedral',
+      es: 'Navidad: Kyurem y la Catedral de Hielo',
+      fr: 'Noël : Kyurem et la Cathédrale de Glace',
+      zh: '聖誕節：Kyurem 與冰之大教堂',
+    },
+    highlights: [
+      {
+        pt: 'Novo lendário de evento: Kyurem. Nas partidas de Natal, de 19/12 a 28/12, uma fenda pode levar à Catedral de Gelo em vez do lendário sorteado.',
+        en: 'A new event legend: Kyurem. In Christmas runs, from December 19 to 28, a rift may lead to the Ice Cathedral instead of the legendary it drew.',
+        es: 'Nuevo legendario de evento: Kyurem. En las partidas de Navidad, del 19/12 al 28/12, una grieta puede llevar a la Catedral de Hielo en vez del legendario sorteado.',
+        fr: 'Nouveau légendaire d’événement : Kyurem. Dans les parties de Noël, du 19/12 au 28/12, une faille peut mener à la Cathédrale de Glace à la place du légendaire tiré au sort.',
+        zh: '新的活動傳說寶可夢：Kyurem。12 月 19 日至 28 日的聖誕對局中，裂縫有機會通往冰之大教堂，而不是原本抽到的傳說寶可夢。',
+      },
+      {
+        pt: 'A Catedral de Gelo: corredores de gelo em que você escorrega, estalactites caindo e uma batalha em 3 fases, com paredes de gelo que se fecham e uma nevasca que esconde a sala.',
+        en: 'The Ice Cathedral: aisles of ice you slide on, falling stalactites and a 3-phase battle, with walls of ice closing in and a blizzard that hides the room.',
+        es: 'La Catedral de Hielo: pasillos de hielo en los que resbalas, estalactitas que caen y una batalla en 3 fases, con paredes de hielo que se cierran y una ventisca que esconde la sala.',
+        fr: 'La Cathédrale de Glace : des allées de glace où l’on glisse, des stalactites qui tombent et un combat en 3 phases, avec des murs de glace qui se referment et un blizzard qui cache la salle.',
+        zh: '冰之大教堂：會讓你滑行的冰走道、掉落的冰柱，以及一場三階段的戰鬥：冰牆逐漸合攏，暴風雪遮住整個房間。',
+      },
+      {
+        pt: 'Vença o Kyurem 2 vezes para capturá-lo e jogar com ele no Modo Lendário, com o golpe Ice Burn e a habilidade Pressure.',
+        en: 'Beat Kyurem twice to catch it and play as it in Legend Mode, with the move Ice Burn and the Pressure ability.',
+        es: 'Vence a Kyurem 2 veces para capturarlo y jugar con él en el Modo Legendario, con el movimiento Ice Burn y la habilidad Pressure.',
+        fr: 'Bats Kyurem 2 fois pour le capturer et le jouer en Mode Légendaire, avec la capacité Ice Burn et le talent Pressure.',
+        zh: '打倒 Kyurem 2 次就能收服牠，並在傳說模式中使用，帶著招式 Ice Burn 和特性 Pressure。',
+      },
+      {
+        pt: 'De 19/12 a 25/12, todo pacote de gemas vem com 30% a mais, pelo mesmo preço.',
+        en: 'From December 19 to 25, every gem pack comes with 30% more gems, for the same price.',
+        es: 'Del 19/12 al 25/12, cada paquete de gemas trae un 30% más, por el mismo precio.',
+        fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 30 % de gemmes en plus, au même prix.',
+        zh: '12 月 19 日至 25 日，每個寶石禮包都多送 30%，價格不變。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Kyurem e a Catedral de Gelo', en: 'Kyurem and the Ice Cathedral', es: 'Kyurem y la Catedral de Hielo', fr: 'Kyurem et la Cathédrale de Glace', zh: 'Kyurem 與冰之大教堂' },
+        notes: [
+          {
+            pt: 'A partir de 19/12, a nevasca aperta e o céu do lobby escurece. Nas partidas de Natal, cada fenda tem 35% de chance de ser a do Kyurem, no lugar do lendário sorteado. Ela não aparece para quem está jogando com o próprio Kyurem.',
+            en: 'From December 19, the blizzard picks up and the lobby’s sky darkens. In Christmas runs, each rift has a 35% chance of being Kyurem’s, in place of the legendary it drew. It doesn’t show up for someone playing as Kyurem itself.',
+            es: 'Desde el 19/12, la ventisca arrecia y el cielo del lobby se oscurece. En las partidas de Navidad, cada grieta tiene un 35% de probabilidad de ser la de Kyurem, en lugar del legendario sorteado. No aparece para quien juega con el propio Kyurem.',
+            fr: 'À partir du 19/12, le blizzard redouble et le ciel du lobby s’assombrit. Dans les parties de Noël, chaque faille a 35 % de chances d’être celle de Kyurem, à la place du légendaire tiré au sort. Elle n’apparaît pas pour qui joue Kyurem lui-même.',
+            zh: '從 12 月 19 日起，暴風雪越來越強，大廳的天空也暗了下來。在聖誕對局中，每道裂縫有 35% 的機率變成 Kyurem 的裂縫，取代原本抽到的傳說寶可夢。正在使用 Kyurem 的玩家不會遇到它。',
+          },
+          {
+            pt: 'A travessia é a Catedral de Gelo: o chão dos corredores é gelo, e estalactites caem pelo caminho. A batalha tem três fases: o Glaciate congela faixas do chão; as paredes de gelo se fecham, e você quebra pilares para abrir espaço; por fim a nevasca esconde a sala (os avisos dos golpes continuam aparecendo) e o Freeze Shock racha o chão.',
+            en: 'The crossing is the Ice Cathedral: the aisles’ floor is ice, and stalactites fall along the way. The battle has three phases: Glaciate freezes strips of the floor; the walls of ice close in, and you break pillars to make room; then the blizzard hides the room (the moves’ warnings still show) and Freeze Shock cracks the floor.',
+            es: 'La travesía es la Catedral de Hielo: el suelo de los pasillos es hielo, y caen estalactitas por el camino. La batalla tiene tres fases: Glaciate congela franjas del suelo; las paredes de hielo se cierran, y rompes pilares para abrir espacio; al final la ventisca esconde la sala (los avisos de los golpes siguen apareciendo) y Freeze Shock agrieta el suelo.',
+            fr: 'La traversée, c’est la Cathédrale de Glace : le sol des allées est en glace, et des stalactites tombent en chemin. Le combat a trois phases : Glaciate gèle des bandes du sol ; les murs de glace se referment, et tu brises des piliers pour te faire de la place ; enfin le blizzard cache la salle (les alertes des attaques restent visibles) et Freeze Shock fissure le sol.',
+            zh: '穿越的地方就是冰之大教堂：走道的地面是冰，一路上還有冰柱掉落。戰鬥分三個階段：Glaciate 會凍住一條條地面；冰牆逐漸合攏，你得打碎冰柱來騰出空間；最後暴風雪遮住整個房間（招式的預警仍然看得見），Freeze Shock 還會讓地面裂開。',
+          },
+          {
+            pt: 'Duas vitórias capturam o Kyurem para o Modo Lendário: ele começa com o Ice Burn, tem a habilidade Pressure e dois despertares. Quem o capturar fica com ele depois do evento.',
+            en: 'Two wins catch Kyurem for Legend Mode: it starts with Ice Burn, has the Pressure ability and two awakenings. Whoever catches it keeps it after the event.',
+            es: 'Dos victorias capturan a Kyurem para el Modo Legendario: empieza con Ice Burn, tiene la habilidad Pressure y dos despertares. Quien lo capture se lo queda después del evento.',
+            fr: 'Deux victoires capturent Kyurem pour le Mode Légendaire : il commence avec Ice Burn, a le talent Pressure et deux éveils. Qui le capture le garde après l’événement.',
+            zh: '贏兩次就能收服 Kyurem 並在傳說模式中使用：牠一開始就會 Ice Burn，特性是 Pressure，還有兩次覺醒。收服之後，活動結束牠也會留在你身邊。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Gemas', en: 'Gems', es: 'Gemas', fr: 'Gemmes', zh: '寶石' },
+        notes: [
+          {
+            pt: 'De 19/12 a 25/12 (horário de Brasília), todo pacote pago de gemas vem com 30% a mais pelo mesmo preço, menos o pacote de boas-vindas.',
+            en: 'From December 19 to 25 (Brasília time), every paid gem pack comes with 30% more gems for the same price, except the welcome pack.',
+            es: 'Del 19/12 al 25/12 (hora de Brasilia), cada paquete de gemas de pago trae un 30% más por el mismo precio, menos el paquete de bienvenida.',
+            fr: 'Du 19/12 au 25/12 (heure de Brasília), chaque pack de gemmes payant contient 30 % de gemmes en plus au même prix, sauf le pack de bienvenue.',
+            zh: '12 月 19 日至 25 日（巴西利亞時間），每個付費寶石禮包都多送 30%，價格不變，新手禮包除外。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-12',
     title: {
       pt: 'Natal: o Chalé do Delibird, partidas nevadas e 8 famílias novas',
