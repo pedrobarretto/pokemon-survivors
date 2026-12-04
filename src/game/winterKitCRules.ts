@@ -91,7 +91,8 @@ const lead = (stats: Pick<PlayerStats, 'speed' | 'might' | 'cooldown' | 'area'>)
 export const bestStat = (stats: Pick<PlayerStats, 'speed' | 'might' | 'cooldown' | 'area'>): QuarkStat => {
   const ahead = lead(stats)
   let best: QuarkStat = QUARK_STATS[0]
-  for (const s of QUARK_STATS) if (ahead[s] > ahead[best]) best = s
+  // A hair of float noise never breaks a tie: the order of `QUARK_STATS` does.
+  for (const s of QUARK_STATS) if (ahead[s] > ahead[best] + 1e-9) best = s
   return best
 }
 

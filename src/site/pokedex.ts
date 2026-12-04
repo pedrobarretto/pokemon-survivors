@@ -13,7 +13,7 @@ import { STARTER_IDS, type Region, type StarterId } from '../data/starters'
 import { dexRegionOf, NATIONAL_LAST, regionOf, SHEETLESS, type DexRegion } from '../data/nationalDex'
 import { inDexGoal } from '../game/dexRegions'
 import { brasiliaDay } from '../game/day'
-import { familyRevealed, secretFamilyDex } from '../game/eventFamilies'
+import { familySecret, secretFamilyDex } from '../game/eventFamilies'
 import type { PokeType } from '../data/types'
 import { isRiftLegend, RIFT, type RiftLegend } from '../data/rifts'
 import { DOMAINS } from '../data/domains'
@@ -214,8 +214,8 @@ const byDex = (a: DexEntry, b: DexEntry) => nationalDex(a.dex) - nationalDex(b.d
  * so exactly what the save may hold (`GAME_SPECIES`). The Pokédex screen, the
  * Caixa do PC, the Trainer Card and the profile count these. Egg families that
  * also roam the horde get one card, the playable one; a night boss shares its
- * species' card. `secret` species have no card yet (an event family before
- * the day it comes out, `secretFamilyDex`): today's by the clock when not
+ * species' card. `secret` species have no card yet (a secret event family
+ * before the day it comes out, `secretFamilyDex`): today's by the clock when not
  * given, which is the build's day for the site; the game passes its own
  * day's (`ui/dexToday.ts`).
  */
@@ -229,16 +229,16 @@ export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[]
 /** The species still secret today, by the clock (`secretFamilyDex`). */
 export const secretToday = () => secretFamilyDex(brasiliaDay(new Date()))
 
-/** The families the site may name today, by the clock (the build's day): every one but an event's not out yet (`familyRevealed`). */
+/** The families the site may name today, by the clock (the build's day): every one but a secret one not out yet (`familySecret`). */
 export const siteFamilies = (): ReadonlyArray<StarterId | HatchlingId> => {
   const today = brasiliaDay(new Date())
-  return [...STARTER_IDS, ...HATCHLING_IDS.filter((id) => familyRevealed(id, today))]
+  return [...STARTER_IDS, ...HATCHLING_IDS.filter((id) => !familySecret(id, today))]
 }
 
 /** The signature moves of the families still secret today: the site's lists of moves leave them out too. */
 export const secretMoves = (): ReadonlySet<string> => {
   const today = brasiliaDay(new Date())
-  return new Set(HATCHLING_IDS.filter((id) => !familyRevealed(id, today)).map((id) => PLAYABLE[id].signature))
+  return new Set(HATCHLING_IDS.filter((id) => familySecret(id, today)).map((id) => PLAYABLE[id].signature))
 }
 
 /**

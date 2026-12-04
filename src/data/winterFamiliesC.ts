@@ -24,7 +24,7 @@ import type { HatchlingDef } from './playableLines'
 export const WINTER_FAMILIES_C = {
   ironBundle: {
     name: 'Iron Bundle', color: '#e04040', egg: 'found', stats: { maxHp: 5, might: 0.1, speed: 10, cooldown: -0.04 }, signature: 'chillingWater',
-    learnset: [['chillingWater', 'powderSnow', 'icePunch', 'whirlpool', 'auroraVeil', 'avalanche', 'drillPeck', 'acrobatics', 'airCutter', 'uTurn']],
+    learnset: [['chillingWater', 'powderSnow', 'waterGun', 'whirlpool', 'auroraVeil', 'avalanche', 'drillPeck', 'acrobatics', 'airCutter', 'uTurn']],
     line: [{ name: 'Iron Bundle', dex: 991, types: ['ice', 'water'], bonus: {} }],
   },
 } as const satisfies Record<string, HatchlingDef>
