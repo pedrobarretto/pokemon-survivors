@@ -9,6 +9,7 @@ import { spawnEnemy } from './enemies'
 import { teamLegend } from './legend'
 import { inPlay, nearestPlayer } from './players'
 import { dropPresents } from './presents'
+import { roomOf } from './room'
 import { isOpen } from './terrain'
 import type { Enemy, Game } from './types'
 
@@ -80,8 +81,8 @@ export const presentsOf = (rng: () => number, e: Pick<Enemy, 'types' | 'boss' | 
   return chance(rng, base) ? 1 : 0
 }
 
-/** Whether the Nevasca de presentes is blowing. */
-export const flurryBlows = (g: Game) => g.christmas !== null && g.christmas.flurry.until > 0
+/** Whether the Nevasca de presentes is blowing where the team is: on the open map, until its time is up (one left blowing as the team stepped into a room ends on the way out). */
+export const flurryBlows = (g: Game) => g.christmas !== null && g.christmas.flurry.until > g.time && roomOf(g) === null
 
 /** A Christmas run's presents from a fainted foe (`killEnemy`). `share` is the pressure director's loot share (`tension.ts`). */
 export const faintPresents = (g: Game, e: Enemy, share: number) => {
