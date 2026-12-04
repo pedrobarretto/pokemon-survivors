@@ -763,6 +763,7 @@ export const pt = {
     groudonObsidian: 'Groudon Obsidiana',
     ponytaPink: 'Ponyta Rosa',
     dragoniteCourier: 'Dragonite Entregador',
+    snorlaxSanta: 'Snorlax Noel',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

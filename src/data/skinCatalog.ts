@@ -1,3 +1,4 @@
+import { XMAS_SALE } from './christmasLooks'
 import type { CosmeticBase } from './cosmetics'
 
 /**
@@ -51,6 +52,10 @@ export const SKINS = {
   rioluSuit: { ...at, rarity: 'epic', price: 750, line: 'riolu', dexes: [447, 448] },
   rayquazaCelestial: { ...at, rarity: 'epic', line: 'rayquaza', dexes: [384] },
   groudonObsidian: { ...at, rarity: 'epic', line: 'groudon', dexes: [383] },
+
+  /* ---------- Natal 2026: on sale with the Christmas collection (`XMAS_SALE`), back next Christmas ---------- */
+  /** Santa's hat, open red coat with white fur trim and the belt for Snorlax; the hat and a little jacket for Munchlax. */
+  snorlaxSanta: { slot: 'skin', rarity: 'epic', price: 750, line: 'munchlax', dexes: [446, 143], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

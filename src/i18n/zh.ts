@@ -586,6 +586,7 @@ export const zh: Messages = {
     groudonObsidian: 'Groudon 黑曜石',
     ponytaPink: 'Ponyta 粉紅',
     dragoniteCourier: 'Dragonite 郵差',
+    snorlaxSanta: 'Snorlax 聖誕老人',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',

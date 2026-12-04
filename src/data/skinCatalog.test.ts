@@ -36,6 +36,7 @@ describe('the skins catalog', () => {
     expect(cosmeticPrice('phantumpWinter')).toBe(400)
     expect(cosmeticPrice('ponytaPink')).toBeNull()
     expect(cosmeticPrice('dragoniteCourier')).toBeNull()
+    expect(cosmeticPrice('snorlaxSanta')).toBe(750)
     expect(SKIN_BUNDLES.bulbasaurSeasons.items).toEqual(['bulbasaurSakura', 'bulbasaurAutumn', 'bulbasaurWinter'])
     expect(SKIN_BUNDLES.shroomishSeasons.price).toBe(900)
     expect(SKIN_BUNDLES.winterLaunch.items).toHaveLength(9)

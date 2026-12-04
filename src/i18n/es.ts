@@ -587,6 +587,7 @@ export const es: Messages = {
     groudonObsidian: 'Groudon Obsidiana',
     ponytaPink: 'Ponyta Rosa',
     dragoniteCourier: 'Dragonite Repartidor',
+    snorlaxSanta: 'Snorlax Noel',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',
