@@ -149,7 +149,7 @@ export type RunSummary = {
   tms: readonly MoveId[]
   /** Presents a Christmas run collected (`game/christmasRun.ts`; in co-op, this player's share of the team's sack). 0 in any other run. */
   presents: number
-  /** Winter bosses beaten in a second-week Christmas run, in order: the save ticks them off its Caça da Nevasca (`recordBlizzardHunt`). */
+  /** Winter bosses beaten in a Christmas run, in order: the save ticks them off its Caça da Nevasca (`recordBlizzardHunt`). */
   winterBosses: readonly EnemyId[]
   /** Hits the player took (`PlayerRecord.hits`), for Temporada 1's research. */
   hits: number
@@ -198,7 +198,7 @@ export const summarizeRun = (g: Game): RunSummary => {
     nightBosses: [...t.nightBosses],
     tms: [...t.tms],
     presents: g.christmas?.presents ?? 0,
-    winterBosses: [...(g.christmas?.blizzard?.beaten ?? [])],
+    winterBosses: [...(g.christmas?.blizzard.beaten ?? [])],
     hits: g.player.record.hits,
     wet: g.weather.id === WET_WEATHER || WET_BIOMES.includes(g.player.biome),
   }

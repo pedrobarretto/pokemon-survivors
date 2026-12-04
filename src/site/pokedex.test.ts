@@ -7,7 +7,7 @@ import { RUN_LENGTH } from '../data/waves'
 import { DEX_REGIONS, dexRegionOf } from '../data/nationalDex'
 import { dexGoal } from '../game/dexRegions'
 import { REGIONAL_DEX } from '../data/regionalForms'
-import { appearances, clock, dexTotals, gameDex, pokedex, regionCounts, regionOf } from './pokedex'
+import { appearances, clock, dexTotals, gameDex, pokedex, regionCounts, regionOf, secretSpecies } from './pokedex'
 import { CHANGELOG } from './changelog'
 import { secretDex } from '../game/eventLegends'
 
@@ -16,6 +16,9 @@ const NO_SECRET: ReadonlySet<number> = new Set()
 
 /** The static pages' copy and `llms.txt`, which state the Pokédex's numbers in words. */
 const STATIC_COPY: Record<string, string> = import.meta.glob(['/index.html', '/en/index.html', '/es/index.html', '/fr/index.html', '/zh-tw/index.html', '/public/llms.txt'], { query: '?raw', import: 'default', eager: true })
+
+/** The day the static copy's Pokédex numbers were last written for: bump it with the copy (from Natal 2026's second week Kyurem counts, after its Christmas Night Iron Bundle does). */
+const COPY_DAY = '2026-12-04'
 
 describe('pokedex', () => {
   it("keeps the in-game Pokédex to exactly the species the save may hold (`GAME_SPECIES`), gift-only companions out", () => {
@@ -52,7 +55,8 @@ describe('pokedex', () => {
   })
 
   it("states the Pokédex's numbers in its copy: the static pages, llms.txt and the update that brought it", () => {
-    const { entries, species, forms, defeatable } = dexTotals()
+    // The copy counts what was out on the day it was last written (`COPY_DAY`): a secret family or legend joins it when the copy is next updated, not when the calendar turns.
+    const { entries, species, forms, defeatable } = dexTotals(gameDex(secretSpecies(COPY_DAY)))
     const update = CHANGELOG.flatMap((u) => u.changes.flatMap((c) => c.notes)).find((n) => n.en.includes('in-game Pokédex is now the National one'))
     const copies = [
       ...Object.entries(STATIC_COPY),

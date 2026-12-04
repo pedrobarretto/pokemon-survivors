@@ -14,6 +14,7 @@ import { WINTER_FAMILIES_B } from './winterFamiliesB'
 import { SC_FAMILIES } from './scFamilies'
 import { GA_FAMILIES_HOOK } from './gaFamiliesHook'
 import { WINTER_FAMILIES_A } from './winterFamiliesA'
+import { WINTER_FAMILIES_C } from './winterFamiliesC'
 import { STARTER_IDS, STARTERS, type StarterId } from './starters'
 
 export const HATCHLINGS = {
@@ -734,6 +735,7 @@ export const HATCHLINGS = {
   ...GA_FAMILIES_HOOK,
   ...WINTER_FAMILIES_B,
   ...WINTER_FAMILIES_A,
+  ...WINTER_FAMILIES_C,
 } as const satisfies Record<string, HatchlingDef>
 
 export type HatchlingId = keyof typeof HATCHLINGS

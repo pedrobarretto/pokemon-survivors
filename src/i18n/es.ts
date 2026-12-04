@@ -20,6 +20,7 @@ import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -29,6 +30,7 @@ import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
 import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
@@ -3357,6 +3359,7 @@ export const es: Messages = {
     ...MEGA_FAMILIES_B_WORDS.es.moves,
     ...WINTER_FAMILIES_B_WORDS.es.moves,
     ...WINTER_FAMILIES_A_WORDS.es.moves,
+    ...WINTER_FAMILIES_C_WORDS.es.moves,
     ...GA_FAMILIES_A_WORDS.es.moves,
     ...GA_FOSSILS_WORDS.es.moves,
     ...ROCKET_FAMILY_WORDS.es.moves,
@@ -5847,6 +5850,7 @@ export const es: Messages = {
     ...MEGA_FAMILIES_B_WORDS.es.blurbs,
     ...WINTER_FAMILIES_B_WORDS.es.blurbs,
     ...WINTER_FAMILIES_A_WORDS.es.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.es.blurbs,
     ...GA_FAMILIES_A_WORDS.es.blurbs,
     ...GA_FOSSILS_WORDS.es.blurbs,
     ...ROCKET_FAMILY_WORDS.es.blurbs,
@@ -6395,6 +6399,7 @@ export const es: Messages = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: 'Cesta de bayas',
       goldenMallet: 'Mazo dorado',
+      ...NATAL_GAME_NAMES.es.trophies,
       stampDesk: 'Escritorio de Estampas',
       stampCabinet: 'Archivador de Estampas',
       goldenStampPress: 'Prensa dorada de Estampas',
@@ -6764,8 +6769,9 @@ export const es: Messages = {
       dig: SEASON_ONE_DIG_WORDS.es.game,
       slots: { name: ROCKET_WORDS.es.slots.name, blurb: ROCKET_WORDS.es.slots.blurb },
       sweep: { name: ROCKET_WORDS.es.sweep.name, blurb: ROCKET_WORDS.es.sweep.blurb },
+      ...NATAL_GAME_NAMES.es.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.es.feats, fishing: { feebas: '¡Pesqué un Feebas!', shinyGyarados: '¡¡Pesqué un Gyarados shiny!!', wishiwashi: '¡Pesqué un Wishiwashi!', bigHaul: '¡Pesca de 300 puntos!' }, berryCatch: { flawless: '¡Lluvia de Bayas sin perder una vida!', goldRush: '¡Tres bayas doradas en una ronda!', combo50: '¡Combo de 50 bayas!' }, whackDiglett: { combo30: '¡Combo de 30 golpes!', dugtrio: '¡Golpeó a 5 Dugtrio en una ronda!' }, fourInRow: {}, typeDuel: { perfectDuel: '¡Duelo perfecto, sin perder una ronda!' }, claw: SEASON_ONE_CLAW_WORDS.es.feats, safari: SEASON_ONE_SAFARI_WORDS.es.feats, dig: SEASON_ONE_DIG_WORDS.es.feats, slots: ROCKET_WORDS.es.feats.slots, sweep: ROCKET_WORDS.es.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.es.feats, fishing: { feebas: '¡Pesqué un Feebas!', shinyGyarados: '¡¡Pesqué un Gyarados shiny!!', wishiwashi: '¡Pesqué un Wishiwashi!', bigHaul: '¡Pesca de 300 puntos!' }, berryCatch: { flawless: '¡Lluvia de Bayas sin perder una vida!', goldRush: '¡Tres bayas doradas en una ronda!', combo50: '¡Combo de 50 bayas!' }, whackDiglett: { combo30: '¡Combo de 30 golpes!', dugtrio: '¡Golpeó a 5 Dugtrio en una ronda!' }, fourInRow: {}, typeDuel: { perfectDuel: '¡Duelo perfecto, sin perder una ronda!' }, claw: SEASON_ONE_CLAW_WORDS.es.feats, safari: SEASON_ONE_SAFARI_WORDS.es.feats, dig: SEASON_ONE_DIG_WORDS.es.feats, slots: ROCKET_WORDS.es.feats.slots, sweep: ROCKET_WORDS.es.feats.sweep, ...NATAL_GAME_NAMES.es.feats },
     duel: {
       pick: 'Elige una carta',
       play: 'Jugar',

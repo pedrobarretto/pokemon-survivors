@@ -12,6 +12,8 @@ import { HATCHLING_IDS, PLAYABLE, type HatchlingId, type PlayableId } from '../d
 import { STARTER_IDS, type Region, type StarterId } from '../data/starters'
 import { dexRegionOf, NATIONAL_LAST, regionOf, SHEETLESS, type DexRegion } from '../data/nationalDex'
 import { inDexGoal } from '../game/dexRegions'
+import { brasiliaDay, type DayKey } from '../game/day'
+import { familySecret, secretFamilyDex } from '../game/eventFamilies'
 import type { PokeType } from '../data/types'
 import { isRiftLegend, RIFT, type RiftLegend } from '../data/rifts'
 import { DOMAINS } from '../data/domains'
@@ -27,7 +29,6 @@ import { WINTER_BOSS } from '../data/winterBosses'
 import { SPECIAL_COMPANION_IDS, SPECIAL_COMPANIONS, type SpecialCompanionId } from '../data/companions'
 import { TAILOR } from '../data/visitors'
 import { isUltraBeast, WORMHOLE } from '../data/ultraBeasts'
-import { brasiliaDay } from '../game/day'
 import { eventRevealed, secretDex } from '../game/eventLegends'
 import { EVENT_LEGENDS, eggLegend, giftLegend, LEGEND_IDS, legendEvent, LEGENDS, legendFestival, PATH_LEGENDS, type LegendEvent, type LegendId, type LegendUnlock } from '../data/legends'
 import { ZERAORA } from '../data/mythicals'
@@ -216,9 +217,10 @@ const byDex = (a: DexEntry, b: DexEntry) => nationalDex(a.dex) - nationalDex(b.d
  * so exactly what the save may hold (`GAME_SPECIES`). The Pokédex screen, the
  * Caixa do PC, the Trainer Card and the profile count these. Egg families that
  * also roam the horde get one card, the playable one; a night boss shares its
- * species' card. `secret` species have no card yet (an event legend before
- * its reveal, `secretDex`): today's by the clock when not given, which is the
- * build's day for the site; the game passes its own day's (`ui/dexToday.ts`).
+ * species' card. `secret` species have no card yet (`secretSpecies`: an event
+ * legend before its reveal, a secret event family before the day it comes
+ * out): today's by the clock when not given, which is the build's day for the
+ * site; the game passes its own day's (`ui/dexToday.ts`).
  */
 export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[] => {
   const playable = [...STARTER_IDS.flatMap((id) => playableEntries(id, 'starter')), ...HATCHLING_IDS.flatMap((id) => playableEntries(id, 'egg'))]
@@ -227,13 +229,31 @@ export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[]
   return [...playable, ...wild, ...giftEntries(), ...pathEntries(), eventEntry()].filter((e) => !secret.has(e.dex)).sort(byDex)
 }
 
-/** The species still secret today, by the clock (`secretDex`). */
-export const secretToday = () => secretDex(brasiliaDay(new Date()))
+/** The species still secret on `day`: a secret event legend's before its reveal (`secretDex`) and a secret event family's before the day it comes out (`secretFamilyDex`). */
+export const secretSpecies = (day: DayKey): ReadonlySet<number> => new Set([...secretDex(day), ...secretFamilyDex(day)])
+
+/** The species still secret today, by the clock (`secretSpecies`). */
+export const secretToday = () => secretSpecies(brasiliaDay(new Date()))
 
 /** The legends the site may name today, by the clock (the build's day): every one but an event legend still secret (`eventRevealed`). */
 export const siteLegends = (): readonly LegendId[] => {
   const today = brasiliaDay(new Date())
   return LEGEND_IDS.filter((id) => eventRevealed(id, today))
+}
+
+/** The families the site may name today, by the clock (the build's day): every one but a secret one not out yet (`familySecret`). */
+export const siteFamilies = (): ReadonlyArray<StarterId | HatchlingId> => {
+  const today = brasiliaDay(new Date())
+  return [...STARTER_IDS, ...HATCHLING_IDS.filter((id) => !familySecret(id, today))]
+}
+
+/** The signature moves of the families and the legends still secret today: the site's lists of moves leave them out too. */
+export const secretMoves = (): ReadonlySet<string> => {
+  const today = brasiliaDay(new Date())
+  return new Set([
+    ...HATCHLING_IDS.filter((id) => familySecret(id, today)).map((id) => PLAYABLE[id].signature),
+    ...LEGEND_IDS.filter((id) => !eventRevealed(id, today)).map((id) => LEGENDS[id].signature),
+  ])
 }
 
 /**
@@ -300,9 +320,9 @@ export type Appearance =
   /** A Noite das Bruxas night boss (`HALLOWEEN.bosses`): takes the boss slot at `at` in haunted runs, drawn among its pool (`chance` each). */
   | { kind: 'night'; at: number; chance: number }
   /**
-   * One of Natal 2026's bosses (`data/winterBosses.ts`), in a Christmas run from the event's second week on: a winter boss
+   * One of Natal 2026's bosses (`data/winterBosses.ts`), in a Christmas run: a winter boss
    * in the slot at `at`, Delibird Noel or the Christmas Night's guest around `at`. Only the boss's own entry has it, which
-   * has no card (its species' card is the horde's): the slots stay a surprise until the second week, so no page says them.
+   * has no card (its species' card is the horde's): the site's copy doesn't tell of the event's bosses yet, so no page says them.
    */
   | { kind: 'winter'; at: number }
   /** A trio slot's boss, in the runs that draw `trio`. */
@@ -452,7 +472,8 @@ let pages: readonly DexPage[] | null = null
 export const dexPages = (): readonly DexPage[] => {
   if (pages) return pages
   const entries = pokedex()
-  const families = [...STARTER_IDS, ...HATCHLING_IDS].map((id): DexPage => {
+  // A secret event family's page (Iron Bundle's) comes with the first build on or after the day it comes out.
+  const families = siteFamilies().map((id): DexPage => {
     const own = entries.filter((e) => e.source.kind === 'starter' && e.source.id === id)
     const stage = (e: DexEntry) => (e.source.kind === 'starter' ? e.source.stage : 0)
     return { kind: 'family', id, slug: slugOf(PLAYABLE[id].line[0].name), entries: own.sort((a, b) => stage(a) - stage(b) || a.dex - b.dex) }

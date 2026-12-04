@@ -31,7 +31,7 @@ import { capLevel } from '../game/evoItems'
 import { MOVES } from '../game/moves'
 import { armedTms, armTm, tmLimit, type ShelfTm } from '../game/tmShelf'
 import { ownsShiny, pickShinyForm, playsShiny } from '../game/shinyPicks'
-import { dieIcon, eggIcon, moveIcon, PICKUPS, sparkleIcon, trophyIcon } from '../render/art'
+import { dieIcon, eggIcon, moveIcon, PICKUPS, sparkleIcon, toIconUrl, trophyIcon } from '../render/art'
 import { capPips, shopIcon } from './shopIcons'
 import { lockedWhere } from './research'
 import { cryUrl, drawPokemon, fitSprites, loadedFormSprites, loadedSprites, loadSpecies, portraitUrl, skinSprites, sprites, walkSheet } from '../render/sprites'
@@ -49,7 +49,10 @@ import { SKIN_LINES, SKINS, type SkinId, type SkinLine } from '../data/skinCatal
 import { fetchGems, gemsEnabled, gemsFaked, gemsSignedIn, knownGems, onGems, ownedSet, saveLook, wearableSet } from '../gems'
 import { localLook } from '../render/looks'
 import { gemAmount, itemName } from './gemBits'
-import { formatDay, formatPokeDollarsShort, t } from '../i18n'
+import { formatDay, formatPokeDollarsShort, inLanguage, t } from '../i18n'
+import { WINTER_FAMILIES_C_WORDS } from '../i18n/winterFamiliesC'
+import { isParadox } from '../data/paradox'
+import { paradoxMark } from '../render/winterKitCArt'
 import { h, later, rich } from './dom'
 import { loadSave, today, ultraToday, updateSave } from './save'
 import { typeBadge, type Screen } from './screens'
@@ -97,11 +100,13 @@ const TEASER = 7
 /**
  * The Eggs tab's sections, each starting a new row: the families of the
  * regular eggs, then each region's forms under its header (the families its
- * Ovo de Viagem hatches; most have no playable base form to sit beside).
+ * Ovo de Viagem hatches; most have no playable base form to sit beside), then
+ * the Paradox Pokémon under theirs (`data/paradox.ts`).
  */
-const EGG_SECTIONS: readonly { region: RegionId | null; ids: readonly HatchlingId[] }[] = [
-  { region: null, ids: HATCHLING_IDS.filter((id) => !isRegion(HATCHLINGS[id].egg)) },
+const EGG_SECTIONS: readonly { region: RegionId | null; paradox?: true; ids: readonly HatchlingId[] }[] = [
+  { region: null, ids: HATCHLING_IDS.filter((id) => !isRegion(HATCHLINGS[id].egg) && !isParadox(id)) },
   ...REGION_IDS.map((region) => ({ region, ids: HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === region) })),
+  { region: null, paradox: true as const, ids: HATCHLING_IDS.filter(isParadox) },
 ].filter((section) => section.ids.length > 0)
 
 /** The roster's tabs, in Tab / E order: the starters, the egg families and the legends (Legend mode). */
@@ -395,7 +400,16 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
       h('span', {}, t().travel.forms(t().travel.regions[region])),
       h('small', {}, `${ids.filter((id) => save.hatched[id]).length}/${ids.length}`),
     )
-  const eggGrid = h('div', { class: 'partner-egg-grid' }, ...eggSections.flatMap((s) => [s.region && regionHead(s.region, s.ids), ...s.ids.map(eggCell)]))
+  /** The Paradox Pokémon's header over theirs: an hourglass, their name and how many of them the save has. */
+  const paradoxHead = (ids: readonly HatchlingId[]) =>
+    h(
+      'h3',
+      { class: 'partner-egg-head', style: '--rc:#48b8e8' },
+      h('img', { src: toIconUrl('paradox', paradoxMark), alt: '', width: 32, height: 32 }),
+      h('span', {}, inLanguage(WINTER_FAMILIES_C_WORDS).paradox),
+      h('small', {}, `${ids.filter((id) => save.hatched[id]).length}/${ids.length}`),
+    )
+  const eggGrid = h('div', { class: 'partner-egg-grid' }, ...eggSections.flatMap((s) => [s.region ? regionHead(s.region, s.ids) : s.paradox ? paradoxHead(s.ids) : null, ...s.ids.map(eggCell)]))
   const ready = save.eggs.filter(isReady).length
   const openIncubator = () => (playSfx('select'), later(actions.incubator))
   const eggsPane = h(

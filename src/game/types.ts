@@ -95,6 +95,7 @@ import type { GaKitMA, GaKitMAVisual } from './gaKitMARules'
 import type { MegaKitB } from './megaKitBRules'
 import type { WinterKitB } from './winterKitBRules'
 import type { WinterKitA } from './winterKitARules'
+import type { WinterKitC } from './winterKitCRules'
 import type { RocketKit } from './rocketKitRules'
 import type { ShadowVariant } from './shadow'
 import type { MythicalHunt } from './mythicalHunt'
@@ -292,6 +293,8 @@ export type Player = {
   kitH?: GaKitHook
   /** Natal 2026's first batch of families (`winterKitARules.ts`): their running state. Absent for everyone else. */
   kitWA?: WinterKitA
+  /** Natal 2026's Iron Bundle (`winterKitCRules.ts`): its Quark Drive's running state. Absent for everyone else. */
+  kitWC?: WinterKitC
   /** A Shadow or Purified Pokémon (`shadow.ts`), decided as the run starts. Absent for the plain one, so its state hashes as before. */
   variant?: ShadowVariant
 }
@@ -487,6 +490,8 @@ export type Visual =
   | 'wbHit' | 'wbUproar' | 'wbToll' | 'wbHail' | 'wbSneeze' | 'wbIce' | 'wbSpin' | 'wbBurst' | 'wbPress' | 'wbWall'
   /** Natal 2026's first batch of families (`winterKitAMoves.ts`, `winterKitASystem.ts`), drawn by `render/winterKitAFx.ts`; `waGift` and `waTrail`'s light never hit on their own. */
   | 'waPresent' | 'waGift' | 'waBash' | 'waTrail' | 'waMirror' | 'waFrost' | 'waHeadbutt' | 'waShatter' | 'waShard'
+  /** Natal 2026's Iron Bundle (`winterKitCMoves.ts`, `winterKitCSystem.ts`), drawn by `render/winterKitCFx.ts`; `wcKick` carries it and never hits. */
+  | 'wcJet' | 'wcKick' | 'wcIgnite'
   /** The regional forms' moves (`regionalMoves.ts`), drawn by `render/regionalFx.ts`. */
   | 'metalClaw' | 'shellSlam' | 'shellShot' | 'obstructGuard' | 'obstructX' | 'leekJoust' | 'chloroblast' | 'barb' | 'toxicGlob' | 'toxicPool' | 'bullCharge' | 'bitterMalice'
   /** The Rocket Game Corner's prize families, drawn by `render/rocketKitFx.ts`. */
@@ -878,7 +883,7 @@ export type GameEvent =
   | { kind: 'presentFlurry'; moment: 'warn' | 'start' | 'end' }
   /** Something happened at a Christmas run's map event (`game/christmasEvents.ts`): the Pinheiro de luzes, the Delibird viajante. */
   | { kind: 'natalMap'; notice: ChristmasNotice }
-  /** One of Natal 2026's bosses fell in a second-week Christmas run (`winterBossDown`): a winter boss (`WINTER_BOSS.pools`, one for the Caça da Nevasca), Delibird Noel or the Christmas Night's guest. */
+  /** One of Natal 2026's bosses fell in a Christmas run (`winterBossDown`): a winter boss (`WINTER_BOSS.pools`, one for the Caça da Nevasca), Delibird Noel or the Christmas Night's guest. */
   | { kind: 'winterBoss'; enemy: EnemyId }
   /** A kind present landed (Delibird Noel's, `kindGiftLands`): `caught` when it healed someone. */
   | { kind: 'kindGift'; caught: boolean }

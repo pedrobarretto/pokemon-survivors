@@ -868,6 +868,14 @@ const SFX = {
     })
     ;[0.055, 0.165, 0.275, 0.495, 0.605].forEach((d) => tone(3136, 3520, 0.04, 'sine', 0.025, d))
   },
+  /** Iron Bundle's Quark Drive igniting (`game/winterKitCSystem.ts`): a turbine spinning up, three rising beeps and the thrusters' rush. */
+  quarkDrive: () => {
+    tone(110, 880, 0.34, 'sawtooth', 0.07)
+    tone(220, 1760, 0.34, 'square', 0.03)
+    ;[1047, 1319, 1760].forEach((f, i) => tone(f, f, 0.06, 'square', 0.06, 0.1 + i * 0.08))
+    noise(0.3, 0.08, 0.3)
+    tone(1760, 2093, 0.22, 'triangle', 0.06, 0.34)
+  },
   /** Ancient Power raised every stat. */
   ancientBoost: () => {
     noise(0.25, 0.08)

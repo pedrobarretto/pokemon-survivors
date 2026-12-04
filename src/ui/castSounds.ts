@@ -68,6 +68,8 @@ const CAST_SOUNDS: Partial<Record<MoveId, readonly [Sfx, number]>> = {
   psyshieldBash: ['charge', 300],
   mirrorShot: ['shing', 200],
   headbutt: ['thud', 250],
+  // Natal 2026's Iron Bundle (`game/winterKitCMoves.ts`).
+  chillingWater: ['geyser', 300],
 }
 
 export const castSound = (move: MoveId) => CAST_SOUNDS[move] ?? null

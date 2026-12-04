@@ -136,6 +136,7 @@ import { kitDevTools } from './game/kitDev'
 import { gaKitADevTools } from './game/gaKitADev'
 import { winterKitBDevTools } from './game/winterKitBDev'
 import { winterKitADevTools } from './ui/winterKitADev'
+import { winterKitCDevTools } from './ui/winterKitCDev'
 import { gaHookDevTools } from './gaHookDev'
 import { fighterNow } from './game/gaHookSystem'
 import { devicePattern } from './vivillonRegion'
@@ -6554,6 +6555,8 @@ if (import.meta.env.DEV) {
       natalDecor: natalDecorDev((opts) => showTitle(opts)),
       /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
       realmNatal: realmNatalDev,
+      /** Natal 2026's solo mini games at the winter stall (`realm/games/natalGamesDev.ts` has what each command does): `ps.natalGames()` their state and the day's puzzle, `('day', '2026-12-20')`, `('puzzle', '2026-12-25')`, `('auto', true)`. */
+      natalGames: async (what?: 'day' | 'puzzle' | 'auto', value?: string | boolean | null) => (await import('./realm/games/natalGamesDev')).natalGamesTools(what, value),
       /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
       chalet: chaletDev({ ui, input, enter: () => enterRealm(null, 'chalet'), show: (make) => setScreen(make(() => showTitle())), signIn: () => chaletSignIn() }),
       natal: (day?: string | false) => {
@@ -6737,6 +6740,7 @@ if (import.meta.env.DEV) {
       ...gaKitADevTools(() => run?.game),
       ...winterKitBDevTools(() => run?.game),
       ...winterKitADevTools(() => run?.game),
+      ...winterKitCDevTools(() => run?.game),
       ...gaHookDevTools(() => run?.game),
       ...eggMoveDevTools(() => run?.game),
       ...learnDevTools(() => run?.game),

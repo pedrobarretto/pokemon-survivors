@@ -63,13 +63,11 @@ export const XMAS_ECONOMY = {
 export const GOAL_STAGES = XMAS_ECONOMY.goal.stages.length
 
 /**
- * The last stage's gift. PROVISIONAL: the Iron Bundle's family (`ironBundle`,
- * WAV-266) isn't in this branch, so an ultra egg stands in. Once the family is
- * merged this one line becomes `{ kind: 'shinyHatch', family: 'ironBundle' }`
- * (the family and its shiny at once, with the hatching scene). The screens
- * never name it before `goal.finalFrom`: it's a secret until then.
+ * The last stage's gift: the Iron Bundle's family (`data/winterFamiliesC.ts`)
+ * and its shiny at once, with the hatching scene. The screens never name it
+ * before `goal.finalFrom`: it's a secret until then.
  */
-export const GOAL_FINAL_PRIZE: GiftContent = { kind: 'egg', tier: 'ultra' }
+export const GOAL_FINAL_PRIZE: GiftContent = { kind: 'shinyHatch', family: 'ironBundle' }
 
 /**
  * What each stage of the Meta da comunidade pays everyone, in order: a rare

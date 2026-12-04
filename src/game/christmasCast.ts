@@ -4,7 +4,6 @@ import { STAGES } from '../data/waves'
 import * as dm from '../engine/dmath'
 import { hash2 } from '../engine/rng'
 import type { DayKey } from './day'
-import { secondWeekOpen } from './christmas'
 import type { Roster } from './roster'
 import { drawWinterBosses } from './winterBossCast'
 
@@ -56,21 +55,20 @@ const winterWeight = (pool: Roster['stages'][number]) => pool.reduce((sum, [, w]
 /**
  * The cast of a Christmas run with `seed` dealt for `day` (null: any other
  * run, the roster as it was): the stage's winter Pokémon (`winterAt`, a
- * legend's own) in each stage and, from the event's second week on, the winter
- * bosses in the regular boss slots (`drawWinterBosses`; before it the slots
- * stay as drawn). Done after the draw, so the rest of the cast stays the same;
- * doing it again changes nothing.
+ * legend's own) in each stage and the winter bosses in the regular boss slots
+ * (`drawWinterBosses`). Done after the draw, so the rest of the cast stays the
+ * same; doing it again changes nothing.
  */
 export const withWinter = (roster: Roster, day: DayKey | null, seed: number, legend = false): Roster => {
   if (day === null) return roster
-  const bosses = secondWeekOpen(day) ? drawWinterBosses(seed) : null
+  const bosses = drawWinterBosses(seed)
   return {
     ...roster,
     stages: roster.stages.map((pool, i) => {
       const winter = winterAt(i, legend)
       return pool.some(([id]) => id === winter) ? pool : [...pool, [winter, winterWeight(pool)] as const]
     }),
-    ...(bosses ? { events: roster.events.map((id, i) => bosses[i] ?? id) } : {}),
+    events: roster.events.map((id, i) => bosses[i] ?? id),
   }
 }
 

@@ -44,12 +44,10 @@ describe("Natal's collection in the shop", () => {
     expect([xmasFeatured(before), xmasFeatured(XMAS_SALE.from), xmasFeatured(XMAS_SALE.to), xmasFeatured(after)]).toEqual([false, true, true, false])
   })
 
-  it("keeps the hunt's title and frame hidden until the second week", () => {
-    const week = CHRISTMAS.phases.secondWeek
-    expect(xmasShown('2026-12-18', new Set())).not.toContain('blizzardTitle')
-    expect(xmasShown(week, new Set())).toContain('blizzardTitle')
-    expect(XMAS_STYLES.find((s) => s.id === 'blizzard')?.from).toBe(week)
-    expect(xmasShown('2026-12-12', new Set())).toEqual(XMAS_LOOKS.filter((id) => id !== 'blizzardTitle'))
+  it("shows the hunt's title and frame from the opening, like the rest", () => {
+    expect(xmasShown(CHRISTMAS.from, new Set())).toContain('blizzardTitle')
+    expect(XMAS_STYLES.find((s) => s.id === 'blizzard')?.from).toBe(CHRISTMAS.from)
+    expect(xmasShown(CHRISTMAS.from, new Set())).toEqual([...XMAS_LOOKS])
   })
 
   it('lists only catalog ids, each once', () => {

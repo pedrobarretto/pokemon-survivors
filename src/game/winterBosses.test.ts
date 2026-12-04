@@ -6,8 +6,10 @@ import { GAME_SPECIES } from '../data/species'
 import { bossWaveAt, EVENTS, fleesFrom } from '../data/waves'
 import { isSurpriseBoss, isWinterBoss, SECRET_ENEMIES, WINTER_BOSS } from '../data/winterBosses'
 import { createRng } from '../engine/rng'
-import { BLIZZARD_REWARDS, blizzardGiftId, blizzardGifts, blizzardHuntDone, blizzardHuntShows, recordBlizzardHunt } from './blizzardHunt'
+import { BLIZZARD_REWARDS, blizzardGiftId, blizzardGifts, blizzardHuntDone, blizzardHuntOpen, blizzardHuntShows, recordBlizzardHunt } from './blizzardHunt'
 import { withWinter } from './christmasCast'
+import { previousDay } from './day'
+import { secretFamilyDex } from './eventFamilies'
 import { createChristmasRun } from './christmasRun'
 import { mergeChristmas, NO_CHRISTMAS, parseChristmas } from './christmasSave'
 import { gameGifts, gameGiftsApplied, isGameGift } from './gameGifts'
@@ -25,7 +27,8 @@ import { summarizeRun } from './tally'
 import type { Game } from './types'
 import { updateWinterBosses } from './winterBosses'
 
-const BEFORE = '2026-12-18'
+/** The event's first day and one of its second week: the Chefes da Nevasca are the same on both. */
+const OPENING = CHRISTMAS.from
 const SECOND_WEEK = CHRISTMAS.phases.secondWeek
 const NIGHT = CHRISTMAS.phases.night.from
 
@@ -44,21 +47,23 @@ describe('the winter bosses', () => {
         else expect(winter[i]).toBeNull()
       })
       // Only those slots change (the legendaries keep theirs); doing it again changes nothing.
-      const cast = withWinter(roster, SECOND_WEEK, seed)
+      const cast = withWinter(roster, OPENING, seed)
       expect(cast.events).toEqual(roster.events.map((id, i) => winter[i] ?? id))
-      expect(withWinter(cast, SECOND_WEEK, seed)).toEqual(cast)
+      expect(withWinter(cast, OPENING, seed)).toEqual(cast)
     }
     // Different seeds meet different pairs.
     expect(new Set(Array.from({ length: 40 }, (_, seed) => drawWinterBosses(seed).join())).size).toBeGreaterThan(10)
   })
 
-  it('wait for the second week: before it a Christmas run keeps the bosses everyone has', () => {
+  it('come from the day the event opens to its last, the same whatever the day; no other run has them', () => {
     const roster = drawRoster(createRng(9))
-    expect(withWinter(roster, BEFORE, 5).events).toEqual(roster.events)
-    expect(withWinter(roster, CHRISTMAS.from, 5).events).toEqual(roster.events)
-    expect(withWinter(roster, CHRISTMAS.to, 5).events).not.toEqual(roster.events)
-    expect(createChristmasRun(5, BEFORE)).not.toHaveProperty('blizzard')
-    expect(createChristmasRun(5, SECOND_WEEK)?.blizzard?.beaten).toEqual([])
+    const opening = withWinter(roster, OPENING, 5)
+    expect(opening.events).not.toEqual(roster.events)
+    for (const day of ['2026-12-18', SECOND_WEEK, NIGHT, CHRISTMAS.to]) expect(withWinter(roster, day, 5).events).toEqual(opening.events)
+    expect(withWinter(roster, null, 5)).toBe(roster)
+    expect(createChristmasRun(5, OPENING)?.blizzard.beaten).toEqual([])
+    expect(createChristmasRun(5, '2026-12-11')).toBeNull()
+    expect(createChristmasRun(5, null)).toBeNull()
   })
 
   it('fight as their slot: its wave, its strength', () => {
@@ -108,8 +113,9 @@ describe('the surprise bosses', () => {
       expect(night.map((s) => s.at)).toEqual([...night.map((s) => s.at)].sort((a, b) => a - b))
       expect(surprisesOf(seed, false).some((s) => s.enemy === bundle.enemy)).toBe(false)
     }
-    expect(createChristmasRun(7, NIGHT)?.blizzard?.surprises.at(-1)?.enemy).toBe(bundle.enemy)
-    expect(createChristmasRun(7, SECOND_WEEK)?.blizzard?.surprises.some((s) => s.enemy === bundle.enemy)).toBe(false)
+    expect(createChristmasRun(7, NIGHT)?.blizzard.surprises.at(-1)?.enemy).toBe(bundle.enemy)
+    expect(createChristmasRun(7, SECOND_WEEK)?.blizzard.surprises.some((s) => s.enemy === bundle.enemy)).toBe(false)
+    expect(createChristmasRun(7, OPENING)?.blizzard.surprises.some((s) => s.enemy === bundle.enemy)).toBe(false)
   })
 
   it('count as a wave between two slots: they arrive after one and run from the next', () => {
@@ -125,9 +131,12 @@ describe('the surprise bosses', () => {
     }
   })
 
-  it("keeps the night's guest a secret: no Pokédex slot for it", () => {
+  it("keeps the night's guest a secret: no Pokédex slot for it before the night", () => {
     expect(SECRET_ENEMIES).toEqual([WINTER_BOSS.bundle.enemy])
-    expect(GAME_SPECIES.has(ENEMIES[WINTER_BOSS.bundle.enemy].dex)).toBe(false)
+    // Its species is the playable family's (`data/winterFamiliesC.ts`): the Pokédex leaves the slot out until the family's own day.
+    const dex = ENEMIES[WINTER_BOSS.bundle.enemy].dex
+    expect(secretFamilyDex(previousDay(CHRISTMAS.phases.night.from)).has(dex)).toBe(true)
+    expect(secretFamilyDex(CHRISTMAS.phases.night.from).has(dex)).toBe(false)
     expect(GAME_SPECIES.has(ENEMIES.delibirdNoel.dex)).toBe(true)
   })
 })
@@ -165,10 +174,11 @@ describe('the Caça da Nevasca', () => {
     expect(mergeChristmas({ ...NO_CHRISTMAS, presents: 5, hunted: beaten(1) }, { ...NO_CHRISTMAS, presents: 3, hunted: [WINTER_BOSSES[3]!] }).hunted).toEqual([WINTER_BOSSES[0], WINTER_BOSSES[3]])
   })
 
-  it('shows from the second week through the grace, never before', () => {
-    expect([CHRISTMAS.teaser, CHRISTMAS.from, BEFORE].map(blizzardHuntShows)).toEqual([false, false, false])
-    expect([SECOND_WEEK, NIGHT, CHRISTMAS.to, CHRISTMAS.grace].map(blizzardHuntShows)).toEqual([true, true, true, true])
+  it('shows from the opening through the grace, never before; its bosses come on the event days only', () => {
+    expect([CHRISTMAS.teaser, '2026-12-11'].map(blizzardHuntShows)).toEqual([false, false])
+    expect([OPENING, SECOND_WEEK, NIGHT, CHRISTMAS.to, CHRISTMAS.grace].map(blizzardHuntShows)).toEqual([true, true, true, true, true])
     expect(blizzardHuntShows('2027-01-05')).toBe(false)
+    expect(['2026-12-11', OPENING, CHRISTMAS.to, '2026-12-29', CHRISTMAS.grace].map(blizzardHuntOpen)).toEqual([false, true, true, false, false])
   })
 })
 
@@ -201,9 +211,9 @@ describe('the Chefes da Nevasca in a run', () => {
     const start: ReplayStart = { ...START, christmas: NIGHT }
     // The guest moved to the run's first seconds, before anything else of the schedule (a rift's omen would hold it).
     const due = { ...surprisesOf(start.seed, true).at(-1)!, at: 4, until: 60 }
-    const stage = (g: Game) => void (g.christmas!.blizzard!.surprises = [due])
+    const stage = (g: Game) => void (g.christmas!.blizzard.surprises = [due])
     const { g, replay } = record(start, stage, 12)
-    expect(g.christmas!.blizzard!.surprises).toEqual([])
+    expect(g.christmas!.blizzard.surprises).toEqual([])
     const guest = g.enemies.find((e) => e.kind === WINTER_BOSS.bundle.enemy)
     expect(guest?.boss).toBe(true)
     expect(g.bossId).toBe(guest?.id)
@@ -216,8 +226,8 @@ describe('the Chefes da Nevasca in a run', () => {
   }, 60_000)
 
   it('gives up a surprise that came due too late, and never draws the rng while it waits', () => {
-    const g = startGame({ ...START, christmas: SECOND_WEEK })
-    g.christmas!.blizzard!.surprises = [{ enemy: WINTER_BOSS.santa.enemy, at: 100, until: 160, wait: 40, wave: WINTER_BOSS.santa.wave }]
+    const g = startGame({ ...START, christmas: OPENING })
+    g.christmas!.blizzard.surprises = [{ enemy: WINTER_BOSS.santa.enemy, at: 100, until: 160, wait: 40, wave: WINTER_BOSS.santa.wave }]
     g.time = 90
     const before = { ...g.rng.state }
     updateWinterBosses(g)
@@ -225,31 +235,31 @@ describe('the Chefes da Nevasca in a run', () => {
     g.time = 110
     g.bossId = 1
     updateWinterBosses(g)
-    expect(g.christmas!.blizzard!.surprises).toHaveLength(1)
+    expect(g.christmas!.blizzard.surprises).toHaveLength(1)
     expect(g.rng.state).toEqual(before)
     g.time = 170
     updateWinterBosses(g)
-    expect(g.christmas!.blizzard!.surprises).toEqual([])
+    expect(g.christmas!.blizzard.surprises).toEqual([])
     expect(g.enemies.some((e) => e.kind === WINTER_BOSS.santa.enemy)).toBe(false)
   })
 
   it('ticks a fallen winter boss for the hunt, and Delibird Noel leaves its sack', () => {
-    const g = startGame({ ...START, christmas: SECOND_WEEK })
+    const g = startGame({ ...START, christmas: OPENING })
     const presents = () => g.pickups.filter((k) => k.kind === 'present').length
     killEnemy(g, spawnEnemy(g, 'bearticBoss', g.player.x + 200, g.player.y))
-    expect(g.christmas!.blizzard!.beaten).toEqual(['bearticBoss'])
+    expect(g.christmas!.blizzard.beaten).toEqual(['bearticBoss'])
     expect(summarizeRun(g).winterBosses).toEqual(['bearticBoss'])
     const plain = presents()
     expect(plain).toBe(CHRISTMAS_RUN.presents.boss)
     killEnemy(g, spawnEnemy(g, WINTER_BOSS.santa.enemy, g.player.x + 200, g.player.y))
     expect(presents() - plain).toBe(CHRISTMAS_RUN.presents.boss + WINTER_BOSS.santa.presents)
     // Not on the checklist; the shell hears of both.
-    expect(g.christmas!.blizzard!.beaten).toEqual(['bearticBoss'])
+    expect(g.christmas!.blizzard.beaten).toEqual(['bearticBoss'])
     expect(g.events.flatMap((e) => (e.kind === 'winterBoss' ? [e.enemy] : []))).toEqual(['bearticBoss', WINTER_BOSS.santa.enemy])
   })
 
-  it('counts nothing outside a second-week Christmas run', () => {
-    for (const start of [START, { ...START, christmas: BEFORE }]) {
+  it('counts nothing outside a Christmas run', () => {
+    for (const start of [START, { ...START, halloween: true }]) {
       const g = startGame(start)
       killEnemy(g, spawnEnemy(g, 'bearticBoss', g.player.x + 200, g.player.y))
       expect(summarizeRun(g).winterBosses).toEqual([])
@@ -258,7 +268,7 @@ describe('the Chefes da Nevasca in a run', () => {
   })
 
   it('a kind present heals who stands where it lands, and never hurts', () => {
-    const g = startGame({ ...START, christmas: SECOND_WEEK })
+    const g = startGame({ ...START, christmas: OPENING })
     const p = g.player
     const kind = (x: number) => spawnHazard(g, { kind: 'strike', visual: 'giftKind', x, y: p.y, r: 16, damage: 0, armAt: 0.1, disarmAt: 0.25, ttl: 0.5 })
     p.hp = p.stats.maxHp * 0.5

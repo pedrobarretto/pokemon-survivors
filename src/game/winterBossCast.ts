@@ -43,7 +43,7 @@ export type Surprise = { enemy: EnemyId; at: number; until: number; wait: number
 const surpriseAt = (seed: number, salt: number, s: { at: number; jitter: number }) => s.at + dm.round((hash2(seed, salt, 1225) * 2 - 1) * s.jitter)
 
 /**
- * The surprise bosses of a second-week Christmas run with `seed`, soonest
+ * The surprise bosses of a Christmas run with `seed`, soonest
  * first: Delibird Noel in some runs (`WINTER_BOSS.santa.chance`), and on the
  * Christmas Night (`night`) its guest in every one.
  */

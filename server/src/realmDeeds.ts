@@ -86,6 +86,9 @@ export const hasCompany = (where: ReadonlyMap<string, Walking>, handle: string):
 /** What a mini game pays before the daily caps: its price, more with company (`COMPANY_PAY`) and during its Hora do Realm (`hourPay`). */
 export const claimPay = (coins: number, game: MinigameId, company: boolean, now: number): number => Math.floor(coins * (company ? COMPANY_PAY : 1) * hourPay(game, now))
 
+/** What a mini game pays in an event's currency (Natal's presents) before its daily cap: its price, doubled during its Hora do Realm like the ₽ (`hourPay`); company in the room only ever adds ₽. */
+export const claimPresents = (presents: number, game: MinigameId, now: number): number => Math.floor(presents * hourPay(game, now))
+
 /** What a milestone gives as a gift, its id being `key`; null for furniture. */
 const milestoneGift = (reward: (typeof STAMP_MILESTONES)[number]['reward']): GiftContent | null => {
   if (reward.kind === 'title') return { kind: 'title', title: reward.id }

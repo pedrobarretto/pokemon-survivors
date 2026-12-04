@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHRISTMAS } from '../data/christmas'
 import { previousDay } from './day'
-import { familyRanked, familyShown } from './eventFamilies'
+import { familyRanked, familySecret, familyShown, secretFamilyDex } from './eventFamilies'
 
 describe('event families', () => {
   const before = previousDay(CHRISTMAS.from)
@@ -17,6 +17,25 @@ describe('event families', () => {
     // The second batch's families follow the same days.
     expect(familyShown('cubchoo', false, before)).toBe(false)
     expect(familyShown('cubchoo', false, CHRISTMAS.from)).toBe(true)
+  })
+
+  it('keep the Christmas Night\'s secret family out of sight until the night, even on the event\'s days', () => {
+    const night = CHRISTMAS.phases.night.from
+    expect(familyShown('ironBundle', false, CHRISTMAS.from)).toBe(false)
+    expect(familyShown('ironBundle', false, previousDay(night))).toBe(false)
+    expect(familyShown('ironBundle', false, night)).toBe(true)
+    expect(familyShown('ironBundle', false, CHRISTMAS.grace)).toBe(true)
+    expect(familyShown('ironBundle', false, after)).toBe(false)
+    expect(familyShown('ironBundle', true, after)).toBe(true)
+    expect(familySecret('ironBundle', previousDay(night))).toBe(true)
+    expect(familySecret('ironBundle', night)).toBe(false)
+    expect(familySecret('ironBundle', after)).toBe(false)
+    expect(familyRanked('ironBundle', previousDay(night))).toBe(false)
+    expect(secretFamilyDex(previousDay(night))).toEqual(new Set([991]))
+    expect(secretFamilyDex(night).size).toBe(0)
+    // The other batches are no secret: their species roam the horde, and only their cards wait for the opening.
+    expect(familySecret('delibird', before)).toBe(false)
+    expect(familySecret('gible', before)).toBe(false)
   })
 
   it('never hide any other family', () => {

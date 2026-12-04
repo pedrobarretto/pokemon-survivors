@@ -17,7 +17,11 @@ describe("the site keeps Natal's legend a secret until its reveal", () => {
   it('names Kyurem on no page built before the second week', async () => {
     const pages = await siteOn('2026-12-18')
     expect(pages.some((p) => p.path.includes('kyurem'))).toBe(false)
-    for (const page of pages) expect(page.render().includes('Kyurem'), page.path).toBe(false)
+    for (const page of pages) {
+      const doc = page.render()
+      // Its name, and its own move's.
+      for (const tell of ['Kyurem', 'Ice Burn']) expect(doc.includes(tell), `${page.path}: ${tell}`).toBe(false)
+    }
   }, 60_000)
 
   it('gives it its page, with the event\'s own copy, from the first build of the second week', async () => {

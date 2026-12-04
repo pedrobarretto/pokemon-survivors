@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHRISTMAS } from '../data/christmas'
 import { CHRISTMAS_RUN } from '../data/christmasRun'
+import { isWinterBoss } from '../data/winterBosses'
 import { ENEMIES, type EnemyDef, type EnemyId } from '../data/enemies'
 import { STAGES } from '../data/waves'
 import { coopPayout } from './coop'
@@ -236,7 +237,8 @@ describe('the winter cast', () => {
       expect(pool.filter(([id]) => id !== winter)).toEqual(base.stages[i]!.filter(([id]) => id !== winter))
     })
     expect(withWinter(cast, '2026-12-14', 77)).toEqual(cast)
-    expect(cast.events).toEqual(base.events)
+    // Only the regular boss slots change (the winter bosses, `winterBosses.test.ts`).
+    expect(cast.events.filter((id, i) => id !== base.events[i]).every(isWinterBoss)).toBe(true)
     expect(withWinter(base, null, 77)).toBe(base)
   })
 

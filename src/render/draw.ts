@@ -72,6 +72,7 @@ import { drawRocketKitAttack, drawRocketKitPlayer } from './rocketKitFx'
 import { drawMegaBAir, drawMegaBAttack, drawMegaBPending, megaBPlayerLook } from './megaKitBFx'
 import { drawWinterBAir, drawWinterBAttack, drawWinterBGround, drawWinterBPending, winterBPlayerLook } from './winterKitBFx'
 import { drawWinterAAir, drawWinterAAttack, drawWinterAGround, drawWinterAPending } from './winterKitAFx'
+import { drawWinterCAir, drawWinterCAttack, drawWinterCGround } from './winterKitCFx'
 import { drawGallopAir, drawGallopAttack, gallopLift } from './gallopFx'
 import { drawPurifiedMark, drawShadowAura } from './shadowAura'
 import { drawEgg2Attack, drawEgg2Ground } from './eggMove2Fx'
@@ -322,6 +323,7 @@ const drawAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
       drawGallopAttack(ctx, a, t)
       drawMegaBAttack(ctx, a, t)
       drawWinterAAttack(ctx, a, t)
+      drawWinterCAttack(ctx, a, t, g)
       drawEgg2Attack(ctx, a, t)
       drawSignatureAttack(ctx, a, t)
       drawTypeEvolvedAttack(ctx, a, t)
@@ -1027,6 +1029,7 @@ const drawPlayerGround = (ctx: Ctx, g: Game, camX: number, camY: number, t: numb
   drawGaKitMAGround(ctx, g, t)
   drawScKitGround(ctx, g, t)
   drawWinterAGround(ctx, g, t)
+  drawWinterCGround(ctx, g, t)
   drawTeraGround(ctx, g, camX, camY, t, own)
 }
 
@@ -1046,6 +1049,7 @@ const drawPlayerAir = (ctx: Ctx, g: Game, t: number) => {
   drawGaKitMAAir(ctx, g, t)
   drawMegaBAir(ctx, g, t)
   drawWinterAAir(ctx, g, t)
+  drawWinterCAir(ctx, g, t)
   drawSignaturePlayer(ctx, g, t)
   drawTmPlayer(ctx, g, t)
   drawShopTm2Player(ctx, g, t, g.player.y - playerSprites(g).bodyH)
