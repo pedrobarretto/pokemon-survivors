@@ -629,8 +629,12 @@ export const es: Messages = {
     crown: 'Corona',
     halo: 'Aureola',
     balloon: 'Globo',
+    antlers: 'Astas de reno',
+    treeStar: 'Estrella de árbol',
+    elfHat: 'Gorro de duende',
+    snowBalloon: 'Globo copo de nieve',
   },
-  arenaEffects: { sparkTrail: 'Rastro de chispas', petalTrail: 'Rastro de pétalos', bubbleTrail: 'Rastro de burbujas', emberTrail: 'Rastro de brasas', snowTrail: 'Rastro de nieve', heartTrail: 'Rastro de corazones', starTrail: 'Polvo de estrellas', rainbowTrail: 'Rastro arcoíris', spawnBeam: 'Haz de luz', spawnLeaves: 'Remolino de hojas', spawnSplash: 'Llegada salpicada', spawnThunder: 'Llegada atronadora', spawnPokeball: 'Salida de la Poké Ball', koStars: 'Estrellitas', koPuff: 'Nube de polvo', koGhost: 'Fantasmita', koLightning: 'Rayo final', koSupernova: 'Supernova', goalConfetti: 'Confeti', goalCoins: 'Lluvia de monedas', goalBalloons: 'Globos', goalHearts: 'Explosión de corazones', goalRainbow: 'Arcoíris triunfal', cheerEmote: 'Festejar', spinEmote: 'Giro', napEmote: 'Siesta', powerEmote: 'Concentrarse', danceEmote: 'Baile', victoryEmote: 'Pose de victoria', rookieTitle: 'Novato', teamTitle: 'Espíritu de equipo', goalTitle: 'Olfato de gol', wallTitle: 'La Muralla', jungleTitle: 'Terror de la selva', unstoppableTitle: 'Imparable', legendTitle: 'Leyenda de la Arena', plateSteel: 'Placa de acero', plateLeaf: 'Placa hoja', plateWave: 'Placa ola', plateFlame: 'Placa llama', plateGold: 'Placa dorada', plateMaster: 'Placa Master Ball' },
+  arenaEffects: { sparkTrail: 'Rastro de chispas', petalTrail: 'Rastro de pétalos', bubbleTrail: 'Rastro de burbujas', emberTrail: 'Rastro de brasas', snowTrail: 'Rastro de nieve', heartTrail: 'Rastro de corazones', starTrail: 'Polvo de estrellas', rainbowTrail: 'Rastro arcoíris', spawnBeam: 'Haz de luz', spawnLeaves: 'Remolino de hojas', spawnSplash: 'Llegada salpicada', spawnThunder: 'Llegada atronadora', spawnPokeball: 'Salida de la Poké Ball', koStars: 'Estrellitas', koPuff: 'Nube de polvo', koGhost: 'Fantasmita', koLightning: 'Rayo final', koSupernova: 'Supernova', goalConfetti: 'Confeti', goalCoins: 'Lluvia de monedas', goalBalloons: 'Globos', goalHearts: 'Explosión de corazones', goalRainbow: 'Arcoíris triunfal', cheerEmote: 'Festejar', spinEmote: 'Giro', napEmote: 'Siesta', powerEmote: 'Concentrarse', danceEmote: 'Baile', victoryEmote: 'Pose de victoria', rookieTitle: 'Novato', teamTitle: 'Espíritu de equipo', goalTitle: 'Olfato de gol', wallTitle: 'La Muralla', jungleTitle: 'Terror de la selva', unstoppableTitle: 'Imparable', legendTitle: 'Leyenda de la Arena', plateSteel: 'Placa de acero', plateLeaf: 'Placa hoja', plateWave: 'Placa ola', plateFlame: 'Placa llama', plateGold: 'Placa dorada', plateMaster: 'Placa Master Ball', candyTrail: 'Rastro de bastones de caramelo', giftTrail: 'Rastro de regalos', lightsTrail: 'Luces de Navidad', spawnGift: 'Caja de regalo', spawnChimney: 'Por la chimenea', koGifts: 'Explosión de regalos', goalBlizzard: 'Ventisca', goalFireworks: 'Fuegos de Navidad', bellEmote: 'Campana', spiritTitle: 'Espíritu navideño', santaTitle: 'Papá Noel', helperTitle: 'Ayudante de Delibird', blizzardTitle: 'Cazador de la Ventisca', plateXmas: 'Placa navideña' },
   arenaFx: { emote: 'Emote', emoteWait: 'Espera para el próximo emote.' },
   gems: {
     chip: (n: string) => `${n} gemas`,
@@ -757,7 +761,7 @@ export const es: Messages = {
       see: (name: string) => `${name}: ver en la Boutique`,
     },
     promo: {
-      names: { blackFriday: 'Black Friday' },
+      names: { blackFriday: 'Black Friday', christmas: 'Navidad' },
       tag: (pct: string, name: string) => `+${pct}% ${name}`,
       banner: (name: string, pct: string) => `${name}: +${pct}% de gemas en todos los paquetes`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} de ${name}`,
@@ -1725,9 +1729,9 @@ export const es: Messages = {
       wallpaper: 'Fondo de pantalla de la Caja del PC.',
     },
     styles: {
-      frame: { classic: 'Clásico', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Embajador(a)', supporter: 'Apoyo', pumpkin: 'Calabaza', spectral: 'Espectral', regular: 'Cliente frecuente', kecleon: 'Kecleon Dorado', meowth: 'Meowth', lantern: 'Linterna', creator: 'Creador(a)', grotto: 'Gruta Oculta', stampFrame: 'Estampas', era1: 'Era 1', era1Champion: 'Corona de la Era 1', bugContest: 'Concurso de Bichos', rocket: ROCKET_WORDS.es.frame, nationalDex: 'Pokédex Nacional' },
-      background: { night: 'Noche estrellada', meadow: 'Ruta 1', forest: 'Bosque Verde', cave: 'Mt. Moon', snow: 'Monte Plateado', tower: 'Torre Lavanda', supporter: 'Cielo dorado', halloween: 'Noche de Brujas', friendship: 'Amistad', era1Champion: 'Trono de la Era 1' },
-      wallpaper: { classic: 'Clásico', forest: 'Hojas', cave: 'Piedritas', snow: 'Copos de nieve', tower: 'Fantasmitas', supporter: 'Estrellas doradas', haunted: 'Casa Embrujada', secretBase: 'Base Secreta' },
+      frame: { classic: 'Clásico', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Embajador(a)', supporter: 'Apoyo', pumpkin: 'Calabaza', spectral: 'Espectral', regular: 'Cliente frecuente', kecleon: 'Kecleon Dorado', meowth: 'Meowth', lantern: 'Linterna', creator: 'Creador(a)', grotto: 'Gruta Oculta', stampFrame: 'Estampas', era1: 'Era 1', era1Champion: 'Corona de la Era 1', bugContest: 'Concurso de Bichos', rocket: ROCKET_WORDS.es.frame, nationalDex: 'Pokédex Nacional', christmas: 'Navideño', blizzard: 'Ventisca' },
+      background: { night: 'Noche estrellada', meadow: 'Ruta 1', forest: 'Bosque Verde', cave: 'Mt. Moon', snow: 'Monte Plateado', tower: 'Torre Lavanda', supporter: 'Cielo dorado', halloween: 'Noche de Brujas', friendship: 'Amistad', era1Champion: 'Trono de la Era 1', christmasSnow: 'Nieve de Navidad' },
+      wallpaper: { classic: 'Clásico', forest: 'Hojas', cave: 'Piedritas', snow: 'Copos de nieve', tower: 'Fantasmitas', supporter: 'Estrellas doradas', haunted: 'Casa Embrujada', secretBase: 'Base Secreta', christmas: 'Navidad' },
     },
   },
 

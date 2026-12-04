@@ -581,12 +581,28 @@ const claimGifts = async (ids: readonly string[], token?: string | null) => {
  * already has just leaves; one that can't land yet (an egg with the
  * incubator full) stays. Null for an id that isn't waiting.
  */
+const landedListeners = new Set<(gift: Gift) => void>()
+
+/**
+ * Calls `fn` with each gift as it lands on the save (the gift box's, a mini
+ * game's prize), for what a gift brings outside the save: a gem shop look is
+ * the account's (`gems.ts` reads its wardrobe again once the save went up).
+ * Returns the unsubscribe.
+ */
+export const onGiftLanded = (fn: (gift: Gift) => void) => {
+  landedListeners.add(fn)
+  return () => void landedListeners.delete(fn)
+}
+
 export const openGift = (id: string): GiftOutcome | null => {
   const gift = giftInbox().find((g) => g.id === id)
   if (!gift) return null
   const out = applyGift(loadSave(), gift)
   if (out.status === 'wait') return out
-  if (out.status === 'applied') writeSave(out.save)
+  if (out.status === 'applied') {
+    writeSave(out.save)
+    landedListeners.forEach((fn) => fn(gift))
+  }
   setInbox(inbox.filter((g) => g.id !== id))
   // The game's own gifts aren't the API's to claim.
   if (!isGameGift(id)) void claimGifts([id])
@@ -603,7 +619,10 @@ export const openGift = (id: string): GiftOutcome | null => {
 export const landGifts = (gifts: readonly Gift[], how: 'claim' | 'local'): { gift: Gift; hatch: Hatch | null }[] => {
   const out = gifts.map((gift) => {
     const res = applyGift(loadSave(), gift)
-    if (res.status === 'applied') writeSave(res.save)
+    if (res.status === 'applied') {
+      writeSave(res.save)
+      landedListeners.forEach((fn) => fn(gift))
+    }
     return { gift, res }
   })
   setInbox([...inbox.filter((g) => !out.some((o) => o.gift.id === g.id && o.res.status !== 'wait')), ...out.filter((o) => o.res.status === 'wait').map((o) => o.gift)])

@@ -15,7 +15,7 @@ import { isPollOptionOf, type PollKind } from '../../src/data/supporters'
 import { brasiliaDay, isDayKey } from '../../src/game/day'
 import { parseDonationAmount } from '../../src/game/festival'
 import { bundleOnSale, isFree, onSale, type GemBuyResponse } from '../../src/game/gems'
-import { isSkinBundleId } from '../../src/data/skinCatalog'
+import { isBundleId } from '../../src/data/lookBundles'
 import { isDifficulty } from '../../src/game/difficulty'
 import { halloweenAt } from '../../src/game/halloween'
 import { parseHandlePrefix, parsePresenceUpdate, parseRoomCode } from '../../src/game/friends'
@@ -692,7 +692,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
 
   app.post('/gems/bundle', auth, smallBody, async (c) => {
     const body = await json(c)
-    const id = isRecord(body) && isSkinBundleId(body.id) ? body.id : null
+    const id = isRecord(body) && isBundleId(body.id) ? body.id : null
     if (!id || !bundleOnSale(id, brasiliaDay(new Date()))) return c.json({ error: 'not sold' }, 404)
     if (!gems.takeBuy(c.var.userId)) return c.json({ error: 'too many buys' }, 429)
     const bought = await gems.buyBundle(c.var.userId, id)

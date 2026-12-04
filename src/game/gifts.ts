@@ -63,6 +63,13 @@ export type GiftContent =
   | { kind: 'shadow'; family: HatchlingId }
   /** The Shadow Serum, from the same counter: the Purified `id` turns back into a Shadow (`reshadow`); one not Purified by then changes nothing. */
   | { kind: 'reshadow'; id: PlayableId }
+  /**
+   * A gem shop look (`data/cosmetics.ts`: a hat, a trail, a title… one never sold, or any other), the account's from then on.
+   * Nothing of it is kept in the save: the API owns it for the account as it sees the gift opened (`giftedLooks` in
+   * `game/gems.ts`, on the save's next push), so a guest's waits for the account. A plain id here, so the simulation's
+   * modules never reach the catalog (`coop/simBuild.ts`): whoever reads it checks it (`isCosmeticId`).
+   */
+  | { kind: 'cosmetic'; id: string }
 
 export type GiftKind = GiftContent['kind']
 
@@ -147,6 +154,9 @@ const MAX_BAG = 20
 /** Gift ids are the API's uuids; anything longer than this isn't one. */
 const MAX_ID = 64
 
+/** A look's id as a gift carries it: a catalog key's shape (the catalog itself is the reader's to check). */
+const LOOK_ID = /^[A-Za-z][A-Za-z0-9]{0,39}$/
+
 const isOneOf = <T extends string>(v: unknown, ids: readonly T[]): v is T => ids.some((id) => id === v)
 
 const FESTIVAL_IDS: readonly FestivalId[] = FESTIVALS.map((f) => f.id)
@@ -200,6 +210,8 @@ export const parseGiftContent = (v: unknown): GiftContent | null => {
       return isOneOf(v.family, HATCHLING_IDS) ? { kind: 'shadow', family: v.family } : null
     case 'reshadow':
       return isPlayable(v.id) ? { kind: 'reshadow', id: v.id } : null
+    case 'cosmetic':
+      return typeof v.id === 'string' && LOOK_ID.test(v.id) ? { kind: 'cosmetic', id: v.id } : null
     default:
       return null
   }
@@ -292,7 +304,8 @@ const wear = (style: StyleSave, ref: StyleRef): StyleSave => {
  * The content on the save, with the hatch to show if it was one. Titles and
  * styles are worn right away; a ribbon joins the day's; a shiny pick leaves
  * its ticket (under the gift's `id`) for the player to spend; a companion
- * walks along from the next run; Bag items wait in the Bag.
+ * walks along from the next run; Bag items wait in the Bag; a look goes to
+ * the account's wardrobe (the API's, `giftedLooks`).
  */
 const give = (save: Save, content: GiftContent, id: string): { save: Save; hatch: Hatch | null } => {
   switch (content.kind) {
@@ -330,6 +343,9 @@ const give = (save: Save, content: GiftContent, id: string): { save: Save; hatch
     }
     case 'reshadow':
       return { save: { ...save, shadows: reshadow(save.shadows, content.id) }, hatch: null }
+    case 'cosmetic':
+      // The look is the account's, not the save's: the gift's id on the save is what the API grants it from.
+      return { save, hatch: null }
   }
 }
 

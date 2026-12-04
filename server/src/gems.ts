@@ -1,7 +1,7 @@
 import type { TransactionSql } from 'postgres'
 import { isCosmeticId, type Look, type CosmeticId } from '../../src/data/cosmetics'
 import { GEM_CHECKOUT, GEM_PACK_IDS, GEM_PLAY, oncePack, type GemMarket, type GemPackId } from '../../src/data/gems'
-import type { SkinBundleId } from '../../src/data/skinCatalog'
+import type { BundleId } from '../../src/data/lookBundles'
 import {
   bundleMissing,
   bundlePrice,
@@ -280,7 +280,7 @@ export const gemStore = (sql: Sql) => {
      * it brings, so a double click lands once (the second finds them owned).
      * `owned` once it holds them all, `gems` when the balance is short.
      */
-    buyBundle: (userId: string, id: SkinBundleId): Promise<BuyOutcome> =>
+    buyBundle: (userId: string, id: BundleId): Promise<BuyOutcome> =>
       sql.begin(async (tx) => {
         await tx`insert into users (id) values (${userId}) on conflict (id) do nothing`
         const [u] = await tx<{ gems: number }[]>`select gems from users where id = ${userId} for update`

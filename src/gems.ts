@@ -1,4 +1,4 @@
-import { accountState, accountsEnabled, accountUserId, API_URL } from './account'
+import { accountState, accountsEnabled, accountUserId, API_URL, onAccountChange, onGiftLanded } from './account'
 import { track } from './analytics'
 import { apiCall } from './api'
 import { equip, ownedOnly, sameLook } from './arena/gemShop'
@@ -11,7 +11,7 @@ import { locale } from './i18n'
 import { isRecord } from './game/parse'
 import { setLocalLook } from './render/looks'
 import type { WireLook } from './net/protocol'
-import type { SkinBundleId } from './data/skinCatalog'
+import type { BundleId } from './data/lookBundles'
 
 /**
  * The Arena's gem shop through the API (`server/`): the balance, what the
@@ -80,6 +80,14 @@ export const stageGems = (patch: { balance?: number; own?: readonly CosmeticId[]
   // As the API answers it: the look leaves the locked out.
   f.status = { ...status, look: ownedOnly(status.look, wearableSet(status)) }
   remember(f.status)
+}
+
+/** Dev, faking: the wardrobe holds exactly `ids` (the look keeps what's still owned), to stage a shop as an account with those sees it. */
+export const stageWardrobe = (ids: readonly CosmeticId[]) => {
+  if (!fake) fakeGems(true)
+  const status = { ...fake!.status, owned: [...ids], locked: [] }
+  fake!.status = { ...status, look: ownedOnly(status.look, wearableSet(status)) }
+  remember(fake!.status)
 }
 
 /** Dev, faking: a run's report brought `n` gems (the results' gem line, `ps.gems('run', n)`): they land as the API's would. */
@@ -264,6 +272,40 @@ export const fetchGems = async (): Promise<GemsStatus | null> => {
   return knownGems()
 }
 
+/* ---------------- Looks that come as gifts ---------------- */
+
+/** The looks gifts brought that the wardrobe hasn't shown yet, and how many times it was asked for them. */
+const awaited = new Set<CosmeticId>()
+let asked = 0
+
+/** Reads of the wardrobe at most for a gift's look (a sync already on its way ends before the gift's own). */
+const GIFT_READS = 4
+
+/**
+ * A look that came as a gift (`cosmetic`, `game/gifts.ts`) is the account's
+ * once the save goes up (the API grants it on the push): each sync that
+ * ends while one is awaited reads the wardrobe again, until it's there.
+ * Faking, it joins the made-up wardrobe at once.
+ */
+onGiftLanded((gift) => {
+  const id = gift.content.kind === 'cosmetic' ? gift.content.id : null
+  if (!isCosmeticId(id)) return
+  if (fake) {
+    if (!fake.status.owned.includes(id)) fake.status = { ...fake.status, owned: [...fake.status.owned, id] }
+    return notify()
+  }
+  awaited.add(id)
+  asked = 0
+})
+
+onAccountChange((s) => {
+  if (awaited.size === 0 || s.kind !== 'signedIn' || s.sync !== 'synced') return
+  if (++asked > GIFT_READS) return awaited.clear()
+  void fetchGems().then((status) => {
+    for (const id of status?.owned ?? []) awaited.delete(id)
+  })
+})
+
 /** `staged`: faking, the checkout's ref, back at once in the page (null for a real one, which leaves for `url`). */
 export type CheckoutOpened = { ok: true; url: string; staged: string | null } | { ok: false; why: GemCheckoutRefusal | 'busy' | 'banned' | 'offline' }
 
@@ -345,10 +387,10 @@ export const buyCosmetic = async (id: CosmeticId): Promise<Bought> => {
 }
 
 /**
- * `POST /gems/bundle`: buys a skin bundle (the skins the account lacks, for
+ * `POST /gems/bundle`: buys a bundle (the items the account lacks, for
  * what they cost it now, `bundlePrice`). As `buyCosmetic` answers.
  */
-export const buyBundle = async (id: SkinBundleId): Promise<Bought> => {
+export const buyBundle = async (id: BundleId): Promise<Bought> => {
   const was = knownGems()
   const price = bundlePrice(id, ownedSet(was)) ?? 0
   const bought = (n: number) => track('bundle_buy', { id, price, items: n })
