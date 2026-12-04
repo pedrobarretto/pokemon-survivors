@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHRISTMAS } from '../data/christmas'
 import { christmasDaysLeft, christmasPhase, christmasShows, christmasStanding, daysToChristmas, isChristmasDay, isChristmasNight, isWinterDay, secondWeekOpen, snowDepth } from './christmas'
-import { mergeChristmas, parseChristmas, presentsLeft } from './christmasSave'
+import { mergeChristmas, NO_CHRISTMAS, parseChristmas, presentsLeft } from './christmasSave'
 import { addDays } from './day'
 import { EMPTY_SAVE, parseSaveData } from './meta'
 import { applyPush, mergeSaves } from './sync'
@@ -69,27 +69,30 @@ describe('the Natal calendar', () => {
 })
 
 describe('the save’s side of Natal', () => {
+  /** A side with only its presents set: the rest as an empty save has it. */
+  const side = (presents: number, spent: number) => ({ ...NO_CHRISTMAS, presents, spent })
+
   it('parses untrusted data: whole counts, spending never past what was earned, an older save empty', () => {
-    expect(parseChristmas(undefined)).toEqual({ presents: 0, spent: 0, hunted: [] })
-    expect(parseChristmas({ presents: 120.7, spent: 500, hunted: 'no' })).toEqual({ presents: 120, spent: 120, hunted: [] })
-    expect(parseChristmas({ presents: -3, spent: 'x', hunted: ['notABoss'] })).toEqual({ presents: 0, spent: 0, hunted: [] })
+    expect(parseChristmas(undefined)).toEqual(NO_CHRISTMAS)
+    expect(parseChristmas({ presents: 120.7, spent: 500, hunted: 'no' })).toEqual(side(120, 120))
+    expect(parseChristmas({ presents: -3, spent: 'x', hunted: ['notABoss'] })).toEqual(NO_CHRISTMAS)
     expect(parseSaveData({ version: 1 }).christmas).toEqual(EMPTY_SAVE.christmas)
   })
 
   it('merges two devices by the larger count earned and the larger spending, never adding them up', () => {
-    const merged = mergeChristmas({ presents: 300, spent: 40, hunted: [] }, { presents: 180, spent: 150, hunted: [] })
-    expect(merged).toEqual({ presents: 300, spent: 150, hunted: [] })
+    const merged = mergeChristmas(side(300, 40), side(180, 150))
+    expect(merged).toEqual(side(300, 150))
     expect(presentsLeft(merged)).toBe(150)
-    expect(presentsLeft({ presents: 10, spent: 30, hunted: [] })).toBe(0)
+    expect(presentsLeft(side(10, 30))).toBe(0)
   })
 
   it('goes through the API’s parse, push and merge', () => {
-    const device = { ...EMPTY_SAVE, christmas: { presents: 900, spent: 300, hunted: [] } }
+    const device = { ...EMPTY_SAVE, christmas: side(900, 300) }
     const pushed = parseSaveData(JSON.parse(JSON.stringify(device)))
     expect(pushed.christmas).toEqual(device.christmas)
-    const account = { ...EMPTY_SAVE, christmas: { presents: 1_200, spent: 100, hunted: [] } }
-    expect(mergeSaves(account, pushed).christmas).toEqual({ presents: 1_200, spent: 300, hunted: [] })
+    const account = { ...EMPTY_SAVE, christmas: side(1_200, 100) }
+    expect(mergeSaves(account, pushed).christmas).toEqual(side(1_200, 300))
     // Another device pushed in between (`base` behind the stored revision): both sides merge.
-    expect(applyPush({ save: account, revision: 3, build: null }, { save: pushed, base: 2, build: null }).save.christmas).toEqual({ presents: 1_200, spent: 300, hunted: [] })
+    expect(applyPush({ save: account, revision: 3, build: null }, { save: pushed, base: 2, build: null }).save.christmas).toEqual(side(1_200, 300))
   })
 })

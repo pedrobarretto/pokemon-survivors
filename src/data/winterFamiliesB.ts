@@ -4,8 +4,9 @@ import { line2, type HatchlingDef } from './playableLines'
  * Natal 2026's second batch of families, each with a mechanic of its own
  * (`game/winterKitBRules.ts` has the numbers, `game/winterKitBSystem.ts` runs
  * them on `Player.kitWB`), a signature in `game/winterKitBMoves.ts` and its
- * words in `i18n/winterFamiliesB.ts`. No egg brings them (`egg: 'found'`): the
- * event's economy decides the way in (the Ovo de Natal or the Safári de Natal).
+ * words in `i18n/winterFamiliesB.ts`. Chingling hatches from the Ovo de Natal
+ * alone (`EGG_TIERS.christmas`, Delibird's stall); no egg brings the other
+ * three (`egg: 'found'`): theirs is the Safári de Natal.
  *
  * - Chingling leaves a bell where it casts: bells near each other resonate,
  *   tolling harder, and all of them answer its Uproar.
@@ -18,7 +19,7 @@ import { line2, type HatchlingDef } from './playableLines'
  */
 export const WINTER_FAMILIES_B = {
   chingling: {
-    name: 'Chingling', color: '#f0d048', egg: 'found', stats: { area: 0.08, maxHp: -10, speed: 2 }, signature: 'uproar',
+    name: 'Chingling', color: '#f0d048', egg: 'christmas', stats: { area: 0.08, maxHp: -10, speed: 2 }, signature: 'uproar',
     learnset: [['uproar', 'psyshock', 'disarmingVoice', 'futureSight'], ['magicCoat', 'hex', 'shockWave', 'dreamEater', 'solarBeam']],
     line: line2(['Chingling', 433, ['psychic']], ['Chimecho', 358, ['psychic']], { maxHp: 40, might: 0.2, area: 0.1 }),
   },
