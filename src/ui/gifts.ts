@@ -20,7 +20,8 @@ import type { Hatch } from '../game/eggs'
 import type { Gift, StyleRef } from '../game/gifts'
 import { companionForm } from '../game/supporters'
 import { supportWords } from '../i18n/natal/apoiadores'
-import { formatDay, formatPokeDollars, formatPokeDollarsShort, t } from '../i18n'
+import { economyWords } from '../i18n/natal/economy'
+import { formatDay, formatNumber, formatPokeDollars, formatPokeDollarsShort, t } from '../i18n'
 import { bagIcon, coinIcon, eggIcon, giftIcon, itemArt, medalIcon, ribbonIcon, sparkleIcon } from '../render/art'
 import { manaphyEggIcon } from '../render/manaphyEggArt'
 import { styleThumb } from '../render/card'
@@ -114,6 +115,10 @@ export const reasonLine = (gift: Gift) => {
       return t().gifts.halloweenSupport
     case 'christmasSupport':
       return supportWords().gift
+    case 'christmasGoal':
+      return economyWords().gifts.goal(r.stage)
+    case 'christmasSack':
+      return economyWords().gifts.sack(formatNumber(r.presents))
     case 'ghostHunt':
       return t().gifts.ghostHunt
     case 'loyalty':

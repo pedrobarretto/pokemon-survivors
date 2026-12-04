@@ -123,7 +123,7 @@ const pt = wordsOf(
       iceSpinner: 'Investe girando contra o inimigo mais próximo, com a bola de neve na frente. Uma bola cheia estoura onde acerta.',
       bodyPress: 'Ergue o corpo todo e cai: um impacto à sua volta, mais forte a cada placa de gelo.',
     },
-    where: everyFamily('Só no *Evento de Natal*.'),
+    where: { ...everyFamily('Só no *Evento de Natal*.'), chingling: 'Só sai do *Ovo de Natal*, que o Delibird vende na praça durante o evento de Natal.' },
   },
 )
 
@@ -158,7 +158,7 @@ const en = wordsOf(
       iceSpinner: 'A spinning charge into the nearest foe, snowball first. A full snowball bursts where it lands.',
       bodyPress: 'Heaves its whole body up and drops: a slam around you, harder for each ice plate.',
     },
-    where: everyFamily('Only in the *Christmas Event*.'),
+    where: { ...everyFamily('Only in the *Christmas Event*.'), chingling: 'Only hatches from the *Christmas Egg*, which Delibird sells at the plaza during the Christmas event.' },
   },
 )
 
@@ -193,7 +193,7 @@ const es = wordsOf(
       iceSpinner: 'Embiste girando contra el enemigo más cercano, con la bola de nieve al frente. Una bola llena estalla donde acierta.',
       bodyPress: 'Levanta todo el cuerpo y cae: un impacto a tu alrededor, más fuerte por cada placa de hielo.',
     },
-    where: everyFamily('Solo en el *Evento de Navidad*.'),
+    where: { ...everyFamily('Solo en el *Evento de Navidad*.'), chingling: 'Solo sale del *Huevo de Navidad*, que Delibird vende en la plaza durante el evento de Navidad.' },
   },
 )
 
@@ -228,7 +228,7 @@ const fr = wordsOf(
       iceSpinner: 'Charge en tournoyant sur l’ennemi le plus proche, boule de neige en tête. Une boule pleine éclate là où elle touche.',
       bodyPress: 'Soulève tout son corps et retombe : un choc autour de toi, plus fort à chaque plaque de glace.',
     },
-    where: everyFamily('Seulement pendant l’*Événement de Noël*.'),
+    where: { ...everyFamily('Seulement pendant l’*Événement de Noël*.'), chingling: 'N’éclot que de l’*Œuf de Noël*, que Delibird vend sur la place pendant l’événement de Noël.' },
   },
 )
 
@@ -263,7 +263,7 @@ const zh = wordsOf(
       iceSpinner: '推著雪球旋轉衝向最近的敵人。滿的雪球會在命中處炸開。',
       bodyPress: '抬起整個身體再壓下：衝擊你周圍，每有一塊冰板就更強。',
     },
-    where: everyFamily('只在*聖誕活動*期間。'),
+    where: { ...everyFamily('只在*聖誕活動*期間。'), chingling: '只會從*聖誕蛋*孵出，由 Delibird 在聖誕活動期間於廣場販售。' },
   },
 )
 

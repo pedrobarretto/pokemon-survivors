@@ -8,8 +8,8 @@ import { WINTER_KIT_A_UPGRADES } from '../game/winterKitAUpgrades'
  * The words of Natal 2026's first batch of families
  * (`data/winterFamiliesA.ts`), a table per language (`pt` is the reference).
  * Each language's file spreads its `blurbs` and `moves` in; the partner
- * select's locked card reads `where` (`ui/research.ts`), a placeholder until
- * the event's economy says where each family comes from. A move's level-up
+ * select's locked card reads `where` (`ui/research.ts`): Delibird from the
+ * Saco do Delibird, the other three from the Ovo de Natal. A move's level-up
  * lines are built from its steps' numbers (`game/winterKitAUpgrades.ts`), so
  * the five languages stay in step with the data.
  */
@@ -122,10 +122,10 @@ const pt = wordsOf(
       headbutt: 'Com a Ice Face, uma cabeçada pesada do bloco de gelo que pode congelar. Sem ela, duas bicadas rápidas.',
     },
     where: {
-      delibird: 'Só no *evento de Natal*.',
-      stantler: 'Só no *evento de Natal*.',
-      vanillite: 'Só no *evento de Natal*.',
-      eiscue: 'Só no *evento de Natal*.',
+      delibird: 'Um prêmio do *Saco do Delibird*: junte presentes nas runs do evento de Natal.',
+      stantler: 'Só sai do *Ovo de Natal*, que o Delibird vende na praça durante o evento de Natal.',
+      vanillite: 'Só sai do *Ovo de Natal*, que o Delibird vende na praça durante o evento de Natal.',
+      eiscue: 'Só sai do *Ovo de Natal*, que o Delibird vende na praça durante o evento de Natal.',
     },
   },
 )
@@ -162,10 +162,10 @@ const en = wordsOf(
       headbutt: 'With the Ice Face, a heavy blow of the ice block that may freeze. Without it, two quick pecks.',
     },
     where: {
-      delibird: 'Only in the *Christmas event*.',
-      stantler: 'Only in the *Christmas event*.',
-      vanillite: 'Only in the *Christmas event*.',
-      eiscue: 'Only in the *Christmas event*.',
+      delibird: 'A prize of *Delibird’s Sack*: collect presents in the Christmas event’s runs.',
+      stantler: 'Only hatches from the *Christmas Egg*, which Delibird sells at the plaza during the Christmas event.',
+      vanillite: 'Only hatches from the *Christmas Egg*, which Delibird sells at the plaza during the Christmas event.',
+      eiscue: 'Only hatches from the *Christmas Egg*, which Delibird sells at the plaza during the Christmas event.',
     },
   },
 )
@@ -202,10 +202,10 @@ const es = wordsOf(
       headbutt: 'Con la Ice Face, un cabezazo pesado del bloque de hielo que puede congelar. Sin ella, dos picotazos rápidos.',
     },
     where: {
-      delibird: 'Solo en el *evento de Navidad*.',
-      stantler: 'Solo en el *evento de Navidad*.',
-      vanillite: 'Solo en el *evento de Navidad*.',
-      eiscue: 'Solo en el *evento de Navidad*.',
+      delibird: 'Un premio del *Saco de Delibird*: junta regalos en las partidas del evento de Navidad.',
+      stantler: 'Solo sale del *Huevo de Navidad*, que Delibird vende en la plaza durante el evento de Navidad.',
+      vanillite: 'Solo sale del *Huevo de Navidad*, que Delibird vende en la plaza durante el evento de Navidad.',
+      eiscue: 'Solo sale del *Huevo de Navidad*, que Delibird vende en la plaza durante el evento de Navidad.',
     },
   },
 )
@@ -242,10 +242,10 @@ const fr = wordsOf(
       headbutt: 'Avec l’Ice Face, un lourd coup du bloc de glace qui peut geler. Sans elle, deux coups de bec rapides.',
     },
     where: {
-      delibird: 'Uniquement pendant l’*événement de Noël*.',
-      stantler: 'Uniquement pendant l’*événement de Noël*.',
-      vanillite: 'Uniquement pendant l’*événement de Noël*.',
-      eiscue: 'Uniquement pendant l’*événement de Noël*.',
+      delibird: 'Un prix du *Sac de Delibird* : ramassez des cadeaux dans les parties de l’événement de Noël.',
+      stantler: 'N’éclot que de l’*Œuf de Noël*, que Delibird vend sur la place pendant l’événement de Noël.',
+      vanillite: 'N’éclot que de l’*Œuf de Noël*, que Delibird vend sur la place pendant l’événement de Noël.',
+      eiscue: 'N’éclot que de l’*Œuf de Noël*, que Delibird vend sur la place pendant l’événement de Noël.',
     },
   },
 )
@@ -282,10 +282,10 @@ const zh = wordsOf(
       headbutt: '有Ice Face時，用冰塊重重撞擊，可能冰凍敵人。沒有時，快速啄兩下。',
     },
     where: {
-      delibird: '只在*聖誕活動*期間出現。',
-      stantler: '只在*聖誕活動*期間出現。',
-      vanillite: '只在*聖誕活動*期間出現。',
-      eiscue: '只在*聖誕活動*期間出現。',
+      delibird: '*Delibird的禮物袋*的獎勵：在聖誕活動的冒險中收集禮物。',
+      stantler: '只會從*聖誕蛋*孵出，由 Delibird 在聖誕活動期間於廣場販售。',
+      vanillite: '只會從*聖誕蛋*孵出，由 Delibird 在聖誕活動期間於廣場販售。',
+      eiscue: '只會從*聖誕蛋*孵出，由 Delibird 在聖誕活動期間於廣場販售。',
     },
   },
 )

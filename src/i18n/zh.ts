@@ -1875,7 +1875,7 @@ export const zh: Messages = {
       duplicate: (coins) => `重複時：${coins}。`,
       stock: '只在女巫之夜販售（明年再見）。孵化器放得下多少就能買多少。',
       candies: (n) => `你有${n}顆糖果可以花：糖果罐仍會把每一顆算進獎勵。`,
-      blocks: { closed: '已關閉', full: '孵化器已滿', poor: '₽不足' },
+      blocks: { closed: '已關閉', full: '孵化器已滿', soldOut: '今日已售完', poor: '₽不足' },
     },
     loyalty: {
       intro: (n) => `集點卡：${n}個印章 · 每天來訪可得一個`,
@@ -2764,7 +2764,7 @@ export const zh: Messages = {
     },
   },
   eggs: {
-    tiers: { common: '普通蛋', rare: '稀有蛋', ultra: '超稀有蛋', friend: '友情蛋', haunted: '鬧鬼蛋', kecleon: 'Kecleon蛋', kecleonShiny: '異色Kecleon蛋', fossil: '化石蛋', found: '邂逅', dig: '礦坑挖掘化石', ...REGIONAL_WORDS.zh.tiers },
+    tiers: { common: '普通蛋', rare: '稀有蛋', ultra: '超稀有蛋', friend: '友情蛋', haunted: '鬧鬼蛋', kecleon: 'Kecleon蛋', kecleonShiny: '異色Kecleon蛋', christmas: '聖誕蛋', fossil: '化石蛋', found: '邂逅', dig: '礦坑挖掘化石', ...REGIONAL_WORDS.zh.tiers },
     found: (egg) => `你找到了一顆*${egg}*！已放進孵化器。`,
     foundFull: (egg, coins) => `你找到了一顆*${egg}*！孵化器和等候隊列都滿了，所以會變成*${coins}*。`,
     foundQueued: (egg) => `你找到了一顆*${egg}*！孵化器已滿，所以它會排隊等候。`,

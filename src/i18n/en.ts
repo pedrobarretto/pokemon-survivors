@@ -1876,7 +1876,7 @@ export const en: Messages = {
       duplicate: (coins) => `Duplicate: ${coins}.`,
       stock: 'Only on Halloween Night (back next year). Take as many as your incubator holds.',
       candies: (n) => `You have ${n} candies to spend: the jar still counts them all for its prizes.`,
-      blocks: { closed: 'Closed', full: 'Incubator full', poor: 'Need ₽' },
+      blocks: { closed: 'Closed', full: 'Incubator full', soldOut: 'Sold out today', poor: 'Need ₽' },
     },
     loyalty: {
       intro: (n) => `Loyalty card: ${n} ${n === 1 ? 'stamp' : 'stamps'} · one per day you visit`,
@@ -2766,7 +2766,7 @@ export const en: Messages = {
     },
   },
   eggs: {
-    tiers: { common: 'Common Egg', rare: 'Rare Egg', ultra: 'Ultra Rare Egg', friend: 'Friendship Egg', haunted: 'Haunted Egg', kecleon: 'Kecleon Egg', kecleonShiny: 'Shiny Kecleon Egg', fossil: 'Fossil Egg', found: 'Encounter', dig: 'Mine Dig Fossil', ...REGIONAL_WORDS.en.tiers },
+    tiers: { common: 'Common Egg', rare: 'Rare Egg', ultra: 'Ultra Rare Egg', friend: 'Friendship Egg', haunted: 'Haunted Egg', kecleon: 'Kecleon Egg', kecleonShiny: 'Shiny Kecleon Egg', christmas: 'Christmas Egg', fossil: 'Fossil Egg', found: 'Encounter', dig: 'Mine Dig Fossil', ...REGIONAL_WORDS.en.tiers },
     found: (egg) => `You found a *${egg}*! It goes to the incubator.`,
     foundFull: (egg, coins) => `You found a *${egg}*! The incubator and the line are full, so it will become *${coins}*.`,
     foundQueued: (egg) => `You found a *${egg}*! The incubator is full, so it waits in line.`,
