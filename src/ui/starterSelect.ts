@@ -16,6 +16,7 @@ import { beastBallIcon } from '../render/ultraArt'
 import { rushOpen } from '../game/rush'
 import { openRushSheet, rushBanner, rushPool } from './rush'
 import { brasiliaDay } from '../game/day'
+import { familyShown } from '../game/eventFamilies'
 import { claimOpen, festivalById, festivalEnd, shownLegends } from '../game/festival'
 import { eventStanding as legendEventStanding, LEGEND_EVENTS } from '../game/eventLegends'
 import { kyuremWords } from '../i18n/natal/kyurem'
@@ -103,9 +104,6 @@ const EGG_SECTIONS: readonly { region: RegionId | null; ids: readonly HatchlingI
   ...REGION_IDS.map((region) => ({ region, ids: HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === region) })),
 ].filter((section) => section.ids.length > 0)
 
-/** The Eggs tab's families in grid order (the sections one after another): what its arrows walk. */
-const EGG_ORDER = EGG_SECTIONS.flatMap((section) => section.ids)
-
 /** The roster's tabs, in Tab / E order: the starters, the egg families and the legends (Legend mode). */
 const TABS = ['starters', 'eggs', 'legends'] as const
 
@@ -166,6 +164,10 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   let tab: Tab = legendRoom ? 'legends' : (opts.tab ?? (tabs.includes(tabOf(initial)) ? tabOf(initial) : 'starters'))
   /** Each tab remembers its own cursor, so switching back lands where it was. */
   const firstHatched = HATCHLING_IDS.find((id) => save.hatched[id]) ?? HATCHLING_IDS[0]!
+  // An event's families show locked only on its days (`familyShown`): the tab's sections, order and count leave the others out.
+  const eggDay = brasiliaDay(today())
+  const eggSections = EGG_SECTIONS.map((s) => ({ ...s, ids: s.ids.filter((id) => familyShown(id, save.hatched[id] !== undefined, eggDay)) })).filter((s) => s.ids.length > 0)
+  const eggOrder = eggSections.flatMap((s) => s.ids)
   // A festival legend stays out of the tab until its festival is announced (`legendShown`).
   const legendIds = shownLegends(brasiliaDay(today())).filter((id) => !legendRoom || unlocked(id))
   /** The legends' grid and, under their own heading, the Ultra Beasts' (`ULTRA_LEGENDS`). */
@@ -350,7 +352,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   const owned = HATCHLING_IDS.filter((id) => save.hatched[id])
   const tabButtons = {
     starters: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('starters') }, m.partner.starters, h('small', {}, `${STARTER_IDS.length}`)),
-    eggs: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('eggs') }, m.eggs.tab, h('small', {}, `${owned.length}/${HATCHLING_IDS.length}`)),
+    eggs: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('eggs') }, m.eggs.tab, h('small', {}, `${owned.length}/${eggOrder.length}`)),
     legends: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('legends') }, m.legend.tab, h('small', {}, `${capturedCount(save.legends, legendIds)}/${legendIds.length}`)),
   } satisfies Record<Tab, HTMLElement>
 
@@ -392,7 +394,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
       h('span', {}, t().travel.forms(t().travel.regions[region])),
       h('small', {}, `${ids.filter((id) => save.hatched[id]).length}/${ids.length}`),
     )
-  const eggGrid = h('div', { class: 'partner-egg-grid' }, ...EGG_SECTIONS.flatMap((s) => [s.region && regionHead(s.region, s.ids), ...s.ids.map(eggCell)]))
+  const eggGrid = h('div', { class: 'partner-egg-grid' }, ...eggSections.flatMap((s) => [s.region && regionHead(s.region, s.ids), ...s.ids.map(eggCell)]))
   const ready = save.eggs.filter(isReady).length
   const openIncubator = () => (playSfx('select'), later(actions.incubator))
   const eggsPane = h(
@@ -875,10 +877,10 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   const step = (dir: Step) => {
     if (tab === 'eggs') {
       const cols = getComputedStyle(eggGrid).gridTemplateColumns.split(' ').length || 1
-      const next = stepSections(EGG_ORDER.indexOf(cursor.eggs), dir, cols, EGG_SECTIONS.map((section) => section.ids.length))
+      const next = stepSections(eggOrder.indexOf(cursor.eggs), dir, cols, eggSections.map((section) => section.ids.length))
       if (next === 'above') return setTab('starters')
       if (next === 'below') return tabs.includes('legends') ? setTab('legends') : undefined
-      return select(EGG_ORDER[next]!)
+      return select(eggOrder[next]!)
     }
     if (tab === 'legends') {
       // The Ultra Beasts' grid sits under the legends': ↓ off the legends' last row goes into it, ↑ off its first comes back.

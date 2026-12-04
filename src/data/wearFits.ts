@@ -443,6 +443,13 @@ export const WEAR_FITS: Partial<Record<FitKey, SpeciesFit>> = {
   '1017:wellspringTera': { no: ['head'] },
   '1017:hearthflameTera': { no: ['head'] },
   '1017:cornerstoneTera': { no: ['head'] },
+  // Natal 2026's families (data/winterFamiliesA.ts), `fit-check` 12-04.
+  // Natal 2026's families (data/winterFamiliesA.ts), `fit-check` 12-04: off where a quarter or more of the checks failed in a direction.
+  // Delibird's hats stay on in profile: the check counts the tufts of its brow as its face, and by eye the hats sit right over them.
+  582: { no: ['head:E'] }, // Vanillite: turned, its head is no taller than a hat's brim, which came down on its eye
+  584: { no: ['head:SE'] }, // Vanilluxe: turned a little, one hat lies across both heads and down on their faces
+  875: { no: ['head:SE'] }, // Eiscue: turned a little, the brim comes down the Ice Face's front, over its eyes
+  899: { no: ['head:E'] }, // Wyrdeer: turned, the hat lands among its antlers and over its face
   // The hats' fitting review (WAV-58): where the seat spanned the whole body or sat on the face.
   95: { rig: { S: { seat: [0, -11, -2], eyesAt: [[-6, 9], [5, 9]] }, SE: { seat: [2, -13, -11] }, E: { seat: [-3, -12, -9], eyesAt: [[3, 10]] } } }, // Onix: facing us its mouth's corners read as the eyes and the seat sat between its real ones; turned, no eye is found and the seat dropped onto its face: it goes on the head's top, under the horn
   484: { rig: { S: { seat: [0, 9, -21], eyesAt: [[-3, 8], [3, 8]] }, SE: { seat: [19, 4, -35], eyesAt: [[0, 8]] }, E: { seat: [13, 0, -24], eyesAt: [[4, 6]] }, NE: { seat: [7, -1, -13] }, N: { seat: [0, 3, -4] } }, no: ['back'] }, // Palkia: its own wings; a small head between its shoulder pearls and wings, which the seat spanned (a hat as wide as the whole body), and the pearls read as its eyes
