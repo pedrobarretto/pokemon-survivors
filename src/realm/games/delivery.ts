@@ -36,6 +36,9 @@ const STACK = { min: 9, more: 5 } as const
 /** How much street a phone held upright shows ahead of Delibird (px); a wide screen shows more, never less. */
 const AHEAD = 150
 
+/** How far behind the round's first chimney the last house already served stands (px): behind Delibird, however wide the screen. */
+const BEHIND = 150
+
 /** How long into the round the next chimney wears the marker that says when to let go (s). */
 const TEACH = 10
 
@@ -280,8 +283,10 @@ const start = (ctx: SoloCtx): GameRun => {
   const view = { w: 190, h: 320 }
   const sheet = gameSheet(ctx.stage, view, { x: 0, y: 0 })
   const line = (text: string, small = false) => h('p', small ? { class: 'mg-small' } : {}, text)
-  sheet.show('banner', [line(w$.hint), line(w$.hintMore, true)])
-  let said = 'hint'
+  let said = ''
+  /** The banner's height at the canvas's foot as last measured (game px), for the way the screen is held. */
+  let foot = 0
+  let dropped = false
 
   let clock = 0
   let played = 0
@@ -319,27 +324,39 @@ const start = (ctx: SoloCtx): GameRun => {
     ctx.brag(feat)
   }
 
-  /** Builds the street ahead up to `until`: a house per chimney (the first at `firstAt`), each one's walls ending where an alley parts it from the next. */
+  /** Stands a house on the street with its chimney at `x`: its walls start where an alley parts it from the last one, whose far wall was only a guess until now (and off the screen). */
+  const stand = (x: number, dy: number, kind: ChimneyKind, state: House['state']) => {
+    const last = street.at(-1)
+    const half = DELIVERY.chimneys[kind].half
+    let left = x - half - 8 - Math.floor(Math.random() * 16)
+    if (last) {
+      const lo = last.x + DELIVERY.chimneys[last.kind].half + 6
+      const split = lo + Math.floor(Math.random() * Math.max(1, x - half - 6 - lo))
+      last.right = split - 1
+      left = split + 2
+    }
+    street.push({ x, dy, kind, left, right: x + half + 24, stack: STACK.min + Math.floor(Math.random() * (STACK.more + 1)), wall: Math.floor(Math.random() * WALLS.length), state, at: -10 })
+  }
+
+  /**
+   * Builds the street ahead up to `until`: a house per chimney, the first at
+   * `firstAt`. Behind it stand the houses Delibird has already been to,
+   * their windows lit, so the round doesn't open on an empty lot.
+   */
   const build = (until: number, firstAt: number) => {
+    if (street.length === 0) {
+      const fall = () => DELIVERY.fall.min + Math.floor(Math.random() * (DELIVERY.fall.max - DELIVERY.fall.min + 1))
+      for (let back = 4; back >= 0; back--) stand(firstAt - BEHIND - back * 76, fall(), 'brick', 'served')
+    }
     for (;;) {
-      const last = street.at(-1)
-      if (last && last.x > until) return
+      const last = street.at(-1)!
+      if (last.x > until) return
       const next = nextChimney(played, sinceGold, goldAt, Math.random)
       if (next.kind === 'gold') {
         sinceGold = 0
         goldAt = goldEvery(Math.random())
       } else sinceGold += 1
-      const half = DELIVERY.chimneys[next.kind].half
-      const x = last ? last.x + next.gap : firstAt
-      let left = x - half - 8 - Math.floor(Math.random() * 16)
-      if (last) {
-        // The alley falls somewhere between the two chimneys; the last house's far wall was only a guess until now (and off the screen).
-        const lo = last.x + DELIVERY.chimneys[last.kind].half + 6
-        const split = lo + Math.floor(Math.random() * Math.max(1, x - half - 6 - lo))
-        last.right = split - 1
-        left = split + 2
-      }
-      street.push({ x, dy: next.dy, kind: next.kind, left, right: x + half + 24, stack: STACK.min + Math.floor(Math.random() * (STACK.more + 1)), wall: Math.floor(Math.random() * WALLS.length), state: 'open', at: 0 })
+      stand(last.state === 'served' && last.at < 0 ? firstAt : last.x + next.gap, next.dy, next.kind, 'open')
     }
   }
 
@@ -350,10 +367,21 @@ const start = (ctx: SoloCtx): GameRun => {
     falling.push({ t: 0, y: 0, wrap, out: null })
     wrap = (wrap + 1 + Math.floor(Math.random() * (WRAPS.length - 1))) % WRAPS.length
     playSfx('zip', 60)
-    if (said === 'hint') {
-      said = 'tips'
-      sheet.show('banner', [line(w$.gold), line(w$.streak, true)])
-    }
+    dropped = true
+  }
+
+  /**
+   * Says the banner's words for where the round stands: how to play until the
+   * first present, then what scores. Where the banner would cover the lowest
+   * chimneys (a phone held sideways), it only shows while the round counts in.
+   */
+  const say = (hgt: number) => {
+    const covers = hgt - foot < band.hold + DELIVERY.fall.max + STACK.min + STACK.more + 2
+    const state = ended !== null || (covers && clock >= COUNT_IN) ? 'none' : dropped ? 'tips' : 'hint'
+    if (state === said) return
+    said = state
+    if (state === 'none') return sheet.hide()
+    sheet.show('banner', state === 'hint' ? [line(w$.hint), line(w$.hintMore, true)] : [line(w$.gold), line(w$.streak, true)])
   }
 
   const miss = (x: number, y: number) => {
@@ -400,7 +428,6 @@ const start = (ctx: SoloCtx): GameRun => {
       ended += dt
       return
     }
-    build(road + view.w + 80, band.bird + Math.min(AHEAD - 20, view.w - band.bird - 20))
     if (clock < COUNT_IN) {
       if (clock - dt < 0.01 || Math.floor(clock / 0.9) !== Math.floor((clock - dt) / 0.9)) playSfx(clock >= 2.7 ? 'select' : 'tick')
       return
@@ -490,17 +517,21 @@ const start = (ctx: SoloCtx): GameRun => {
       ended = 0
       flash = 0.12
       playSfx('treeBell')
-      sheet.hide()
     }
   }
 
   const draw = (g: CanvasRenderingContext2D) => {
     const w = g.canvas.width
     const hgt = g.canvas.height
+    if (w > hgt !== view.w > view.h) foot = 0
     view.w = w
     view.h = hgt
     sheet.track()
     band = bandOf(w, hgt)
+    foot = Math.max(foot, hgt - sheet.free().h)
+    say(hgt)
+    // The street is built here, once the canvas's size is known (the first step comes before the first frame): the first chimney stands where this screen shows it coming.
+    if (ended === null) build(road + w + 80, band.bird + Math.min(AHEAD - 20, w - band.bird - 20))
     const horizon = band.hold + 40
     g.drawImage(skyArt(w, hgt, horizon), 0, 0)
     // The far town, slow.

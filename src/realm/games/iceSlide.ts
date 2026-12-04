@@ -779,8 +779,8 @@ const start = (ctx: SoloCtx): GameRun => {
 const fluid = (stageW: number, stageH: number) => {
   const dpr = window.devicePixelRatio || 1
   const tall = stageH >= stageW
-  // Upright: the pond's 160 px across, and its 208 with the HUD, the ↺ key and the banner. Sideways: the pond on its side, its HUD and the card.
-  const need = tall ? { w: 164, h: 280 } : { w: WIDE_KEEP + 112, h: 160 }
+  // Upright: the pond's 160 px edge to edge (a phone's 374 px of stage then takes it at 7/3), and its 208 with the HUD, the ↺ key and the banner. Sideways: the pond on its side, its HUD and the card.
+  const need = tall ? { w: 160, h: 280 } : { w: WIDE_KEEP + 112, h: 160 }
   const raw = Math.min(stageW / need.w, stageH / need.h, 4)
   const k = Math.max(1, Math.floor(raw * dpr) / dpr)
   return { w: Math.floor(stageW / k), h: Math.floor(stageH / k) }
