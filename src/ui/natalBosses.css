@@ -417,6 +417,24 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
+
+  /* The longest names (Abomasnow, Mamoswine, Baxcalibur) whole under their faces. */
+  .blizzard-pool {
+    padding: 6px 5px;
+  }
+
+  .blizzard-bosses {
+    gap: 3px;
+  }
+
+  .blizzard-boss {
+    padding: 4px 0 3px;
+  }
+
+  .blizzard-boss b {
+    font-size: 12px;
+    letter-spacing: -0.2px;
+  }
 }
 
 /* A narrow phone: smaller faces so five still fit a row. */
