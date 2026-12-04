@@ -1,0 +1,26 @@
+import { CHRISTMAS } from '../data/christmas'
+import type { HatchlingId } from '../data/hatchlings'
+import { WINTER_FAMILY_A_IDS } from '../data/winterFamiliesA'
+import { WINTER_FAMILY_B_IDS } from '../data/winterFamiliesB'
+import { isWinterDay } from './christmas'
+import type { DayKey } from './day'
+
+/**
+ * Families that belong to an event: outside its days the game shows them
+ * only to who has them, so before the event opens (and after its grace) the
+ * partner select, the incubator's count and the Ranking's filter are what
+ * they were. Shell rules over the day, never read by the simulation. A new
+ * event batch is a line in `EVENT_FAMILIES`.
+ */
+const EVENT_FAMILIES: readonly { ids: readonly HatchlingId[]; from: DayKey; locked: (day: DayKey) => boolean }[] = [
+  // Natal 2026 (`data/winterFamiliesA.ts`, `data/winterFamiliesB.ts`): locked cards from the opening through the grace.
+  { ids: [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS], from: CHRISTMAS.from, locked: isWinterDay },
+]
+
+const eventOf = (id: HatchlingId) => EVENT_FAMILIES.find((e) => e.ids.includes(id))
+
+/** Whether a family shows where the families are listed on `day`: always once owned; an event's, locked, only on its days. */
+export const familyShown = (id: HatchlingId, owned: boolean, day: DayKey) => owned || (eventOf(id)?.locked(day) ?? true)
+
+/** Whether the Ranking lists a family on `day`: an event's from its opening on (its runs stay on the boards after it). */
+export const familyRanked = (id: HatchlingId, day: DayKey) => day >= (eventOf(id)?.from ?? day)

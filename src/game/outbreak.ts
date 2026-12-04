@@ -3,6 +3,7 @@ import { hasShinySprite } from '../data/bodies'
 import { ENEMIES, type EnemyDef, type EnemyId } from '../data/enemies'
 import { brasiliaDay, dayNumber, previousDay, type DayKey } from './day'
 import { halloweenOutbreak } from './halloween'
+import { christmasOutbreak, CHRISTMAS_OUTBREAKS, outbreakFrom } from './christmasCast'
 import type { Roster } from './roster'
 
 /**
@@ -31,8 +32,8 @@ export const OUTBREAK_SPECIES: readonly EnemyId[] = (Object.keys(ENEMIES) as Ene
   })
   .sort((a, b) => ENEMIES[a].dex - ENEMIES[b].dex)
 
-/** Whether an untrusted value (a replay, the API's answer) names a species that can break out. */
-export const isOutbreakSpecies = (v: unknown): v is EnemyId => OUTBREAK_SPECIES.some((id) => id === v)
+/** Whether an untrusted value (a replay, the API's answer) names a species that can break out: a drawn one, or one an event's day names (Natal's Delibird is no basic). */
+export const isOutbreakSpecies = (v: unknown): v is EnemyId => OUTBREAK_SPECIES.some((id) => id === v) || CHRISTMAS_OUTBREAKS.some((id) => id === v)
 
 /** A seeded shuffle of the outbreak species: one cycle of days gives each one its day. */
 const cycleOrder = (cycle: number) => {
@@ -47,11 +48,12 @@ const cycleOrder = (cycle: number) => {
 
 /**
  * The outbreak of a Brasília day: the event's ghost on a Noite das Bruxas day
- * (`HALLOWEEN.outbreaks`), else the draw. Days walk through seeded cycles of
+ * (`HALLOWEEN.outbreaks`), the winter species of a Natal day
+ * (`CHRISTMAS_RUN.outbreaks`), else the draw. Days walk through seeded cycles of
  * every species, so none repeats within a cycle.
  */
 export const outbreakOf = (day: DayKey): EnemyId => {
-  const event = halloweenOutbreak(day)
+  const event = halloweenOutbreak(day) ?? christmasOutbreak(day)
   if (event) return event
   const n = dayNumber(day)
   const size = OUTBREAK_SPECIES.length
@@ -77,13 +79,17 @@ export const outbreakFits = (outbreak: EnemyId | null, startedAt: Date) => {
  * stage's heaviest species, so it's the most common Pokémon of the run.
  * Done after the draw, so the rest of the cast is the same either way. It
  * never runs or spits (a whole horde of runners would be no outbreak, and
- * a species that only sometimes spits would be hard to read).
+ * a species that only sometimes spits would be hard to read). A species above
+ * the outbreaks' tier (an event's, `outbreakFrom`) joins from the first stage
+ * that draws its tier.
  */
 export const withOutbreak = (roster: Roster, outbreak: EnemyId | null): Roster => {
   if (outbreak === null) return roster
+  const from = outbreakFrom(outbreak, OUTBREAK.tier)
   return {
     ...roster,
-    stages: roster.stages.map((pool) => {
+    stages: roster.stages.map((pool, i) => {
+      if (i < from) return pool
       const weight = Math.max(...pool.map(([, w]) => w))
       return [...pool.filter(([id]) => id !== outbreak), [outbreak, weight] as const]
     }),

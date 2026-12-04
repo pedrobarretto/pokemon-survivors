@@ -37,6 +37,7 @@ import * as dm from '../engine/dmath'
 import type { BiomeId } from '../data/biomes'
 import { biomeAt } from './biomeMap'
 import { GA_KIT } from './gaKitARules'
+import { lakeFreezes } from './christmasCast'
 
 /**
  * Terrain on the map: each world cell deterministically holds at most one
@@ -553,14 +554,14 @@ export const isOpen = (g: Game, x: number, y: number, r: number) =>
 
 export type Ground = 'land' | 'water' | 'ice' | 'lava'
 
-/** What the ground is at (x, y): lakes are water, or ice in a snow cell; a room has its own (`arenaGround`). */
+/** What the ground is at (x, y): lakes are water, or ice in a snow cell and where a Christmas run froze one (`lakeFreezes`); a room has its own (`arenaGround`). */
 export const groundAt = (g: Game, x: number, y: number): Ground => {
   const room = roomOf(g)
   if (room) return arenaGround(room.layout, x - room.x, y - room.y)
   const n = gatherNear(g, x, y, 0)
   for (let k = 0; k < n; k++) {
     const f = NEAR[k]!
-    if (f.lake && inside(f.lake.foot, x, y, 0)) return f.biome === 'snow' ? 'ice' : 'water'
+    if (f.lake && inside(f.lake.foot, x, y, 0)) return f.biome === 'snow' || (g.christmas !== null && lakeFreezes(f.lake)) ? 'ice' : 'water'
   }
   return 'land'
 }

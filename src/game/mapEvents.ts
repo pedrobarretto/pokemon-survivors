@@ -25,6 +25,7 @@ import { CASTFORM_EVENT, updateSeasonFinds, type CastformEvent } from './seasonO
 import { REGI_TEMPLE_EVENT, updatePathRun, ZYGARDE_CELL_EVENT, ZYGARDE_CORE_EVENT, type PieceEvent, type TempleEvent } from './pathRun'
 import { SPLIT_RUINS_EVENT, type RuinsEvent } from './splitRuins'
 import { openTutor } from './tms'
+import { CHRISTMAS_EVENTS, type ChristmasEventStates } from './christmasEvents'
 import { TUTOR, tutorWeight } from './tmRules'
 import { actAs, anchorPlayer, mostHurt, nearestPlayer, phaseOf, playerWithin, standing } from './players'
 import type { Game, Player } from './types'
@@ -58,7 +59,9 @@ export type MapEventStates = {
   regiTemple: TempleEvent
   /** The Ruínas da Decisão (`splitRuins.ts`), in the temple's place once Regigigas is captured. */
   splitRuins: RuinsEvent
-} & FieldMissionStates
+} & FieldMissionStates &
+  /** A Christmas run's own (`christmasEvents.ts`): the Pinheiro de luzes and the Delibird viajante. */
+  ChristmasEventStates
 
 export type MapEventKind = keyof MapEventStates
 
@@ -377,6 +380,7 @@ export const MAP_EVENTS: { [K in MapEventKind]: MapEventDef<K> } = {
   regiTemple: REGI_TEMPLE_EVENT,
   splitRuins: SPLIT_RUINS_EVENT,
   ...FIELD_MISSIONS,
+  ...CHRISTMAS_EVENTS,
 }
 
 /**

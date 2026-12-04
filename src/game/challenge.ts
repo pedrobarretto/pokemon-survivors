@@ -11,6 +11,7 @@ import { brasiliaDay, dayNumber, msSinceDayStart, previousDay, type DayKey } fro
 import type { Difficulty } from './difficulty'
 import { NO_RANKS, UPGRADE_IDS } from './meta'
 import { isHalloweenDay } from './halloween'
+import { isChristmasDay } from './christmas'
 import { outbreakOf } from './outbreak'
 import type { ReplayStart } from './replay'
 
@@ -41,7 +42,7 @@ export const CHALLENGE = {
   settleMs: 3 * 3_600_000,
 } as const
 
-export type Challenge = { day: DayKey; seed: number; starter: PlayableId; difficulty: Difficulty; outbreak: EnemyId; halloween: boolean }
+export type Challenge = { day: DayKey; seed: number; starter: PlayableId; difficulty: Difficulty; outbreak: EnemyId; halloween: boolean; christmas: DayKey | null }
 
 /**
  * Families that became exclusive after their pool's draw began: they stay
@@ -94,6 +95,8 @@ export const dailyChallenge = (day: DayKey): Challenge => {
     difficulty: drawn === 'nightmare' && day > CHALLENGE.nightmareUntil ? 'hard' : drawn,
     outbreak: outbreakOf(day),
     halloween: isHalloweenDay(day),
+    // On one of Natal 2026's days the challenge is a Christmas run like every other (`game/christmasRun.ts`).
+    christmas: isChristmasDay(day) ? day : null,
   }
 }
 
@@ -107,15 +110,16 @@ export const challengeStart = (c: Challenge, view: { w: number; h: number }, shi
   luckyEgg: false,
   outbreak: c.outbreak,
   halloween: c.halloween,
+  ...(c.christmas ? { christmas: c.christmas } : {}),
   bag: [],
   view: { w: view.w, h: view.h },
 })
 
-export type ChallengeProblem = 'seed' | 'starter' | 'difficulty' | 'ranks' | 'items' | 'outbreak' | 'halloween'
+export type ChallengeProblem = 'seed' | 'starter' | 'difficulty' | 'ranks' | 'items' | 'outbreak' | 'halloween' | 'christmas'
 
 /**
  * Why a run's start isn't `day`'s challenge, or null when it is: the same
- * seed, Pokémon, difficulty, outbreak and haunting, no upgrade nor Bottle
+ * seed, Pokémon, difficulty, outbreak, haunting and Christmas run, no upgrade nor Bottle
  * Cap, no Bag item, armed TM, evolution item nor lucky egg. The shiny colors are free (they don't touch the run).
  */
 export const challengeProblem = (start: ReplayStart, day: DayKey): ChallengeProblem | null => {
@@ -126,6 +130,7 @@ export const challengeProblem = (start: ReplayStart, day: DayKey): ChallengeProb
   if (UPGRADE_IDS.some((id) => start.ranks[id] !== 0) || (start.caps ?? 0) > 0) return 'ranks'
   if (start.bag.length > 0 || (start.tms?.length ?? 0) > 0 || (start.evo?.length ?? 0) > 0 || start.luckyEgg) return 'items'
   if (start.halloween !== c.halloween) return 'halloween'
+  if ((start.christmas ?? null) !== c.christmas) return 'christmas'
   return start.outbreak === c.outbreak ? null : 'outbreak'
 }
 

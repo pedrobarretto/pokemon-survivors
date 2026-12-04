@@ -37,3 +37,6 @@ export const mergeChristmas = (a: ChristmasSave, b: ChristmasSave): ChristmasSav
 
 /** The presents the save may still spend: what it earned, less what it spent. */
 export const presentsLeft = (c: ChristmasSave) => Math.max(0, c.presents - c.spent)
+
+/** Banks `n` presents a run collected into what the save earned (`presents`); the count never goes down, so spending takes none back. */
+export const addPresents = <S extends { christmas: ChristmasSave }>(save: S, n: number): S => (n > 0 ? { ...save, christmas: { ...save.christmas, presents: save.christmas.presents + Math.floor(n) } } : save)

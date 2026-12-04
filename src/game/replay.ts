@@ -20,8 +20,10 @@ import { isRecord, wholeNumber } from './parse'
 import { isOutbreakSpecies, withOutbreak } from './outbreak'
 import { isUltraBeast, type UltraBeast } from '../data/ultraBeasts'
 import { withHaunts } from './halloween'
+import { withWinter } from './christmasCast'
 import { drawRoster } from './roster'
 import { isDayKey, type DayKey } from './day'
+import { isChristmasDay } from './christmas'
 import type { Game, Player } from './types'
 
 /**
@@ -76,6 +78,8 @@ export type ReplayStart = {
   outbreak: EnemyId | null
   /** Noite das Bruxas (`game/halloween.ts`): the run is haunted; the server checks it against the day the run started (`halloweenFits`). */
   halloween: boolean
+  /** Natal 2026 (`game/christmasRun.ts`): the event day the Christmas run was dealt for; the server checks it against the day the run started (`christmasFits`). Not a Christmas run when absent. */
+  christmas?: DayKey
   /** Bag items used up as the run started (`game/bag.ts`), in catalog order; the API lists them with the run. */
   bag: readonly BagItem[]
   /** TMs armed at the Kecleon Shop (`game/tmShelf.ts`), in the order the run's first discs and lessons teach them (`tms.ts`). None when absent. */
@@ -280,6 +284,7 @@ export const parseReplay = (raw: unknown): Replay | null => {
       evo,
       caps: isWhole(s.caps) ? s.caps : 0,
       ...(mythical ? { mythical } : {}),
+      ...(isDayKey(s.christmas) && isChristmasDay(s.christmas) ? { christmas: s.christmas } : {}),
       ...(isDayKey(s.raid) ? { raid: s.raid } : {}),
       ...(isShadowVariant(s.variant) ? { variant: s.variant } : {}),
       ...(s.hideout === true ? { hideout: true } : {}),
@@ -299,24 +304,25 @@ export const parseReplay = (raw: unknown): Replay | null => {
 
 /**
  * The wild cast a run draws from its seed, with the event's ghosts and night
- * bosses and the day's outbreak (the shell draws it ahead to preload its
+ * bosses, a Christmas run's winter Pokémon (`withWinter`) and the day's outbreak (the shell draws it ahead to preload its
  * sprites). A legend's run draws its own horde (`LEGEND_HORDE`) and ghosts,
  * without the outbreak: it's a basic.
  */
-export const runRoster = (seed: number, outbreak: EnemyId | null, halloween: boolean, legend = false) =>
+export const runRoster = (seed: number, outbreak: EnemyId | null, halloween: boolean, legend = false, christmas: DayKey | null = null) =>
   legend
-    ? withHaunts(drawRoster(createRng(seed), LEGEND_HORDE), halloween, seed, true)
-    : withOutbreak(withHaunts(drawRoster(createRng(seed)), halloween, seed), outbreak)
+    ? withWinter(withHaunts(drawRoster(createRng(seed), LEGEND_HORDE), halloween, seed, true), christmas, true)
+    : withOutbreak(withWinter(withHaunts(drawRoster(createRng(seed)), halloween, seed), christmas), outbreak)
 
 /** A fresh run from a replay's start, exactly as the shell creates it: it opens on the opening draft. */
 export const startGame = (start: ReplayStart, view: Game['view'] = { ...start.view }) =>
-  createGame(start.starter, view, start.seed, start.ranks, runRoster(start.seed, start.outbreak, start.halloween, isLegend(start.starter)), {
+  createGame(start.starter, view, start.seed, start.ranks, runRoster(start.seed, start.outbreak, start.halloween, isLegend(start.starter), start.christmas ?? null), {
     draft: true,
     shiny: start.shiny,
     luckyEgg: start.luckyEgg,
     difficulty: start.difficulty,
     outbreak: start.outbreak,
     halloween: start.halloween,
+    christmas: start.christmas ?? null,
     bag: start.bag,
     tms: start.tms ?? [],
     evo: start.evo ?? [],
@@ -368,7 +374,16 @@ const applyEvent = (g: Game, e: ReplayEvent) => {
  * it, `server/src/checks.ts`). `branch`: the branching evolution it
  * took, which the boards trust over the one the game reported.
  */
-export type Resimulated = { time: number; kills: number; level: number; branch: Player['branch']; phase: Game['phase']; stuck: boolean }
+export type Resimulated = {
+  time: number
+  kills: number
+  level: number
+  branch: Player['branch']
+  phase: Game['phase']
+  stuck: boolean
+  /** The presents a Christmas run collected (`game/christmasRun.ts`): the count the API can trust. Absent in any other run, so those end as they always did. */
+  presents?: number
+}
 
 /**
  * Plays a replay again from its seed, step by step, applying each event at its
@@ -407,5 +422,5 @@ export const resimulate = (replay: Replay, g: Game = startGame(replay.start)): R
     }
   }
   applyDue()
-  return { time: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: g.phase === 'levelup' }
+  return { time: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: g.phase === 'levelup', ...(g.christmas ? { presents: g.christmas.presents } : {}) }
 }
