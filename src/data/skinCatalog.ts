@@ -1,3 +1,4 @@
+import { XMAS_SALE } from './christmasLooks'
 import type { CosmeticBase } from './cosmetics'
 
 /**
@@ -25,12 +26,15 @@ export const SEASONS = ['sakura', 'autumn', 'winter'] as const
 
 export type Season = (typeof SEASONS)[number]
 
+/** A skin's series: a season, or an event's (Natal 2026's `christmas`, whose bundle is the event's own). */
+export type SkinSeries = Season | 'christmas'
+
 /**
  * `line`: the evolution line it dresses, by its first stage's `PlayableId`
  * (the look's one-skin-per-line key); `dexes`: the stages it covers;
  * `season`: its series, for the bundles.
  */
-export type SkinDef = CosmeticBase & { slot: 'skin'; line: string; dexes: readonly number[]; season?: Season }
+export type SkinDef = CosmeticBase & { slot: 'skin'; line: string; dexes: readonly number[]; season?: SkinSeries }
 
 const at = { slot: 'skin', from: SKIN_LAUNCH } as const
 
@@ -48,6 +52,10 @@ export const SKINS = {
   rioluSuit: { ...at, rarity: 'epic', price: 750, line: 'riolu', dexes: [447, 448] },
   rayquazaCelestial: { ...at, rarity: 'epic', line: 'rayquaza', dexes: [384] },
   groudonObsidian: { ...at, rarity: 'epic', line: 'groudon', dexes: [383] },
+
+  /* ---------- Natal 2026: on sale with the Christmas collection (`XMAS_SALE`), back next Christmas ---------- */
+  /** Santa's hat, open red coat with white fur trim and the belt for Snorlax; the hat and a little jacket for Munchlax. */
+  snorlaxSanta: { slot: 'skin', rarity: 'epic', price: 750, line: 'munchlax', dexes: [446, 143], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
@@ -107,10 +115,12 @@ export const skinCovers = (id: SkinId, dex: number) => (SKINS[id].dexes as reado
  */
 export type SkinBundle = { items: readonly SkinId[]; price: number; days?: number; line?: SkinLine; season?: Season }
 
+const isSeason = (v: SkinSeries | undefined): v is Season => (SEASONS as readonly unknown[]).includes(v)
+
 const seasonsOf = (line: SkinLine) =>
   SKIN_IDS.filter((id) => {
     const def: SkinDef = SKINS[id]
-    return def.line === line && def.season !== undefined
+    return def.line === line && isSeason(def.season)
   })
 
 const lineBundle = (line: SkinLine, price: number): SkinBundle => ({ items: seasonsOf(line), price, line })

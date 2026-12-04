@@ -582,6 +582,7 @@ export const fr: Messages = {
     rayquazaCelestial: 'Rayquaza Céleste',
     groudonObsidian: 'Groudon Obsidienne',
     ponytaPink: 'Ponyta Rose',
+    snorlaxSanta: 'Snorlax Père Noël',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',
