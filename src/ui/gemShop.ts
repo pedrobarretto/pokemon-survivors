@@ -18,6 +18,7 @@ import { formatNumber, locale, LOCALES, t } from '../i18n'
 import { createFxPreview } from '../render/arenaFx'
 import { drawPlateBar, drawPlateTag } from '../render/arenaPlates'
 import { gemIconUrl, lockIconUrl, slotIconUrl } from '../render/gemArt'
+import { xmasIconUrl } from '../render/xmasIcons'
 import { drawPokemon, loadSpecies, portraitUrl, skinSprites, sprites, type Dex, type SpeciesSprites } from '../render/sprites'
 import { versusTag } from '../render/team'
 import { TEAM_COLORS, TEAM_LIGHT } from '../render/vale'
@@ -31,6 +32,7 @@ import { celebrate } from './confetti'
 import { confirmDialog, type Screen } from './screens'
 import { leaveTo } from '../handoff'
 import { patreonCard } from './patreonCard'
+import { xmasCollection, xmasHow } from './xmasShop'
 
 /**
  * The gem shop's two pages, which Leavanny's Boutique on the plaza holds
@@ -45,7 +47,7 @@ import { patreonCard } from './patreonCard'
  * `?gems=`, the Loja opens on the return sheet, which waits for the gems
  * (`awaitCheckout`), or, given up (`&cancel=`), on "Não deu certo?", which
  * offers the pack again. An item the balance can't reach offers the pack
- * that covers it (`packFor`) on its own button. Guests
+ * that covers it (`packFor`) on its own button. On Natal's days its collection leads the Loja (`ui/xmasShop.ts`). Guests
  * browse and try things on; anything that needs the account leads to sign
  * in. The API lives in `gems.ts`, the rules in `arena/gemShop.ts`.
  */
@@ -90,7 +92,7 @@ const iconUrl = (id: CosmeticId) => {
   const made = icons.get(id)
   if (made) return made
   const icon = isWearableId(id) ? wearableIcon(id) : null
-  if (!icon) return slotIconUrl(slotOf(id))
+  if (!icon) return xmasIconUrl(id) ?? slotIconUrl(slotOf(id))
   const url = icon.toDataURL()
   icons.set(id, url)
   return url
@@ -560,6 +562,55 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     })
   }
 
+  /** Asks before spending `price` gems (`text`), then runs `run`; short of them, the pack that covers the rest instead. */
+  const spend = (text: string, price: number, run: () => Promise<void>) => {
+    const short = shortOf(price)
+    if (short) return openPack(short.pack, 'short')
+    playSfx('select')
+    later(() => {
+      dialog = confirmDialog(
+        ctx.root,
+        ctx.input,
+        text,
+        (yes) => {
+          dialog?.dispose()
+          dialog = null
+          if (!yes) return
+          buying = true
+          paint()
+          void run().finally(() => {
+            buying = false
+            paint()
+          })
+        },
+        { class: 'shop-confirm gem-confirm', yes: t().gems.shop.buy },
+      )
+    })
+  }
+
+  /** Natal's collection over the Vitrine, on its days (`ui/xmasShop.ts`); null any other day. */
+  const xmas = () =>
+    xmasCollection({
+      day: () => brasiliaDay(today()),
+      status: () => status,
+      signedIn,
+      signIn: ctx.signIn,
+      worn,
+      chosen: () => chosen,
+      choose: (id) => {
+        chosen = id
+        filter = arenaOnly(id) ? 'arena' : null
+        note = null
+        reveal = true
+        paint()
+      },
+      iconUrl,
+      rarityColor: (id) => RARITY_COLORS[rarityOf(id)],
+      spend,
+      say,
+      buying: () => buying,
+    })
+
   /** The chosen item's button: sign in, buy it, wear it or take it off. */
   const act = (id: CosmeticId) => {
     const m = t().gems.shop
@@ -578,7 +629,8 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
         on ? m.unequip : m.equip,
       )
     }
-    if (price === null) return h('button', { class: 'btn gem-act', type: 'button', disabled: true }, m.unsold)
+    // Not sold: where it comes from, when it's an event's present (`xmasHow`).
+    if (price === null) return xmasHow(id) ? h('p', { class: 'gem-how', role: 'note' }, xmasHow(id)) : h('button', { class: 'btn gem-act', type: 'button', disabled: true }, m.unsold)
     // Out of reach: the button buys the pack that covers it (the Vitrine's `packFor`).
     const short = shortOf(price)
     if (short)
@@ -747,7 +799,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     const promo = livePromo()
     if (!promo) return null
     const m = t().gems.promo
-    return h('p', { class: 'gem-promo-banner', role: 'note' }, h('b', {}, m.banner(m.names[promo.name], formatNumber(promo.extra))), h('small', {}, promoLeftText()))
+    return h('p', { class: `gem-promo-banner promo-${promo.name}`, role: 'note' }, h('b', {}, m.banner(m.names[promo.name], formatNumber(promo.extra))), h('small', {}, promoLeftText()))
   }
 
   const paint = () => {
@@ -811,6 +863,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     const scroll = el.parentElement?.scrollTop ?? 0
     el.replaceChildren(
       ...present(
+        xmas(),
         vitrine(),
         signedIn()
           ? h('div', { class: 'gem-balance' }, h('small', {}, m.shop.balance), gemAmount(status?.balance ?? 0, 'big'), h('small', { class: 'gem-balance-note' }, m.shop.onlyLooks))

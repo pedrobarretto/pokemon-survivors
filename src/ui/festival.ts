@@ -11,11 +11,13 @@ import { donateFestival, festivalView, loadFestival, onFestival, setDonorPublic,
 import { dayNumber, msToNextDay } from '../game/day'
 import { festivalAnnounced, festivalEnd, nextFestival, nextMilestone, reachedMilestones } from '../game/festival'
 import type { GiftContent } from '../game/gifts'
+import { isCosmeticId } from '../data/cosmetics'
 import { formatDay, formatNumber, formatPokeDollars, formatPokeDollarsShort, t } from '../i18n'
 import { coinIcon, sparkleIcon } from '../render/art'
 import { frameIcon } from '../render/cosmetics'
 import { dialogue, type DialogueLine } from './dialogue'
 import { h, later, setText } from './dom'
+import { itemName } from './gemBits'
 import { contentLine } from './gifts'
 import { kecleonSpeaker } from './kecleon'
 import { profileEditor } from './profile'
@@ -82,6 +84,8 @@ const rewardName = (c: GiftContent): string => {
     case 'shinyPick':
     case 'companion':
       return contentLine({ content: c }).text.replace(/[*_]/g, '')
+    case 'cosmetic':
+      return isCosmeticId(c.id) ? itemName(c.id) : c.id
   }
 }
 
