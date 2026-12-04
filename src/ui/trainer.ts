@@ -13,6 +13,7 @@ import { discordIcon, medalIcon, ogIcon, pokeballIcon, ribbonIcon, supporterIcon
 import { portraitUrl } from '../render/sprites'
 import { ERA1_MARKS, frameArtUrl, titleMark } from '../render/cosmetics'
 import { realmIconUrl } from '../render/realmScene'
+import { knownSnow, snowSeal } from './natalSupport'
 import { fetchSupporterStatus, knownOg, knownTier } from '../supporters'
 import { lazyScreen } from './lazy'
 import { boutiqueFresh } from './boutiqueSeen'
@@ -52,6 +53,7 @@ const titleLine = (cls: string) => {
     { class: mark ? `${cls} ${save.title}` : cls },
     tier && h('img', { src: supporterIcon(tier), alt: '' }),
     tier && knownOg() && h('img', { class: 'og', src: ogIcon(), alt: t().supporters.og.badge }),
+    knownSnow() && snowSeal('og'),
     mark && h('img', { class: 'mark', src: frameArtUrl(mark), alt: '' }),
     h('span', {}, t().achievements.titles[save.title]),
   )

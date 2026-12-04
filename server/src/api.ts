@@ -16,6 +16,7 @@ import { coopBeta } from './coopBeta'
 import { connect, migrate, saveStore } from './db'
 import { retrying } from './retrying'
 import { createRibbons } from './challenge'
+import { createChristmasSupport } from './christmasSupport'
 import { createEra1Rewards } from './era1'
 import { discordStore, startDiscord } from './discord'
 import { discordLink } from './discordLink'
@@ -80,7 +81,16 @@ if (env.discord) {
   })
 }
 
-const supporters = supporterStore(sql, { onTierChange: (userId) => void discord.syncRoles(userId) })
+// Natal 2026: Snom and the snowflake seal for patrons and whoever donated before the event, from the opening through the grace (keyed: safe on every instance).
+const christmasSupport = createChristmasSupport(sql)
+christmasSupport.start()
+
+const supporters = supporterStore(sql, {
+  onTierChange: (userId) => {
+    void discord.syncRoles(userId)
+    christmasSupport.changed(userId)
+  },
+})
 // The OG Supporters' title and Discord role, for the OGs who don't have them yet (safe on every boot and instance).
 void supporters.ogGifts().catch((err) => console.error('og gifts failed', err))
 void discord.settleOg().catch((err) => console.error('discord OG roles failed', err))

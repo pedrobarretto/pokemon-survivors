@@ -7,7 +7,9 @@ import { isSupporter } from '../game/supporters'
 import { formatNumber, t } from '../i18n'
 import { heartIcon } from '../render/art'
 import { knownTier } from '../supporters'
+import { snowSealIcon } from '../render/natalSupportArt'
 import { h, later } from './dom'
+import { snomOfferLine } from './natalSupport'
 import { deviceVisits } from './install'
 import { loadSave } from './save'
 import { supportPageUrl } from './supportLink'
@@ -63,6 +65,7 @@ export const forgetSupportAsk = () => writeAsked([])
  */
 export const supportAskScreen = (root: HTMLElement, input: Input, milestone: SupportMilestone, onClose: () => void): Screen => {
   const w = t().support.ask
+  const snow = snomOfferLine()
   const patreon = h('button', { class: 'btn confirm' }, w.patreon)
   const donate = h('button', { class: 'btn confirm' }, w.donate)
   const no = h('button', { class: 'btn' }, w.later)
@@ -76,6 +79,7 @@ export const supportAskScreen = (root: HTMLElement, input: Input, milestone: Sup
       h('img', { class: 'support-ask-icon', src: heartIcon(), alt: '' }),
       h('p', { class: 'account-line' }, w.body),
       h('p', { class: 'account-line support-ask-perks' }, w.perks(formatNumber(Math.max(...Object.values(GEM_PATREON))))),
+      snow && h('p', { class: 'account-line support-ask-snow' }, h('img', { src: snowSealIcon(), alt: '' }), snow),
       h('div', { class: 'buttons account-buttons support-ask-buttons' }, patreon, donate, no),
       hint(t().account.hintKeys, t().account.hintTouch),
     ),

@@ -86,6 +86,8 @@ export type GiftReason =
   | { kind: 'halloween' }
   /** Being a supporter on the Noite das Bruxas (`game/halloween.ts`): made by the game too. */
   | { kind: 'halloweenSupport' }
+  /** Natal 2026's thank-you to the supporters (`game/christmasSupport.ts`). */
+  | { kind: 'christmasSupport' }
   /** The Noite das Bruxas Caça aos Fantasmas, every night boss beaten (`game/halloween.ts`): made by the game too. */
   | { kind: 'ghostHunt' }
   /** A Kecleon Shop loyalty card milestone (`game/loyalty.ts`): made by the game too. */
@@ -212,6 +214,7 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'discord') return { kind: 'discord' }
   if (v.kind === 'halloween') return { kind: 'halloween' }
   if (v.kind === 'halloweenSupport') return { kind: 'halloweenSupport' }
+  if (v.kind === 'christmasSupport') return { kind: 'christmasSupport' }
   if (v.kind === 'ghostHunt') return { kind: 'ghostHunt' }
   if (v.kind === 'loyalty') return { kind: 'loyalty', stamps: wholeNumber(v.stamps) }
   if (v.kind === 'tycoon') return { kind: 'tycoon' }
