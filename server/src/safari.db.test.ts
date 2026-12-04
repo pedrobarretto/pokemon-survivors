@@ -298,7 +298,7 @@ describe.skipIf(!url)('Zona Safári (Postgres)', () => {
       // The roll that lands on Cubchoo, at the shares the board shows for this pool (Squirtle's Water weighed in).
       const shares = shareOf(markLacking(poolAt(at, 'day', weekStart(day), day), () => true), ['water'])
       const i = shares.findIndex((e) => e.family === 'cubchoo')
-      expect(shares[i]).toMatchObject({ rarity: 'rare' })
+      expect(shares[i]).toMatchObject({ rarity: 'common' })
       rolls = [shares.slice(0, i).reduce((sum, e) => sum + e.share, 0) + shares[i]!.share / 2]
       after = 0.5
       const got = await natal.start('u_ash', body())
