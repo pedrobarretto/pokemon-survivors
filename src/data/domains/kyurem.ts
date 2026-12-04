@@ -80,7 +80,7 @@ export const CATHEDRAL = {
    * growing in from the rim (`from`), `pace` px a second, down to `min`. A
    * pillar broken throws it back `open` px over `ease` s.
    */
-  walls: { phase: 1, from: R, min: 88, wait: 2.6, pace: 6, open: 36, ease: 0.6 },
+  walls: { phase: 1, from: R, min: 88, wait: 2.6, pace: 6, open: 40, ease: 0.6 },
   /**
    * The ice pillars that hold the walls: where they stand (arena px, all
    * inside the walls at their closest), their HP as a share of Kyurem's, the
@@ -90,7 +90,7 @@ export const CATHEDRAL = {
   pillars: {
     id: PILLAR,
     posts: [[-54, -42], [54, -42], [-50, 46], [50, 46]] as readonly Pt[],
-    hp: 0.055,
+    hp: 0.09,
     radius: 9,
     rise: 1.2,
     regrow: 13,
