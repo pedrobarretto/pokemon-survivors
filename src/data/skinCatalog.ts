@@ -1,3 +1,4 @@
+import { CHRISTMAS } from './christmas'
 import type { CosmeticBase } from './cosmetics'
 
 /**
@@ -20,8 +21,12 @@ export const SKIN_LAUNCH = '2026-11-05'
 /** How many days the seasons' launch offers (`SKIN_BUNDLES`, `days`) stay on sale from `SKIN_LAUNCH`. */
 export const SKIN_OFFER_DAYS = 14
 
-/** The seasonal series: each 3-stage and 2-stage grass line wears all three. */
-export const SEASONS = ['sakura', 'autumn', 'winter'] as const
+/**
+ * The series: the seasons (each 3-stage and 2-stage grass line wears sakura,
+ * autumn and winter) and Natal 2026's `christmas`, whose skins go on sale as
+ * the event opens (`CHRISTMAS.from`).
+ */
+export const SEASONS = ['sakura', 'autumn', 'winter', 'christmas'] as const
 
 export type Season = (typeof SEASONS)[number]
 
@@ -48,6 +53,9 @@ export const SKINS = {
   rioluSuit: { ...at, rarity: 'epic', price: 750, line: 'riolu', dexes: [447, 448] },
   rayquazaCelestial: { ...at, rarity: 'epic', line: 'rayquaza', dexes: [384] },
   groudonObsidian: { ...at, rarity: 'epic', line: 'groudon', dexes: [383] },
+
+  /* ---------- Natal 2026: on sale from the event's opening ---------- */
+  gengarElf: { slot: 'skin', from: CHRISTMAS.from, rarity: 'epic', price: 750, line: 'gastly', dexes: [92, 93, 94], season: 'christmas' },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

@@ -752,6 +752,7 @@ export const pt = {
     squirtleNinja: 'Squirtle Ninja',
     torchicGi: 'Torchic de Quimono',
     gengarSuit: 'Gengar de Terno',
+    gengarElf: 'Gengar Duende',
     froakieDart: 'Froakie Rã-Flecha',
     froakieSuit: 'Froakie de Terno',
     rioluSuit: 'Riolu de Terno',
@@ -929,7 +930,7 @@ export const pt = {
       boughtBundle: (name: string) => `${name} é sua! Escolha qual usar em cada linha.`,
       /** Before the skins' launch day (`SKIN_LAUNCH`). */
       soon: (day: string) => `À venda a partir de ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno' } satisfies Record<Season, string>,
+      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno', christmas: 'Natal' } satisfies Record<Season, string>,
       /** Visual's skins section: one per line. */
       locker: 'Skins',
       lockerNote: 'Uma skin por linha: ela aparece em todos os estágios que veste.',
