@@ -3373,7 +3373,10 @@ const gameTheme = (r: Run | null): ThemeId => {
   // A wave legendary plays its own theme from its entrance on.
   const boss = r.game.bossId === null ? undefined : r.game.enemies.find((e) => e.id === r.game.bossId)
   if (boss && isWaveLegend(boss.kind)) return LEGEND_THEME[boss.kind]
-  return r.game.bossId !== null || r.game.rift.arena !== null ? 'boss' : inside ? PLACES[inside.id].theme : BIOMES[localPlayer(r.game).biome].theme
+  if (r.game.bossId !== null || r.game.rift.arena !== null) return 'boss'
+  if (inside) return PLACES[inside.id].theme
+  // A Natal run's open map plays the event's own, whatever the biome.
+  return r.game.christmas !== null ? 'christmasRun' : BIOMES[localPlayer(r.game).biome].theme
 }
 
 /* ---------------- Global keys ---------------- */
