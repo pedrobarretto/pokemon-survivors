@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PlayableId } from '../data/hatchlings'
+import { spawnHazard } from './bosses'
 import { hurtPlayer } from './combat'
 import { spawnEnemy } from './enemies'
 import { createGame, step } from './game'
@@ -206,6 +207,25 @@ describe('winter batch B kits in a run', () => {
     g.player.iframes = 0
     hurtPlayer(g, 5)
     expect(kit.plates).toBe(2)
+  })
+
+  it("stops an enemy shot that reaches one of Bergmite's walls", () => {
+    const g = run('bergmite')
+    const kit = g.player.kitWB
+    if (kit?.kind !== 'fortress') throw new Error('no fortress')
+    kit.plates = 1
+    g.player.iframes = 0
+    hurtPlayer(g, 5)
+    const block = g.attacks.find((a) => a.visual === 'wbWall')
+    if (!block) throw new Error('no wall')
+    spawnHazard(g, { kind: 'shot', visual: 'rock', x: block.x, y: block.y + 6, r: 3, damage: 5, ttl: 5 })
+    spawnHazard(g, { kind: 'shot', visual: 'rock', x: block.x + 200, y: block.y, r: 3, damage: 5, ttl: 5 })
+    const [shot, far] = g.hazards.slice(-2)
+    if (!shot || !far) throw new Error('no shots')
+    step(g, idle, 1 / 60)
+    step(g, idle, 1 / 60)
+    expect(g.hazards.includes(shot) && shot.age < shot.ttl).toBe(false)
+    expect(g.hazards.includes(far) && far.age < far.ttl).toBe(true)
   })
 
   it('keeps its state plain, so snapshots and co-op hashes take it', () => {
