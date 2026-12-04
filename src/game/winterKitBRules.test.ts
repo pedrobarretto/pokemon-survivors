@@ -121,11 +121,11 @@ describe('winter batch B rules', () => {
     const W = WINTER_KIT_B.fortress.wall
     const east = wallBlocks(0, 0, 50, 0, 0)
     expect(east).toHaveLength(W.blocks[0])
-    for (const b of east) expect(b.x).toBeCloseTo(W.dist)
+    for (const b of east) expect(b.x).toBeCloseTo(W.dist[0])
     expect(east.map((b) => b.y)).toEqual([-W.gap, 0, W.gap])
     expect(wallBlocks(0, 0, 0, -9, 1)).toHaveLength(W.blocks[1])
     // No way at all: straight ahead, down the screen.
-    for (const b of wallBlocks(0, 0, 0, 0, 0)) expect(b.y).toBeCloseTo(W.dist)
+    for (const b of wallBlocks(0, 0, 0, 0, 0)) expect(b.y).toBeCloseTo(W.dist[0])
   })
 })
 

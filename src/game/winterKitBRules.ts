@@ -36,12 +36,12 @@ export const WINTER_KIT_B = {
   /**
    * Bergmite's line: an ice plate grows every `every` s up to `cap`, each `armor` and `damageTaken`. Past the cap
    * the growth calves off as a wall ahead; a hit taken breaks a plate off as a wall too (one every `shed` s at
-   * most). A wall is `blocks` blocks side by side `dist` px away, each shoving and chilling what touches it and
+   * most). A wall is `blocks` blocks side by side `dist` px away (further for Avalugg's bulk), each shoving and chilling what touches it and
    * stopping shots. Body Press hits `press` harder per plate.
    */
   fortress: {
     cap: [3, 5], every: [5, 4], armor: 0.6, damageTaken: -0.03, shed: 1.5, press: 0.12, aim: 150,
-    wall: { blocks: [3, 5], gap: 13, dist: 30, r: 9, ttl: [6, 8], every: 0.5, power: [2, 3.5], knockback: 80, slow: { kind: 'slow', chance: 1, duration: 0.8, power: 0.5 } },
+    wall: { blocks: [3, 5], gap: 13, dist: [30, 40], r: 9, ttl: [6, 8], every: 0.5, power: [2, 3.5], knockback: 80, slow: { kind: 'slow', chance: 1, duration: 0.8, power: 0.5 } },
   },
 } as const
 
@@ -163,8 +163,9 @@ export const wallBlocks = (x: number, y: number, dx: number, dy: number, stage: 
   const ux = len > 0 ? dx / len : 0
   const uy = len > 0 ? dy / len : 1
   const n = atStage(W.blocks, stage)
-  const cx = x + ux * W.dist
-  const cy = y + uy * W.dist
+  const dist = atStage(W.dist, stage)
+  const cx = x + ux * dist
+  const cy = y + uy * dist
   return Array.from({ length: n }, (_, i) => {
     const off = (i - (n - 1) / 2) * W.gap
     return { x: cx - uy * off, y: cy + ux * off }
