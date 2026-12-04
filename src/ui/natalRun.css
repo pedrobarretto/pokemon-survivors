@@ -1,0 +1,14 @@
+/* A Christmas run (`ui/natalRun.ts`): the sack's counter beside the ₽, its results chip and the run's toasts. */
+
+.kills.presents {
+  color: #ffd86a;
+}
+
+.news-chip.present-chip {
+  color: color-mix(in srgb, #b8232e var(--dk-lift, 100%), #fff);
+}
+
+.item-toast.natal-toast b,
+.item-toast.natal-toast strong {
+  color: #ffd86a;
+}

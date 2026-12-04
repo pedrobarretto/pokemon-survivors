@@ -81,7 +81,8 @@ import { updateProps } from './props'
 import { withHoney, withOutbreak } from './outbreak'
 import type { UltraBeast } from '../data/ultraBeasts'
 import { withHaunts } from './halloween'
-import { createChristmasRun } from './christmasRun'
+import { createChristmasRun, updateChristmas } from './christmasRun'
+import { withWinter } from './christmasCast'
 import { createTerrain, groundAt, groundPace, slidesOnIce, updateTerrain } from './terrain'
 import { createLandmarkState, createPlayerLandmarks, updateLandmarks, updateTunnel } from './landmarks'
 import { createSeasonFinds } from './seasonOneFinds'
@@ -338,7 +339,7 @@ export const createRun = (view: Game['view'], seed: number, setups: readonly Pla
     roster: withHunt(
       avoidLegends(
         withHoney(
-          withOutbreak(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), legendRun ? null : (options.outbreak ?? null)),
+          withOutbreak(withWinter(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), options.christmas ?? null, legendRun), legendRun ? null : (options.outbreak ?? null)),
           legendRun ? null : (options.outbreak ?? null),
           bag.includes('honey') ? BAG_ITEMS.honey.effect.outbreakWeight : 1,
         ),
@@ -374,7 +375,7 @@ export const createRun = (view: Game['view'], seed: number, setups: readonly Pla
     ultraWeek: options.ultra ?? null,
     mythicalHunt: options.mythical ?? null,
     candies: 0,
-    christmas: createChristmasRun(options.christmas ?? null),
+    christmas: createChristmasRun(seed, options.christmas ?? null),
     shinyBoost: shinyBoost(Math.max(...setups.map((s) => s.ranks.shinyCharm)), bag.includes('lure')),
     dexLog: createDexLog(),
     // Only a lucky roll is news: a shiny picked (or hatched) is shiny every run. Co-op players see `Player.luckyShiny`.
@@ -1115,6 +1116,7 @@ export const stepTeam = (g: Game, inputs: readonly StepInput[], dt: number) => {
   if (!roomOf(g)) {
     updateProps(g, dt)
     updateMapEvents(g, dt)
+    updateChristmas(g, dt)
   }
   updateQuests(g, dt)
   updatePickups(g, dt)

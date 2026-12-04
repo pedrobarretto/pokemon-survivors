@@ -59,6 +59,7 @@ import type { GaKitB } from './gaKitBRules'
 import type { FossilKit, FossilVisual } from './fossilKitRules'
 import type { ScKit } from './scKitRules'
 import type { ChristmasRun } from './christmasRun'
+import type { ChristmasNotice } from './christmasEvents'
 import type { GaKitHook } from './gaHookRules'
 import type { MoveSound } from './moveVerbs'
 import type { TmSource } from './tmRules'
@@ -685,7 +686,7 @@ export type Pickup = {
   to?: number
   /** Co-op: dropped for this slot alone (their Mega Stone, legendary TM, a boss's TM or Poké Ball); unset means anyone's. */
   owner?: number
-} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number } | { kind: 'hexNut' })
+} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'present'; sky?: true } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number } | { kind: 'hexNut' })
 
 export type Particle = {
   x: number
@@ -856,6 +857,14 @@ export type GameEvent =
   | { kind: 'treat' }
   /** A jack-o'-lantern cracked open: a treat (`ghost` null) or a trick, a ring of that ghost. */
   | { kind: 'trickOrTreat'; ghost: EnemyId | null }
+  /** A Christmas run's present picked up (`game/christmasRun.ts`): `count` is what it added to the sack (double on the Christmas Night). */
+  | { kind: 'present'; count: number }
+  /** A snowman knocked down: a gift (`prank` null) or a prank, a ring of that Pokémon. */
+  | { kind: 'snowman'; prank: EnemyId | null }
+  /** The Nevasca de presentes: about to blow, blowing, over. */
+  | { kind: 'presentFlurry'; moment: 'warn' | 'start' | 'end' }
+  /** Something happened at a Christmas run's map event (`game/christmasEvents.ts`): the Pinheiro de luzes, the Delibird viajante. */
+  | { kind: 'natalMap'; notice: ChristmasNotice }
   /** A haunted run's night boss fell (`HALLOWEEN.bosses`): one for the Caça aos Fantasmas. */
   | { kind: 'nightBoss'; enemy: EnemyId }
   /** A boss's Disguise took a hit and broke (`BOSS_DISGUISE`). */

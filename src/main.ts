@@ -120,6 +120,7 @@ import { legendDevTools } from './game/legendDev'
 import { bankCapture, captureDevTools, showCapture } from './ui/capture'
 import { riftDevTools } from './game/riftDev'
 import { ultraDevTools } from './ui/ultraDev'
+import { natalRunDevTools } from './ui/natalRunDev'
 import { questDevTools } from './game/questDev'
 import { rushDevTools } from './game/rushDev'
 import { placeDevTools } from './game/placeDev'
@@ -233,6 +234,7 @@ import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
 import { natalScreen } from './ui/natal'
+import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
@@ -1397,6 +1399,7 @@ const bankRun = (r: Run, withBonus: boolean) => {
   r.paid = Math.max(r.paid, total)
   if (g.candies > r.candies) updateSave((save) => addCandies(save, g.candies - r.candies))
   r.candies = Math.max(r.candies, g.candies)
+  bankPresents(g)
   r.nuts = bankNuts(ui, g, r.nuts)
   bankHatchery(r)
   bankRoamerHp(g)
@@ -1482,6 +1485,7 @@ const reportRun = (r: Run, faint: Extract<GameEvent, { kind: 'gameover' }> | nul
     ...challengeKind(r.challenge),
     ...runPerf(),
     ...(g.halloween ? { candies: g.candies } : {}),
+    ...(g.christmas ? { presents: g.christmas.presents } : {}),
     rerolls,
     opened: takeOpened(),
     safeMode: detail.safe > 0,
@@ -1905,7 +1909,7 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
     challenge: daily ? { day: daily.challenge.day, official: daily.official, attempt: false } : null,
     companion: runCompanion(me),
     // The run's own roster: a legend's (`avoidLegend`) may have swapped a boss.
-    sprites: { needs: castNeeds(game.roster, EXTRAS), always: [...familyDex(starter), playerDex(game), ENEMIES[plan.outbreak].dex] },
+    sprites: { needs: castNeeds(game.roster, [...EXTRAS, ...natalRunExtras(game)]), always: [...familyDex(starter), playerDex(game), ENEMIES[plan.outbreak].dex] },
     coop: null,
     training: null,
     rush: null,
@@ -1950,6 +1954,7 @@ const announceRun = (start: ReplayStart, challenge: Run['challenge']) => {
     const m = t().halloween
     aside(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: jackIcon(), alt: '' }), h('span', {}, rich(m.started), h('small', {}, m.startedHint))), 4600, 'halloween')
   }
+  natalRunStarted(start, aside)
   // A legend's horde has no outbreak (`runRoster`).
   if (start.outbreak && !isLegend(start.starter)) {
     const def = ENEMIES[start.outbreak]
@@ -2992,6 +2997,11 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return playSfx('break', 60)
     case 'treat':
       return playSfx('treat', 50)
+    case 'present':
+    case 'snowman':
+    case 'presentFlurry':
+    case 'natalMap':
+      return void natalRunEvent(e, news, aside)
     case 'trickOrTreat': {
       const m = t().halloween
       if (!e.ghost) {
@@ -3003,6 +3013,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return news(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: portraitUrl(ENEMIES[e.ghost].dex), alt: '' }), rich(m.trick(ENEMIES[e.ghost].name))), 2600, 'trickOrTreat')
     }
     case 'mapEvent':
+      // A Christmas run words two of the field missions its own way (chimneys, the stuck sled).
+      if (r.game.christmas && natalMissionFeedback(e.notice, news, aside)) return
       return mapEventFeedback(ui, e.notice)
     case 'place':
       return placeFeedback(ui, e.place, e.notice)
@@ -3019,7 +3031,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return aside(h('span', { class: 'item-toast' }, h('img', { src: portraitUrl(150), alt: '' }), rich(`${t().rocket.hideout.reward} ${t().rocket.hideout.capture}`)), 5200, null, 'shiny')
     }
     case 'landmark':
-      return landmarkFeedback(ui, e.landmark, e.moment)
+      landmarkFeedback(ui, e.landmark, e.moment)
+      // A Christmas run's cottage is the Oficina do Delibird: its own name on the sign, its own words for the crate.
+      return natalLandmark(ui, r.game, e.landmark, e.moment, aside)
     case 'seasonFind':
       return seasonFindFeedback(ui, e.find, e.moment, r.game.terrain.seed, e.shiny === true)
     case 'path':
@@ -3671,7 +3685,7 @@ const startCoopRun = async (client: CoopClient, runner: Runner, startsIn: number
     companion: null,
     // Every teammate's family stays loaded; the cast streams in like a solo run's.
     sprites: {
-      needs: live.game.versus ? VERSUS_CAST.map((dex) => ({ dex, from: 0, until: Infinity })) : castNeeds(live.game.roster, EXTRAS),
+      needs: live.game.versus ? VERSUS_CAST.map((dex) => ({ dex, from: 0, until: Infinity })) : castNeeds(live.game.roster, [...EXTRAS, ...natalRunExtras(live.game)]),
       always: [...new Set(live.game.players.flatMap((p) => familyDex(p.starter)))],
     },
     coop: c,
@@ -6611,6 +6625,7 @@ if (import.meta.env.DEV) {
       ball: (n = 1) => withRun((g) => Array.from({ length: n }, (_, i) => dropPickup(g, localPlayer(g).x + 20 + i * 6, localPlayer(g).y, 'pokeball'))),
       ...riftDevTools(() => run?.game),
       ...ultraDevTools(() => run?.game, () => showMenu(loadSave().partner, 'legends')),
+      ...natalRunDevTools(() => run?.game),
       ...questDevTools(() => run?.game),
       ...rushDevTools(() => run?.game, (difficulty) => void startRushRun(loadSave().partner, difficulty), () => showMenu(loadSave().partner, 'legends')),
       ...placeDevTools(() => run?.game),

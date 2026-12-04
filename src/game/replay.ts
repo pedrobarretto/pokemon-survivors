@@ -20,6 +20,7 @@ import { isRecord, wholeNumber } from './parse'
 import { isOutbreakSpecies, withOutbreak } from './outbreak'
 import { isUltraBeast, type UltraBeast } from '../data/ultraBeasts'
 import { withHaunts } from './halloween'
+import { withWinter } from './christmasCast'
 import { drawRoster } from './roster'
 import { isDayKey, type DayKey } from './day'
 import { isChristmasDay } from './christmas'
@@ -303,14 +304,14 @@ export const parseReplay = (raw: unknown): Replay | null => {
 
 /**
  * The wild cast a run draws from its seed, with the event's ghosts and night
- * bosses and the day's outbreak (the shell draws it ahead to preload its
+ * bosses, a Christmas run's winter Pokémon (`withWinter`) and the day's outbreak (the shell draws it ahead to preload its
  * sprites). A legend's run draws its own horde (`LEGEND_HORDE`) and ghosts,
  * without the outbreak: it's a basic.
  */
-export const runRoster = (seed: number, outbreak: EnemyId | null, halloween: boolean, legend = false, _christmas: DayKey | null = null) =>
+export const runRoster = (seed: number, outbreak: EnemyId | null, halloween: boolean, legend = false, christmas: DayKey | null = null) =>
   legend
-    ? withHaunts(drawRoster(createRng(seed), LEGEND_HORDE), halloween, seed, true)
-    : withOutbreak(withHaunts(drawRoster(createRng(seed)), halloween, seed), outbreak)
+    ? withWinter(withHaunts(drawRoster(createRng(seed), LEGEND_HORDE), halloween, seed, true), christmas, true)
+    : withOutbreak(withWinter(withHaunts(drawRoster(createRng(seed)), halloween, seed), christmas), outbreak)
 
 /** A fresh run from a replay's start, exactly as the shell creates it: it opens on the opening draft. */
 export const startGame = (start: ReplayStart, view: Game['view'] = { ...start.view }) =>
