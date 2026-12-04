@@ -259,7 +259,8 @@ export const MINIGAMES = {
    * (`realm/games/delivery.ts`, rules in `delivery.rules.ts`): Delibird flies
    * over the rooftops for 60 s and a tap drops a present down a chimney. A
    * good round scores 1500–3000 (a chimney 10, a golden one 30, a present
-   * down its middle half as much again, times a combo up to ×5).
+   * down its middle half as much again, times a combo up to ×5; the densest
+   * street played without a fault is worth 6600, `delivery.rules.test.ts`).
    * `days.from` is the one datum that opens it.
    */
   delivery: {
@@ -267,7 +268,7 @@ export const MINIGAMES = {
     where: 'trail',
     theme: 'natalGames',
     pay: { perPoint: 0.1, perPlay: 200, daily: 600 },
-    maxScore: 9000,
+    maxScore: 7000,
     minMs: 20_000,
     feats: ['combo25', 'golden5'],
     trophies: [{ furniture: 'deliveryTrophy', after: { stat: 'best', at: 2500 } }],

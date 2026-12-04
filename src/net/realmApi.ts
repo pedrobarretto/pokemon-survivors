@@ -165,8 +165,11 @@ export type ErrandClaimed = { coins: number; book: RealmBook }
  * earned (new furniture ids), when it earned any, the new furniture counts,
  * and the family it brought for the first time (a `HatchlingId`, on its way as a gift), if any.
  */
-/** `family`: a family the claim's feat brought, as a gift; `shiny`: a family's shiny a repeat of its feat brought (`REPEAT_SHINY`), as a gift. */
-export type GameClaimed = { coins: number; today: number; trophies: readonly FurnitureId[]; furniture: FurnitureCounts | null; family: string | null; shiny: string | null }
+/**
+ * `family`: a family the claim's feat brought, as a gift; `shiny`: a family's shiny a repeat of its feat brought (`REPEAT_SHINY`), as a gift;
+ * `presents`: Natal's presents an event's game paid under its own daily cap (`presentsFor`), which the client banks like the ₽ (absent from an API of before them).
+ */
+export type GameClaimed = { coins: number; today: number; trophies: readonly FurnitureId[]; furniture: FurnitureCounts | null; family: string | null; shiny: string | null; presents?: number }
 
 /** A credit in play: the seed that shakes the plushes and the week it was put in on. */
 export type ClawPlay = { id: string; seed: number; week: string }

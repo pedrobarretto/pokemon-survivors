@@ -7,7 +7,7 @@ import type { PresenceReport } from '../net/realmRelay'
 import { ACTIVITIES } from '../game/friends'
 import { ROOM_CAP } from '../data/realmMap'
 import { friendsFrom, parseReportRoom, type Followed, type HeldPresence } from './friends'
-import { MINIGAME_DAILY, capped, coinsFor, isMinigameId, trophiesEarned, type GameStats, type MinigameId } from '../data/minigames'
+import { MINIGAME_DAILY, capped, coinsFor, isMinigameId, presentsCapped, presentsFor, trophiesEarned, type GameStats, type MinigameId } from '../data/minigames'
 import { BASE_EXTERIORS, isBaseExterior, isBaseVisibility, parseLayout, type BaseLayout, type LayoutError } from '../data/secretBases'
 import { FURNITURE, FURNITURE_IDS, isFurnitureId, type FurnitureCounts, type FurnitureId } from '../data/furniture'
 import { LEGEND_IDS } from '../data/legends'
@@ -40,7 +40,7 @@ type Fake = {
   me: RealmMe
   bases: Map<string, BaseView>
   /** What the faked claims paid today and counted, and what they put on the boards (`boardPoints`, the same for the day and the week). */
-  games: { day: Partial<Record<MinigameId, number>>; stats: Partial<Record<MinigameId, GameStats>>; board: Partial<Record<MinigameId, number>> }
+  games: { day: Partial<Record<MinigameId, number>>; presents: Partial<Record<MinigameId, number>>; stats: Partial<Record<MinigameId, GameStats>>; board: Partial<Record<MinigameId, number>> }
   showWhere: boolean
   /** The book as the API would keep it (`fakeBookStart`). */
   book: RealmBook
@@ -110,7 +110,7 @@ const fakeBookStart = (now: number): RealmBook => {
 export const fakeRealm = (on: boolean, handle = 'ash') => {
   if (on && fake) return
   const bases = [fakeBase('misty', DEMO_BASES.misty, 'squirtle', 87, 24), fakeBase('brock', DEMO_BASES.brock, 'geodude', 41, 9)]
-  fake = on ? { me: { handle, furniture: fakeFurniture(), base: fakeBase(handle) }, bases: new Map(bases.map((b) => [b.handle, b])), games: { day: {}, stats: {}, board: {} }, showWhere: true, book: fakeBookStart(Date.now()) } : null
+  fake = on ? { me: { handle, furniture: fakeFurniture(), base: fakeBase(handle) }, bases: new Map(bases.map((b) => [b.handle, b])), games: { day: {}, presents: {}, stats: {}, board: {} }, showWhere: true, book: fakeBookStart(Date.now()) } : null
 }
 
 export const realmFaked = () => fake !== null
@@ -320,8 +320,8 @@ export const reportTrainer = async (report: RealmReport): Promise<boolean> => {
   return status === 200
 }
 
-/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`). */
-export const fakeClaims = { shiny: false }
+/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`); `day` is the Brasília day the faked claims land on (an event's presents follow it), today when null. */
+export const fakeClaims: { shiny: boolean; day: string | null } = { shiny: false, day: null }
 
 /**
  * Claims a finished mini game's ₽ and trophies (`POST /realm/game/claim`).
@@ -355,7 +355,10 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     const again = repeatFeatFamily(claim.game, was.feats, claim.feats)
     const shiny = again && (fakeClaims.shiny || repeatShinyHit(again, Math.random())) ? again : null
     if (shiny) fakeClaims.shiny = false
-    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny }
+    // An event's game pays its presents too, under its own cap of the (faked) day.
+    const presents = presentsCapped(claim.game, presentsFor(claim.game, claim.outcome, fakeClaims.day ?? brasiliaDay(new Date())), g.presents[claim.game] ?? 0)
+    g.presents[claim.game] = (g.presents[claim.game] ?? 0) + presents
+    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny, presents }
   }
   const { status, body } = await apiCall('/realm/game/claim', { method: 'POST', body: claim, auth: true })
   if (status !== 200 || !isRecord(body)) return failed(status, body)
@@ -369,6 +372,7 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     furniture: isRecord(body.furniture) ? parseFurnitureCounts(body.furniture) : null,
     family: typeof body.family === 'string' ? body.family : null,
     shiny: typeof body.shiny === 'string' ? body.shiny : null,
+    presents: count(body.presents) ?? 0,
   }
 }
 

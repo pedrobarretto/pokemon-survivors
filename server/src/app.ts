@@ -27,7 +27,8 @@ import { ultraAt } from '../../src/game/ultraWeek'
 import { isRecord } from '../../src/game/parse'
 import type { LooksResponse } from '../../src/net/looks'
 import type { ClawInserted as ClawInsertedBody, ClawState, CornerRedeemed, CornerSpun, CornerState, CornerSwept, DigStarted as DigStartedBody, DigState, ErrandClaimed, GameClaimed, RealmBook, RealmCities, RealmFriends, RealmMe, RealmSettings, SafariActed, SafariStarted as SafariStartedBody, SafariState } from '../../src/net/realmApi'
-import { coinsFor, isMinigameId } from '../../src/data/minigames'
+import { coinsFor, gameOpen, isMinigameId } from '../../src/data/minigames'
+import { scoreFits } from '../../src/realm/games/scoreChecks'
 import type { DeedsAnswer, IdentityRequest } from '../../src/net/realmRelay'
 import { parseRealmModeration } from '../../src/realm/moderation'
 import { isGameBoardPeriod, type GameBoard } from '../../src/realm/boards'
@@ -1073,12 +1074,15 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.post('/realm/game/claim', auth, smallBody, async (c) => {
     const claim = parseGameClaim(await json(c))
     if (!claim) return c.json({ error: 'expected { game, outcome, ms, feats }' }, 400)
+    const day = brasiliaDay(new Date())
+    // An event's game outside its days (Natal's): there's no such game to have played.
+    if (!gameOpen(claim.game, day)) return c.json({ error: 'closed' }, 400)
     const coins = coinsFor(claim.game, claim.outcome, claim.ms)
-    if (coins === null) return c.json({ error: 'outcome' }, 400)
+    if (coins === null || !scoreFits(claim.game, claim.outcome, claim.ms)) return c.json({ error: 'outcome' }, 400)
     if (!realm.takeGame(c.var.userId)) return c.json({ error: 'too many claims' }, 429)
-    const got = await realm.claim(c.var.userId, claim, coins, brasiliaDay(new Date()))
+    const got = await realm.claim(c.var.userId, claim, coins, day)
     if (!got.ok) return c.json({ error: got.error }, 403)
-    return c.json({ coins: got.coins, today: got.today, trophies: got.trophies, furniture: got.furniture, family: got.family, shiny: got.shiny } satisfies GameClaimed)
+    return c.json({ coins: got.coins, today: got.today, trophies: got.trophies, furniture: got.furniture, family: got.family, shiny: got.shiny, presents: got.presents } satisfies GameClaimed)
   })
 
   const CLAW_REFUSALS = { profile: 403, banned: 403, cap: 403, funds: 402, nosave: 409, stale: 409 } as const satisfies Record<ClawRefusal, number>
