@@ -3,6 +3,7 @@ import { dir8, type Dir8 } from '../../engine/math'
 import { canvasCache, context2d, createCanvas, fromStrings, lazy, type PixelSprite } from '../../engine/pixelart'
 import { snowFightWords } from '../../i18n/natal/snowFight'
 import type { TableView } from '../../net/realmTables'
+import { detail } from '../../render/quality'
 import { drawPokemon, sprites } from '../../render/sprites'
 import { h } from '../../ui/dom'
 import { INK, SEAT_COLORS, box, burst, centered, clip, drawBits, fluidSize, label, loadSeated, seatedAt, stepBits, type Bit, type Seated } from './cafeKit'
@@ -206,7 +207,7 @@ const TALL = 34
 
 const layoutOf = (w: number, hh: number): Layout => {
   // The scene's own scale: its Pokémon, forts, trees and snowballs doubled wherever four of them and their plates still fit (the plates and bubbles never are).
-  const s = (w >= 160 && hh >= 216) || (w >= 304 && hh >= 176) ? 2 : 1
+  const s = (w >= 160 && hh >= 198) || (w >= 304 && hh >= 176) ? 2 : 1
   // With the height to spare, the fort across leaves room for the bubble over its head.
   const roomy = hh >= 250
   const topFeet = 12 + 30 * s + (roomy ? 18 : 0)
@@ -942,9 +943,9 @@ const start = (ctx: TableCtx): TableRun => {
     for (const p of pops) g.drawImage(p.life > 0.75 ? hearts().broken : hearts().full, Math.round(p.x), Math.round(p.y))
     g.restore()
 
-    // Snow falling over the whole canvas.
+    // Snow falling over the whole canvas (half the flakes on a lean frame).
     g.fillStyle = '#f4f8ff'
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < (detail.lean ? 17 : 34); i++) {
       const speed = 9 + hash(i, 11) * 12
       const x = (hash(i, 12) * W + Math.sin(time * 0.7 + i) * 6 + W) % W
       const y = (hash(i, 13) * H + time * speed) % H
