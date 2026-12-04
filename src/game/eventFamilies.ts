@@ -1,5 +1,5 @@
 import { CHRISTMAS } from '../data/christmas'
-import type { HatchlingId } from '../data/hatchlings'
+import { HATCHLING_IDS, HATCHLINGS, type HatchlingId } from '../data/hatchlings'
 import { WINTER_FAMILY_A_IDS } from '../data/winterFamiliesA'
 import { WINTER_FAMILY_B_IDS } from '../data/winterFamiliesB'
 import { WINTER_FAMILY_C_IDS } from '../data/winterFamiliesC'
@@ -34,6 +34,14 @@ export const familyShown = (id: HatchlingId, owned: boolean, day: DayKey) => own
  * gives nothing away.
  */
 export const familyRevealed = (id: HatchlingId, day: DayKey) => day >= (eventOf(id)?.from ?? day)
+
+/**
+ * The dex numbers still secret on `day`: every stage of an event family not
+ * out yet. The Pokédex leaves their slots out until then (`gameDex` in
+ * `site/pokedex.ts`), whatever else would bring the species (a boss of it).
+ */
+export const secretFamilyDex = (day: DayKey): ReadonlySet<number> =>
+  new Set(HATCHLING_IDS.filter((id) => !familyRevealed(id, day)).flatMap((id) => HATCHLINGS[id].line.map((stage) => stage.dex)))
 
 /** Whether the Ranking lists a family on `day`: an event's from its opening on (its runs stay on the boards after it). */
 export const familyRanked = familyRevealed

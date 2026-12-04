@@ -59,7 +59,7 @@ import { MESSAGES } from '../../i18n/messages'
 import { SITE_MESSAGES, type SiteMessages } from '../../i18n/site'
 import { html, type Child, type Html } from '../html'
 import { layout } from '../layout'
-import { clock, gameDex, pokedex, slugOf } from '../pokedex'
+import { clock, gameDex, pokedex, secretMoves, siteFamilies, slugOf } from '../pokedex'
 import { ROUTES } from '../routes'
 import { bossAttacks, dexHref, ownShinyNote, patternText, traitText, typeBadge } from './pokedex'
 
@@ -256,7 +256,7 @@ const special = (locale: Locale, m: SiteMessages) => {
   const rows = ids.map((id) => {
     const def = SPECIALS[id]
     // Mega specials list the line whose Mega form uses them.
-    const users = [...STARTER_IDS, ...HATCHLING_IDS].filter((p) => PLAYABLE[p].line.some((_, stage) => resolveSpecial(p, stage).id === id) || megasOf(p).some((mega) => MEGAS[mega].special === id))
+    const users = siteFamilies().filter((p) => PLAYABLE[p].line.some((_, stage) => resolveSpecial(p, stage).id === id) || megasOf(p).some((mega) => MEGAS[mega].special === id))
     const name = def.base.name === def.final.name ? def.final.name : `${def.base.name} → ${def.final.name}`
     return [
       typeBadge(def.type, m),
@@ -280,10 +280,12 @@ const types = (m: SiteMessages) => {
     num(effectiveness('fire', ['water'])),
     num(effectiveness('normal', ['ghost'])),
   )
+  // A secret family's signature (before the day it comes out) stays off the lists.
+  const hushed = secretMoves()
   const movesBy = (kind: StatusKind) =>
     MOVE_IDS.filter((id) => {
       const def: MoveDef = MOVES[id]
-      return def.status?.kind === kind
+      return def.status?.kind === kind && !hushed.has(id)
     }).map((id) => MOVES[id].name)
   const effect = (kind: StatusKind) => {
     switch (kind) {
