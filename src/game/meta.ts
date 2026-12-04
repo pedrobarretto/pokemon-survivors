@@ -12,6 +12,7 @@ import { ENDLESS, overtime } from './endless'
 import { parseClaimedGifts } from './gifts'
 import { NO_HALLOWEEN, parseHalloween, recordHunt, type HalloweenSave } from './halloween'
 import { NO_CHRISTMAS, parseChristmas, type ChristmasSave } from './christmasSave'
+import { recordBlizzardHunt } from './blizzardHunt'
 import { NO_MISSIONS, parseMissions, recordHatchMissions, recordMissions, type Mission, type MissionsSave } from './missions'
 import { addToBag, EMPTY_BAG, parseBag, type Bag, type BagItem } from './bag'
 import { NO_SHOP, parseShop, type ShopSave } from './shop'
@@ -489,7 +490,7 @@ const settle = (save: Save, m: Progress, a: Medals, eggRoom: number) => {
 
 /**
  * Records a run (or what changed since `before`, the snapshot already recorded
- * for it) into the missions, lifetime records, clears, the Caça aos Fantasmas,
+ * for it) into the missions, lifetime records, clears, the Caça aos Fantasmas, the Caça da Nevasca,
  * the TM shelf's list of TMs found in runs and Cosmog (by the hour of `date`
  * on the device's clock, `recordCosmog`, with `cosmogRoll` for a shiny), and
  * pays the rewards. `save` already has the run's Pokédex log; `eggRoom` is how
@@ -503,6 +504,7 @@ export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | 
     ...save,
     clears: addClear(save.clears, summary),
     halloween: recordHunt(save.halloween, summary.nightBosses),
+    christmas: recordBlizzardHunt(save.christmas, summary.winterBosses),
     tms: learnTms(save.tms, summary.tms),
     research: recordResearch(save.research, summary, before),
     paths: { ...save.paths, cosmog },

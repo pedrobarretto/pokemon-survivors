@@ -122,6 +122,8 @@ import { bankCapture, captureDevTools, showCapture } from './ui/capture'
 import { riftDevTools } from './game/riftDev'
 import { ultraDevTools } from './ui/ultraDev'
 import { natalRunDevTools } from './ui/natalRunDev'
+import { natalBossDevTools } from './ui/natalBossDev'
+import { openBlizzardHunt, winterBossArrives, winterBossEvent } from './ui/natalBosses'
 import { questDevTools } from './game/questDev'
 import { rushDevTools } from './game/rushDev'
 import { placeDevTools } from './game/placeDev'
@@ -2826,6 +2828,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       }
       playSfx('boss')
       playCry(cryUrl(def.dex), 0.5)
+      // Natal 2026's bosses come in the event's colors, with words of their own.
+      if (winterBossArrives(e.enemy, news)) return
       // A night boss comes in the event's colors.
       if (isNightBoss(e.enemy)) return news(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: portraitUrl(def.dex), alt: '' }), rich(t().halloween.nightBoss(def.name))), 3200)
       return news(rich(t().toast.boss(def.name)), 3200)
@@ -3015,6 +3019,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'presentFlurry':
     case 'natalMap':
       return void natalRunEvent(e, news, aside)
+    case 'winterBoss':
+    case 'kindGift':
+      return void winterBossEvent(e, g, news, aside)
     case 'trickOrTreat': {
       const m = t().halloween
       if (!e.ghost) {
@@ -6709,6 +6716,7 @@ if (import.meta.env.DEV) {
       ...riftDevTools(() => run?.game),
       ...ultraDevTools(() => run?.game, () => showMenu(loadSave().partner, 'legends')),
       ...natalRunDevTools(() => run?.game),
+      ...natalBossDevTools({ game: () => run?.game, open: () => setScreen(openBlizzardHunt(ui, input, () => showTitle())), refresh: () => showTitle() }),
       ...questDevTools(() => run?.game),
       ...rushDevTools(() => run?.game, (difficulty) => void startRushRun(loadSave().partner, difficulty), () => showMenu(loadSave().partner, 'legends')),
       ...placeDevTools(() => run?.game),
