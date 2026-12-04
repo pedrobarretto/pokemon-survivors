@@ -72,6 +72,9 @@ export const HAZARD_TYPES: Record<HazardVisual, readonly PokeType[]> = {
   luster: ['psychic'],
   // Palkia's Spacial Rend.
   space: ['dragon'],
+  // Delibird Noel's Present (Natal 2026); the kind one never hurts.
+  gift: ['normal'],
+  giftKind: ['normal'],
 }
 
 /** Rolls the next weather spell from the biome's odds, never repeating `current`. */

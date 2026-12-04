@@ -20,6 +20,7 @@ import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -30,6 +31,7 @@ import { SAFARI_GUIDE_WORDS } from './safariGuide'
 import { CHALET_WORDS } from './natal/chalet'
 import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
@@ -579,13 +581,17 @@ export const en: Messages = {
     squirtleNinja: 'Ninja Squirtle',
     torchicGi: 'Karate Gi Torchic',
     gengarSuit: 'Suited Gengar',
+    gengarElf: 'Elf Gengar',
     froakieDart: 'Dart Frog Froakie',
     froakieSuit: 'Suited Froakie',
     rioluSuit: 'Suited Riolu',
     scorbunnySuit: 'Suited Scorbunny',
+    pikachuXmas: 'Christmas Pikachu',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',
+    dragoniteCourier: 'Courier Dragonite',
+    snorlaxSanta: 'Santa Snorlax',
     bulbasaurSakura: 'Sakura Bulbasaur',
     bulbasaurAutumn: 'Autumn Bulbasaur',
     bulbasaurWinter: 'Winter Bulbasaur',
@@ -745,7 +751,7 @@ export const en: Messages = {
       confirmBundle: (name: string, n: number, price: string) => `Buy ${name} (${n} ${n === 1 ? 'skin' : 'skins'}) for ${price} gems?`,
       boughtBundle: (name: string) => `${name} is yours! Pick which one to wear on each line.`,
       soon: (day: string) => `On sale from ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Autumn', winter: 'Winter' },
+      seasons: { sakura: 'Sakura', autumn: 'Autumn', winter: 'Winter', christmas: 'Christmas' },
       locker: 'Skins',
       lockerNote: 'One skin per line: it shows on every stage it dresses.',
     },
@@ -1882,7 +1888,7 @@ export const en: Messages = {
       duplicate: (coins) => `Duplicate: ${coins}.`,
       stock: 'Only on Halloween Night (back next year). Take as many as your incubator holds.',
       candies: (n) => `You have ${n} candies to spend: the jar still counts them all for its prizes.`,
-      blocks: { closed: 'Closed', full: 'Incubator full', poor: 'Need ₽' },
+      blocks: { closed: 'Closed', full: 'Incubator full', soldOut: 'Sold out today', poor: 'Need ₽' },
     },
     loyalty: {
       intro: (n) => `Loyalty card: ${n} ${n === 1 ? 'stamp' : 'stamps'} · one per day you visit`,
@@ -2772,7 +2778,7 @@ export const en: Messages = {
     },
   },
   eggs: {
-    tiers: { common: 'Common Egg', rare: 'Rare Egg', ultra: 'Ultra Rare Egg', friend: 'Friendship Egg', haunted: 'Haunted Egg', kecleon: 'Kecleon Egg', kecleonShiny: 'Shiny Kecleon Egg', fossil: 'Fossil Egg', found: 'Encounter', dig: 'Mine Dig Fossil', ...REGIONAL_WORDS.en.tiers },
+    tiers: { common: 'Common Egg', rare: 'Rare Egg', ultra: 'Ultra Rare Egg', friend: 'Friendship Egg', haunted: 'Haunted Egg', kecleon: 'Kecleon Egg', kecleonShiny: 'Shiny Kecleon Egg', christmas: 'Christmas Egg', fossil: 'Fossil Egg', found: 'Encounter', dig: 'Mine Dig Fossil', ...REGIONAL_WORDS.en.tiers },
     found: (egg) => `You found a *${egg}*! It goes to the incubator.`,
     foundFull: (egg, coins) => `You found a *${egg}*! The incubator and the line are full, so it will become *${coins}*.`,
     foundQueued: (egg) => `You found a *${egg}*! The incubator is full, so it waits in line.`,
@@ -3350,6 +3356,7 @@ export const en: Messages = {
     ...MEGA_FAMILIES_B_WORDS.en.moves,
     ...WINTER_FAMILIES_B_WORDS.en.moves,
     ...WINTER_FAMILIES_A_WORDS.en.moves,
+    ...WINTER_FAMILIES_C_WORDS.en.moves,
     ...GA_FAMILIES_A_WORDS.en.moves,
     ...GA_FOSSILS_WORDS.en.moves,
     ...ROCKET_FAMILY_WORDS.en.moves,
@@ -5839,6 +5846,7 @@ export const en: Messages = {
     ...MEGA_FAMILIES_B_WORDS.en.blurbs,
     ...WINTER_FAMILIES_B_WORDS.en.blurbs,
     ...WINTER_FAMILIES_A_WORDS.en.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.en.blurbs,
     ...GA_FAMILIES_A_WORDS.en.blurbs,
     ...GA_FOSSILS_WORDS.en.blurbs,
     ...ROCKET_FAMILY_WORDS.en.blurbs,
@@ -6387,6 +6395,7 @@ export const en: Messages = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: 'Berry Basket',
       goldenMallet: 'Golden Mallet',
+      ...NATAL_GAME_NAMES.en.trophies,
       stampDesk: 'Stamp Desk',
       stampCabinet: 'Stamp Cabinet',
       goldenStampPress: 'Golden Stamp Press',
@@ -6757,8 +6766,9 @@ export const en: Messages = {
       dig: SEASON_ONE_DIG_WORDS.en.game,
       slots: { name: ROCKET_WORDS.en.slots.name, blurb: ROCKET_WORDS.en.slots.blurb },
       sweep: { name: ROCKET_WORDS.en.sweep.name, blurb: ROCKET_WORDS.en.sweep.blurb },
+      ...NATAL_GAME_NAMES.en.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.en.feats, snowFight: SNOW_FIGHT_WORDS.en.feats, fishing: { feebas: 'I caught a Feebas!', shinyGyarados: 'I caught a shiny Gyarados!!', wishiwashi: 'I caught a Wishiwashi!', bigHaul: 'A 300-point catch!' }, berryCatch: { flawless: 'A flawless Berry Rain!', goldRush: 'Three golden berries in one round!', combo50: 'A 50-berry combo!' }, whackDiglett: { combo30: 'A 30-bonk combo!', dugtrio: 'Bonked 5 Dugtrio in one round!' }, fourInRow: {}, typeDuel: { perfectDuel: 'A perfect duel, not a round lost!' }, claw: SEASON_ONE_CLAW_WORDS.en.feats, safari: SEASON_ONE_SAFARI_WORDS.en.feats, dig: SEASON_ONE_DIG_WORDS.en.feats, slots: ROCKET_WORDS.en.feats.slots, sweep: ROCKET_WORDS.en.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.en.feats, snowFight: SNOW_FIGHT_WORDS.en.feats, fishing: { feebas: 'I caught a Feebas!', shinyGyarados: 'I caught a shiny Gyarados!!', wishiwashi: 'I caught a Wishiwashi!', bigHaul: 'A 300-point catch!' }, berryCatch: { flawless: 'A flawless Berry Rain!', goldRush: 'Three golden berries in one round!', combo50: 'A 50-berry combo!' }, whackDiglett: { combo30: 'A 30-bonk combo!', dugtrio: 'Bonked 5 Dugtrio in one round!' }, fourInRow: {}, typeDuel: { perfectDuel: 'A perfect duel, not a round lost!' }, claw: SEASON_ONE_CLAW_WORDS.en.feats, safari: SEASON_ONE_SAFARI_WORDS.en.feats, dig: SEASON_ONE_DIG_WORDS.en.feats, slots: ROCKET_WORDS.en.feats.slots, sweep: ROCKET_WORDS.en.feats.sweep, ...NATAL_GAME_NAMES.en.feats },
     duel: {
       pick: 'Pick a card',
       play: 'Play',

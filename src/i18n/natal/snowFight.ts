@@ -51,7 +51,6 @@ const pt = {
     ],
     close: 'Entendi',
   },
-  presents: (n: number) => (n === 1 ? '+1 presente de Natal' : `+${n} presentes de Natal`),
 }
 
 const en: typeof pt = {
@@ -97,7 +96,6 @@ const en: typeof pt = {
     ],
     close: 'Got it',
   },
-  presents: (n) => (n === 1 ? '+1 Christmas present' : `+${n} Christmas presents`),
 }
 
 const es: typeof pt = {
@@ -143,7 +141,6 @@ const es: typeof pt = {
     ],
     close: 'Entendido',
   },
-  presents: (n) => (n === 1 ? '+1 regalo de Navidad' : `+${n} regalos de Navidad`),
 }
 
 const fr: typeof pt = {
@@ -189,7 +186,6 @@ const fr: typeof pt = {
     ],
     close: 'Compris',
   },
-  presents: (n) => (n === 1 ? '+1 cadeau de Noël' : `+${n} cadeaux de Noël`),
 }
 
 const zh: typeof pt = {
@@ -235,7 +231,6 @@ const zh: typeof pt = {
     ],
     close: '知道了',
   },
-  presents: (n) => `+${n} 個聖誕禮物`,
 }
 
 /** Every language's table, for the files that spread the game's name, feat and trophies into `minigames` and `furniture.names`. */

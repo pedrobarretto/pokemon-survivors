@@ -86,6 +86,7 @@ import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
 import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterUp, treeLabelAt } from './realmNatal'
+import { openStall, stallGround, stallGroundIn, stallLabel, stallLabelAt, stallPiecesIn, stallSpots } from './natalStall'
 import { loadSave, natalToday, today, updateSave } from './save'
 import { holdsPass, readPoster } from '../game/hideoutPass'
 import { STAIRS_OPENING, drawCornerStairs } from '../render/cornerStairs'
@@ -286,7 +287,7 @@ let natalWinter = false
 
 /** A room's spots: a town room's (`stairs`: the Game Corner's way down is open; the plaza's with Natal's tree while its winter is up), or the game spots of a base (once its layout loaded). */
 const spotsOf = (room: RoomKey, base: BaseView | null = null, stairs = false): readonly Spot[] =>
-  room === 'gameCorner' && stairs ? STAIRS_SPOTS : room === 'plaza' && natalWinter ? NATAL_PLAZA_SPOTS : isTownRoomId(room) ? REALM_ROOMS[room].spots : base ? gameSpots(base.layout) : []
+  room === 'gameCorner' && stairs ? STAIRS_SPOTS : room === 'plaza' && natalWinter ? NATAL_PLAZA_SPOTS : isTownRoomId(room) ? (stallSpots(room) ?? REALM_ROOMS[room].spots) : base ? gameSpots(base.layout) : []
 
 const inRect = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h
 
@@ -294,11 +295,14 @@ const inRect = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && 
 const spotLabel = (s: Spot) => {
   const kind = s.kind
   if (isChaletKind(kind)) return chaletSpotLabel(s)
+  // Natal's winter stall opens more than one game: it's named for itself.
+  const stall = stallLabel(s)
+  if (stall !== null) return stall
   const game = kind === 'cabinet' && s.games?.length === 1 ? s.games[0] : undefined
   return game !== undefined && isMinigameId(game) ? t().minigames.games[game].name : t().realm.spots[kind]
 }
 
-/** The mini games a spot plays on `day` (a Brasília day): its `games`, less the ones outside their days (`GAME_DAYS`: Natal's Guerra de Neve). */
+/** The mini games a spot plays on `day` (a Brasília day): its `games`, less the ones outside their days (`gameOpen`: Natal's games). */
 const spotGames = (s: Spot, day: string): MinigameId[] => (s.games ?? []).filter(isMinigameId).filter((g) => gameOpen(g, day))
 
 /** The games whose Placar a spot opens on `day`: a game spot's (a fishing spot fishes), every arcade game at the arcade's prizes counter. */
@@ -412,6 +416,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
   const natal = natalToday()
   const lot: Lot = natal === 'teaser' ? 'site' : natal === 'open' || natal === 'grace' ? 'chalet' : null
   natalWinter = realmWinterUp()
+  // Natal's winter stall on the trail (`ui/natalStall.ts`), decided as the Realm opens too.
+  openStall()
   /** The Brasília day the town's doors are read on (the rooms that only exist on some days, `ROOM_DAYS`), as the Realm opens. */
   const townDay = brasiliaDay(today())
   /** Where the way in lands: the room asked for, if it exists today. */
@@ -1467,7 +1473,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (st.kind === 'connecting' || st.kind === 'retrying') status.textContent = st.kind === 'connecting' ? m().status.connecting : m().status.retrying
       if (st.kind === 'refused' && status.childElementCount === 0) refused(st.why)
       const seated = st.kind === 'open' && room !== null
-      const ground = room ? groundOf(room, base, stairs !== null, lot, natalWinter) : REALM_ROOMS[LANDING]
+      const ground = room ? stallGround(room, groundOf(room, base, stairs !== null, lot, natalWinter)) : REALM_ROOMS[LANDING]
       const scale = deps.scale()
 
       if (seated && room && !sub) {
@@ -1523,6 +1529,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (town) drawNatalGround(ctx, town, cam.x, cam.y, clock)
       if (town === 'plaza' && lot === 'site') drawNatalSiteGround(ctx, cam.x, cam.y, clock)
       if (town === 'plaza' && lot === 'chalet') drawChaletOutsideGround(ctx, cam.x, cam.y, clock)
+      if (town) stallGroundIn(ctx, town, cam.x, cam.y, clock)
       if (town === 'gameCorner' && stairs !== null) drawCornerStairs(ctx, cam.x, cam.y, clock - stairs, clock)
       else if (base) drawBaseRoom(ctx, base, cam.x, cam.y, clock)
       const hourHere = hour && town === REALM_EVENTS[hour.kind].room ? hour : null
@@ -1560,6 +1567,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         ...(town ? townPieces(town, exterior) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town === 'plaza' && lot ? (lot === 'site' ? natalSitePieces() : chaletOutsidePieces()) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town ? natalPieces(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
+        ...(town ? stallPiecesIn(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, v, cam.x, cam.y, clock) })),
         ...[...trainers.values()].filter((tr) => tr.av.act === 'arcade').map((tr) => ({ y: tr.y - 0.5, draw: () => drawScreenGlow(ctx, tr, cam.x, cam.y, clock) })),
       ]
@@ -1604,7 +1612,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       /** A label (`el`) over `at`, as a transform: floating over the piece it names, kept below the top bar and inside the screen's sides. */
       /** Where a label over `at` stands on screen (CSS px: its bottom middle, and its half width). */
       const place = (at: Point, el: HTMLElement) => {
-        const y = town ? ((town === 'plaza' && natalWinter ? treeLabelAt(at) : null) ?? labelTop(town, at, exterior)) : at.y - 30
+        const y = town ? ((town === 'plaza' && natalWinter ? treeLabelAt(at) : null) ?? stallLabelAt(town, at) ?? labelTop(town, at, exterior)) : at.y - 30
         const half = el.offsetWidth / 2 + 4
         const x = Math.min(Math.max(Math.round(((at.x - cam.x) * scale) / zoom), half), (w * scale) / zoom - half)
         return { x: Math.round(x), y: Math.max(LABEL_FLOOR, Math.round(((y - cam.y) * scale) / zoom)), half, h: el.offsetHeight }

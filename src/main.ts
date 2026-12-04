@@ -122,6 +122,8 @@ import { bankCapture, captureDevTools, showCapture } from './ui/capture'
 import { riftDevTools } from './game/riftDev'
 import { ultraDevTools } from './ui/ultraDev'
 import { natalRunDevTools } from './ui/natalRunDev'
+import { natalBossDevTools } from './ui/natalBossDev'
+import { openBlizzardHunt, winterBossArrives, winterBossEvent } from './ui/natalBosses'
 import { questDevTools } from './game/questDev'
 import { rushDevTools } from './game/rushDev'
 import { placeDevTools } from './game/placeDev'
@@ -134,6 +136,7 @@ import { kitDevTools } from './game/kitDev'
 import { gaKitADevTools } from './game/gaKitADev'
 import { winterKitBDevTools } from './game/winterKitBDev'
 import { winterKitADevTools } from './ui/winterKitADev'
+import { winterKitCDevTools } from './ui/winterKitCDev'
 import { gaHookDevTools } from './gaHookDev'
 import { fighterNow } from './game/gaHookSystem'
 import { devicePattern } from './vivillonRegion'
@@ -236,7 +239,7 @@ import { medalChips, missionReport, missionsScreen, progressToast, titleBadge } 
 import { martDevTools } from './ui/martDev'
 import { CARAVAN, STALL_IDS, STALLS, TAILOR, type StallId } from './data/visitors'
 import { nextMilestone } from './game/loyalty'
-import { plazaVisitors, setDevCaravan, setDevStall } from './ui/visitors'
+import { plazaVisitors, setDevCaravan, setDevStall, stallSelling } from './ui/visitors'
 import { missionDevTools } from './ui/missionsDev'
 import { pcBoxScreen } from './ui/pcBox'
 import { newsScreen } from './ui/news'
@@ -245,6 +248,9 @@ import { halloweenScreen } from './ui/halloween'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
 import { realmNatalDev } from './ui/realmNatal'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
+import { natalMissionChips, natalMissionToast, noteNatalMissions } from './ui/natalMissions'
+import { natalEconomyScreen } from './ui/natalEconomy'
+import { devPresentGoal, startPresentGoal } from './presentGoal'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
@@ -927,6 +933,8 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
       natal: (focus, from) => openNatal(ui, input, () => showTitle({ focus }), from),
       sleigh: (close, from) => openNatal(ui, input, close, from),
+      // Natal's Saco do Delibird and Meta da comunidade (its Hoje card), over the title; its stall button goes to Delibird's shelf at the plaza.
+      natalSack: (focus) => natalEconomyScreen(ui, input, { gifts: showGifts, ...(stallSelling() === 'christmas' ? { stall: () => showTitle({ shop: 'shop', shelf: 'stall' }) } : {}), close: () => showTitle({ focus }) }),
       halloween: (focus) =>
         halloweenScreen(ui, input, {
           gifts: showGifts,
@@ -1436,6 +1444,7 @@ const recordProgress = (r: Run) => {
   r.convertedEggs.full.push(...record.converted.full)
   r.convertedEggs.cap.push(...record.converted.cap)
   r.rewardItems.push(...record.items)
+  noteNatalMissions(r.game, record.xmas)
   return record
 }
 
@@ -1583,7 +1592,7 @@ const endRun = () => {
   // Only a quit run can complete something here: the results screen already showed the rest.
   // The toast waits for the next screen, so it lands on top of it.
   const record = recordProgress(run)
-  later(() => progressToast(ui, record))
+  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas)))
   void syncSave()
   run.overlay?.dispose()
   run.closeText?.()
@@ -2555,7 +2564,7 @@ const syncOverlay = (r: Run) => {
         {
           badge: titleBadge(loadSave().title),
           report: missionReport(r.missionsBefore, r.reward, r.rewardEggs, r.rewardItems),
-          medals: medalChips(r.unlocked),
+          medals: [...medalChips(r.unlocked), ...natalMissionChips(g)],
           eggs: { converted: r.convertedEggs, ready: loadSave().eggs.filter(isReady).length },
           news: dexNews(r.dexBase, g.dexLog),
           ranking: rankingEnabled
@@ -2826,6 +2835,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       }
       playSfx('boss')
       playCry(cryUrl(def.dex), 0.5)
+      // Natal 2026's bosses come in the event's colors, with words of their own.
+      if (winterBossArrives(e.enemy, news)) return
       // A night boss comes in the event's colors.
       if (isNightBoss(e.enemy)) return news(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: portraitUrl(def.dex), alt: '' }), rich(t().halloween.nightBoss(def.name))), 3200)
       return news(rich(t().toast.boss(def.name)), 3200)
@@ -3015,6 +3026,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'presentFlurry':
     case 'natalMap':
       return void natalRunEvent(e, news, aside)
+    case 'winterBoss':
+    case 'kindGift':
+      return void winterBossEvent(e, g, news, aside)
     case 'trickOrTreat': {
       const m = t().halloween
       if (!e.ghost) {
@@ -5321,6 +5335,7 @@ const boot = () => {
   startFestival()
   // The Meta da comunidade's candies, in the background: reaching the goal opens Mega Darkrai.
   startCandyGoal()
+  startPresentGoal()
   // A co-op link (`?sala=K7QF2`, maybe `&ref=` who sent it): join that room and show it (signed in first:
   // `enterCoop`); in a run, by snapshot, on the same seat after a reload. Or back from signing in to play co-op.
   const back = takeCoopReturn()
@@ -6349,6 +6364,8 @@ if (import.meta.env.DEV) {
       skin: devSkin,
       gems: devGems,
       candyGoal: devCandyGoal,
+      /** Natal 2026's Meta da comunidade (`devPresentGoal` in `src/presentGoal.ts`): `ps.presentGoal(9_900_000)` fakes the presents counted, `(null)` drops the fake, `('fetch')`, `('reset')`; no argument prints the numbers. */
+      presentGoal: devPresentGoal,
       /**
        * `ps.festival(...)` (`devFestival`), plus `ps.festival('open')`: the lobby goes to the plaza and opens the festival's sheet,
        * and `('stage', n)`: the plaza shows stage 0 to 4 as if the festival ran, whatever the day (null goes back to the pot's).
@@ -6538,6 +6555,8 @@ if (import.meta.env.DEV) {
       natalDecor: natalDecorDev((opts) => showTitle(opts)),
       /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
       realmNatal: realmNatalDev,
+      /** Natal 2026's solo mini games at the winter stall (`realm/games/natalGamesDev.ts` has what each command does): `ps.natalGames()` their state and the day's puzzle, `('day', '2026-12-20')`, `('puzzle', '2026-12-25')`, `('auto', true)`. */
+      natalGames: async (what?: 'day' | 'puzzle' | 'auto', value?: string | boolean | null) => (await import('./realm/games/natalGamesDev')).natalGamesTools(what, value),
       /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
       chalet: chaletDev({ ui, input, enter: () => enterRealm(null, 'chalet'), show: (make) => setScreen(make(() => showTitle())), signIn: () => chaletSignIn() }),
       natal: (day?: string | false) => {
@@ -6709,6 +6728,7 @@ if (import.meta.env.DEV) {
       ...riftDevTools(() => run?.game),
       ...ultraDevTools(() => run?.game, () => showMenu(loadSave().partner, 'legends')),
       ...natalRunDevTools(() => run?.game),
+      ...natalBossDevTools({ game: () => run?.game, open: () => setScreen(openBlizzardHunt(ui, input, () => showTitle())), refresh: () => showTitle() }),
       ...questDevTools(() => run?.game),
       ...rushDevTools(() => run?.game, (difficulty) => void startRushRun(loadSave().partner, difficulty), () => showMenu(loadSave().partner, 'legends')),
       ...placeDevTools(() => run?.game),
@@ -6720,6 +6740,7 @@ if (import.meta.env.DEV) {
       ...gaKitADevTools(() => run?.game),
       ...winterKitBDevTools(() => run?.game),
       ...winterKitADevTools(() => run?.game),
+      ...winterKitCDevTools(() => run?.game),
       ...gaHookDevTools(() => run?.game),
       ...eggMoveDevTools(() => run?.game),
       ...learnDevTools(() => run?.game),

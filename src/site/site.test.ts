@@ -3,7 +3,10 @@ import { CHANGELOG } from './changelog'
 import { SITE_PAGES, sitemap } from '.'
 import { LOCALE_IDS } from '../i18n'
 import { absolute, HREFLANG, ROUTE_IDS, ROUTES } from './routes'
-import { dexPages } from './pokedex'
+import { dexPages, slugOf } from './pokedex'
+import { HATCHLING_IDS, PLAYABLE } from '../data/hatchlings'
+import { brasiliaDay } from '../game/day'
+import { familySecret } from '../game/eventFamilies'
 import { FESTIVAL_LEGENDS, LEGEND_IDS } from '../data/legends'
 
 describe('site pages', () => {
@@ -26,6 +29,22 @@ describe('site pages', () => {
   it('date the changelog in the sitemap with its newest update', () => {
     expect(sitemap()).toContain(`<loc>${absolute(ROUTES.changelog.en)}</loc>\n    <lastmod>${CHANGELOG[0]?.date}</lastmod>`)
   })
+
+  it('name no secret family before the day it comes out: no page, no list, no sitemap entry, not even its sprites', () => {
+    // By the clock, like the build: past the day there is nothing left to hide, and nothing to check.
+    const today = brasiliaDay(new Date())
+    const secret = HATCHLING_IDS.filter((id) => familySecret(id, today))
+    const tells = secret.flatMap((id) => {
+      const line = PLAYABLE[id].line
+      return [...line.map((stage) => stage.name), ...line.map((stage) => `/${slugOf(stage.name)}/`), ...line.map((stage) => `pokemon/${stage.dex}/`)]
+    })
+    const xml = sitemap()
+    for (const tell of tells) expect(xml).not.toContain(tell)
+    for (const page of secret.length > 0 ? SITE_PAGES : []) {
+      const doc = page.render()
+      for (const tell of tells) expect(doc.includes(tell), `${page.path}: ${tell}`).toBe(false)
+    }
+  }, 30_000)
 
   it('give every playable family and every legend a page of its own (the festival ones once revealed), under its own path', () => {
     const pages = dexPages()

@@ -46,6 +46,7 @@ import { createStickLock } from './stickLock'
 import { createSpecialControls } from './specialButton'
 import { localPlayer } from '../game/players'
 import { createMinimap } from './minimap'
+import { winterBossTitle } from './natalBosses'
 
 const hpClass = (ratio: number) => (ratio > 0.5 ? 'hp-high' : ratio > 0.2 ? 'hp-mid' : 'hp-low')
 
@@ -356,7 +357,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
       pairFills[0].dataset.kind = b.kind
       pairFills[1].dataset.kind = mate.kind
     } else if (b) {
-      setText(bossName, isClone(g, b) ? t().legend.clone(ENEMIES[b.kind].name) : ENEMIES[b.kind].name)
+      setText(bossName, isClone(g, b) ? t().legend.clone(ENEMIES[b.kind].name) : (winterBossTitle(b.kind) ?? ENEMIES[b.kind].name))
       setStyle(bossFill, 'width', `${((b.hp / b.maxHp) * 100).toFixed(1)}%`)
     }
     const raid = b && g.raid.arena?.bossId === b.id ? g.raid.arena : null

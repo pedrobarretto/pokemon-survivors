@@ -44,12 +44,10 @@ describe("Natal's collection in the shop", () => {
     expect([xmasFeatured(before), xmasFeatured(XMAS_SALE.from), xmasFeatured(XMAS_SALE.to), xmasFeatured(after)]).toEqual([false, true, true, false])
   })
 
-  it("keeps the hunt's title and frame hidden until the second week", () => {
-    const week = CHRISTMAS.phases.secondWeek
-    expect(xmasShown('2026-12-18', new Set())).not.toContain('blizzardTitle')
-    expect(xmasShown(week, new Set())).toContain('blizzardTitle')
-    expect(XMAS_STYLES.find((s) => s.id === 'blizzard')?.from).toBe(week)
-    expect(xmasShown('2026-12-12', new Set())).toEqual(XMAS_LOOKS.filter((id) => id !== 'blizzardTitle'))
+  it("shows the hunt's title and frame from the opening, like the rest", () => {
+    expect(xmasShown(CHRISTMAS.from, new Set())).toContain('blizzardTitle')
+    expect(XMAS_STYLES.find((s) => s.id === 'blizzard')?.from).toBe(CHRISTMAS.from)
+    expect(xmasShown(CHRISTMAS.from, new Set())).toEqual([...XMAS_LOOKS])
   })
 
   it('lists only catalog ids, each once', () => {
@@ -90,8 +88,11 @@ describe('the Pacote de Natal', () => {
     const singles = items.reduce((n, id) => n + (cosmeticPrice(id) ?? 0), 0)
     expect(bundlePrice(pack, new Set())).toBe(price)
     expect(price).toBeLessThan(singles)
+    // Owning the hat, the rest of the pack still comes out under its items one by one.
     const left = bundlePrice(pack, new Set(['santaHat']))!
-    expect(left).toBeLessThan(cosmeticPrice('lightsTrail')!)
+    const rest = items.filter((id) => id !== 'santaHat').reduce((n, id) => n + (cosmeticPrice(id) ?? 0), 0)
+    expect(left).toBeLessThan(price)
+    expect(left).toBeLessThan(rest)
     expect(bundleMissing(pack, new Set(['santaHat']))).toEqual(items.filter((id) => id !== 'santaHat'))
     expect(bundlePrice(pack, new Set(items))).toBeNull()
   })

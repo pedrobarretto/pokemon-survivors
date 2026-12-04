@@ -12,16 +12,20 @@ import { HATCHLING_IDS, PLAYABLE, type HatchlingId, type PlayableId } from '../d
 import { STARTER_IDS, type Region, type StarterId } from '../data/starters'
 import { dexRegionOf, NATIONAL_LAST, regionOf, SHEETLESS, type DexRegion } from '../data/nationalDex'
 import { inDexGoal } from '../game/dexRegions'
+import { brasiliaDay } from '../game/day'
+import { familySecret, secretFamilyDex } from '../game/eventFamilies'
 import type { PokeType } from '../data/types'
 import { isRiftLegend, RIFT, type RiftLegend } from '../data/rifts'
 import { DOMAINS } from '../data/domains'
 import { HIDEOUT, HIDEOUT_BOSSES } from '../data/rocketHideout'
 import { GRAVEYARD, HIDDEN, hiddenOf, PLACE, PLACE_IDS, PLACES, type PlaceId } from '../data/places'
 import { SUMMONS } from '../data/traits'
-import { bossCandidates, EVENTS, nightCandidates, RUN_LENGTH, STAGES, TRIO_IDS, TRIOS, type TrioId } from '../data/waves'
+import { bossCandidates, EVENTS, nightCandidates, RUN_LENGTH, STAGES, TRIO_IDS, TRIOS, winterCandidates, type TrioId } from '../data/waves'
 import { NIGHT_BOSSES } from '../data/halloween'
 import { ENDLESS, REAPER } from '../game/endless'
 import { MEOWTH_DEX } from '../game/mapEventRules'
+import { LISTED_ENEMIES } from '../data/species'
+import { WINTER_BOSS } from '../data/winterBosses'
 import { SPECIAL_COMPANION_IDS, SPECIAL_COMPANIONS, type SpecialCompanionId } from '../data/companions'
 import { TAILOR } from '../data/visitors'
 import { isUltraBeast, WORMHOLE } from '../data/ultraBeasts'
@@ -126,8 +130,8 @@ const base = (dex: number, name: string, types: readonly PokeType[]) => ({
   sprites: spritesOf(dex),
 })
 
-/** The first enemy of each species: the horde's own, ahead of a night boss of the same species (`HALLOWEEN.bosses`), which shares its card. */
-const wildByDex = (Object.keys(ENEMIES) as EnemyId[]).reduce((byDex, id) => (byDex.has(ENEMIES[id].dex) ? byDex : byDex.set(ENEMIES[id].dex, id)), new Map<number, EnemyId>())
+/** The first enemy of each species: the horde's own, ahead of a night boss of the same species (`HALLOWEEN.bosses`), which shares its card. A secret enemy has none (`LISTED_ENEMIES`). */
+const wildByDex = LISTED_ENEMIES.reduce((byDex, id) => (byDex.has(ENEMIES[id].dex) ? byDex : byDex.set(ENEMIES[id].dex, id)), new Map<number, EnemyId>())
 
 /** The Noite das Bruxas night boss of a species, if it has one: its card shows that boss's attacks. */
 export const nightBossOf = (dex: number): EnemyId | null => NIGHT_BOSSES.find((id) => ENEMIES[id].dex === dex) ?? null
@@ -212,13 +216,31 @@ const byDex = (a: DexEntry, b: DexEntry) => nationalDex(a.dex) - nationalDex(b.d
  * so exactly what the save may hold (`GAME_SPECIES`). The Pokédex screen, the
  * Caixa do PC, the Trainer Card and the profile count these. Egg families that
  * also roam the horde get one card, the playable one; a night boss shares its
- * species' card.
+ * species' card. `secret` species have no card yet (a secret event family
+ * before the day it comes out, `secretFamilyDex`): today's by the clock when not
+ * given, which is the build's day for the site; the game passes its own
+ * day's (`ui/dexToday.ts`).
  */
-export const gameDex = (): DexEntry[] => {
+export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[] => {
   const playable = [...STARTER_IDS.flatMap((id) => playableEntries(id, 'starter')), ...HATCHLING_IDS.flatMap((id) => playableEntries(id, 'egg'))]
   const listed = new Set(playable.map((e) => e.dex))
   const wild = [...wildByDex].filter(([dex]) => !listed.has(dex)).map(([, id]) => wildEntry(id))
-  return [...playable, ...wild, ...giftEntries(), ...pathEntries(), eventEntry()].sort(byDex)
+  return [...playable, ...wild, ...giftEntries(), ...pathEntries(), eventEntry()].filter((e) => !secret.has(e.dex)).sort(byDex)
+}
+
+/** The species still secret today, by the clock (`secretFamilyDex`). */
+export const secretToday = () => secretFamilyDex(brasiliaDay(new Date()))
+
+/** The families the site may name today, by the clock (the build's day): every one but a secret one not out yet (`familySecret`). */
+export const siteFamilies = (): ReadonlyArray<StarterId | HatchlingId> => {
+  const today = brasiliaDay(new Date())
+  return [...STARTER_IDS, ...HATCHLING_IDS.filter((id) => !familySecret(id, today))]
+}
+
+/** The signature moves of the families still secret today: the site's lists of moves leave them out too. */
+export const secretMoves = (): ReadonlySet<string> => {
+  const today = brasiliaDay(new Date())
+  return new Set(HATCHLING_IDS.filter((id) => familySecret(id, today)).map((id) => PLAYABLE[id].signature))
 }
 
 /**
@@ -264,8 +286,8 @@ export const regionCounts = (region: DexRegion, entries: readonly DexEntry[] = g
  * gift-only companions, the domains' cameos, the lobby's Leavanny and the
  * café cards' Unown (never met in a run, so never counted in game).
  */
-export const pokedex = (): DexEntry[] => {
-  const game = gameDex()
+export const pokedex = (secret: ReadonlySet<number> = secretToday()): DexEntry[] => {
+  const game = gameDex(secret)
   const listed = new Set(game.map((e) => e.dex))
   // Leavanny roams the horde too: its wild card stands for the tailor's.
   const extras = [...SPECIAL_COMPANION_IDS.map(companionEntry), ...cameoEntries(), ...lobbyEntries(), ...cardEntries(), ...summonEntries(), ...cosmogEntries()].filter((e) => !listed.has(e.dex))
@@ -284,6 +306,12 @@ export type Appearance =
   | { kind: 'boss'; at: number; chance: number }
   /** A Noite das Bruxas night boss (`HALLOWEEN.bosses`): takes the boss slot at `at` in haunted runs, drawn among its pool (`chance` each). */
   | { kind: 'night'; at: number; chance: number }
+  /**
+   * One of Natal 2026's bosses (`data/winterBosses.ts`), in a Christmas run: a winter boss
+   * in the slot at `at`, Delibird Noel or the Christmas Night's guest around `at`. Only the boss's own entry has it, which
+   * has no card (its species' card is the horde's): the site's copy doesn't tell of the event's bosses yet, so no page says them.
+   */
+  | { kind: 'winter'; at: number }
   /** A trio slot's boss, in the runs that draw `trio`. */
   | { kind: 'trio'; at: number; trio: TrioId }
   /** Waits behind a legendary rift, which first opens at `from`. */
@@ -392,7 +420,9 @@ export const appearances = (id: EnemyId): Appearance[] => {
     ...(id === 'hoopa' || RUSH_ORDER.some((l) => l === id) ? [{ kind: 'rush' as const, last: id === 'hoopa' }] : []),
     ...(id === 'zeraora' ? [{ kind: 'storm' as const, from: ZERAORA.from }] : []),
   ]
-  return [...windows, ...events, ...rift, ...raid, ...reaper, ...temple, ...placed, ...summoned, ...retinue, ...quest]
+  const slot = EVENTS.find((e) => e.kind === 'boss' && winterCandidates(e).includes(id))
+  const winter: Appearance[] = slot ? [{ kind: 'winter', at: slot.at }] : id === WINTER_BOSS.santa.enemy ? [{ kind: 'winter', at: WINTER_BOSS.santa.at }] : id === WINTER_BOSS.bundle.enemy ? [{ kind: 'winter', at: WINTER_BOSS.bundle.at }] : []
+  return [...windows, ...events, ...rift, ...raid, ...reaper, ...temple, ...placed, ...summoned, ...retinue, ...quest, ...winter]
 }
 
 /** Everyone a legendary's domain brings besides its legendaries: the crossing's retinue, its adds and its barrier's keepers. */
@@ -428,7 +458,8 @@ let pages: readonly DexPage[] | null = null
 export const dexPages = (): readonly DexPage[] => {
   if (pages) return pages
   const entries = pokedex()
-  const families = [...STARTER_IDS, ...HATCHLING_IDS].map((id): DexPage => {
+  // A secret event family's page (Iron Bundle's) comes with the first build on or after the day it comes out.
+  const families = siteFamilies().map((id): DexPage => {
     const own = entries.filter((e) => e.source.kind === 'starter' && e.source.id === id)
     const stage = (e: DexEntry) => (e.source.kind === 'starter' ? e.source.stage : 0)
     return { kind: 'family', id, slug: slugOf(PLAYABLE[id].line[0].name), entries: own.sort((a, b) => stage(a) - stage(b) || a.dex - b.dex) }

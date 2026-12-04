@@ -149,20 +149,6 @@
   font-size: 19px;
 }
 
-/* Natal's presents on a mini game's end sheet (`realm/gamePresents.ts`). */
-.minigame-presents {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 20px;
-}
-
-.minigame-presents img {
-  image-rendering: pixelated;
-}
-
 /* Sideways the sheet stands beside the scene: the buttons stack, each a row with its icon on the left. */
 .mg-sheet.mg-wide .snow-row {
   grid-template-columns: minmax(0, 1fr);

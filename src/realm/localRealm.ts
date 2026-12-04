@@ -373,8 +373,8 @@ export const startLocalRealm = (opts: LocalRealmOptions): LocalRealm => {
     }
     const table = staged ? staged.spot : tableToSit(bot)
     // The staged game, else one the table plays.
-    // A table's games today: one outside its days (`GAME_DAYS`) isn't on offer.
-    const games = (table?.games ?? []).filter((g) => gameOpen(g, brasiliaDayAt(now())))
+    // A table's games today: one outside its days (`MINIGAMES[id].days`) isn't on offer.
+    const games = (table?.games ?? []).filter((g) => isMinigameId(g) && gameOpen(g, brasiliaDayAt(now())))
     bot.sitGame = (staged ? bot.stageGame : null) ?? (games.length > 0 ? pick(games) : null)
     if (staged) bot.stage = null
     if (table?.id && clearPath(bot.room, from, table.at)) {

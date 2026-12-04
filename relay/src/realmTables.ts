@@ -44,7 +44,7 @@ import type { City, RealmEffect, Trainer } from './realm'
  * mid-match takes a bot's seat that's still in the match first
  * (`TableMatch.live`).
  *
- * A game that only exists on some days (`GAME_DAYS`: Natal's Guerra de Neve)
+ * A game that only exists on some days (its `days`: Natal's Guerra de Neve)
  * can't be sat at outside them (`tableGameAt` reads the Brasília day of `now`).
  */
 

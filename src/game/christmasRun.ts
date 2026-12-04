@@ -12,6 +12,7 @@ import { dropPresents } from './presents'
 import { roomOf } from './room'
 import { isOpen } from './terrain'
 import type { Enemy, Game } from './types'
+import { createBlizzard, updateWinterBosses, type BlizzardRun } from './winterBosses'
 
 /**
  * A Christmas run (Natal 2026, `data/christmas.ts`): a run started on an event
@@ -33,7 +34,7 @@ export type ChristmasRun = {
   day: DayKey
   /** The Christmas Night (24 and 25/12): presents count double, and the shell lights the aurora. */
   night: boolean
-  /** The event's second week is open (from 19/12): what the fronts stacked on this one bring from then on. */
+  /** The event's second week is open (from 19/12): what its fronts bring from then on (the second week's rift). The Chefes da Nevasca don't wait for it. */
   secondWeek: boolean
   /** Presents collected this run, the team's in co-op: banked into the save at the end (`Save.christmas.presents`). */
   presents: number
@@ -50,12 +51,22 @@ export type ChristmasRun = {
     /** Seconds to the next present from the sky. */
     fall: number
   }
+  /** The Chefes da Nevasca (`game/winterBosses.ts`): the surprise bosses to come and the winter bosses beaten. */
+  blizzard: BlizzardRun
 }
 
 /** The Christmas side of a run with `seed` dealt for `day`: null for any run outside the event's days. */
 export const createChristmasRun = (seed: number, day: DayKey | null): ChristmasRun | null =>
   day !== null && isChristmasDay(day)
-    ? { day, night: isChristmasNight(day), secondWeek: secondWeekOpen(day), presents: 0, seed, flurry: { next: 0, warned: false, until: 0, fall: 0 } }
+    ? {
+        day,
+        night: isChristmasNight(day),
+        secondWeek: secondWeekOpen(day),
+        presents: 0,
+        seed,
+        flurry: { next: 0, warned: false, until: 0, fall: 0 },
+        blizzard: createBlizzard(seed, isChristmasNight(day)),
+      }
     : null
 
 /* ---------------- Presents ---------------- */
@@ -169,11 +180,13 @@ const skyPresents = (g: Game) => {
  * A Christmas run's tick on the open map: the Nevasca de presentes comes at
  * its times (`flurryAt`), warned a few seconds ahead; while it blows, presents
  * fall from the sky around each player. One that came due inside a room
- * starts on the way out, and the ones missed meanwhile are skipped.
+ * starts on the way out, and the ones missed meanwhile are skipped. The
+ * surprise bosses come by too (`updateWinterBosses`).
  */
 export const updateChristmas = (g: Game, dt: number) => {
   const c = g.christmas
   if (c === null) return
+  updateWinterBosses(g)
   const F = CHRISTMAS_RUN.flurry
   const f = c.flurry
   if (f.until > 0) {

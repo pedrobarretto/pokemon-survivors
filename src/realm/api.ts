@@ -1,5 +1,6 @@
 import { newFeatFamily, repeatFeatFamily, repeatShinyHit } from '../game/seasonOneUnlocks'
 import { spendFromSave } from '../account'
+import { today as missionsClock } from '../ui/save'
 import { apiCall } from '../api'
 import { CITY_IDS, isCityId } from '../net/realm'
 import type { BaseCard, BaseList, BaseSave, BaseView, ErrandClaimed, ErrandView, FurnitureBought, FurnitureBuy, GameClaim, GameClaimed, RealmBook, RealmCities, RealmFriend, RealmFriends, RealmMe, RealmReport } from '../net/realmApi'
@@ -320,8 +321,8 @@ export const reportTrainer = async (report: RealmReport): Promise<boolean> => {
   return status === 200
 }
 
-/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`). */
-export const fakeClaims = { shiny: false }
+/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`); `day` is the Brasília day the faked claims land on (an event's presents follow it), the missions' clock's when null. */
+export const fakeClaims: { shiny: boolean; day: string | null } = { shiny: false, day: null }
 
 /**
  * Claims a finished mini game's ₽ and trophies (`POST /realm/game/claim`).
@@ -336,8 +337,6 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     const paidAll = Object.values(g.day).reduce((a, b) => a + (b ?? 0), 0)
     const paid = capped(claim.game, coins, g.day[claim.game] ?? 0, paidAll)
     g.day[claim.game] = (g.day[claim.game] ?? 0) + paid
-    const presents = presentsCapped(claim.game, presentsFor(claim.game, claim.outcome), g.presents[claim.game] ?? 0)
-    g.presents[claim.game] = (g.presents[claim.game] ?? 0) + presents
     const was = g.stats[claim.game] ?? { plays: 0, wins: 0, best: 0, feats: [] }
     const o = claim.outcome
     const stats: GameStats = {
@@ -357,7 +356,10 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     const again = repeatFeatFamily(claim.game, was.feats, claim.feats)
     const shiny = again && (fakeClaims.shiny || repeatShinyHit(again, Math.random())) ? again : null
     if (shiny) fakeClaims.shiny = false
-    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), presents, trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny }
+    // An event's game pays its presents too, under its own cap of the (faked) day.
+    const presents = presentsCapped(claim.game, presentsFor(claim.game, claim.outcome, fakeClaims.day ?? brasiliaDay(missionsClock())), g.presents[claim.game] ?? 0)
+    g.presents[claim.game] = (g.presents[claim.game] ?? 0) + presents
+    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny, presents }
   }
   const { status, body } = await apiCall('/realm/game/claim', { method: 'POST', body: claim, auth: true })
   if (status !== 200 || !isRecord(body)) return failed(status, body)
@@ -367,12 +369,11 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
   return {
     coins,
     today,
-    // An API from before Natal's mini games answers none.
-    presents: count(body.presents) ?? 0,
     trophies: Array.isArray(body.trophies) ? body.trophies.filter(isFurnitureId) : [],
     furniture: isRecord(body.furniture) ? parseFurnitureCounts(body.furniture) : null,
     family: typeof body.family === 'string' ? body.family : null,
     shiny: typeof body.shiny === 'string' ? body.shiny : null,
+    presents: count(body.presents) ?? 0,
   }
 }
 

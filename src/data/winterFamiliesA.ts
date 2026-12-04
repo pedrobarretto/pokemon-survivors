@@ -17,9 +17,10 @@ import { line2, line3, type HatchlingDef } from './playableLines'
  * - Eiscue's Ice Face takes a hit and shatters; without it Eiscue runs faster
  *   until the block grows back (sooner in the snow). It never evolves.
  *
- * `egg: 'found'`: the event's economy says where each comes from (the
- * Delibird's Sack, the Christmas Egg); until then the locked card reads
- * `where` in the words.
+ * Stantler, Vanillite and Eiscue hatch from the Ovo de Natal alone
+ * (`EGG_TIERS.christmas`, Delibird's stall); Delibird is `egg: 'found'`: only
+ * the Saco do Delibird brings it (`game/christmasSack.ts`). The locked card
+ * reads `where` in the words.
  */
 export const WINTER_FAMILIES_A = {
   delibird: {
@@ -28,12 +29,12 @@ export const WINTER_FAMILIES_A = {
     line: [{ name: 'Delibird', dex: 225, types: ['ice', 'flying'], bonus: {} }],
   },
   stantler: {
-    name: 'Stantler', color: '#b08858', egg: 'found', stats: { maxHp: 15, speed: 4, might: 0.04 }, signature: 'psyshieldBash',
+    name: 'Stantler', color: '#b08858', egg: 'christmas', stats: { maxHp: 15, speed: 4, might: 0.04 }, signature: 'psyshieldBash',
     learnset: [['psyshieldBash', 'hornAttack', 'swift', 'wildCharge', 'suckerPunch'], ['psyshock', 'futureSight', 'earthquake', 'thunder']],
     line: line2(['Stantler', 234, ['normal']], ['Wyrdeer', 899, ['normal', 'psychic']], { maxHp: 55, might: 0.22, speed: 3 }),
   },
   vanillite: {
-    name: 'Vanillite', color: '#c8e0f8', egg: 'found', stats: { maxHp: 5, speed: -3, area: 0.04 }, signature: 'mirrorShot',
+    name: 'Vanillite', color: '#c8e0f8', egg: 'christmas', stats: { maxHp: 5, speed: -3, area: 0.04 }, signature: 'mirrorShot',
     learnset: [['mirrorShot', 'icicleSpear', 'iceShard', 'waterGun'], ['frostBreath', 'avalanche', 'flashCannon'], ['sheerCold', 'selfDestruct', 'gyroBall']],
     // Vanilluxe's second head repeats every cast (`winterKitACast`), so its own bonus is lean.
     line: line3(['Vanillite', 582, ['ice']], ['Vanillish', 583, ['ice']], ['Vanilluxe', 584, ['ice']], [
@@ -42,7 +43,7 @@ export const WINTER_FAMILIES_A = {
     ]),
   },
   eiscue: {
-    name: 'Eiscue', color: '#88c8f0', egg: 'found', stats: { maxHp: 30, might: 0.22, area: 0.04 }, signature: 'headbutt',
+    name: 'Eiscue', color: '#88c8f0', egg: 'christmas', stats: { maxHp: 30, might: 0.22, area: 0.04 }, signature: 'headbutt',
     learnset: [['headbutt', 'iceShard', 'icicleCrash', 'powderSnow', 'auroraVeil', 'brine', 'waterfall', 'dive', 'whirlpool', 'sheerCold']],
     line: [{ name: 'Eiscue', dex: 875, types: ['ice'], bonus: {} }],
   },

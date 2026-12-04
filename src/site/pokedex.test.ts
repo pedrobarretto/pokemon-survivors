@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import manifest from '../data/sprites.generated.json'
 import { ENEMIES, type EnemyId } from '../data/enemies'
 import { GAME_SPECIES } from '../data/species'
+import { SECRET_ENEMIES } from '../data/winterBosses'
 import { RUN_LENGTH } from '../data/waves'
 import { DEX_REGIONS, dexRegionOf } from '../data/nationalDex'
 import { dexGoal } from '../game/dexRegions'
+import { secretFamilyDex } from '../game/eventFamilies'
 import { REGIONAL_DEX } from '../data/regionalForms'
 import { appearances, clock, dexTotals, gameDex, pokedex, regionCounts, regionOf } from './pokedex'
 import { CHANGELOG } from './changelog'
@@ -12,9 +14,12 @@ import { CHANGELOG } from './changelog'
 /** The static pages' copy and `llms.txt`, which state the Pokédex's numbers in words. */
 const STATIC_COPY: Record<string, string> = import.meta.glob(['/index.html', '/en/index.html', '/es/index.html', '/fr/index.html', '/zh-tw/index.html', '/public/llms.txt'], { query: '?raw', import: 'default', eager: true })
 
+/** The day the static copy's Pokédex numbers were last written for: bump it with the copy (after Natal 2026's Christmas Night, Iron Bundle counts). */
+const COPY_DAY = '2026-12-04'
+
 describe('pokedex', () => {
   it("keeps the in-game Pokédex to exactly the species the save may hold (`GAME_SPECIES`), gift-only companions out", () => {
-    expect(new Set(gameDex().map((e) => e.dex))).toEqual(GAME_SPECIES)
+    expect(new Set(gameDex(new Set()).map((e) => e.dex))).toEqual(GAME_SPECIES)
   })
 
   it("counts each region the way its title does, so the game and the site show the same numbers (Kanto: 151 in the game, Mew left out)", () => {
@@ -37,7 +42,8 @@ describe('pokedex', () => {
   })
 
   it("states the Pokédex's numbers in its copy: the static pages, llms.txt and the update that brought it", () => {
-    const { entries, species, forms, defeatable } = dexTotals()
+    // The copy counts what was out on the day it was last written (`COPY_DAY`): a secret family joins it when the copy is next updated, not when the calendar turns.
+    const { entries, species, forms, defeatable } = dexTotals(gameDex(secretFamilyDex(COPY_DAY)))
     const update = CHANGELOG.flatMap((u) => u.changes.flatMap((c) => c.notes)).find((n) => n.en.includes('in-game Pokédex is now the National one'))
     const copies = [
       ...Object.entries(STATIC_COPY),
@@ -54,10 +60,12 @@ describe('pokedex', () => {
     }
   })
 
-  const entries = pokedex()
+  const entries = pokedex(new Set())
 
   it('lists every species the game loads exactly once, with unique anchors', () => {
-    expect(entries.map((e) => e.dex).sort((a, b) => a - b)).toEqual(Object.keys(manifest).map(Number).sort((a, b) => a - b))
+    // A secret enemy's species (Natal 2026's Christmas Night guest) is loaded but has no card until something else lists it.
+    const secret = new Set(SECRET_ENEMIES.map((id) => ENEMIES[id].dex).filter((dex) => !GAME_SPECIES.has(dex)))
+    expect(entries.map((e) => e.dex).sort((a, b) => a - b)).toEqual(Object.keys(manifest).map(Number).filter((dex) => !secret.has(dex)).sort((a, b) => a - b))
     expect(new Set(entries.map((e) => e.slug)).size).toBe(entries.length)
   })
 
@@ -97,7 +105,7 @@ describe('appearances', () => {
     for (const id of ids) {
       const found = appearances(id)
       expect(found.length).toBeGreaterThan(0)
-      if ('boss' in ENEMIES[id]) expect(found.some((a) => a.kind === 'boss' || a.kind === 'trio' || a.kind === 'rift' || a.kind === 'eventRift' || a.kind === 'wormhole' || a.kind === 'raid' || a.kind === 'reaper' || a.kind === 'temple' || (a.kind === 'place' && a.boss) || a.kind === 'night' || a.kind === 'roam' || a.kind === 'duel' || a.kind === 'rush' || a.kind === 'storm' || a.kind === 'maskRaid')).toBe(true)
+      if ('boss' in ENEMIES[id]) expect(found.some((a) => a.kind === 'boss' || a.kind === 'trio' || a.kind === 'rift' || a.kind === 'eventRift' || a.kind === 'wormhole' || a.kind === 'raid' || a.kind === 'reaper' || a.kind === 'temple' || (a.kind === 'place' && a.boss) || a.kind === 'night' || a.kind === 'roam' || a.kind === 'duel' || a.kind === 'rush' || a.kind === 'storm' || a.kind === 'maskRaid' || a.kind === 'winter')).toBe(true)
     }
   })
 })

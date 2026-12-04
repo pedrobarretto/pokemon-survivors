@@ -9,6 +9,7 @@ import { WINTER_FAMILIES_B_WORDS, winterWhereB as whereB } from '../i18n/winterF
 import { isWinterDay } from '../game/christmas'
 import { brasiliaDay } from '../game/day'
 import { WINTER_FAMILIES_A_WORDS } from '../i18n/winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from '../i18n/winterFamiliesC'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
 import { loadSave, today } from './save'
@@ -41,7 +42,8 @@ export const lockedWhere = (id: HatchlingId): string | null => {
   const winterA: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_A_WORDS).where
   // The Safári de Natal's three say the cove once the winter is over (`winterWhereB`).
   const winterWhereB: Partial<Record<HatchlingId, string>> = whereB(inLanguage(WINTER_FAMILIES_B_WORDS), isWinterDay(brasiliaDay(today())))
-  return where[id] ?? megaWhere[id] ?? winterWhereB[id] ?? winterA[id] ?? null
+  const winterC: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_C_WORDS).where
+  return where[id] ?? megaWhere[id] ?? winterWhereB[id] ?? winterA[id] ?? winterC[id] ?? null
 }
 
 /** A step's line. */

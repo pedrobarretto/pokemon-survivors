@@ -28,6 +28,7 @@ import { isRecord } from '../../src/game/parse'
 import type { LooksResponse } from '../../src/net/looks'
 import type { ClawInserted as ClawInsertedBody, ClawState, CornerRedeemed, CornerSpun, CornerState, CornerSwept, DigStarted as DigStartedBody, DigState, ErrandClaimed, GameClaimed, RealmBook, RealmCities, RealmFriends, RealmMe, RealmSettings, SafariActed, SafariStarted as SafariStartedBody, SafariState } from '../../src/net/realmApi'
 import { coinsFor, gameOpen, isMinigameId } from '../../src/data/minigames'
+import { scoreFits } from '../../src/realm/games/scoreChecks'
 import type { DeedsAnswer, IdentityRequest } from '../../src/net/realmRelay'
 import { parseRealmModeration } from '../../src/realm/moderation'
 import { isGameBoardPeriod, type GameBoard } from '../../src/realm/boards'
@@ -48,6 +49,7 @@ import type { SaveStore } from './db'
 import type { DiscordLink } from './discordLink'
 import type { Report, TellRevenue } from './errors'
 import type { CandyGoalStore } from './candyGoal'
+import { parseStallBuy, stallFurniturePrice, type PresentGoalStore, type StallBuyError } from './communityGoals'
 import type { DonateError, FestivalStore } from './festival'
 import type { FriendStore } from './friends'
 import type { GemStore } from './gems'
@@ -91,6 +93,7 @@ export type AppDeps = {
   festival: Pick<FestivalStore, 'status' | 'donate' | 'setPublic' | 'takeDonate' | 'takeToggle' | 'held' | 'review'>
   /** Meta da comunidade: every account's candy jar summed, toward the goal that opens Mega Darkrai. */
   candyGoal: Pick<CandyGoalStore, 'status'>
+  presentGoal: Pick<PresentGoalStore, 'status' | 'takeBuy' | 'buyFurniture'>
   /** The idea board. */
   suggestions: SuggestionStore
   /** Bug reports: stored, then posted to the community Discord's #bug-reports. */
@@ -168,6 +171,9 @@ const DONATE_ERRORS = { closed: 409, profile: 403, runs: 403, cap: 409, funds: 4
 
 /** What a furniture purchase answers when it's refused, by `BuyError`. */
 const BUY_ERRORS = { profile: 403, gems: 402, funds: 402, nosave: 409, stale: 409 } as const satisfies Record<BuyError, number>
+
+/** What a purchase of the Christmas stall's furniture answers when it's refused, by `StallBuyError`. */
+const STALL_BUY_ERRORS = { unsold: 404, closed: 409, profile: 403, nosave: 409, stale: 409, funds: 402 } as const satisfies Record<StallBuyError, number>
 
 /** What a realm report answers when it's refused: only what's about the reporter. */
 const REALM_REPORT_ERRORS = { self: 400, limit: 429 } as const
@@ -311,6 +317,12 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   null before the first): its `start` and `end` days, every festival's `pots`, its `pot` and milestones `reached`,
  *   the `top` donors by @handle (counted donations of players who show their name) and how many `donors`; the
  *   public part is cached 30 s. With a token, `me` (`FestivalMine`): ₽ given today (the cap), per festival, held, the plaque setting and the place among the festival's donors (`rank`).
+ * - `GET /present-goal`: `PresentGoal`, Natal 2026's Meta da comunidade (`game/christmasGoal.ts`): the `presents` counted over every
+ *   account (each up to the cap, banned players' left out; the highest sum ever seen, so a stage never falls back), the API's
+ *   Brasília `day` (the last stage's gift follows it) and the day each stage was `reached`. Public, cached 2 min.
+ * - `POST /christmas/stall/furniture` (auth) `{ id, base }`: one piece of furniture from Delibird's stall (`STALL_FURNITURE`) for
+ *   presents out of the stored save at revision `base`. `{ save, revision, count }`; 404 `unsold`, 409 `closed`, `nosave` or
+ *   `stale`, 403 `profile`, 402 `funds`.
  * - `POST /festival/donate` (auth) `{ amount, base }`: puts `amount` whole ₽ of the stored save in the running festival's
  *   pot, on top of revision `base`. `{ save, revision, held, today }`: the save with the ₽ moved to `spent`, for the device
  *   to keep. 400 invalid amount, 403 `profile` (no @handle) or `runs` (fewer than `FESTIVAL.minRuns` verified runs),
@@ -365,7 +377,7 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   `GET /admin/creators`: `CreatorDesk` (requests waiting, approved creators). `POST /admin/creators/:userId/approve`
  *   (the tag, and the creator title and frame as gifts), `/reject` or `/revoke`: `{ status }`, 404 `unknown`, 409 `state`.
  */
-export const createApp = ({ store, ranking, friends, gifts, verify, donate, supporters, gems, gemCheckout, festival, candyGoal, suggestions, bugReports, discord, admin, creators, moderation, arena, coop, realm, claw, safari, dig, corner, chalet, arenaReportSecret, patreon, webhooks, allowedOrigin, ping, report, revenue = () => {} }: AppDeps) => {
+export const createApp = ({ store, ranking, friends, gifts, verify, donate, supporters, gems, gemCheckout, festival, candyGoal, presentGoal, suggestions, bugReports, discord, admin, creators, moderation, arena, coop, realm, claw, safari, dig, corner, chalet, arenaReportSecret, patreon, webhooks, allowedOrigin, ping, report, revenue = () => {} }: AppDeps) => {
   // `userId` is set by `auth` or `maybeAuth` on the routes that ask who's calling; `onError` reports it.
   const app = new Hono<MaybeAuth>()
   const donations = rateLimiter(DONATION_LIMIT.count, DONATION_LIMIT.windowMs)
@@ -859,6 +871,22 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     return c.json(await candyGoal.status())
   })
 
+  app.get('/present-goal', async (c) => {
+    c.header('Cache-Control', 'public, max-age=60')
+    return c.json(await presentGoal.status())
+  })
+
+  app.post('/christmas/stall/furniture', auth, smallBody, async (c) => {
+    const buy = parseStallBuy(await json(c))
+    if (!buy) return c.json({ error: 'expected { id, base }' }, 400)
+    const price = stallFurniturePrice(buy.id)
+    if (price === null) return c.json({ error: 'unsold' }, 404)
+    if (!presentGoal.takeBuy(c.var.userId)) return c.json({ error: 'too many buys' }, 429)
+    const bought = await presentGoal.buyFurniture(c.var.userId, buy.id, price, buy.base)
+    if (!bought.ok) return c.json({ error: bought.error }, STALL_BUY_ERRORS[bought.error])
+    return c.json({ save: bought.save, revision: bought.revision, count: bought.count })
+  })
+
   app.post('/festival/donate', auth, smallBody, async (c) => {
     const body = await json(c)
     const amount = isRecord(body) ? parseDonationAmount(body.amount) : null
@@ -1073,12 +1101,15 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.post('/realm/game/claim', auth, smallBody, async (c) => {
     const claim = parseGameClaim(await json(c))
     if (!claim) return c.json({ error: 'expected { game, outcome, ms, feats }' }, 400)
+    const day = brasiliaDay(new Date())
+    // An event's game outside its days (Natal's): there's no such game to have played.
+    if (!gameOpen(claim.game, day)) return c.json({ error: 'closed' }, 400)
     const coins = coinsFor(claim.game, claim.outcome, claim.ms)
-    if (coins === null) return c.json({ error: 'outcome' }, 400)
+    if (coins === null || !scoreFits(claim.game, claim.outcome, claim.ms)) return c.json({ error: 'outcome' }, 400)
     if (!realm.takeGame(c.var.userId)) return c.json({ error: 'too many claims' }, 429)
-    const got = await realm.claim(c.var.userId, claim, coins, brasiliaDay(new Date()))
-    if (!got.ok) return c.json({ error: got.error }, got.error === 'closed' ? 409 : 403)
-    return c.json({ coins: got.coins, today: got.today, presents: got.presents, trophies: got.trophies, furniture: got.furniture, family: got.family, shiny: got.shiny } satisfies GameClaimed)
+    const got = await realm.claim(c.var.userId, claim, coins, day)
+    if (!got.ok) return c.json({ error: got.error }, 403)
+    return c.json({ coins: got.coins, today: got.today, trophies: got.trophies, furniture: got.furniture, family: got.family, shiny: got.shiny, presents: got.presents } satisfies GameClaimed)
   })
 
   const CLAW_REFUSALS = { profile: 403, banned: 403, cap: 403, funds: 402, nosave: 409, stale: 409 } as const satisfies Record<ClawRefusal, number>
@@ -1256,7 +1287,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.get('/realm/boards/:game', maybeAuth, async (c) => {
     const game = c.req.param('game')
     const period = c.req.query('period') ?? 'day'
-    // A game outside its days (`GAME_DAYS`) has no board to show.
+    // A game outside its days (`gameOpen`) has no board to show.
     if (!isMinigameId(game) || !isGameBoardPeriod(period) || !gameOpen(game, brasiliaDay(new Date()))) return c.json({ error: 'unknown board' }, 400)
     // Signed in, never from the browser's cache: "Ver placar" right after a claim must show it.
     c.header('Cache-Control', c.var.userId ? 'private, no-store' : 'public, max-age=30')

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHRISTMAS } from '../data/christmas'
 import { CHRISTMAS_RUN } from '../data/christmasRun'
+import { isWinterBoss } from '../data/winterBosses'
 import { ENEMIES, type EnemyDef, type EnemyId } from '../data/enemies'
 import { STAGES } from '../data/waves'
 import { coopPayout } from './coop'
@@ -203,7 +204,7 @@ describe('presents', () => {
 
   it('bank into the save without ever taking one back', () => {
     const save = { christmas: { ...NO_CHRISTMAS, presents: 10, spent: 4 } }
-    expect(addPresents(save, 7).christmas).toEqual({ presents: 17, spent: 4, hunted: [] })
+    expect(addPresents(save, 7).christmas).toEqual({ ...NO_CHRISTMAS, presents: 17, spent: 4 })
     expect(addPresents(save, 0)).toBe(save)
     expect(addPresents(save, -5)).toBe(save)
   })
@@ -227,7 +228,7 @@ describe('the winter cast', () => {
   it('puts a winter Pokémon of a tier the stage draws in every stage, once', () => {
     expect(CHRISTMAS_RUN.winter).toHaveLength(STAGES.length)
     const base = drawRoster(createRng(3))
-    const cast = withWinter(base, '2026-12-14')
+    const cast = withWinter(base, '2026-12-14', 77)
     cast.stages.forEach((pool, i) => {
       const winter = winterAt(i)
       expect(STAGES[i]!.cast, `stage ${i} draws tier ${tierOf(winter)}`).toContain(tierOf(winter))
@@ -235,14 +236,15 @@ describe('the winter cast', () => {
       // The rest of the stage is what the seed drew.
       expect(pool.filter(([id]) => id !== winter)).toEqual(base.stages[i]!.filter(([id]) => id !== winter))
     })
-    expect(withWinter(cast, '2026-12-14')).toEqual(cast)
-    expect(cast.events).toEqual(base.events)
-    expect(withWinter(base, null)).toBe(base)
+    expect(withWinter(cast, '2026-12-14', 77)).toEqual(cast)
+    // Only the regular boss slots change (the winter bosses, `winterBosses.test.ts`).
+    expect(cast.events.filter((id, i) => id !== base.events[i]).every(isWinterBoss)).toBe(true)
+    expect(withWinter(base, null, 77)).toBe(base)
   })
 
   it("gives a legend's run evolved winter Pokémon only", () => {
     const base = drawRoster(createRng(3), LEGEND_HORDE)
-    const cast = withWinter(base, '2026-12-14', true)
+    const cast = withWinter(base, '2026-12-14', 77, true)
     cast.stages.forEach((pool, i) => {
       expect(tierOf(winterAt(i, true))).toBeGreaterThanOrEqual(4)
       expect(pool.some(([id]) => id === winterAt(i, true))).toBe(true)

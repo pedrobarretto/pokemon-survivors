@@ -43,6 +43,8 @@ import { createWinterKitB } from './winterKitBRules'
 import { updateWinterKitB } from './winterKitBSystem'
 import { createWinterKitA } from './winterKitARules'
 import { updateWinterKitA } from './winterKitASystem'
+import { createWinterKitC } from './winterKitCRules'
+import { updateWinterKitC } from './winterKitCSystem'
 import { updateRocketKit } from './rocketKitSystem'
 import type { ShadowVariant } from './shadow'
 import { FRESH_LEVELUPS } from './learnsets'
@@ -151,7 +153,8 @@ const kitField = (starter: PlayableId) => {
   const kitH = createKitH(starter)
   const kitWA = createWinterKitA(starter)
   const kitWB = createWinterKitB(starter)
-  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }), ...(kitWB && { kitWB }), ...(kitWA && { kitWA }) }
+  const kitWC = createWinterKitC(starter)
+  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }), ...(kitWB && { kitWB }), ...(kitWA && { kitWA }), ...(kitWC && { kitWC }) }
 }
 
 /** What the save brings into a run besides the Poké Mart ranks. */
@@ -345,7 +348,7 @@ export const createRun = (view: Game['view'], seed: number, setups: readonly Pla
     roster: withHunt(
       avoidLegends(
         withHoney(
-          withOutbreak(withWinter(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), options.christmas ?? null, legendRun), legendRun ? null : (options.outbreak ?? null)),
+          withOutbreak(withWinter(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), options.christmas ?? null, seed, legendRun), legendRun ? null : (options.outbreak ?? null)),
           legendRun ? null : (options.outbreak ?? null),
           bag.includes('honey') ? BAG_ITEMS.honey.effect.outbreakWeight : 1,
         ),
@@ -1005,6 +1008,7 @@ export const stepMoves = (g: Game, input: StepInput, dt: number) => {
   updateMegaKitB(g, dt)
   updateWinterKitB(g, dt)
   updateWinterKitA(g, dt)
+  updateWinterKitC(g, dt)
   updateSignatures(g, dt)
   updateShopTms(g, dt)
   updateLegendary(g)

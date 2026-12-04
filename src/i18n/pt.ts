@@ -21,6 +21,7 @@ import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -31,6 +32,7 @@ import { SAFARI_GUIDE_WORDS } from './safariGuide'
 import { CHALET_WORDS } from './natal/chalet'
 import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
@@ -756,13 +758,17 @@ export const pt = {
     squirtleNinja: 'Squirtle Ninja',
     torchicGi: 'Torchic de Quimono',
     gengarSuit: 'Gengar de Terno',
+    gengarElf: 'Gengar Duende',
     froakieDart: 'Froakie Rã-Flecha',
     froakieSuit: 'Froakie de Terno',
     rioluSuit: 'Riolu de Terno',
     scorbunnySuit: 'Scorbunny de Terno',
+    pikachuXmas: 'Pikachu de Natal',
     rayquazaCelestial: 'Rayquaza Celestial',
     groudonObsidian: 'Groudon Obsidiana',
     ponytaPink: 'Ponyta Rosa',
+    dragoniteCourier: 'Dragonite Entregador',
+    snorlaxSanta: 'Snorlax Noel',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',
@@ -937,7 +943,7 @@ export const pt = {
       boughtBundle: (name: string) => `${name} é sua! Escolha qual usar em cada linha.`,
       /** Before the skins' launch day (`SKIN_LAUNCH`). */
       soon: (day: string) => `À venda a partir de ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno' } satisfies Record<Season, string>,
+      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno', christmas: 'Natal' } satisfies Record<Season, string>,
       /** Visual's skins section: one per line. */
       locker: 'Skins',
       lockerNote: 'Uma skin por linha: ela aparece em todos os estágios que veste.',
@@ -2185,7 +2191,7 @@ export const pt = {
       stock: 'Só na Noite das Bruxas (volta no ano que vem). Leve quantos couberem na incubadora.',
       /** The candies card: what's left to spend (the jar keeps counting every candy for its prizes). */
       candies: (n: string) => `Você tem ${n} doces para gastar: o pote continua contando todos para os prêmios.`,
-      blocks: { closed: 'Fechada', full: 'Incubadora cheia', poor: 'Faltam ₽' } satisfies Record<StallBlock, string>,
+      blocks: { closed: 'Fechada', full: 'Incubadora cheia', soldOut: 'Esgotado hoje', poor: 'Faltam ₽' } satisfies Record<StallBlock, string>,
     },
     /** The loyalty card (`game/loyalty.ts`). */
     loyalty: {
@@ -3130,7 +3136,7 @@ export const pt = {
   },
   /** Eggs: the incubator, the hatching scene and the egg box in the Pokémon select. */
   eggs: {
-    tiers: { common: 'Ovo comum', rare: 'Ovo raro', ultra: 'Ovo ultra raro', friend: 'Ovo da Amizade', haunted: 'Ovo Assombrado', kecleon: 'Ovo do Kecleon', kecleonShiny: 'Ovo do Kecleon brilhante', fossil: 'Ovo Fóssil', found: 'Encontro', dig: 'Fóssil da Escavação', ...REGIONAL_WORDS.pt.tiers } satisfies Record<EggTier, string>,
+    tiers: { common: 'Ovo comum', rare: 'Ovo raro', ultra: 'Ovo ultra raro', friend: 'Ovo da Amizade', haunted: 'Ovo Assombrado', kecleon: 'Ovo do Kecleon', kecleonShiny: 'Ovo do Kecleon brilhante', christmas: 'Ovo de Natal', fossil: 'Ovo Fóssil', found: 'Encontro', dig: 'Fóssil da Escavação', ...REGIONAL_WORDS.pt.tiers } satisfies Record<EggTier, string>,
     found: (egg: string) => `Você achou um *${egg}*! Ele vai para a incubadora.`,
     /** Found mid-run with no slot and no place in line left: it will be paid in ₽ when the run ends. */
     foundFull: (egg: string, coins: string) => `Você achou um *${egg}*! A incubadora e a fila estão cheias, então ele vai virar *${coins}*.`,
@@ -3745,6 +3751,7 @@ export const pt = {
     ...MEGA_FAMILIES_B_WORDS.pt.moves,
     ...WINTER_FAMILIES_B_WORDS.pt.moves,
     ...WINTER_FAMILIES_A_WORDS.pt.moves,
+    ...WINTER_FAMILIES_C_WORDS.pt.moves,
     ...GA_FAMILIES_A_WORDS.pt.moves,
     ...GA_FOSSILS_WORDS.pt.moves,
     ...ROCKET_FAMILY_WORDS.pt.moves,
@@ -6234,6 +6241,7 @@ export const pt = {
     ...MEGA_FAMILIES_B_WORDS.pt.blurbs,
     ...WINTER_FAMILIES_B_WORDS.pt.blurbs,
     ...WINTER_FAMILIES_A_WORDS.pt.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.pt.blurbs,
     ...GA_FAMILIES_A_WORDS.pt.blurbs,
     ...GA_FOSSILS_WORDS.pt.blurbs,
     ...ROCKET_FAMILY_WORDS.pt.blurbs,
@@ -6816,6 +6824,7 @@ export const pt = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: 'Cesta de frutas',
       goldenMallet: 'Marreta de ouro',
+      ...NATAL_GAME_NAMES.pt.trophies,
       stampDesk: 'Escrivaninha de Estampas',
       stampCabinet: 'Arquivo de Estampas',
       goldenStampPress: 'Prensa Dourada de Estampas',
@@ -7226,8 +7235,9 @@ export const pt = {
       dig: SEASON_ONE_DIG_WORDS.pt.game,
       slots: { name: ROCKET_WORDS.pt.slots.name, blurb: ROCKET_WORDS.pt.slots.blurb },
       sweep: { name: ROCKET_WORDS.pt.sweep.name, blurb: ROCKET_WORDS.pt.sweep.blurb },
+      ...NATAL_GAME_NAMES.pt.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.pt.feats, snowFight: SNOW_FIGHT_WORDS.pt.feats, fishing: { feebas: 'Pesquei um Feebas!', shinyGyarados: 'Pesquei um Gyarados shiny!!', wishiwashi: 'Pesquei um Wishiwashi!', bigHaul: 'Pescaria de 300 pontos!' }, berryCatch: { flawless: 'Chuva de Frutas sem perder uma vida!', goldRush: 'Três frutas douradas numa rodada!', combo50: 'Combo de 50 frutas!' }, whackDiglett: { combo30: 'Combo de 30 marteladas!', dugtrio: 'Acertou 5 Dugtrio numa rodada!' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duelo perfeito, sem perder uma rodada!' }, claw: SEASON_ONE_CLAW_WORDS.pt.feats, safari: SEASON_ONE_SAFARI_WORDS.pt.feats, dig: SEASON_ONE_DIG_WORDS.pt.feats, slots: ROCKET_WORDS.pt.feats.slots, sweep: ROCKET_WORDS.pt.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.pt.feats, snowFight: SNOW_FIGHT_WORDS.pt.feats, fishing: { feebas: 'Pesquei um Feebas!', shinyGyarados: 'Pesquei um Gyarados shiny!!', wishiwashi: 'Pesquei um Wishiwashi!', bigHaul: 'Pescaria de 300 pontos!' }, berryCatch: { flawless: 'Chuva de Frutas sem perder uma vida!', goldRush: 'Três frutas douradas numa rodada!', combo50: 'Combo de 50 frutas!' }, whackDiglett: { combo30: 'Combo de 30 marteladas!', dugtrio: 'Acertou 5 Dugtrio numa rodada!' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duelo perfeito, sem perder uma rodada!' }, claw: SEASON_ONE_CLAW_WORDS.pt.feats, safari: SEASON_ONE_SAFARI_WORDS.pt.feats, dig: SEASON_ONE_DIG_WORDS.pt.feats, slots: ROCKET_WORDS.pt.feats.slots, sweep: ROCKET_WORDS.pt.feats.sweep, ...NATAL_GAME_NAMES.pt.feats },
     duel: {
       pick: 'Escolha uma carta',
       play: 'Jogar',

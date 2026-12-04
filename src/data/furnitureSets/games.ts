@@ -41,7 +41,7 @@ const CAFE_TABLES = {
 /**
  * Natal 2026's Guerra de Neve (`MINIGAMES.snowFight`): the golden snowman
  * after 10 wins, the pennant for a match won without losing a heart. Dated
- * like the game (`GAME_DAYS`): the trophies' page lists them only on its
+ * like the game (its `days`): the trophies' page lists them only on its
  * days; whoever earned one keeps it.
  */
 const SNOW_FIGHT = {
@@ -55,6 +55,12 @@ const ARCADE = {
   goldenMallet: { kind: 'floor', set: 'trophies', size: [1, 1], rarity: 'legendary', price: null, source: 'trophy', blocks: true },
 } as const satisfies Record<string, FurnitureDef>
 
+/** Natal 2026's winter stall's: a snowflake trophy for Gelo Liso solved in the day's minimum of moves, a golden chimney for a 2500 at Entrega Expressa. */
+const NATAL = {
+  iceSlideTrophy: { kind: 'floor', set: 'trophies', size: [1, 1], rarity: 'epic', price: null, source: 'trophy', blocks: true },
+  deliveryTrophy: { kind: 'floor', set: 'trophies', size: [1, 1], rarity: 'legendary', price: null, source: 'trophy', blocks: true },
+} as const satisfies Record<string, FurnitureDef>
+
 /** The Estampas' milestones (`STAMP_MILESTONES` in `data/realmStamps.ts`): the desk for 5, the cabinet for 20, the golden press for 38. */
 const STAMPS = {
   stampDesk: { kind: 'floor', set: 'trophies', size: [2, 1], rarity: 'rare', price: null, source: 'trophy', blocks: true },
@@ -62,4 +68,4 @@ const STAMPS = {
   goldenStampPress: { kind: 'floor', set: 'trophies', size: [2, 1], rarity: 'legendary', price: null, source: 'trophy', blocks: true },
 } as const satisfies Record<string, FurnitureDef>
 
-export const GAME_FURNITURE = { ...FISHING, ...TABLES, ...DUEL, ...CAFE_TABLES, ...SNOW_FIGHT, ...ARCADE, ...STAMPS } as const satisfies Record<string, FurnitureDef>
+export const GAME_FURNITURE = { ...FISHING, ...TABLES, ...DUEL, ...CAFE_TABLES, ...SNOW_FIGHT, ...ARCADE, ...NATAL, ...STAMPS } as const satisfies Record<string, FurnitureDef>

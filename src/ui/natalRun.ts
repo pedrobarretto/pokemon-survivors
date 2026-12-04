@@ -20,6 +20,7 @@ import { consumableIcon } from '../render/props'
 import { cryUrl, portraitUrl } from '../render/sprites'
 import { h, rich } from './dom'
 import { updateSave } from './save'
+import { winterBossExtras } from './natalBosses'
 import './natalRun.css'
 
 /**
@@ -204,7 +205,8 @@ export const coopPresents = (presents: number): HTMLElement[] =>
 /**
  * Species a Christmas run may need outside its drawn cast, with when they can
  * first show up (`castNeeds`' extras): the snowmen's pranksters, the
- * Delibird viajante and the stuck sled's Stantler. None for any other run.
+ * Delibird viajante, the stuck sled's Stantler and the surprise bosses still
+ * to come (`winterBossExtras`). None for any other run.
  */
 export const natalRunExtras = (g: Game): { dex: number; at: number }[] => {
   if (g.christmas === null) return []
@@ -215,6 +217,7 @@ export const natalRunExtras = (g: Game): { dex: number; at: number }[] => {
     { dex: ENEMIES.delibird.dex, at: 0 },
     { dex: ENEMIES.stantler.dex, at: Math.max(0, FIELD.first - 30) },
   ]
+  others.push(...winterBossExtras(g))
   return teamLegend(g) !== null
     ? [{ dex: ENEMIES[s.prankster.legend].dex, at: 0 }, ...others]
     : [

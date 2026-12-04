@@ -27,7 +27,7 @@ import './xmasShop.css'
  * (`XMAS_LOOKS`: a tap chooses it in the Loja's preview, where it's tried
  * on, bought or worn) and the Trainer Card's styles. A piece that isn't
  * sold wears where it comes from instead of a price (`XMAS_ORIGIN`), and
- * shows only once its day came (the hunt's, from the second week). The
+ * shows only once its day came (every one from the opening, today). The
  * rules are the shop's own (`inSeason`, `bundlePrice`); this only draws.
  */
 

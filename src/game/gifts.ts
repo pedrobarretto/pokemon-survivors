@@ -100,8 +100,14 @@ export type GiftReason =
   | { kind: 'halloweenSupport' }
   /** Natal 2026's thank-you to the supporters (`game/christmasSupport.ts`). */
   | { kind: 'christmasSupport' }
+  /** Stage `stage` (1 the first) of Natal 2026's Meta da comunidade reached (`game/christmasGoal.ts`): made by the game too. */
+  | { kind: 'christmasGoal'; stage: number }
+  /** A rung of Natal 2026's Saco do Delibird, at `presents` earned (`game/christmasSack.ts`): made by the game too. */
+  | { kind: 'christmasSack'; presents: number }
   /** The Noite das Bruxas Caça aos Fantasmas, every night boss beaten (`game/halloween.ts`): made by the game too. */
   | { kind: 'ghostHunt' }
+  /** Natal 2026's Caça da Nevasca, every winter boss beaten (`game/blizzardHunt.ts`): made by the game too. */
+  | { kind: 'blizzardHunt' }
   /** A Kecleon Shop loyalty card milestone (`game/loyalty.ts`): made by the game too. */
   | { kind: 'loyalty'; stamps: number }
   /** The Kecleon Shop grown to the Department Store (`game/loyalty.ts`): made by the game too. */
@@ -240,7 +246,10 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'halloween') return { kind: 'halloween' }
   if (v.kind === 'halloweenSupport') return { kind: 'halloweenSupport' }
   if (v.kind === 'christmasSupport') return { kind: 'christmasSupport' }
+  if (v.kind === 'christmasGoal') return { kind: 'christmasGoal', stage: wholeNumber(v.stage) }
+  if (v.kind === 'christmasSack') return { kind: 'christmasSack', presents: wholeNumber(v.presents) }
   if (v.kind === 'ghostHunt') return { kind: 'ghostHunt' }
+  if (v.kind === 'blizzardHunt') return { kind: 'blizzardHunt' }
   if (v.kind === 'loyalty') return { kind: 'loyalty', stamps: wholeNumber(v.stamps) }
   if (v.kind === 'tycoon') return { kind: 'tycoon' }
   if (v.kind === 'festival' && isOneOf(v.festival, FESTIVAL_IDS)) return { kind: 'festival', festival: v.festival, pot: wholeNumber(v.pot) }

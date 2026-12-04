@@ -29,7 +29,7 @@ import {
   type ReportReason,
 } from '../../src/net/realmApi'
 import { cityCounts, friendsFrom, parseReportRoom, walking, type HeldPresence } from '../../src/realm/friends'
-import { capped, claimable, gameOpen, isMinigameId, MINIGAME_DAILY, MINIGAMES, presentsCapped, presentsFor, trophiesEarned, type GameOutcome, type GameStats, type MinigameId } from '../../src/data/minigames'
+import { capped, claimable, isMinigameId, MINIGAME_DAILY, MINIGAMES, presentsCapped, presentsFor, trophiesEarned, type GameOutcome, type GameStats, type MinigameId } from '../../src/data/minigames'
 import type { DeedsAnswer, IdentityResponse, PresenceReport, VisitResponse } from '../../src/net/realmRelay'
 import { FURNISHED, isDeed, type Deed } from '../../src/data/realmStamps'
 import type { RealmBan, RealmDesk, RealmModeration, RealmReportGroup } from '../../src/realm/moderation'
@@ -40,7 +40,7 @@ import { approvedLinks } from './creators'
 import { bareName, idsByName, NAMES, restClient } from './discord'
 import { moveGems, vouchedLooks } from './gems'
 import { rateLimiter } from './rateLimit'
-import { applyDeeds, bookOf, claimPay, collectErrand, groupDeeds, hasCompany, NOTHING, type DeedEntry, type Earned, type ErrandOutcome } from './realmDeeds'
+import { applyDeeds, bookOf, claimPay, claimPresents, collectErrand, groupDeeds, hasCompany, NOTHING, type DeedEntry, type Earned, type ErrandOutcome } from './realmDeeds'
 import { tierOfRow, type StandingRow } from './supporters'
 
 /**
@@ -314,10 +314,10 @@ export type ErrandClaimOutcome = ErrandOutcome | { ok: false; error: 'profile' |
 
 export type BuyError = 'profile' | 'gems' | 'funds' | 'nosave' | 'stale'
 
-/** What a mini game claim came to (`GameClaimed`), or why it was refused: no @handle, kept out of the realm, or a game outside its days (`gameOpen`). */
+/** What a mini game claim came to (`GameClaimed`), or why it was refused: no @handle, or kept out of the realm. */
 export type ClaimOutcome =
-  | { ok: true; coins: number; today: number; presents: number; trophies: FurnitureId[]; furniture: FurnitureCounts | null; family: HatchlingId | null; shiny: HatchlingId | null }
-  | { ok: false; error: 'profile' | 'banned' | 'closed' }
+  | { ok: true; coins: number; today: number; trophies: FurnitureId[]; furniture: FurnitureCounts | null; family: HatchlingId | null; shiny: HatchlingId | null; presents: number }
+  | { ok: false; error: 'profile' | 'banned' }
 
 export type FurnitureOutcome =
   | { ok: true; furniture: FurnitureCounts; pay: 'gems'; balance: number }
@@ -668,28 +668,24 @@ export const realmStore = (sql: Sql, deps: { staff?: StaffChannel | null; now?: 
      * gift) and, on a repeat of it, maybe its shiny (`repeatFeatFamily`). The price grows before the caps with company in the
      * room (the relays' presence, never the client's word) and during the
      * game's Hora do Realm (`claimPay`). The ₽ goes to the wallet on the
-     * device, like a run's. Then the game's deeds (`game:*`, `feat:*`).
-     *
-     * A game of Natal's also pays presents (`GAME_PRESENTS`): priced like the
-     * ₽ (`presentsFor`, more with company and during its hour), under the
-     * game's own cap for the day (`presentsCapped`, kept in
-     * `realm_game_days.presents`), and banked by the device like a run's. A
-     * game outside its days (`gameOpen`) is refused whole.
+     * device, like a run's. An event's game also pays its currency
+     * (`presentsFor`: Natal's presents, banked on the device like a run's)
+     * under the game's own cap of the day (`presentsCapped`, kept in
+     * `realm_game_days.presents`). Then the game's deeds (`game:*`, `feat:*`).
      */
     claim: async (userId: string, claim: GameClaim, coins: number, day: DayKey): Promise<ClaimOutcome> => {
       const claimed = await sql.begin(async (tx): Promise<ClaimOutcome> => {
         const [user] = await tx<{ handle: string | null }[]>`select handle from users where id = ${userId} for update`
         if (!user?.handle) return { ok: false, error: 'profile' }
         if (await closed(tx, userId)) return { ok: false, error: 'banned' }
-        if (!gameOpen(claim.game, day)) return { ok: false, error: 'closed' }
         const days = await tx<{ game: string; paid: number; presents: number }[]>`select game, paid, presents from realm_game_days where user_id = ${userId} and day = ${day}::date`
         const paidAll = days.reduce((sum, d) => sum + d.paid, 0)
         const at = now().getTime()
-        const company = hasCompany(walking(presence.values(), at), user.handle)
-        const today = days.find((d) => d.game === claim.game)
-        const priced = claimPay(coins, claim.game, company, at)
-        const paid = capped(claim.game, priced, today?.paid ?? 0, paidAll)
-        const presents = presentsCapped(claim.game, claimPay(presentsFor(claim.game, claim.outcome), claim.game, company, at), today?.presents ?? 0)
+        const mine = days.find((d) => d.game === claim.game)
+        const priced = claimPay(coins, claim.game, hasCompany(walking(presence.values(), at), user.handle), at)
+        const paid = capped(claim.game, priced, mine?.paid ?? 0, paidAll)
+        // An event's game pays its currency too (Natal's presents), under the game's own cap of the day.
+        const presents = presentsCapped(claim.game, claimPresents(presentsFor(claim.game, claim.outcome, day), claim.game, at), mine?.presents ?? 0)
         await tx`
           insert into realm_game_days (user_id, day, game, paid, plays, presents) values (${userId}, ${day}::date, ${claim.game}, ${paid}, 1, ${presents})
           on conflict (user_id, day, game) do update set paid = realm_game_days.paid + excluded.paid, plays = realm_game_days.plays + 1, presents = realm_game_days.presents + excluded.presents`
@@ -740,6 +736,7 @@ export const realmStore = (sql: Sql, deps: { staff?: StaffChannel | null; now?: 
           furniture: trophies.length > 0 ? await ownedBy(tx, userId, await slimOf(tx, userId)) : null,
           family,
           shiny,
+          presents,
         }
       })
       if (claimed.ok) {

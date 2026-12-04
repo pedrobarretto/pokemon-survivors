@@ -6,7 +6,8 @@ import { dexCounts, dexStatus, type DexStatus } from '../game/dex'
 import { regionDone, regionProgress } from '../game/dexRegions'
 import { isLegend } from '../data/legends'
 import { DEX_REGIONS, dexRegionOf, NATIONAL_LAST, SHEETLESS, SPRITECOLLAB_URL, type DexRegion } from '../data/nationalDex'
-import { defeatable, dexTotals, gameDex, regionCounts, type DexEntry } from '../site/pokedex'
+import { defeatable, dexTotals, regionCounts, type DexEntry } from '../site/pokedex'
+import { todayDex } from './dexToday'
 import { pencilIcon, pencilSprite, PICKUPS, pokeballIcon, sparkleIcon, trophyIcon } from '../render/art'
 import { purifiedIcon, shadowIcon } from '../render/shadowAura'
 import { PLAYABLE, type PlayableId } from '../data/hatchlings'
@@ -94,7 +95,7 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
   const levels = t().difficulty.names
   const titles = t().achievements.titles
   const { dex: save, clears } = loadSave()
-  const entries = gameDex()
+  const entries = todayDex()
   const status = entries.map((e) => dexStatus(save, e.dex))
   const slots = nationalSlots(entries, status)
   const totals = dexTotals(entries)

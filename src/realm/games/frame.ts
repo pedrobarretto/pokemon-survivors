@@ -14,8 +14,8 @@ import { openGameBoard } from './board'
 import { pieceName } from '../furniture'
 import { closeIcon } from '../../render/art'
 import { setRealmGame } from '../../realmMusic'
+import { landPresents } from './natalGames'
 import { frameInput, keyDown, keyUp, letGo, pointerDown, pointerLost, pointerUp, releaseKeys } from './frameInput'
-import { landGamePresents } from '../gamePresents'
 
 /**
  * The Poké Realm's mini game frame: an overlay holding the game's canvas at
@@ -51,7 +51,15 @@ export type LogLine = { icon: string | null; label: string; count: number; point
  * and, optionally, a log the end sheet lists under its title (what a round
  * of fishing caught).
  */
-export type SoloEnd = { score: number; feats: readonly string[]; log?: { title: string; lines: readonly LogLine[] } }
+export type SoloEnd = {
+  score: number
+  feats: readonly string[]
+  log?: { title: string; lines: readonly LogLine[] }
+  /** The end sheet's headline in the score's place, for a game whose score isn't a count of points (Gelo Liso packs moves and time into it). */
+  headline?: string
+  /** Lines under the headline: what the round came to, in the game's own words. */
+  notes?: readonly string[]
+}
 
 /**
  * What the frame gives a solo game: the player's partner (to draw it), a way
@@ -328,7 +336,7 @@ const logList = (log: NonNullable<SoloEnd['log']>) =>
  * short, as it does when the API refuses the outcome. `again` restarts,
  * `leave` closes.
  */
-const endSheet = async (s: Shell, headline: string, claim: Parameters<typeof claimGame>[0] | null, again: () => void, leave: () => void, log?: SoloEnd['log']) => {
+const endSheet = async (s: Shell, headline: string, claim: Parameters<typeof claimGame>[0] | null, again: () => void, leave: () => void, log?: SoloEnd['log'], notes: readonly string[] = []) => {
   const m = t().minigames
   const sheet = s.sheet
   const paid = h('p', { class: 'minigame-paid' }, m.end.claiming)
@@ -336,6 +344,7 @@ const endSheet = async (s: Shell, headline: string, claim: Parameters<typeof cla
   let claimed: Promise<unknown> = Promise.resolve()
   sheet.replaceChildren(
     h('h3', {}, headline),
+    ...notes.map((line) => h('p', { class: 'minigame-note' }, line)),
     ...(log && log.lines.length > 0 ? [logList(log)] : []),
     paid,
     h('div', { class: 'minigame-actions' }, h('button', { class: 'box', type: 'button', onclick: again }, m.end.again), h('button', { class: 'box', type: 'button', onclick: leave }, m.end.leave)),
@@ -360,8 +369,8 @@ const endSheet = async (s: Shell, headline: string, claim: Parameters<typeof cla
   }
   if (res.coins > 0) depositPokeDollars(res.coins)
   paid.textContent = res.coins > 0 ? m.end.paid(res.coins) : m.end.capped
-  // Natal's presents, for the games that pay them (`GAME_PRESENTS`): banked here, told under the ₽.
-  const presents = landGamePresents(res.presents)
+  // An event's game pays its currency too (Natal's presents), under the API's own daily cap.
+  const presents = landPresents(res.presents)
   if (presents) paid.after(presents)
   for (const id of res.trophies) paid.after(h('p', { class: 'minigame-trophy' }, m.end.trophy(pieceName(id))))
   if (res.trophies.length > 0) playSfx('select')
@@ -420,7 +429,7 @@ export const openSoloGame = (root: HTMLElement, game: SoloGameId, def: SoloGame,
     const end = ended ? null : run.over()
     if (end) {
       ended = true
-      void endSheet(s, m.end.score(end.score), { game, outcome: { score: end.score }, ms: performance.now() - startedAt, feats: end.feats }, start, close, end.log)
+      void endSheet(s, end.headline ?? m.end.score(end.score), { game, outcome: { score: end.score }, ms: performance.now() - startedAt, feats: end.feats }, start, close, end.log, end.notes)
     }
   })
   return { el: s.el, dispose: close }

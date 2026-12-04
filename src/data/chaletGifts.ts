@@ -49,15 +49,15 @@ export const CHALET_PRIZES = {
   b04: { prize: gift({ kind: 'quick', count: 2 }) },
   b05: { prize: gift({ kind: 'cap' }) },
   b06: { prize: gift({ kind: 'evoItem', item: 'iceStone' }) },
-  b07: { prize: gift({ kind: 'egg', tier: 'rare' }), provisional: 'the Ovo de Natal (economy, WAV-255)' },
-  b08: { prize: gift({ kind: 'egg', tier: 'rare' }), provisional: 'the Ovo de Natal (economy, WAV-255)' },
+  b07: { prize: gift({ kind: 'egg', tier: 'christmas' }) },
+  b08: { prize: gift({ kind: 'egg', tier: 'christmas' }) },
   b09: { prize: gift({ kind: 'style', style: { slot: 'background', id: 'christmasSnow' } }) },
   b10: { prize: gift({ kind: 'style', style: { slot: 'wallpaper', id: 'christmas' } }) },
   b11: { prize: gift({ kind: 'cosmetic', id: 'spawnGift' }) },
   b12: { prize: gift({ kind: 'coins', amount: 2500 }), provisional: "a Christmas piece of furniture for the base (the Realm's front, WAV-256)" },
   b13: { prize: gift({ kind: 'bag', item: 'rareCandy', count: 2 }), provisional: "Delibird's plush (the Realm's front, WAV-256)" },
   b14: { prize: { kind: 'gems', amount: 100 } },
-  golden: { prize: gift({ kind: 'egg', tier: 'ultra' }), provisional: 'the dragoniteCourier skin (skins, WAV-259)' },
+  golden: { prize: gift({ kind: 'cosmetic', id: 'dragoniteCourier' }) },
 } as const satisfies Record<ChaletBoxId, { prize: ChaletPrize; provisional?: string }>
 
 export const chaletPrize = (box: ChaletBoxId): ChaletPrize => CHALET_PRIZES[box].prize

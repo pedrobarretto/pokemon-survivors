@@ -233,7 +233,7 @@ describe('the realm’s tables', () => {
 
   describe('an open table where every seat moves at once (the Guerra de Neve)', () => {
     const at = { x: 150, y: 228 }
-    /** A moment of Natal 2026's opening day (the game's days, `GAME_DAYS`): 15:00 in Brasília on December 12. */
+    /** A moment of Natal 2026's opening day (the game's first day, `MINIGAMES.snowFight.days`): 15:00 in Brasília on December 12. */
     const N0 = Date.UTC(2026, 11, 12, 18)
     const SNOW_OPEN = snowFightRules.open!
     const STAGGER = SNOW_OPEN.together!.stagger

@@ -1104,6 +1104,8 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 875 | Eiscue (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Caitemis](https://caitemis-art.tumblr.com/), ◥θ┴θ◤ |
 | 875 | Eiscue (Noice) | [Emmuffin](https://twitter.com/Ernmuffin), baronessfaron | — |
 | 875 | Eiscue (Noice, shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | — |
+| 991 | Iron_Bundle | JFain | baronessfaron, ShyStarryRain, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 991 | Iron_Bundle (shiny) | ◥θ┴θ◤, ShyStarryRain | ShyStarryRain |
 | 132 | Ditto | [CHUNSOFT](https://www.spike-chunsoft.com/), [Caitemis](https://caitemis-art.tumblr.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/), Anonymous |
 | 132 | Ditto (shiny) | ShyStarryRain | ShyStarryRain |
 | 359 | Absol | [CHUNSOFT](https://www.spike-chunsoft.com/), [Deeshura](https://bsky.app/profile/deeshura.bsky.social), Top_Kec | [CHUNSOFT](https://www.spike-chunsoft.com/), [Emmuffin](https://twitter.com/Ernmuffin), baronessfaron |
@@ -1992,6 +1994,7 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 531 | Audino (shiny) | [Caitemis](https://caitemis-art.tumblr.com/), [Emmuffin](https://twitter.com/Ernmuffin) | baronessfaron |
 | 710 | Pumpkaboo | baronessfaron | baronessfaron, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 710 | Pumpkaboo (shiny) | Emboarger | ◥θ┴θ◤, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 991 | Iron_Bundle | JFain | baronessfaron, ShyStarryRain, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 1024 | Terapagos | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) | [Emmuffin](https://twitter.com/Ernmuffin), [Cloudy](https://twitter.com/cloudyskys17695) |
 | 1024 | Terapagos (shiny) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) | [Emmuffin](https://twitter.com/Ernmuffin) |
 | 1024 | Terapagos (Terastal) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social), JFain | [Emmuffin](https://twitter.com/Ernmuffin), [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |

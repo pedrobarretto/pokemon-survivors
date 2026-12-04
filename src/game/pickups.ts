@@ -21,6 +21,7 @@ import { COOP } from '../data/coop'
 import { rocketCoin } from './rocketKitSystem'
 import type { Game, Offer, Pickup, Player } from './types'
 import { gaKitAPickup } from './gaKitASystem'
+import { winterKitCPickup } from './winterKitCSystem'
 import * as dm from '../engine/dmath'
 
 export const MAX_XP_PICKUPS = 260
@@ -196,6 +197,7 @@ const collect = (g: Game, pickup: Pickup) => {
       break
   }
   gaKitAPickup(g, pickup)
+  winterKitCPickup(g, pickup)
 }
 
 /**

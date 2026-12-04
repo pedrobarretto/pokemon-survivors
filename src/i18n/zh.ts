@@ -20,6 +20,7 @@ import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -30,6 +31,7 @@ import { SAFARI_GUIDE_WORDS } from './safariGuide'
 import { CHALET_WORDS } from './natal/chalet'
 import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
@@ -579,13 +581,17 @@ export const zh: Messages = {
     squirtleNinja: 'Squirtle 忍者',
     torchicGi: 'Torchic 空手道服',
     gengarSuit: 'Gengar 西裝',
+    gengarElf: 'Gengar 聖誕小精靈',
     froakieDart: 'Froakie 箭毒蛙',
     froakieSuit: 'Froakie 西裝',
     rioluSuit: 'Riolu 西裝',
     scorbunnySuit: 'Scorbunny 西裝',
+    pikachuXmas: 'Pikachu 聖誕',
     rayquazaCelestial: 'Rayquaza 天穹',
     groudonObsidian: 'Groudon 黑曜石',
     ponytaPink: 'Ponyta 粉紅',
+    dragoniteCourier: 'Dragonite 郵差',
+    snorlaxSanta: 'Snorlax 聖誕老人',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',
@@ -745,7 +751,7 @@ export const zh: Messages = {
       confirmBundle: (name: string, n: number, price: string) => `要用 ${price} 寶石購買「${name}」（${n} 款皮膚）嗎？`,
       boughtBundle: (name: string) => `「${name}」到手了！在每條進化線選擇要穿的皮膚吧。`,
       soon: (day: string) => `${day} 開賣`,
-      seasons: { sakura: '櫻花', autumn: '秋季', winter: '冬季' },
+      seasons: { sakura: '櫻花', autumn: '秋季', winter: '冬季', christmas: '聖誕' },
       locker: '皮膚',
       lockerNote: '每條進化線一款皮膚：會套用到它適用的所有階段。',
     },
@@ -1881,7 +1887,7 @@ export const zh: Messages = {
       duplicate: (coins) => `重複時：${coins}。`,
       stock: '只在女巫之夜販售（明年再見）。孵化器放得下多少就能買多少。',
       candies: (n) => `你有${n}顆糖果可以花：糖果罐仍會把每一顆算進獎勵。`,
-      blocks: { closed: '已關閉', full: '孵化器已滿', poor: '₽不足' },
+      blocks: { closed: '已關閉', full: '孵化器已滿', soldOut: '今日已售完', poor: '₽不足' },
     },
     loyalty: {
       intro: (n) => `集點卡：${n}個印章 · 每天來訪可得一個`,
@@ -2770,7 +2776,7 @@ export const zh: Messages = {
     },
   },
   eggs: {
-    tiers: { common: '普通蛋', rare: '稀有蛋', ultra: '超稀有蛋', friend: '友情蛋', haunted: '鬧鬼蛋', kecleon: 'Kecleon蛋', kecleonShiny: '異色Kecleon蛋', fossil: '化石蛋', found: '邂逅', dig: '礦坑挖掘化石', ...REGIONAL_WORDS.zh.tiers },
+    tiers: { common: '普通蛋', rare: '稀有蛋', ultra: '超稀有蛋', friend: '友情蛋', haunted: '鬧鬼蛋', kecleon: 'Kecleon蛋', kecleonShiny: '異色Kecleon蛋', christmas: '聖誕蛋', fossil: '化石蛋', found: '邂逅', dig: '礦坑挖掘化石', ...REGIONAL_WORDS.zh.tiers },
     found: (egg) => `你找到了一顆*${egg}*！已放進孵化器。`,
     foundFull: (egg, coins) => `你找到了一顆*${egg}*！孵化器和等候隊列都滿了，所以會變成*${coins}*。`,
     foundQueued: (egg) => `你找到了一顆*${egg}*！孵化器已滿，所以它會排隊等候。`,
@@ -3347,6 +3353,7 @@ export const zh: Messages = {
     ...MEGA_FAMILIES_B_WORDS.zh.moves,
     ...WINTER_FAMILIES_B_WORDS.zh.moves,
     ...WINTER_FAMILIES_A_WORDS.zh.moves,
+    ...WINTER_FAMILIES_C_WORDS.zh.moves,
     ...GA_FAMILIES_A_WORDS.zh.moves,
     ...GA_FOSSILS_WORDS.zh.moves,
     ...ROCKET_FAMILY_WORDS.zh.moves,
@@ -5835,6 +5842,7 @@ export const zh: Messages = {
     ...MEGA_FAMILIES_B_WORDS.zh.blurbs,
     ...WINTER_FAMILIES_B_WORDS.zh.blurbs,
     ...WINTER_FAMILIES_A_WORDS.zh.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.zh.blurbs,
     ...GA_FAMILIES_A_WORDS.zh.blurbs,
     ...GA_FOSSILS_WORDS.zh.blurbs,
     ...ROCKET_FAMILY_WORDS.zh.blurbs,
@@ -6383,6 +6391,7 @@ export const zh: Messages = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: '樹果籃',
       goldenMallet: '黃金木槌',
+      ...NATAL_GAME_NAMES.zh.trophies,
       stampDesk: '印章書桌',
       stampCabinet: '印章櫃',
       goldenStampPress: '黃金印章機',
@@ -6753,8 +6762,9 @@ export const zh: Messages = {
       dig: SEASON_ONE_DIG_WORDS.zh.game,
       slots: { name: ROCKET_WORDS.zh.slots.name, blurb: ROCKET_WORDS.zh.slots.blurb },
       sweep: { name: ROCKET_WORDS.zh.sweep.name, blurb: ROCKET_WORDS.zh.sweep.blurb },
+      ...NATAL_GAME_NAMES.zh.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.zh.feats, snowFight: SNOW_FIGHT_WORDS.zh.feats, fishing: { feebas: '我釣到了 Feebas！', shinyGyarados: '我釣到了異色 Gyarados！！', wishiwashi: '我釣到了 Wishiwashi！', bigHaul: '一輪釣到 300 分！' }, berryCatch: { flawless: '樹果雨零失誤！', goldRush: '一局接到三顆金色樹果！', combo50: '樹果 50 連擊！' }, whackDiglett: { combo30: '30 連敲！', dugtrio: '一局敲中 5 隻 Dugtrio！' }, fourInRow: {}, typeDuel: { perfectDuel: '完美對決,一回合都沒輸!' }, claw: SEASON_ONE_CLAW_WORDS.zh.feats, safari: SEASON_ONE_SAFARI_WORDS.zh.feats, dig: SEASON_ONE_DIG_WORDS.zh.feats, slots: ROCKET_WORDS.zh.feats.slots, sweep: ROCKET_WORDS.zh.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.zh.feats, snowFight: SNOW_FIGHT_WORDS.zh.feats, fishing: { feebas: '我釣到了 Feebas！', shinyGyarados: '我釣到了異色 Gyarados！！', wishiwashi: '我釣到了 Wishiwashi！', bigHaul: '一輪釣到 300 分！' }, berryCatch: { flawless: '樹果雨零失誤！', goldRush: '一局接到三顆金色樹果！', combo50: '樹果 50 連擊！' }, whackDiglett: { combo30: '30 連敲！', dugtrio: '一局敲中 5 隻 Dugtrio！' }, fourInRow: {}, typeDuel: { perfectDuel: '完美對決,一回合都沒輸!' }, claw: SEASON_ONE_CLAW_WORDS.zh.feats, safari: SEASON_ONE_SAFARI_WORDS.zh.feats, dig: SEASON_ONE_DIG_WORDS.zh.feats, slots: ROCKET_WORDS.zh.feats.slots, sweep: ROCKET_WORDS.zh.feats.sweep, ...NATAL_GAME_NAMES.zh.feats },
     duel: {
       pick: '選一張牌',
       play: '出牌',
