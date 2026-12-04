@@ -8,6 +8,7 @@ import { kitHDeltas, linkDeltas } from './gaHookRules'
 import { gaKitADeltas } from './gaKitARules'
 import { rocketKitDeltas } from './rocketKitRules'
 import { megaKitBDeltas } from './megaKitBRules'
+import { winterKitBDeltas } from './winterKitBRules'
 import { winterKitADeltas } from './winterKitARules'
 import { winterKitAEvolves } from './winterKitASystem'
 import { rocketEvolves } from './rocketKitSystem'
@@ -318,6 +319,7 @@ export const recomputeStats = (g: Game) => {
     ...kitFDeltas(p.kitF, p.stage),
     ...kitMADeltas(p.kitMA),
     ...megaKitBDeltas(p.megaB),
+    ...winterKitBDeltas(p.kitWB, p.stage),
     ...winterKitADeltas(p.kitWA, p.stage),
     ...variantDeltas(p.variant),
   ])

@@ -1,6 +1,7 @@
 import { CHRISTMAS } from '../data/christmas'
 import type { HatchlingId } from '../data/hatchlings'
 import { WINTER_FAMILY_A_IDS } from '../data/winterFamiliesA'
+import { WINTER_FAMILY_B_IDS } from '../data/winterFamiliesB'
 import { isWinterDay } from './christmas'
 import type { DayKey } from './day'
 
@@ -12,8 +13,8 @@ import type { DayKey } from './day'
  * event batch is a line in `EVENT_FAMILIES`.
  */
 const EVENT_FAMILIES: readonly { ids: readonly HatchlingId[]; from: DayKey; locked: (day: DayKey) => boolean }[] = [
-  // Natal 2026 (`data/winterFamiliesA.ts`): locked cards from the opening through the grace.
-  { ids: WINTER_FAMILY_A_IDS, from: CHRISTMAS.from, locked: isWinterDay },
+  // Natal 2026 (`data/winterFamiliesA.ts`, `data/winterFamiliesB.ts`): locked cards from the opening through the grace.
+  { ids: [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS], from: CHRISTMAS.from, locked: isWinterDay },
 ]
 
 const eventOf = (id: HatchlingId) => EVENT_FAMILIES.find((e) => e.ids.includes(id))

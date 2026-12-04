@@ -43,6 +43,7 @@ import { lootSpot } from './terrain'
 import { knockOut, strikeAvatar, tickAvatar, wildDown } from './versusCombat'
 import { seasonKitBlocks, seasonKitHolds, seasonKitHurt, seasonKitKill } from './seasonOneKitSystem'
 import { kitBBlocks, kitBHurt, kitBKill } from './gaKitBSystem'
+import { winterKitBHurt } from './winterKitBSystem'
 import { winterKitABlocks, winterKitAKill } from './winterKitASystem'
 import { kitMAHit } from './gaKitMASystem'
 import { kitSCHurt, kitSCKill } from './scKitSystem'
@@ -358,6 +359,7 @@ export const hurtPlayer = (
   kitSCHurt(g)
   gaKitAHurt(g)
   kitHHurt(g, from)
+  winterKitBHurt(g, from)
   // A small shove keeps the player from being body-blocked into a death spiral.
   if (from) {
     const away = dirTo(from.x, from.y, p.x, p.y)

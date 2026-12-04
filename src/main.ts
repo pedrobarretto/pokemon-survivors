@@ -131,6 +131,7 @@ import { MAP_ARCHETYPE_IDS, type MapArchetypeId } from './data/mapArchetypes'
 import { PLACES } from './data/places'
 import { kitDevTools } from './game/kitDev'
 import { gaKitADevTools } from './game/gaKitADev'
+import { winterKitBDevTools } from './game/winterKitBDev'
 import { winterKitADevTools } from './ui/winterKitADev'
 import { gaHookDevTools } from './gaHookDev'
 import { fighterNow } from './game/gaHookSystem'
@@ -6633,6 +6634,7 @@ if (import.meta.env.DEV) {
       ...levelUpDevTools(() => run?.game),
       ...kitDevTools(() => run?.game),
       ...gaKitADevTools(() => run?.game),
+      ...winterKitBDevTools(() => run?.game),
       ...winterKitADevTools(() => run?.game),
       ...gaHookDevTools(() => run?.game),
       ...eggMoveDevTools(() => run?.game),

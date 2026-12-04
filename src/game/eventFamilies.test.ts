@@ -14,6 +14,9 @@ describe('event families', () => {
     expect(familyShown('delibird', false, after)).toBe(false)
     expect(familyShown('delibird', true, before)).toBe(true)
     expect(familyShown('delibird', true, after)).toBe(true)
+    // The second batch's families follow the same days.
+    expect(familyShown('cubchoo', false, before)).toBe(false)
+    expect(familyShown('cubchoo', false, CHRISTMAS.from)).toBe(true)
   })
 
   it('never hide any other family', () => {

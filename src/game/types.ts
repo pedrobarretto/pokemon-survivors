@@ -90,6 +90,7 @@ import type { SeasonKit } from './seasonOneKitRules'
 import type { GaKitA, GaKitAVisual } from './gaKitARules'
 import type { GaKitMA, GaKitMAVisual } from './gaKitMARules'
 import type { MegaKitB } from './megaKitBRules'
+import type { WinterKitB } from './winterKitBRules'
 import type { WinterKitA } from './winterKitARules'
 import type { RocketKit } from './rocketKitRules'
 import type { ShadowVariant } from './shadow'
@@ -282,6 +283,8 @@ export type Player = {
   kitMA?: GaKitMA
   /** The big update's Mega families (`megaKitBRules.ts`): their running state. Absent for everyone else. */
   megaB?: MegaKitB
+  /** Natal 2026's second batch of families (`winterKitBRules.ts`): their running state. Absent for everyone else. */
+  kitWB?: WinterKitB
   /** The wave's hook families (`gaHookRules.ts`): their running state. Absent for everyone else. */
   kitH?: GaKitHook
   /** Natal 2026's first batch of families (`winterKitARules.ts`): their running state. Absent for everyone else. */
@@ -475,6 +478,8 @@ export type Visual =
   /** The big update's Mega families (`megaKitBMoves.ts`, `megaKitBSystem.ts`), drawn by `render/megaKitBFx.ts`; `mbLeap`, `mbHop` and `mbCrash` never hit. */
   | 'mbKick' | 'mbLeap' | 'mbCrash' | 'mbQuake' | 'mbBomb' | 'mbMagma' | 'mbPunch' | 'mbHop' | 'mbStomp' | 'mbWind' | 'mbBlossom' | 'mbPetal'
   | 'mbGlob' | 'mbSplash' | 'mbDrop'
+  /** Natal 2026's second batch of families (`winterKitBMoves.ts`, `winterKitBSystem.ts`), drawn by `render/winterKitBFx.ts`; `wbHit` is a kit's unseen hitbox. */
+  | 'wbHit' | 'wbUproar' | 'wbToll' | 'wbHail' | 'wbSneeze' | 'wbIce' | 'wbSpin' | 'wbBurst' | 'wbPress' | 'wbWall'
   /** Natal 2026's first batch of families (`winterKitAMoves.ts`, `winterKitASystem.ts`), drawn by `render/winterKitAFx.ts`; `waGift` and `waTrail`'s light never hit on their own. */
   | 'waPresent' | 'waGift' | 'waBash' | 'waTrail' | 'waMirror' | 'waFrost' | 'waHeadbutt' | 'waShatter' | 'waShard'
   /** The regional forms' moves (`regionalMoves.ts`), drawn by `render/regionalFx.ts`. */

@@ -68,6 +68,7 @@ import { drawHookAir, drawHookAttack } from './gaHookFx'
 import { drawRegionalAttack, drawRegionalGround } from './regionalFx'
 import { drawRocketKitAttack, drawRocketKitPlayer } from './rocketKitFx'
 import { drawMegaBAir, drawMegaBAttack, drawMegaBPending, megaBPlayerLook } from './megaKitBFx'
+import { drawWinterBAir, drawWinterBAttack, drawWinterBGround, drawWinterBPending, winterBPlayerLook } from './winterKitBFx'
 import { drawWinterAAir, drawWinterAAttack, drawWinterAGround, drawWinterAPending } from './winterKitAFx'
 import { drawGallopAir, drawGallopAttack, gallopLift } from './gallopFx'
 import { drawPurifiedMark, drawShadowAura } from './shadowAura'
@@ -304,6 +305,7 @@ const drawAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
       drawEgg3Attack(ctx, a, t)
       drawSeasonKitAttack(ctx, a, t)
       drawKitBAttack(ctx, a, t)
+      drawWinterBAttack(ctx, a, t)
       drawScKitAttack(ctx, a, t)
       drawGaKitAAttack(ctx, a, t)
       drawKitFAttack(ctx, a, t)
@@ -682,7 +684,7 @@ const drawPlayer = (ctx: Ctx, g: Game, calm: boolean) => {
   const tint = calm && p.hurt > 0.2 ? HURT_TINT : isAsleep(p) ? SLEEP_TINT : undefined
   // Burrowed or out of sight (Dig): a faint ghost of the player.
   // Moves can lift the sprite (Body Slam's leap, Heavy Slam's hop, Fly) or hide it under the mound (Dig).
-  const egg = flying ?? eggPlayerLook(g) ?? egg3PlayerLook(g) ?? kitBPlayerLook(g) ?? kitMAPlayerLook(g) ?? megaBPlayerLook(g)
+  const egg = flying ?? eggPlayerLook(g) ?? egg3PlayerLook(g) ?? kitBPlayerLook(g) ?? kitMAPlayerLook(g) ?? megaBPlayerLook(g) ?? winterBPlayerLook(g)
   // Invulnerable after a hit: blinking, or a steady see-through when calm.
   // The crystal that just shattered stays solid through the shatter's invulnerability: a fresh Terastal form never blinks.
   const fresh = p.tera.active > TERA.duration - TERA.iframes
@@ -1004,6 +1006,7 @@ const drawPlayerGround = (ctx: Ctx, g: Game, camX: number, camY: number, t: numb
   drawSpecialAura(ctx, g, t)
   drawMegaGround(ctx, g, camX, camY, t, own)
   drawKitBGround(ctx, g, t)
+  drawWinterBGround(ctx, g, t)
   drawKitFGround(ctx, g, t)
   drawGaKitMAGround(ctx, g, t)
   drawScKitGround(ctx, g, t)
@@ -1018,6 +1021,7 @@ const drawPlayerAir = (ctx: Ctx, g: Game, t: number) => {
   drawEgg3Player(ctx, g, t)
   drawSeasonKitPlayer(ctx, g, t)
   drawKitBAir(ctx, g, t)
+  drawWinterBAir(ctx, g, t)
   drawScKitAir(ctx, g, t)
   drawGaKitAPlayer(ctx, g, t)
   drawKitFAir(ctx, g, t)
@@ -1284,6 +1288,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
       drawGallopAir(into, v, visible)
       drawGaKitMAWaiting(into, v, t, visible)
       drawMegaBPending(into, v, t, visible)
+      drawWinterBPending(into, v, visible)
       drawWinterAPending(into, v, t, visible)
       drawTmAir(into, v, t, visible)
       drawShopTmAir(into, v, t, visible)

@@ -18,6 +18,7 @@ import { SEASON_ONE_KITS_WORDS } from './seasonOne/kits'
 import { GA_FAMILIES_B_WORDS } from './gaFamiliesB'
 import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
+import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
@@ -3341,6 +3342,7 @@ export const en: Messages = {
     ...SEASON_ONE_KITS_WORDS.en.moves,
     ...GA_FAMILIES_B_WORDS.en.moves,
     ...MEGA_FAMILIES_B_WORDS.en.moves,
+    ...WINTER_FAMILIES_B_WORDS.en.moves,
     ...WINTER_FAMILIES_A_WORDS.en.moves,
     ...GA_FAMILIES_A_WORDS.en.moves,
     ...GA_FOSSILS_WORDS.en.moves,
@@ -5829,6 +5831,7 @@ export const en: Messages = {
     ...SEASON_ONE_KITS_WORDS.en.blurbs,
     ...GA_FAMILIES_B_WORDS.en.blurbs,
     ...MEGA_FAMILIES_B_WORDS.en.blurbs,
+    ...WINTER_FAMILIES_B_WORDS.en.blurbs,
     ...WINTER_FAMILIES_A_WORDS.en.blurbs,
     ...GA_FAMILIES_A_WORDS.en.blurbs,
     ...GA_FOSSILS_WORDS.en.blurbs,

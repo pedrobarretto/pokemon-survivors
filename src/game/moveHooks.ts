@@ -1,6 +1,7 @@
 import { TYPE_COLORS } from '../data/types'
 import { burst } from './effects'
 import { gaKitACast } from './gaKitASystem'
+import { winterKitBCast } from './winterKitBSystem'
 import { nextStacks, type StackEvent } from './kitRules'
 import { stampWard, wardHolder } from './moveKit'
 import { winterKitACast } from './winterKitASystem'
@@ -39,6 +40,7 @@ export const afterCast = (g: Game, owned: OwnedMove) => {
   if (def.stacks) owned.stacks = nextStacks(def.stacks, owned.stacks ?? 0, 'cast')
   owned.walkedAt = g.player.walked
   gaKitACast(g)
+  winterKitBCast(g)
   winterKitACast(g, owned)
 }
 
