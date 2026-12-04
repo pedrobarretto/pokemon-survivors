@@ -85,9 +85,12 @@ const smoke = (ctx: Ctx, x: number, y: number, t: number, seed: number) => {
     const px = Math.round(x + Math.sin(k * 5 + seed + i) * 2.5)
     const py = Math.round(y - k * 16)
     const r = k < 0.35 ? 1 : 2
-    ctx.fillStyle = k < 0.6 ? '#f0f4f8' : '#c8d4e0'
-    ctx.globalAlpha = (1 - k) * 0.9
-    ctx.fillRect(px - r + 1, py - r + 1, r * 2 - 1, r * 2 - 1)
+    // Grey enough to read against the snow it rises over.
+    ctx.globalAlpha = (1 - k) * 0.85
+    ctx.fillStyle = '#6c7888'
+    ctx.fillRect(px - r, py - r + 1, r * 2 + 1, r * 2 - 1)
+    ctx.fillStyle = k < 0.5 ? '#aab4c2' : '#8e9aaa'
+    ctx.fillRect(px - r + 1, py - r + 1, r * 2 - 1, r * 2 - 2)
   }
   ctx.globalAlpha = 1
 }

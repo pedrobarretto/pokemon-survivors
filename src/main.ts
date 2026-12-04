@@ -1954,7 +1954,7 @@ const announceRun = (start: ReplayStart, challenge: Run['challenge']) => {
     const m = t().halloween
     aside(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: jackIcon(), alt: '' }), h('span', {}, rich(m.started), h('small', {}, m.startedHint))), 4600, 'halloween')
   }
-  natalRunStarted(start, aside)
+  natalRunStarted(start.christmas, aside)
   // A legend's horde has no outbreak (`runRoster`).
   if (start.outbreak && !isLegend(start.starter)) {
     const def = ENEMIES[start.outbreak]
@@ -3698,6 +3698,8 @@ const startCoopRun = async (client: CoopClient, runner: Runner, startsIn: number
   awaitFirstFrame()
   leftRun = null
   syncPresence()
+  // A room started on one of Natal's days plays a Christmas run too (the room's `christmas` setting).
+  natalRunStarted(live.game.christmas?.day, aside)
 }
 
 /**

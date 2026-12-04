@@ -13,6 +13,7 @@ import { featuresNear, groundAt } from './terrain'
 import { chooseOffer, createCoopGame, step } from './game'
 import { LEGEND_HORDE } from './legend'
 import { isOutbreakSpecies, OUTBREAK, OUTBREAK_SPECIES, outbreakOf, withOutbreak } from './outbreak'
+import { missionPresents, workshopPresents } from './presents'
 import { propAt } from './props'
 import { moveOf, recordEvent, recordStep, resimulate, TICK } from './replay'
 import { drawRoster } from './roster'
@@ -520,6 +521,23 @@ describe("a Christmas run's map events", () => {
     return g
   }
   const notices = (g: Game) => g.events.flatMap((e) => (e.kind === 'natalMap' ? [e.notice] : []))
+
+  it('pay presents from the field missions and the cottage (the Oficina do Delibird), in a Christmas run only', () => {
+    const M = CHRISTMAS_RUN.missions
+    for (const [g, on] of [[xmas(), true], [startGame(START), false]] as const) {
+      const before = { ...g.rng.state }
+      missionPresents(g, 'stop', g.player.x, g.player.y)
+      expect(presentsOnGround(g)).toBe(on ? M.stop : 0)
+      missionPresents(g, 'done', g.player.x, g.player.y)
+      expect(presentsOnGround(g)).toBe(on ? M.stop + M.done : 0)
+      workshopPresents(g, 'camp', g.player.x, g.player.y)
+      expect(presentsOnGround(g)).toBe(on ? M.stop + M.done : 0)
+      workshopPresents(g, 'cottage', g.player.x, g.player.y)
+      expect(presentsOnGround(g)).toBe(on ? M.stop + M.done + CHRISTMAS_RUN.workshop.presents : 0)
+      // A run outside the event draws nothing for them.
+      if (!on) expect(g.rng.state).toEqual(before)
+    }
+  })
 
   it("are the director's to place in a Christmas run only", () => {
     const plain = startGame(START)

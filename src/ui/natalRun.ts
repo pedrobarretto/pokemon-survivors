@@ -4,7 +4,7 @@ import { ENEMIES } from '../data/enemies'
 import { playCry, playSfx } from '../engine/audio'
 import { addPresents } from '../game/christmasSave'
 import { teamLegend } from '../game/legend'
-import type { ReplayStart } from '../game/replay'
+import type { DayKey } from '../game/day'
 import { isChristmasNight } from '../game/christmas'
 import { FIELD, type FieldMissionKind } from '../game/fieldMissionRules'
 import type { LandmarkId } from '../data/landmarks'
@@ -59,11 +59,11 @@ export const presentsChip = (g: Game, presents = g.christmas?.presents ?? 0) =>
 const toast = (icon: string, text: string, hint?: string) =>
   h('span', { class: 'item-toast natal-toast' }, h('img', { src: icon, alt: '' }), hint ? h('span', {}, rich(text), h('small', {}, hint)) : rich(text))
 
-/** A Christmas run started: what's different today (the Christmas Night says its own). Nothing for any other run. */
-export const natalRunStarted = (start: ReplayStart, aside: RunSay) => {
-  if (!start.christmas) return
+/** A Christmas run started (`day`: the event day it was dealt for): what's different today (the Christmas Night says its own). Nothing for any other run. */
+export const natalRunStarted = (day: DayKey | null | undefined, aside: RunSay) => {
+  if (!day) return
   const m = runWords()
-  const night = isChristmasNight(start.christmas)
+  const night = isChristmasNight(day)
   aside(toast(presentChip(), night ? m.night : m.started, night ? m.nightHint : m.startedHint), 4600, 'natalRun')
 }
 

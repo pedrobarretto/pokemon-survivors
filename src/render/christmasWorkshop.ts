@@ -11,7 +11,7 @@ import { drawPokemon, loadedSprites } from './sprites'
 /**
  * The Oficina do Delibird (Natal 2026): in a Christmas run the map's cottage
  * is Delibird's workshop, dressed over the cottage's own floor and inside its
- * walls: a rug, a workbench's worth of wrapped presents, a little lit tree
+ * walls: a rug, a stack of wrapped presents by the north wall, a little lit tree
  * and Delibird itself, busy by the table. Looks only (the crate's presents
  * are `workshopPresents`).
  */
@@ -22,21 +22,26 @@ const DELIBIRD_DEX = ENEMIES.delibird.dex
 
 /** A small tree for indoors, lit: 1 its boughs, 2 their shade, 3 the pot, 4 the star; the bulbs are drawn over it. */
 const TREE = [
-  '....4....',
-  '...444...',
-  '....1....',
-  '...111...',
-  '..11211..',
-  '...121...',
-  '..11111..',
-  '.1121211.',
-  '..12121..',
-  '.1111111.',
-  '112121211',
-  '.1211121.',
-  '....3....',
-  '...333...',
-  '...333...',
+  '......4......',
+  '.....444.....',
+  '......1......',
+  '.....111.....',
+  '....11211....',
+  '.....121.....',
+  '....11111....',
+  '...1121211...',
+  '..112111211..',
+  '....12121....',
+  '...1111111...',
+  '..112121211..',
+  '.11211121121.',
+  '...1211121...',
+  '..111111111..',
+  '.11212121211.',
+  '1121112111211',
+  '.....333.....',
+  '.....333.....',
+  '....33333....',
 ]
 
 /** A roll of wrapping paper and a pair of scissors' worth of ribbon: the workbench's clutter. */
@@ -51,7 +56,7 @@ const WORKSHOP_ART = lazy(() => ({
 const BULBS = ['#ffd84a', '#ff5a52', '#58c8ff', '#7ae87a'] as const
 
 /** The little tree's bulbs, on its sprite (outline included). */
-const TREE_BULBS: ReadonlyArray<readonly [number, number]> = [[4, 5], [6, 7], [3, 8], [7, 10], [2, 11], [5, 12], [8, 9]]
+const TREE_BULBS: ReadonlyArray<readonly [number, number]> = [[6, 5], [8, 8], [4, 9], [9, 12], [3, 13], [7, 14], [11, 16], [5, 17], [2, 17]]
 
 /** A rug of `w` × `h` px centered at (x, y): red, a golden border and a lighter middle, hard-edged. */
 const rug = (ctx: Ctx, x: number, y: number, w: number, h: number) => {
@@ -77,10 +82,10 @@ const rug = (ctx: Ctx, x: number, y: number, w: number, h: number) => {
 const drawWorkshop = (ctx: Ctx, x: number, y: number, side: number, t: number, seed: number) => {
   const a = WORKSHOP_ART()
   const { depth: D } = COTTAGE
-  rug(ctx, x + 4 * side, y - 24, 46, 20)
+  rug(ctx, x + 16 * side, y - 27, 38, 18)
   // The little tree in the corner by the door, away from the crate, with presents under it.
-  const tx = Math.round(x - 42 * side)
-  const ty = Math.round(y - 12)
+  const tx = Math.round(x - 34 * side)
+  const ty = Math.round(y - 22)
   blitEllipse(ctx, 6, 2, 'rgba(24,16,16,0.3)', tx, ty)
   const treeLeft = tx - Math.floor(a.tree.width / 2)
   const treeTop = ty - a.tree.height + 2
@@ -92,29 +97,29 @@ const drawWorkshop = (ctx: Ctx, x: number, y: number, side: number, t: number, s
     ctx.fillRect(treeLeft + bx, treeTop + by, 1, 1)
   }
   if ((t * 1.5 + seed * 0.3) % 1 < 0.3) blitCentered(ctx, a.twinkle, tx, treeTop + 1)
+  // Two presents under it, low enough for the tree to stand over them.
   const pile = [
-    ['green', 9, 0],
-    ['blue', -8, -2],
-    ['red', 1, 4],
+    ['blue', -9, 3],
+    ['red', 8, 5],
   ] as const
   for (const [wrap, dx, dy] of pile) {
     const s = presentSprite(wrap)
     ctx.drawImage(s, Math.round(tx + dx * side - s.width / 2), Math.round(ty + dy - s.height + 3))
   }
   // The workbench: wrapped presents stacked by the north wall, ribbon lying about.
-  const bx = Math.round(x - 4 * side)
+  const bx = Math.round(x + 22 * side)
   const by = Math.round(y - D + 22)
-  for (const [wrap, dx, dy] of [['red', -11, 0], ['green', 3, 1], ['blue', -4, -9]] as const) {
+  for (const [wrap, dx, dy] of [['red', -9, 0], ['green', 5, 1], ['blue', -2, -9]] as const) {
     const s = presentSprite(wrap)
     blitEllipse(ctx, 6, 2, 'rgba(24,16,16,0.25)', bx + dx * side, by + dy)
     ctx.drawImage(s, Math.round(bx + dx * side - s.width / 2), Math.round(by + dy - s.height + 3))
   }
-  ctx.drawImage(a.ribbon, Math.round(x + 14 * side - a.ribbon.width / 2), Math.round(y - 30))
+  ctx.drawImage(a.ribbon, Math.round(x + 30 * side - a.ribbon.width / 2), Math.round(y - 34))
   // Delibird, facing the door (dir 0: south), on the rug.
   const sprites = loadedSprites(DELIBIRD_DEX)
   if (!sprites) return
-  const dx = Math.round(x + 14 * side)
-  const dy = Math.round(y - 40)
+  const dx = Math.round(x + 16 * side)
+  const dy = Math.round(y - 24)
   blitEllipse(ctx, Math.max(4, Math.round(sprites.bodyW * 0.36)), 2, 'rgba(24,16,16,0.3)', dx, dy)
   drawPokemon(ctx, sprites, 'Idle', 0, t + seed, dx, dy, {})
 }
