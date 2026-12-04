@@ -14,6 +14,16 @@ import { gameGifts, gameGiftsApplied, isGameGift } from './gameGifts'
 import { EMPTY_SAVE, type Save } from './meta'
 import { drawRoster } from './roster'
 import { drawWinterBosses, surprisesOf } from './winterBossCast'
+import { CHRISTMAS_RUN } from '../data/christmasRun'
+import { spawnHazard, updateHazards } from './bosses'
+import { killEnemy } from './combat'
+import { spawnEnemy } from './enemies'
+import { chooseOffer, step } from './game'
+import { NO_RANKS } from './meta'
+import { moveOf, parseReplay, recordEvent, recordStep, resimulate, startGame, startRecording, TICK, type ReplayStart } from './replay'
+import { summarizeRun } from './tally'
+import type { Game } from './types'
+import { updateWinterBosses } from './winterBosses'
 
 const BEFORE = '2026-12-18'
 const SECOND_WEEK = CHRISTMAS.phases.secondWeek
@@ -159,5 +169,108 @@ describe('the Caça da Nevasca', () => {
     expect([CHRISTMAS.teaser, CHRISTMAS.from, BEFORE].map(blizzardHuntShows)).toEqual([false, false, false])
     expect([SECOND_WEEK, NIGHT, CHRISTMAS.to, CHRISTMAS.grace].map(blizzardHuntShows)).toEqual([true, true, true, true])
     expect(blizzardHuntShows('2027-01-05')).toBe(false)
+  })
+})
+
+describe('the Chefes da Nevasca in a run', () => {
+  const START: ReplayStart = { seed: 12, starter: 'squirtle', difficulty: 'normal', ranks: NO_RANKS, shiny: false, luckyEgg: false, outbreak: null, halloween: false, bag: [], view: { w: 480, h: 270 } }
+
+  /** A scripted stretch of a run: the stick circles, a card at every pick. */
+  const record = (start: ReplayStart, stage: (g: Game) => void, seconds: number) => {
+    const view = { ...start.view }
+    const g = startGame(start, view)
+    stage(g)
+    const rec = startRecording(start)
+    const end = g.time + seconds
+    let dir = 0
+    while (g.time < end && g.phase !== 'gameover') {
+      if (g.phase !== 'playing') {
+        recordEvent(rec, ['offer', 0])
+        const offer = g.player.offers[0]
+        if (!offer) break
+        chooseOffer(g, offer)
+        continue
+      }
+      dir = (dir + 1) % 32
+      step(g, { move: recordStep(rec, view, moveOf(1 + 6 * 32 + dir)), special: false }, TICK)
+    }
+    return { g, replay: JSON.parse(JSON.stringify(rec.replay)) as Parameters<typeof resimulate>[0] }
+  }
+
+  it("brings the night's guest at its time, the same when the API plays the run again", () => {
+    const start: ReplayStart = { ...START, christmas: NIGHT }
+    // The guest moved to the run's first seconds, before anything else of the schedule (a rift's omen would hold it).
+    const due = { ...surprisesOf(start.seed, true).at(-1)!, at: 4, until: 60 }
+    const stage = (g: Game) => void (g.christmas!.blizzard!.surprises = [due])
+    const { g, replay } = record(start, stage, 12)
+    expect(g.christmas!.blizzard!.surprises).toEqual([])
+    const guest = g.enemies.find((e) => e.kind === WINTER_BOSS.bundle.enemy)
+    expect(guest?.boss).toBe(true)
+    expect(g.bossId).toBe(guest?.id)
+    const again = startGame(parseReplay(replay)!.start)
+    stage(again)
+    const result = resimulate(parseReplay(replay)!, again)
+    expect(result).toMatchObject({ time: g.time, kills: g.kills, level: g.player.level })
+    expect(again.enemies.map((e) => [e.kind, e.x, e.y])).toEqual(g.enemies.map((e) => [e.kind, e.x, e.y]))
+    expect(again.rng()).toBe(g.rng())
+  }, 60_000)
+
+  it('gives up a surprise that came due too late, and never draws the rng while it waits', () => {
+    const g = startGame({ ...START, christmas: SECOND_WEEK })
+    g.christmas!.blizzard!.surprises = [{ enemy: WINTER_BOSS.santa.enemy, at: 100, until: 160, wait: 40, wave: WINTER_BOSS.santa.wave }]
+    g.time = 90
+    const before = { ...g.rng.state }
+    updateWinterBosses(g)
+    // Due, but a wave boss still stands: it waits.
+    g.time = 110
+    g.bossId = 1
+    updateWinterBosses(g)
+    expect(g.christmas!.blizzard!.surprises).toHaveLength(1)
+    expect(g.rng.state).toEqual(before)
+    g.time = 170
+    updateWinterBosses(g)
+    expect(g.christmas!.blizzard!.surprises).toEqual([])
+    expect(g.enemies.some((e) => e.kind === WINTER_BOSS.santa.enemy)).toBe(false)
+  })
+
+  it('ticks a fallen winter boss for the hunt, and Delibird Noel leaves its sack', () => {
+    const g = startGame({ ...START, christmas: SECOND_WEEK })
+    const presents = () => g.pickups.filter((k) => k.kind === 'present').length
+    killEnemy(g, spawnEnemy(g, 'bearticBoss', g.player.x + 200, g.player.y))
+    expect(g.christmas!.blizzard!.beaten).toEqual(['bearticBoss'])
+    expect(summarizeRun(g).winterBosses).toEqual(['bearticBoss'])
+    const plain = presents()
+    expect(plain).toBe(CHRISTMAS_RUN.presents.boss)
+    killEnemy(g, spawnEnemy(g, WINTER_BOSS.santa.enemy, g.player.x + 200, g.player.y))
+    expect(presents() - plain).toBe(CHRISTMAS_RUN.presents.boss + WINTER_BOSS.santa.presents)
+    // Not on the checklist; the shell hears of both.
+    expect(g.christmas!.blizzard!.beaten).toEqual(['bearticBoss'])
+    expect(g.events.flatMap((e) => (e.kind === 'winterBoss' ? [e.enemy] : []))).toEqual(['bearticBoss', WINTER_BOSS.santa.enemy])
+  })
+
+  it('counts nothing outside a second-week Christmas run', () => {
+    for (const start of [START, { ...START, christmas: BEFORE }]) {
+      const g = startGame(start)
+      killEnemy(g, spawnEnemy(g, 'bearticBoss', g.player.x + 200, g.player.y))
+      expect(summarizeRun(g).winterBosses).toEqual([])
+      expect(g.events.some((e) => e.kind === 'winterBoss')).toBe(false)
+    }
+  })
+
+  it('a kind present heals who stands where it lands, and never hurts', () => {
+    const g = startGame({ ...START, christmas: SECOND_WEEK })
+    const p = g.player
+    const kind = (x: number) => spawnHazard(g, { kind: 'strike', visual: 'giftKind', x, y: p.y, r: 16, damage: 0, armAt: 0.1, disarmAt: 0.25, ttl: 0.5 })
+    p.hp = p.stats.maxHp * 0.5
+    kind(p.x + 4)
+    for (let i = 0; i < 12; i++) updateHazards(g, TICK)
+    expect(p.hp).toBeCloseTo(p.stats.maxHp * (0.5 + WINTER_BOSS.santa.heal), 0)
+    expect(g.events.filter((e) => e.kind === 'kindGift')).toEqual([{ kind: 'kindGift', caught: true }])
+    // One nobody caught leaves a present where it landed.
+    const hp = p.hp
+    kind(p.x + 200)
+    for (let i = 0; i < 12; i++) updateHazards(g, TICK)
+    expect(p.hp).toBe(hp)
+    expect(g.pickups.filter((k) => k.kind === 'present')).toHaveLength(1)
   })
 })

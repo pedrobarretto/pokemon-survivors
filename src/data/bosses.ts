@@ -20,7 +20,7 @@ export type HazardVisual =
   | 'mist' | 'luster'
   /** Palkia's Spacial Rend: tears in space, pearl and pink (Dragon). */
   | 'space'
-  /** Present (Natal 2026's Delibird Noel, `data/winterBossPatterns.ts`): a wrapped box that blows up, and the kind one that heals who stands where it lands instead (`kindGiftLands`). */
+  /** Present (Natal 2026's Delibird Noel, `data/winterBossPatterns.ts`): a dark wrapped box that blows up, and the kind green one that heals who stands where it lands instead (`kindGiftLands`). */
   | 'gift' | 'giftKind'
 
 export type SpitVisual = 'fireball' | 'bubble' | 'sludge' | 'spark' | 'seed' | 'orb'

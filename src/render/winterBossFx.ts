@@ -5,14 +5,15 @@ import { art, hostile, lazy, toIconUrl } from './art'
 
 /**
  * The look of Natal 2026's Chefes da Nevasca (`game/winterBosses.ts`),
- * code-authored: Delibird Noel's presents. A bomb present is a red box with a
- * lit fuse in its bow, a kind one a green box under a white bow with a heart
- * on its lid. Pure presentation.
+ * code-authored: Delibird Noel's presents. A bomb present is a dark box under
+ * a red bow with a lit fuse in it (never taken for the red presents lying on
+ * the ground, the event's coin), a kind one a green box under a white bow with
+ * a heart on its lid. Pure presentation.
  */
 
 type Ctx = CanvasRenderingContext2D
 
-/** A bomb present: 1 the box's edge, 2 the paper, 3 its light, 4 the ribbon, 5 the fuse's spark, 6 the paper in shade, 7 the fuse. */
+/** A bomb present: 1 the box's edge, 2 the dark paper, 3 its light, 4 the red ribbon, 5 the fuse's spark, 6 the paper in shade, 7 the fuse. */
 const BOMB = [
   '.....5...',
   '....575..',
@@ -27,7 +28,7 @@ const BOMB = [
   '.1264261.',
   '.1111111.',
 ]
-const BOMB_COLORS = { 1: '#4a0c14', 2: '#d83030', 3: '#f8786a', 4: '#f2b824', 5: '#fff6a8', 6: '#981c24', 7: '#3c3028' } as const
+const BOMB_COLORS = { 1: '#14141e', 2: '#3a3a50', 3: '#6c6c8a', 4: '#e83838', 5: '#fff6a8', 6: '#26263a', 7: '#8a5a2a' } as const
 /** The fuse's spark, a frame later: it flickers. */
 const BOMB_LIT = BOMB.map((row, i) => (i === 0 ? '....5.5..' : i === 1 ? '.....7...' : row))
 
