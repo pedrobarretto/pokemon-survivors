@@ -68,6 +68,8 @@ import { drawHookAir, drawHookAttack } from './gaHookFx'
 import { drawRegionalAttack, drawRegionalGround } from './regionalFx'
 import { drawRocketKitAttack, drawRocketKitPlayer } from './rocketKitFx'
 import { drawMegaBAir, drawMegaBAttack, drawMegaBPending, megaBPlayerLook } from './megaKitBFx'
+import { drawWinterBAir, drawWinterBAttack, drawWinterBGround, drawWinterBPending, winterBPlayerLook } from './winterKitBFx'
+import { drawWinterAAir, drawWinterAAttack, drawWinterAGround, drawWinterAPending } from './winterKitAFx'
 import { drawGallopAir, drawGallopAttack, gallopLift } from './gallopFx'
 import { drawPurifiedMark, drawShadowAura } from './shadowAura'
 import { drawEgg2Attack, drawEgg2Ground } from './eggMove2Fx'
@@ -93,6 +95,9 @@ import { drawTraitAir, drawTraitGround, traitLift, traitTint } from './traits'
 import { bolt, dashedRing } from './strokes'
 import { dropFog, drawWeather, warmFog, type FogMode } from './weather'
 import { drawHauntedNight, drawTreat } from './halloweenArt'
+import { drawPresent, presentDrop } from './christmasRunArt'
+import { drawChristmasSky } from './christmasRun'
+import { drawWorkshops } from './christmasWorkshop'
 import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain } from './terrain'
 import { drawGround, GROUND_LOOKAHEAD, warmGround } from './world'
 import { damageBudget, showsText, textAlpha, type DamageNumbers } from './damageNumbers'
@@ -303,6 +308,7 @@ const drawAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
       drawEgg3Attack(ctx, a, t)
       drawSeasonKitAttack(ctx, a, t)
       drawKitBAttack(ctx, a, t)
+      drawWinterBAttack(ctx, a, t)
       drawScKitAttack(ctx, a, t)
       drawGaKitAAttack(ctx, a, t)
       drawKitFAttack(ctx, a, t)
@@ -312,6 +318,7 @@ const drawAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
       drawGaKitMAAttack(ctx, a, t)
       drawGallopAttack(ctx, a, t)
       drawMegaBAttack(ctx, a, t)
+      drawWinterAAttack(ctx, a, t)
       drawEgg2Attack(ctx, a, t)
       drawSignatureAttack(ctx, a, t)
       drawTypeEvolvedAttack(ctx, a, t)
@@ -680,7 +687,7 @@ const drawPlayer = (ctx: Ctx, g: Game, calm: boolean) => {
   const tint = calm && p.hurt > 0.2 ? HURT_TINT : isAsleep(p) ? SLEEP_TINT : undefined
   // Burrowed or out of sight (Dig): a faint ghost of the player.
   // Moves can lift the sprite (Body Slam's leap, Heavy Slam's hop, Fly) or hide it under the mound (Dig).
-  const egg = flying ?? eggPlayerLook(g) ?? egg3PlayerLook(g) ?? kitBPlayerLook(g) ?? kitMAPlayerLook(g) ?? megaBPlayerLook(g)
+  const egg = flying ?? eggPlayerLook(g) ?? egg3PlayerLook(g) ?? kitBPlayerLook(g) ?? kitMAPlayerLook(g) ?? megaBPlayerLook(g) ?? winterBPlayerLook(g)
   // Invulnerable after a hit: blinking, or a steady see-through when calm.
   // The crystal that just shattered stays solid through the shatter's invulnerability: a fresh Terastal form never blinks.
   const fresh = p.tera.active > TERA.duration - TERA.iframes
@@ -774,6 +781,12 @@ const drawPickups = (ctx: Ctx, g: Game, t: number, visible: (x: number, y: numbe
     }
     if (k.kind === 'treat') {
       drawTreat(ctx, k.id, k.x, k.y + bob)
+      continue
+    }
+    if (k.kind === 'present') {
+      // One the Nevasca blew in is still on its way down.
+      const drop = k.sky ? presentDrop(k.age, k.attracted) : 0
+      drawPresent(ctx, k.id, k.x, k.y + (drop > 0 ? 0 : bob), t, drop)
       continue
     }
     if (k.kind === 'evoItem') {
@@ -1002,9 +1015,11 @@ const drawPlayerGround = (ctx: Ctx, g: Game, camX: number, camY: number, t: numb
   drawSpecialAura(ctx, g, t)
   drawMegaGround(ctx, g, camX, camY, t, own)
   drawKitBGround(ctx, g, t)
+  drawWinterBGround(ctx, g, t)
   drawKitFGround(ctx, g, t)
   drawGaKitMAGround(ctx, g, t)
   drawScKitGround(ctx, g, t)
+  drawWinterAGround(ctx, g, t)
   drawTeraGround(ctx, g, camX, camY, t, own)
 }
 
@@ -1015,6 +1030,7 @@ const drawPlayerAir = (ctx: Ctx, g: Game, t: number) => {
   drawEgg3Player(ctx, g, t)
   drawSeasonKitPlayer(ctx, g, t)
   drawKitBAir(ctx, g, t)
+  drawWinterBAir(ctx, g, t)
   drawScKitAir(ctx, g, t)
   drawGaKitAPlayer(ctx, g, t)
   drawKitFAir(ctx, g, t)
@@ -1022,6 +1038,7 @@ const drawPlayerAir = (ctx: Ctx, g: Game, t: number) => {
   drawRocketKitPlayer(ctx, g, t)
   drawGaKitMAAir(ctx, g, t)
   drawMegaBAir(ctx, g, t)
+  drawWinterAAir(ctx, g, t)
   drawSignaturePlayer(ctx, g, t)
   drawTmPlayer(ctx, g, t)
   drawShopTm2Player(ctx, g, t, g.player.y - playerSprites(g).bodyH)
@@ -1111,6 +1128,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   }
 
   drawTerrainGround(ctx, g, camX, camY)
+  // A Christmas run's cottages are the Oficina do Delibird, dressed over their floors.
+  if (g.christmas) drawWorkshops(ctx, g, camX, camY, t)
   // Versus: the spawn pads and the goal zones, under everything.
   if (g.versus) {
     drawValeZones(ctx, g, t)
@@ -1280,6 +1299,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
       drawGallopAir(into, v, visible)
       drawGaKitMAWaiting(into, v, t, visible)
       drawMegaBPending(into, v, t, visible)
+      drawWinterBPending(into, v, visible)
+      drawWinterAPending(into, v, t, visible)
       drawTmAir(into, v, t, visible)
       drawShopTmAir(into, v, t, visible)
       drawShopTm2Air(into, v, t, visible)
@@ -1337,6 +1358,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
 
   // A haunted run's night falls over the world (rift arenas and places keep their own light).
   if (g.halloween && !g.rift.arena && !g.place.inside) drawHauntedNight(ctx, g, camX, camY, t)
+  // A Christmas run's sky: the Christmas Night's aurora and the Nevasca de presentes' snow.
+  if (g.christmas) drawChristmasSky(ctx, g, camX, camY, t)
   // The cave's dark and the graveyard's night, then the weather, over the world but under damage numbers.
   drawPlaceDark(ctx, g, camX, camY, t)
   drawNightmareDark(ctx, g, camX, camY, t)

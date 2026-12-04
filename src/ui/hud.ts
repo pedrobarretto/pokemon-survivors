@@ -19,6 +19,7 @@ import { isDuo, readyDuos } from '../game/duoRules'
 import { consumableIcon } from '../render/props'
 import { weatherIcon } from '../render/weather'
 import { treatIcon } from '../render/halloweenArt'
+import { presentCounter } from './natalRun'
 import { MELTAN } from '../data/legendPaths'
 import { nutIcon } from './pathRun'
 import { loadSave } from './save'
@@ -78,6 +79,8 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
   const candies = h('span')
   // Noite das Bruxas: the candies of a haunted run, beside the ₽.
   const candyCounter = h('div', { class: 'kills treats hidden' }, h('img', { src: treatIcon(), alt: t().halloween.candies }), candies)
+  // Natal 2026: the presents of a Christmas run, beside the ₽ too.
+  const presents = presentCounter()
   // Meltan's run: its Hex Nuts so far (the save's as the run began, plus the run's), toward Melmetal.
   const nuts = h('span')
   const nutCounter = h('div', { class: 'kills treats hidden' }, h('img', { src: nutIcon(), alt: '' }), nuts)
@@ -139,6 +142,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
           h('div', { class: 'kills' }, h('img', { src: pokeballIcon(), alt: '' }), kills),
           h('div', { class: 'kills coins' }, h('img', { src: coinIcon(0), alt: '' }), coins),
           candyCounter,
+          presents.el,
           nutCounter,
         ),
         pause,
@@ -248,6 +252,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
       candyCounter.classList.remove('hidden')
       setText(candies, String(g.candies))
     }
+    presents.update(g)
     const meltan = g.coop === null && g.player.legend?.id === 'meltan'
     nutCounter.classList.toggle('hidden', !meltan)
     if (meltan) {

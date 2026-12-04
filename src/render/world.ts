@@ -492,14 +492,50 @@ const veinRow = new Float64Array(CHUNK)
 /** One chunk's pixels, shared by every build: each build writes all of them. */
 let pixels: ImageData | null = null
 
+/* ---------------- Snow (Natal 2026) ---------------- */
+
+/** The snow's own noise rows: the drifts (where it settles first) and the dust that roughens their edges. */
+const driftRow = new Float64Array(CHUNK)
+const dustRow = new Float64Array(CHUNK)
+
+/** Settled snow, lit to shaded: fresh white, the body, its blue shade, and the rim where a drift thins out. */
+const SNOW_RGB = [hex('#ffffff'), hex('#f0f6fc'), hex('#d8e6f4'), hex('#bcd2ea')] as const
+
+/** How much of a drift's edge (in noise) is speckled rather than whole. */
+const SNOW_EDGE = 0.05
+
+/**
+ * The drift level under which snow lies at `depth` (0..1): banks along the
+ * low ground first (about a third of it on the opening day), nearly all of it
+ * at 1. Trodden paths stay `SNOW_PATH` behind, so the trails read until the
+ * snow is deep.
+ */
+const snowLine = (depth: number) => 0.3 + depth * 0.58
+const SNOW_PATH = 0.14
+
+/** The drift at a world pixel: low is where the snow settles first (`snowLine`). The same arithmetic as the chunk's rows. */
+const driftAt = (wx: number, wy: number) => noise(wx, wy, 84, SEED + 21) * 0.72 + noise(wx, wy, 13, SEED + 22) * 0.28
+
+/** A little mound of snow, where a tile's decor lies under it: 1 lit, 2 the body, 3 its shade. */
+const SNOW_MOUND = ['..111..', '.12221.', '1222221', '3333333']
+const mound = canvasCache<string, HTMLCanvasElement>()
+const moundSprite = () => {
+  let s = mound.get('mound')
+  if (!s) mound.set('mound', (s = sprite(SNOW_MOUND, { 1: '#ffffff', 2: '#f0f6fc', 3: '#bcd2ea' })))
+  return s
+}
+
 /* ---------------- Biome borders ---------------- */
 
 /**
  * Where the ground comes from: `at` samples the map's biomes (`sampleBiome`,
  * `game/biomeMap.ts`), `key` names the map in the chunk cache (a run's seed),
  * `blend` is how far (px) each side of a border dithers into the other.
+ * `snow` (Natal 2026, `snowDepth`): how far the snow has come over the ground,
+ * 0 (none, or absent) to 1; a map names its depth in its `key`, since the
+ * chunks bake it.
  */
-export type GroundMap = { key: string; at: (x: number, y: number) => BiomeSample; blend: number }
+export type GroundMap = { key: string; at: (x: number, y: number) => BiomeSample; blend: number; snow?: number }
 
 /** One biome everywhere (the title screen's meadow). */
 export const plainGround = (biome: BiomeId): GroundMap => {
@@ -582,6 +618,9 @@ const buildChunk = (map: GroundMap, cx: number, cy: number, canvas: HTMLCanvasEl
   const ox = cx * CHUNK
   const oy = cy * CHUNK
   sampleBlocks(map, ox, oy)
+  // Natal's snow over the ground: none on Mt. Silver, which is snow already.
+  const snow = map.snow ?? 0
+  const line = snowLine(snow)
 
   for (let y = 0; y < CHUNK; y++) {
     const wy = oy + y
@@ -589,9 +628,14 @@ const buildChunk = (map: GroundMap, cx: number, cy: number, canvas: HTMLCanvasEl
     noiseRow(altRow, ox, wy, 96, SEED)
     noiseRow(spotRow, ox, wy, 20, SEED + 9)
     noiseRow(veinRow, ox, wy, 44, SEED + 11)
+    if (snow > 0) {
+      noiseRow(driftRow, ox, wy, 84, SEED + 21)
+      noiseRow(dustRow, ox, wy, 13, SEED + 22)
+    }
     for (let x = 0; x < CHUNK; x++) {
       const wx = ox + x
-      const flat = flatOf(biomeOfPixel(x, y, wx, wy))
+      const biome = biomeOfPixel(x, y, wx, wy)
+      const flat = flatOf(biome)
       const path = Math.abs(pathRow[x]! - 0.5) < PATH_WIDTH
       const r = hash2(wx, wy, SEED + 1)
       const palette = path ? 2 : flat.spots && spotRow[x]! > 0.76 ? 3 : altRow[x]! > 0.55 ? 1 : 0
@@ -599,7 +643,15 @@ const buildChunk = (map: GroundMap, cx: number, cy: number, canvas: HTMLCanvasEl
       const i = (y * CHUNK + x) * 4
       // Veins wind through the dense zones only, off the paths.
       const vein = flat.veins && !path && altRow[x]! > 0.57 ? Math.abs(veinRow[x]! - 0.5) : 1
-      if (vein < flat.vein) {
+      // How far under the snow line this pixel's drift is: above 0 the snow lies on it (lava and glowing cracks melt theirs).
+      const under = snow > 0 && biome !== 'snow' && !(flat.glow && vein < flat.vein * 2.2) ? line - (path ? SNOW_PATH : 0) - (driftRow[x]! * 0.72 + dustRow[x]! * 0.28) : -1
+      if (under > 0 && (under > SNOW_EDGE || hash2(wx, wy, SEED + 23) < under / SNOW_EDGE)) {
+        // The rim of a drift is its blue shade; deeper in, white with sparse sparkles and shade.
+        const c = SNOW_RGB[under < SNOW_EDGE * 1.6 ? 3 : r < 0.74 ? 1 : r < 0.9 ? 0 : 2]
+        data[i] = c[0]
+        data[i + 1] = c[1]
+        data[i + 2] = c[2]
+      } else if (vein < flat.vein) {
         const c = r < 0.6 ? 0 : r < 0.85 ? 3 : 6
         data[i] = flat.veins![c]!
         data[i + 1] = flat.veins![c + 1]!
@@ -633,12 +685,18 @@ const buildChunk = (map: GroundMap, cx: number, cy: number, canvas: HTMLCanvasEl
       const k = blockK[i]!
       if (k > 16) continue
       const biome = blockA[i]!
+      const dense = noise(wx, wy, 140, SEED + 3) > (STYLES[biome].thicket ?? 0.68)
+      // Under the snow only the thickets show (tall grass, undergrowth, graves); the small decor lies buried, a mound here and there.
+      if (snow > 0 && biome !== 'snow' && !dense && line - driftAt(wx + TILE / 2, wy + TILE / 2) > SNOW_EDGE) {
+        if (hash2(wx, wy, SEED + 24) < 0.05) ctx.drawImage(moundSprite(), tx * TILE + Math.floor(hash2(wx, wy, SEED + 4) * 8), ty * TILE + Math.floor(hash2(wx, wy, SEED + 5) * 10))
+        continue
+      }
       decorFor(biome)(ctx, {
         x: tx * TILE,
         y: ty * TILE,
         wx,
         wy,
-        dense: noise(wx, wy, 140, SEED + 3) > (STYLES[biome].thicket ?? 0.68),
+        dense,
         roll: hash2(tx + cx * 64, ty + cy * 64, SEED + 2),
         jx: Math.floor(hash2(wx, wy, SEED + 4) * 10),
         jy: Math.floor(hash2(wx, wy, SEED + 5) * 10),

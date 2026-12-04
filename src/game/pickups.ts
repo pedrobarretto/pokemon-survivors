@@ -10,6 +10,7 @@ import { openAlphaPrize } from './alphas'
 import { grantStone } from './mega'
 import { collectTm } from './tms'
 import { collectCandy } from './halloween'
+import { collectPresent } from './christmasRun'
 import { collectNut } from './hexNuts'
 import { collectEvoItem } from './evoGate'
 import { collectShard } from './tera'
@@ -44,7 +45,7 @@ const PULL_SPEED = 420
 /** How fast (1/s) a pulled pickup's velocity turns toward the player. */
 const PULL_STEER = 7
 
-type PickupKind = Exclude<Pickup['kind'], 'xp' | 'coin' | 'consumable' | 'megaStone' | 'tm' | 'treat' | 'evoItem' | 'teraShard' | 'hexNut'>
+type PickupKind = Exclude<Pickup['kind'], 'xp' | 'coin' | 'consumable' | 'megaStone' | 'tm' | 'treat' | 'present' | 'evoItem' | 'teraShard' | 'hexNut'>
 
 export const dropPickup = (g: Game, x: number, y: number, kind: PickupKind) => {
   g.pickups.push({ id: g.nextId++, x, y, vx: 0, vy: 0, attracted: false, age: 0, kind })
@@ -180,6 +181,9 @@ const collect = (g: Game, pickup: Pickup) => {
       break
     case 'treat':
       collectCandy(g)
+      break
+    case 'present':
+      collectPresent(g)
       break
     case 'evoItem':
       collectEvoItem(g, pickup.item)

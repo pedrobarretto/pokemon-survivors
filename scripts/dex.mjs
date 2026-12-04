@@ -48,6 +48,8 @@ export const GA_MEGA_FAMILIES_A = [115, 127, 227, 529, 530, 780]
  * Flabébé (the Eternal Flower Floette, `REGIONAL`, and Florges, its branch) and Skrelp.
  */
 export const MEGA_FAMILIES_B = [307, 308, 322, 323, 427, 428, 669, 10061, 671, 690, 691]
+/** Natal 2026's first batch of families (src/data/winterFamiliesA.ts), whole lines: Delibird, Stantler and Wyrdeer, Vanillite's and Eiscue (its Noice Face in `FORMS`). */
+export const WINTER_FAMILIES_A = [225, 234, 899, 582, 583, 584, 875]
 /**
  * The regional forms (src/data/regionalFamilies.ts): the Ovo de Viagem's families by region, whole lines, and the
  * regional evolutions of lines already playable (branches). Regional forms go by PokeAPI's id (`REGIONAL`).
@@ -64,6 +66,8 @@ export const REGIONAL_LINES = [
  * `FORMS`), Minior (its Core colors, `FORMS`), Tyrogue and its three branches, Plusle and Minun.
  */
 export const GA_FAMILIES_HOOK = [664, 665, 666, 774, 236, 106, 107, 237, 311, 312]
+/** Natal 2026's second batch of families (src/data/winterFamiliesB.ts), whole lines: Chingling, Cubchoo, Cetoddle and Bergmite's. */
+export const WINTER_FAMILIES_B = [433, 358, 613, 614, 974, 975, 712, 713]
 /** Families that hatch from eggs (src/data/hatchlings.ts), whole lines. Some also roam the horde. */
 export const HATCHLINGS = [
   172, 25, 26, 66, 67, 68, 133, 197, 175, 176, 468, 363, 364, 365, 396, 397, 398, 406, 315, 407, 744, 745, 736, 737, 738, // common
@@ -97,6 +101,8 @@ export const HATCHLINGS = [
   // The Safári and Game Corner wave's families (src/data/scFamilies.ts): the Celadon prizes, both Nidoran lines and Cleffa's, and Phione
   29, 30, 31, 32, 33, 34, 173, 35, 36, 489,
   ...GA_FAMILIES_HOOK,
+  ...WINTER_FAMILIES_B,
+  ...WINTER_FAMILIES_A,
 ]
 export const HORDE = Object.values(roster).map((s) => s.dex)
 /** Horde species with a behavior trait (`src/data/enemies.ts`), plus Nidoqueen's summons. */
@@ -212,6 +218,7 @@ export const FORMS = {
   778: { busted: '0001' }, // Mimikyu's broken Disguise
   877: { hangry: '0001' }, // Morpeko's Hunger Switch
   964: { hero: '0001' }, // Palafin's Hero Forme
+  875: { noice: '0001' }, // Eiscue's Noice Face (src/data/winterFamiliesA.ts): the Ice Face shattered
   // Mega Evolutions (src/data/megas.ts). Only these Megas have sprites on SpriteCollab so far; the
   // others wear their final stage's sprite until theirs land there (then add the form id here).
   6: { megaX: '0001' },

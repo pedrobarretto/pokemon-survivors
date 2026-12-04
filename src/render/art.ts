@@ -24,6 +24,8 @@ import { REGIONAL_ICONS } from './regionalArt'
 import { ROCKET_KIT_ICONS } from './rocketKitArt'
 import { GA_KIT_MA_ICONS } from './gaKitMAArt'
 import { MEGA_KIT_B_ICONS } from './megaKitBArt'
+import { WINTER_KIT_B_ICONS } from './winterKitBArt'
+import { WINTER_KIT_A_ICONS } from './winterKitAArt'
 import { GALLOP_ICONS } from './gallopArt'
 import { EGG_MOVE_2_ICONS } from './eggMove2Art'
 import { SIGNATURE_ICONS } from './signatureArt'
@@ -806,6 +808,8 @@ const MOVE_ICON_ART: Record<MoveId, () => PixelSprite> = {
   ...ROCKET_KIT_ICONS,
   ...GA_KIT_MA_ICONS,
   ...MEGA_KIT_B_ICONS,
+  ...WINTER_KIT_B_ICONS,
+  ...WINTER_KIT_A_ICONS,
   ...GALLOP_ICONS,
   ...FOSSIL_KIT_ICONS,
   ...SC_KIT_ICONS,

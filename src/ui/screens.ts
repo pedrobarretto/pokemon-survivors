@@ -38,6 +38,7 @@ import { placeIcon } from '../render/places'
 import { formatNumber, formatPokeDollars, t } from '../i18n'
 import { supportPageUrl } from './supportLink'
 import { treatIcon } from '../render/halloweenArt'
+import { presentsChip } from './natalRun'
 import { h, later } from './dom'
 import type { ResultsInvite } from './invites'
 import { buildTag, followsBuild } from './buildMark'
@@ -1135,6 +1136,7 @@ const runNews = (g: Game, { eggs, news, medals, report }: ResultsExtras) => {
     eggs.ready > 0 && h('span', { class: 'news-chip egg-ready' }, h('img', { src: eggIcon('common'), alt: '' }), e.readyBadge(eggs.ready)),
     report?.chip,
     g.halloween && h('span', { class: 'news-chip treat-chip' }, h('img', { src: treatIcon(), alt: t().halloween.candies }), `+${formatNumber(g.candies)}`),
+    presentsChip(g),
     ...convertedEggLines(eggs.converted).map((line) => h('span', { class: 'news-chip' }, h('img', { src: coinIcon(1), alt: '' }), line)),
     ...(medalSum ? [medalSum] : medals),
   ].filter((chip) => chip instanceof HTMLElement)

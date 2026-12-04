@@ -859,6 +859,15 @@ const SFX = {
     ;[0.5, 0.56, 0.62, 0.68].forEach((d) => tone(1500, 500, 0.08, 'square', 0.05, d))
   },
   wish: () => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, f, 0.18, 'triangle', 0.06, i * 0.07)),
+  /** Delibird's sack empties (`game/winterKitASystem.ts`): sleigh bells shaking over a bright six-note peal. */
+  jingle: () => {
+    ;[0, 1, 2, 4, 5, 6].forEach((beat) => {
+      tone(1319, 1319, 0.1, 'triangle', 0.07, beat * 0.11)
+      tone(2637, 2637, 0.06, 'sine', 0.04, beat * 0.11)
+      noise(0.04, 0.03, beat * 0.11)
+    })
+    ;[0.055, 0.165, 0.275, 0.495, 0.605].forEach((d) => tone(3136, 3520, 0.04, 'sine', 0.025, d))
+  },
   /** Ancient Power raised every stat. */
   ancientBoost: () => {
     noise(0.25, 0.08)
