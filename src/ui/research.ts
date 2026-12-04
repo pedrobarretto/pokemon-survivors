@@ -7,6 +7,7 @@ import { formatNumber, t, inLanguage } from '../i18n'
 import { MEGA_FAMILIES_B_WORDS } from '../i18n/megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from '../i18n/winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from '../i18n/winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from '../i18n/winterFamiliesC'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
 import { loadSave } from './save'
@@ -38,7 +39,8 @@ export const lockedWhere = (id: HatchlingId): string | null => {
   const megaWhere: Partial<Record<HatchlingId, string>> = inLanguage(MEGA_FAMILIES_B_WORDS).where
   const winterA: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_A_WORDS).where
   const winterWhereB: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_B_WORDS).where
-  return where[id] ?? megaWhere[id] ?? winterWhereB[id] ?? winterA[id] ?? null
+  const winterC: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_C_WORDS).where
+  return where[id] ?? megaWhere[id] ?? winterWhereB[id] ?? winterA[id] ?? winterC[id] ?? null
 }
 
 /** A step's line. */
