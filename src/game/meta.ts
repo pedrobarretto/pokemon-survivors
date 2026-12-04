@@ -11,6 +11,8 @@ import { NO_INCUBATOR, parseIncubator, type IncubatorSave } from './incubator'
 import { ENDLESS, overtime } from './endless'
 import { parseClaimedGifts } from './gifts'
 import { NO_HALLOWEEN, parseHalloween, recordHunt, type HalloweenSave } from './halloween'
+import { recordXmasMissions } from './christmasMissions'
+import { brasiliaDay } from './day'
 import { NO_CHRISTMAS, parseChristmas, type ChristmasSave } from './christmasSave'
 import { recordBlizzardHunt } from './blizzardHunt'
 import { NO_MISSIONS, parseMissions, recordHatchMissions, recordMissions, type Mission, type MissionsSave } from './missions'
@@ -491,6 +493,7 @@ const settle = (save: Save, m: Progress, a: Medals, eggRoom: number) => {
 /**
  * Records a run (or what changed since `before`, the snapshot already recorded
  * for it) into the missions, lifetime records, clears, the Caça aos Fantasmas, the Caça da Nevasca,
+ * Natal 2026's missions (on the Brasília day of `date`, paid in presents: `xmas` says which and how many),
  * the TM shelf's list of TMs found in runs and Cosmog (by the hour of `date`
  * on the device's clock, `recordCosmog`, with `cosmogRoll` for a shiny), and
  * pays the rewards. `save` already has the run's Pokédex log; `eggRoom` is how
@@ -500,16 +503,18 @@ const settle = (save: Save, m: Progress, a: Medals, eggRoom: number) => {
 export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | null, date: Date, eggRoom: number = EGGS.perRun, cosmogRoll = 1) => {
   const m = recordMissions(save.missions, summary, before, date)
   const cosmog = recordCosmog(save.paths.cosmog, { time: summary.time, victory: summary.victory, rift: summary.legends.length > 0 }, date.getHours(), before === null, cosmogRoll)
+  const xmas = recordXmasMissions(save.christmas, summary, before, brasiliaDay(date))
   const ticked = {
     ...save,
     clears: addClear(save.clears, summary),
     halloween: recordHunt(save.halloween, summary.nightBosses),
-    christmas: recordBlizzardHunt(save.christmas, summary.winterBosses),
+    // Natal's side: the missions the run moved (paid in presents), then the winter bosses it ticked off.
+    christmas: recordBlizzardHunt(xmas.christmas, summary.winterBosses),
     tms: learnTms(save.tms, summary.tms),
     research: recordResearch(save.research, summary, before),
     paths: { ...save.paths, cosmog },
   }
-  return settle(ticked, m, recordAchievements(save.achievements, summary, before, m.completed.length, save.dex), eggRoom)
+  return { ...settle(ticked, m, recordAchievements(save.achievements, summary, before, m.completed.length, save.dex), eggRoom), xmas: { completed: xmas.completed, presents: xmas.presents } }
 }
 
 /** Records a hatched egg (`save` already has it hatched) into the missions and records, and pays the rewards. */

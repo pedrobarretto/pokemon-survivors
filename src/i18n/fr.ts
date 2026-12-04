@@ -1884,7 +1884,7 @@ export const fr: Messages = {
       duplicate: (coins) => `Doublon : ${coins}.`,
       stock: 'Seulement pendant la Nuit des Sorcières (de retour l’an prochain). Prends-en autant que ton incubateur en contient.',
       candies: (n) => `Tu as ${n} bonbons à dépenser : le bocal continue de tous les compter pour ses prix.`,
-      blocks: { closed: 'Fermé', full: 'Incubateur plein', poor: 'Manque de ₽' },
+      blocks: { closed: 'Fermé', full: 'Incubateur plein', soldOut: 'Épuisé aujourd’hui', poor: 'Manque de ₽' },
     },
     loyalty: {
       intro: (n) => `Carte de fidélité : ${n} ${n <= 1 ? 'tampon' : 'tampons'} · un par jour de visite`,
@@ -2773,7 +2773,7 @@ export const fr: Messages = {
     },
   },
   eggs: {
-    tiers: { common: 'Œuf commun', rare: 'Œuf rare', ultra: 'Œuf ultra rare', friend: 'Œuf de l’Amitié', haunted: 'Œuf Hanté', kecleon: 'Œuf de Kecleon', kecleonShiny: 'Œuf de Kecleon chromatique', fossil: 'Œuf Fossile', found: 'Rencontre', dig: 'Fossile de l’Excavation', ...REGIONAL_WORDS.fr.tiers },
+    tiers: { common: 'Œuf commun', rare: 'Œuf rare', ultra: 'Œuf ultra rare', friend: 'Œuf de l’Amitié', haunted: 'Œuf Hanté', kecleon: 'Œuf de Kecleon', kecleonShiny: 'Œuf de Kecleon chromatique', christmas: 'Œuf de Noël', fossil: 'Œuf Fossile', found: 'Rencontre', dig: 'Fossile de l’Excavation', ...REGIONAL_WORDS.fr.tiers },
     found: (egg) => `Tu as trouvé un *${egg}* ! Il part à l’incubateur.`,
     foundFull: (egg, coins) => `Tu as trouvé un *${egg}* ! L’incubateur et la file sont pleins, il deviendra donc *${coins}*.`,
     foundQueued: (egg) => `Tu as trouvé un *${egg}* ! L’incubateur est plein, il attend donc dans la file.`,

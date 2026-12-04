@@ -5,10 +5,12 @@ import { keepGiven, parseGiftContent } from '../../src/game/gifts'
 import { gameGiftsApplied } from '../../src/game/gameGifts'
 import { giftedLooks } from '../../src/game/gems'
 import { isFestivalGift } from '../../src/game/festival'
+import { isGoalGift } from '../../src/game/christmasGoal'
 import { isCaptured } from '../../src/game/capture'
 import { parseSaveData } from '../../src/game/meta'
 import { LEGEND_IDS, type LegendId } from '../../src/data/legends'
 import { applyPush, type Push, type Stored } from '../../src/game/sync'
+import { presentGoalKept } from './communityGoals'
 import { festivalTotals } from './festival'
 
 /**
@@ -45,8 +47,8 @@ type SaveRow = { data: unknown; revision: number; build: string | number | null 
 /** Stored rows go through `parseSaveData` too, so an older schema comes back current. */
 const toStored = (row: SaveRow | undefined): Stored | null => (row ? { save: parseSaveData(row.data), revision: row.revision, build: row.build === null ? null : Number(row.build) } : null)
 
-/** Saves of players, by Clerk user id. */
-export const saveStore = (sql: Sql) => ({
+/** Saves of players, by Clerk user id. `now` is the clock a push's day reads (Natal's last community prize waits for its day). */
+export const saveStore = (sql: Sql, now: () => Date = () => new Date()) => ({
   read: async (userId: string) => toStored((await sql<SaveRow[]>`select data, revision, build from saves where user_id = ${userId}`)[0]),
 
   /**
@@ -77,7 +79,8 @@ export const saveStore = (sql: Sql) => ({
    * an edited save can't give itself the Supporter title or a ribbon. The
    * game's own gifts it applied and earned (`gameGiftsApplied`: the candy jar's, the
    * loyalty card's, the Tycoon's) count as given, and a Festival da Praça's
-   * only as far as the pot this API sums reached them (`festivalTotals`). A gem shop look an opened gift brings
+   * only as far as the pot this API sums reached them (`festivalTotals`), as Natal 2026's Meta da comunidade's
+   * only as far as the presents it keeps counted (`presentGoalKept`). A gem shop look an opened gift brings
    * (`giftedLooks`) is owned by the account from this push on. After a
    * reset (`users.save_reset_revision`), devices that haven't seen it get the reset save back.
    */
@@ -97,7 +100,9 @@ export const saveStore = (sql: Sql) => ({
       })
       // Only a save that opened a festival gift pays for the sums.
       const festival = applied.save.gifts.some(isFestivalGift) ? await festivalTotals(tx, userId) : undefined
-      const vouched = [...given, ...gameGiftsApplied(applied.save, festival)]
+      // Natal 2026's Meta da comunidade: its gifts stay only as far as the sum this API keeps reached them, the last one by this clock.
+      const christmasGoal = applied.save.gifts.some(isGoalGift) ? await presentGoalKept(tx, now()) : null
+      const vouched = [...given, ...gameGiftsApplied(applied.save, festival, christmasGoal)]
       const next = { ...applied, save: keepGiven({ ...applied.save, clears: mergeClears(applied.save.clears, wonClears(won)) }, vouched) }
       // The looks its opened gifts bring join the account's wardrobe (the gem shop's, not the save's).
       const looks = giftedLooks(next.save.gifts, vouched)

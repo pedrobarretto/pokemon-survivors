@@ -50,6 +50,7 @@ import { festivalBanner, festivalCard, festivalCardShows, type FestivalTab } fro
 import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './halloween'
 import { markSleighSeen, natalBySleigh, natalDress, natalIntroRoom, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
 import { decorWords } from '../i18n/natal/decor'
+import { fillSackCard, natalSackCard, natalSackCardShows } from './natalEconomy'
 import { presentSprite } from '../render/natalArt'
 import { contentLine } from './gifts'
 import { isUnread, latestUpdate } from './news'
@@ -88,6 +89,7 @@ export type LobbyFocus =
   | 'radio'
   | 'halloween'
   | 'natal'
+  | 'natalSack'
   | 'campaign'
   | 'festival'
   | 'outbreak'
@@ -167,6 +169,8 @@ export type TitleActions = {
   settings: (focus: LobbyFocus) => Screen
   /** Opens the Noite das Bruxas screen (its Hoje card) over the title, like `settings`. */
   halloween: (focus: LobbyFocus) => Screen
+  /** Opens Natal's presents sheet (the Saco do Delibird's Hoje card: the sack's ladder and the Meta da comunidade) over the title, like `settings`. */
+  natalSack: (focus: LobbyFocus) => Screen
   /** Natal's countdown: opens its way in (`openNatal` in `ui/natalLobby.ts`: the Hoje card's, the present's beside the cast) over the title, like `settings`. */
   natal: (focus: LobbyFocus, from: NatalFrom) => Screen
   /** Natal open: its way in (`openNatal`) over the Parada do trenó once the camera got there; `close` goes home, like `festival`. */
@@ -851,6 +855,8 @@ export const titleScreen = (
   let wallet: HTMLElement | null = null
   /** The Noite das Bruxas card, refreshed when the shop closes: the stall spends candies. */
   let candyCard: HTMLElement | null = null
+  /** Natal's Saco do Delibird card: laid out again when a trip to the stall comes back. */
+  let sackCard: HTMLElement | null = null
   /** A sheet open over the lobby (Comunidade, a bottom tab's). */
   let sheet: Screen | null = null
   /** Which of Natal's ways in was pressed last: its Hoje card or the present at the door. */
@@ -958,6 +964,7 @@ export const titleScreen = (
     news: () => openOver(actions.news),
     survey: () => openOver(waitingSurvey() === 'design' ? actions.designSurvey : actions.survey),
     halloween: () => openOver(actions.halloween),
+    natalSack: () => openOver(actions.natalSack),
     // Natal open: by sleigh, from the stop north of home. Its countdown opens on the spot.
     natal: () => (natalBySleigh() ? visitShop('sleigh') : openOver((focus) => actions.natal(focus, natalFrom))),
     campaign: () => {
@@ -1201,6 +1208,8 @@ export const titleScreen = (
       ...(promo ? [pressable(campaignCard(promo), 'campaign')] : []),
       // Natal's countdown (and, from its opening day, that it's open): up front, so an upright phone shows it without scrolling.
       ...(natalLobbyShows() ? [pressable(natalWay(natalLobbyCard(), 'card'), 'natal')] : []),
+      // Natal's presents (the Saco do Delibird's progress, what's left to spend): right after it, so an upright phone shows both.
+      ...(natalSackCardShows() ? [pressable((sackCard = natalSackCard()), 'natalSack')] : []),
       ...(ultraBadge ? [ultra()] : []),
       ...(halloweenCardShows() ? [pressable((candyCard = halloweenCard()), 'halloween')] : []),
       pressable(giftsCard(), 'gifts'),
@@ -1640,6 +1649,7 @@ export const titleScreen = (
     wallet?.replaceWith(fresh)
     wallet = fresh
     if (candyCard) fillHalloweenCard(candyCard)
+    if (sackCard) fillSackCard(sackCard)
     visit.phase = 'back'
     setOff('home')
   }

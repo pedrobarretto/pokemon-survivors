@@ -203,7 +203,7 @@ describe('presents', () => {
 
   it('bank into the save without ever taking one back', () => {
     const save = { christmas: { ...NO_CHRISTMAS, presents: 10, spent: 4 } }
-    expect(addPresents(save, 7).christmas).toEqual({ presents: 17, spent: 4, hunted: [] })
+    expect(addPresents(save, 7).christmas).toEqual({ ...NO_CHRISTMAS, presents: 17, spent: 4 })
     expect(addPresents(save, 0)).toBe(save)
     expect(addPresents(save, -5)).toBe(save)
   })

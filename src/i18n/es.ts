@@ -1886,7 +1886,7 @@ export const es: Messages = {
       duplicate: (coins) => `Repetido: ${coins}.`,
       stock: 'Solo en la Noche de Brujas (vuelve el año que viene). Llévate todos los que quepan en la incubadora.',
       candies: (n) => `Tienes ${n} dulces para gastar: el frasco sigue contándolos todos para los premios.`,
-      blocks: { closed: 'Cerrado', full: 'Incubadora llena', poor: 'Faltan ₽' },
+      blocks: { closed: 'Cerrado', full: 'Incubadora llena', soldOut: 'Agotado hoy', poor: 'Faltan ₽' },
     },
     loyalty: {
       intro: (n) => `Tarjeta de cliente: ${n} ${n === 1 ? 'sello' : 'sellos'} · uno por día de visita`,
@@ -2777,7 +2777,7 @@ export const es: Messages = {
     },
   },
   eggs: {
-    tiers: { common: 'Huevo Común', rare: 'Huevo Raro', ultra: 'Huevo Ultrarraro', friend: 'Huevo de la Amistad', haunted: 'Huevo Embrujado', kecleon: 'Huevo Kecleon', kecleonShiny: 'Huevo Kecleon brillante', fossil: 'Huevo Fósil', found: 'Encuentro', dig: 'Fósil de la Excavación', ...REGIONAL_WORDS.es.tiers },
+    tiers: { common: 'Huevo Común', rare: 'Huevo Raro', ultra: 'Huevo Ultrarraro', friend: 'Huevo de la Amistad', haunted: 'Huevo Embrujado', kecleon: 'Huevo Kecleon', kecleonShiny: 'Huevo Kecleon brillante', christmas: 'Huevo de Navidad', fossil: 'Huevo Fósil', found: 'Encuentro', dig: 'Fósil de la Excavación', ...REGIONAL_WORDS.es.tiers },
     found: (egg) => `¡Encontraste un *${egg}*! Va a la incubadora.`,
     foundFull: (egg, coins) => `¡Encontraste un *${egg}*! La incubadora y la fila están llenas, así que se convertirá en *${coins}*.`,
     foundQueued: (egg) => `¡Encontraste un *${egg}*! La incubadora está llena, así que espera en la fila.`,

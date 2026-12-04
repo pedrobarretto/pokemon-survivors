@@ -238,7 +238,7 @@ import { medalChips, missionReport, missionsScreen, progressToast, titleBadge } 
 import { martDevTools } from './ui/martDev'
 import { CARAVAN, STALL_IDS, STALLS, TAILOR, type StallId } from './data/visitors'
 import { nextMilestone } from './game/loyalty'
-import { plazaVisitors, setDevCaravan, setDevStall } from './ui/visitors'
+import { plazaVisitors, setDevCaravan, setDevStall, stallSelling } from './ui/visitors'
 import { missionDevTools } from './ui/missionsDev'
 import { pcBoxScreen } from './ui/pcBox'
 import { newsScreen } from './ui/news'
@@ -247,6 +247,9 @@ import { halloweenScreen } from './ui/halloween'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
 import { realmNatalDev } from './ui/realmNatal'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
+import { natalMissionChips, natalMissionToast, noteNatalMissions } from './ui/natalMissions'
+import { natalEconomyScreen } from './ui/natalEconomy'
+import { devPresentGoal, startPresentGoal } from './presentGoal'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
@@ -929,6 +932,8 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
       natal: (focus, from) => openNatal(ui, input, () => showTitle({ focus }), from),
       sleigh: (close, from) => openNatal(ui, input, close, from),
+      // Natal's Saco do Delibird and Meta da comunidade (its Hoje card), over the title; its stall button goes to Delibird's shelf at the plaza.
+      natalSack: (focus) => natalEconomyScreen(ui, input, { gifts: showGifts, ...(stallSelling() === 'christmas' ? { stall: () => showTitle({ shop: 'shop', shelf: 'stall' }) } : {}), close: () => showTitle({ focus }) }),
       halloween: (focus) =>
         halloweenScreen(ui, input, {
           gifts: showGifts,
@@ -1438,6 +1443,7 @@ const recordProgress = (r: Run) => {
   r.convertedEggs.full.push(...record.converted.full)
   r.convertedEggs.cap.push(...record.converted.cap)
   r.rewardItems.push(...record.items)
+  noteNatalMissions(r.game, record.xmas)
   return record
 }
 
@@ -1585,7 +1591,7 @@ const endRun = () => {
   // Only a quit run can complete something here: the results screen already showed the rest.
   // The toast waits for the next screen, so it lands on top of it.
   const record = recordProgress(run)
-  later(() => progressToast(ui, record))
+  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas)))
   void syncSave()
   run.overlay?.dispose()
   run.closeText?.()
@@ -2557,7 +2563,7 @@ const syncOverlay = (r: Run) => {
         {
           badge: titleBadge(loadSave().title),
           report: missionReport(r.missionsBefore, r.reward, r.rewardEggs, r.rewardItems),
-          medals: medalChips(r.unlocked),
+          medals: [...medalChips(r.unlocked), ...natalMissionChips(g)],
           eggs: { converted: r.convertedEggs, ready: loadSave().eggs.filter(isReady).length },
           news: dexNews(r.dexBase, g.dexLog),
           ranking: rankingEnabled
@@ -5328,6 +5334,7 @@ const boot = () => {
   startFestival()
   // The Meta da comunidade's candies, in the background: reaching the goal opens Mega Darkrai.
   startCandyGoal()
+  startPresentGoal()
   // A co-op link (`?sala=K7QF2`, maybe `&ref=` who sent it): join that room and show it (signed in first:
   // `enterCoop`); in a run, by snapshot, on the same seat after a reload. Or back from signing in to play co-op.
   const back = takeCoopReturn()
@@ -6356,6 +6363,8 @@ if (import.meta.env.DEV) {
       skin: devSkin,
       gems: devGems,
       candyGoal: devCandyGoal,
+      /** Natal 2026's Meta da comunidade (`devPresentGoal` in `src/presentGoal.ts`): `ps.presentGoal(9_900_000)` fakes the presents counted, `(null)` drops the fake, `('fetch')`, `('reset')`; no argument prints the numbers. */
+      presentGoal: devPresentGoal,
       /**
        * `ps.festival(...)` (`devFestival`), plus `ps.festival('open')`: the lobby goes to the plaza and opens the festival's sheet,
        * and `('stage', n)`: the plaza shows stage 0 to 4 as if the festival ran, whatever the day (null goes back to the pot's).

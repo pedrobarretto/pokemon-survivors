@@ -8,6 +8,9 @@ import { isDayKey } from '../game/day'
 import { teamLegend } from '../game/legend'
 import { featuresNear } from '../game/terrain'
 import type { Game } from '../game/types'
+import { refreshInbox } from '../account'
+import { nextRung } from '../game/christmasSack'
+import { presentsLeft } from '../game/christmasSave'
 import { loadSave, updateSave } from './save'
 
 /**
@@ -22,7 +25,9 @@ import { loadSave, updateSave } from './save'
  *   opening day's, `ps.natalRun(false)` back to a plain run): for a quick look
  *   only, a replay of it wouldn't re-simulate.
  * - `ps.presents(500)` sets the run's sack (`ps.presents()` prints the run's
- *   and the save's; `ps.presents(500, 'save')` sets what the save earned).
+ *   and the save's, what's left to spend and the Saco do Delibird's next
+ *   prize; `ps.presents(500, 'save')` sets what the save earned, whose prizes
+ *   land in the gift box, and `ps.presents(200, 'spent')` what it spent).
  * - `ps.snowman()` puts a snowman 40 px to the right of the player.
  * - `ps.frozenLake()` walks you to the nearest lake the run froze over, 46 px
  *   south of it (a number sets the distance).
@@ -44,14 +49,19 @@ export const natalRunDevTools = (game: () => Game | undefined) => ({
     g.props.length = 0
     return g.christmas
   },
-  presents: (n?: number, where: 'run' | 'save' = 'run') => {
+  presents: (n?: number, where: 'run' | 'save' | 'spent' = 'run') => {
     const g = game()
-    if (n !== undefined && where === 'save') updateSave((save) => ({ ...save, christmas: { ...save.christmas, presents: Math.max(0, Math.floor(n)) } }))
+    const count = n === undefined ? 0 : Math.max(0, Math.floor(n))
+    if (n !== undefined && where === 'save') updateSave((save) => ({ ...save, christmas: { ...save.christmas, presents: count, spent: Math.min(save.christmas.spent, count) } }))
+    else if (n !== undefined && where === 'spent') updateSave((save) => ({ ...save, christmas: { ...save.christmas, spent: Math.min(save.christmas.presents, count) } }))
     else if (n !== undefined) {
       if (!g?.christmas) return 'ps.presents: not in a Christmas run (ps.natal("2026-12-14") then ps.startRun(), or ps.natalRun())'
-      g.christmas.presents = Math.max(0, Math.floor(n))
+      g.christmas.presents = count
     }
-    return { run: g?.christmas?.presents ?? null, save: loadSave().christmas }
+    // The Saco do Delibird's prizes follow what the save earned: the gift box hears of it at once.
+    if (n !== undefined && where !== 'run') refreshInbox()
+    const c = loadSave().christmas
+    return { run: g?.christmas?.presents ?? null, save: c, left: presentsLeft(c), nextPrize: nextRung(c.presents)?.presents ?? null }
   },
   snowman: (dx = 40, dy = 0) => {
     const g = game()

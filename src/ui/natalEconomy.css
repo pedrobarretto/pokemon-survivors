@@ -1,0 +1,533 @@
+/*
+ * Natal 2026's economy (ui/natalEconomy.ts): the presents' balance chip, the Saco do Delibird's Hoje card and the
+ * sheet with the Meta da comunidade and the sack's ladder.
+ */
+
+/* ---------- The balance chip (the stall's header, the chalet) ---------- */
+
+.present-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--title);
+  white-space: nowrap;
+}
+
+.present-wallet img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+/* ---------- The Hoje card: the sack over its progress, laid out like the other Hoje cards ---------- */
+
+.lobby-natal-sack {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+
+.lobby-day.natal.natal-sack .lobby-day-icon {
+  background: #24488a;
+}
+
+.lobby-day.natal .lobby-day-progress b {
+  font-size: 18px;
+}
+
+.lobby-progress.natal-sack-bar {
+  background: #0f2248;
+  border-color: #e8f0fa;
+}
+
+.lobby-progress.natal-sack-bar span {
+  background: repeating-linear-gradient(90deg, #e04848 0 6px, #ffd86a 6px 8px);
+}
+
+.lobby-day.natal .lobby-badge.natal-presents {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 15px;
+  color: #fff;
+  background: #c8322f;
+}
+
+.lobby-badge.natal-presents img {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+
+/* An upright phone's Hoje cards are narrow: the bar and its count take the row, the balance waits in the sheet. */
+.lobby-narrow .lobby-day.natal .lobby-badge.natal-presents {
+  display: none;
+}
+
+/* ---------- The sheet ---------- */
+
+.dialog.natal-eco-dialog {
+  --paper: var(--dk-wash-gold, #fff8f0);
+  --frame: #c8322f;
+  width: min(640px, 100%);
+  max-height: 100%;
+  padding: 14px 16px;
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.natal-eco-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.natal-eco-head img {
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
+}
+
+.natal-eco-head .dialog-title {
+  color: color-mix(in srgb, #a02020 var(--dk-lift, 100%), #fff);
+}
+
+/* The balance, always in sight: what's left to spend and what was earned, apart. */
+.natal-eco-balance {
+  margin: 0;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 19px;
+  line-height: 1;
+  color: #f4f8ff;
+  background: #1b3a72;
+  border-radius: 4px;
+}
+
+.natal-eco-balance img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+.natal-eco-balance b {
+  font-family: var(--title);
+  font-size: 22px;
+  font-weight: normal;
+  color: #ffd86a;
+}
+
+.natal-eco-balance .natal-eco-earned b {
+  color: #bfe0f8;
+}
+
+.natal-eco-balance i {
+  font-style: normal;
+  opacity: 0.6;
+}
+
+.natal-eco-dialog .tabs {
+  flex: none;
+}
+
+.natal-eco-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.natal-eco-goal,
+.natal-eco-sack {
+  display: grid;
+  gap: 8px;
+}
+
+.natal-eco-goal-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The lobby's own tree, at its stage and at twice its art: its plot keeps the tallest stage's room, so the words don't jump as it grows. */
+.natal-eco-tree-plot {
+  --tree-zoom: 2;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: calc(64px * var(--tree-zoom));
+  height: calc(96px * var(--tree-zoom));
+}
+
+.natal-eco-tree {
+  width: calc(var(--w) * var(--tree-zoom) * 1px);
+  height: calc(var(--h) * var(--tree-zoom) * 1px);
+  image-rendering: pixelated;
+}
+
+.natal-eco-goal-words {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.natal-eco-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 22px;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.natal-eco-count img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+.natal-eco-count b {
+  font-family: var(--title);
+  font-size: 26px;
+  font-weight: normal;
+  color: color-mix(in srgb, #a02020 var(--dk-lift, 100%), #fff);
+}
+
+.natal-eco-status,
+.natal-eco-blurb,
+.natal-eco-mine,
+.natal-eco-note,
+.natal-eco-how {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.05;
+}
+
+.natal-eco-status {
+  font-size: 19px;
+}
+
+.natal-eco-status b {
+  color: color-mix(in srgb, #1f7a3a var(--dk-lift, 100%), #fff);
+}
+
+.natal-eco-blurb,
+.natal-eco-note,
+.natal-eco-how {
+  color: var(--dk-ink-2, #6a5a50);
+}
+
+.natal-eco-how {
+  flex: none;
+  text-align: center;
+}
+
+.natal-eco-mine {
+  padding: 6px 8px;
+  border: 2px dashed #78b868;
+  border-radius: 4px;
+}
+
+.natal-eco-mine.guest {
+  border-color: #e0a030;
+}
+
+/* The goal's bar: one stretch to the last stage, a mark at each stage's count. */
+.natal-eco-bar {
+  position: relative;
+  height: 14px;
+  margin: 2px 6px 4px;
+  background: #0f2248;
+  border: 2px solid #1b3a72;
+  border-radius: 3px;
+}
+
+.natal-eco-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(90deg, #2f9a4a 0 6px, #58c070 6px 8px);
+}
+
+.natal-eco-bar i {
+  position: absolute;
+  top: -4px;
+  width: 10px;
+  height: 18px;
+  margin-left: -5px;
+  background: #33558f;
+  border: 2px solid #0f2248;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.natal-eco-bar i.on {
+  background: #ffd86a;
+  border-color: #8a5a10;
+}
+
+.natal-eco-prizes {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+
+.natal-eco-prizes.goal {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.natal-eco-prizes.sack {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.natal-eco-prize {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding: 6px 4px;
+  text-align: center;
+  line-height: 1;
+  background: var(--dk-surface-2, #f4ece4);
+  border: 2px solid #d8c8b8;
+  border-radius: 4px;
+}
+
+.natal-eco-prize-head {
+  font-family: var(--title);
+  font-size: 15px;
+  color: var(--dk-ink-2, #6a5a50);
+}
+
+.natal-eco-prize-icons {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  height: 30px;
+}
+
+.natal-eco-prize-icons img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.natal-eco-prize-name {
+  font-size: 16px;
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+
+.natal-eco-prize-at {
+  font-family: var(--title);
+  font-size: 14px;
+  color: var(--dk-ink-2, #6a5a50);
+}
+
+.natal-eco-prize.locked:not(.reached):not(.secret) .natal-eco-prize-icons img {
+  filter: grayscale(0.7) brightness(0.85);
+}
+
+.natal-eco-prize.ready {
+  background: var(--dk-wash-gold, #fff0d0);
+  border-color: #e04848;
+  animation: natal-eco-glow 1.2s steps(2) infinite;
+}
+
+.natal-eco-prize.ready .natal-eco-prize-at {
+  color: color-mix(in srgb, #c02828 var(--dk-lift, 100%), #fff);
+}
+
+.natal-eco-prize.done {
+  background: var(--dk-surface-2, #e4f4e0);
+  border-color: #78b868;
+}
+
+.natal-eco-prize.done .natal-eco-prize-at {
+  color: color-mix(in srgb, #388030 var(--dk-lift, 100%), #fff);
+}
+
+@keyframes natal-eco-glow {
+  50% {
+    border-color: #ffd86a;
+  }
+}
+
+.natal-eco-sack-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.natal-eco-sack-head > img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+
+.natal-eco-sack-head small {
+  margin-left: auto;
+  font-size: 17px;
+  text-align: right;
+  color: var(--dk-ink-2, #6a5a50);
+}
+
+.natal-eco-sack .lobby-progress {
+  flex: none;
+  height: 14px;
+}
+
+/* Phones held upright: the goal's five stages in a row stay (they're a ladder), narrower; the blurb gives way. */
+@media (max-width: 520px) {
+  .dialog.natal-eco-dialog {
+    padding: 12px 10px;
+  }
+  .natal-eco-prizes.goal {
+    gap: 4px;
+  }
+  .natal-eco-prizes.goal .natal-eco-prize {
+    padding: 5px 2px;
+  }
+  .natal-eco-prizes.goal .natal-eco-prize-name {
+    font-size: 14px;
+  }
+  .natal-eco-prizes.goal .natal-eco-prize-at,
+  .natal-eco-prizes.goal .natal-eco-prize-head {
+    font-size: 13px;
+  }
+  .natal-eco-prizes.goal .natal-eco-prize-icons,
+  .natal-eco-prizes.goal .natal-eco-prize-icons img {
+    width: 26px;
+    height: 26px;
+  }
+  .natal-eco-prizes.sack {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .natal-eco-how {
+    display: none;
+  }
+}
+
+/* Lying down: the sheet is wide and short, so the head and the hint give their rows to the tab's body, and the goal stands in two columns: the tree and its count beside the bar and the stages. */
+@media (max-height: 500px) {
+  .dialog.natal-eco-dialog {
+    width: min(760px, 100%);
+    padding: 8px 12px;
+    gap: 5px;
+  }
+  .natal-eco-head,
+  .natal-eco-how,
+  .natal-eco-blurb,
+  .natal-eco-dialog .hint {
+    display: none;
+  }
+  .natal-eco-balance {
+    padding: 3px 8px;
+    font-size: 17px;
+  }
+  .natal-eco-balance b {
+    font-size: 19px;
+  }
+  .natal-eco-dialog .tabs .tab {
+    min-height: 0;
+    padding-block: 5px;
+  }
+  .natal-eco-goal {
+    grid-template-columns: minmax(150px, 26%) 1fr;
+    column-gap: 12px;
+    align-items: start;
+  }
+  .natal-eco-goal-top {
+    grid-row: 1 / span 3;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+  .natal-eco-goal-words {
+    justify-items: center;
+  }
+  .natal-eco-count {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .natal-eco-count b {
+    font-size: 22px;
+  }
+  .natal-eco-status {
+    font-size: 16px;
+  }
+  .natal-eco-tree-plot {
+    --tree-zoom: 1;
+  }
+  .natal-eco-prizes.goal {
+    gap: 4px;
+  }
+  .natal-eco-prizes.goal .natal-eco-prize-name {
+    font-size: 15px;
+  }
+  .natal-eco-prizes.sack {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .natal-eco-mine,
+  .natal-eco-note {
+    font-size: 15px;
+  }
+  .natal-eco-mine {
+    padding: 3px 6px;
+  }
+}
+
+/* ---------- The Ovo de Natal's hatch (ui/incubator.ts): a winter night over a patch of snow, the scene's own snowfall on top ---------- */
+
+.hatch.christmas .hatch-canvas {
+  background:
+    radial-gradient(ellipse 36% 30% at 50% 68%, #eef4fc 0 99%, transparent 100%),
+    linear-gradient(#18244f, #30478a);
+  border-radius: 6px;
+}
+
+/* ---------- The Kecleon Shop (ui/natalShop.ts): a price in presents, the header's balance, the Vitrine's Christmas cards ---------- */
+
+.shop-presents {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shop-presents img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+
+.shop-wallet.presents {
+  color: #ffe0e0;
+  background: #a82430;
+}
+
+/* An upright phone's Hoje cards are narrow: the sack's name is long, so it reads a size smaller there and keeps whole. */
+.lobby-narrow .lobby-day.natal-sack .lobby-day-text > b {
+  font-size: 20px;
+}
+
+.lobby-narrow .lobby-day.natal-sack .lobby-day-progress b {
+  font-size: 16px;
+}
