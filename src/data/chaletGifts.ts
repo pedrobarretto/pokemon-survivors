@@ -57,7 +57,7 @@ export const CHALET_PRIZES = {
   b12: { prize: gift({ kind: 'coins', amount: 2500 }), provisional: "a Christmas piece of furniture for the base (the Realm's front, WAV-256)" },
   b13: { prize: gift({ kind: 'bag', item: 'rareCandy', count: 2 }), provisional: "Delibird's plush (the Realm's front, WAV-256)" },
   b14: { prize: { kind: 'gems', amount: 100 } },
-  golden: { prize: gift({ kind: 'egg', tier: 'ultra' }), provisional: 'the dragoniteCourier skin (skins, WAV-259)' },
+  golden: { prize: gift({ kind: 'cosmetic', id: 'dragoniteCourier' }) },
 } as const satisfies Record<ChaletBoxId, { prize: ChaletPrize; provisional?: string }>
 
 export const chaletPrize = (box: ChaletBoxId): ChaletPrize => CHALET_PRIZES[box].prize

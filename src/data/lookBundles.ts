@@ -14,12 +14,12 @@ export type LookBundle = { items: readonly CosmeticId[]; price: number; from: st
 
 export const LOOK_BUNDLES = {
   /**
-   * Natal 2026's Pacote de Natal, on sale with the collection: the Santa hat
-   * and the Christmas lights. The event's sold skins (`gengarElf`,
-   * `snorlaxSanta`, `pikachuXmas`, another front's) join `items` as they land,
-   * with the price set again for the lot (about 30% under its items' own).
+   * Natal 2026's Pacote de Natal, on sale with the collection: the Santa hat,
+   * the Christmas lights and the event's three sold skins (`gengarElf`,
+   * `snorlaxSanta`, `pikachuXmas`), about 30% under its items' own 3,050.
+   * The Dragonite Entregador skin is the chalet's golden present, never sold.
    */
-  christmasPack: { items: ['santaHat', 'lightsTrail'], price: 600, ...XMAS_SALE },
+  christmasPack: { items: ['santaHat', 'lightsTrail', 'gengarElf', 'snorlaxSanta', 'pikachuXmas'], price: 2100, ...XMAS_SALE },
 } as const satisfies Record<string, LookBundle>
 
 export type LookBundleId = keyof typeof LOOK_BUNDLES
