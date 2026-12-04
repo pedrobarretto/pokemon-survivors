@@ -150,7 +150,7 @@ describe("Natal's winter visitors", () => {
     for (const day of [CHRISTMAS.from, EVENT, GRACE]) {
       for (const habitat of SAFARI_HABITAT_IDS) {
         const pool = poolAt(habitat, 'day', weekStart(day), day)
-        for (const id of WINTER_VISITORS) expect(pool.filter((e) => e.family === id)).toEqual([{ ...safariEntry(id, day), rarity: 'rare' }])
+        for (const id of WINTER_VISITORS) expect(pool.filter((e) => e.family === id)).toEqual([{ ...safariEntry(id, day), rarity: 'common' }])
         // On their visit they're nobody's exclusives: the cove's own stay Lapras's.
         expect(habitatPool(habitat, weekStart(day), day).filter((e) => e.rarity === 'special').map((e) => e.family)).toEqual(habitatOnly(habitat, day))
         expect(habitatListed(habitat, day).some((id) => (WINTER_VISITORS as readonly HatchlingId[]).includes(id))).toBe(false)
@@ -212,10 +212,10 @@ describe("Natal's winter visitors", () => {
       expect(shares.reduce((sum, e) => sum + e.share, 0)).toBeCloseTo(1, 9)
       const visit = shares.filter((e) => (WINTER_VISITORS as readonly HatchlingId[]).includes(e.family))
       expect(visit).toHaveLength(WINTER_VISITORS.length)
-      // Each weighs what one of the trip's visitors does.
+      // Each weighs what a common family does, twice one of the trip's visitors.
       const trip = shares.find((e) => regionFamilies(regionOfWeek(weekStart(EVENT))).includes(e.family))!
-      for (const e of visit) expect(e.share).toBeCloseTo(trip.share, 9)
-      // Together they're met about once every session or two (8 encounters).
+      for (const e of visit) expect(e.share).toBeCloseTo(trip.share * 2, 9)
+      // Together they're met about once a session (8 encounters).
       const together = visit.reduce((sum, e) => sum + e.share, 0)
       expect(together).toBeGreaterThan(0.04)
       expect(together).toBeLessThan(0.3)

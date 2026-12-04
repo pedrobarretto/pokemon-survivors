@@ -109,8 +109,8 @@ const allowed = (id: HatchlingId, open: ReadonlySet<HatchlingId>, day: DayKey) =
 const typesOf = (id: HatchlingId): readonly string[] => HATCHLINGS[id].line[0].types
 
 const rarityOf = (id: HatchlingId, day: DayKey): SafariRarity => {
-  // A winter family on its visit is as rare as the trip's visitors; at home it's an exclusive like any other.
-  if (isWinterVisitor(id) && winterStay(day) === 'visiting') return 'rare'
+  // A winter family on its visit is as easy to meet as a common egg's (the event wants them found); at home it's an exclusive like any other.
+  if (isWinterVisitor(id) && winterStay(day) === 'visiting') return 'common'
   if (SAFARI_ONLY.includes(id)) return 'special'
   const tier = HATCHLINGS[id].egg
   // The trip's visitors are as rare as a rare egg's.
