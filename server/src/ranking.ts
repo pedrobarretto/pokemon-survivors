@@ -40,6 +40,7 @@ import { boardListed, commitLag, sameSegment, settleReport, STREAM, streamedInTi
 import type { TransactionSql } from 'postgres'
 import { CHECKED, checkRank, rankOnShow, type BoardLine } from './checkRank'
 import type { Sql } from './db'
+import { snowSeal } from './christmasSupport'
 import { standingOf, type StandingRow } from './supporters'
 import { creditRun } from './gems'
 import { runEarnsGems, type RunGems } from '../../src/game/gems'
@@ -110,14 +111,20 @@ const toRun = (r: RunRow): ProfileRun => ({
 
 export type SupporterRow = StandingRow & { supporter_public: boolean; supporter_since: Date | null }
 
+/** A row that also says whether the account earned Natal 2026's snowflake seal (`snowSeal`). */
+export type SealRow = { snow: boolean }
+
+/** Whether the seal shows by the name: like the badge, only while they show it (`self` always sees their own). */
+export const sealOf = (r: SupporterRow & SealRow, self = false) => r.snow && (self || r.supporter_public)
+
 /** A player's supporter badges (`badgesOf`: their tier and the OG plate), if they have them and show them. `self` always sees their own. */
 export const badgeOf = (r: SupporterRow, self = false) => badgesOf(standingOf(r), self || r.supporter_public)
 
-type EntryRow = RunRow & SupporterRow & { id: string; user_id: string; handle: string; name: string; rank: number }
+type EntryRow = RunRow & SupporterRow & SealRow & { id: string; user_id: string; handle: string; name: string; rank: number }
 
 const toEntry = (r: EntryRow): BoardEntry => {
   const { supporter, og } = badgeOf(r)
-  return { ...toRun(r), rank: r.rank, handle: r.handle, name: r.name, supporter, supporterSince: supporter ? (r.supporter_since?.toISOString() ?? null) : null, og, run: r.id }
+  return { ...toRun(r), rank: r.rank, handle: r.handle, name: r.name, supporter, supporterSince: supporter ? (r.supporter_since?.toISOString() ?? null) : null, og, snow: sealOf(r), run: r.id }
 }
 
 /**
@@ -163,7 +170,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
         ${friends && viewer ? q`and (r.user_id = ${viewer} or r.user_id in (select followee_id from follows where follower_id = ${viewer}))` : q``}
       order by r.user_id, r.survived desc, r.started_at
     )
-    select b.*, u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since, (row_number() over (order by b.survived desc, b.started_at))::int as rank,
+    select b.*, u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since, ${snowSeal(q)} as snow, (row_number() over (order by b.survived desc, b.started_at))::int as rank,
       (count(*) over ())::int as total
     from best b join users u on u.id = b.user_id
     where (u.handle is not null ${self ? q`or u.id = ${self}` : q``}) and u.banned_at is null`
@@ -174,7 +181,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
    * how many are on it.
    */
   const challengeRanked = (day: DayKey, friends: boolean, viewer: string | null) => sql`
-    select r.id, r.user_id, r.starter, r.stage, r.branch, r.difficulty, r.survived, r.outcome, r.started_at, r.bag, u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since,
+    select r.id, r.user_id, r.starter, r.stage, r.branch, r.difficulty, r.survived, r.outcome, r.started_at, r.bag, u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since, ${snowSeal(sql)} as snow,
       (row_number() over (order by r.survived desc, r.started_at))::int as rank,
       (count(*) over ())::int as total
     from runs r join users u on u.id = r.user_id
@@ -641,8 +648,8 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * banned player). The title and the Pokédex come from the player's synced save.
      */
     profile: async (handle: string, viewer: string | null): Promise<PublicProfile | null> => {
-      const [user] = await sql<(SupporterRow & { id: string; handle: string; name: string | null })[]>`
-        select id, handle, name, supporter_points, og_tier, patreon_tier, patreon_best, supporter_public, supporter_since from users where handle = ${handle} and banned_at is null`
+      const [user] = await sql<(SupporterRow & SealRow & { id: string; handle: string; name: string | null })[]>`
+        select id, handle, name, supporter_points, og_tier, patreon_tier, patreon_best, supporter_public, supporter_since, ${snowSeal(sql, 'users')} as snow from users where handle = ${handle} and banned_at is null`
       if (!user) return null
       const self = viewer === user.id
       // One's own badge shows even when hidden from others, so the profile says what they see.
@@ -686,6 +693,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
         supporter,
         supporterSince: supporter ? (user.supporter_since?.toISOString() ?? null) : null,
         og,
+        snow: sealOf(user, self),
         creator: creators.get(user.id) ?? null,
         self,
       }

@@ -22,12 +22,19 @@ export const CHRISTMAS = {
     secondWeek: '2026-12-19',
     night: { from: '2026-12-24', to: '2026-12-25' },
   },
+  /**
+   * The supporters' thank-you (`game/christmasSupport.ts`): a one-time
+   * donation counts when it was paid by `donatedBy` (the day before the
+   * teaser); a Patreon pledge counts whenever it's active.
+   */
+  support: { donatedBy: '2026-12-07' },
 } as const satisfies {
   teaser: string
   from: string
   to: string
   grace: string
   phases: { secondWeek: string; night: { from: string; to: string } }
+  support: { donatedBy: string }
 }
 
 /**

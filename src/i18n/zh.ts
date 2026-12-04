@@ -629,8 +629,12 @@ export const zh: Messages = {
     crown: '王冠',
     halo: '光環',
     balloon: '氣球',
+    antlers: '馴鹿角',
+    treeStar: '樹頂星星',
+    elfHat: '小精靈帽',
+    snowBalloon: '雪花氣球',
   },
-  arenaEffects: { sparkTrail: '火花軌跡', petalTrail: '花瓣軌跡', bubbleTrail: '泡泡軌跡', emberTrail: '火星軌跡', snowTrail: '雪花軌跡', heartTrail: '愛心軌跡', starTrail: '星塵軌跡', rainbowTrail: '彩虹軌跡', spawnBeam: '光之柱', spawnLeaves: '落葉旋風', spawnSplash: '水花登場', spawnThunder: '雷霆降臨', spawnPokeball: '精靈球登場', koStars: '暈眩星星', koPuff: '煙塵', koGhost: '小幽靈', koLightning: '最後一擊', koSupernova: '超新星', goalConfetti: '彩紙', goalCoins: '聚寶功', goalBalloons: '氣球', goalHearts: '愛心爆發', goalRainbow: '凱旋彩虹', cheerEmote: '歡呼', spinEmote: '旋轉', napEmote: '打盹', powerEmote: '集氣', danceEmote: '跳舞', victoryEmote: '勝利姿勢', rookieTitle: '新秀', teamTitle: '團隊精神', goalTitle: '得分高手', wallTitle: '鐵壁', jungleTitle: '叢林殺手', unstoppableTitle: '勢不可擋', legendTitle: '競技場傳說', plateSteel: '鋼鐵名牌', plateLeaf: '綠葉名牌', plateWave: '海浪名牌', plateFlame: '火焰名牌', plateGold: '黃金名牌', plateMaster: '大師球名牌' },
+  arenaEffects: { sparkTrail: '火花軌跡', petalTrail: '花瓣軌跡', bubbleTrail: '泡泡軌跡', emberTrail: '火星軌跡', snowTrail: '雪花軌跡', heartTrail: '愛心軌跡', starTrail: '星塵軌跡', rainbowTrail: '彩虹軌跡', spawnBeam: '光之柱', spawnLeaves: '落葉旋風', spawnSplash: '水花登場', spawnThunder: '雷霆降臨', spawnPokeball: '精靈球登場', koStars: '暈眩星星', koPuff: '煙塵', koGhost: '小幽靈', koLightning: '最後一擊', koSupernova: '超新星', goalConfetti: '彩紙', goalCoins: '聚寶功', goalBalloons: '氣球', goalHearts: '愛心爆發', goalRainbow: '凱旋彩虹', cheerEmote: '歡呼', spinEmote: '旋轉', napEmote: '打盹', powerEmote: '集氣', danceEmote: '跳舞', victoryEmote: '勝利姿勢', rookieTitle: '新秀', teamTitle: '團隊精神', goalTitle: '得分高手', wallTitle: '鐵壁', jungleTitle: '叢林殺手', unstoppableTitle: '勢不可擋', legendTitle: '競技場傳說', plateSteel: '鋼鐵名牌', plateLeaf: '綠葉名牌', plateWave: '海浪名牌', plateFlame: '火焰名牌', plateGold: '黃金名牌', plateMaster: '大師球名牌', candyTrail: '拐杖糖軌跡', giftTrail: '禮物軌跡', lightsTrail: '聖誕燈串', spawnGift: '禮物盒登場', spawnChimney: '煙囪降臨', koGifts: '禮物爆發', goalBlizzard: '暴風雪', goalFireworks: '聖誕煙火', bellEmote: '鈴鐺', spiritTitle: '聖誕精神', santaTitle: '聖誕老公公', helperTitle: 'Delibird 的小幫手', blizzardTitle: '暴風雪獵人', plateXmas: '聖誕名牌' },
   arenaFx: { emote: '表情', emoteWait: '請稍候再做下一個表情。' },
   gems: {
     chip: (n: string) => `${n} 顆寶石`,
@@ -757,7 +761,7 @@ export const zh: Messages = {
       see: (name: string) => `${name}：到服飾店看看`,
     },
     promo: {
-      names: { blackFriday: '黑色星期五' },
+      names: { blackFriday: '黑色星期五', christmas: '聖誕節' },
       tag: (pct: string, name: string) => `${name} +${pct}%`,
       banner: (name: string, pct: string) => `${name}：所有寶石包多送 ${pct}%`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${name}加贈 ${extra}`,
@@ -1724,9 +1728,9 @@ export const zh: Messages = {
       wallpaper: '電腦箱的桌布。',
     },
     styles: {
-      frame: { classic: '經典', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: '大使', supporter: '贊助者', pumpkin: '南瓜', spectral: '幽靈', regular: '常客', kecleon: '黃金Kecleon', meowth: 'Meowth', lantern: '燈籠', creator: '創作者', grotto: '隱藏洞穴', stampFrame: '印章冊', era1: '第一紀元', era1Champion: '第一紀元王冠', bugContest: '捕蟲大會', rocket: ROCKET_WORDS.zh.frame, nationalDex: '全國圖鑑' },
-      background: { night: '星空', meadow: '1號道路', forest: '常青森林', cave: '月見山', snow: '白銀山', tower: '紫苑鎮寶可夢塔', supporter: '黃金天空', halloween: '女巫之夜', friendship: '友情', era1Champion: '第一紀元王座' },
-      wallpaper: { classic: '經典', forest: '樹葉', cave: '碎石', snow: '雪花', tower: '小幽靈', supporter: '金色星星', haunted: '鬼屋', secretBase: '秘密基地' },
+      frame: { classic: '經典', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: '大使', supporter: '贊助者', pumpkin: '南瓜', spectral: '幽靈', regular: '常客', kecleon: '黃金Kecleon', meowth: 'Meowth', lantern: '燈籠', creator: '創作者', grotto: '隱藏洞穴', stampFrame: '印章冊', era1: '第一紀元', era1Champion: '第一紀元王冠', bugContest: '捕蟲大會', rocket: ROCKET_WORDS.zh.frame, nationalDex: '全國圖鑑', christmas: '聖誕', blizzard: '暴風雪' },
+      background: { night: '星空', meadow: '1號道路', forest: '常青森林', cave: '月見山', snow: '白銀山', tower: '紫苑鎮寶可夢塔', supporter: '黃金天空', halloween: '女巫之夜', friendship: '友情', era1Champion: '第一紀元王座', christmasSnow: '聖誕飄雪' },
+      wallpaper: { classic: '經典', forest: '樹葉', cave: '碎石', snow: '雪花', tower: '小幽靈', supporter: '金色星星', haunted: '鬼屋', secretBase: '秘密基地', christmas: '聖誕' },
     },
   },
 

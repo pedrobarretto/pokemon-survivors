@@ -3,6 +3,7 @@ import postgres from 'postgres'
 import { mergeClears, wonClears } from '../../src/game/clears'
 import { keepGiven, parseGiftContent } from '../../src/game/gifts'
 import { gameGiftsApplied } from '../../src/game/gameGifts'
+import { giftedLooks } from '../../src/game/gems'
 import { isFestivalGift } from '../../src/game/festival'
 import { isCaptured } from '../../src/game/capture'
 import { parseSaveData } from '../../src/game/meta'
@@ -76,7 +77,8 @@ export const saveStore = (sql: Sql) => ({
    * an edited save can't give itself the Supporter title or a ribbon. The
    * game's own gifts it applied and earned (`gameGiftsApplied`: the candy jar's, the
    * loyalty card's, the Tycoon's) count as given, and a Festival da Praça's
-   * only as far as the pot this API sums reached them (`festivalTotals`). After a
+   * only as far as the pot this API sums reached them (`festivalTotals`). A gem shop look an opened gift brings
+   * (`giftedLooks`) is owned by the account from this push on. After a
    * reset (`users.save_reset_revision`), devices that haven't seen it get the reset save back.
    */
   push: (userId: string, push: Push) =>
@@ -95,7 +97,13 @@ export const saveStore = (sql: Sql) => ({
       })
       // Only a save that opened a festival gift pays for the sums.
       const festival = applied.save.gifts.some(isFestivalGift) ? await festivalTotals(tx, userId) : undefined
-      const next = { ...applied, save: keepGiven({ ...applied.save, clears: mergeClears(applied.save.clears, wonClears(won)) }, [...given, ...gameGiftsApplied(applied.save, festival)]) }
+      const vouched = [...given, ...gameGiftsApplied(applied.save, festival)]
+      const next = { ...applied, save: keepGiven({ ...applied.save, clears: mergeClears(applied.save.clears, wonClears(won)) }, vouched) }
+      // The looks its opened gifts bring join the account's wardrobe (the gem shop's, not the save's).
+      const looks = giftedLooks(next.save.gifts, vouched)
+      if (looks.length > 0) await tx`
+        insert into cosmetics_owned (user_id, cosmetic, source) select ${userId}, c, 'gift' from unnest(${looks}::text[]) as c
+        on conflict do nothing`
       await tx`
         insert into saves (user_id, version, revision, data, build)
         values (${userId}, ${next.save.version}, ${next.revision}, ${tx.json(next.save)}, ${next.build})

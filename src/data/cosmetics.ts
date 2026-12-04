@@ -77,9 +77,11 @@ export const RARITY_PRICE = { common: 100, rare: 250, epic: 550, legendary: 1200
 /**
  * What every catalog entry has. `price`: its own price in gems; `null` is
  * never sold (a gift, a Patreon or event reward); absent, its rarity's.
- * `from`: the day (`YYYY-MM-DD`, Brasília) it shows in the shop, for drops.
+ * `from`: the day (`YYYY-MM-DD`, Brasília) it shows in the shop, for drops;
+ * `to`: the last day it's sold (a season's item, which leaves the shop and
+ * stays with whoever has it).
  */
-export type CosmeticBase = { slot: CatalogSlot; rarity: Rarity; price?: number | null; from?: string }
+export type CosmeticBase = { slot: CatalogSlot; rarity: Rarity; price?: number | null; from?: string; to?: string }
 
 export const COSMETICS = { ...WEARABLES, ...ARENA_EFFECTS, ...SKINS } as const satisfies Record<string, WearableDef | ArenaEffectDef | SkinDef>
 

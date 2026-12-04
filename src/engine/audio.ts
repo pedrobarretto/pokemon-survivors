@@ -200,6 +200,26 @@ const SFX = {
   },
   /** A jack-o'-lantern's trick: a ghostly wail sliding down a minor arpeggio. */
   trick: () => [659, 622, 523, 415].forEach((f, i) => tone(f, f * 0.94, 0.22, 'triangle', 0.14, i * 0.12)),
+  /* Natal 2026: other fronts play these by name (`playSfx('giftOpen')`). */
+  /** A present picked up in a run: a small bell, two notes up, with a shake of sleigh bells. Played often, so short. */
+  giftPickup: () => {
+    tone(1047, 1047, 0.05, 'triangle', 0.12)
+    tone(1568, 1568, 0.11, 'triangle', 0.1, 0.045)
+    noise(0.04, 0.03, 0.045)
+  },
+  /** A present opened: the paper tearing, a run of sparkles up and a bright chime to land on. */
+  giftOpen: () => {
+    noise(0.16, 0.1)
+    ;[784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, f, 0.09, 'square', 0.08, 0.1 + i * 0.06))
+    ;[1568, 2093, 2637].forEach((f) => tone(f, f, 0.55, 'triangle', 0.08, 0.42))
+  },
+  /** The Christmas tree's bell: one struck bell ringing out, its overtones dying first. */
+  treeBell: () => {
+    tone(784, 784, 1.3, 'sine', 0.22)
+    tone(1568, 1568, 0.9, 'triangle', 0.07)
+    tone(2164, 2164, 0.5, 'sine', 0.06)
+    tone(4234, 4234, 0.22, 'sine', 0.03)
+  },
   denied: () => tone(160, 120, 0.16, 'square', 0.12),
   select: () => tone(660, 990, 0.08, 'square', 0.12),
   move: () => tone(440, 440, 0.04, 'square', 0.06),

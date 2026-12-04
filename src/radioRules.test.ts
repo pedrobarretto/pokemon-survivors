@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RADIO_TRACKS } from './data/radio'
-import { dequeue, isUnlocked, moveInQueue, NO_RADIO, nextIndex, parseRadio, playNow, previous, radioTheme, trackDone, type RadioState } from './radioRules'
+import { dequeue, hearInSeason, isListed, isUnlocked, listedGroups, moveInQueue, NO_RADIO, nextIndex, parseRadio, playNow, previous, radioTheme, trackDone, type RadioState } from './radioRules'
 
 const radio = (patch: Partial<RadioState> = {}): RadioState => ({ ...NO_RADIO, on: true, queue: ['menu', 'run', 'boss'], at: 0, ...patch })
 const never = () => 0
@@ -70,7 +70,7 @@ describe('who picks the music', () => {
 
 describe('unlocks', () => {
   const track = (theme: string) => RADIO_TRACKS.find((tr) => tr.theme === theme)!
-  const none = { heard: [], seen: () => false, dexOf: () => 0 }
+  const none = { heard: [], seen: () => false, dexOf: () => 0, day: '2026-11-30' }
 
   it('opens the starters, a biome once heard and a legend once seen', () => {
     expect(isUnlocked(track('boss'), none)).toBe(true)
@@ -78,6 +78,31 @@ describe('unlocks', () => {
     expect(isUnlocked(track('forest'), { ...none, heard: ['forest'] })).toBe(true)
     expect(isUnlocked(track('latis'), { ...none, seen: (n) => n === 381, dexOf: (id) => (id === 'latios' ? 381 : 380) })).toBe(true)
     expect(isUnlocked(track('kyogre'), { ...none, all: true })).toBe(true)
+  })
+
+  it("opens an event's tracks on its days and keeps them for whoever heard one", () => {
+    expect(isUnlocked(track('chalet'), none)).toBe(false)
+    expect(isUnlocked(track('chalet'), { ...none, day: '2026-12-12' })).toBe(true)
+    expect(isUnlocked(track('chalet'), { ...none, day: '2027-01-04' })).toBe(true)
+    expect(isUnlocked(track('chalet'), { ...none, day: '2027-01-05' })).toBe(false)
+    expect(isUnlocked(track('chalet'), { ...none, day: '2027-03-01', heard: ['chalet'] })).toBe(true)
+  })
+
+  it("never lists an event's track as a locked name, and holds the second week's until its day", () => {
+    expect(isListed(track('forest'), none)).toBe(true)
+    expect(isListed(track('chalet'), none)).toBe(false)
+    expect(listedGroups(none)).not.toContain('christmas')
+    expect(listedGroups({ ...none, day: '2026-12-11', heard: ['carolBells'] }).at(-1)).toBe('christmas')
+    expect(isListed(track('kyurem'), { ...none, day: '2026-12-18' })).toBe(false)
+    expect(isListed(track('kyurem'), { ...none, day: '2026-12-19' })).toBe(true)
+    expect(listedGroups({ ...none, day: '2026-12-12' })[0]).toBe('christmas')
+    expect(isListed(track('kyurem'), { ...none, all: true })).toBe(true)
+  })
+
+  it('counts a track the radio played on its days as heard, and no other', () => {
+    expect(hearInSeason(NO_RADIO, 'chalet', '2026-12-20').heard).toEqual(['chalet'])
+    expect(hearInSeason(NO_RADIO, 'chalet', '2027-02-01')).toBe(NO_RADIO)
+    expect(hearInSeason(NO_RADIO, 'forest', '2026-12-20')).toBe(NO_RADIO)
   })
 })
 
