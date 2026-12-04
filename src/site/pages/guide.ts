@@ -572,11 +572,13 @@ const eggs = (locale: Locale, m: SiteMessages) => {
   const tiers = MESSAGES[locale].eggs.tiers
   const num = (v: number) => v.toLocaleString(m.lang.tag)
   const pct = (v: number) => `${Math.round(v * 100)}%`
+  // A secret family (before the day it comes out) is in no egg's row.
+  const named: ReadonlySet<string> = new Set(siteFamilies())
   const tierRows = EGG_TIER_IDS.map((tier) => [
     tiers[tier],
     num(EGG_TIERS[tier].steps),
     `₽${num(EGG_TIERS[tier].refund)}`,
-    html`<span class="minis">${hatchPool(tier, {}).map(([id]) => html`<span class="with-mini">${portrait(HATCHLINGS[id].line[0].dex)}${HATCHLINGS[id].name}</span>`)}</span>`,
+    html`<span class="minis">${hatchPool(tier, {}).filter(([id]) => named.has(id)).map(([id]) => html`<span class="with-mini">${portrait(HATCHLINGS[id].line[0].dex)}${HATCHLINGS[id].name}</span>`)}</span>`,
   ])
   const sourceRows = (Object.keys(EGG_SOURCES) as EggSource[]).map((source) => {
     const odds: Partial<Record<(typeof EGG_TIER_IDS)[number], number>> = EGG_SOURCES[source].odds
