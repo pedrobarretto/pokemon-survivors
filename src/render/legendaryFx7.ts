@@ -56,43 +56,45 @@ const drawCharge = (ctx: Ctx, a: Attack, t: number) => {
 
 /**
  * The breath: a cone of freezing fire from Kyurem along `memo` (its angle),
- * `tier` px long: rows of flame across the cone, white at its heart and blue
- * at its edges, licking as they roll out and thinning as it burns down.
+ * `tier` px long: a white heart, pale and blue flame around it and a dark
+ * blue rim, its edges licking in waves that run down it, its tip rounded; it
+ * rolls out, then burns down from its root.
  */
 const drawBreath = (ctx: Ctx, a: Attack, t: number) => {
   const dx = Math.cos(a.memo)
   const dy = Math.sin(a.memo)
   const length = a.tier
-  // The cone rolls out over its first moments, then burns down from its root.
   const out = clamp01(a.age / (ICE_BURN.segments * ICE_BURN.roll + 0.05))
   const fade = fadeOut(a, 0.28)
   const scale = length / ICE_BURN.reach
-  const step = detail.lean ? 5 : 3
-  for (let along = 12; along < length * out; along += step) {
+  const step = detail.lean ? 4 : 2
+  const reach = length * out
+  ctx.globalAlpha = Math.min(1, 0.35 + fade)
+  for (let along = 10; along < reach; along += step) {
     const share = along / length
-    const half = (ICE_BURN.near + (ICE_BURN.far - ICE_BURN.near) * share) * scale * (0.55 + 0.45 * fade)
     // Burning down: the root goes first.
-    if (share < (1 - fade) * 0.8) continue
+    if (share < (1 - fade) * 0.85) continue
+    // The cone's half width here, licking in waves that run outward, rounded off at its tip.
+    const tip = Math.min(1, (reach - along) / 14)
+    const lick = 0.84 + 0.16 * Math.sin(along * 0.22 - t * 24 + a.id)
+    const half = (ICE_BURN.near + (ICE_BURN.far - ICE_BURN.near) * share) * scale * lick * Math.sqrt(tip) * (0.6 + 0.4 * fade)
     const cx = a.x + dx * along
     const cy = a.y + dy * along
-    const lick = Math.sin(t * 22 + along * 0.35 + a.id) * 2
     for (let across = -half; across <= half; across += step) {
       const edge = Math.abs(across) / Math.max(1, half)
-      const flick = hash2(Math.floor(along / step), Math.floor(across / step) + Math.floor(t * 14), a.id & 7)
-      if (edge > 0.75 && flick < 0.45) continue
-      const tone = edge < 0.22 ? 0 : edge < 0.45 ? 1 : edge < 0.7 ? 2 : flick < 0.7 ? 3 : 4
-      ctx.globalAlpha = fade * (tone >= 3 ? 0.8 : 0.95)
-      px(ctx, cx - dy * across + dx * lick * edge, cy + dx * across + dy * lick * edge, COLD[tone]!, step, step)
+      // The heart thins toward the tip; the rim is one step of dark blue.
+      const tone = half - Math.abs(across) < step ? 4 : edge < 0.3 * (1.1 - share) ? 0 : edge < 0.5 ? 1 : edge < 0.78 ? 2 : 3
+      px(ctx, cx - dy * across, cy + dx * across, COLD[tone]!, step, step)
     }
   }
   // Embers of ice thrown off its edges.
   ctx.globalAlpha = fade
   for (let i = 0; i < (detail.lean ? 5 : 10); i++) {
-    const along = 20 + hash2(a.id, i, 3) * length * out
-    const side = (hash2(a.id, i, 4) - 0.5) * 2
+    const along = 20 + hash2(a.id, i, 3) * Math.max(0, reach - 20)
+    const side = hash2(a.id, i, 4) < 0.5 ? -1 : 1
     const half = (ICE_BURN.near + (ICE_BURN.far - ICE_BURN.near) * (along / length)) * scale
-    const rise = ((t * 1.4 + hash2(a.id, i, 5)) % 1) * 10
-    px(ctx, a.x + dx * along - dy * side * (half + 3), a.y + dy * along + dx * side * (half + 3) - rise, i % 2 === 0 ? COLD[0] : COLD[1])
+    const drift = ((t * 1.6 + hash2(a.id, i, 5)) % 1) * 9
+    px(ctx, a.x + dx * along - dy * side * (half + 2 + drift), a.y + dy * along + dx * side * (half + 2 + drift), i % 2 === 0 ? COLD[0] : COLD[1], i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1)
   }
   ctx.globalAlpha = 1
 }
