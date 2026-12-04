@@ -75,7 +75,7 @@ export const parseChaletState = (raw: unknown): ChaletState | null => {
   if (!isRecord(raw) || !isDayKey(raw.day) || !Array.isArray(raw.opened)) return null
   const opened: ChaletOpened[] = []
   for (const o of raw.opened) if (isRecord(o) && isChaletBox(o.box) && isDayKey(o.day) && !opened.some((p) => p.box === o.box)) opened.push({ box: o.box, day: o.day })
-  const nextMs = typeof raw.nextMs === 'number' && Number.isFinite(raw.nextMs) ? Math.min(86_400_000, Math.max(0, Math.round(raw.nextMs))) : 0
+  const nextMs = typeof raw.nextMs === 'number' && Number.isFinite(raw.nextMs) ? Math.min(86_400_000, Math.max(0, Math.floor(raw.nextMs))) : 0
   return { day: raw.day, opened, nextMs }
 }
 
