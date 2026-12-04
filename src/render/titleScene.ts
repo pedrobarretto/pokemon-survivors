@@ -10,6 +10,7 @@ import { drawPokemon, hasShiny, loadedSprites, loadSpecies, type Dex } from './s
 import { drawGround } from './world'
 import { drawMeadowJacks, drawMeadowNight } from './halloweenArt'
 import { drawSnow } from './natalArt'
+import { drawWinterGround, drawWinterSky, type Winter } from './natalMeadow'
 import {
   celebratePlaza,
   createPlaza,
@@ -139,6 +140,8 @@ export type TitleScene = {
   haunted: boolean
   /** Natal's countdown (set by the shell): the first snow falls over the meadow, behind the title and the lobby (`drawSnow`). */
   snow: boolean
+  /** Natal's winter (set by the shell, from the opening day through the grace): the snow on the ground and what stands in it (`render/natalMeadow.ts`); null outside it. */
+  winter: Winter | null
 }
 
 /** Every species that may roam: wild Pokémon and the starter lines (evolutions show up once a run has loaded them). */
@@ -227,6 +230,7 @@ export const createTitleScene = (seed: number): TitleScene => {
     puffs: [],
     haunted: false,
     snow: false,
+    winter: null,
   }
 }
 
@@ -584,6 +588,7 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   const camX = Math.round(s.cam.x)
   const camY = Math.round(s.cam.y)
   drawGround(ctx, camX, camY, w, h)
+  if (s.winter) drawWinterGround(ctx, s.winter, camX, camY, w, h)
   drawPlazaGround(ctx, s.plaza, camX, camY, w, h)
   drawDojoGround(ctx, s.dojo, camX, camY, w, h)
   drawStadiumGround(ctx, s.stadium, camX, camY, w, h)
@@ -652,4 +657,5 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   drawPlazaDusk(ctx, s.plaza, camX, camY, w, h, s.time)
   if (s.haunted) drawMeadowNight(ctx, camX, camY, w, h, s.time)
   if (s.snow) drawSnow(ctx, w, h, s.time)
+  if (s.winter) drawWinterSky(ctx, s.winter, w, h, s.time)
 }
