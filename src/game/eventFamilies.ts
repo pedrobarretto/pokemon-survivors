@@ -16,9 +16,14 @@ import type { DayKey } from './day'
  * Pokédex or page shows it or its species (`familySecret`), where the others
  * are only kept off the lists of families.
  */
+/** Natal's families that came to stay (the cove's, `SAFARI_HABITATS.cove.only`). */
+const SAFARI_STAYS: readonly HatchlingId[] = ['cubchoo', 'cetoddle', 'bergmite']
+
 const EVENT_FAMILIES: readonly { ids: readonly HatchlingId[]; from: DayKey; locked: (day: DayKey) => boolean; secret?: true }[] = [
   // Natal 2026 (`data/winterFamiliesA.ts`, `data/winterFamiliesB.ts`): locked cards from the opening through the grace.
-  { ids: [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS], from: CHRISTMAS.from, locked: isWinterDay },
+  { ids: [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS].filter((id) => !SAFARI_STAYS.includes(id)), from: CHRISTMAS.from, locked: isWinterDay },
+  // The Safári de Natal's three (`WINTER_VISITORS` in `data/safari.ts`) stay in the Zona Safári after it: locked cards from the opening on, for good.
+  { ids: SAFARI_STAYS, from: CHRISTMAS.from, locked: (day) => day >= CHRISTMAS.from },
   // Iron Bundle (`data/winterFamiliesC.ts`), the Christmas Night's secret: nowhere before the night, then locked through the grace.
   { ids: WINTER_FAMILY_C_IDS, from: CHRISTMAS.phases.night.from, locked: (day) => day >= CHRISTMAS.phases.night.from && isWinterDay(day), secret: true },
 ]

@@ -19,7 +19,7 @@ export const realmBookFr: RealmBookText = {
     roomHidden: (handle) => `@${handle} a trouvé un Timbre caché !`,
     hiddenName: '???',
     hiddenDesc: 'Un Timbre caché. Que faut-il faire ?',
-    groups: { town: 'Le village', social: 'Dresseurs', bases: 'Bases', games: 'Mini-jeux', events: 'Heure du Realm' },
+    groups: { town: 'Le village', social: 'Dresseurs', bases: 'Bases', games: 'Mini-jeux', events: 'Heure du Realm', natal: 'Noël' },
     tiers: { easy: 'Facile', medium: 'Moyen', hard: 'Difficile', extreme: 'Extrême' },
     milestones: {
       at: (n) => `À ${n} Timbres`,
@@ -85,6 +85,13 @@ export const realmBookFr: RealmBookText = {
       tableNight: { name: 'Soirée des Tables', desc: "Au café pendant l'Heure des Tables." },
       everyHour: { name: 'À Toute Heure', desc: "Présent aux trois sortes d'Heure du Realm." },
       neverMissed: { name: 'Toujours Là', desc: 'Présent à 25 Heures du Realm. Il y a une chaise à ton nom.' },
+      natalTree: { name: 'Autour du Sapin', desc: 'A rendu visite au sapin de Noël de la place.' },
+      natalTour: { name: 'Ville Lumière', desc: 'S’est promené dans tous les recoins de la ville décorée.' },
+      natalSleigh: { name: 'Prêt au Départ', desc: 'Est allé voir de près le traîneau de Delibird et ses Stantler.' },
+      natalBlizzard: { name: 'Dans l’Œil du Blizzard', desc: 'Était sur le sentier pendant l’Heure du Blizzard.' },
+      natalCarol: { name: 'Chant de Noël', desc: 'A chanté pour le sapin de Noël. Juste ? Personne ne le garantit.' },
+      natalSnom: { name: 'Y a Quelqu’un ?', desc: 'A trouvé Snom caché dans la neige du sentier.' },
+      natalEve: { name: 'Douce Nuit', desc: 'Était au pied du sapin pendant la Nuit de Noël.' },
     },
   },
   errands: {
@@ -119,6 +126,9 @@ export const realmBookFr: RealmBookText = {
       say: (n) => (n === 1 ? 'Dis une phrase rapide' : `Dis ${n} phrases rapides`),
       'emote:wave': () => 'Fais coucou',
       'emote:heart': () => 'Envoie un cœur',
+      'natal:tree': () => 'Va voir le sapin de Noël sur la place',
+      'natal:carol': () => 'Chante pour le sapin de Noël (emote musique)',
+      'natal:sleigh': () => 'Va voir le traîneau de Delibird sur la place',
     },
   },
 }

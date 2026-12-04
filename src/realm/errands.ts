@@ -1,4 +1,5 @@
 import { createRng, seedFrom } from '../engine/rng'
+import { REALM_NATAL_DAYS } from '../data/realmNatal'
 import type { Deed } from '../data/realmStamps'
 
 /**
@@ -24,11 +25,25 @@ const SLOTS: readonly (readonly Errand[])[] = [
   [errand('base:visit', 1), errand('like', 1), errand('say', 3), errand('emote:wave', 1), errand('emote:heart', 1)],
 ]
 
+/**
+ * Natal 2026: on the event's days the second job is one of the dressed town's
+ * (the deeds of `data/realmNatal.ts`: the tree, a carol by it, the sleigh),
+ * each as easy to do alone as the ones it stands in for.
+ */
+const NATAL_JOBS: readonly Errand[] = [errand('natal:tree', 1), errand('natal:carol', 1), errand('natal:sleigh', 1)]
+
+/** Whether `day` (Brasília) is one of Natal's days. */
+const natalDay = (day: string) => day >= REALM_NATAL_DAYS.from && day <= REALM_NATAL_DAYS.to
+
 /** ₽ on top for finishing the whole day's list (claimed with its last one). */
 export const ERRANDS_BONUS = 300
 
 /** The errands of a Brasília day (`YYYY-MM-DD`). */
 export const drawErrands = (day: string): Errand[] => {
   const rng = createRng(seedFrom(`realm-errands:${day}`))
-  return SLOTS.map((list) => list[Math.floor(rng() * list.length)]!)
+  const natal = natalDay(day)
+  return SLOTS.map((slot, i) => {
+    const list = natal && i === 1 ? NATAL_JOBS : slot
+    return list[Math.floor(rng() * list.length)]!
+  })
 }

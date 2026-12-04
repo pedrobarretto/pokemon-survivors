@@ -1,4 +1,4 @@
-import { BASE_GRID, BASE_ROOM, LANDING, REALM_ROOMS, isTownRoomId, roomBounds, roomCap, type Point, type Rect, type Spot, type TownRoomId } from '../../src/data/realmMap'
+import { BASE_GRID, BASE_ROOM, LANDING, REALM_ROOMS, brasiliaDayAt, isTownRoomId, openDoors, roomBounds, roomCap, roomOpen, type Point, type Rect, type Spot, type TownRoomId } from '../../src/data/realmMap'
 import { CATALOG, isCatalogId } from '../../src/data/furnitureCatalog'
 import { placedTurn, type FurnitureDef, type TurnMode } from '../../src/data/furnitureDef'
 import { JUKEBOX, pieceKey, seatsOf, turnedSize, type FurnitureUse } from '../../src/data/furnitureUse'
@@ -33,7 +33,7 @@ import { isFeat, isMinigameId } from '../../src/data/minigames'
 import { isTableId } from '../../src/net/realmTables'
 import { isDeed } from '../../src/data/realmStamps'
 import { DEEDS_EVERY_MS, PRESENCE_EVERY_MS, type DeedsAnswer, type DeedsReport, type IdentityResponse, type PresenceReport, type VisitRequest, type VisitResponse } from '../../src/net/realmRelay'
-import { createDeedLog, noteDeed, takeReport, watchDeeds, type DeedLog } from './realmDeeds'
+import { createDeedLog, noteDeed, noteNatalEmote, noteNatalRoom, takeReport, watchDeeds, type DeedLog } from './realmDeeds'
 import { play, ready, sit, stand, tablesFor, tickTables, type Table } from './realmTables'
 
 /**
@@ -441,7 +441,8 @@ const seat = (state: RealmState, conn: Conn, identity: RealmIdentity, asked: Roo
   // Someone else's base is entered through a visit (the API's say), from the landing room.
   const own = baseOwner(asked) === identity.handle.toLowerCase()
   const crowded = isTownRoomId(asked) && full(city, asked)
-  const direct = (isTownRoomId(asked) && !crowded) || own
+  // A room outside its days (`ROOM_DAYS`: Natal's chalet) isn't there: its trainer lands in the landing.
+  const direct = (isTownRoomId(asked) && !crowded && roomOpen(asked, brasiliaDayAt(now))) || own
   const room = direct ? asked : LANDING
   const at = spawnOf(room)
   const t: Trainer = {
@@ -490,7 +491,12 @@ const seat = (state: RealmState, conn: Conn, identity: RealmIdentity, asked: Roo
 
 /** The deeds of landing in a room: a town room's, or someone else's base (its owner, if home, hosts). */
 const arrived = (city: City, t: Trainer, now: number) => {
-  if (isTownRoomId(t.room)) return noteDeed(city.deeds, t.identity.userId, `room:${t.room}`, now)
+  if (isTownRoomId(t.room)) {
+    noteNatalRoom(city.deeds, t.identity.userId, t.room, now)
+    // A town room no stamp counts yet (Natal's chalet) has no deed of its own.
+    const deed = `room:${t.room}`
+    return isDeed(deed) ? noteDeed(city.deeds, t.identity.userId, deed, now) : undefined
+  }
   if (baseOwner(t.room) === null || ownBase(t, t.room)) return
   noteDeed(city.deeds, t.identity.userId, 'base:visit', now)
   for (const o of inRoom(city, t.room)) if (ownBase(o, t.room)) noteDeed(city.deeds, o.identity.userId, 'base:host', now)
@@ -628,6 +634,7 @@ const noteEmote = (city: City, t: Trainer, emote: string, now: number) => {
   const deed = `emote:${emote}`
   if (isDeed(deed)) noteDeed(city.deeds, t.identity.userId, deed, now)
   if (emote === 'sleep' && t.perch && isTownRoomId(t.room)) noteDeed(city.deeds, t.identity.userId, 'napBench', now)
+  noteNatalEmote(city.deeds, t, emote, now)
 }
 
 /**
@@ -699,7 +706,7 @@ const go = (state: RealmState, t: Trainer, room: RoomKey, x: number, y: number, 
   const crowded = city !== undefined && !ownBase(t, room) && full(city, room)
   if (isTownRoomId(room) && isTownRoomId(t.room)) {
     const here: TownRoomId = t.room
-    const door = REALM_ROOMS[here].doors.find((d) => d.to === room && near(d.at, t.x, t.y, DOOR_REACH))
+    const door = openDoors(here, brasiliaDayAt(now)).find((d) => d.to === room && near(d.at, t.x, t.y, DOOR_REACH))
     if (!door || Math.hypot(x - door.spawn.x, y - door.spawn.y) > DOOR_REACH) return stay
     return crowded ? [...stay, send(t.conn, { t: 'refused', why: 'roomFull' })] : enter(state, t, room, x, y, now)
   }

@@ -28,6 +28,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -578,13 +579,17 @@ export const en: Messages = {
     squirtleNinja: 'Ninja Squirtle',
     torchicGi: 'Karate Gi Torchic',
     gengarSuit: 'Suited Gengar',
+    gengarElf: 'Elf Gengar',
     froakieDart: 'Dart Frog Froakie',
     froakieSuit: 'Suited Froakie',
     rioluSuit: 'Suited Riolu',
     scorbunnySuit: 'Suited Scorbunny',
+    pikachuXmas: 'Christmas Pikachu',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',
+    dragoniteCourier: 'Courier Dragonite',
+    snorlaxSanta: 'Santa Snorlax',
     bulbasaurSakura: 'Sakura Bulbasaur',
     bulbasaurAutumn: 'Autumn Bulbasaur',
     bulbasaurWinter: 'Winter Bulbasaur',
@@ -744,7 +749,7 @@ export const en: Messages = {
       confirmBundle: (name: string, n: number, price: string) => `Buy ${name} (${n} ${n === 1 ? 'skin' : 'skins'}) for ${price} gems?`,
       boughtBundle: (name: string) => `${name} is yours! Pick which one to wear on each line.`,
       soon: (day: string) => `On sale from ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Autumn', winter: 'Winter' },
+      seasons: { sakura: 'Sakura', autumn: 'Autumn', winter: 'Winter', christmas: 'Christmas' },
       locker: 'Skins',
       lockerNote: 'One skin per line: it shows on every stage it dresses.',
     },
@@ -815,7 +820,7 @@ export const en: Messages = {
       offline: 'Couldn’t load the cities right now. You can still enter.',
       back: 'Back',
     },
-    rooms: { plaza: 'Plaza', pier: 'Pier', cafe: 'Café', trail: 'Secret Base Grove', arcade: 'Arcade', gameCorner: ROCKET_WORDS.en.corner.name },
+    rooms: { plaza: 'Plaza', pier: 'Pier', cafe: 'Café', trail: 'Secret Base Grove', arcade: 'Arcade', gameCorner: ROCKET_WORDS.en.corner.name, chalet: CHALET_WORDS.en.name },
     base: (handle: string) => `@${handle}’s base`,
     status: {
       connecting: 'Connecting…',
@@ -887,6 +892,10 @@ export const en: Messages = {
       rocketPrizes: ROCKET_WORDS.en.corner.spots.prizes,
       poster: ROCKET_WORDS.en.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.en.corner.spots.stairs,
+      natalTree: 'Christmas tree',
+      present: CHALET_WORDS.en.spots.open,
+      chaletEgg: CHALET_WORDS.en.name,
+      chaletHost: CHALET_WORDS.en.spots.host,
     },
     use: 'Use',
     pieces: {
@@ -917,8 +926,8 @@ export const en: Messages = {
     prizes: 'Beat records at the cabinets to win trophies for your secret base!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night' },
-      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay' },
+      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night', blizzard: 'Blizzard' },
+      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay', blizzard: 'Double pay in the Christmas mini games' },
       go: 'Go',
       starts: (c: string) => `in ${c}`,
       ends: (c: string) => `${c} left`,
@@ -1877,7 +1886,7 @@ export const en: Messages = {
       duplicate: (coins) => `Duplicate: ${coins}.`,
       stock: 'Only on Halloween Night (back next year). Take as many as your incubator holds.',
       candies: (n) => `You have ${n} candies to spend: the jar still counts them all for its prizes.`,
-      blocks: { closed: 'Closed', full: 'Incubator full', poor: 'Need ₽' },
+      blocks: { closed: 'Closed', full: 'Incubator full', soldOut: 'Sold out today', poor: 'Need ₽' },
     },
     loyalty: {
       intro: (n) => `Loyalty card: ${n} ${n === 1 ? 'stamp' : 'stamps'} · one per day you visit`,
@@ -2767,7 +2776,7 @@ export const en: Messages = {
     },
   },
   eggs: {
-    tiers: { common: 'Common Egg', rare: 'Rare Egg', ultra: 'Ultra Rare Egg', friend: 'Friendship Egg', haunted: 'Haunted Egg', kecleon: 'Kecleon Egg', kecleonShiny: 'Shiny Kecleon Egg', fossil: 'Fossil Egg', found: 'Encounter', dig: 'Mine Dig Fossil', ...REGIONAL_WORDS.en.tiers },
+    tiers: { common: 'Common Egg', rare: 'Rare Egg', ultra: 'Ultra Rare Egg', friend: 'Friendship Egg', haunted: 'Haunted Egg', kecleon: 'Kecleon Egg', kecleonShiny: 'Shiny Kecleon Egg', christmas: 'Christmas Egg', fossil: 'Fossil Egg', found: 'Encounter', dig: 'Mine Dig Fossil', ...REGIONAL_WORDS.en.tiers },
     found: (egg) => `You found a *${egg}*! It goes to the incubator.`,
     foundFull: (egg, coins) => `You found a *${egg}*! The incubator and the line are full, so it will become *${coins}*.`,
     foundQueued: (egg) => `You found a *${egg}*! The incubator is full, so it waits in line.`,
@@ -6390,13 +6399,21 @@ export const en: Messages = {
       fishingRodRack: 'Fishing Rod Rack',
       goldenMagikarpPlaque: 'Golden Magikarp Plaque',
       shinyGyaradosTrophy: 'Shiny Gyarados Trophy',
+      xmasTree: 'Christmas tree',
+      xmasSnowman: 'Snowman',
+      xmasRug: 'Christmas rug',
+      xmasStockings: 'Christmas stockings',
+      xmasWreath: 'Wreath',
+      xmasLights: 'Christmas lights',
+      xmasFireplace: 'Christmas fireplace',
+      xmasGifts: 'Pile of presents',
     },
     doll: (legend) => `${legend} Doll`,
     plush: SEASON_ONE_CLAW_WORDS.en.plush,
     dig: SEASON_ONE_DIG_WORDS.en.pieces,
     kinds: { floor: 'Furniture', rug: 'Rug', top: 'Ornament', wall: 'Wall', wallpaper: 'Wallpaper', flooring: 'Flooring' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Classic', cozy: 'Cozy', elegant: 'Elegant', modern: 'Modern', pop: 'Pop', garden: 'Garden', aqua: 'Aquatic', arcade: 'Arcade', kitchen: 'Kitchen', trainer: 'Trainer', center: 'Pokémon Center', gallery: 'Gallery', trophies: 'Trophies' },
+    sets: { christmas: 'Christmas', classic: 'Classic', cozy: 'Cozy', elegant: 'Elegant', modern: 'Modern', pop: 'Pop', garden: 'Garden', aqua: 'Aquatic', arcade: 'Arcade', kitchen: 'Kitchen', trainer: 'Trainer', center: 'Pokémon Center', gallery: 'Gallery', trophies: 'Trophies' },
   },
 
   bases: {
@@ -6502,6 +6519,7 @@ export const en: Messages = {
     dollNote: 'This doll arrives when you capture its legend. Not for sale!',
     paintingNote: 'This painting arrives when you capture its legends. Not for sale!',
     blurbs: {
+      christmas: 'A tree, a fireplace and stockings on the wall: a base ready for Christmas. Only during the event!',
       classic: 'Good wood and brick: the basics that never go out of style.',
       cozy: 'A fireplace, cushions and low light. Makes you sleepy.',
       elegant: 'Marble, crystal and gold for a gala base.',

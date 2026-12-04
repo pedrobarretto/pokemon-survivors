@@ -19,7 +19,7 @@ export const realmBookEs: RealmBookText = {
     roomHidden: (handle) => `¡@${handle} encontró una Estampa oculta!`,
     hiddenName: '???',
     hiddenDesc: 'Una Estampa oculta. ¿Qué habrá que hacer?',
-    groups: { town: 'El pueblo', social: 'Entrenadores', bases: 'Bases', games: 'Minijuegos', events: 'Hora del Realm' },
+    groups: { town: 'El pueblo', social: 'Entrenadores', bases: 'Bases', games: 'Minijuegos', events: 'Hora del Realm', natal: 'Navidad' },
     tiers: { easy: 'Fácil', medium: 'Media', hard: 'Difícil', extreme: 'Extrema' },
     milestones: {
       at: (n) => `Con ${n} Estampas`,
@@ -85,6 +85,13 @@ export const realmBookEs: RealmBookText = {
       tableNight: { name: 'Noche de Mesas', desc: 'Estuviste en el café durante la Hora de las Mesas.' },
       everyHour: { name: 'A Toda Hora', desc: 'Fuiste a los tres tipos de Hora del Realm.' },
       neverMissed: { name: 'Nunca Faltó', desc: 'Fuiste a 25 Horas del Realm. Ya tienes silla con tu nombre.' },
+      natalTree: { name: 'Alrededor del Árbol', desc: 'Visitaste el árbol de Navidad de la plaza.' },
+      natalTour: { name: 'Ciudad Iluminada', desc: 'Paseaste por todos los rincones de la ciudad adornada.' },
+      natalSleigh: { name: 'Listo para Partir', desc: 'Fuiste a ver de cerca el trineo de Delibird y sus Stantler.' },
+      natalBlizzard: { name: 'En el Ojo de la Ventisca', desc: 'Estuviste en el sendero durante la Hora de la Ventisca.' },
+      natalCarol: { name: 'Villancico', desc: 'Le cantaste al árbol de Navidad. ¿Afinado? Eso nadie lo garantiza.' },
+      natalSnom: { name: '¿Hay Alguien Ahí?', desc: 'Encontraste a Snom escondido en la nieve del sendero.' },
+      natalEve: { name: 'Noche de Paz', desc: 'Estuviste al pie del árbol en la Nochebuena.' },
     },
   },
   errands: {
@@ -119,6 +126,9 @@ export const realmBookEs: RealmBookText = {
       say: (n) => (n === 1 ? 'Di una frase rápida' : `Di ${n} frases rápidas`),
       'emote:wave': () => 'Saluda con la mano',
       'emote:heart': () => 'Manda un corazón',
+      'natal:tree': () => 'Visita el árbol de Navidad de la plaza',
+      'natal:carol': () => 'Cántale al árbol de Navidad (emote de música)',
+      'natal:sleigh': () => 'Ve a ver el trineo de Delibird en la plaza',
     },
   },
 }

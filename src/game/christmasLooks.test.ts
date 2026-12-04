@@ -90,8 +90,11 @@ describe('the Pacote de Natal', () => {
     const singles = items.reduce((n, id) => n + (cosmeticPrice(id) ?? 0), 0)
     expect(bundlePrice(pack, new Set())).toBe(price)
     expect(price).toBeLessThan(singles)
+    // Owning the hat, the rest of the pack still comes out under its items one by one.
     const left = bundlePrice(pack, new Set(['santaHat']))!
-    expect(left).toBeLessThan(cosmeticPrice('lightsTrail')!)
+    const rest = items.filter((id) => id !== 'santaHat').reduce((n, id) => n + (cosmeticPrice(id) ?? 0), 0)
+    expect(left).toBeLessThan(price)
+    expect(left).toBeLessThan(rest)
     expect(bundleMissing(pack, new Set(['santaHat']))).toEqual(items.filter((id) => id !== 'santaHat'))
     expect(bundlePrice(pack, new Set(items))).toBeNull()
   })

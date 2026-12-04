@@ -10,9 +10,12 @@ import { createWinter, tuneWinter, type TreeStage } from '../render/natalMeadow'
 import { OVAL } from '../render/plaza'
 import { SLEIGH_KEEPER } from '../render/sleighStop'
 import { portraitUrl } from '../render/sprites'
+import { onPresentGoal, presentGoalStage } from '../presentGoal'
 import type { TitleScene } from '../render/titleScene'
 import { emotionUrl, type Speaker } from './dialogue'
 import { h } from './dom'
+import { chaletGiftWaits, chaletStep } from '../chalet'
+import { openChaletWay } from './chaletWay'
 import { natalCard, natalScreen, presentButton } from './natal'
 import { natalToday, today } from './save'
 import type { Screen } from './screens'
@@ -40,16 +43,21 @@ export const TREE_STAGES = 5
 export type NatalCardState = { gift: boolean; goal: { stage: TreeStage } | null }
 
 /**
- * Whether today's present still waits to be opened. Neutral until the
- * chalet's front (WAV-249) answers here from what it knows of the account.
+ * Whether a present waits to be opened at the chalet now (`src/chalet.ts`): a
+ * guest's first one always does; an account's by what the API last said, kept
+ * on the device, so this never waits on the network.
  */
-const giftFeed = (): boolean => false
+const giftFeed = (): boolean => chaletGiftWaits()
 
 /**
- * The community goal's stage, 0 to `TREE_STAGES`; null hides it. Neutral
- * until the economy's front (WAV-255) answers here from the goal it reads.
+ * The community goal's stage, 0 to `TREE_STAGES`; null hides it: the Meta da
+ * comunidade's, as the API last counted it (`src/presentGoal.ts`), null
+ * before its first answer.
  */
-const goalFeed = (): NatalCardState['goal'] => null
+const goalFeed = (): NatalCardState['goal'] => {
+  const stage = presentGoalStage()
+  return stage === null ? null : { stage: Math.max(0, Math.min(TREE_STAGES, stage)) as TreeStage }
+}
 
 /** What the dev console holds whatever the day and the feeds say (`ps.natalDecor`); null follows them. */
 const held: { stage: TreeStage | null; night: boolean | null; gift: boolean | null; fly: boolean } = { stage: null, night: null, gift: null, fly: false }
@@ -67,12 +75,13 @@ export type NatalFrom = 'card' | 'present' | 'sleigh'
 /**
  * Where the lobby's three ways into Natal lead (the Hoje card, the present at
  * the door and the Parada do trenó all call this, over the meadow once the
- * camera is at the stop; in the countdown, over the title): the Chalé do
- * Delibird. That's the chalet's front (WAV-249): it replaces this body with
- * its way in (straight inside for an account, the invite for a guest). Until
- * then it opens the countdown's preview sheet.
+ * camera is at the stop; in the countdown, over the title): the countdown's
+ * preview sheet while the lobby counts down, then the Chalé do Delibird
+ * (`ui/chaletWay.ts`): straight inside for an account, through its window with
+ * the invite for a guest.
  */
-export const openNatal = (root: HTMLElement, input: Input, close: () => void, _from: NatalFrom): Screen => natalScreen(root, input, close)
+export const openNatal = (root: HTMLElement, input: Input, close: () => void, _from: NatalFrom): Screen =>
+  natalToday() === 'teaser' ? natalScreen(root, input, close) : openChaletWay(root, input, close)
 
 /** Whether the lobby's ways into Natal go by the sleigh stop: from the opening day through the grace (the countdown opens its sheet on the spot). */
 export const natalBySleigh = () => {
@@ -124,6 +133,16 @@ const dot = () => h('em', { class: 'arc-badge natal-dot', 'aria-hidden': 'true' 
  */
 export const natalLobbyCard = () => {
   if (natalToday() === 'teaser') return natalCard()
+  // The hook's funnel starts here: the lobby showed the way to the chalet (once per device).
+  chaletStep('card')
+  const el = fillNatalCard(h('button', { class: 'arc-card lobby-day natal natal-open', type: 'button' }))
+  // The pips follow the goal as the API answers, in place (the lobby keeps the same button).
+  const off = onPresentGoal(() => (el.isConnected ? fillNatalCard(el) : off()))
+  return el
+}
+
+/** Lays the open event's card out from today's state, in place. */
+const fillNatalCard = (el: HTMLButtonElement) => {
   const w = decorWords()
   const name = teaserWords().name
   const day = brasiliaDay(today())
@@ -131,12 +150,10 @@ export const natalLobbyCard = () => {
   const left = christmasDaysLeft(day)
   const line = state.gift ? w.card.gift : isChristmasNight(day) ? w.card.night : left !== null ? w.card.daysLeft(left) : w.card.grace
   const pips = state.goal && h('span', { class: 'natal-pips', 'aria-hidden': 'true' }, ...Array.from({ length: TREE_STAGES }, (_, i) => h('i', { class: i < state.goal!.stage ? 'on' : '' })))
-  const el = h(
-    'button',
-    { class: 'arc-card lobby-day natal natal-open', type: 'button' },
+  el.replaceChildren(
     h('span', { class: 'lobby-day-icon' }, h('img', { class: 'lobby-natal-face', src: portraitUrl(SLEIGH_KEEPER.dex), alt: '' })),
     h('span', { class: 'lobby-day-text' }, h('b', {}, h('span', { class: 'natal-name' }, name), pips), h('small', {}, line)),
-    state.gift ? dot() : null,
+    ...(state.gift ? [dot()] : []),
   )
   el.setAttribute('aria-label', [`${name}: ${line}`, ...(state.goal ? [w.card.goal(state.goal.stage, TREE_STAGES)] : [])].join('. '))
   return el
