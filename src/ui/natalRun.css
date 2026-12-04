@@ -8,7 +8,7 @@
   color: color-mix(in srgb, #b8232e var(--dk-lift, 100%), #fff);
 }
 
-.item-toast.natal-toast b,
-.item-toast.natal-toast strong {
-  color: #ffd86a;
+/* The run's toasts: their bold in Delibird's red, which reads on the toast's light paper (and lifts on a dark theme). */
+.item-toast.natal-toast b {
+  color: color-mix(in srgb, #b8232e var(--dk-lift, 100%), #fff);
 }

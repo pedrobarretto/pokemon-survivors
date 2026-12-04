@@ -5757,8 +5757,16 @@ const devCoop = async (cmd?: string, arg?: string | number | boolean | null, ext
     }
     case 'ready':
       return client.setReady(arg !== 0 && arg !== 'no')
-    case 'start':
+    case 'start': {
+      // As the room's Start does (`ui/coopRoom.ts`): a run room on one of Natal's days plays today's Christmas run (`ps.natal` moves the day).
+      const now = st.room ? parseSettings(st.room.settings) : null
+      const christmas = christmasRunToday()
+      if (now && now.mode !== 'versus' && (now.christmas ?? null) !== christmas) {
+        const { christmas: _other, ...kept } = now
+        client.setSettings({ ...kept, ...(christmas && { christmas }) })
+      }
       return client.start()
+    }
     case 'leave':
       return leaveCoopRun()
     case 'drop':
