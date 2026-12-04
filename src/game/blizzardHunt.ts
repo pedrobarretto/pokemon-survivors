@@ -1,7 +1,7 @@
-import { CHRISTMAS, WINTER_BOSSES } from '../data/christmas'
+import { WINTER_BOSSES } from '../data/christmas'
 import type { EnemyId } from '../data/enemies'
 import { WINTER_BOSS } from '../data/winterBosses'
-import { secondWeekOpen } from './christmas'
+import { isChristmasDay, isWinterDay } from './christmas'
 import type { ChristmasSave } from './christmasSave'
 import type { DayKey } from './day'
 import type { Gift, GiftContent } from './gifts'
@@ -9,7 +9,7 @@ import type { Gift, GiftContent } from './gifts'
 /**
  * The Caça da Nevasca (Natal 2026, `data/winterBosses.ts`), the save's side,
  * in the Caça aos Fantasmas's mold: each winter boss's first defeat in a
- * second-week Christmas run ticks it off `Save.christmas.hunted` and pays
+ * Christmas run ticks it off `Save.christmas.hunted` and pays
  * presents; beating all ten pays `BLIZZARD_REWARDS` as gifts the game makes
  * itself (`game/gameGifts.ts`). Pure; shared with the API.
  */
@@ -51,11 +51,11 @@ export const blizzardGifts = (save: { christmas: ChristmasSave; gifts: readonly 
   blizzardGiftList(save).flatMap(({ id, content }) => (save.gifts.includes(id) ? [] : [{ id, content, reason: { kind: 'blizzardHunt' } } satisfies Gift]))
 
 /**
- * Whether the Caça da Nevasca shows on `day`: from the event's second week
+ * Whether the Caça da Nevasca shows on `day`: from the day the event opens
  * through the grace after it. Nothing of the hunt (its sheet, its doors, its
  * toasts) shows before.
  */
-export const blizzardHuntShows = (day: DayKey) => secondWeekOpen(day) || (day > CHRISTMAS.to && day <= CHRISTMAS.grace)
+export const blizzardHuntShows = (day: DayKey) => isWinterDay(day)
 
-/** Whether the hunt can still be ticked off on `day`: an event day of the second week (after the event its bosses are gone). */
-export const blizzardHuntOpen = (day: DayKey) => secondWeekOpen(day)
+/** Whether the hunt can still be ticked off on `day`: an event day (after the event its bosses are gone). */
+export const blizzardHuntOpen = (day: DayKey) => isChristmasDay(day)

@@ -476,7 +476,7 @@ export const coopPayout = (g: Game, slot: number): CoopPayout => {
     tms: [...t.tms],
     presents,
     // The Caça da Nevasca counts in co-op too: the team's winter bosses tick off everyone's checklist.
-    winterBosses: [...(g.christmas?.blizzard?.beaten ?? [])],
+    winterBosses: [...(g.christmas?.blizzard.beaten ?? [])],
   }
   const bonus = runBonus({ time: g.time, kills: p.record.kills + p.record.folded, victory: wonRun(g), greed: p.stats.greed, reaperDefeats: g.endless?.reaperDefeats })
   return { coins, bonus, steps, eggs, summary, presents }

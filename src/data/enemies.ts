@@ -172,7 +172,7 @@ export const ENEMIES = {
   honchkrowBoss: { dex: 430, name: 'Honchkrow', types: ['dark', 'flying'], speed: 38, ...NIGHT_SLOTS[1] },
   dusknoirBoss: { dex: 477, name: 'Dusknoir', types: ['ghost'], speed: 30, ...NIGHT_SLOTS[1] },
   // Natal 2026's winter bosses (`WINTER_BOSS.pools` in `data/winterBosses.ts`), apart from the horde's and the playable ones of
-  // the species: one per slot each Christmas run from the event's second week on.
+  // the species: one per slot each Christmas run.
   bearticBoss: { dex: 614, name: 'Beartic', types: ['ice'], speed: 38, ...WINTER_SLOTS[0] },
   froslassBoss: { dex: 478, name: 'Froslass', types: ['ice', 'ghost'], speed: 42, ...WINTER_SLOTS[0] },
   jynxBoss: { dex: 124, name: 'Jynx', types: ['ice', 'psychic'], speed: 38, ...WINTER_SLOTS[0] },

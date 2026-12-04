@@ -21,9 +21,6 @@ import type { BackgroundId, FrameId, WallpaperId } from './style'
 /** The days the collection's sold pieces are on sale (Brasília, both included). */
 export const XMAS_SALE = { from: CHRISTMAS.from, to: CHRISTMAS.grace } as const
 
-/** The day the second week's pieces show (the hunt's title and frame): hidden until then. */
-export const XMAS_SECOND = CHRISTMAS.phases.secondWeek
-
 /** Where a piece that isn't sold comes from: a day's present, Delibird's sack, the community goal or the blizzard hunt. */
 export type XmasOrigin = 'daily' | 'sack' | 'goal' | 'hunt'
 
@@ -61,7 +58,7 @@ export const XMAS_STYLES = [
   { slot: 'frame', id: 'christmas', origin: 'goal', from: CHRISTMAS.from },
   { slot: 'background', id: 'christmasSnow', origin: 'daily', from: CHRISTMAS.from },
   { slot: 'wallpaper', id: 'christmas', origin: 'daily', from: CHRISTMAS.from },
-  { slot: 'frame', id: 'blizzard', origin: 'hunt', from: XMAS_SECOND },
+  { slot: 'frame', id: 'blizzard', origin: 'hunt', from: CHRISTMAS.from },
 ] as const satisfies readonly (XmasStyle & { origin: XmasOrigin; from: string })[]
 
 /** Where each look that isn't sold comes from. */

@@ -1,4 +1,4 @@
-import { XMAS_SALE, XMAS_SECOND } from './christmasLooks'
+import { XMAS_SALE } from './christmasLooks'
 import type { CosmeticBase, CosmeticSlot } from './cosmetics'
 
 /**
@@ -125,7 +125,7 @@ export const ARENA_EFFECTS = {
 
   /*
    * Natal 2026 (`data/christmasLooks.ts`): sold only in its window. Not sold: the gift box (a day's present),
-   * Delibird's Helper (its sack) and the Blizzard Hunter (the blizzard hunt, out with the second week).
+   * Delibird's Helper (its sack) and the Blizzard Hunter (the blizzard hunt).
    */
   candyTrail: { slot: 'trail', rarity: 'rare', trail: 'candy', ...XMAS_SALE },
   giftTrail: { slot: 'trail', rarity: 'rare', trail: 'gift', ...XMAS_SALE },
@@ -139,7 +139,7 @@ export const ARENA_EFFECTS = {
   spiritTitle: { slot: 'title', rarity: 'rare', ...XMAS_SALE },
   santaTitle: { slot: 'title', rarity: 'epic', ...XMAS_SALE },
   helperTitle: { slot: 'title', rarity: 'epic', price: null, from: XMAS_SALE.from },
-  blizzardTitle: { slot: 'title', rarity: 'legendary', price: null, from: XMAS_SECOND },
+  blizzardTitle: { slot: 'title', rarity: 'legendary', price: null, from: XMAS_SALE.from },
   plateXmas: { slot: 'plate', rarity: 'epic', plate: { fill: '#5c1420', edge: '#2c8c40', light: '#f8d868', emblem: 'tree', ink: ['#38a048', '#f8d030'] }, ...XMAS_SALE },
 } as const satisfies Record<string, ArenaEffectDef>
 

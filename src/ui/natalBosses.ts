@@ -24,7 +24,7 @@ import './natalBosses.css'
  * The shell's side of Natal 2026's Chefes da Nevasca (`game/winterBosses.ts`)
  * and of the Caça da Nevasca (`game/blizzardHunt.ts`): the bosses' entrances
  * and defeats in a run, Delibird Noel's name on the boss bar, and the hunt's
- * sheet. Nothing here shows before the event's second week: the bosses only
+ * sheet. Nothing here shows before the event opens: the bosses only
  * come in a run dealt for it, and the sheet's doors ask `blizzardHuntShows`.
  */
 
@@ -77,7 +77,7 @@ export const winterBossEvent = (e: GameEvent, g: Game, news: RunSay, aside: RunS
       // Its first defeat ticks the Caça da Nevasca off (from the run's results, `recordBlizzardHunt`): the toast says so now.
       const before = loadSave().christmas
       if (before.hunted.includes(e.enemy)) return true
-      const after = recordBlizzardHunt(before, g.christmas?.blizzard?.beaten ?? [e.enemy])
+      const after = recordBlizzardHunt(before, g.christmas?.blizzard.beaten ?? [e.enemy])
       aside(toast(presentIconUrl(), m.hunted(def.name, WINTER_BOSS.hunt.presents, after.hunted.length, WINTER_BOSSES.length)), 3600, 'winterBoss')
       if (blizzardHuntDone(after)) {
         playSfx('shiny')
@@ -93,10 +93,10 @@ export const winterBossEvent = (e: GameEvent, g: Game, news: RunSay, aside: RunS
 /**
  * Species the Chefes da Nevasca may bring outside the run's drawn cast, with
  * when they can first show up (`castNeeds`' extras): the surprise bosses still
- * to come. None before the second week or in any other run.
+ * to come. None in any other run.
  */
 export const winterBossExtras = (g: Game): { dex: number; at: number }[] =>
-  (g.christmas?.blizzard?.surprises ?? []).map((s) => ({ dex: ENEMIES[s.enemy].dex, at: Math.max(0, s.at - 45) }))
+  (g.christmas?.blizzard.surprises ?? []).map((s) => ({ dex: ENEMIES[s.enemy].dex, at: Math.max(0, s.at - 45) }))
 
 /* ---------------- The Caça da Nevasca's sheet ---------------- */
 
@@ -153,7 +153,7 @@ const poolBox = (label: string, pool: readonly EnemyId[], hunted: readonly Enemy
  * a shadow until beaten in a Christmas run, how many fell, the player's
  * presents, what each first defeat pays and the rewards for beating them all.
  * The lobby's and the chalet's doors to it are wired where they live; they ask
- * `blizzardHuntShows` first, so nothing of the hunt shows before the second week.
+ * `blizzardHuntShows` first, so nothing of the hunt shows before the event opens.
  */
 export const openBlizzardHunt = (root: HTMLElement, input: Input, close: () => void): Screen => {
   const m = bossWords()

@@ -11,14 +11,13 @@ import type { Enemy, Game, Hazard } from './types'
 import { surprisesOf, type Surprise } from './winterBossCast'
 
 /**
- * Natal 2026's Chefes da Nevasca in a run (`data/winterBosses.ts`), from the
- * event's second week on. The winter bosses take the regular wave boss slots
- * through the roster (`withWinter`, `drawWinterBosses`); this is what a run
- * holds for them, on `ChristmasRun.blizzard` (absent before the second week,
- * so those Christmas runs and every other run play bit for bit as they did):
- * the surprise bosses still to come (`updateWinterBosses`) and the winter
- * bosses beaten, for the Caça da Nevasca (`winterBossDown`; the save's side is
- * `game/blizzardHunt.ts`).
+ * Natal 2026's Chefes da Nevasca in a Christmas run (`data/winterBosses.ts`),
+ * from the day the event opens. The winter bosses take the regular wave boss
+ * slots through the roster (`withWinter`, `drawWinterBosses`); this is what a
+ * run holds for them, on `ChristmasRun.blizzard` (the Christmas run's own, so
+ * every other run plays bit for bit as it did): the surprise bosses still to
+ * come (`updateWinterBosses`) and the winter bosses beaten, for the Caça da
+ * Nevasca (`winterBossDown`; the save's side is `game/blizzardHunt.ts`).
  */
 export type BlizzardRun = {
   /** Winter bosses beaten this run, in order: the save ticks them off its Caça da Nevasca (`recordBlizzardHunt`). */
@@ -27,7 +26,7 @@ export type BlizzardRun = {
   surprises: Surprise[]
 }
 
-/** The Chefes da Nevasca's side of a second-week Christmas run with `seed`. */
+/** The Chefes da Nevasca's side of a Christmas run with `seed` (`night`: one of the Christmas Night). */
 export const createBlizzard = (seed: number, night: boolean): BlizzardRun => ({ beaten: [], surprises: surprisesOf(seed, night) })
 
 /** Whether the open map is busy with something a surprise boss shouldn't land on: a legendary's scene, or a legend moment under way (a roamer only flees). */
@@ -55,7 +54,7 @@ export const updateWinterBosses = (g: Game) => {
 }
 
 /**
- * A boss fell (`killEnemy`) in a second-week Christmas run: Delibird Noel and
+ * A boss fell (`killEnemy`) in a Christmas run: Delibird Noel and
  * the night's guest leave their extra presents; a winter boss of the hunt goes
  * into the run's list (the save's checklist reads it from the run's results,
  * `recordBlizzardHunt`). The shell hears of each of the twelve.

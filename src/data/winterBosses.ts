@@ -3,11 +3,9 @@ import type { EnemyId } from './enemies'
 /**
  * Natal 2026's Chefes da Nevasca (`game/winterBosses.ts`): the numbers of the
  * event's bosses, apart from the calendar (`CHRISTMAS` in `data/christmas.ts`).
- * From the event's second week on (19/12, `ChristmasRun.secondWeek`) a
- * Christmas run's regular wave boss slots take winter bosses, now and then
- * Delibird Noel drops by with its sack, and on the Christmas Night an
- * uninvited guest from the future crashes the party. Before the second week
- * a Christmas run's bosses are everyone's.
+ * From the day the event opens, a Christmas run's regular wave boss slots
+ * take winter bosses and now and then Delibird Noel drops by with its sack;
+ * on the Christmas Night an uninvited guest from the future crashes the party.
  */
 export const WINTER_BOSS = {
   /**
@@ -25,7 +23,7 @@ export const WINTER_BOSS = {
   /** Caça da Nevasca: presents each winter boss's first defeat pays into the save (`recordBlizzardHunt`); beating them all pays `BLIZZARD_REWARDS`. */
   hunt: { presents: 30 },
   /**
-   * Delibird Noel, the rare surprise: `chance` of a second-week run (from its
+   * Delibird Noel, the rare surprise: `chance` of a Christmas run (from its
    * seed, never its rng) brings it `at` ± `jitter` seconds in, between Onix's
    * slot and Snorlax's. It waits `wait` s for a wave boss still standing, and
    * gives up at `until` (a rift's omen kept it away). `wave` is the wave it

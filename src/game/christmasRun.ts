@@ -34,7 +34,7 @@ export type ChristmasRun = {
   day: DayKey
   /** The Christmas Night (24 and 25/12): presents count double, and the shell lights the aurora. */
   night: boolean
-  /** The event's second week is open (from 19/12): what the fronts stacked on this one bring from then on. */
+  /** The event's second week is open (from 19/12): what its fronts bring from then on (the second week's rift). The Chefes da Nevasca don't wait for it. */
   secondWeek: boolean
   /** Presents collected this run, the team's in co-op: banked into the save at the end (`Save.christmas.presents`). */
   presents: number
@@ -51,8 +51,8 @@ export type ChristmasRun = {
     /** Seconds to the next present from the sky. */
     fall: number
   }
-  /** The Chefes da Nevasca (`game/winterBosses.ts`): the surprise bosses to come and the winter bosses beaten. Only from the second week on, absent before it. */
-  blizzard?: BlizzardRun
+  /** The Chefes da Nevasca (`game/winterBosses.ts`): the surprise bosses to come and the winter bosses beaten. */
+  blizzard: BlizzardRun
 }
 
 /** The Christmas side of a run with `seed` dealt for `day`: null for any run outside the event's days. */
@@ -65,7 +65,7 @@ export const createChristmasRun = (seed: number, day: DayKey | null): ChristmasR
         presents: 0,
         seed,
         flurry: { next: 0, warned: false, until: 0, fall: 0 },
-        ...(secondWeekOpen(day) ? { blizzard: createBlizzard(seed, isChristmasNight(day)) } : {}),
+        blizzard: createBlizzard(seed, isChristmasNight(day)),
       }
     : null
 
@@ -180,8 +180,8 @@ const skyPresents = (g: Game) => {
  * A Christmas run's tick on the open map: the Nevasca de presentes comes at
  * its times (`flurryAt`), warned a few seconds ahead; while it blows, presents
  * fall from the sky around each player. One that came due inside a room
- * starts on the way out, and the ones missed meanwhile are skipped. From the
- * second week on, the surprise bosses come by too (`updateWinterBosses`).
+ * starts on the way out, and the ones missed meanwhile are skipped. The
+ * surprise bosses come by too (`updateWinterBosses`).
  */
 export const updateChristmas = (g: Game, dt: number) => {
   const c = g.christmas
