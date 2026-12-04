@@ -462,4 +462,7 @@ const GAME_CORNER: RoomLayout = {
   ],
 }
 
-export const TOWN_LAYOUT = { plaza: PLAZA, pier: PIER, cafe: CAFE, trail: TRAIL, arcade: ARCADE, gameCorner: GAME_CORNER } as const satisfies Record<TownRoomId, RoomLayout>
+/** Natal 2026's Chalé do Delibird paints itself (`render/chaletArt.ts`, from `CHALET_FLOOR`): nothing of it is laid out here. */
+const CHALET: RoomLayout = { indoor: true, ground: [], props: [] }
+
+export const TOWN_LAYOUT = { plaza: PLAZA, pier: PIER, cafe: CAFE, trail: TRAIL, arcade: ARCADE, gameCorner: GAME_CORNER, chalet: CHALET } as const satisfies Record<TownRoomId, RoomLayout>

@@ -130,6 +130,49 @@ describe('what the relay sees trainers do', () => {
     expect(flush(state, start + 5 * 60_000).filter((d) => d.includes('event'))).toEqual([])
   })
 
+  it('notes Natal\'s deeds only while the town\'s winter is up: the tree, a carol, the sleigh, Snom, each room and the Nevasca', () => {
+    // 2026-12-20 16:00 UTC, an event day with no Hora do Realm running.
+    const day = Date.UTC(2026, 11, 20, 16)
+    const state = createRealm('sa', day)
+    const a = join(state, 'a', 'u1', 'plaza', day)
+    const b = join(state, 'b', 'u2', 'trail', day)
+    const t = trainer(state, a)
+    t.x = 320
+    t.y = 334
+    act(state, 'a', { t: 'emote', emote: 'music' }, day + 3100)
+    trainer(state, b).x = 36
+    trainer(state, b).y = 322
+    const first = flush(state, day + DEEDS_EVERY_MS)
+    expect(first).toEqual(expect.arrayContaining(['u1:natal:room:plaza', 'u1:natal:tree', 'u1:natal:carol', 'u2:natal:room:trail', 'u2:natal:snom']))
+    expect(first).not.toContain('u1:natal:eve')
+    expect(first).not.toContain('u1:natal:sleigh')
+    // Standing there goes on counting nothing for a while; walking over to the sleigh does.
+    t.x = 566
+    t.y = 200
+    expect(flush(state, day + DEED_COOLDOWN_MS + DEEDS_EVERY_MS).filter((d) => d.startsWith('u1:natal'))).toEqual(['u1:natal:sleigh'])
+
+    // The Christmas Night, by the tree; and the Nevasca on the trail (23:00 UTC), its own deed and never the year's count of hours.
+    const eve = Date.UTC(2026, 11, 24, 23)
+    const night = createRealm('sa', eve)
+    const c = join(night, 'c', 'u3', 'plaza', eve)
+    join(night, 'd', 'u4', 'trail', eve)
+    trainer(night, c).x = 320
+    trainer(night, c).y = 334
+    const deeds = flush(night, eve + 3000)
+    expect(deeds).toEqual(expect.arrayContaining(['u3:natal:tree', 'u3:natal:eve', 'u4:event:blizzard']))
+    expect(deeds).not.toContain('u4:event')
+    expect(deeds).not.toContain('u3:event:blizzard')
+
+    // Outside the event the same steps are what they were.
+    const after = Date.UTC(2027, 0, 10, 16)
+    const plain = createRealm('sa', after)
+    const e = join(plain, 'e', 'u5', 'plaza', after)
+    trainer(plain, e).x = 320
+    trainer(plain, e).y = 334
+    act(plain, 'e', { t: 'emote', emote: 'music' }, after + 3100)
+    expect(flush(plain, after + DEEDS_EVERY_MS).sort()).toEqual(['u5:emote:music', 'u5:room:plaza'])
+  })
+
   it('counts a table game played out, and nothing for one forfeited', () => {
     const state = createRealm('sa', T0)
     const a = join(state, 'a', 'u1', 'cafe')

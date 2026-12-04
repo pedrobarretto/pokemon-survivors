@@ -9,7 +9,7 @@ import { STAMP_IDS, STAMPS, isStampId } from './data/realmStamps'
 import { createRealmClient, type RealmClient } from './realm/client'
 import { startLocalRealm, type LocalRealm } from './realm/localRealm'
 import { isLocalRealm, realmUrl, setLocalRealm } from './realmUrl'
-import { loadSave } from './ui/save'
+import { loadSave, today } from './ui/save'
 
 /**
  * The browser's side of the Poké Realm's connection: the realm lives on the
@@ -43,6 +43,8 @@ const localSocket = (url: string, on: SocketHandlers): SocketLike => {
         city,
         bots: LOCAL_BOTS,
         start: LOCAL_START,
+        // The missions' clock (`ps.natal('2026-12-12')`), so the rooms that only exist on some days follow the day staged.
+        now: () => today().getTime(),
         me: { handle: accountHandle() ?? 'you', partner: save.partner, shiny: playsShiny(save, save.partner), look: equippedLook(), creator: ownCreatorLinks() },
       }),
     }

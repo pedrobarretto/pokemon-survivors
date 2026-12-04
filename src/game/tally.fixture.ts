@@ -39,6 +39,7 @@ export const summary = (over: Partial<RunSummary> = {}): RunSummary => ({
   nightBosses: [],
   tms: [],
   presents: 0,
+  winterBosses: [],
   hits: 0,
   wet: false,
   ...over,

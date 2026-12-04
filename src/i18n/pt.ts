@@ -28,6 +28,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -1012,7 +1013,7 @@ export const pt = {
       offline: 'Não deu para ver as cidades agora. Você ainda pode entrar.',
       back: 'Voltar',
     },
-    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name },
+    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name, chalet: CHALET_WORDS.pt.name },
     base: (handle: string) => `Base de @${handle}`,
     status: {
       connecting: 'Conectando…',
@@ -1084,6 +1085,10 @@ export const pt = {
       rocketPrizes: ROCKET_WORDS.pt.corner.spots.prizes,
       poster: ROCKET_WORDS.pt.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.pt.corner.spots.stairs,
+      natalTree: 'Árvore de Natal',
+      present: CHALET_WORDS.pt.spots.open,
+      chaletEgg: CHALET_WORDS.pt.name,
+      chaletHost: CHALET_WORDS.pt.spots.host,
     } satisfies Record<SpotKind, string>,
     use: 'Usar',
     pieces: {
@@ -1114,8 +1119,8 @@ export const pt = {
     prizes: 'Bata recordes nos fliperamas e ganhe troféus para enfeitar a sua base secreta!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas' },
-      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro' },
+      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas', blizzard: 'Nevasca' },
+      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro', blizzard: 'Mini games de Natal em dobro' },
       go: 'Ir',
       starts: (c: string) => `em ${c}`,
       ends: (c: string) => `resta ${c}`,
@@ -6816,13 +6821,21 @@ export const pt = {
       fishingRodRack: 'Suporte de varas',
       goldenMagikarpPlaque: 'Placa do Magikarp Dourado',
       shinyGyaradosTrophy: 'Troféu do Gyarados Shiny',
+      xmasTree: 'Árvore de Natal',
+      xmasSnowman: 'Boneco de neve',
+      xmasRug: 'Tapete de Natal',
+      xmasStockings: 'Meias de Natal',
+      xmasWreath: 'Guirlanda',
+      xmasLights: 'Luzes de Natal',
+      xmasFireplace: 'Lareira de Natal',
+      xmasGifts: 'Pilha de presentes',
     } satisfies Record<ShopFurnitureId, string>,
     doll: (legend: string) => `Boneco de ${legend}`,
     plush: SEASON_ONE_CLAW_WORDS.pt.plush,
     dig: SEASON_ONE_DIG_WORDS.pt.pieces,
     kinds: { floor: 'Móvel', rug: 'Tapete', top: 'Enfeite', wall: 'Parede', wallpaper: 'Papel de parede', flooring: 'Piso' } satisfies Record<FurnitureKind, string>,
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Clássico', cozy: 'Aconchego', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardim', aqua: 'Aquático', arcade: 'Fliperama', kitchen: 'Cozinha', trainer: 'Treinador', center: 'Centro Pokémon', gallery: 'Galeria', trophies: 'Troféus' } satisfies Record<FurnitureSet, string>,
+    sets: { christmas: 'Natal', classic: 'Clássico', cozy: 'Aconchego', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardim', aqua: 'Aquático', arcade: 'Fliperama', kitchen: 'Cozinha', trainer: 'Treinador', center: 'Centro Pokémon', gallery: 'Galeria', trophies: 'Troféus' } satisfies Record<FurnitureSet, string>,
   },
 
   /** Secret bases: the editor (`ui/baseEditor.ts`) and the trail's board (`ui/baseBoard.ts`). */
@@ -6938,6 +6951,7 @@ export const pt = {
     paintingNote: 'Este quadro chega quando você captura os lendários dele. Não está à venda!',
     /** Each collection's line on its page. */
     blurbs: {
+      christmas: 'Árvore, lareira e meias penduradas: a base pronta para o Natal. Só durante o evento!',
       classic: 'Madeira boa e tijolo: o básico que nunca sai de moda.',
       cozy: 'Lareira, almofada e luz baixa. Dá até sono.',
       elegant: 'Mármore, cristal e dourado para uma base de gala.',

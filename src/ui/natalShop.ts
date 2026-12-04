@@ -1,4 +1,4 @@
-import { spendFromSave } from '../account'
+import { accountState, spendFromSave } from '../account'
 import { STALL_FURNITURE, XMAS_ECONOMY } from '../data/christmasEconomy'
 import { isFurnitureId } from '../data/furniture'
 import { BAG_ITEMS, INCUBATOR } from '../data/shop'
@@ -117,6 +117,7 @@ const furnitureCard = (id: string, cost: number, panel: Panel): ShopCard => {
   let busy = false
   let failed = false
   const poor = (save: Save) => presentsLeft(save.christmas) < cost
+  const guest = () => accountState().kind !== 'signedIn'
   return {
     el,
     refresh: (save) => {
@@ -129,11 +130,12 @@ const furnitureCard = (id: string, cost: number, panel: Panel): ShopCard => {
       icon: picture(),
       title: name,
       text: [w.furniture.text, failed ? w.furniture.failed : presentFunds(save)].join(' '),
-      action: poor(save) ? w.blocks.poor : t().mart.buy(economyWords().presents(formatNumber(cost))),
-      disabled: poor(save) || busy,
+      // Furniture is the account's (the Realm's): a guest is told so instead of a purchase that can't go.
+      action: guest() ? w.furniture.guest : poor(save) ? w.blocks.poor : t().mart.buy(economyWords().presents(formatNumber(cost))),
+      disabled: guest() || poor(save) || busy,
     }),
     act: (save) => {
-      if (busy || poor(save)) return null
+      if (busy || guest() || poor(save)) return null
       busy = true
       failed = false
       void spendFromSave('/christmas/stall/furniture', { id }, cost, spendPresents).then((done) => {

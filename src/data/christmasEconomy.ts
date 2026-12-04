@@ -104,12 +104,19 @@ export const SACK = [
 
 /**
  * Furniture Delibird's stall sells for presents, by furniture id
- * (`data/furniture.ts`). Empty until the Realm's front brings Natal's pieces:
- * an entry here shows on the stall's shelf and sells through
- * `POST /christmas/stall/furniture` (the API takes the presents out of the
- * stored save and owns the piece), nothing else to wire.
+ * (`data/furnitureSets/christmas.ts`): the Realm's Christmas pieces the
+ * carpentry sells for ₽, here at about the egg's rate (₽12 a present); the
+ * gem pieces stay the carpentry's. An entry here shows on the stall's shelf
+ * and sells through `POST /christmas/stall/furniture` (the API takes the
+ * presents out of the stored save and owns the piece), nothing else to wire.
  */
-export const STALL_FURNITURE: readonly { id: string; presents: number }[] = []
+export const STALL_FURNITURE: readonly { id: string; presents: number }[] = [
+  { id: 'xmasWreath', presents: 170 },
+  { id: 'xmasStockings', presents: 210 },
+  { id: 'xmasRug', presents: 290 },
+  { id: 'xmasSnowman', presents: 500 },
+  { id: 'xmasTree', presents: 650 },
+]
 
 /** What a Christmas mission asks for: one of the game's mission goals, or the event's own (presents collected in runs). */
 export type XmasGoal = MissionGoal | { kind: 'presents' }

@@ -9,7 +9,10 @@ import { playSfx } from '../../engine/audio'
 import { burst, drawFx, image, stepFx, type Particle, type Popup } from './arcadeKit'
 import type { GameInput } from './frame'
 import type { SafariDaypart } from './safari.rules'
+import { drawSnow } from '../../render/natalArt'
+import { detail } from '../../render/quality'
 import { GRASS_CELL, GRASS_VARIANTS, LIGHTS, bakeGrass, bakeGround, waterTiles, type SafariTheme } from './safariArt'
+import { releaseSnowArt, snowArt, snowGround } from './safariSnow'
 import { behindPlaza, moveWalker, tallTileAt, type SafariWorld } from './safariWorld'
 
 /**
@@ -24,7 +27,9 @@ import { behindPlaza, moveWalker, tallTileAt, type SafariWorld } from './safariW
  * and touching one from behind meets it (`stalk`); running near one, or
  * moving where it's looking, scares it off into the grass. At dusk and at
  * night the map takes the hour's light (`LIGHTS`): one flat wash, lantern
- * pools on the plaza and fireflies.
+ * pools on the plaza and fireflies. On Natal's days the preserve lies under
+ * snow (`opts.snow`, `safariSnow.ts`): looks only, and nothing of it is made
+ * outside them.
  */
 
 /** px/s at a full push. */
@@ -114,8 +119,12 @@ const MARKS = { '?': ['.ww.', 'w..w', '...w', '..w.', '..w.', '....', '..w.'], '
 
 export type Field = ReturnType<typeof createField>
 
-export const createField = (opts: { habitat: SafariHabitat; world: SafariWorld; theme: SafariTheme; dex: number; shiny: boolean; mapSeed: number; residents: readonly number[]; daypart: SafariDaypart }) => {
+export const createField = (opts: { habitat: SafariHabitat; world: SafariWorld; theme: SafariTheme; dex: number; shiny: boolean; mapSeed: number; residents: readonly number[]; daypart: SafariDaypart; snow?: number }) => {
   const { habitat, world, theme, dex, shiny, mapSeed } = opts
+  /** How deep Natal's snow lies (0: none, the preserve as ever); `theme` comes already under it (`snowyTheme`). */
+  const snow = opts.snow ?? 0
+  /** The scenery's caps are a bake of their own: a phone already drawing lean goes without them. */
+  const caps = snow > 0 && !detail.lean
   let light = LIGHTS[opts.daypart]
   /** The sneak toggle (touch's way); Shift and a light push sneak too. */
   let sneakOn = false
@@ -204,6 +213,7 @@ export const createField = (opts: { habitat: SafariHabitat; world: SafariWorld; 
     const block = image(`safari/tiles-${habitat}-block`)
     if (!path || !block) return
     ground = bakeGround(world, theme, path, block, mapSeed)
+    snowGround(ground, world, snow, mapSeed)
     grass = bakeGrass(theme)
   }
 
@@ -510,8 +520,9 @@ export const createField = (opts: { habitat: SafariHabitat; world: SafariWorld; 
   const drawStanding = (g: CanvasRenderingContext2D, kind: string, x: number, y: number, camX: number, camY: number, W: number, H: number, flip: boolean) => {
     if (kind === 'blocker') return
     if (kind === 'fence') return drawFence(g, Math.round(x - camX), Math.round(y - camY))
-    const art = artOf(habitat, kind)
-    if (!art) return
+    const plain = artOf(habitat, kind)
+    if (!plain) return
+    const art = caps ? snowArt(plain, snow) : plain
     const sx = Math.round(x - art.width / 2 - camX)
     const sy = Math.round(y - art.height - camY + 4)
     if (sx > W || sx + art.width < 0 || sy > H || sy + art.height < 0) return
@@ -636,6 +647,8 @@ export const createField = (opts: { habitat: SafariHabitat; world: SafariWorld; 
       g.fillStyle = i % 3 === 0 ? theme.motes.alt : theme.motes.color
       if (Math.sin(m.p * 3) > -0.4) g.fillRect(sx, sy, i % 4 === 0 ? 2 : 1, 1)
     }
+    // Natal's snow in the air, under the hour's light.
+    if (snow > 0) drawSnow(g, W, H, clock, 0.7 + snow)
 
     if (light) drawLight(g, W, H, camX, camY)
     for (const r of rims) drawRim(g, r)
@@ -816,6 +829,7 @@ export const createField = (opts: { habitat: SafariHabitat; world: SafariWorld; 
       grass = null
       for (const c of [rimArt, rimMask]) if (c) c.width = 0
       rimArt = rimMask = null
+      if (caps) releaseSnowArt()
     },
   }
 }

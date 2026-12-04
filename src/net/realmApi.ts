@@ -204,6 +204,8 @@ export type SafariWanderer = { slot: number; family: HatchlingId }
 /** A session as its owner sees it. `turn`: how many actions the API has answered (what the next action sends). */
 export type SafariSession = {
   id: string
+  /** The Brasília day it started on, by the API's clock: who its pool held (Natal's winter visitors, `data/safari.ts`). */
+  day: string
   week: string
   habitat: SafariHabitat
   /** A regular session or a Concurso de Insetos entry. */
@@ -236,6 +238,8 @@ export type SafariContest = { open: boolean; left: number; best: number | null }
  * each habitat's Pokédex (the families caught there).
  */
 export type SafariState = {
+  /** Today's Brasília day by the API's clock: who's about and whose Pokédex it is (`winterStay`). */
+  day: string
   week: string
   habitat: SafariHabitat
   used: number

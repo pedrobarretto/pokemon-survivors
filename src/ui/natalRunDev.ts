@@ -44,7 +44,7 @@ export const natalRunDevTools = (game: () => Game | undefined) => ({
     }
     if (!isDayKey(day) || !isChristmasDay(day)) return `ps.natalRun: an event day, ${CHRISTMAS.from} to ${CHRISTMAS.to}`
     g.christmas = createChristmasRun(g.terrain.seed, day)
-    g.roster = withWinter(g.roster, day, teamLegend(g) !== null)
+    g.roster = withWinter(g.roster, day, g.terrain.seed, teamLegend(g) !== null)
     // The breakables in view are re-read, so the snowmen stand at once.
     g.props.length = 0
     return g.christmas

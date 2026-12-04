@@ -32132,6 +32132,59 @@ span.arena-hub-face {
   box-shadow: inset 0 0 0 2px rgba(216, 168, 56, 0.6);
 }
 
+/* Natal's winter visitors on the board: a section of their own under a snowflake, each tile wearing one. */
+.sz-notes section.sz-natal {
+  padding: 6px;
+  background: rgba(96, 164, 232, 0.16);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px rgba(63, 143, 224, 0.5);
+}
+
+/* Two to a row on a phone too, inside the section's frame. */
+.sz-notes .sz-natal ul {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+
+.sz-notes .sz-natal h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #2f7fd6;
+}
+
+.sz-flake {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+
+.sz-natal-note {
+  margin: 0 2px 6px;
+  color: var(--kit-ink-2);
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.sz-note-flake {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: #2f7fd6;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--kit-tag);
+}
+
+.sz-note .sz-note-flake img {
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+}
+
 /* What a habitat's Pokédex gives: small chips, an icon and its words, wrapping on a phone. */
 .sz-rewards {
   display: flex;

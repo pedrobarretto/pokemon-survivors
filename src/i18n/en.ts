@@ -27,6 +27,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -814,7 +815,7 @@ export const en: Messages = {
       offline: 'Couldn’t load the cities right now. You can still enter.',
       back: 'Back',
     },
-    rooms: { plaza: 'Plaza', pier: 'Pier', cafe: 'Café', trail: 'Secret Base Grove', arcade: 'Arcade', gameCorner: ROCKET_WORDS.en.corner.name },
+    rooms: { plaza: 'Plaza', pier: 'Pier', cafe: 'Café', trail: 'Secret Base Grove', arcade: 'Arcade', gameCorner: ROCKET_WORDS.en.corner.name, chalet: CHALET_WORDS.en.name },
     base: (handle: string) => `@${handle}’s base`,
     status: {
       connecting: 'Connecting…',
@@ -886,6 +887,10 @@ export const en: Messages = {
       rocketPrizes: ROCKET_WORDS.en.corner.spots.prizes,
       poster: ROCKET_WORDS.en.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.en.corner.spots.stairs,
+      natalTree: 'Christmas tree',
+      present: CHALET_WORDS.en.spots.open,
+      chaletEgg: CHALET_WORDS.en.name,
+      chaletHost: CHALET_WORDS.en.spots.host,
     },
     use: 'Use',
     pieces: {
@@ -916,8 +921,8 @@ export const en: Messages = {
     prizes: 'Beat records at the cabinets to win trophies for your secret base!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night' },
-      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay' },
+      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night', blizzard: 'Blizzard' },
+      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay', blizzard: 'Double pay in the Christmas mini games' },
       go: 'Go',
       starts: (c: string) => `in ${c}`,
       ends: (c: string) => `${c} left`,
@@ -6387,13 +6392,21 @@ export const en: Messages = {
       fishingRodRack: 'Fishing Rod Rack',
       goldenMagikarpPlaque: 'Golden Magikarp Plaque',
       shinyGyaradosTrophy: 'Shiny Gyarados Trophy',
+      xmasTree: 'Christmas tree',
+      xmasSnowman: 'Snowman',
+      xmasRug: 'Christmas rug',
+      xmasStockings: 'Christmas stockings',
+      xmasWreath: 'Wreath',
+      xmasLights: 'Christmas lights',
+      xmasFireplace: 'Christmas fireplace',
+      xmasGifts: 'Pile of presents',
     },
     doll: (legend) => `${legend} Doll`,
     plush: SEASON_ONE_CLAW_WORDS.en.plush,
     dig: SEASON_ONE_DIG_WORDS.en.pieces,
     kinds: { floor: 'Furniture', rug: 'Rug', top: 'Ornament', wall: 'Wall', wallpaper: 'Wallpaper', flooring: 'Flooring' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Classic', cozy: 'Cozy', elegant: 'Elegant', modern: 'Modern', pop: 'Pop', garden: 'Garden', aqua: 'Aquatic', arcade: 'Arcade', kitchen: 'Kitchen', trainer: 'Trainer', center: 'Pokémon Center', gallery: 'Gallery', trophies: 'Trophies' },
+    sets: { christmas: 'Christmas', classic: 'Classic', cozy: 'Cozy', elegant: 'Elegant', modern: 'Modern', pop: 'Pop', garden: 'Garden', aqua: 'Aquatic', arcade: 'Arcade', kitchen: 'Kitchen', trainer: 'Trainer', center: 'Pokémon Center', gallery: 'Gallery', trophies: 'Trophies' },
   },
 
   bases: {
@@ -6499,6 +6512,7 @@ export const en: Messages = {
     dollNote: 'This doll arrives when you capture its legend. Not for sale!',
     paintingNote: 'This painting arrives when you capture its legends. Not for sale!',
     blurbs: {
+      christmas: 'A tree, a fireplace and stockings on the wall: a base ready for Christmas. Only during the event!',
       classic: 'Good wood and brick: the basics that never go out of style.',
       cozy: 'A fireplace, cushions and low light. Makes you sleepy.',
       elegant: 'Marble, crystal and gold for a gala base.',

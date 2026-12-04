@@ -14,6 +14,7 @@ import { NO_HALLOWEEN, parseHalloween, recordHunt, type HalloweenSave } from './
 import { recordXmasMissions } from './christmasMissions'
 import { brasiliaDay } from './day'
 import { NO_CHRISTMAS, parseChristmas, type ChristmasSave } from './christmasSave'
+import { recordBlizzardHunt } from './blizzardHunt'
 import { NO_MISSIONS, parseMissions, recordHatchMissions, recordMissions, type Mission, type MissionsSave } from './missions'
 import { addToBag, EMPTY_BAG, parseBag, type Bag, type BagItem } from './bag'
 import { NO_SHOP, parseShop, type ShopSave } from './shop'
@@ -491,7 +492,7 @@ const settle = (save: Save, m: Progress, a: Medals, eggRoom: number) => {
 
 /**
  * Records a run (or what changed since `before`, the snapshot already recorded
- * for it) into the missions, lifetime records, clears, the Caça aos Fantasmas,
+ * for it) into the missions, lifetime records, clears, the Caça aos Fantasmas, the Caça da Nevasca,
  * Natal 2026's missions (on the Brasília day of `date`, paid in presents: `xmas` says which and how many),
  * the TM shelf's list of TMs found in runs and Cosmog (by the hour of `date`
  * on the device's clock, `recordCosmog`, with `cosmogRoll` for a shiny), and
@@ -505,9 +506,10 @@ export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | 
   const xmas = recordXmasMissions(save.christmas, summary, before, brasiliaDay(date))
   const ticked = {
     ...save,
-    christmas: xmas.christmas,
     clears: addClear(save.clears, summary),
     halloween: recordHunt(save.halloween, summary.nightBosses),
+    // Natal's side: the missions the run moved (paid in presents), then the winter bosses it ticked off.
+    christmas: recordBlizzardHunt(xmas.christmas, summary.winterBosses),
     tms: learnTms(save.tms, summary.tms),
     research: recordResearch(save.research, summary, before),
     paths: { ...save.paths, cosmog },

@@ -27,6 +27,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -815,7 +816,7 @@ export const es: Messages = {
       offline: 'No se pudieron cargar las ciudades. Igual puedes entrar.',
       back: 'Volver',
     },
-    rooms: { plaza: 'Plaza', pier: 'Muelle', cafe: 'Café', trail: 'Bosque de Bases', arcade: 'Arcade', gameCorner: ROCKET_WORDS.es.corner.name },
+    rooms: { plaza: 'Plaza', pier: 'Muelle', cafe: 'Café', trail: 'Bosque de Bases', arcade: 'Arcade', gameCorner: ROCKET_WORDS.es.corner.name, chalet: CHALET_WORDS.es.name },
     base: (handle: string) => `Base de @${handle}`,
     status: {
       connecting: 'Conectando…',
@@ -887,6 +888,10 @@ export const es: Messages = {
       rocketPrizes: ROCKET_WORDS.es.corner.spots.prizes,
       poster: ROCKET_WORDS.es.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.es.corner.spots.stairs,
+      natalTree: 'Árbol de Navidad',
+      present: CHALET_WORDS.es.spots.open,
+      chaletEgg: CHALET_WORDS.es.name,
+      chaletHost: CHALET_WORDS.es.spots.host,
     },
     use: 'Usar',
     pieces: {
@@ -917,8 +922,8 @@ export const es: Messages = {
     prizes: '¡Rompe récords en las máquinas y gana trofeos para tu base secreta!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Marea Alta', storm: 'Lluvia de Bayas', tables: 'Noche de Mesas' },
-      perks: { tide: 'Pesca doble y peces más raros', storm: 'Arcade doble', tables: 'Juegos de mesa dobles' },
+      names: { tide: 'Marea Alta', storm: 'Lluvia de Bayas', tables: 'Noche de Mesas', blizzard: 'Ventisca' },
+      perks: { tide: 'Pesca doble y peces más raros', storm: 'Arcade doble', tables: 'Juegos de mesa dobles', blizzard: 'Minijuegos de Navidad dobles' },
       go: 'Ir',
       starts: (c: string) => `en ${c}`,
       ends: (c: string) => `quedan ${c}`,
@@ -6389,13 +6394,21 @@ export const es: Messages = {
       fishingRodRack: 'Soporte de cañas',
       goldenMagikarpPlaque: 'Placa del Magikarp Dorado',
       shinyGyaradosTrophy: 'Trofeo del Gyarados Shiny',
+      xmasTree: 'Árbol de Navidad',
+      xmasSnowman: 'Muñeco de nieve',
+      xmasRug: 'Alfombra de Navidad',
+      xmasStockings: 'Calcetines de Navidad',
+      xmasWreath: 'Corona navideña',
+      xmasLights: 'Luces de Navidad',
+      xmasFireplace: 'Chimenea de Navidad',
+      xmasGifts: 'Pila de regalos',
     },
     doll: (legend) => `Muñeco de ${legend}`,
     plush: SEASON_ONE_CLAW_WORDS.es.plush,
     dig: SEASON_ONE_DIG_WORDS.es.pieces,
     kinds: { floor: 'Mueble', rug: 'Alfombra', top: 'Adorno', wall: 'Pared', wallpaper: 'Papel tapiz', flooring: 'Piso' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Clásico', cozy: 'Acogedor', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardín', aqua: 'Acuático', arcade: 'Arcade', kitchen: 'Cocina', trainer: 'Entrenador', center: 'Centro Pokémon', gallery: 'Galería', trophies: 'Trofeos' },
+    sets: { christmas: 'Navidad', classic: 'Clásico', cozy: 'Acogedor', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardín', aqua: 'Acuático', arcade: 'Arcade', kitchen: 'Cocina', trainer: 'Entrenador', center: 'Centro Pokémon', gallery: 'Galería', trophies: 'Trofeos' },
   },
 
   bases: {
@@ -6501,6 +6514,7 @@ export const es: Messages = {
     dollNote: 'Este muñeco llega cuando capturas a su legendario. ¡No está a la venta!',
     paintingNote: 'Este cuadro llega cuando capturas a sus legendarios. ¡No está a la venta!',
     blurbs: {
+      christmas: 'Árbol, chimenea y calcetines colgados: la base lista para la Navidad. ¡Solo durante el evento!',
       classic: 'Buena madera y ladrillo: lo básico que nunca pasa de moda.',
       cozy: 'Chimenea, cojines y luz tenue. Hasta da sueño.',
       elegant: 'Mármol, cristal y dorado para una base de gala.',

@@ -27,6 +27,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -814,7 +815,7 @@ export const zh: Messages = {
       offline: '目前無法載入城市。你仍然可以進入。',
       back: '返回',
     },
-    rooms: { plaza: '廣場', pier: '碼頭', cafe: '咖啡館', trail: '秘密基地樹林', arcade: '遊樂場', gameCorner: ROCKET_WORDS.zh.corner.name },
+    rooms: { plaza: '廣場', pier: '碼頭', cafe: '咖啡館', trail: '秘密基地樹林', arcade: '遊樂場', gameCorner: ROCKET_WORDS.zh.corner.name, chalet: CHALET_WORDS.zh.name },
     base: (handle: string) => `@${handle} 的基地`,
     status: {
       connecting: '連線中…',
@@ -886,6 +887,10 @@ export const zh: Messages = {
       rocketPrizes: ROCKET_WORDS.zh.corner.spots.prizes,
       poster: ROCKET_WORDS.zh.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.zh.corner.spots.stairs,
+      natalTree: '聖誕樹',
+      present: CHALET_WORDS.zh.spots.open,
+      chaletEgg: CHALET_WORDS.zh.name,
+      chaletHost: CHALET_WORDS.zh.spots.host,
     },
     use: '使用',
     pieces: {
@@ -916,8 +921,8 @@ export const zh: Messages = {
     prizes: '在遊戲機刷新紀錄，贏得獎盃來布置你的秘密基地！',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: '大滿潮', storm: '樹果雨', tables: '桌遊之夜' },
-      perks: { tide: '釣魚雙倍、稀有魚變多', storm: '街機雙倍', tables: '桌遊雙倍' },
+      names: { tide: '大滿潮', storm: '樹果雨', tables: '桌遊之夜', blizzard: '暴風雪' },
+      perks: { tide: '釣魚雙倍、稀有魚變多', storm: '街機雙倍', tables: '桌遊雙倍', blizzard: '聖誕小遊戲雙倍' },
       go: '前往',
       starts: (c: string) => `${c} 後`,
       ends: (c: string) => `剩 ${c}`,
@@ -6383,13 +6388,21 @@ export const zh: Messages = {
       fishingRodRack: '釣竿架',
       goldenMagikarpPlaque: '黃金 Magikarp 獎牌',
       shinyGyaradosTrophy: '異色 Gyarados 獎盃',
+      xmasTree: '聖誕樹',
+      xmasSnowman: '雪人',
+      xmasRug: '聖誕地毯',
+      xmasStockings: '聖誕襪',
+      xmasWreath: '聖誕花環',
+      xmasLights: '聖誕燈串',
+      xmasFireplace: '聖誕壁爐',
+      xmasGifts: '禮物堆',
     },
     doll: (legend) => `${legend}玩偶`,
     plush: SEASON_ONE_CLAW_WORDS.zh.plush,
     dig: SEASON_ONE_DIG_WORDS.zh.pieces,
     kinds: { floor: '家具', rug: '地毯', top: '擺飾', wall: '牆面', wallpaper: '壁紙', flooring: '地板' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: '經典', cozy: '溫馨', elegant: '典雅', modern: '現代', pop: '繽紛', garden: '花園', aqua: '水族', arcade: '遊樂場', kitchen: '廚房', trainer: '訓練家', center: '寶可夢中心', gallery: '畫廊', trophies: '獎盃' },
+    sets: { christmas: '聖誕節', classic: '經典', cozy: '溫馨', elegant: '典雅', modern: '現代', pop: '繽紛', garden: '花園', aqua: '水族', arcade: '遊樂場', kitchen: '廚房', trainer: '訓練家', center: '寶可夢中心', gallery: '畫廊', trophies: '獎盃' },
   },
 
   bases: {
@@ -6495,6 +6508,7 @@ export const zh: Messages = {
     dollNote: '捕捉到這隻傳說寶可夢時，玩偶就會送到。非賣品！',
     paintingNote: '捕捉到畫中的傳說寶可夢時，這幅畫就會送到。非賣品！',
     blurbs: {
+      christmas: '聖誕樹、壁爐和掛起來的襪子：讓基地準備好過聖誕。只在活動期間販售！',
       classic: '好木頭和紅磚：永不退流行的基本款。',
       cozy: '壁爐、抱枕和柔和的燈光，讓人想睡。',
       elegant: '大理石、水晶與金飾，打造華麗基地。',

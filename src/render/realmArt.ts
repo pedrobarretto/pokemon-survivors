@@ -4,8 +4,12 @@ import { hash2 } from '../engine/rng'
 import { BASE_GRID, BASE_ROOM, CORNER_STAIRS, REALM_ROOMS, type Point, type Shape, type TownRoomId } from '../data/realmMap'
 import type { BaseExterior } from '../data/secretBases'
 import type { Piece } from './plaza'
+import { winterArt, winterArtCount } from './realmNatalArt'
+import { drawWinterGround } from './realmNatalGround'
 import { ENTRANCE_ART, TOWN_ART, TOWN_FPS, TOWN_FRAMES, TOWN_LAYOUT, type Host, type Prop, type Surface, type TownArt } from './realmLayout'
 import { drawPokemon, loadSpecies, loadedSprites } from './sprites'
+import { chaletLabelTop, chaletPieces, drawChaletGround, drawChaletOverhead } from './chaletArt'
+import { chaletView } from '../realm/chaletView'
 
 /** Every Pokémon standing in a town room: the hosts at their spots and the ones standing for show (`figures`). */
 const townFigures = (room: TownRoomId): readonly Host[] => [...(TOWN_LAYOUT[room].hosts ?? []), ...(TOWN_LAYOUT[room].figures ?? [])]
@@ -37,7 +41,7 @@ const shades = (...hexes: string[]) => hexes.map(rgb)
 /* ---------------- Art ---------------- */
 
 /** A loaded PNG and the box of its painted pixels, so a piece stands on its real feet whatever padding the image has. */
-type Art = { img: HTMLImageElement; minX: number; maxY: number; w: number; h: number; minY: number }
+type Art = { img: CanvasImageSource & { width: number; height: number }; minX: number; maxY: number; w: number; h: number; minY: number }
 const arts = new Map<TownArt, Art>()
 let loading = false
 
@@ -72,6 +76,12 @@ const loadArt = (id: TownArt, tries = 3) => {
     else if (tries > 1) setTimeout(() => loadArt(id, tries - 1), 5000)
   }
   void img.decode().then(landed, landed)
+}
+
+/** The art piece `id` shows: Natal's winter twin while it's up (`render/realmNatalArt.ts`), else its own. */
+const shown = (id: TownArt): Art | undefined => {
+  const art = arts.get(id)
+  return art && (winterArt(id, art) ?? art)
 }
 
 /** An exterior's entrance PNG (the grove's centerpiece), for the base editor's exterior picker. */
@@ -473,6 +483,12 @@ const paintRoom = (room: TownRoomId) => {
 
 const grounds = canvasCache<TownRoomId, ReturnType<typeof paintRoom>>()
 
+/** What each pixel of a room's ground is made of (`kinds` names the values), for what's painted over it: Natal's snow (`render/realmNatalGround.ts`). */
+const groundMap = (room: TownRoomId) => {
+  const { w, h } = REALM_ROOMS[room]
+  return { w, h, mat: materials(w, h, TOWN_LAYOUT[room].ground), kinds: M, indoor: TOWN_LAYOUT[room].indoor }
+}
+
 const groundOf = (room: TownRoomId) => {
   let g = grounds.get(room)
   if (!g) grounds.set(room, (g = paintRoom(room)))
@@ -781,13 +797,16 @@ const resolve = (p: Prop, exterior: BaseExterior): { art: TownArt; x: number } =
  */
 export const drawTownGround = (ctx: CanvasRenderingContext2D, room: TownRoomId, camX: number, camY: number, _w: number, _h: number, time: number, exterior: BaseExterior = 'cave') => {
   loadTownArt()
+  // Natal's chalet paints its own room (`render/chaletArt.ts`), for the player's own presents.
+  if (room === 'chalet') return drawChaletGround(ctx, camX, camY, time, chaletView())
   const g = groundOf(room)
   ctx.drawImage(g.canvas, -Math.round(camX), -Math.round(camY))
+  drawWinterGround(ctx, room, camX, camY, time, groundMap)
   if (room === 'arcade') drawArcadeLights(ctx, camX, camY, time)
   if (room === 'gameCorner') drawCornerLights(ctx, camX, camY, time)
   for (const p of TOWN_LAYOUT[room].props) {
     const { art: id, x } = resolve(p, exterior)
-    const art = arts.get(id)
+    const art = shown(id)
     if (!art || FLAT.has(id)) continue
     // Mirrored with its piece: a flipped palm's crown leans the other way, and so does its shadow.
     const mask = silhouette(art)
@@ -815,14 +834,16 @@ const pieceCache = new Map<string, { count: number; pieces: Piece[] }>()
  */
 export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): readonly Piece[] => {
   loadTownArt()
+  if (room === 'chalet') return chaletPiecesNow()
   const key = `${room}:${exterior}`
   const cached = pieceCache.get(key)
-  if (cached?.count === arts.size) return cached.pieces
+  const count = arts.size + winterArtCount()
+  if (cached?.count === count) return cached.pieces
   const pieces = TOWN_LAYOUT[room].props.flatMap((p): Piece[] => {
     const { art: id, x } = resolve(p, exterior)
-    const art = arts.get(id)
+    const art = shown(id)
     if (!art) return []
-    const frames = (TOWN_FRAMES[id] ?? []).map((f) => arts.get(f) ?? art)
+    const frames = (TOWN_FRAMES[id] ?? []).map((f) => shown(f) ?? art)
     // The boat and the towel lie flat: they sort under everyone.
     return [
       {
@@ -844,8 +865,16 @@ export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): r
       },
     })
   }
-  pieceCache.set(key, { count: arts.size, pieces })
+  pieceCache.set(key, { count, pieces })
   return pieces
+}
+
+/** The chalet's pieces for the player's chalet as it stands now: made again only when it changes. */
+let chaletNowPieces: { view: unknown; pieces: Piece[] } | null = null
+const chaletPiecesNow = () => {
+  const view = chaletView()
+  if (chaletNowPieces?.view !== view) chaletNowPieces = { view, pieces: chaletPieces(view) }
+  return chaletNowPieces.pieces
 }
 
 /** How far (px) above a spot its label floats when no piece stands behind it. */
@@ -857,6 +886,7 @@ const LABEL_LIFT = 34
  * Pokémon too; the Game Corner's stairs, their far rim), else a little over the spot. World px, the label's bottom.
  */
 export const labelTop = (room: TownRoomId, at: Point, exterior: BaseExterior = 'cave'): number => {
+  if (room === 'chalet') return chaletLabelTop(at)
   // The stairs to the Hideout lie in the floor: their label floats over the far rim, off the steps.
   if (room === 'gameCorner' && at.x === CORNER_STAIRS.spot.at.x && at.y === CORNER_STAIRS.spot.at.y) return CORNER_STAIRS.hole.y - 1
   let best: { d: number; top: number } | null = null
@@ -885,6 +915,7 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({ x: [60, 340][i % 2]! - 14 
  * sorted over the walkers behind them).
  */
 export const drawTownOverhead = (ctx: CanvasRenderingContext2D, room: TownRoomId, camX: number, camY: number, _w: number, _h: number, time: number) => {
+  if (room === 'chalet') return drawChaletOverhead(ctx, camX, camY, time, chaletView())
   if (room !== 'cafe') return
   ctx.fillStyle = 'rgba(255,248,214,0.8)'
   for (const m of MOTES) {

@@ -24,6 +24,7 @@ export const SHEET_ORDER = [
   'tableTalk', 'tableChampion', 'bigHaul', 'flawless', 'dugtrioDay', 'ugliestFish', 'redTide', 'perfectDuel', 'highTide',
   'stormChaser', 'tableNight', 'everyHour', 'neverMissed', 'stampDesk', 'stampFrame', 'stampCabinet', 'stampCollector', 'goldenStampPress',
   'safariCatch', 'safariRanger', 'safariShiny', 'firstFind', 'fossilHunter', 'goldenVein', 'firstPlush', 'plushShelf', 'steadyHand',
+  'natalTree', 'natalTour', 'natalSleigh', 'natalBlizzard', 'natalCarol', 'natalSnom', 'natalEve',
 ] as const satisfies readonly (StampId | RewardIcon)[]
 
 const COLUMNS = 9
@@ -68,7 +69,7 @@ const FRAME: Record<StampTier, { body: string; light: string; shade: string }> =
   extreme: { body: '#e8b030', light: '#fff0a0', shade: '#a06810' },
 }
 
-const BACK: Record<StampGroup, string> = { town: '#cfe9ae', social: '#fad4c4', bases: '#e2d4f4', games: '#c2e4f4', events: '#fbeaa8' }
+const BACK: Record<StampGroup, string> = { town: '#cfe9ae', social: '#fad4c4', bases: '#e2d4f4', games: '#c2e4f4', events: '#fbeaa8', natal: '#f6c4bc' }
 
 const PAPER = '#fffdf4'
 

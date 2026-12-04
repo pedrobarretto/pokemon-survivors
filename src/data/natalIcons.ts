@@ -2,7 +2,7 @@
  * Natal 2026's item icons: the event's presents, sweets, winter things and
  * ornaments. Most are official item sprites (PokeAPI's `sprites/items`), a few
  * are drawn for the game (the present, the event's currency, and its
- * wrappings). `npm run natal-icons` (`scripts/fetch-natal-icons.mjs`) reads this
+ * wrappings; the wreath). `npm run natal-icons` (`scripts/fetch-natal-icons.mjs`) reads this
  * table and writes each `file` under `public/assets/`.
  *
  * Import-free, so the script, the relays and the API can read it. The game
@@ -101,6 +101,8 @@ export const NATAL_ICONS = {
   pearl: icon('ornament', 'pearl', 'Pearl'),
   bigPearl: icon('ornament', 'bigPearl', 'Big Pearl'),
   pearlString: icon('ornament', 'pearlString', 'Pearl String'),
+  // The official sprite is HD art shrunk, not pixel art (`scripts/fetch-natal-icons.mjs`): this one is drawn for the game.
+  wreath: icon('ornament', 'wreath', 'Galarica Wreath', 'drawn'),
 
   snowMail: icon('mail', 'snowMail', 'Snow Mail'),
   glitterMail: icon('mail', 'glitterMail', 'Glitter Mail'),

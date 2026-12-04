@@ -67,7 +67,11 @@ import { rateLimiter } from './rateLimit'
  * gift went out stays completed when new residents join it, and a read sends
  * whatever reward it was completed before (`backfill`). Who lives there
  * follows the stored save: Phione only for an account owning Manaphy
- * (`SAFARI_GATED`), and the Safari-only families it lacks weigh more. A contest entry
+ * (`SAFARI_GATED`), and the Safari-only families it lacks weigh more. Natal
+ * 2026's winter families (`WINTER_VISITORS`) follow this server's Brasília day
+ * and nothing a client sends: a session's pool is the day it started on
+ * (`safari_sessions.day`, which its view carries so the board shows the same
+ * shares), the Pokédex and the guarantee today's. A contest entry
  * (`mode: 'contest'`) is free, one a contest day, bugs only; its catches only
  * score, and as it ends its best catch is kept if it's new to the account and
  * goes on the week's board (`realm_game_boards`, game `safari`), whose prizes
@@ -113,7 +117,7 @@ type StoredTurn = { turn: SafariTurn<HatchlingId>; gift: Gift | null; registered
 /** A session's jsonb: the run, each turn's answer, and whether a new family came (the guarantee's count). */
 type Stored = { run: SafariRun<HatchlingId>; log: StoredTurn[]; fresh: boolean }
 
-type SessionRow = { id: string; week: Date | string; habitat: string; mode: string; daypart: string; state: Stored; finished_at: Date | null }
+type SessionRow = { id: string; day: Date | string; week: Date | string; habitat: string; mode: string; daypart: string; state: Stored; finished_at: Date | null }
 
 
 const isDaypart = (v: unknown): v is SafariDaypart => v === 'dawn' || v === 'day' || v === 'dusk' || v === 'night'
@@ -169,6 +173,7 @@ export const viewOf = (row: SessionRow): SafariSession => {
   const e = run.encounter
   return {
     id: row.id,
+    day: dayOf(row.day),
     week: dayOf(row.week),
     habitat: habitatFor(row),
     mode: run.mode,
@@ -189,7 +194,7 @@ export const viewOf = (row: SessionRow): SafariSession => {
 const usedOn = async (q: Q, userId: string, day: DayKey, mode: SafariMode = 'safari') =>
   (await q<{ n: number }[]>`select count(*)::int as n from safari_sessions where user_id = ${userId} and day = ${day}::date and mode = ${mode}`)[0]?.n ?? 0
 
-const openSession = async (q: Q, userId: string) => (await q<SessionRow[]>`select id, week, habitat, mode, daypart, state, finished_at from safari_sessions where user_id = ${userId} and finished_at is null`)[0] ?? null
+const openSession = async (q: Q, userId: string) => (await q<SessionRow[]>`select id, day, week, habitat, mode, daypart, state, finished_at from safari_sessions where user_id = ${userId} and finished_at is null`)[0] ?? null
 
 /** The families caught in each habitat (its Pokédex). */
 const dexOf = async (q: Q, userId: string): Promise<Record<SafariHabitat, HatchlingId[]>> => {
@@ -256,7 +261,7 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
   /** The guarantee's family for an account `dry` sessions without a new one, or null (not there yet, or nothing left to get). */
   const sureFor = async (q: Q, userId: string, dry: number, save: Save | null) => {
     if (dry < SAFARI.guarantee) return null
-    return guaranteedEntry(lackingFamilies(save?.hatched ?? {}, await giftedFamilies(q, userId), openOf(save)), SAFARI_ONLY, dice)
+    return guaranteedEntry(lackingFamilies(save?.hatched ?? {}, await giftedFamilies(q, userId), today(), openOf(save)), SAFARI_ONLY, dice)
   }
 
   /** Sends a catch's prize: a shiny hatch or the family, either way through the gift path, under a key of its own. */
@@ -303,16 +308,16 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
   const rewardAll = async (tx: TransactionSql, userId: string) => {
     const dex = await dexOf(tx, userId)
     const rewarded = await rewardedOf(tx, userId)
-    if (SAFARI_HABITAT_IDS.every((h) => habitatDone(h, dex[h], rewarded))) await sendGift(tx, userId, DEX_ALL_GIFT, { kind: 'safariDex', habitat: null }, 'safariDex:all')
+    if (SAFARI_HABITAT_IDS.every((h) => habitatDone(h, dex[h], rewarded, today()))) await sendGift(tx, userId, DEX_ALL_GIFT, { kind: 'safariDex', habitat: null }, 'safariDex:all')
   }
 
   /** Puts a family in its habitat's Pokédex; a first one that fills the habitat (or every habitat) sends its gifts. True when it went in now. */
   const fillDex = async (tx: TransactionSql, userId: string, habitat: SafariHabitat, family: HatchlingId) => {
-    if (!habitatResidents(habitat).some((e) => e.family === family)) return false
+    if (!habitatResidents(habitat, today()).some((e) => e.family === family)) return false
     const fresh = await tx`insert into safari_dex (user_id, habitat, family) values (${userId}, ${habitat}, ${family}) on conflict do nothing returning family`
     if (fresh.length === 0) return false
     const dex = await dexOf(tx, userId)
-    if (!habitatDone(habitat, dex[habitat], await rewardedOf(tx, userId))) return true
+    if (!habitatDone(habitat, dex[habitat], await rewardedOf(tx, userId), today())) return true
     await rewardHabitat(tx, userId, habitat)
     await rewardAll(tx, userId)
     return true
@@ -345,7 +350,7 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
    * skipped (each gift has its key).
    */
   const settleDex = async (userId: string, dex: Record<SafariHabitat, HatchlingId[]>) => {
-    const done = SAFARI_HABITAT_IDS.filter((h) => habitatDexDone(h, dex[h]))
+    const done = SAFARI_HABITAT_IDS.filter((h) => habitatDexDone(h, dex[h], today()))
     if (done.length === 0) return
     const paid = new Set((await sql<{ key: string }[]>`select key from gifts where user_id = ${userId} and key like 'safariDex:%'`).map((r) => r.key))
     const fresh = done.filter((h) => !paid.has(`safariDex:${h}`))
@@ -407,7 +412,7 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
       const week = open ? dayOf(open.week) : weekStart(day)
       const save = await saveOf(sql, userId)
       const dry = await dryOf(sql, userId)
-      const sure = dry >= SAFARI.guarantee && lackingFamilies(save?.hatched ?? {}, await giftedFamilies(sql, userId), openOf(save)).length > 0
+      const sure = dry >= SAFARI.guarantee && lackingFamilies(save?.hatched ?? {}, await giftedFamilies(sql, userId), day, openOf(save)).length > 0
       const dex = await dexOf(sql, userId)
       await settleDex(userId, dex).catch((err: unknown) => console.error('safari: dex gifts not settled', err))
       const done = await rewardedOf(sql, userId)
@@ -415,6 +420,7 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
       const contestOpen = isContestDay(day)
       const contest = { open: contestOpen, left: contestOpen ? Math.max(0, CONTEST.entries - (await usedOn(sql, userId, day, 'contest'))) : 0, best: await contestBest(sql, userId, weekStart(day)) }
       return {
+        day,
         week,
         habitat: open ? habitatFor(open) : habitatOfWeek(week, SAFARI_HABITAT_IDS),
         used: await usedOn(sql, userId, day),
@@ -435,7 +441,8 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
      * the stored save at revision `base` (moved to `spent`, so a merge never
      * refunds it), and its encounters are rolled: the partner's type weighed
      * in from the stored save, the guarantee's family first if it's due, who's
-     * about from the hour at the player's `offset`.
+     * about from the hour at the player's `offset` and from this server's
+     * Brasília day (Natal's winter visitors).
      */
     start: (userId: string, body: SafariStartBody): Promise<SafariStarted> =>
       sql.begin(async (tx): Promise<SafariStarted> => {
@@ -470,13 +477,13 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
         // The contest neither brings the guarantee nor counts toward it.
         const sure = mode === 'contest' ? null : await sureFor(tx, userId, await dryOf(tx, userId), save)
         const gifted = await giftedFamilies(tx, userId)
-        const pool = markLacking(sessionPool(mode, habitat, daypart, week, openOf(save)), (id) => save?.hatched[id] === undefined && !gifted.includes(id))
+        const pool = markLacking(sessionPool(mode, habitat, daypart, week, day, openOf(save)), (id) => save?.hatched[id] === undefined && !gifted.includes(id))
         const queue = rollQueue(pool, partnerTypes(save), dice, sure)
         const state: Stored = { run: startRun(queue, pickVisible(queue, dice), mode), log: [], fresh: false }
         const [session] = await tx<SessionRow[]>`
           insert into safari_sessions (user_id, day, week, habitat, price, state, mode, daypart)
           values (${userId}, ${day}::date, ${week}::date, ${habitat}, ${price}, ${tx.json(state)}, ${mode}, ${daypart})
-          returning id, week, habitat, mode, daypart, state, finished_at`
+          returning id, day, week, habitat, mode, daypart, state, finished_at`
         return { ok: true, session: viewOf(session!), used: mode === 'contest' ? used : used + 1, paid }
       }),
 
@@ -496,7 +503,7 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
       const acted = await sql.begin(async (tx): Promise<SafariActResult> => {
         const refused = await gate(tx, userId)
         if (refused) return { ok: false, error: refused }
-        const [row] = await tx<SessionRow[]>`select id, week, habitat, mode, daypart, state, finished_at from safari_sessions where id = ${id}::uuid and user_id = ${userId}`
+        const [row] = await tx<SessionRow[]>`select id, day, week, habitat, mode, daypart, state, finished_at from safari_sessions where id = ${id}::uuid and user_id = ${userId}`
         if (!row) return { ok: false, error: 'missing' }
         const stored = row.state
         if (turn < stored.log.length) {
@@ -535,7 +542,7 @@ export const safariStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => 
         const [next] = await tx<SessionRow[]>`
           update safari_sessions set state = ${tx.json(state)}, finished_at = ${finished ? now() : null}
           where id = ${row.id}::uuid
-          returning id, week, habitat, mode, daypart, state, finished_at`
+          returning id, day, week, habitat, mode, daypart, state, finished_at`
         if (finished && !contest) {
           await tx`
             insert into safari_progress (user_id, dry) values (${userId}, ${fresh ? 0 : 1})
