@@ -320,7 +320,7 @@ const drawAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
       drawGallopAttack(ctx, a, t)
       drawMegaBAttack(ctx, a, t)
       drawWinterAAttack(ctx, a, t)
-      drawWinterCAttack(ctx, a, t)
+      drawWinterCAttack(ctx, a, t, g)
       drawEgg2Attack(ctx, a, t)
       drawSignatureAttack(ctx, a, t)
       drawTypeEvolvedAttack(ctx, a, t)

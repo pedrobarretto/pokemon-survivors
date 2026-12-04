@@ -46,7 +46,7 @@ const sackOf = (p: Player) => {
  * running along it, foam at the front. Late in its flight the ribbon lets go of the sack and follows the head.
  * Supercooled, it is ice: chips tumble off it and a crystal rides its head.
  */
-const drawJet = (ctx: Ctx, a: Attack, t: number) => {
+const drawJet = (ctx: Ctx, a: Attack, t: number, g: Game) => {
   const m = a.motion
   if (m.kind !== 'linear') return
   const speed = Math.hypot(m.vx, m.vy) || 1
@@ -57,22 +57,28 @@ const drawJet = (ctx: Ctx, a: Attack, t: number) => {
   const C = iced ? FROST : WATER
   const fade = fadeOut(a, 0.12)
   const k = clamp01(a.age / a.ttl)
-  // The ribbon's tail: at the sack's mouth, then catching up with the head.
+  // The ribbon's tail: at the sack's mouth (wherever the kick has carried it by now), then catching up with the head.
   const loose = clamp01((k - 0.4) / 0.6)
-  const sx = a.from.x + (a.x - a.from.x) * loose
-  const sy = a.from.y + (a.y - a.from.y) * loose
+  const owner = g.players.find((q) => q.slot === a.owner)
+  const mouth = owner ? sackOf(owner) : null
+  const fx = mouth ? mouth.x + mouth.bx * 4 : a.from.x
+  const fy = mouth ? mouth.y + mouth.by * 3 : a.from.y
+  const sx = fx + (a.x - fx) * loose
+  const sy = fy + (a.y - fy) * loose
   const len = Math.hypot(a.x - sx, a.y - sy)
-  const gap = detail.lean ? 6 : 3
-  const widthAt = (q: number) => 1.6 + (r - 1.6) * q * q
-  ctx.globalAlpha = fade * 0.8
-  for (let d = 0; d <= len; d += gap) {
-    const w = Math.max(1, Math.round(widthAt(len > 0 ? d / len : 1)))
-    blitEllipse(ctx, w, w, d < len * 0.5 ? C[0] : C[1], sx + ux * d, sy + uy * d)
-  }
-  ctx.globalAlpha = fade * 0.95
-  for (let d = 0; d <= len; d += gap) {
-    const w = Math.max(1, Math.round(widthAt(len > 0 ? d / len : 1) * 0.55))
-    blitEllipse(ctx, w, w, C[2], sx + ux * d, sy + uy * d)
+  const tx = len > 0 ? (a.x - sx) / len : ux
+  const ty = len > 0 ? (a.y - sy) / len : uy
+  const gap = detail.lean ? 5 : 2.5
+  const widthAt = (q: number) => 2 + (r - 2) * q * q
+  // Three coats: the deep rim, the water, the lit core.
+  const coats = [[1.2, C[0], 0.85], [0, C[1], 0.9], [-0.55, C[3], 0.95]] as const
+  for (const [grow, color, alpha] of coats) {
+    ctx.globalAlpha = fade * alpha
+    for (let d = 0; d <= len; d += gap) {
+      const base = widthAt(len > 0 ? d / len : 1)
+      const w = Math.max(1, Math.round(grow < 0 ? base * (1 + grow) : base + grow))
+      blitEllipse(ctx, w, w, color, sx + tx * d, sy + ty * d)
+    }
   }
   // Glints racing down the stream.
   ctx.globalAlpha = fade
@@ -81,8 +87,8 @@ const drawJet = (ctx: Ctx, a: Attack, t: number) => {
   for (let i = 0; i < glints; i++) {
     const q = (t * 4 + i / glints + hash2(a.id, i, 13)) % 1
     const side = (hash2(a.id, i, 17) - 0.5) * widthAt(q) * 0.9
-    const gx = sx + ux * len * q - uy * side
-    const gy = sy + uy * len * q + ux * side
+    const gx = sx + tx * len * q - ty * side
+    const gy = sy + ty * len * q + tx * side
     ctx.fillRect(Math.round(gx), Math.round(gy), Math.abs(ux) > Math.abs(uy) ? 3 : 1, Math.abs(ux) > Math.abs(uy) ? 1 : 3)
   }
   // The head: the lit body and the foam breaking at the front.
@@ -183,7 +189,8 @@ const drawKick = (ctx: Ctx, a: Attack) => {
  * its crest, rays, and the Drive's sparks thrown out with it.
  */
 const drawIgnite = (ctx: Ctx, a: Attack, t: number) => {
-  const r = radiusOf(a, 40)
+  // The ring stops where its hits did (the hitbox keeps growing while it fades).
+  const r = Math.min(radiusOf(a, 40), 8 + a.grow * WINTER_KIT_C.quark.blast.grow)
   const k = clamp01(a.age / a.ttl)
   const fade = fadeOut(a, 0.22)
   const y = a.y + 4
@@ -229,9 +236,9 @@ const drawIgnite = (ctx: Ctx, a: Attack, t: number) => {
   ctx.globalAlpha = 1
 }
 
-export const drawWinterCAttack = (ctx: Ctx, a: Attack, t: number) => {
+export const drawWinterCAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
   switch (a.visual) {
-    case 'wcJet': return drawJet(ctx, a, t)
+    case 'wcJet': return drawJet(ctx, a, t, g)
     case 'wcKick': return drawKick(ctx, a)
     case 'wcIgnite': return drawIgnite(ctx, a, t)
     default:
@@ -268,14 +275,16 @@ const drawExhaust = (ctx: Ctx, p: Player, t: number) => {
   const power = Math.min(1, kit.on) * (p.moving ? 1 : 0.7)
   const long = (16 + 5 * hash2(beat, 1, 3)) * power
   const links = FLAME.length
-  // Tip first, so the white heart is drawn over the blue around it.
-  for (let i = links - 1; i >= 0; i--) {
-    const q = i / (links - 1)
-    const wob = (hash2(beat, i, 7) - 0.5) * 3 * q
-    const d = 5 + q * long
-    const br = Math.max(1, Math.round(3.6 - q * 2.8))
-    ctx.globalAlpha = 1 - q * 0.35
-    blitEllipse(ctx, br, br, FLAME[i]!, s.x + s.bx * d - s.by * wob, s.y + s.by * d + s.bx * wob)
+  // The blue around the flame first, then its heart over it, tip to mouth.
+  for (const halo of [true, false]) {
+    for (let i = links - 1; i >= 0; i--) {
+      const q = i / (links - 1)
+      const wob = (hash2(beat, i, 7) - 0.5) * 3 * q
+      const d = 5 + q * long
+      const br = Math.max(1, Math.round(3 - q * 2.3)) + (halo ? 1 : 0)
+      ctx.globalAlpha = halo ? 0.9 - q * 0.3 : 1
+      blitEllipse(ctx, br, br, halo ? FLAME[Math.min(links - 1, i + 3)]! : FLAME[i]!, s.x + s.bx * d - s.by * wob, s.y + s.by * d + s.bx * wob)
+    }
   }
   if (!detail.lean) {
     for (let i = 0; i < 4; i++) {
@@ -347,12 +356,12 @@ export const drawWinterCAir = (ctx: Ctx, g: Game, t: number) => {
     if (detail.lean) return
     const s = sackOf(p)
     const hot = kit.down / Q.cooldown
-    const puffs = hot > 0.6 ? 3 : 2
+    const puffs = hot > 0.6 ? 4 : 2
     for (let i = 0; i < puffs; i++) {
-      const q = (t * 0.8 + i / puffs) % 1
-      ctx.globalAlpha = (1 - q) * 0.7
-      const br = 1 + Math.round(q * 2)
-      blitEllipse(ctx, br, br, i % 2 === 0 ? '#e8f0f8' : '#b0c0d0', s.x + Math.sin(t * 2 + i * 2) * 3, s.y - 4 - q * 14)
+      const q = (t * 0.9 + i / puffs) % 1
+      ctx.globalAlpha = (1 - q) * 0.9
+      const br = 2 + Math.round(q * 2)
+      blitEllipse(ctx, br, br, i % 2 === 0 ? '#ffffff' : '#a8bcd0', s.x + s.bx * 3 + Math.sin(t * 2 + i * 2) * 3, s.y + s.by * 2 - 3 - q * 18)
     }
     ctx.globalAlpha = 1
     return

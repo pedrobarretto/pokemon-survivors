@@ -1,6 +1,6 @@
 import { dirTo, fromAngle } from '../engine/math'
 import * as dm from '../engine/dmath'
-import { LUNGE_IFRAMES, LUNGE_MIN_COOLDOWN } from './moveRules'
+import { LUNGE_MIN_COOLDOWN } from './moveRules'
 import type { MoveDef, MoveStats } from './moves'
 import { nearestEnemy } from './queries'
 import { spawnAttack } from './spawn'
@@ -26,13 +26,12 @@ const along = (i: number, count: number) => (count <= 1 ? 1 : i / (count - 1))
 
 /**
  * The kick: Iron Bundle slides `dist` px along (dx, dy), a unit vector, carried like any lunge (a doorway or a
- * chest it stands at holds it, `holdsCarry`), with a lunge's moment of i-frames. The hitbox never hits: the
- * renderer draws the thrust off it.
+ * chest it stands at holds it, `holdsCarry`). No i-frames: the kick is how it moves, never a protection. The
+ * hitbox never hits: the renderer draws the thrust off it.
  */
 const kick = (g: Game, dx: number, dy: number) => {
   const p = g.player
   const K = WINTER_KIT_C.jet.kick
-  p.iframes = Math.max(p.iframes, LUNGE_IFRAMES)
   return spawnAttack(g, {
     move: 'chillingWater', type: 'water', visual: 'wcKick', x: p.x, y: p.y - 8,
     shape: { kind: 'circle', r: 6 }, motion: { kind: 'lunge', vx: (dx * K.dist) / K.time, vy: (dy * K.dist) / K.time, left: K.time },
