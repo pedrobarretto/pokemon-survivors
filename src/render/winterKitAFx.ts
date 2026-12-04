@@ -138,11 +138,11 @@ export const drawWinterAAttack = (ctx: Ctx, a: Attack, t: number) => {
       const life = fadeOut(a, 0.6) * clamp01(a.age / 0.12 + 0.3)
       const pulse = 0.5 + 0.5 * Math.sin(t * 7 - a.id * 0.8)
       ctx.globalAlpha = life * 0.35
-      blitEllipse(ctx, Math.round(r + 3), Math.max(2, Math.round(r * 0.55) + 1), '#6030a8', a.x, a.y)
+      blitEllipse(ctx, Math.round(r + 3), Math.max(2, Math.round(r * 0.75) + 2), '#6030a8', a.x, a.y)
       ctx.globalAlpha = life * 0.75
-      blitEllipse(ctx, Math.max(2, Math.round(r)), Math.max(1, Math.round(r * 0.4)), '#c868e8', a.x, a.y)
+      blitEllipse(ctx, Math.max(2, Math.round(r)), Math.max(1, Math.round(r * 0.75)), '#c868e8', a.x, a.y)
       ctx.globalAlpha = life * (0.55 + 0.45 * pulse)
-      blitEllipse(ctx, Math.max(2, Math.round(r * 0.8)), Math.max(1, Math.round(r * 0.2)), pulse > 0.6 ? '#ffffff' : '#f8c8f8', a.x, a.y)
+      blitEllipse(ctx, Math.max(2, Math.round(r * 0.7)), Math.max(1, Math.round(r * 0.5)), pulse > 0.6 ? '#ffffff' : '#f8c8f8', a.x, a.y)
       if (!detail.lean) {
         // A ring ripples out as the light is laid: the antlers' pull.
         if (a.age < 0.4) {

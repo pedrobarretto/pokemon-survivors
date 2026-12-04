@@ -31,7 +31,7 @@ export const WINTER_KIT_A = {
     shield: { hold: 2.6, armor: [2, 3], damageTaken: [-0.06, -0.1] },
     /** Psyshield Bash on a sleeping foe. */
     asleep: 1.6,
-    trail: { every: 12, jump: 80, r: 9, ttl: 2.4, hitInterval: 1.1, power: 2.5, sleep: { kind: 'sleep', chance: 1, duration: 1.5, power: 0 } },
+    trail: { every: 10, jump: 80, r: 9, ttl: 2.4, hitInterval: 1.1, power: 2.5, sleep: { kind: 'sleep', chance: 1, duration: 1.5, power: 0 } },
   },
   /**
    * Vanillite's line: cold gathers on its own (`base` a second) and from each foe within `r` (`perFoe` a second,
