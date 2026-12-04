@@ -10,7 +10,9 @@ import { eggCrack, eggIcon, eggSprite, incubatorIcon, SPARKLE } from '../render/
 import { cryUrl, drawPokemon, loadedSprites, loadSpecies } from '../render/sprites'
 import { formatNumber, formatPokeDollars, t } from '../i18n'
 import { h, later, rich } from './dom'
-import { loadSave } from './save'
+import { loadSave, today } from './save'
+import { brasiliaDay } from '../game/day'
+import { familyShown } from '../game/eventFamilies'
 import { settings } from './settings'
 import { confirmDialog, hint, menu, type Screen } from './screens'
 
@@ -88,7 +90,7 @@ export const incubator = (root: HTMLElement, input: Input, actions: { onHatch: (
   const slots = Array.from({ length: MAX_SLOTS }, (_, i) => (i < owned ? slotView(save.eggs[i], save) : lockedView(i)))
   const back = h('button', { class: 'btn' }, m.back)
   const collection = HATCHLING_IDS.filter((id) => save.hatched[id]).length
-  const note = h('p', { class: 'incubator-note' }, h('b', {}, m.collection(collection, HATCHLING_IDS.length)), ' · ', m.quick.owned(quickCount(save.incubator)), ' · ', m.sources)
+  const note = h('p', { class: 'incubator-note' }, h('b', {}, m.collection(collection, HATCHLING_IDS.filter((id) => familyShown(id, save.hatched[id] !== undefined, brasiliaDay(today()))).length)), ' · ', m.quick.owned(quickCount(save.incubator)), ' · ', m.sources)
   const pity = [m.pity.rule(EGGS.pity), ...pityShown(save).map(([tier, n]) => m.pity.count(m.tiers[tier], n, EGGS.pity))].join(' · ')
   const close = () => later(actions.onClose)
   const first = save.eggs.findIndex(isReady)

@@ -1088,6 +1088,22 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 712 | Bergmite (shiny) | baronessfaron | [Caitemis](https://caitemis-art.tumblr.com/), <ElGian> |
 | 713 | Avalugg | baronessfaron | [Noivern](https://twitter.com/notarealnoivern) |
 | 713 | Avalugg (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Noivern](https://twitter.com/notarealnoivern) |
+| 225 | Delibird | [CHUNSOFT](https://www.spike-chunsoft.com/), [G〜](https://bsky.app/profile/justtr4sh.pmd.social), [FlowerSnek](https://twitter.com/EthanLac13) | [CHUNSOFT](https://www.spike-chunsoft.com/), C_Pariah |
+| 225 | Delibird (shiny) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) | Lovi, C_Pariah, [Morei](https://bsky.app/profile/murpia57.bsky.social) |
+| 234 | Stantler | [CHUNSOFT](https://www.spike-chunsoft.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/), [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 234 | Stantler (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 899 | Wyrdeer | VOID | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 899 | Wyrdeer (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 582 | Vanillite | baronessfaron | NOLASMOR |
+| 582 | Vanillite (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | NOLASMOR |
+| 583 | Vanillish | JFain | [mucrush](https://www.deviantart.com/mucrush), Emboarger, [Emmuffin](https://twitter.com/Ernmuffin) |
+| 583 | Vanillish (shiny) | ShyStarryRain | [Emmuffin](https://twitter.com/Ernmuffin) |
+| 584 | Vanilluxe | baronessfaron | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 584 | Vanilluxe (shiny) | [Keldaan](https://github.com/keldaan-ag) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
+| 875 | Eiscue | baronessfaron | baronessfaron |
+| 875 | Eiscue (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Caitemis](https://caitemis-art.tumblr.com/), ◥θ┴θ◤ |
+| 875 | Eiscue (Noice) | [Emmuffin](https://twitter.com/Ernmuffin), baronessfaron | — |
+| 875 | Eiscue (Noice, shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | — |
 | 132 | Ditto | [CHUNSOFT](https://www.spike-chunsoft.com/), [Caitemis](https://caitemis-art.tumblr.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/), Anonymous |
 | 132 | Ditto (shiny) | ShyStarryRain | ShyStarryRain |
 | 359 | Absol | [CHUNSOFT](https://www.spike-chunsoft.com/), [Deeshura](https://bsky.app/profile/deeshura.bsky.social), Top_Kec | [CHUNSOFT](https://www.spike-chunsoft.com/), [Emmuffin](https://twitter.com/Ernmuffin), baronessfaron |
@@ -1310,16 +1326,12 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 223 | Remoraid (shiny) | Avery | Avery, [Morei](https://bsky.app/profile/murpia57.bsky.social) |
 | 224 | Octillery | [CHUNSOFT](https://www.spike-chunsoft.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/), Top_Kec |
 | 224 | Octillery (shiny) | [Morei](https://bsky.app/profile/murpia57.bsky.social) | [Emmuffin](https://twitter.com/Ernmuffin), Top_Kec |
-| 225 | Delibird | [CHUNSOFT](https://www.spike-chunsoft.com/), [G〜](https://bsky.app/profile/justtr4sh.pmd.social), [FlowerSnek](https://twitter.com/EthanLac13) | [CHUNSOFT](https://www.spike-chunsoft.com/), C_Pariah |
-| 225 | Delibird (shiny) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) | Lovi, C_Pariah, [Morei](https://bsky.app/profile/murpia57.bsky.social) |
 | 226 | Mantine | [CHUNSOFT](https://www.spike-chunsoft.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/), [Emmuffin](https://twitter.com/Ernmuffin) |
 | 226 | Mantine (shiny) | Prismatic, [Emmuffin](https://twitter.com/Ernmuffin) | [Emmuffin](https://twitter.com/Ernmuffin) |
 | 231 | Phanpy | [CHUNSOFT](https://www.spike-chunsoft.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/) |
 | 231 | Phanpy (shiny) | Prismatic, ShyStarryRain | Prismatic, ShyStarryRain |
 | 232 | Donphan | [CHUNSOFT](https://www.spike-chunsoft.com/), [Emmuffin](https://twitter.com/Ernmuffin) | [CHUNSOFT](https://www.spike-chunsoft.com/), Emboarger, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 232 | Donphan (shiny) | Lovi, [Emmuffin](https://twitter.com/Ernmuffin) | Lovi, Emboarger |
-| 234 | Stantler | [CHUNSOFT](https://www.spike-chunsoft.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/), [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
-| 234 | Stantler (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 238 | Smoochum | [CHUNSOFT](https://www.spike-chunsoft.com/), baronessfaron | [CHUNSOFT](https://www.spike-chunsoft.com/), [Gust](https://twitter.com/Estelaris__) |
 | 238 | Smoochum (shiny) | Lovi, baronessfaron | Lovi, [Morei](https://bsky.app/profile/murpia57.bsky.social) |
 | 241 | Miltank | [CHUNSOFT](https://www.spike-chunsoft.com/) | [CHUNSOFT](https://www.spike-chunsoft.com/), Vex, Emboarger |
@@ -1634,12 +1646,6 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 580 | Ducklett (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Noo](https://artfight.net/~NooNoo_Skidoo) |
 | 581 | Swanna | Katach314 | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 581 | Swanna (shiny) | baronessfaron | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
-| 582 | Vanillite | baronessfaron | NOLASMOR |
-| 582 | Vanillite (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | NOLASMOR |
-| 583 | Vanillish | JFain | [mucrush](https://www.deviantart.com/mucrush), Emboarger, [Emmuffin](https://twitter.com/Ernmuffin) |
-| 583 | Vanillish (shiny) | ShyStarryRain | [Emmuffin](https://twitter.com/Ernmuffin) |
-| 584 | Vanilluxe | baronessfaron | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
-| 584 | Vanilluxe (shiny) | [Keldaan](https://github.com/keldaan-ag) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 585 | Deerling | baronessfaron | baronessfaron, [Emmuffin](https://twitter.com/Ernmuffin) |
 | 585 | Deerling (shiny) | baronessfaron | [Emmuffin](https://twitter.com/Ernmuffin) |
 | 586 | Sawsbuck | baronessfaron | baronessfaron |
@@ -1828,12 +1834,8 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 869 | Alcremie (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Emmuffin](https://twitter.com/Ernmuffin) |
 | 871 | Pincurchin | [Michael12](https://www.deviantart.com/michael12dz), Shadowcrafts | [Emmuffin](https://twitter.com/Ernmuffin) |
 | 871 | Pincurchin (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Emmuffin](https://twitter.com/Ernmuffin) |
-| 875 | Eiscue | baronessfaron | baronessfaron |
-| 875 | Eiscue (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Caitemis](https://caitemis-art.tumblr.com/), ◥θ┴θ◤ |
 | 876 | Indeedee | JFain | [Emmuffin](https://twitter.com/Ernmuffin) |
 | 876 | Indeedee (shiny) | ShyStarryRain | [Emmuffin](https://twitter.com/Ernmuffin) |
-| 899 | Wyrdeer | VOID | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
-| 899 | Wyrdeer (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 901 | Ursaluna | [Emmuffin](https://twitter.com/Ernmuffin), baronessfaron | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 901 | Ursaluna (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 902 | Basculegion | [Soulja](https://twitter.com/OlSoulja) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |

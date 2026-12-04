@@ -77344,6 +77344,90 @@
         "bodyH": 32,
         "footY": 4
       }
+    },
+    "forms": {
+      "noice": {
+        "anims": {
+          "Walk": {
+            "frameWidth": 24,
+            "frameHeight": 56,
+            "durations": [
+              8,
+              8,
+              8,
+              8
+            ]
+          },
+          "Idle": {
+            "frameWidth": 24,
+            "frameHeight": 64,
+            "durations": [
+              30,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              2
+            ]
+          },
+          "Hurt": {
+            "frameWidth": 32,
+            "frameHeight": 64,
+            "durations": [
+              2,
+              8
+            ]
+          }
+        },
+        "body": {
+          "bodyW": 15,
+          "bodyH": 32,
+          "footY": 4
+        },
+        "shiny": {
+          "anims": {
+            "Walk": {
+              "frameWidth": 24,
+              "frameHeight": 56,
+              "durations": [
+                8,
+                8,
+                8,
+                8
+              ]
+            },
+            "Idle": {
+              "frameWidth": 24,
+              "frameHeight": 64,
+              "durations": [
+                30,
+                2,
+                3,
+                3,
+                3,
+                3,
+                3,
+                2
+              ]
+            },
+            "Hurt": {
+              "frameWidth": 32,
+              "frameHeight": 64,
+              "durations": [
+                2,
+                8
+              ]
+            }
+          },
+          "body": {
+            "bodyW": 15,
+            "bodyH": 32,
+            "footY": 4
+          }
+        }
+      }
     }
   },
   "876": {

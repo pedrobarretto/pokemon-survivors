@@ -9,6 +9,8 @@ import { gaKitADeltas } from './gaKitARules'
 import { rocketKitDeltas } from './rocketKitRules'
 import { megaKitBDeltas } from './megaKitBRules'
 import { winterKitBDeltas } from './winterKitBRules'
+import { winterKitADeltas } from './winterKitARules'
+import { winterKitAEvolves } from './winterKitASystem'
 import { rocketEvolves } from './rocketKitSystem'
 import { variantDeltas } from './shadow'
 import type { Rng } from '../engine/rng'
@@ -318,6 +320,7 @@ export const recomputeStats = (g: Game) => {
     ...kitMADeltas(p.kitMA),
     ...megaKitBDeltas(p.megaB),
     ...winterKitBDeltas(p.kitWB, p.stage),
+    ...winterKitADeltas(p.kitWA, p.stage),
     ...variantDeltas(p.variant),
   ])
   // A held evolution (no item for any branch yet) is as strong as with an Everstone.
@@ -450,5 +453,6 @@ export const pendingEvolution = (g: Game) => {
   // The Arena evolves at its format's own levels (`FormatRules.evolveAt`).
   const at = p.versus && g.versus ? versusEvolveAt(g.versus, p.stage) : stage.evolveAt
   // Gimmighoul's line evolves on its coins too (`rocketEvolves`).
-  return (at !== undefined && p.level >= at) || rocketEvolves(p) ? { from: stage.dex, to: next.dex } : null
+  // Stantler grows into Wyrdeer on Psyshield Bash's KOs too (`winterKitAEvolves`).
+  return (at !== undefined && p.level >= at) || rocketEvolves(p) || winterKitAEvolves(p) ? { from: stage.dex, to: next.dex } : null
 }

@@ -46,6 +46,7 @@ import { knockOut, strikeAvatar, tickAvatar, wildDown } from './versusCombat'
 import { seasonKitBlocks, seasonKitHolds, seasonKitHurt, seasonKitKill } from './seasonOneKitSystem'
 import { kitBBlocks, kitBHurt, kitBKill } from './gaKitBSystem'
 import { winterKitBHurt } from './winterKitBSystem'
+import { winterKitABlocks, winterKitAKill } from './winterKitASystem'
 import { kitMAHit } from './gaKitMASystem'
 import { kitSCHurt, kitSCKill } from './scKitSystem'
 import { kitHHurt, kitHKill } from './gaHookSystem'
@@ -247,6 +248,7 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
   gaKitAKill(g, e)
   rocketKitKill(g, e)
   kitHKill(g)
+  winterKitAKill(g, source)
   const big = e.boss || e.shiny
   burst(g, e.x, e.y - e.radius, { colors: ['#ffffff', '#f8f8c8', '#c8d8f8'], count: big ? 60 : 8, speed: big ? 160 : 70, ttl: 0.45 })
   g.events.push({ kind: 'kill', boss: e.boss })
@@ -333,6 +335,7 @@ export const hurtPlayer = (
   if (g.coop !== null && !inPlay(p)) return
   if (p.guard) return guardHit(g, p.guard, from)
   if (seasonKitBlocks(g) || kitBBlocks(g)) return
+  if (winterKitABlocks(g)) return
   if (from && blinded(g, from)) return
   const taken = abilityTakes(g, amount, types, hit, from)
   if (taken === null) return
