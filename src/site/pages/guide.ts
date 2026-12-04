@@ -23,7 +23,7 @@ import { BOT_PAY, FURNITURE_GAMES, MINIGAME_DAILY, MINIGAME_IDS, MINIGAMES, type
 import { BASE_GRID } from '../../data/realmMap'
 import { BASE_MAX_ITEMS } from '../../data/secretBases'
 import { REALM, REALM_CITIES } from '../../net/realm'
-import { AWAKEN_AT, LEGEND_IDS, legendFestival, LEGENDS, type LegendId } from '../../data/legends'
+import { AWAKEN_AT, legendFestival, LEGENDS, type LegendId } from '../../data/legends'
 import { legendSource } from '../../game/capture'
 import { isOwnWayShiny, OWN_WAY_SHINIES } from '../../data/ownWayShinies'
 import { WAVE_LEGEND_SHINY } from '../../data/legendBosses'
@@ -59,7 +59,7 @@ import { MESSAGES } from '../../i18n/messages'
 import { SITE_MESSAGES, type SiteMessages } from '../../i18n/site'
 import { html, type Child, type Html } from '../html'
 import { layout } from '../layout'
-import { clock, gameDex, pokedex, secretMoves, siteFamilies, slugOf } from '../pokedex'
+import { clock, gameDex, pokedex, secretMoves, siteFamilies, siteLegends, slugOf } from '../pokedex'
 import { ROUTES } from '../routes'
 import { bossAttacks, dexHref, ownShinyNote, patternText, traitText, typeBadge } from './pokedex'
 
@@ -393,7 +393,8 @@ const legends = (locale: Locale, m: SiteMessages) => {
   const need: Partial<Record<LegendId, string>> = g.need
   const capture = (id: LegendId) => need[id] ?? g.wins(LEGENDS[id].unlock.wins)
   const pathWhere: Partial<Record<LegendId, string>> = g.pathWhere
-  const shown = LEGEND_IDS.filter((id) => !legendFestival(id))
+  // A secret event legend (Kyurem) joins with the first build on or after its reveal, and its note with it.
+  const shown = siteLegends().filter((id) => !legendFestival(id))
   const rows = shown.map((id) => [
     legendName(locale, id),
     pathWhere[id] ?? g.where[legendSource(id)],
@@ -410,6 +411,7 @@ const legends = (locale: Locale, m: SiteMessages) => {
   return html`${paragraphs(g.paragraphs({ count: shown.length, awaken: AWAKEN_AT }))}
     ${table([g.legendHead, g.whereHead, g.winsHead, g.innateHead, g.opensHead], rows)}
     <p>${g.eventNote}</p>
+    ${shown.includes('kyurem') ? html`<p>${g.eventNoteChristmas}</p>` : ''}
     <p>${g.ownShiny}</p>
     <ul class="list">${OWN_WAY.map((id) => html`<li>${ownShinyNote(id, locale)}</li>`)}</ul>
     <p>${g.roamShiny(Math.round(1 / WAVE_LEGEND_SHINY))}</p>

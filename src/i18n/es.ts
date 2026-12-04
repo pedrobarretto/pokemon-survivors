@@ -36,6 +36,7 @@ import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -2983,6 +2984,7 @@ export const es: Messages = {
         phases: ['¡Darkrai lanza *Dark Void*! Esquiva las esferas o te quedarás dormido.', '¡La *pesadilla* lo invade todo! Solo el Darkrai verdadero siente tus golpes.'],
         cues: { lunarWing: '¡*Cresselia* cruza el cielo y rompe la pesadilla con *Lunar Wing*!' },
       },
+      kyurem: KYUREM_WORDS.es.domain,
     },
     pairName: (a: string, b: string) => `${a} y ${b}`,
     pairDown: (down: string, survivor: string) => `¡*${down}* cayó! *${survivor}* está furioso: ¡derríbalo antes de que cure a su pareja!`,
@@ -3370,6 +3372,7 @@ export const es: Messages = {
     ...QUEST_WORDS.es.moves,
     ...MYTHICAL_WORDS.es.moves,
     ...REGIS_FORCES_WORDS.es.moves,
+    ...KYUREM_WORDS.es.moves,
     leechSeed: {
       description: 'Lanza semillas a los enemigos más cercanos. La semilla absorbe PS con el tiempo y te cura la mitad (hasta el 10% de los PS máximos por segundo); cuando el enemigo es derrotado, salta a otros dos.',
       upgrades: [
@@ -5973,6 +5976,7 @@ export const es: Messages = {
     deoxys: 'Virus del espacio. Su especial cambia de Forma.',
     arceus: 'El dios. Su tipo cambia con cada bioma.',
     darkrai: 'Pesadilla. Duerme a las multitudes y las hiere en sueños.',
+    kyurem: KYUREM_WORDS.es.blurbs.kyurem,
     cresselia: 'Luna creciente. Cuchillas que vuelven y una luna llena que cura.',
     terapagos: TERA_WORDS.es.blurb,
   },

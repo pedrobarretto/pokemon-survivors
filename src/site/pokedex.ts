@@ -12,7 +12,7 @@ import { HATCHLING_IDS, PLAYABLE, type HatchlingId, type PlayableId } from '../d
 import { STARTER_IDS, type Region, type StarterId } from '../data/starters'
 import { dexRegionOf, NATIONAL_LAST, regionOf, SHEETLESS, type DexRegion } from '../data/nationalDex'
 import { inDexGoal } from '../game/dexRegions'
-import { brasiliaDay } from '../game/day'
+import { brasiliaDay, type DayKey } from '../game/day'
 import { familySecret, secretFamilyDex } from '../game/eventFamilies'
 import type { PokeType } from '../data/types'
 import { isRiftLegend, RIFT, type RiftLegend } from '../data/rifts'
@@ -29,7 +29,8 @@ import { WINTER_BOSS } from '../data/winterBosses'
 import { SPECIAL_COMPANION_IDS, SPECIAL_COMPANIONS, type SpecialCompanionId } from '../data/companions'
 import { TAILOR } from '../data/visitors'
 import { isUltraBeast, WORMHOLE } from '../data/ultraBeasts'
-import { EVENT_LEGENDS, eggLegend, giftLegend, LEGEND_IDS, LEGENDS, legendFestival, PATH_LEGENDS, type LegendId, type LegendUnlock } from '../data/legends'
+import { eventRevealed, secretDex } from '../game/eventLegends'
+import { EVENT_LEGENDS, eggLegend, giftLegend, LEGEND_IDS, legendEvent, LEGENDS, legendFestival, PATH_LEGENDS, type LegendEvent, type LegendId, type LegendUnlock } from '../data/legends'
 import { ZERAORA } from '../data/mythicals'
 import { COSMOG_DEX, PATH_FORMS, REGIGIGAS } from '../data/legendPaths'
 import { nationalDex } from '../data/regionalForms'
@@ -216,10 +217,10 @@ const byDex = (a: DexEntry, b: DexEntry) => nationalDex(a.dex) - nationalDex(b.d
  * so exactly what the save may hold (`GAME_SPECIES`). The Pokédex screen, the
  * Caixa do PC, the Trainer Card and the profile count these. Egg families that
  * also roam the horde get one card, the playable one; a night boss shares its
- * species' card. `secret` species have no card yet (a secret event family
- * before the day it comes out, `secretFamilyDex`): today's by the clock when not
- * given, which is the build's day for the site; the game passes its own
- * day's (`ui/dexToday.ts`).
+ * species' card. `secret` species have no card yet (`secretSpecies`: an event
+ * legend before its reveal, a secret event family before the day it comes
+ * out): today's by the clock when not given, which is the build's day for the
+ * site; the game passes its own day's (`ui/dexToday.ts`).
  */
 export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[] => {
   const playable = [...STARTER_IDS.flatMap((id) => playableEntries(id, 'starter')), ...HATCHLING_IDS.flatMap((id) => playableEntries(id, 'egg'))]
@@ -228,8 +229,17 @@ export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[]
   return [...playable, ...wild, ...giftEntries(), ...pathEntries(), eventEntry()].filter((e) => !secret.has(e.dex)).sort(byDex)
 }
 
-/** The species still secret today, by the clock (`secretFamilyDex`). */
-export const secretToday = () => secretFamilyDex(brasiliaDay(new Date()))
+/** The species still secret on `day`: a secret event legend's before its reveal (`secretDex`) and a secret event family's before the day it comes out (`secretFamilyDex`). */
+export const secretSpecies = (day: DayKey): ReadonlySet<number> => new Set([...secretDex(day), ...secretFamilyDex(day)])
+
+/** The species still secret today, by the clock (`secretSpecies`). */
+export const secretToday = () => secretSpecies(brasiliaDay(new Date()))
+
+/** The legends the site may name today, by the clock (the build's day): every one but an event legend still secret (`eventRevealed`). */
+export const siteLegends = (): readonly LegendId[] => {
+  const today = brasiliaDay(new Date())
+  return LEGEND_IDS.filter((id) => eventRevealed(id, today))
+}
 
 /** The families the site may name today, by the clock (the build's day): every one but a secret one not out yet (`familySecret`). */
 export const siteFamilies = (): ReadonlyArray<StarterId | HatchlingId> => {
@@ -237,10 +247,13 @@ export const siteFamilies = (): ReadonlyArray<StarterId | HatchlingId> => {
   return [...STARTER_IDS, ...HATCHLING_IDS.filter((id) => !familySecret(id, today))]
 }
 
-/** The signature moves of the families still secret today: the site's lists of moves leave them out too. */
+/** The signature moves of the families and the legends still secret today: the site's lists of moves leave them out too. */
 export const secretMoves = (): ReadonlySet<string> => {
   const today = brasiliaDay(new Date())
-  return new Set(HATCHLING_IDS.filter((id) => familySecret(id, today)).map((id) => PLAYABLE[id].signature))
+  return new Set([
+    ...HATCHLING_IDS.filter((id) => familySecret(id, today)).map((id) => PLAYABLE[id].signature),
+    ...LEGEND_IDS.filter((id) => !eventRevealed(id, today)).map((id) => LEGENDS[id].signature),
+  ])
 }
 
 /**
@@ -316,8 +329,8 @@ export type Appearance =
   | { kind: 'trio'; at: number; trio: TrioId }
   /** Waits behind a legendary rift, which first opens at `from`. */
   | { kind: 'rift'; from: number }
-  /** An event legend (`EVENT_LEGENDS`): its event's rift may take a rift's place in a haunted run, from `from`. */
-  | { kind: 'eventRift'; from: number }
+  /** An event legend (`EVENT_LEGENDS`): its event's rift may take a rift's place in a run of that `event` (a haunted run, a Christmas run), from `from`. */
+  | { kind: 'eventRift'; from: number; event: LegendEvent }
   /** A Tera Raid's giant (`RAID_BOSSES`), in a den from `from`; `stellar` for Terapagos, the weekends' 7★ raid of the day. */
   | { kind: 'raid'; from: number; stellar: boolean }
   /** An Ultra Beast (`data/ultraBeasts.ts`): its Ultra Wormhole opens once a solo run, at `at`. */
@@ -354,7 +367,7 @@ export type Appearance =
  * of its tier (contiguous stages merged), the swarms (flyers only) and rings of
  * its tier or naming it, its boss events (a night boss's haunted slot too), rifts, the reaper, places and summons.
  */
-export const appearances = (id: EnemyId): Appearance[] => {
+export const appearances = (id: EnemyId, secret: ReadonlySet<number> = secretToday()): Appearance[] => {
   const def: EnemyDef = ENEMIES[id]
   const windows = STAGES.reduce<Array<{ kind: 'horde'; from: number; until: number }>>((acc, stage, i) => {
     if (def.tier === undefined || !stage.cast.includes(def.tier)) return acc
@@ -379,9 +392,9 @@ export const appearances = (id: EnemyId): Appearance[] => {
     if (e.tier !== def.tier || (e.kind === 'swarm' && !def.types.includes('flying'))) return []
     return [{ kind: e.kind, at: e.at, count: e.count }]
   })
-  const event = EVENT_LEGENDS.some((l) => l === id)
+  const event = EVENT_LEGENDS.find((l) => l === id)
   const rift: Appearance[] = event
-    ? [{ kind: 'eventRift', from: RIFT.slots[0] }]
+    ? [{ kind: 'eventRift', from: RIFT.slots[0], event: legendEvent(event) ?? 'halloween' }]
     : isUltraBeast(id)
       ? [{ kind: 'wormhole', at: WORMHOLE.at + RIFT.omenTime }]
       : isRiftLegend(id)
@@ -408,8 +421,9 @@ export const appearances = (id: EnemyId): Appearance[] => {
   const summoned = (Object.keys(SUMMONS) as Array<keyof typeof SUMMONS>)
     .filter((by) => SUMMONS[by].includes(id))
     .map((by): Appearance => ({ kind: 'summoned', by }))
+  // A secret legend's domain (Kyurem's, before its reveal) names nobody yet.
   const retinue = (Object.keys(DOMAINS) as RiftLegend[])
-    .filter((by) => domainCast(by).includes(id))
+    .filter((by) => !secret.has(ENEMIES[by].dex) && domainCast(by).includes(id))
     .map((by): Appearance => ({ kind: 'retinue', by }))
   // The legends met on the open map, and the ones Hoopa's rings bring back.
   const quest: Appearance[] = [
@@ -464,8 +478,9 @@ export const dexPages = (): readonly DexPage[] => {
     const stage = (e: DexEntry) => (e.source.kind === 'starter' ? e.source.stage : 0)
     return { kind: 'family', id, slug: slugOf(PLAYABLE[id].line[0].name), entries: own.sort((a, b) => stage(a) - stage(b) || a.dex - b.dex) }
   })
-  // A festival legend (Cresselia) is a surprise for now: its page comes with its festival's announcement.
-  const legends = LEGEND_IDS.filter((id) => !legendFestival(id)).map((id): DexPage => {
+  // A festival legend (Cresselia) is a surprise for now: its page comes with its festival's announcement. A secret event legend's (Kyurem) comes with the first build on or after its reveal.
+  const today = brasiliaDay(new Date())
+  const legends = LEGEND_IDS.filter((id) => !legendFestival(id) && eventRevealed(id, today)).map((id): DexPage => {
     const entry = entries.find((e) => ((e.source.kind === 'wild' || e.source.kind === 'gift') && e.source.id === id) || (e.source.kind === 'path' && e.source.legend === id && e.dex === LEGENDS[id].line[0].dex))
     if (!entry) throw new Error(`No Pokédex entry for legend ${id}`)
     // A path legend's page shows its forms of other species too (Urshifu, Melmetal).

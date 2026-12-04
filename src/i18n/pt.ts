@@ -37,6 +37,7 @@ import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -3355,6 +3356,7 @@ export const pt = {
         phases: ['Darkrai lança o *Dark Void*! Desvie das esferas ou você vai dormir.', 'O *pesadelo* toma conta! Só o Darkrai verdadeiro sente os golpes.'],
         cues: { lunarWing: '*Cresselia* cruza o céu e quebra o pesadelo com a *Lunar Wing*!' },
       },
+      kyurem: KYUREM_WORDS.pt.domain,
     } satisfies Partial<Record<RiftLegend, DomainLines>>,
     /** A pair fighting as one (Latias and Latios), and a boss's barrier (Deoxys's Defense Forme). */
     pairName: (a: string, b: string) => `${a} & ${b}`,
@@ -3763,6 +3765,7 @@ export const pt = {
     ...QUEST_WORDS.pt.moves,
     ...MYTHICAL_WORDS.pt.moves,
     ...REGIS_FORCES_WORDS.pt.moves,
+    ...KYUREM_WORDS.pt.moves,
     leechSeed: {
       description: 'Arremessa sementes nos inimigos mais próximos. A semente suga HP com o tempo e cura você em metade disso (até 10% do HP máximo por segundo); quando o inimigo cai, ela pula para dois vizinhos.',
       upgrades: [
@@ -6366,6 +6369,7 @@ export const pt = {
     deoxys: 'Vírus do espaço. O especial troca de Forma.',
     arceus: 'O deus. Seu tipo muda com cada bioma.',
     darkrai: 'Pesadelo. Adormece multidões e as fere em sonho.',
+    kyurem: KYUREM_WORDS.pt.blurbs.kyurem,
     cresselia: 'Lua crescente. Lâminas que voltam e uma lua cheia que cura.',
     terapagos: TERA_WORDS.pt.blurb,
   },

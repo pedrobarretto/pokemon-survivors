@@ -3,11 +3,11 @@ import { CHANGELOG } from './changelog'
 import { SITE_PAGES, sitemap } from '.'
 import { LOCALE_IDS } from '../i18n'
 import { absolute, HREFLANG, ROUTE_IDS, ROUTES } from './routes'
-import { dexPages, slugOf } from './pokedex'
+import { dexPages, siteLegends, slugOf } from './pokedex'
 import { HATCHLING_IDS, PLAYABLE } from '../data/hatchlings'
 import { brasiliaDay } from '../game/day'
 import { familySecret } from '../game/eventFamilies'
-import { FESTIVAL_LEGENDS, LEGEND_IDS } from '../data/legends'
+import { legendFestival } from '../data/legends'
 
 describe('site pages', () => {
   it('render with their own canonical and hreflang links to every language', () => {
@@ -48,7 +48,8 @@ describe('site pages', () => {
 
   it('give every playable family and every legend a page of its own (the festival ones once revealed), under its own path', () => {
     const pages = dexPages()
-    expect(pages.filter((p) => p.kind === 'legend')).toHaveLength(LEGEND_IDS.length - FESTIVAL_LEGENDS.length)
+    // A secret event legend (Kyurem) has no page before its reveal: the legends the site names today (`siteLegends`).
+    expect(pages.filter((p) => p.kind === 'legend')).toHaveLength(siteLegends().filter((id) => !legendFestival(id)).length)
     expect(new Set(pages.map((p) => p.slug)).size).toBe(pages.length)
     for (const p of pages) expect(p.entries.length, p.slug).toBeGreaterThan(0)
   })

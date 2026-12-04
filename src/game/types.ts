@@ -76,6 +76,7 @@ import type { LegendaryVisual4 } from './legendaryMoves4'
 import type { LegendaryVisual5 } from './legendaryMoves5'
 import type { OgerponMask } from '../data/mythicals'
 import type { LegendaryVisual6 } from './legendaryMoves6'
+import type { LegendaryVisual7 } from './legendaryMoves7'
 import type { QuestState } from './quests'
 import type { RushState } from './rush'
 import type { RoamMoment } from './roamers'
@@ -467,6 +468,8 @@ export type Visual =
   | LegendaryVisual5
   /** Legendary moves, sixth batch (`legendaryMoves6.ts`), drawn by `render/legendaryFx6.ts`. */
   | LegendaryVisual6
+  /** Legendary moves, seventh batch (`legendaryMoves7.ts`), drawn by `render/legendaryFx7.ts`. */
+  | LegendaryVisual7
   /** Temporada 1's mechanic families, drawn by `render/seasonOneKitFx.ts`. */
   | 'kitCross' | 'kitClaw' | 'dragonPulse' | 'slime' | 'waterPulse' | 'miceBite' | 'auraWheel' | 'zenOrb' | 'commandSlam' | 'orderUp'
   /** The second batch's families (`gaKitBMoves.ts`, `gaKitBSystem.ts`), drawn by `render/gaKitBFx.ts`; `kitBHit` is a kit's unseen hitbox. */

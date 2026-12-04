@@ -36,6 +36,7 @@ import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -2979,6 +2980,7 @@ export const zh: Messages = {
         phases: ['Darkrai 施放*Dark Void*！閃開黑球，否則你會睡著。', '*惡夢*籠罩一切！只有真正的 Darkrai 會受到攻擊。'],
         cues: { lunarWing: '*Cresselia* 劃過天空，用*Lunar Wing*打破了惡夢！' },
       },
+      kyurem: KYUREM_WORDS.zh.domain,
     },
     pairName: (a: string, b: string) => `${a} & ${b}`,
     pairDown: (down: string, survivor: string) => `*${down}*倒下了！*${survivor}*憤怒了：在牠治好夥伴之前擊倒牠！`,
@@ -3365,6 +3367,7 @@ export const zh: Messages = {
     ...QUEST_WORDS.zh.moves,
     ...MYTHICAL_WORDS.zh.moves,
     ...REGIS_FORCES_WORDS.zh.moves,
+    ...KYUREM_WORDS.zh.moves,
     leechSeed: {
       description: '向最近的敵人拋出種子。種子會隨時間吸取HP，並以其一半回復你（每秒最多回復最大HP的10%）；敵人倒下時，種子會跳到附近的兩個敵人身上。',
       upgrades: [
@@ -5967,6 +5970,7 @@ export const zh: Messages = {
     deoxys: '太空病毒。必殺技能切換形態。',
     arceus: '神。屬性隨每個區域而改變。',
     darkrai: '惡夢。讓敵群沉睡，並在夢中傷害它們。',
+    kyurem: KYUREM_WORDS.zh.blurbs.kyurem,
     cresselia: '新月。會飛回的月刃與治癒的滿月。',
     terapagos: TERA_WORDS.zh.blurb,
   },

@@ -57399,6 +57399,79 @@
       "therian"
     ]
   },
+  "646": {
+    "anims": {
+      "Walk": {
+        "frameWidth": 80,
+        "frameHeight": 80,
+        "durations": [
+          10,
+          12,
+          10,
+          12
+        ]
+      },
+      "Idle": {
+        "frameWidth": 80,
+        "frameHeight": 80,
+        "durations": [
+          40,
+          30
+        ]
+      },
+      "Hurt": {
+        "frameWidth": 96,
+        "frameHeight": 112,
+        "durations": [
+          2,
+          8
+        ]
+      }
+    },
+    "portrait": true,
+    "body": {
+      "bodyW": 48,
+      "bodyH": 51,
+      "footY": 16
+    },
+    "cry": true,
+    "shiny": {
+      "anims": {
+        "Walk": {
+          "frameWidth": 80,
+          "frameHeight": 80,
+          "durations": [
+            10,
+            12,
+            10,
+            12
+          ]
+        },
+        "Idle": {
+          "frameWidth": 80,
+          "frameHeight": 80,
+          "durations": [
+            40,
+            30
+          ]
+        },
+        "Hurt": {
+          "frameWidth": 96,
+          "frameHeight": 112,
+          "durations": [
+            2,
+            8
+          ]
+        }
+      },
+      "portrait": true,
+      "body": {
+        "bodyW": 48,
+        "bodyH": 51,
+        "footY": 16
+      }
+    }
+  },
   "647": {
     "anims": {
       "Walk": {
