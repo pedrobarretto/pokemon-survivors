@@ -137,8 +137,8 @@ describe('the Caça da Nevasca', () => {
   const hunting = (n: number): Save => ({ ...EMPTY_SAVE, christmas: { ...NO_CHRISTMAS, hunted: beaten(n) } })
 
   it("pays presents for each winter boss's first defeat, once", () => {
-    const once = recordBlizzardHunt({ presents: 10, spent: 4, hunted: [] }, [WINTER_BOSSES[2]!, WINTER_BOSSES[0]!, WINTER_BOSSES[2]!])
-    expect(once).toEqual({ presents: 10 + 2 * WINTER_BOSS.hunt.presents, spent: 4, hunted: [WINTER_BOSSES[0], WINTER_BOSSES[2]] })
+    const once = recordBlizzardHunt({ ...NO_CHRISTMAS, presents: 10, spent: 4 }, [WINTER_BOSSES[2]!, WINTER_BOSSES[0]!, WINTER_BOSSES[2]!])
+    expect(once).toEqual({ ...NO_CHRISTMAS, presents: 10 + 2 * WINTER_BOSS.hunt.presents, spent: 4, hunted: [WINTER_BOSSES[0], WINTER_BOSSES[2]] })
     expect(recordBlizzardHunt(once, [WINTER_BOSSES[0]!])).toBe(once)
     // Delibird Noel, the night's guest and anyone else aren't on the checklist.
     expect(recordBlizzardHunt(once, [WINTER_BOSS.santa.enemy, WINTER_BOSS.bundle.enemy, 'onix'])).toBe(once)
@@ -161,8 +161,8 @@ describe('the Caça da Nevasca', () => {
   })
 
   it('keeps the checklist through a parse and a merge', () => {
-    expect(parseChristmas({ presents: 4, spent: 0, hunted: [WINTER_BOSSES[1], 'onix', WINTER_BOSS.santa.enemy, 7, WINTER_BOSSES[1]] })).toEqual({ presents: 4, spent: 0, hunted: [WINTER_BOSSES[1]] })
-    expect(mergeChristmas({ presents: 5, spent: 0, hunted: beaten(1) }, { presents: 3, spent: 0, hunted: [WINTER_BOSSES[3]!] }).hunted).toEqual([WINTER_BOSSES[0], WINTER_BOSSES[3]])
+    expect(parseChristmas({ presents: 4, spent: 0, hunted: [WINTER_BOSSES[1], 'onix', WINTER_BOSS.santa.enemy, 7, WINTER_BOSSES[1]] })).toEqual({ ...NO_CHRISTMAS, presents: 4, hunted: [WINTER_BOSSES[1]] })
+    expect(mergeChristmas({ ...NO_CHRISTMAS, presents: 5, hunted: beaten(1) }, { ...NO_CHRISTMAS, presents: 3, hunted: [WINTER_BOSSES[3]!] }).hunted).toEqual([WINTER_BOSSES[0], WINTER_BOSSES[3]])
   })
 
   it('shows from the second week through the grace, never before', () => {
