@@ -17,8 +17,8 @@ const NO_SECRET: ReadonlySet<number> = new Set()
 /** The static pages' copy and `llms.txt`, which state the Pokédex's numbers in words. */
 const STATIC_COPY: Record<string, string> = import.meta.glob(['/index.html', '/en/index.html', '/es/index.html', '/fr/index.html', '/zh-tw/index.html', '/public/llms.txt'], { query: '?raw', import: 'default', eager: true })
 
-/** The day the static copy's Pokédex numbers were last written for: bump it with the copy (from Natal 2026's second week Kyurem counts, after its Christmas Night Iron Bundle does). */
-const COPY_DAY = '2026-12-04'
+/** The day the static copy's Pokédex numbers were last written for (Natal 2026's opening): bump it with the copy (from Natal 2026's second week Kyurem counts, after its Christmas Night Iron Bundle does). */
+const COPY_DAY = '2026-12-12'
 
 describe('pokedex', () => {
   it("keeps the in-game Pokédex to exactly the species the save may hold (`GAME_SPECIES`), gift-only companions out", () => {
