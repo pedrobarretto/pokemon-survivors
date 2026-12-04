@@ -4,6 +4,8 @@ import { hash2 } from '../engine/rng'
 import { BASE_GRID, BASE_ROOM, CORNER_STAIRS, REALM_ROOMS, type Point, type Shape, type TownRoomId } from '../data/realmMap'
 import type { BaseExterior } from '../data/secretBases'
 import type { Piece } from './plaza'
+import { winterArt, winterArtCount } from './realmNatalArt'
+import { drawWinterGround } from './realmNatalGround'
 import { ENTRANCE_ART, TOWN_ART, TOWN_FPS, TOWN_FRAMES, TOWN_LAYOUT, type Host, type Prop, type Surface, type TownArt } from './realmLayout'
 import { drawPokemon, loadSpecies, loadedSprites } from './sprites'
 
@@ -37,7 +39,7 @@ const shades = (...hexes: string[]) => hexes.map(rgb)
 /* ---------------- Art ---------------- */
 
 /** A loaded PNG and the box of its painted pixels, so a piece stands on its real feet whatever padding the image has. */
-type Art = { img: HTMLImageElement; minX: number; maxY: number; w: number; h: number; minY: number }
+type Art = { img: CanvasImageSource & { width: number; height: number }; minX: number; maxY: number; w: number; h: number; minY: number }
 const arts = new Map<TownArt, Art>()
 let loading = false
 
@@ -72,6 +74,12 @@ const loadArt = (id: TownArt, tries = 3) => {
     else if (tries > 1) setTimeout(() => loadArt(id, tries - 1), 5000)
   }
   void img.decode().then(landed, landed)
+}
+
+/** The art piece `id` shows: Natal's winter twin while it's up (`render/realmNatalArt.ts`), else its own. */
+const shown = (id: TownArt): Art | undefined => {
+  const art = arts.get(id)
+  return art && (winterArt(id, art) ?? art)
 }
 
 /** An exterior's entrance PNG (the grove's centerpiece), for the base editor's exterior picker. */
@@ -473,6 +481,12 @@ const paintRoom = (room: TownRoomId) => {
 
 const grounds = canvasCache<TownRoomId, ReturnType<typeof paintRoom>>()
 
+/** What each pixel of a room's ground is made of (`kinds` names the values), for what's painted over it: Natal's snow (`render/realmNatalGround.ts`). */
+const groundMap = (room: TownRoomId) => {
+  const { w, h } = REALM_ROOMS[room]
+  return { w, h, mat: materials(w, h, TOWN_LAYOUT[room].ground), kinds: M, indoor: TOWN_LAYOUT[room].indoor }
+}
+
 const groundOf = (room: TownRoomId) => {
   let g = grounds.get(room)
   if (!g) grounds.set(room, (g = paintRoom(room)))
@@ -783,11 +797,12 @@ export const drawTownGround = (ctx: CanvasRenderingContext2D, room: TownRoomId, 
   loadTownArt()
   const g = groundOf(room)
   ctx.drawImage(g.canvas, -Math.round(camX), -Math.round(camY))
+  drawWinterGround(ctx, room, camX, camY, time, groundMap)
   if (room === 'arcade') drawArcadeLights(ctx, camX, camY, time)
   if (room === 'gameCorner') drawCornerLights(ctx, camX, camY, time)
   for (const p of TOWN_LAYOUT[room].props) {
     const { art: id, x } = resolve(p, exterior)
-    const art = arts.get(id)
+    const art = shown(id)
     if (!art || FLAT.has(id)) continue
     // Mirrored with its piece: a flipped palm's crown leans the other way, and so does its shadow.
     const mask = silhouette(art)
@@ -817,12 +832,13 @@ export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): r
   loadTownArt()
   const key = `${room}:${exterior}`
   const cached = pieceCache.get(key)
-  if (cached?.count === arts.size) return cached.pieces
+  const count = arts.size + winterArtCount()
+  if (cached?.count === count) return cached.pieces
   const pieces = TOWN_LAYOUT[room].props.flatMap((p): Piece[] => {
     const { art: id, x } = resolve(p, exterior)
-    const art = arts.get(id)
+    const art = shown(id)
     if (!art) return []
-    const frames = (TOWN_FRAMES[id] ?? []).map((f) => arts.get(f) ?? art)
+    const frames = (TOWN_FRAMES[id] ?? []).map((f) => shown(f) ?? art)
     // The boat and the towel lie flat: they sort under everyone.
     return [
       {
@@ -844,7 +860,7 @@ export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): r
       },
     })
   }
-  pieceCache.set(key, { count: arts.size, pieces })
+  pieceCache.set(key, { count, pieces })
   return pieces
 }
 

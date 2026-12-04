@@ -884,6 +884,7 @@ export const en: Messages = {
       rocketPrizes: ROCKET_WORDS.en.corner.spots.prizes,
       poster: ROCKET_WORDS.en.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.en.corner.spots.stairs,
+      natalTree: 'Christmas tree',
     },
     use: 'Use',
     pieces: {
@@ -914,8 +915,8 @@ export const en: Messages = {
     prizes: 'Beat records at the cabinets to win trophies for your secret base!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night' },
-      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay' },
+      names: { tide: 'High Tide', storm: 'Berry Storm', tables: 'Table Night', blizzard: 'Blizzard' },
+      perks: { tide: 'Double fishing pay, rarer fish', storm: 'Double arcade pay', tables: 'Double table game pay', blizzard: 'Double pay in the Christmas mini games' },
       go: 'Go',
       starts: (c: string) => `in ${c}`,
       ends: (c: string) => `${c} left`,

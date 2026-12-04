@@ -43,6 +43,8 @@ export type SpotKind =
   | 'poster'
   /** The stairs down to the Rocket Hideout the poster's switch opens (`CORNER_STAIRS`): the screen's own, never in a room's `spots`. */
   | 'hideoutStairs'
+  /** Natal's community tree on the plaza (`data/realmNatal.ts`): the screen's own while the winter is up, never in a room's `spots`. */
+  | 'natalTree'
 
 /** The town's rooms (their shapes are `REALM_ROOMS`). */
 export const TOWN_ROOMS = ['plaza', 'pier', 'cafe', 'trail', 'arcade', 'gameCorner'] as const

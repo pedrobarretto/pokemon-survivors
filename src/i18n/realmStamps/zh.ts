@@ -19,7 +19,7 @@ export const realmBookZh: RealmBookText = {
     roomHidden: (handle) => `@${handle} 找到了一枚隱藏郵票！`,
     hiddenName: '???',
     hiddenDesc: '一枚隱藏郵票。到底要做什麼呢？',
-    groups: { town: '小鎮', social: '訓練家', bases: '基地', games: '小遊戲', events: 'Realm 時光' },
+    groups: { town: '小鎮', social: '訓練家', bases: '基地', games: '小遊戲', events: 'Realm 時光', natal: '聖誕節' },
     tiers: { easy: '簡單', medium: '普通', hard: '困難', extreme: '極限' },
     milestones: {
       at: (n) => `集滿 ${n} 枚郵票`,
@@ -85,6 +85,13 @@ export const realmBookZh: RealmBookText = {
       tableNight: { name: '桌遊之夜', desc: '桌遊時光期間待在咖啡館。' },
       everyHour: { name: '時時刻刻', desc: '參加過三種 Realm 時光。' },
       neverMissed: { name: '從不缺席', desc: '參加了 25 次 Realm 時光。你有專屬座位了。' },
+      natalTree: { name: '圍著聖誕樹', desc: '去看了廣場上的聖誕樹。' },
+      natalTour: { name: '燈火小鎮', desc: '逛遍了佈置好的小鎮每個角落。' },
+      natalSleigh: { name: '準備出發', desc: '近距離看了 Delibird 的雪橇和 Stantler。' },
+      natalBlizzard: { name: '暴風雪中心', desc: '在暴風雪時刻待在小徑上。' },
+      natalCarol: { name: '聖誕頌歌', desc: '對著聖誕樹唱了歌。音準？這可沒人敢保證。' },
+      natalSnom: { name: '有人在嗎？', desc: '找到了躲在小徑雪堆裡的 Snom。' },
+      natalEve: { name: '平安夜', desc: '在聖誕夜站在聖誕樹下。' },
     },
   },
   errands: {
@@ -119,6 +126,9 @@ export const realmBookZh: RealmBookText = {
       say: (n) => `說 ${n} 句快速語句`,
       'emote:wave': () => '揮揮手',
       'emote:heart': () => '送出愛心',
+      'natal:tree': () => '去廣場看聖誕樹',
+      'natal:carol': () => '對著聖誕樹唱歌（音樂表情）',
+      'natal:sleigh': () => '去廣場看 Delibird 的雪橇',
     },
   },
 }

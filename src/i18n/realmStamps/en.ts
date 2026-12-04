@@ -19,7 +19,7 @@ export const realmBookEn: RealmBookText = {
     roomHidden: (handle) => `@${handle} found a hidden Stamp!`,
     hiddenName: '???',
     hiddenDesc: 'A hidden Stamp. What could it take?',
-    groups: { town: 'The town', social: 'Trainers', bases: 'Bases', games: 'Mini games', events: 'Realm Hour' },
+    groups: { town: 'The town', social: 'Trainers', bases: 'Bases', games: 'Mini games', events: 'Realm Hour', natal: 'Christmas' },
     tiers: { easy: 'Easy', medium: 'Medium', hard: 'Hard', extreme: 'Extreme' },
     milestones: {
       at: (n) => `At ${n} Stamps`,
@@ -85,6 +85,13 @@ export const realmBookEn: RealmBookText = {
       tableNight: { name: 'Table Night', desc: 'Was at the café during the Tables Hour.' },
       everyHour: { name: 'Every Hour', desc: 'Showed up for all three kinds of Realm Hour.' },
       neverMissed: { name: 'Never Missed', desc: 'Showed up for 25 Realm Hours. There\'s a chair with your name on it.' },
+      natalTree: { name: 'Round the Tree', desc: "Visited the plaza's Christmas tree." },
+      natalTour: { name: 'Town of Lights', desc: 'Walked through every corner of the decorated town.' },
+      natalSleigh: { name: 'Ready for Takeoff', desc: "Went to see Delibird's sleigh and its Stantler up close." },
+      natalBlizzard: { name: 'Eye of the Blizzard', desc: 'Was on the trail during the Blizzard Hour.' },
+      natalCarol: { name: 'Christmas Carol', desc: 'Sang to the Christmas tree. In tune? Nobody can promise that.' },
+      natalSnom: { name: 'Anybody There?', desc: "Found Snom hiding in the trail's snow." },
+      natalEve: { name: 'Silent Night', desc: 'Stood by the tree on Christmas Night.' },
     },
   },
   errands: {
@@ -119,6 +126,9 @@ export const realmBookEn: RealmBookText = {
       say: (n) => (n === 1 ? 'Say a quick line' : `Say ${n} quick lines`),
       'emote:wave': () => 'Wave at someone',
       'emote:heart': () => 'Send a heart',
+      'natal:tree': () => 'Visit the Christmas tree on the plaza',
+      'natal:carol': () => 'Sing to the Christmas tree (music emote)',
+      'natal:sleigh': () => "Go see Delibird's sleigh on the plaza",
     },
   },
 }

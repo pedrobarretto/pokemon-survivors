@@ -1,5 +1,6 @@
 import { REALM_ROOMS, type Spot } from '../../src/data/realmMap'
 import { REALM_EVENTS, hourAt } from '../../src/data/realmEvents'
+import { NATAL_SLEIGH, NATAL_SNOM, NATAL_TREE, realmNightAt, realmWinterAt } from '../../src/data/realmNatal'
 import { CROWD, DEED_COOLDOWN_MS, type Deed } from '../../src/data/realmStamps'
 import type { RoomKey } from '../../src/net/realm'
 import { DEEDS_EVERY_MS, DEEDS_MAX, type DeedsReport } from '../../src/net/realmRelay'
@@ -40,6 +41,37 @@ const POOL = (REALM_ROOMS.pier.spots as readonly Spot[]).find((s) => s.kind === 
 
 const inLagoon = (t: Trainer) => t.room === 'pier' && POOL !== undefined && Math.hypot(POOL.at.x - t.x, POOL.at.y - t.y) <= POOL.reach
 
+const near = (t: Trainer, at: { x: number; y: number }, reach: number) => Math.hypot(at.x - t.x, at.y - t.y) <= reach
+
+/** A stay by one of Natal's places counts once in this long, however long the trainer stands there. */
+const NATAL_STAY_MS = 10 * 60_000
+
+/**
+ * Natal's deeds of standing somewhere (`data/realmNatal.ts`), while the
+ * town's winter is up: by the community tree (on the Christmas Night too),
+ * by the parked sleigh, by Snom on the trail.
+ */
+const watchNatal = (log: DeedLog, t: Trainer, now: number) => {
+  const note = (deed: Deed) => noteDeed(log, t.identity.userId, deed, now, now + NATAL_STAY_MS)
+  if (t.room === 'plaza') {
+    if (near(t, NATAL_TREE.spot.at, NATAL_TREE.spot.reach)) {
+      note('natal:tree')
+      if (realmNightAt(now)) note('natal:eve')
+    }
+    if (near(t, NATAL_SLEIGH.at, NATAL_SLEIGH.reach)) note('natal:sleigh')
+  } else if (t.room === NATAL_SNOM.room && near(t, NATAL_SNOM.at, NATAL_SNOM.reach)) note('natal:snom')
+}
+
+/** Natal's deed of landing in a town room while its winter is up. */
+export const noteNatalRoom = (log: DeedLog, userId: string, room: keyof typeof REALM_ROOMS, now: number) => {
+  if (realmWinterAt(now)) noteDeed(log, userId, `natal:room:${room}`, now)
+}
+
+/** Natal's carol: the music emote by the community tree, while the town's winter is up. */
+export const noteNatalEmote = (log: DeedLog, t: Trainer, emote: string, now: number) => {
+  if (emote === 'music' && t.room === 'plaza' && realmWinterAt(now) && near(t, NATAL_TREE.spot.at, NATAL_TREE.spot.reach + 12)) noteDeed(log, t.identity.userId, 'natal:carol', now)
+}
+
 /** 3:00 to 3:59 in Brasília (UTC-3 all year), 06:00 UTC. */
 const owlHour = (now: number) => new Date(now).getUTCHours() === 6
 
@@ -52,6 +84,7 @@ const owlHour = (now: number) => new Date(now).getUTCHours() === 6
 export const watchDeeds = (cities: Iterable<City>, log: DeedLog, now: number) => {
   const hour = hourAt(now)
   const owl = owlHour(now)
+  const winter = realmWinterAt(now)
   for (const city of cities) {
     const rooms = new Map<RoomKey, Trainer[]>()
     for (const t of city.trainers.values()) rooms.set(t.room, [...(rooms.get(t.room) ?? []), t])
@@ -68,9 +101,11 @@ export const watchDeeds = (cities: Iterable<City>, log: DeedLog, now: number) =>
         if (here.some((o) => o !== t && o.identity.partner === t.identity.partner)) note('twin')
         if (inLagoon(t)) note('lagoon')
         if (owl) note('owl')
+        if (winter) watchNatal(log, t, now)
         if (hour && room === REALM_EVENTS[hour.kind].room) {
           note(`event:${hour.kind}`, hour.end)
-          note('event', hour.end)
+          // Natal's Nevasca is its own Estampa: the year's count of hours is the usual three's.
+          if (hour.kind !== 'blizzard') note('event', hour.end)
         }
       }
     }

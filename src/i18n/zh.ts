@@ -884,6 +884,7 @@ export const zh: Messages = {
       rocketPrizes: ROCKET_WORDS.zh.corner.spots.prizes,
       poster: ROCKET_WORDS.zh.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.zh.corner.spots.stairs,
+      natalTree: '聖誕樹',
     },
     use: '使用',
     pieces: {
@@ -914,8 +915,8 @@ export const zh: Messages = {
     prizes: '在遊戲機刷新紀錄，贏得獎盃來布置你的秘密基地！',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: '大滿潮', storm: '樹果雨', tables: '桌遊之夜' },
-      perks: { tide: '釣魚雙倍、稀有魚變多', storm: '街機雙倍', tables: '桌遊雙倍' },
+      names: { tide: '大滿潮', storm: '樹果雨', tables: '桌遊之夜', blizzard: '暴風雪' },
+      perks: { tide: '釣魚雙倍、稀有魚變多', storm: '街機雙倍', tables: '桌遊雙倍', blizzard: '聖誕小遊戲雙倍' },
       go: '前往',
       starts: (c: string) => `${c} 後`,
       ends: (c: string) => `剩 ${c}`,

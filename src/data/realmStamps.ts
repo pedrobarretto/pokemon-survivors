@@ -43,7 +43,7 @@ const FEATS = [
   'ludo:untouchable',
   'unown:mewFinish',
 ] as const
-/** The kinds of Hora do Realm (`data/realmEvents.ts`). */
+/** The kinds of Hora do Realm the year round (`REALM_ROTATION` in `data/realmEvents.ts`); Natal's Nevasca is a deed of its own. */
 const EVENT_KINDS = ['tide', 'storm', 'tables'] as const
 
 /** Everything a trainer can be seen doing. Who reports each is in the comments. */
@@ -80,6 +80,20 @@ const DEED_LIST = [
   /** In the right room during a Hora do Realm: its kind, and any. */
   ...EVENT_KINDS.map((k) => `event:${k}` as const),
   'event',
+  /*
+   * Natal 2026 (`data/realmNatal.ts`), the relay's too, only while the town's
+   * winter is up: by the community tree on the plaza, the music emote there
+   * (a carol), there on the Christmas Night, by the parked sleigh, by Snom
+   * half buried on the trail, landing in each room of the dressed town, and
+   * on the trail during the Nevasca.
+   */
+  'natal:tree',
+  'natal:carol',
+  'natal:eve',
+  'natal:sleigh',
+  'natal:snom',
+  ...ROOMS.map((r) => `natal:room:${r}` as const),
+  'event:blizzard',
   /* The API. */
   ...GAMES.map((g) => `game:${g}` as const),
   ...FEATS.map((f) => `feat:${f}` as const),
@@ -123,12 +137,13 @@ export const DEED_COOLDOWN_MS = 60_000
 
 export type StampTier = 'easy' | 'medium' | 'hard' | 'extreme'
 
-export type StampGroup = 'town' | 'social' | 'bases' | 'games' | 'events'
+export type StampGroup = 'town' | 'social' | 'bases' | 'games' | 'events' | 'natal'
 
 /** A deed done `at` times (one without it), or every deed of a list at least once. */
 export type StampCondition = { deed: Deed; at?: number } | { all: readonly Deed[] }
 
-export type StampDef = { group: StampGroup; tier: StampTier; when: StampCondition; hidden?: true }
+/** `season`: a stamp of an event, earned only on its days; the book shows its page while the event is on, and after it only to who holds one. */
+export type StampDef = { group: StampGroup; tier: StampTier; when: StampCondition; hidden?: true; season?: 'christmas' }
 
 const every = <T extends string, P extends string>(prefix: P, ids: readonly T[]) => ids.map((id) => `${prefix}:${id}` as const)
 
@@ -193,6 +208,15 @@ export const STAMPS = {
   tableNight: { group: 'events', tier: 'easy', when: { deed: 'event:tables' } },
   everyHour: { group: 'events', tier: 'medium', when: { all: every('event', EVENT_KINDS) } },
   neverMissed: { group: 'events', tier: 'extreme', when: { deed: 'event', at: 25 } },
+
+  /* Natal 2026: the dressed town (the chalet's and the event's mini games' stamps come with their fronts). */
+  natalTree: { group: 'natal', tier: 'easy', when: { deed: 'natal:tree' }, season: 'christmas' },
+  natalTour: { group: 'natal', tier: 'easy', when: { all: every('natal:room', ROOMS) }, season: 'christmas' },
+  natalSleigh: { group: 'natal', tier: 'easy', when: { deed: 'natal:sleigh' }, season: 'christmas' },
+  natalBlizzard: { group: 'natal', tier: 'medium', when: { deed: 'event:blizzard' }, season: 'christmas' },
+  natalCarol: { group: 'natal', tier: 'easy', when: { deed: 'natal:carol' }, hidden: true, season: 'christmas' },
+  natalSnom: { group: 'natal', tier: 'medium', when: { deed: 'natal:snom' }, hidden: true, season: 'christmas' },
+  natalEve: { group: 'natal', tier: 'hard', when: { deed: 'natal:eve' }, hidden: true, season: 'christmas' },
 } as const satisfies Record<string, StampDef>
 
 export type StampId = keyof typeof STAMPS

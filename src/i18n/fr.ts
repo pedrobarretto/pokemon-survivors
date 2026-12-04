@@ -884,6 +884,7 @@ export const fr: Messages = {
       rocketPrizes: ROCKET_WORDS.fr.corner.spots.prizes,
       poster: ROCKET_WORDS.fr.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.fr.corner.spots.stairs,
+      natalTree: 'Sapin de Noël',
     },
     use: 'Utiliser',
     pieces: {
@@ -914,8 +915,8 @@ export const fr: Messages = {
     prizes: 'Battez des records aux bornes et gagnez des trophées pour votre base secrète !',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Marée Haute', storm: 'Pluie de Baies', tables: 'Soirée Jeux' },
-      perks: { tide: 'Pêche doublée, poissons plus rares', storm: 'Arcade doublée', tables: 'Jeux de table doublés' },
+      names: { tide: 'Marée Haute', storm: 'Pluie de Baies', tables: 'Soirée Jeux', blizzard: 'Blizzard' },
+      perks: { tide: 'Pêche doublée, poissons plus rares', storm: 'Arcade doublée', tables: 'Jeux de table doublés', blizzard: 'Mini-jeux de Noël doublés' },
       go: 'Y aller',
       starts: (c: string) => `dans ${c}`,
       ends: (c: string) => `reste ${c}`,

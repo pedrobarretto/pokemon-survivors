@@ -885,6 +885,7 @@ export const es: Messages = {
       rocketPrizes: ROCKET_WORDS.es.corner.spots.prizes,
       poster: ROCKET_WORDS.es.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.es.corner.spots.stairs,
+      natalTree: 'Árbol de Navidad',
     },
     use: 'Usar',
     pieces: {
@@ -915,8 +916,8 @@ export const es: Messages = {
     prizes: '¡Rompe récords en las máquinas y gana trofeos para tu base secreta!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Marea Alta', storm: 'Lluvia de Bayas', tables: 'Noche de Mesas' },
-      perks: { tide: 'Pesca doble y peces más raros', storm: 'Arcade doble', tables: 'Juegos de mesa dobles' },
+      names: { tide: 'Marea Alta', storm: 'Lluvia de Bayas', tables: 'Noche de Mesas', blizzard: 'Ventisca' },
+      perks: { tide: 'Pesca doble y peces más raros', storm: 'Arcade doble', tables: 'Juegos de mesa dobles', blizzard: 'Minijuegos de Navidad dobles' },
       go: 'Ir',
       starts: (c: string) => `en ${c}`,
       ends: (c: string) => `quedan ${c}`,

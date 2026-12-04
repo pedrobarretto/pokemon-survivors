@@ -179,6 +179,7 @@
 .rbook-tab.bases { --tab: #cfb8e8; }
 .rbook-tab.games { --tab: #a8d4ec; }
 .rbook-tab.events { --tab: #f4dc84; }
+.rbook-tab.natal { --tab: #f0a8a0; }
 
 .rbook-tab.on {
   background: var(--page);

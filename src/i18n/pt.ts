@@ -1082,6 +1082,7 @@ export const pt = {
       rocketPrizes: ROCKET_WORDS.pt.corner.spots.prizes,
       poster: ROCKET_WORDS.pt.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.pt.corner.spots.stairs,
+      natalTree: 'Árvore de Natal',
     } satisfies Record<SpotKind, string>,
     use: 'Usar',
     pieces: {
@@ -1112,8 +1113,8 @@ export const pt = {
     prizes: 'Bata recordes nos fliperamas e ganhe troféus para enfeitar a sua base secreta!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas' },
-      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro' },
+      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas', blizzard: 'Nevasca' },
+      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro', blizzard: 'Mini games de Natal em dobro' },
       go: 'Ir',
       starts: (c: string) => `em ${c}`,
       ends: (c: string) => `resta ${c}`,
