@@ -65,10 +65,10 @@ export const CHALET_FLOOR = {
   /** The fourteen wrapped boxes, back to front: five round the tree's foot, the rest across the rug. */
   presents: [
     { box: 'b01', x: 106, y: 198 },
-    { box: 'b02', x: 40, y: 222 },
+    { box: 'b02', x: 44, y: 240 },
     { box: 'b03', x: 96, y: 222 },
     { box: 'b04', x: 124, y: 214 },
-    { box: 'b05', x: 66, y: 234 },
+    { box: 'b05', x: 74, y: 236 },
     { box: 'b06', x: 150, y: 232 },
     { box: 'b07', x: 250, y: 214 },
     { box: 'b08', x: 122, y: 246 },
@@ -91,8 +91,8 @@ const F = CHALET_FLOOR
 
 const rect = (x: number, y: number, w: number, h: number): Shape => ({ kind: 'rect', x, y, w, h })
 const oval = (x: number, y: number, rx: number, ry: number): Shape => ({ kind: 'oval', x, y, rx, ry })
-/** What a wrapped box standing with its feet at (x, y) keeps walkers off. */
-const boxAt = (p: Point) => oval(p.x, p.y - 3, 8, 4)
+/** What a wrapped box standing with its feet at (x, y) keeps walkers off: little, so a trainer threads its way between them. */
+const boxAt = (p: Point) => oval(p.x, p.y - 2, 6, 3)
 
 const egg = (id: ChaletEggId, x: number, y: number, reach: number): Spot => ({ kind: 'chaletEgg', id, at: { x, y }, reach })
 

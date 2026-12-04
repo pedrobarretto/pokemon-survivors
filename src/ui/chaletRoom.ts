@@ -121,6 +121,7 @@ const hostTalk = (host: ChaletHost) => {
  * explain the house (`idle`: nothing else is open over the room).
  */
 export const chaletArrived = (host: ChaletHost, idle: () => boolean) => {
+  inside = host
   void fetchChalet()
   chaletStep('inside')
   if (!seen()) later(() => idle() && hostTalk(host))
@@ -181,6 +182,12 @@ const useEgg = (id: ChaletEggId, host: ChaletHost) => {
     later(() => toast(host.root, w.found(chaletEggsFound().length, CHALET_EGGS.length), 3000, 'chaletFound', 'shiny'))
   }
 }
+
+/** The chalet the trainer last walked into, for the dev console. */
+let inside: ChaletHost | null = null
+
+/** Dev (`ps.chalet('egg', id)`): plays an easter egg in the chalet the trainer is in, as using its spot would; whether there's one. */
+export const devChaletEgg = (id: ChaletEggId) => (inside ? (useEgg(id, inside), true) : false)
 
 /* ---------------- Using a spot ---------------- */
 
