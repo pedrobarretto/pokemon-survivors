@@ -53,8 +53,8 @@ const UP = ['..1..', '.111.', '11111']
 const CHIP = ['.3.', '323', '.1.']
 const CRYSTAL = ['..3..', '.323.', '32123', '.212.', '..1..']
 
-/** A mote of the Drive's light orbiting Iron Bundle: a tiny hexagon (1 rim, 2 core). */
-const QUARK = ['.11.', '1221', '.11.']
+/** A spark of the Drive's light orbiting Iron Bundle: a four-point twinkle (1 its tips, 2 its heart). */
+const QUARK = ['..1..', '..2..', '12221', '..2..', '..1..']
 
 const ICE = { 1: '#4888c0', 2: '#98d0f0', 3: '#e8f8ff' } as const
 

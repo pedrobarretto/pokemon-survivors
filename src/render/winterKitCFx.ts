@@ -28,6 +28,9 @@ const radiusOf = (a: Attack, fallback: number) => (a.shape.kind === 'circle' ? a
 const WATER = ['#1c58b0', '#3890e0', '#70c8f8', '#c8f0ff', '#ffffff'] as const
 const FROST = ['#5088c8', '#90c8f0', '#c8ecff', '#eefaff', '#ffffff'] as const
 
+/** How flat a ring on the ground is drawn. */
+const SQUASH = 0.62
+
 /** Where each of the 8 sheet rows faces (`Dir8`): down, down-right, right, up-right, up, up-left, left, down-left. */
 const FACING = [[0, 1], [0.7, 0.7], [1, 0], [0.7, -0.7], [0, -1], [-0.7, -0.7], [-1, 0], [-0.7, 0.7]] as const
 
@@ -38,9 +41,10 @@ const sackOf = (p: Player) => {
 }
 
 /**
- * One pulse of the jet: a head of water swelling as it flies, a tail tapering back the way it came (never past
- * where it left), foam breaking at its front and drops shed to the sides. Supercooled, it is ice: chips and
- * crystals tumble off it.
+ * One pulse of the jet: a ribbon of water from where it left the sack to its head, thin at the mouth and wide
+ * where it breaks (the pulses fan out, so together they are one stream), a lit core down its middle, glints
+ * running along it, foam at the front. Late in its flight the ribbon lets go of the sack and follows the head.
+ * Supercooled, it is ice: chips tumble off it and a crystal rides its head.
  */
 const drawJet = (ctx: Ctx, a: Attack, t: number) => {
   const m = a.motion
@@ -51,53 +55,66 @@ const drawJet = (ctx: Ctx, a: Attack, t: number) => {
   const r = radiusOf(a, 6)
   const iced = a.tier === 1
   const C = iced ? FROST : WATER
-  const fade = fadeOut(a, 0.14)
-  const gone = Math.hypot(a.x - a.from.x, a.y - a.from.y)
-  const tail = Math.min(gone, r * 2.8)
-  // The tail, thin where it left and wide at the head.
-  const links = detail.lean ? 3 : 5
-  for (let i = 0; i < links; i++) {
-    const q = i / links
-    ctx.globalAlpha = fade * (0.3 + 0.45 * q)
-    const br = Math.max(1, Math.round(r * (0.3 + 0.6 * q)))
-    blitEllipse(ctx, br, Math.max(1, Math.round(br * 0.85)), C[q < 0.5 ? 0 : 1], a.x - ux * tail * (1 - q), a.y - uy * tail * (1 - q))
-  }
-  // The head: deep water, its lit body, and the foam at the front.
-  const hr = Math.max(2, Math.round(r))
+  const fade = fadeOut(a, 0.12)
+  const k = clamp01(a.age / a.ttl)
+  // The ribbon's tail: at the sack's mouth, then catching up with the head.
+  const loose = clamp01((k - 0.4) / 0.6)
+  const sx = a.from.x + (a.x - a.from.x) * loose
+  const sy = a.from.y + (a.y - a.from.y) * loose
+  const len = Math.hypot(a.x - sx, a.y - sy)
+  const gap = detail.lean ? 6 : 3
+  const widthAt = (q: number) => 1.6 + (r - 1.6) * q * q
   ctx.globalAlpha = fade * 0.8
-  blitEllipse(ctx, hr, Math.max(2, Math.round(hr * 0.85)), C[1], a.x, a.y)
-  ctx.globalAlpha = fade * 0.9
-  blitEllipse(ctx, Math.max(1, Math.round(r * 0.68)), Math.max(1, Math.round(r * 0.58)), C[2], a.x + ux * r * 0.18, a.y + uy * r * 0.18)
+  for (let d = 0; d <= len; d += gap) {
+    const w = Math.max(1, Math.round(widthAt(len > 0 ? d / len : 1)))
+    blitEllipse(ctx, w, w, d < len * 0.5 ? C[0] : C[1], sx + ux * d, sy + uy * d)
+  }
+  ctx.globalAlpha = fade * 0.95
+  for (let d = 0; d <= len; d += gap) {
+    const w = Math.max(1, Math.round(widthAt(len > 0 ? d / len : 1) * 0.55))
+    blitEllipse(ctx, w, w, C[2], sx + ux * d, sy + uy * d)
+  }
+  // Glints racing down the stream.
   ctx.globalAlpha = fade
-  blitEllipse(ctx, Math.max(1, Math.round(r * 0.36)), Math.max(1, Math.round(r * 0.3)), C[3], a.x + ux * r * 0.45, a.y + uy * r * 0.45)
-  // Foam breaking along the leading edge.
-  const beat = Math.floor(t * 18)
-  const foam = detail.lean ? 4 : 8
   ctx.fillStyle = C[4]
+  const glints = detail.lean ? 2 : 4
+  for (let i = 0; i < glints; i++) {
+    const q = (t * 4 + i / glints + hash2(a.id, i, 13)) % 1
+    const side = (hash2(a.id, i, 17) - 0.5) * widthAt(q) * 0.9
+    const gx = sx + ux * len * q - uy * side
+    const gy = sy + uy * len * q + ux * side
+    ctx.fillRect(Math.round(gx), Math.round(gy), Math.abs(ux) > Math.abs(uy) ? 3 : 1, Math.abs(ux) > Math.abs(uy) ? 1 : 3)
+  }
+  // The head: the lit body and the foam breaking at the front.
+  ctx.globalAlpha = fade * 0.95
+  blitEllipse(ctx, Math.max(1, Math.round(r * 0.5)), Math.max(1, Math.round(r * 0.45)), C[3], a.x + ux * r * 0.3, a.y + uy * r * 0.3)
+  const beat = Math.floor(t * 18)
+  const foam = detail.lean ? 5 : 10
+  ctx.globalAlpha = fade
   for (let i = 0; i < foam; i++) {
-    const off = (hash2(a.id, i, beat) - 0.5) * 2.2
-    const d = r * (0.75 + 0.3 * hash2(a.id, i, 11))
+    const off = (hash2(a.id, i, beat) - 0.5) * 2.4
+    const d = r * (0.7 + 0.45 * hash2(a.id, i, 11))
     const cos = Math.cos(off)
     const sin = Math.sin(off)
     const s = i % 3 === 0 ? 2 : 1
-    ctx.fillRect(Math.round(a.x + (ux * cos - uy * sin) * d), Math.round(a.y + (uy * cos + ux * sin) * d), s, 1)
+    ctx.fillStyle = i % 4 === 3 ? C[3] : C[4]
+    ctx.fillRect(Math.round(a.x + (ux * cos - uy * sin) * d), Math.round(a.y + (uy * cos + ux * sin) * d), s, s)
   }
   if (!detail.lean) {
     // Drops shed to both sides, falling behind the head.
-    const k = clamp01(a.age / a.ttl)
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const side = i % 2 === 0 ? 1 : -1
-      const back = r * (0.4 + 1.6 * hash2(a.id, i, 23)) * (0.4 + k)
-      const out = (r + 2 + 5 * hash2(a.id, i, 29) * k) * side
-      ctx.fillStyle = i % 2 === 0 ? C[3] : C[2]
+      const back = r * (0.4 + 1.8 * hash2(a.id, i, 23)) * (0.4 + k)
+      const out = (r + 1 + 6 * hash2(a.id, i, 29) * k) * side
+      ctx.fillStyle = i % 2 === 0 ? C[4] : C[2]
       ctx.fillRect(Math.round(a.x - ux * back - uy * out), Math.round(a.y - uy * back + ux * out), 1, 1)
     }
     if (iced) {
       // Supercooled: chips of ice tumble off the stream, a crystal riding its head.
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         const side = i % 2 === 0 ? 1 : -1
-        const back = r * (0.2 + 1.4 * hash2(a.id, i, 43))
-        const out = (r * 0.9 + 3) * side
+        const back = len * hash2(a.id, i, 43)
+        const out = (widthAt(1 - back / Math.max(1, len)) + 3) * side
         blitRotated(ctx, WINTER_C_FX.chip(), a.x - ux * back - uy * out, a.y - uy * back + ux * out, t * 9 + i * 2)
       }
       blitRotated(ctx, WINTER_C_FX.crystal(), a.x + ux * r * 0.2, a.y + uy * r * 0.2, t * 5 + a.id)
@@ -139,10 +156,12 @@ const drawKick = (ctx: Ctx, a: Attack) => {
   const my = a.y - uy * 8
   if (k < 0.55) {
     const q = k / 0.55
+    ctx.globalAlpha = (1 - q) * 0.6
+    blitEllipse(ctx, Math.max(1, Math.round((hot ? 11 : 9) * (1 - q * 0.5))), Math.max(1, Math.round((hot ? 9 : 7) * (1 - q * 0.5))), hot ? '#f8e060' : '#70c8f8', mx, my)
     ctx.globalAlpha = 1 - q
-    blitEllipse(ctx, Math.max(1, Math.round((hot ? 8 : 6) * (1 - q * 0.6))), Math.max(1, Math.round((hot ? 6 : 5) * (1 - q * 0.6))), hot ? '#fff8c0' : '#ffffff', mx, my)
+    blitEllipse(ctx, Math.max(1, Math.round((hot ? 8 : 6) * (1 - q * 0.6))), Math.max(1, Math.round((hot ? 6 : 5) * (1 - q * 0.6))), '#ffffff', mx, my)
     ctx.globalAlpha = (1 - q) * 0.9
-    dashedRing(ctx, mx, my, 4 + q * (hot ? 13 : 10), a.id, hot ? ['#ffffff', '#f8e060', '#b8f0ff'] : ['#ffffff', '#70c8f8'], 0.8, 0.8)
+    dashedRing(ctx, mx, my, 5 + q * (hot ? 14 : 11), a.id, hot ? ['#ffffff', '#f8e060', '#b8f0ff'] : ['#ffffff', '#70c8f8'], 0.9, 0.8)
   }
   // Spray blown out behind it.
   const drops = detail.lean ? 5 : 10
@@ -159,31 +178,52 @@ const drawKick = (ctx: Ctx, a: Attack) => {
   ctx.globalAlpha = 1
 }
 
-/** The ignition: a shock of cold light rolling out over the ground, rays, and the Drive's motes thrown out with it. */
+/**
+ * The ignition: a flash at the sack, then a band of cold light rolling out over the ground with shards of ice on
+ * its crest, rays, and the Drive's sparks thrown out with it.
+ */
 const drawIgnite = (ctx: Ctx, a: Attack, t: number) => {
   const r = radiusOf(a, 40)
   const k = clamp01(a.age / a.ttl)
-  const fade = fadeOut(a, 0.2)
-  ctx.globalAlpha = fade * 0.3 * (1 - k)
-  blitEllipse(ctx, Math.round(r), Math.round(r * 0.62), '#b8f0ff', a.x, a.y + 4)
+  const fade = fadeOut(a, 0.22)
+  const y = a.y + 4
+  if (k < 0.3) {
+    // The flash.
+    const q = k / 0.3
+    ctx.globalAlpha = 0.85 * (1 - q)
+    blitEllipse(ctx, Math.round(10 + q * 14), Math.round(7 + q * 9), '#ffffff', a.x, a.y - 2)
+  }
+  ctx.globalAlpha = fade * 0.32 * (1 - k)
+  blitEllipse(ctx, Math.round(r), Math.round(r * SQUASH), '#b8f0ff', a.x, y)
+  // The band: three rings close together, white on the crest.
   ctx.globalAlpha = fade
-  dashedRing(ctx, a.x, a.y + 4, r, a.id + Math.floor(t * 20), ['#ffffff', '#b8f0ff', '#58c8f8'], 0.9, 0.62)
-  ctx.globalAlpha = fade * 0.7
-  dashedRing(ctx, a.x, a.y + 4, r * 0.72, a.id + 5, ['#58c8f8', '#f8e060'], 0.6, 0.62)
+  dashedRing(ctx, a.x, y, r, a.id, ['#ffffff'], 1, SQUASH)
+  dashedRing(ctx, a.x, y, Math.max(1, r - 1), a.id + 1, ['#ffffff', '#b8f0ff'], 1, SQUASH)
+  ctx.globalAlpha = fade * 0.9
+  dashedRing(ctx, a.x, y, Math.max(1, r - 2), a.id + 2, ['#70d0f8', '#b8f0ff'], 1, SQUASH)
+  ctx.globalAlpha = fade * 0.75
+  dashedRing(ctx, a.x, y, Math.max(1, r - 4), a.id + 3, ['#3890e0', '#70d0f8'], 0.8, SQUASH)
+  dashedRing(ctx, a.x, y, r * 0.66, a.id + Math.floor(t * 20), ['#f8e060', '#ffffff'], 0.45, SQUASH)
   // Rays shooting out and shrinking.
   ctx.globalAlpha = fade
   ctx.fillStyle = '#ffffff'
   const rays = detail.lean ? 6 : 12
   for (let i = 0; i < rays; i++) {
     const ang = (i / rays) * TAU + a.id * 0.7
-    const inner = r * (0.35 + 0.6 * k)
-    const len = Math.max(1, Math.round(r * 0.35 * (1 - k)))
-    for (let s = 0; s < len; s++) ctx.fillRect(Math.round(a.x + Math.cos(ang) * (inner + s)), Math.round(a.y + 4 + Math.sin(ang) * (inner + s) * 0.62), 1, 1)
+    const inner = r * (0.3 + 0.6 * k)
+    const len = Math.max(1, Math.round(r * 0.4 * (1 - k)))
+    for (let s = 0; s < len; s++) ctx.fillRect(Math.round(a.x + Math.cos(ang) * (inner + s)), Math.round(y + Math.sin(ang) * (inner + s) * SQUASH), 1, 1)
+  }
+  // Shards of ice riding the crest, and the Drive's sparks leaping off it.
+  const shards = detail.lean ? 4 : 8
+  for (let i = 0; i < shards; i++) {
+    const ang = (i / shards) * TAU + a.id + 0.4
+    blitRotated(ctx, WINTER_C_FX.crystal(), a.x + Math.cos(ang) * r, y + Math.sin(ang) * r * SQUASH - Math.sin(k * Math.PI) * 6, ang + k * 6)
   }
   if (!detail.lean) {
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * TAU + a.id + k * 1.5
-      blitCentered(ctx, i % 2 === 0 ? WINTER_C_FX.quark() : WINTER_C_FX.quarkHot(), a.x + Math.cos(ang) * r * 0.9, a.y + 4 + Math.sin(ang) * r * 0.56 - Math.sin(k * Math.PI) * 8)
+      blitCentered(ctx, i % 2 === 0 ? WINTER_C_FX.quark() : WINTER_C_FX.quarkHot(), a.x + Math.cos(ang) * r * 0.8, y + Math.sin(ang) * r * 0.8 * SQUASH - Math.sin(k * Math.PI) * 12)
     }
   }
   ctx.globalAlpha = 1
@@ -210,9 +250,13 @@ const drawMeter = (ctx: Ctx, x: number, y: number, fill: number, color: string, 
   return lx + w
 }
 
+/** The exhaust's flame, white-hot at the sack to deep blue at its tip: cold fire, whatever stat it feeds. */
+const FLAME = ['#ffffff', '#ffffff', '#c8f4ff', '#70d0f8', '#3890e0', '#2060c0'] as const
+
 /**
- * The thrusters' exhaust out of the sack: a tongue of white-hot cold tapering into the stat's color, flickering.
- * Drawn under the sprite while Iron Bundle faces us (the sack is behind it then), over it otherwise.
+ * The thrusters' exhaust out of the sack: a tongue of cold fire tapering to its tip, licking and sputtering,
+ * sparks in the stat's color shaken loose down it. Drawn under the sprite while Iron Bundle faces us (the sack
+ * is behind it then), over it otherwise.
  */
 const drawExhaust = (ctx: Ctx, p: Player, t: number) => {
   const kit = p.kitWC
@@ -220,25 +264,27 @@ const drawExhaust = (ctx: Ctx, p: Player, t: number) => {
   const s = sackOf(p)
   const tint = QUARK_COLORS[kit.stat]
   const beat = Math.floor(t * 24)
-  // Sputtering out over its last second.
-  const power = Math.min(1, kit.on / 1) * (p.moving ? 1 : 0.75)
-  const links = detail.lean ? 4 : 7
-  for (let i = 0; i < links; i++) {
+  // Longer on the move; sputtering out over its last second.
+  const power = Math.min(1, kit.on) * (p.moving ? 1 : 0.7)
+  const long = (16 + 5 * hash2(beat, 1, 3)) * power
+  const links = FLAME.length
+  // Tip first, so the white heart is drawn over the blue around it.
+  for (let i = links - 1; i >= 0; i--) {
     const q = i / (links - 1)
-    const wob = (hash2(beat, i, 7) - 0.5) * 2 * q
-    const d = 2 + q * (13 + 4 * hash2(beat, 1, 3)) * power
-    const br = Math.max(1, Math.round((3.4 - q * 2.6) * (0.7 + 0.3 * power)))
-    ctx.globalAlpha = 0.95 - q * 0.5
-    blitEllipse(ctx, br, br, q < 0.3 ? '#ffffff' : q < 0.6 ? '#c8f4ff' : tint[1], s.x + s.bx * d - s.by * wob, s.y + s.by * d + s.bx * wob)
+    const wob = (hash2(beat, i, 7) - 0.5) * 3 * q
+    const d = 5 + q * long
+    const br = Math.max(1, Math.round(3.6 - q * 2.8))
+    ctx.globalAlpha = 1 - q * 0.35
+    blitEllipse(ctx, br, br, FLAME[i]!, s.x + s.bx * d - s.by * wob, s.y + s.by * d + s.bx * wob)
   }
   if (!detail.lean) {
-    // Sparks shaken loose down the exhaust.
-    for (let i = 0; i < 3; i++) {
-      const q = (t * 2.2 + i / 3) % 1
-      const wob = (hash2(i, Math.floor(t * 2.2 + i / 3), 5) - 0.5) * 8
+    for (let i = 0; i < 4; i++) {
+      const q = (t * 2.4 + i / 4) % 1
+      const wob = (hash2(i, Math.floor(t * 2.4 + i / 4), 5) - 0.5) * 9
       ctx.globalAlpha = 1 - q
-      ctx.fillStyle = i === 0 ? '#ffffff' : tint[0]
-      ctx.fillRect(Math.round(s.x + s.bx * (8 + q * 16) - s.by * wob), Math.round(s.y + s.by * (8 + q * 16) + s.bx * wob), 1, 1)
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : tint[0]
+      const size = i % 2 === 0 ? 1 : 2
+      ctx.fillRect(Math.round(s.x + s.bx * (10 + q * 20) - s.by * wob), Math.round(s.y + s.by * (10 + q * 20) + s.bx * wob), size, size)
     }
   }
   ctx.globalAlpha = 1
@@ -277,10 +323,10 @@ export const drawWinterCAir = (ctx: Ctx, g: Game, t: number) => {
     const end = drawMeter(ctx, p.x, y, fill, kit.on < 1.5 && blink ? '#ffffff' : tint[0], WINTER_C_FX.sackHot())
     blitCentered(ctx, WINTER_C_FX.stats()[kit.stat], end + 6, y + 1)
     if (!detail.lean) {
-      // The Drive's motes circling the body.
-      for (let i = 0; i < 4; i++) {
-        const ang = t * 5.5 + (i * TAU) / 4
-        blitCentered(ctx, i % 2 === 0 ? WINTER_C_FX.quark() : WINTER_C_FX.quarkHot(), p.x + Math.cos(ang) * (p.radius + 8), p.y - 10 + Math.sin(ang) * (p.radius + 8) * 0.42)
+      // The Drive's sparks circling the body.
+      for (let i = 0; i < 3; i++) {
+        const ang = t * 5.5 + (i * TAU) / 3
+        blitCentered(ctx, i === 0 ? WINTER_C_FX.quarkHot() : WINTER_C_FX.quark(), p.x + Math.cos(ang) * (p.radius + 9), p.y - 10 + Math.sin(ang) * (p.radius + 9) * 0.42)
       }
     }
     // As it ignites, the stat it raised climbs over its head under an arrow.
