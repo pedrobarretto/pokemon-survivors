@@ -104,6 +104,7 @@ import { buildOf } from './game/builds'
 import { TRAINING } from './data/training'
 import { DOJO_DEX } from './render/dojo'
 import { STADIUM_DEX } from './render/stadium'
+import { WINTER_DEX } from './render/natalMeadow'
 import { trainingPanel } from './ui/training'
 import { formAt, playerForm } from './game/branch'
 import { unlockedAt } from './game/learnsets'
@@ -218,7 +219,7 @@ import { discordScreen } from './ui/discord'
 import { createHud, type Hud } from './ui/hud'
 import { openGameModes } from './ui/gameModes'
 import { loadLobbyMode, saveLobbyMode } from './ui/lobbyMode'
-import { bankEggs, challengeToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, natalToday, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
+import { bankEggs, challengeToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
 import { challengeScreen, challengeShiny, type ChallengeSide } from './ui/challenge'
 import { manaphyEggScene } from './ui/manaphyEgg'
 import { hatchScene, incubator } from './ui/incubator'
@@ -233,7 +234,7 @@ import { pcBoxScreen } from './ui/pcBox'
 import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
-import { natalScreen } from './ui/natal'
+import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
@@ -914,7 +915,8 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
       // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
-      natal: (focus) => natalScreen(ui, input, () => showTitle({ focus })),
+      natal: (focus, from) => openNatal(ui, input, () => showTitle({ focus }), from),
+      sleigh: (close, from) => openNatal(ui, input, close, from),
       halloween: (focus) =>
         halloweenScreen(ui, input, {
           gifts: showGifts,
@@ -1673,6 +1675,8 @@ const menuSprites = (): Variant[] => [
     // The Dojo's Machoke and Wobbuffet, west of home, and the Estádio's Ninjask, south of it.
     ...DOJO_DEX,
     ...STADIUM_DEX,
+    // Natal's winter: Delibird at the sleigh stop, north of home, and the Stantler that pull its sleigh.
+    ...(scene.winter ? WINTER_DEX : []),
     // The plaza's visitors today: Meowth at his caravan, a seasonal stall's keeper.
     ...(scene.plaza.visitors.caravan ? [CARAVAN.dex] : []),
     ...(scene.plaza.visitors.stall ? [STALLS[scene.plaza.visitors.stall].dex] : []),
@@ -4948,7 +4952,7 @@ const frame = (now: number) => {
     menuAcc = 0
     // The meadow holds the lobby and its trips; the Noite das Bruxas haunts it and the rest screen's stage.
     scene.haunted = halloweenToday()
-    scene.snow = natalToday() === 'teaser'
+    dressMeadow(scene)
     scene.plaza.level = plazaLevel()
     refreshVisitors(performance.now())
     // The Poké Realm draws its town in the meadow's place.
@@ -6450,6 +6454,7 @@ if (import.meta.env.DEV) {
        * once it's opened again; `'2026-12-12'` the opening day), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
        * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
        */
+      natalDecor: natalDecorDev((opts) => showTitle(opts)),
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)
