@@ -19,7 +19,7 @@ import { DOMAINS, partnerOf } from '../../data/domains'
 import { ABILITIES } from '../../data/abilities'
 import { COOP } from '../../data/coop'
 import { FURNITURE, FURNITURE_IDS } from '../../data/furniture'
-import { BOT_PAY, FURNITURE_GAMES, MINIGAME_DAILY, MINIGAME_IDS, MINIGAMES, type MinigameDef } from '../../data/minigames'
+import { BOT_PAY, FURNITURE_GAMES, GAME_DAYS, MINIGAME_DAILY, MINIGAME_IDS, MINIGAMES, type MinigameDef } from '../../data/minigames'
 import { BASE_GRID } from '../../data/realmMap'
 import { BASE_MAX_ITEMS } from '../../data/secretBases'
 import { REALM, REALM_CITIES } from '../../net/realm'
@@ -437,7 +437,8 @@ const realm = (locale: Locale, m: SiteMessages) => {
   const inBases = new Set(Object.values(FURNITURE_GAMES).flat())
   const pieces: Readonly<Record<string, string>> = game.furniture.names
   const names = new Intl.ListFormat(m.lang.tag, { type: 'conjunction' })
-  const rows = MINIGAME_IDS.map((id) => {
+  // The games that are always there: one that only exists on some days (`GAME_DAYS`: an event's) isn't the guide's to tell, the build has no day.
+  const rows = MINIGAME_IDS.filter((id) => !(id in GAME_DAYS)).map((id) => {
     const def: MinigameDef = MINIGAMES[id]
     const where = def.where === null ? '' : r.where(game.realm.rooms[def.where], inBases.has(id))
     const pay = def.kind === 'solo' ? r.solo(money(def.pay.perPlay)) : r.table(money(def.pay.win), money(def.pay.draw), money(def.pay.loss))

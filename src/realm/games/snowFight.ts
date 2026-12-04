@@ -595,13 +595,15 @@ const start = (ctx: TableCtx): TableRun => {
 
   const layDock = (tb: TableView | null, v: SnowView | null, seated: readonly (Seated | null)[]) => {
     const w = words()
+    const ending = overAt !== null && mySeat() !== null && clock - overAt > OUTRO - 0.3
+    if (ending) help = false
     if (help) {
       if (dockKey === 'help') return
       dockKey = 'help'
       return sheet.show('card', [sheetTitle(w.help.title), h('ul', { class: 'snow-rules' }, ...w.help.lines.map((l) => h('li', {}, l)))], [{ label: w.help.close, run: () => (help = false), primary: true }])
     }
     // The frame's end sheet is on its way: out of its way.
-    if (overAt !== null && mySeat() !== null && clock - overAt > OUTRO - 0.3) {
+    if (ending) {
       if (dockKey !== 'gone') ((dockKey = 'gone'), sheet.hide())
       return
     }
@@ -702,7 +704,7 @@ const start = (ctx: TableCtx): TableRun => {
       p.buried += ((fell ? 1 : 0) - p.buried) * Math.min(1, dt * 10)
     })
     // The table caught up with a round that played out: its numbers are the table's.
-    if (v && idle() && v.last?.n === lastN) shown = v.seats.map((s) => ({ hearts: s.hearts, balls: s.balls, tired: s.tired }))
+    if (v && idle() && (v.last?.n ?? 0) === lastN) shown = v.seats.map((s) => ({ hearts: s.hearts, balls: s.balls, tired: s.tired }))
 
     if (v && v.winner !== null && overAt === null) overAt = clock
     if (v && v.winner !== null && idle() && wonAt === null) {
