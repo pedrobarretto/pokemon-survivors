@@ -279,7 +279,7 @@
 }
 
 .blizzard-reward.locked img {
-  filter: grayscale(0.7) brightness(0.85);
+  filter: grayscale(0.6);
 }
 
 .blizzard-reward.ready {
@@ -313,10 +313,12 @@
     padding: 18px 18px 12px;
   }
 
+  /* Two columns: the checklist stops short of the ×. */
   .blizzard-body {
     flex-direction: row;
     align-items: flex-start;
     gap: 16px;
+    padding-right: 26px;
   }
 
   .blizzard-side {
@@ -359,6 +361,7 @@
     flex-direction: row;
     align-items: flex-start;
     gap: 12px;
+    padding-right: 28px;
   }
 
   .blizzard-side {
@@ -405,6 +408,14 @@
 
   .blizzard-tip {
     font-size: 14px;
+  }
+}
+
+/* A phone held upright: a reward a row, so its name fits. */
+@media (max-width: 520px) {
+  .blizzard-rewards {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }
 
