@@ -94,6 +94,9 @@ import { drawTraitAir, drawTraitGround, traitLift, traitTint } from './traits'
 import { bolt, dashedRing } from './strokes'
 import { dropFog, drawWeather, warmFog, type FogMode } from './weather'
 import { drawHauntedNight, drawTreat } from './halloweenArt'
+import { drawPresent, presentDrop } from './christmasRunArt'
+import { drawChristmasSky } from './christmasRun'
+import { drawWorkshops } from './christmasWorkshop'
 import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain } from './terrain'
 import { drawGround, GROUND_LOOKAHEAD, warmGround } from './world'
 import { damageBudget, showsText, textAlpha, type DamageNumbers } from './damageNumbers'
@@ -778,6 +781,12 @@ const drawPickups = (ctx: Ctx, g: Game, t: number, visible: (x: number, y: numbe
       drawTreat(ctx, k.id, k.x, k.y + bob)
       continue
     }
+    if (k.kind === 'present') {
+      // One the Nevasca blew in is still on its way down.
+      const drop = k.sky ? presentDrop(k.age, k.attracted) : 0
+      drawPresent(ctx, k.id, k.x, k.y + (drop > 0 ? 0 : bob), t, drop)
+      continue
+    }
     if (k.kind === 'evoItem') {
       drawEvoItem(ctx, k, k.x, k.y + bob, t)
       continue
@@ -1115,6 +1124,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   }
 
   drawTerrainGround(ctx, g, camX, camY)
+  // A Christmas run's cottages are the Oficina do Delibird, dressed over their floors.
+  if (g.christmas) drawWorkshops(ctx, g, camX, camY, t)
   // Versus: the spawn pads and the goal zones, under everything.
   if (g.versus) {
     drawValeZones(ctx, g, t)
@@ -1342,6 +1353,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
 
   // A haunted run's night falls over the world (rift arenas and places keep their own light).
   if (g.halloween && !g.rift.arena && !g.place.inside) drawHauntedNight(ctx, g, camX, camY, t)
+  // A Christmas run's sky: the Christmas Night's aurora and the Nevasca de presentes' snow.
+  if (g.christmas) drawChristmasSky(ctx, g, camX, camY, t)
   // The cave's dark and the graveyard's night, then the weather, over the world but under damage numbers.
   drawPlaceDark(ctx, g, camX, camY, t)
   drawNightmareDark(ctx, g, camX, camY, t)

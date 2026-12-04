@@ -13,6 +13,7 @@ import { createVersusGame } from '../game/versus'
 import { MAPS, type MapId } from '../data/versusMaps'
 import { dailyCoopChallenge } from '../game/coopBoard'
 import { isDayKey, type DayKey } from '../game/day'
+import { isChristmasDay } from '../game/christmas'
 import { parseTmList, type ShelfTm } from '../game/tmShelf'
 import { parseEvoItems } from '../game/evoItems'
 import { MAX_ARMED_TMS, type EvoItemId } from '../data/shop'
@@ -66,10 +67,12 @@ export type RoomMode = 'run' | 'versus'
  * `challenge` only in a run room: it plays that day's Desafio co-op do dia
  * (`dailyCoopChallenge`), whose difficulty replaces `difficulty`. `raid`: the day
  * whose Tera Raid the run's late den holds (`raidOfDay`), set by the host's Start.
+ * `christmas`: the event day of a Christmas run (Natal 2026, `game/christmasRun.ts`),
+ * set by the host's Start on an event day; only an event day stands.
  * `legend`: the Modo Lendário, only in a run room and never with `challenge`:
  * each seat plays one of its captured legends (`parseLoadout`).
  */
-export type CoopSettings = { difficulty: Difficulty; mode?: RoomMode; format?: ArenaFormat; map?: MapId; challenge?: DayKey; raid?: DayKey; legend?: true }
+export type CoopSettings = { difficulty: Difficulty; mode?: RoomMode; format?: ArenaFormat; map?: MapId; challenge?: DayKey; raid?: DayKey; christmas?: DayKey; legend?: true }
 
 export const loadoutOf = (pick: CoopPick): Loadout => ({
   starter: pick.starter,
@@ -97,6 +100,7 @@ export const settingsOf = (s: CoopSettings): Settings => ({
   ...(s.mode === 'versus' && s.map !== undefined && { map: s.map }),
   ...(s.mode !== 'versus' && s.challenge !== undefined && { challenge: s.challenge }),
   ...(s.mode !== 'versus' && s.raid !== undefined && { raid: s.raid }),
+  ...(s.mode !== 'versus' && s.christmas !== undefined && { christmas: s.christmas }),
   ...(s.mode !== 'versus' && s.legend === true && s.challenge === undefined && { legend: true }),
 })
 
@@ -151,6 +155,7 @@ export const parseSettings = (raw: Settings): CoopSettings => {
   const mode = raw.mode === 'versus' ? 'versus' : 'run'
   const challenge = mode === 'run' && isDayKey(raw.challenge) ? raw.challenge : undefined
   const raid = mode === 'run' && isDayKey(raw.raid) ? raw.raid : undefined
+  const christmas = mode === 'run' && isDayKey(raw.christmas) && isChristmasDay(raw.christmas) ? raw.christmas : undefined
   const legend = mode === 'run' && raw.legend === true && !challenge
   return {
     difficulty: parseDifficulty(raw.difficulty),
@@ -159,6 +164,7 @@ export const parseSettings = (raw: Settings): CoopSettings => {
     ...(map && { map }),
     ...(challenge && { challenge }),
     ...(raid && { raid }),
+    ...(christmas && { christmas }),
     ...(legend && { legend: true }),
   }
 }
@@ -196,7 +202,7 @@ export const startGame = (start: RunStart): Game => {
     // The Desafio co-op do dia: the day's seed and difficulty, whatever the relay dealt, every upgrade off and, as solo's, no armed TMs nor evolution items.
     const c = dailyCoopChallenge(settings.challenge)
     const loadouts = runLoadouts(start).map(({ tms: _tms, evo: _evo, ...l }) => ({ ...l, ranks: { ...NO_RANKS } }))
-    return createCoopGame(c.seed, loadouts, { difficulty: c.difficulty, view: { ...COOP.view }, challenge: c.day, ...(settings.raid && { raidDay: settings.raid }) })
+    return createCoopGame(c.seed, loadouts, { difficulty: c.difficulty, view: { ...COOP.view }, challenge: c.day, ...(settings.raid && { raidDay: settings.raid }), ...(settings.christmas && { christmas: settings.christmas }) })
   }
-  return createCoopGame(start.seed, runLoadouts(start), { difficulty: settings.difficulty, view: { ...COOP.view }, ...(settings.raid && { raidDay: settings.raid }) })
+  return createCoopGame(start.seed, runLoadouts(start), { difficulty: settings.difficulty, view: { ...COOP.view }, ...(settings.raid && { raidDay: settings.raid }), ...(settings.christmas && { christmas: settings.christmas }) })
 }

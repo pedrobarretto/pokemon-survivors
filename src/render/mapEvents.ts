@@ -3,6 +3,7 @@ import { TAU } from '../engine/math'
 import type { BuffId } from '../data/consumables'
 import { MAP_EVENTS, type MapEvent, type MapEventKind, type MapEventOf } from '../game/mapEvents'
 import { BOMB, CHEST, FADE, FOUNTAIN, MEOWTH_DEX, SPIKES } from '../game/mapEventRules'
+import { courierMark, drawCourier, drawLightPine, pineMark } from './christmasEvents'
 import { CASTFORM_FIND } from '../data/seasonOneUnlocks'
 import type { Game } from '../game/types'
 import { art, lazy, PICKUPS, SPARKLE, toIconUrl } from './art'
@@ -501,6 +502,8 @@ const drawEvent = (ctx: Ctx, g: Game, ev: MapEvent, t: number, calm: boolean, sh
     case 'regiTemple': return drawTempleGround(ctx, ev)
     case 'splitRuins': return drawRuinsGround(ctx, ev, t)
     case 'tutor': return drawTutor(ctx, ev, t)
+    case 'lightPine': return drawLightPine(ctx, ev, t)
+    case 'courier': return drawCourier(ctx, ev, t, g.christmas?.presents ?? 0)
   }
 }
 
@@ -535,6 +538,8 @@ const MARKER: Partial<Record<MapEventKind, { arrow: number; icon: () => PixelSpr
   defense: { arrow: 4, icon: () => missionIcon('defense') },
   collect: { arrow: 4, icon: () => missionIcon('collect') },
   escort: { arrow: 4, icon: () => missionIcon('escort') },
+  lightPine: { arrow: 2, icon: () => pineMark() },
+  courier: { arrow: 3, icon: () => courierMark() },
 }
 
 export type MarkerInsets = { top: number; bottom: number; side: number }
@@ -590,7 +595,7 @@ export const drawMapEventMarkers = (ctx: Ctx, g: Game, t: number) => {
     if ((ev.kind === 'regiTemple' || ev.kind === 'splitRuins') && ev.state.out) continue
     // A mission points at where to go next (the nearest ball, Togepi's nest).
     const at = isMission(ev) ? missionSpot(g, ev) : ev
-    const icon = ev.kind === 'altar' ? consumableSprite(ev.state.buff) : marker.icon()
+    const icon = ev.kind === 'altar' ? consumableSprite(ev.state.buff) : isMission(ev) ? missionIcon(ev.kind, g.christmas !== null) : marker.icon()
     drawEdgeMarker(ctx, g, t, at.x, at.y, icon, marker.arrow, ev.id)
   }
 }

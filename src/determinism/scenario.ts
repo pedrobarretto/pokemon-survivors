@@ -43,7 +43,7 @@ export type Scenario = {
   starter: PlayableId
   difficulty: Difficulty
   maxRanks: boolean
-} & Partial<Pick<ReplayStart, 'halloween' | 'bag' | 'tms' | 'evo' | 'caps' | 'wild' | 'ruins'>>
+} & Partial<Pick<ReplayStart, 'halloween' | 'christmas' | 'bag' | 'tms' | 'evo' | 'caps' | 'wild' | 'ruins'>>
 
 const FULL_RANKS = Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxRank])) as Ranks
 const NO_RANKS_SET = Object.fromEntries(UPGRADE_IDS.map((id) => [id, 0])) as Ranks
@@ -57,6 +57,7 @@ export const scenarioStart = (s: Scenario): ReplayStart => ({
   luckyEgg: true,
   outbreak: null,
   halloween: s.halloween ?? false,
+  ...(s.christmas ? { christmas: s.christmas } : {}),
   bag: s.bag ?? ['lure', 'incense'],
   ...(s.tms ? { tms: s.tms } : {}),
   ...(s.evo ? { evo: s.evo } : {}),

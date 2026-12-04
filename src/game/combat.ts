@@ -18,6 +18,7 @@ import { coinDrops } from './meta'
 import { modKill } from './mods'
 import { awardEgg, dropCoins, dropPickup, dropXp } from './pickups'
 import { bustDisguise, faintCandies, nightBossDown } from './halloween'
+import { faintPresents } from './christmasRun'
 import { faintNuts } from './hexNuts'
 import { trialHit } from './towerTrial'
 import { applyStatus, breakOnHit, hitTakenMult, STATUS_RULES, type StatusKind } from './status'
@@ -263,6 +264,7 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
   if (e.weight > 1) g.player.record.folded += e.weight - 1
   dropCoins(g, e.x, e.y, coinDrops(g.rng, e, g.endless !== null))
   faintCandies(g, e, odds)
+  faintPresents(g, e, odds)
   faintNuts(g, e)
   if (e.shiny) dropPickup(g, e.x + 6, e.y, 'pokeball')
   if (e.alpha) {

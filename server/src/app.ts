@@ -17,6 +17,7 @@ import { parseDonationAmount } from '../../src/game/festival'
 import { bundleOnSale, isFree, onSale, type GemBuyResponse } from '../../src/game/gems'
 import { isBundleId } from '../../src/data/lookBundles'
 import { isDifficulty } from '../../src/game/difficulty'
+import { christmasAt } from '../../src/game/christmas'
 import { halloweenAt } from '../../src/game/halloween'
 import { parseHandlePrefix, parsePresenceUpdate, parseRoomCode } from '../../src/game/friends'
 import { parseSaveData } from '../../src/game/meta'
@@ -424,9 +425,9 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     const challenge = isRecord(body) && body.challenge !== undefined ? body.challenge : null
     if (challenge !== null && (!isDayKey(challenge) || !challengeOpen(challenge, new Date()))) return c.json({ error: 'not an open challenge' }, 400)
     const started = await ranking.startRun(c.var.userId, challenge)
-    // The day by this clock (the one `outbreakFits`, `halloweenFits` and `ultraFits` check against): its outbreak, whether it's haunted and the week's Ultra Beast, so a wrong device clock can't play another day's.
+    // The day by this clock (the one `outbreakFits`, `halloweenFits`, `ultraFits` and `christmasFits` check against): its outbreak, whether it's haunted, the week's Ultra Beast and Natal's Christmas run (its day, or false outside the event), so a wrong device clock can't play another day's.
     const now = new Date()
-    return started ? c.json({ ...started, outbreak: outbreakAt(now), halloween: halloweenAt(now), ultra: ultraAt(now), rules: RULES_VERSION }, 201) : c.json({ error: 'too many runs' }, 429)
+    return started ? c.json({ ...started, outbreak: outbreakAt(now), halloween: halloweenAt(now), ultra: ultraAt(now), christmas: christmasAt(now) ?? false, rules: RULES_VERSION }, 201) : c.json({ error: 'too many runs' }, 429)
   })
 
   app.post('/runs/:token/start', auth, async (c) => {
