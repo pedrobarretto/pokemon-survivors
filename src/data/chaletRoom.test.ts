@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { CHALET_BOX_IDS, CHALET_BOXES } from './chaletGifts'
 import { CHALET_EGGS, CHALET_FLOOR, CHALET_LOT, CHALET_ROOM } from './chaletRoom'
 import { CHRISTMAS } from './christmas'
-import { REALM_ROOMS, ROOM_DAYS, brasiliaDayAt, openDoors, roomCap, roomOpen, type Point, type Shape, type TownRoomId } from './realmMap'
+import { REALM_ROOMS, ROOM_DAYS, brasiliaDayAt, openDoors, roomCap, roomOpen, type Point, type Shape, type Spot, type TownRoomId } from './realmMap'
+
+/** The room's spots as plain spots (the table's own type narrows each to its literal). */
+const SPOTS: readonly Spot[] = CHALET_ROOM.spots
 
 const inShape = (s: Shape, x: number, y: number) => (s.kind === 'rect' ? x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h : ((x - s.x) / s.rx) ** 2 + ((y - s.y) / s.ry) ** 2 <= 1)
 
@@ -63,18 +66,18 @@ describe("the chalet's days", () => {
 describe("the chalet's room", () => {
   it('stands every box once, each with its spot', () => {
     expect(CHALET_FLOOR.presents.map((p) => p.box)).toEqual([...CHALET_BOXES])
-    const spots = CHALET_ROOM.spots.filter((s) => s.kind === 'present').map((s) => s.id)
+    const spots = SPOTS.filter((s) => s.kind === 'present').map((s) => s.id)
     expect([...spots].sort()).toEqual([...CHALET_BOX_IDS].sort())
   })
 
   it('has a spot for every easter egg, and one for Delibird', () => {
-    expect(CHALET_ROOM.spots.filter((s) => s.kind === 'chaletEgg').map((s) => s.id).sort()).toEqual([...CHALET_EGGS].sort())
-    expect(CHALET_ROOM.spots.filter((s) => s.kind === 'chaletHost')).toHaveLength(1)
+    expect(SPOTS.filter((s) => s.kind === 'chaletEgg').map((s) => s.id).sort()).toEqual([...CHALET_EGGS].sort())
+    expect(SPOTS.filter((s) => s.kind === 'chaletHost')).toHaveLength(1)
   })
 
   it('lets a trainer stand on every spot and walk to it from the door', () => {
     const reach = reachable('chalet', CHALET_ROOM.spawn)
-    for (const s of CHALET_ROOM.spots) {
+    for (const s of SPOTS) {
       expect(CHALET_ROOM.solid.some((shape) => inShape(shape, s.at.x, s.at.y)), `${s.kind} ${s.id ?? ''} stands free`).toBe(false)
       expect(reach(s.at, 4), `${s.kind} ${s.id ?? ''} is walked to`).toBe(true)
     }
@@ -82,8 +85,8 @@ describe("the chalet's room", () => {
 
   it('puts each spot nearer its own box than any other', () => {
     for (const p of CHALET_FLOOR.presents) {
-      const spot = CHALET_ROOM.spots.find((s) => s.kind === 'present' && s.id === p.box)!
-      const first = CHALET_ROOM.spots.find((s) => Math.hypot(s.at.x - spot.at.x, s.at.y - spot.at.y) <= s.reach)
+      const spot = SPOTS.find((s) => s.kind === 'present' && s.id === p.box)!
+      const first = SPOTS.find((s) => Math.hypot(s.at.x - spot.at.x, s.at.y - spot.at.y) <= s.reach)
       expect(first?.id, `standing on ${p.box}'s spot`).toBe(p.box)
     }
   })
