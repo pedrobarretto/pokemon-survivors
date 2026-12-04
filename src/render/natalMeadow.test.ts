@@ -49,14 +49,17 @@ describe('the winter on the lobby', () => {
     })
   }
 
-  it('stands the tree and the snowman under the logo on the title, with no lobby', () => {
+  it("stands the tree and the snowman on either side of the title's prompt, clear of it and of the logo", () => {
     for (const { w, h } of Object.values(LAYOUTS)) {
-      const placed = arrange(null, w, h)
+      // The logo over the middle of the view and "press start" under it, as the intro lays them out.
+      const logo = { left: w / 2 - 72, top: h / 2 - 42, right: w / 2 + 72, bottom: h / 2 + 8 }
+      const prompt = { left: w / 2 - 66, top: h / 2 + 26, right: w / 2 + 66, bottom: h / 2 + 62 }
+      const placed = arrange(null, w, h, [logo, prompt])
       const tree = placed.find((d) => d.kind === 'tree')!
       const snowman = placed.find((d) => d.kind === 'snowman')!
       expect(tree.x).toBeLessThan(w / 2)
       expect(snowman.x).toBeGreaterThan(w / 2)
-      expect(tree.y).toBeGreaterThan(h / 2)
+      for (const d of placed) for (const block of [logo, prompt]) expect(overlap(boxOf(d.kind, d.x, d.y), block)).toBe(false)
     }
   })
 })

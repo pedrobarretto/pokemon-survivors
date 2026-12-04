@@ -104,7 +104,7 @@ const pic = (id: NatalPic): Pic | null => {
 /** Starts the winter's pictures and Pokémon loading, so they're in by the time the snow shows. */
 export const loadWinterArt = () => {
   for (const id of Object.keys(PICS) as NatalPic[]) pictures.get(id)
-  for (const dex of [DELIBIRD, STANTLER]) void loadSpecies(dex).catch(() => {})
+  for (const dex of WINTER_DEX) void loadSpecies(dex).catch(() => {})
 }
 
 const LIGHT_COLORS = ['#fff6b0', '#ffffff', '#ffd0e8', '#c8f4ff'] as const
@@ -159,6 +159,8 @@ type Keep = { x: number; y: number; rx: number; ry: number }
 /** Delibird and the Stantler that pull its sleigh. */
 const DELIBIRD = 225
 const STANTLER = 234
+/** The species the winter draws, for the menus' sprite stream to keep. */
+export const WINTER_DEX = [DELIBIRD, STANTLER] as const
 
 export type Winter = {
   /** How far the snow has come, 0 to 1 (`snowDepth`). */
@@ -172,8 +174,13 @@ export type Winter = {
   keep: readonly Keep[]
   /** What stands in the view at home, placed where the lobby leaves the grass free. */
   decor: Decor[]
-  /** What `decor` was placed for: the lobby's covers (null: the title, before the lobby) and the view. */
-  placed: { covers: readonly Box[] | null; w: number; h: number } | null
+  /**
+   * The title's intro, set by the shell while it shows: its logo and its "press start" (view px, the prompt last), which
+   * the pieces stand clear of; `wait` until they're measured, null off the intro.
+   */
+  title: readonly Box[] | 'wait' | null
+  /** What `decor` was placed for: the lobby's covers (null: none, the title) with the title's boxes then, and the view. */
+  placed: { covers: readonly Box[] | null; title: readonly Box[] | null; w: number; h: number } | null
   /** The height (view px) Delibird's sleigh crosses at: the band the lobby leaves freest. */
   lane: number
   /** Scene time of a crossing asked for out of turn (the dev console's), else far in the past. */
@@ -188,7 +195,7 @@ export type Winter = {
 
 export const createWinter = (home: Vec, keep: readonly Keep[], depth: number, night: boolean, stage: TreeStage): Winter => {
   loadWinterArt()
-  return { depth, night, stage, look: snowLook(depth, home), home, keep, decor: [], placed: null, lane: 0, flyAt: -99, prints: [], trod: new Map(), around: { key: '', items: [] } }
+  return { depth, night, stage, look: snowLook(depth, home), home, keep, decor: [], title: null, placed: null, lane: 0, flyAt: -99, prints: [], trod: new Map(), around: { key: '', items: [] } }
 }
 
 /** Brings a winter up to date (a new day, the tree grown): the same object while nothing changed. */
@@ -221,13 +228,18 @@ export const boxOf = (kind: DecorKind, x: number, y: number): Box => ({ left: x 
  * feet), on the grass `covers` leaves free: the tree beside the lobby's cast
  * (the last cover), on its left when there's room, the snowman on the other
  * side, and pines as far from everything as the view allows. With no lobby
- * (the title), around the middle of the view, under the logo.
+ * (the title), on either side of "press start" (`title`: the logo's box and
+ * the prompt's, last), clear of both.
  */
-export const arrange = (covers: readonly Box[] | null, w: number, h: number): { kind: DecorKind; x: number; y: number }[] => {
+export const arrange = (covers: readonly Box[] | null, w: number, h: number, title: readonly Box[] | null = null): { kind: DecorKind; x: number; y: number }[] => {
   const out: { kind: DecorKind; x: number; y: number }[] = []
-  const blocks: Box[] = covers ? [...covers] : []
+  const blocks: Box[] = covers ? [...covers] : title ? [...title] : []
   const cast = covers?.[covers.length - 1]
-  const anchor = cast ? { x: (cast.left + cast.right) / 2, y: cast.bottom } : { x: w / 2, y: Math.round(h * 0.5 + Math.min(h * 0.22, 80)) }
+  const prompt = title?.[title.length - 1]
+  const anchor =
+    cast ? { x: (cast.left + cast.right) / 2, y: cast.bottom }
+    : prompt ? { x: (prompt.left + prompt.right) / 2, y: prompt.bottom }
+    : { x: w / 2, y: Math.round(h * 0.5 + Math.min(h * 0.22, 80)) }
   const fits = (kind: DecorKind, x: number, y: number) => {
     const b = boxOf(kind, x, y)
     return b.left >= 2 && b.right <= w - 2 && b.top >= 2 && b.bottom <= h - 2 && !touches(blocks, b, GAP)
@@ -258,9 +270,9 @@ export const arrange = (covers: readonly Box[] | null, w: number, h: number): { 
     put('snowman', (x, y) => near(x, y) + (tree && x > anchor.x === tree.x > anchor.x ? 70 : 0))
   } else {
     // The title: the tree and the snowman on either side of "press start", under the logo.
-    const aside = Math.min(76, w / 2 - 28)
-    put('tree', (x, y) => Math.abs(x - (anchor.x - aside)) + Math.abs(y - (anchor.y + 8)))
-    put('snowman', (x, y) => Math.abs(x - (anchor.x + aside)) + Math.abs(y - (anchor.y + 2)))
+    const aside = prompt ? (prompt.right - prompt.left) / 2 + GAP : Math.min(76, w / 2 - 28)
+    put('tree', (x, y) => Math.abs(x - (anchor.x - aside - BODY.tree.half)) + Math.abs(y - (anchor.y + 6)) * 1.2)
+    put('snowman', (x, y) => Math.abs(x - (anchor.x + aside + BODY.snowman.half)) + Math.abs(y - (anchor.y + 2)) * 1.2)
   }
   // Pines where the view is emptiest: each as far as it can get from what's placed, the cast and the others.
   const pines = clamp(Math.round((w * h) / 38000), 2, 4)
@@ -296,12 +308,14 @@ const freeLane = (covers: readonly Box[] | null, w: number, h: number, tall: num
  */
 export const placeWinter = (winter: Winter, covers: readonly Box[] | null, w: number, h: number, cam: Vec, time: number) => {
   const p = winter.placed
-  // A lobby that hasn't measured itself or its cast yet says nothing: what stands stays.
+  // A lobby that hasn't measured itself or its cast yet says nothing, nor does a title still measuring its logo: what stands stays.
   const cast = covers?.[covers.length - 1]
-  if (covers && (!cast || cast.right - cast.left < 8)) return false
-  if (p && p.w === w && p.h === h && (p.covers === covers || covers === null)) return false
-  winter.placed = { covers, w, h }
-  winter.decor = arrange(covers, w, h).map((d, i) => ({ kind: d.kind, x: d.x + cam.x, y: d.y + cam.y, at: time, id: i }))
+  if (covers ? !cast || cast.right - cast.left < 8 : winter.title === 'wait') return false
+  const title = covers ? null : winter.title === 'wait' ? null : winter.title
+  // With no lobby and off the title (a trip, another screen over the meadow), what a lobby placed stays.
+  if (p && p.w === w && p.h === h && (covers ? p.covers === covers : title === null || p.title === title)) return false
+  winter.placed = { covers, title, w, h }
+  winter.decor = arrange(covers, w, h, title).map((d, i) => ({ kind: d.kind, x: d.x + cam.x, y: d.y + cam.y, at: time, id: i }))
   winter.lane = freeLane(covers, w, h, 44, Math.round(h * 0.36))
   winter.around.key = ''
   return true
@@ -344,10 +358,10 @@ const scattered = (winter: Winter, camX: number, camY: number, w: number, h: num
 
 /* ---------------- Footprints ---------------- */
 
-/** A footprint (world px): `across` when its walker went sideways, so it lies along the way. */
-type Print = { x: number; y: number; at: number; across: boolean }
+/** A footprint (world px): `across` when its walker went sideways, `ahead` when it went right or down, so its toe points the way. */
+type Print = { x: number; y: number; at: number; across: boolean; ahead: boolean }
 
-const PRINT = { stride: 7, life: 9, max: 180 } as const
+const PRINT = { stride: 7, life: 12, max: 220 } as const
 
 /**
  * Leaves the footprints of whoever walks the snow: one every `stride` px,
@@ -374,7 +388,8 @@ const tread = (winter: Winter, id: number, x: number, y: number, time: number) =
   // A walker that jumped (a new one under an old id) starts over.
   if (far < 40 && snowAt(winter.look, x, y)) {
     const side = last.left ? 2 : -2
-    winter.prints.push({ x: Math.round(x - (dy / far) * side), y: Math.round(y + (dx / far) * side), at: time, across: Math.abs(dx) > Math.abs(dy) })
+    const across = Math.abs(dx) > Math.abs(dy)
+    winter.prints.push({ x: Math.round(x - (dy / far) * side), y: Math.round(y + (dx / far) * side), at: time, across, ahead: across ? dx > 0 : dy > 0 })
     if (winter.prints.length > PRINT.max) winter.prints.shift()
   }
   last.x = x
@@ -382,14 +397,16 @@ const tread = (winter: Winter, id: number, x: number, y: number, time: number) =
   last.left = !last.left
 }
 
-const PRINT_SHADES = ['#b9c8e0', '#c9d6ea', '#dbe5f3'] as const
+const PRINT_SHADES = ['#a3b6d6', '#b9c8e0', '#d2deee'] as const
 
 const drawPrints = (ctx: Ctx, winter: Winter, camX: number, camY: number, time: number) => {
   for (const p of winter.prints) {
     const age = (time - p.at) / PRINT.life
     ctx.fillStyle = PRINT_SHADES[age < 0.45 ? 0 : age < 0.75 ? 1 : 2]!
-    if (p.across) ctx.fillRect(p.x - camX, p.y - camY, 2, 1)
-    else ctx.fillRect(p.x - camX, p.y - camY, 1, 2)
+    ctx.fillRect(p.x - camX, p.y - camY, 2, 2)
+    // The toe, the way it walked.
+    if (p.across) ctx.fillRect(p.x - camX + (p.ahead ? 2 : -1), p.y - camY, 1, 1)
+    else ctx.fillRect(p.x - camX, p.y - camY + (p.ahead ? 2 : -1), 1, 1)
   }
 }
 
@@ -463,37 +480,53 @@ export const winterPieces = (winter: Winter, camX: number, camY: number, w: numb
 /** The night's blue over the meadow (multiplied), and the aurora's ribbons: each one's color, where it hangs (share of the view's height) and its beat. */
 const NIGHT = '#a4b2e4'
 const RIBBONS = [
-  { color: '64,240,150', at: 0.02, beat: 0 },
-  { color: '70,214,240', at: 0.09, beat: 2.1 },
-  { color: '176,116,246', at: 0.16, beat: 4.4 },
+  { color: '#40f096', at: 0.03, beat: 0 },
+  { color: '#46d6f0', at: 0.11, beat: 2.1 },
+  { color: '#b074f6', at: 0.19, beat: 4.4 },
 ] as const
 /** A ribbon's light from its bright lower edge up: how tall each band is (share of the ribbon) and how strong. */
 const BANDS = [
-  [0.14, 0.62],
-  [0.26, 0.42],
-  [0.3, 0.24],
-  [0.3, 0.1],
+  [0.14, 0.85],
+  [0.26, 0.6],
+  [0.3, 0.34],
+  [0.3, 0.14],
 ] as const
 
-const drawAurora = (ctx: Ctx, w: number, h: number, time: number) => {
+/** How far from home (world px) the aurora has faded out: on the way to a place it gives way, so its ribbons never lie over a building. */
+const AURORA_REACH = 150
+
+/** The night sky's dark over the top of the view, which the aurora glows against: bands from the top edge down, each `SKY_BAND` of the view's height. */
+const SKY = '#161a4e'
+const SKY_BANDS = [0.4, 0.33, 0.26, 0.19, 0.12, 0.06] as const
+const SKY_BAND = 0.055
+
+const drawAurora = (ctx: Ctx, w: number, h: number, time: number, strong: number) => {
+  ctx.fillStyle = SKY
+  const deep = Math.ceil(h * SKY_BAND)
+  for (const [i, alpha] of SKY_BANDS.entries()) {
+    ctx.globalAlpha = alpha * strong
+    ctx.fillRect(0, i * deep, w, deep)
+  }
   // Columns of light, wider on a lean frame.
   const step = detail.lean ? 6 : 3
   for (const r of RIBBONS) {
+    ctx.fillStyle = r.color
     for (let x = 0; x < w; x += step) {
       const sway = Math.sin(x * 0.011 + time * 0.22 + r.beat) * h * 0.035 + Math.sin(x * 0.033 - time * 0.37 + r.beat * 1.7) * 5
       const bottom = Math.round(h * r.at + 30 + sway)
       const tall = 38 + Math.sin(x * 0.019 + time * 0.45 + r.beat * 0.8) * 14 + Math.sin(x * 0.07 + time * 0.9) * 4
       // Curtains: columns brighten and dim along the ribbon.
-      const lit = 0.55 + 0.45 * Math.sin(x * 0.045 + time * 0.6 + r.beat * 2.3)
+      const lit = (0.55 + 0.45 * Math.sin(x * 0.045 + time * 0.6 + r.beat * 2.3)) * strong
       let y = bottom
       for (const [share, strength] of BANDS) {
         const band = Math.max(1, Math.round(tall * share))
-        ctx.fillStyle = `rgba(${r.color},${(strength * lit).toFixed(2)})`
+        ctx.globalAlpha = strength * lit
         ctx.fillRect(x, y - band, step, band)
         y -= band
       }
     }
   }
+  ctx.globalAlpha = 1
 }
 
 /** Delibird's sleigh: how often it crosses (s), how long a crossing takes and where each Stantler runs ahead of it (px from the sleigh's feet). */
@@ -566,7 +599,8 @@ export const drawWinterSky = (ctx: Ctx, winter: Winter, camX: number, camY: numb
     for (const d of winter.decor) lit(d)
     for (const d of scattered(winter, camX, camY, w, h)) lit(d)
     ctx.globalCompositeOperation = 'source-over'
-    drawAurora(ctx, w, h, time)
+    const strong = 1 - Math.min(1, Math.hypot(camX + w / 2 - winter.home.x, camY + h / 2 - winter.home.y) / AURORA_REACH)
+    if (strong > 0.02) drawAurora(ctx, w, h, time, strong)
     drawFlight(ctx, winter, w, time)
   }
   drawSnow(ctx, w, h, time, 1.3 + winter.depth * 0.9)

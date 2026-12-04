@@ -31,7 +31,7 @@ const ART_FILES = { hall: 'dojo', post: 'dummy', banner: 'banner' } as const
 type ArtId = keyof typeof ART_FILES
 /** A PNG and, for the ones Natal's winter dresses, its snowy twin's URL (`render/natalDress.ts`). */
 type Art = { img: HTMLImageElement; w: number; h: number; snowy: string | null }
-const SNOWY: Partial<Record<ArtId, string>> = { hall: 'dojo-snow', banner: 'banner-snow' }
+const SNOWY: Partial<Record<ArtId, string>> = { hall: 'dojo-snow' }
 const arts = new Map<ArtId, Art>()
 let asked = false
 

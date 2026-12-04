@@ -104,6 +104,7 @@ import { buildOf } from './game/builds'
 import { TRAINING } from './data/training'
 import { DOJO_DEX } from './render/dojo'
 import { STADIUM_DEX } from './render/stadium'
+import { WINTER_DEX } from './render/natalMeadow'
 import { trainingPanel } from './ui/training'
 import { formAt, playerForm } from './game/branch'
 import { unlockedAt } from './game/learnsets'
@@ -1673,6 +1674,8 @@ const menuSprites = (): Variant[] => [
     // The Dojo's Machoke and Wobbuffet, west of home, and the Estádio's Ninjask, south of it.
     ...DOJO_DEX,
     ...STADIUM_DEX,
+    // Natal's winter: Delibird at the sleigh stop, north of home, and the Stantler that pull its sleigh.
+    ...(scene.winter ? WINTER_DEX : []),
     // The plaza's visitors today: Meowth at his caravan, a seasonal stall's keeper.
     ...(scene.plaza.visitors.caravan ? [CARAVAN.dex] : []),
     ...(scene.plaza.visitors.stall ? [STALLS[scene.plaza.visitors.stall].dex] : []),

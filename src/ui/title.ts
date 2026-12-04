@@ -48,7 +48,7 @@ import { COSMOG, COSMOG_DEX } from '../data/legendPaths'
 import { pathSheet } from './legendPaths'
 import { festivalBanner, festivalCard, festivalCardShows, type FestivalTab } from './festival'
 import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './halloween'
-import { markSleighSeen, natalBySleigh, natalDress, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
+import { markSleighSeen, natalBySleigh, natalDress, natalIntroRoom, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
 import { decorWords } from '../i18n/natal/decor'
 import { presentSprite } from '../render/natalArt'
 import { contentLine } from './gifts'
@@ -1759,6 +1759,8 @@ export const titleScreen = (
           covers = next
         }
       }
+      // Natal's winter: its tree and snowman keep clear of the intro's logo and prompt.
+      natalIntroRoom(lobby === null && !el.classList.contains('hidden') ? el : null, actions.meadow.scale())
       actions.meadow.draw(ctx, dt, w, vh, lobby && !onTrip ? covers : null)
     },
     tick: (time: number) => {

@@ -162,7 +162,7 @@ export const sleighSpot = (s: Vec): Vec => ({ x: s.x + SPOTS.partner.x, y: s.y +
 
 /** How close (world px) a walker may come to Delibird's feet, and the sleigh's footprint with its team (from the sleigh's feet). */
 const ROOM = 11
-const TEAM = { left: -22, right: 76, top: -14, bottom: 6 } as const
+const TEAM = { left: -26, right: 80, top: -22, bottom: 9 } as const
 
 /** Pushes feet at `v` off Delibird and out of the sleigh and its team, so walkers go around (mutates `v`). */
 export const pushOutSleigh = (s: SleighStop, v: Vec) => {

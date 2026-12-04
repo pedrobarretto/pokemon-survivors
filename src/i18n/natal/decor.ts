@@ -11,7 +11,7 @@ const pt = {
     /** The card's line with nothing else to say: the days left, today included. */
     daysLeft: (days: number) => (days === 1 ? 'Último dia do evento' : `Faltam ${days} dias`),
     /** The card's line while today's present waits at the chalet. */
-    gift: 'Presente para abrir!',
+    gift: 'Tem presente!',
     /** The card's line on the Christmas Night. */
     night: 'Noite de Natal!',
     /** The card's line in the days after the event. */
@@ -61,7 +61,7 @@ export const decorWords = natalWords(pt, {
   es: {
     card: {
       daysLeft: (days) => (days === 1 ? 'Último día del evento' : `Faltan ${days} días`),
-      gift: '¡Regalo para abrir!',
+      gift: '¡Hay un regalo!',
       night: '¡Nochebuena!',
       grace: 'Últimos días del chalet',
       goal: (stage, of) => `Árbol de la comunidad: etapa ${stage} de ${of}`,
@@ -81,7 +81,7 @@ export const decorWords = natalWords(pt, {
   fr: {
     card: {
       daysLeft: (days) => (days === 1 ? "Dernier jour de l'événement" : `Encore ${days} jours`),
-      gift: 'Un cadeau à ouvrir !',
+      gift: 'Cadeau du jour !',
       night: 'Nuit de Noël !',
       grace: 'Derniers jours du chalet',
       goal: (stage, of) => `Sapin de la communauté : étape ${stage} sur ${of}`,

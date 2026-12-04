@@ -206,6 +206,34 @@ export const natalLogo = () => isWinterDay(brasiliaDay(today()))
 
 /* ---------------- The meadow ---------------- */
 
+type Box = { left: number; top: number; right: number; bottom: number }
+
+/** The title's intro as the meadow hears of it (`Winter.title`): its logo's box and its prompt's (view px), `wait` until they're laid out, null off the intro. */
+let intro: readonly Box[] | 'wait' | null = null
+let introKey = ''
+let introAge = 0
+
+/**
+ * Tells the meadow where the title's intro stands, so the winter's tree and
+ * snowman keep clear of the logo and of "press start": called every frame by
+ * the title with its screen while the intro shows (measured a few times a
+ * second; `scale` is CSS px per view px) and with null once the lobby is up.
+ */
+export const natalIntroRoom = (screen: HTMLElement | null, scale: number) => {
+  if (!screen || !winterLook.on) return void (intro = null)
+  if (intro !== null && introAge++ % 20 !== 0) return
+  const boxes: Box[] = []
+  for (const part of screen.querySelectorAll('.title-logo.shown, .press-start')) {
+    const r = part.getBoundingClientRect()
+    if (r.width > 4 && r.height > 4) boxes.push({ left: r.left / scale, top: r.top / scale, right: r.right / scale, bottom: r.bottom / scale })
+  }
+  if (boxes.length < 2) return void (intro ??= 'wait')
+  const key = boxes.map((b) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`).join(' ')
+  if (key === introKey && intro !== 'wait' && intro !== null) return
+  introKey = key
+  intro = boxes
+}
+
 /** The meadow's dress for today, worked out once a minute (it's asked every menu frame). */
 let dress: { minute: number; winter: boolean; depth: number; night: boolean } = { minute: -1, winter: false, depth: 0, night: false }
 
@@ -227,6 +255,7 @@ export const dressMeadow = (scene: TitleScene) => {
     held.fly = false
     scene.winter.flyAt = scene.time
   }
+  if (scene.winter) scene.winter.title = intro
 }
 
 /** The meadow's places, which no pine or snowman stands in: the sleigh stop, the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt (world px). */
