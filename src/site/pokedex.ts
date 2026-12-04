@@ -277,8 +277,8 @@ export const regionCounts = (region: DexRegion, entries: readonly DexEntry[] = g
  * gift-only companions, the domains' cameos, the lobby's Leavanny and the
  * café cards' Unown (never met in a run, so never counted in game).
  */
-export const pokedex = (): DexEntry[] => {
-  const game = gameDex()
+export const pokedex = (secret: ReadonlySet<number> = secretToday()): DexEntry[] => {
+  const game = gameDex(secret)
   const listed = new Set(game.map((e) => e.dex))
   // Leavanny roams the horde too: its wild card stands for the tailor's.
   const extras = [...SPECIAL_COMPANION_IDS.map(companionEntry), ...cameoEntries(), ...lobbyEntries(), ...cardEntries(), ...summonEntries(), ...cosmogEntries()].filter((e) => !listed.has(e.dex))
@@ -339,7 +339,7 @@ export type Appearance =
  * of its tier (contiguous stages merged), the swarms (flyers only) and rings of
  * its tier or naming it, its boss events (a night boss's haunted slot too), rifts, the reaper, places and summons.
  */
-export const appearances = (id: EnemyId): Appearance[] => {
+export const appearances = (id: EnemyId, secret: ReadonlySet<number> = secretToday()): Appearance[] => {
   const def: EnemyDef = ENEMIES[id]
   const windows = STAGES.reduce<Array<{ kind: 'horde'; from: number; until: number }>>((acc, stage, i) => {
     if (def.tier === undefined || !stage.cast.includes(def.tier)) return acc
@@ -394,7 +394,6 @@ export const appearances = (id: EnemyId): Appearance[] => {
     .filter((by) => SUMMONS[by].includes(id))
     .map((by): Appearance => ({ kind: 'summoned', by }))
   // A secret legend's domain (Kyurem's, before its reveal) names nobody yet.
-  const secret = secretToday()
   const retinue = (Object.keys(DOMAINS) as RiftLegend[])
     .filter((by) => !secret.has(ENEMIES[by].dex) && domainCast(by).includes(id))
     .map((by): Appearance => ({ kind: 'retinue', by }))

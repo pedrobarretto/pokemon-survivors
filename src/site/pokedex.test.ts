@@ -8,13 +8,27 @@ import { dexGoal } from '../game/dexRegions'
 import { REGIONAL_DEX } from '../data/regionalForms'
 import { appearances, clock, dexTotals, gameDex, pokedex, regionCounts, regionOf } from './pokedex'
 import { CHANGELOG } from './changelog'
+import { secretDex } from '../game/eventLegends'
+
+/** Nothing kept secret: the whole Pokédex, whatever the day the tests run on. */
+const NO_SECRET: ReadonlySet<number> = new Set()
 
 /** The static pages' copy and `llms.txt`, which state the Pokédex's numbers in words. */
 const STATIC_COPY: Record<string, string> = import.meta.glob(['/index.html', '/en/index.html', '/es/index.html', '/fr/index.html', '/zh-tw/index.html', '/public/llms.txt'], { query: '?raw', import: 'default', eager: true })
 
 describe('pokedex', () => {
   it("keeps the in-game Pokédex to exactly the species the save may hold (`GAME_SPECIES`), gift-only companions out", () => {
-    expect(new Set(gameDex().map((e) => e.dex))).toEqual(GAME_SPECIES)
+    expect(new Set(gameDex(NO_SECRET).map((e) => e.dex))).toEqual(GAME_SPECIES)
+  })
+
+  it('leaves a secret event legend out until its reveal (Kyurem, Natal 2026), then lists it like any other', () => {
+    const kyurem = ENEMIES.kyurem.dex
+    expect(gameDex(secretDex('2026-12-18')).some((e) => e.dex === kyurem)).toBe(false)
+    expect(pokedex(secretDex('2026-12-18')).some((e) => e.dex === kyurem)).toBe(false)
+    expect(gameDex(secretDex('2026-12-19')).filter((e) => e.dex === kyurem)).toHaveLength(1)
+    // Before it, no species' card says the Ice Cathedral brings it.
+    expect(appearances('snorunt', secretDex('2026-12-18')).some((a) => a.kind === 'retinue' && a.by === 'kyurem')).toBe(false)
+    expect(appearances('snorunt', secretDex('2026-12-19')).some((a) => a.kind === 'retinue' && a.by === 'kyurem')).toBe(true)
   })
 
   it("counts each region the way its title does, so the game and the site show the same numbers (Kanto: 151 in the game, Mew left out)", () => {
@@ -54,7 +68,7 @@ describe('pokedex', () => {
     }
   })
 
-  const entries = pokedex()
+  const entries = pokedex(NO_SECRET)
 
   it('lists every species the game loads exactly once, with unique anchors', () => {
     expect(entries.map((e) => e.dex).sort((a, b) => a - b)).toEqual(Object.keys(manifest).map(Number).sort((a, b) => a - b))
@@ -95,7 +109,7 @@ describe('appearances', () => {
 
   it("places every Pokémon somewhere in the run, bosses as boss events, trio slots, night boss slots, rifts (an event's too), Tera Raids, the reaper, a place's boss or Regigigas's temple", () => {
     for (const id of ids) {
-      const found = appearances(id)
+      const found = appearances(id, NO_SECRET)
       expect(found.length).toBeGreaterThan(0)
       if ('boss' in ENEMIES[id]) expect(found.some((a) => a.kind === 'boss' || a.kind === 'trio' || a.kind === 'rift' || a.kind === 'eventRift' || a.kind === 'wormhole' || a.kind === 'raid' || a.kind === 'reaper' || a.kind === 'temple' || (a.kind === 'place' && a.boss) || a.kind === 'night' || a.kind === 'roam' || a.kind === 'duel' || a.kind === 'rush' || a.kind === 'storm' || a.kind === 'maskRaid')).toBe(true)
     }

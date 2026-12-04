@@ -139,6 +139,7 @@ export const KYUREM_DOMAIN: LegendDomain = {
   hp: 1.25,
   battleTime: 200,
   touch: 0.8,
+  cast: [PILLAR],
   crossing: {
     // The nave: six bays of frosted stone climbing north, joined by aisles frozen over (`ice`): the player slides down every one of them.
     floor: [
