@@ -6378,13 +6378,21 @@ export const fr: Messages = {
       fishingRodRack: 'Râtelier à cannes',
       goldenMagikarpPlaque: 'Plaque du Magikarp doré',
       shinyGyaradosTrophy: 'Trophée Gyarados shiny',
+      xmasTree: 'Sapin de Noël',
+      xmasSnowman: 'Bonhomme de neige',
+      xmasRug: 'Tapis de Noël',
+      xmasStockings: 'Chaussettes de Noël',
+      xmasWreath: 'Couronne de Noël',
+      xmasLights: 'Guirlande lumineuse',
+      xmasFireplace: 'Cheminée de Noël',
+      xmasGifts: 'Pile de cadeaux',
     },
     doll: (legend) => `Poupée ${legend}`,
     plush: SEASON_ONE_CLAW_WORDS.fr.plush,
     dig: SEASON_ONE_DIG_WORDS.fr.pieces,
     kinds: { floor: 'Meuble', rug: 'Tapis', top: 'Bibelot', wall: 'Mur', wallpaper: 'Papier peint', flooring: 'Sol' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Classique', cozy: 'Cocooning', elegant: 'Élégant', modern: 'Moderne', pop: 'Pop', garden: 'Jardin', aqua: 'Aquatique', arcade: 'Arcade', kitchen: 'Cuisine', trainer: 'Dresseur', center: 'Centre Pokémon', gallery: 'Galerie', trophies: 'Trophées' },
+    sets: { christmas: 'Noël', classic: 'Classique', cozy: 'Cocooning', elegant: 'Élégant', modern: 'Moderne', pop: 'Pop', garden: 'Jardin', aqua: 'Aquatique', arcade: 'Arcade', kitchen: 'Cuisine', trainer: 'Dresseur', center: 'Centre Pokémon', gallery: 'Galerie', trophies: 'Trophées' },
   },
 
   bases: {
@@ -6490,6 +6498,7 @@ export const fr: Messages = {
     dollNote: 'Cette poupée arrive quand tu captures son légendaire. Pas à vendre !',
     paintingNote: 'Ce tableau arrive quand tu captures ses légendaires. Pas à vendre !',
     blurbs: {
+      christmas: 'Un sapin, une cheminée et des chaussettes au mur : une base prête pour Noël. Seulement pendant l’évènement !',
       classic: 'Du bon bois et de la brique : les bases qui ne se démodent jamais.',
       cozy: 'Une cheminée, des coussins et une lumière douce. Ça donne sommeil.',
       elegant: 'Marbre, cristal et dorures pour une base de gala.',

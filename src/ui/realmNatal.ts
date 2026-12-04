@@ -9,11 +9,10 @@ import { isChristmasNight, isWinterDay, snowDepth } from '../game/christmas'
 import { brasiliaDay, dayNumber } from '../game/day'
 import { formatNumber } from '../i18n'
 import { realmNatalWords } from '../i18n/natal/realm'
-import { natalIconUrl } from '../natalIcons'
 import type { TreeStage } from '../render/natalMeadow'
 import { dressRealm, flySleigh, sleighFlying, treeLabelTop, winterSolids } from '../render/realmNatal'
 import { realmWinter } from '../render/realmNatalArt'
-import { drawTreeView, ORNAMENTS, ornamentsOn, TREE_VIEW } from '../render/realmNatalTree'
+import { drawTreeView, ORNAMENTS, ornamentsOn, ornamentUrl, TREE_VIEW } from '../render/realmNatalTree'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
 import { natalTreeStage, TREE_STAGES } from './natalLobby'
@@ -156,7 +155,7 @@ export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: ()
   const ornament = (i: number) => {
     const o = ORNAMENTS[i]!
     const on = i < hung
-    const el = h('li', { class: `ntree-orn${on ? ' on' : ''}${i === hung - 1 ? ' today' : ''}`, title: on ? w.ornaments[o.id] : '' }, on ? h('img', { src: natalIconUrl(o.icon), alt: w.ornaments[o.id] }) : h('span', { 'aria-hidden': 'true' }, `${i + 1}`))
+    const el = h('li', { class: `ntree-orn${on ? ' on' : ''}${i === hung - 1 ? ' today' : ''}`, title: on ? w.ornaments[o.id] : '' }, on ? h('img', { src: ornamentUrl(i), alt: w.ornaments[o.id] }) : h('span', { 'aria-hidden': 'true' }, `${i + 1}`))
     return el
   }
   const panel = h(
@@ -181,7 +180,7 @@ export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: ()
         h(
           'div',
           { class: 'ntree-day' },
-          todays ? h('p', { class: 'ntree-today' }, h('img', { src: natalIconUrl(todays.icon), alt: '' }), h('span', {}, h('small', {}, w.today), h('b', {}, w.ornaments[todays.id]))) : null,
+          todays ? h('p', { class: 'ntree-today' }, h('img', { src: ornamentUrl(hung - 1), alt: '' }), h('span', {}, h('small', {}, w.today), h('b', {}, w.ornaments[todays.id]))) : null,
           h('p', { class: 'ntree-count' }, w.hung(hung, ORNAMENTS.length)),
           h('ul', { class: 'ntree-orns' }, ...ORNAMENTS.map((_, i) => ornament(i))),
           h('p', { class: 'ntree-note' }, stage < 2 && hung > 2 ? w.waiting : w.daily),

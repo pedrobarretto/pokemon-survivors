@@ -91,9 +91,9 @@ export const NATAL_LAYOUT = {
     strands: [{ from: { x: 591, y: 258 - LAMP_TOP }, to: { x: 629, y: 258 - LAMP_TOP }, sag: 4, y: 257 }],
     solids: [foot(304, 192)],
   },
-  /** The café: a garland along the back wall, a wreath each side of the shelf, snow on the window sills and a lit pine in the corner no plant stands in. */
+  /** The café: a garland along the back wall, a wreath each side of the shelf and snow on the window sills (its potted plants are little Christmas trees, `render/realmNatalArt.ts`). */
   cafe: {
-    props: [{ pic: 'pineLights', x: 378, y: 98 }],
+    props: [],
     figures: [],
     strands: [],
     solids: [],
@@ -112,7 +112,7 @@ export const NATAL_LAYOUT = {
     figures: [],
     strands: [],
     solids: [],
-    wall: { garlands: [{ x0: 8, x1: 392, y: 3 }], wreaths: [{ x: 190, y: 44 }], windows: [] },
+    wall: { garlands: [{ x0: 8, x1: 392, y: 3 }], wreaths: [{ x: 190, y: 30 }], windows: [] },
   },
   /** The Game Corner: a garland along the wall, over its sign's bulbs. */
   gameCorner: {

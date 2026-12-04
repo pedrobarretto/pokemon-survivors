@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto'
 import type { Fragment, TransactionSql } from 'postgres'
 import { FURNITURE, isFurnitureId, type FurnitureCounts, type FurnitureId } from '../../src/data/furniture'
+import { soldOn } from '../../src/data/furnitureDef'
 import { checkLayout, EMPTY_BASE, isBaseVisibility, parseLayout, type BaseVisibility, type LayoutError } from '../../src/data/secretBases'
 import { brasiliaDay, type DayKey } from '../../src/game/day'
 import { donateFrom } from '../../src/game/festival'
@@ -135,10 +136,10 @@ export const parseFurnitureBuy = (v: unknown): FurnitureBuy | null => {
   return v.pay === 'coins' && typeof v.base === 'number' && Number.isSafeInteger(v.base) ? { id: v.id, pay: 'coins', base: v.base } : null
 }
 
-/** What piece `id` costs paid with `pay` on Brasília `day`: null when it isn't sold that way (never sold, the other currency, or not out yet, `from`). */
+/** What piece `id` costs paid with `pay` on Brasília `day`: null when it isn't sold that way (never sold, the other currency, not out yet, `from`, or an event's piece past its last day, `until`). */
 export const furniturePrice = (id: FurnitureId, pay: FurnitureBuy['pay'], day: DayKey): number | null => {
   const f = FURNITURE[id]
-  if (!f.price || (f.from !== undefined && day < f.from)) return null
+  if (!f.price || !soldOn(f, day)) return null
   if (pay === 'gems') return 'gems' in f.price ? f.price.gems : null
   return 'coins' in f.price ? f.price.coins : null
 }

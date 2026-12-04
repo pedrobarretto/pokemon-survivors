@@ -14,6 +14,8 @@ type Ornaments = Record<
 >
 
 const pt = {
+  /** One of Natal's plushes (`XMAS_PLUSHES`), by its Pokémon's name. */
+  plush: (name: string) => `Pelúcia de Natal: ${name}`,
   tree: {
     title: 'Árvore da comunidade',
     guard: 'Delibird',
@@ -54,6 +56,7 @@ const pt = {
 }
 
 const en: typeof pt = {
+  plush: (name) => `Christmas plush: ${name}`,
   tree: {
     title: 'Community tree',
     guard: 'Delibird',
@@ -92,6 +95,7 @@ const en: typeof pt = {
 }
 
 const es: typeof pt = {
+  plush: (name) => `Peluche de Navidad: ${name}`,
   tree: {
     title: 'Árbol de la comunidad',
     guard: 'Delibird',
@@ -130,6 +134,7 @@ const es: typeof pt = {
 }
 
 const fr: typeof pt = {
+  plush: (name) => `Peluche de Noël : ${name}`,
   tree: {
     title: 'Sapin de la communauté',
     guard: 'Delibird',
@@ -168,6 +173,7 @@ const fr: typeof pt = {
 }
 
 const zh: typeof pt = {
+  plush: (name) => `聖誕玩偶：${name}`,
   tree: {
     title: '大家的聖誕樹',
     guard: 'Delibird',

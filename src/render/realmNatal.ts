@@ -457,5 +457,5 @@ export const drawNatalOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY
   ctx.restore()
 }
 
-/** Where the community tree's label floats (world px, its bottom): over the giant's top, lower for the stages before it. */
-export const treeLabelTop = () => NATAL_TREE.foot.y - (realmWinter.stage >= 3 ? 150 : realmWinter.stage === 2 ? 112 : 78)
+/** Where the community tree's label floats (world px, its bottom): just over the tree as tall as its stage stands. */
+export const treeLabelTop = () => NATAL_TREE.foot.y - [52, 74, 108, 180, 180, 188][realmWinter.stage]!

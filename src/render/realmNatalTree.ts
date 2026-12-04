@@ -43,27 +43,27 @@ const STAR_AT = 5
 /**
  * The ornaments, one hung each event day in this order (the opening day's
  * first): its shape and its colors (`1` the outline, `2` the body, `3` its
- * light). `icon` is the item icon the tree's sheet shows it by (`NATAL_ICONS`).
+ * light).
  */
 export const ORNAMENTS = [
-  { id: 'redBall', shape: 'ball', ink: ['#6a1420', '#d83a3a', '#ffb0a0'], icon: 'presentWhite' },
-  { id: 'goldBell', shape: 'bell', ink: ['#7a5010', '#f2b824', '#fff0a0'], icon: 'sootheBell' },
-  { id: 'candyCane', shape: 'cane', ink: ['#8a1c28', '#f4f4f8', '#e03a44'], icon: 'ribbonSweet' },
-  { id: 'blueBall', shape: 'ball', ink: ['#16244e', '#3a76d8', '#b0d4ff'], icon: 'pearl' },
-  { id: 'starSweet', shape: 'star', ink: ['#8a5a10', '#ffd84a', '#fff8c8'], icon: 'starSweet' },
-  { id: 'snowflake', shape: 'flake', ink: ['#5a8ac8', '#e8f4ff', '#ffffff'], icon: 'snowball' },
-  { id: 'greenBall', shape: 'ball', ink: ['#123c22', '#2fa850', '#a8f0b0'], icon: 'cloverSweet' },
-  { id: 'heart', shape: 'heart', ink: ['#7a1438', '#f05a8a', '#ffc0d4'], icon: 'loveSweet' },
-  { id: 'silverBell', shape: 'bell', ink: ['#4a5670', '#c8d4e8', '#ffffff'], icon: 'clearBell' },
-  { id: 'purpleBall', shape: 'ball', ink: ['#3a1a5e', '#9a5ad8', '#dcc0ff'], icon: 'presentPurple' },
-  { id: 'goldStar', shape: 'star', ink: ['#8a5a10', '#f2b824', '#fff0a0'], icon: 'starPiece' },
-  { id: 'berry', shape: 'ball', ink: ['#5a1030', '#e0407a', '#ffb0cc'], icon: 'berrySweet' },
-  { id: 'mintCane', shape: 'cane', ink: ['#1a5a3a', '#f4f4f8', '#2fa850'], icon: 'flowerSweet' },
-  { id: 'iceFlake', shape: 'flake', ink: ['#3a6ab0', '#b8e0ff', '#ffffff'], icon: 'neverMeltIce' },
-  { id: 'orangeBall', shape: 'ball', ink: ['#7a3410', '#f08a30', '#ffd8a0'], icon: 'strawberrySweet' },
-  { id: 'tidalBell', shape: 'bell', ink: ['#1a4a6a', '#4ab8d8', '#c8f4ff'], icon: 'tidalBell' },
-  { id: 'comet', shape: 'star', ink: ['#5a2a7a', '#e8a0ff', '#ffffff'], icon: 'cometShard' },
-] as const satisfies readonly { id: string; shape: Shape; ink: readonly [string, string, string]; icon: string }[]
+  { id: 'redBall', shape: 'ball', ink: ['#6a1420', '#d83a3a', '#ffb0a0'] },
+  { id: 'goldBell', shape: 'bell', ink: ['#7a5010', '#f2b824', '#fff0a0'] },
+  { id: 'candyCane', shape: 'cane', ink: ['#8a1c28', '#f4f4f8', '#e03a44'] },
+  { id: 'blueBall', shape: 'ball', ink: ['#16244e', '#3a76d8', '#b0d4ff'] },
+  { id: 'starSweet', shape: 'star', ink: ['#8a5a10', '#ffd84a', '#fff8c8'] },
+  { id: 'snowflake', shape: 'flake', ink: ['#5a8ac8', '#e8f4ff', '#ffffff'] },
+  { id: 'greenBall', shape: 'ball', ink: ['#123c22', '#2fa850', '#a8f0b0'] },
+  { id: 'heart', shape: 'heart', ink: ['#7a1438', '#f05a8a', '#ffc0d4'] },
+  { id: 'silverBell', shape: 'bell', ink: ['#4a5670', '#c8d4e8', '#ffffff'] },
+  { id: 'purpleBall', shape: 'ball', ink: ['#3a1a5e', '#9a5ad8', '#dcc0ff'] },
+  { id: 'goldStar', shape: 'star', ink: ['#8a5a10', '#f2b824', '#fff0a0'] },
+  { id: 'berry', shape: 'ball', ink: ['#5a1030', '#e0407a', '#ffb0cc'] },
+  { id: 'mintCane', shape: 'cane', ink: ['#1a5a3a', '#f4f4f8', '#2fa850'] },
+  { id: 'iceFlake', shape: 'flake', ink: ['#3a6ab0', '#b8e0ff', '#ffffff'] },
+  { id: 'orangeBall', shape: 'ball', ink: ['#7a3410', '#f08a30', '#ffd8a0'] },
+  { id: 'tidalBell', shape: 'bell', ink: ['#1a4a6a', '#4ab8d8', '#c8f4ff'] },
+  { id: 'comet', shape: 'star', ink: ['#5a2a7a', '#e8a0ff', '#ffffff'] },
+] as const satisfies readonly { id: string; shape: Shape; ink: readonly [string, string, string] }[]
 
 type Shape = 'ball' | 'bell' | 'cane' | 'star' | 'flake' | 'heart'
 
@@ -85,6 +85,15 @@ const ornament = (i: number) => {
     ornamentArt.set(i, (c = fromStrings(SHAPES[o.shape], { 1: o.ink[0], 2: o.ink[1], 3: o.ink[2] })))
   }
   return c
+}
+
+const ornamentUrls = new Map<number, string>()
+
+/** An ornament's picture as an image URL (its own pixels: the page scales it), for the tree's sheet. */
+export const ornamentUrl = (i: number) => {
+  let url = ornamentUrls.get(i)
+  if (url === undefined) ornamentUrls.set(i, (url = ornament(i).toDataURL()))
+  return url
 }
 
 /** How many ornaments hang on event day `day` (0 the opening day), and the one hung today. */

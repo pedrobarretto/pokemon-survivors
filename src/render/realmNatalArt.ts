@@ -119,15 +119,15 @@ const boxOf = (canvas: HTMLCanvasElement) => {
   return { minX, minY, maxX, maxY }
 }
 
-const SNOW = { top: [255, 255, 255], body: [240, 246, 252], shade: [190, 208, 232] } as const
+const SNOW = { top: [255, 255, 255], body: [238, 244, 251], shade: [174, 191, 220] } as const
 
 /** Rows added over a capped piece's art for the snow to stand in. */
-const CAP_ROOM = 2
+const CAP_ROOM = 3
 
 /**
  * A piece's own art with snow lying along its top: wherever its outline runs
- * near level, two or three px of snow, lit above and shaded below. Null when
- * the art can't be read.
+ * near level for a few px, a cap three to five px thick that swells and thins
+ * along it, lit above and shaded where it ends. Null when the art can't be read.
  */
 const capArt = (art: ArtBox): HTMLCanvasElement | null => {
   const w = art.img.width
@@ -143,7 +143,11 @@ const capArt = (art: ArtBox): HTMLCanvasElement | null => {
     for (let y = 0; y < h; y++) if (solid(x, y)) return y
     return -1
   })
+  // Snow lies where the outline runs near level for a stretch, never down a steep side or on a spike.
+  const level = (a: number, b: number) => a >= 0 && b >= 0 && Math.abs(a - b) <= 2
+  const lies = tops.map((top, x) => top >= 0 && [-2, -1, 1, 2].filter((d) => level(top, tops[x + d] ?? -1)).length >= 3)
   const set = (x: number, y: number, c: readonly number[]) => {
+    if (y < 0 || y >= h) return
     const i = (y * w + x) * 4
     px[i] = c[0]!
     px[i + 1] = c[1]!
@@ -151,16 +155,17 @@ const capArt = (art: ArtBox): HTMLCanvasElement | null => {
     px[i + 3] = 255
   }
   for (let x = 0; x < w; x++) {
+    if (!lies[x]) continue
     const top = tops[x]!
-    if (top < 1) continue
-    const left = tops[x - 1] ?? -1
-    const right = tops[x + 1] ?? -1
-    // Snow lies where the outline is near level, never down a steep side.
-    const level = (n: number) => n >= 0 && Math.abs(n - top) <= 2
-    if (!level(left) && !level(right)) continue
-    const thick = hash2(x >> 2, 7, 2512) < 0.45 ? 3 : 2
-    set(x, top - 1, SNOW.top)
-    for (let k = 0; k < thick - 1; k++) set(x, top + k, k === thick - 2 ? SNOW.shade : SNOW.body)
+    // Thinner at a cap's ends, swelling in lumps along it.
+    const end = !lies[x - 1] || !lies[x + 1] ? 1 : !lies[x - 2] || !lies[x + 2] ? 2 : 3
+    const thick = Math.min(end + 1, 2 + Math.round(hash2(x >> 2, 7, 2512) * 2))
+    const up = Math.min(2, thick - 1)
+    for (let k = -up; k < thick; k++) {
+      // Only over the piece's own pixels below its top: the cap never fills a gap under an overhang.
+      if (k >= 0 && !solid(x, top + k)) break
+      set(x, top + k, k === -up ? SNOW.top : k === thick - 1 ? SNOW.shade : SNOW.body)
+    }
   }
   ctx.putImageData(image, 0, 0)
   return canvas
@@ -189,7 +194,7 @@ export const winterArt = (id: TownArt, art: ArtBox): ArtBox | null => {
     } else made = { img: canvas, minX: box.minX, w: box.maxX - box.minX + 1, maxY: box.maxY, minY: box.minY, h: box.maxY - box.minY + 1 }
   } else if (capped(id)) {
     const canvas = capArt(art)
-    if (canvas) made = { img: canvas, minX: art.minX, w: art.w, maxY: art.maxY + CAP_ROOM, minY: art.minY + CAP_ROOM - 1, h: art.h + 1 }
+    if (canvas) made = { img: canvas, minX: art.minX, w: art.w, maxY: art.maxY + CAP_ROOM, minY: art.minY + CAP_ROOM - 2, h: art.h + 2 }
   }
   if (!made) return null
   twins.set(id, { of: art, twin: made })
