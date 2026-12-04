@@ -42,30 +42,27 @@ describe('minigames', () => {
   })
 
   describe("Natal 2026's games", () => {
-    it('are there only on their days: Gelo Liso from the opening, Entrega Expressa from the second week, both through the grace', () => {
-      expect(MINIGAMES.iceSlide.days).toEqual({ from: CHRISTMAS.from, to: CHRISTMAS.grace })
-      expect(MINIGAMES.delivery.days).toEqual({ from: CHRISTMAS.phases.secondWeek, to: CHRISTMAS.grace })
+    it('are there only on their days: both from the opening through the grace', () => {
+      for (const game of NATAL_GAMES) expect(MINIGAMES[game].days, game).toEqual({ from: CHRISTMAS.from, to: CHRISTMAS.grace })
       expect(NATAL_GAMES.map((g) => gameOpen(g, '2026-12-11'))).toEqual([false, false])
-      expect(NATAL_GAMES.map((g) => gameOpen(g, '2026-12-12'))).toEqual([true, false])
-      expect(NATAL_GAMES.map((g) => gameOpen(g, '2026-12-18'))).toEqual([true, false])
-      expect(NATAL_GAMES.map((g) => gameOpen(g, '2026-12-19'))).toEqual([true, true])
+      expect(NATAL_GAMES.map((g) => gameOpen(g, '2026-12-12'))).toEqual([true, true])
       expect(NATAL_GAMES.map((g) => gameOpen(g, '2027-01-04'))).toEqual([true, true])
       expect(NATAL_GAMES.map((g) => gameOpen(g, '2027-01-05'))).toEqual([false, false])
       // The games of every day of the year are always there.
       for (const id of MINIGAME_IDS) if (!(NATAL_GAMES as readonly string[]).includes(id)) expect(gameOpen(id, '2026-07-01'), id).toBe(true)
     })
 
-    it('pay presents only on event days, never in the grace, each from its own first day', () => {
-      expect(MINIGAMES.iceSlide.presents).toMatchObject({ from: CHRISTMAS.from, to: CHRISTMAS.to })
-      expect(MINIGAMES.delivery.presents).toMatchObject({ from: CHRISTMAS.phases.secondWeek, to: CHRISTMAS.to })
+    it('pay presents only on event days, never before nor in the grace', () => {
+      for (const game of NATAL_GAMES) expect(MINIGAMES[game].presents, game).toMatchObject({ from: CHRISTMAS.from, to: CHRISTMAS.to })
       const solved = { score: iceScore(9, 9, 30) }
       expect(presentsFor('iceSlide', solved, '2026-12-12')).toBe(MINIGAMES.iceSlide.presents.perPlay)
       expect(presentsFor('iceSlide', { score: iceScore(19, 9, 30) }, '2026-12-12')).toBeLessThan(MINIGAMES.iceSlide.presents.perPlay)
       expect(presentsFor('iceSlide', solved, '2026-12-29')).toBe(0)
       expect(presentsFor('iceSlide', solved, '2026-12-11')).toBe(0)
-      expect(presentsFor('delivery', { score: 1500 }, '2026-12-18')).toBe(0)
-      expect(presentsFor('delivery', { score: 1500 }, '2026-12-19')).toBe(15)
-      expect(presentsFor('delivery', { score: 6000 }, '2026-12-19')).toBe(MINIGAMES.delivery.presents.perPlay)
+      expect(presentsFor('delivery', { score: 1500 }, '2026-12-11')).toBe(0)
+      expect(presentsFor('delivery', { score: 1500 }, '2026-12-12')).toBe(15)
+      expect(presentsFor('delivery', { score: 6000 }, '2026-12-28')).toBe(MINIGAMES.delivery.presents.perPlay)
+      expect(presentsFor('delivery', { score: 6000 }, '2026-12-29')).toBe(0)
       // No other game pays them, on any day.
       expect(presentsFor('fishing', { score: 500 }, '2026-12-20')).toBe(0)
       expect(presentsFor('fourInRow', { result: 'win', vs: 'human' }, '2026-12-20')).toBe(0)

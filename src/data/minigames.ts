@@ -255,13 +255,13 @@ export const MINIGAMES = {
     presents: { perPoint: 0.0008, perPlay: 40, daily: 40, from: '2026-12-12', to: '2026-12-28' },
   },
   /**
-   * Entrega Expressa, at the same stall from the event's second week on
-   * (`realm/games/delivery.ts`, rules in `delivery.rules.ts`): Delibird flies
-   * over the rooftops for 60 s and a tap drops a present down a chimney. A
-   * good round scores 1500–3000 (a chimney 10, a golden one 30, a present
-   * down its middle half as much again, times a combo up to ×5; the densest
-   * street played without a fault is worth 6600, `delivery.rules.test.ts`).
-   * `days.from` is the one datum that opens it.
+   * Entrega Expressa, at the same stall (`realm/games/delivery.ts`, rules in
+   * `delivery.rules.ts`): Delibird flies over the rooftops for 60 s and a tap
+   * drops a present down a chimney. A good round scores 1500–3000 (a chimney
+   * 10, a golden one 30, a present down its middle half as much again, times
+   * a combo up to ×5; the densest street played without a fault is worth
+   * 6600, `delivery.rules.test.ts`). It opens with the event, like Gelo
+   * Liso: `days.from` (and `presents.from`) is the one datum that says when.
    */
   delivery: {
     kind: 'solo',
@@ -272,8 +272,8 @@ export const MINIGAMES = {
     minMs: 20_000,
     feats: ['combo25', 'golden5'],
     trophies: [{ furniture: 'deliveryTrophy', after: { stat: 'best', at: 2500 } }],
-    days: { from: '2026-12-19', to: '2027-01-04' },
-    presents: { perPoint: 0.01, perPlay: 25, daily: 60, from: '2026-12-19', to: '2026-12-28' },
+    days: { from: '2026-12-12', to: '2027-01-04' },
+    presents: { perPoint: 0.01, perPlay: 25, daily: 60, from: '2026-12-12', to: '2026-12-28' },
   },
   /** Four in a row with Poké Balls and Great Balls (agent B), at the café's tables and a base's game table. */
   fourInRow: {
@@ -376,7 +376,7 @@ export const gameOpen = (game: MinigameId, day: string): boolean => {
 
 /**
  * Natal 2026's mini games, in the order the winter stall offers them
- * (`gameOpen` says which are there on a day).
+ * (`gameOpen` says which are there on a day: each has its own `days`).
  */
 export const NATAL_GAMES = ['iceSlide', 'delivery'] as const satisfies readonly MinigameId[]
 

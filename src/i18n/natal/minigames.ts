@@ -9,8 +9,8 @@ import { natalWords } from './words'
  */
 
 const pt = {
-  /** The stall on the trail: its sign, and what its keeper says. */
-  stall: { label: 'Barraca de Inverno', soon: 'Volte na segunda semana: vem jogo novo!' },
+  /** The stall on the trail: its sign. */
+  stall: { label: 'Barraca de Inverno' },
   /** What a finished game adds to the end sheet beside the ₽. */
   presents: (n: number) => `+${n} presentes de Natal`,
   ice: {
@@ -46,7 +46,7 @@ const pt = {
 }
 
 const en: typeof pt = {
-  stall: { label: 'Winter Stall', soon: 'Come back in week two: a new game is on its way!' },
+  stall: { label: 'Winter Stall' },
   presents: (n) => `+${n} Christmas presents`,
   ice: {
     kicker: 'Today’s puzzle',
@@ -77,7 +77,7 @@ const en: typeof pt = {
 }
 
 const es: typeof pt = {
-  stall: { label: 'Puesto de Invierno', soon: 'Vuelve en la segunda semana: ¡llega un juego nuevo!' },
+  stall: { label: 'Puesto de Invierno' },
   presents: (n) => `+${n} regalos de Navidad`,
   ice: {
     kicker: 'Rompecabezas de hoy',
@@ -108,7 +108,7 @@ const es: typeof pt = {
 }
 
 const fr: typeof pt = {
-  stall: { label: 'Stand d’Hiver', soon: 'Reviens la deuxième semaine : un nouveau jeu arrive !' },
+  stall: { label: 'Stand d’Hiver' },
   presents: (n) => `+${n} cadeaux de Noël`,
   ice: {
     kicker: 'Casse-tête du jour',
@@ -139,7 +139,7 @@ const fr: typeof pt = {
 }
 
 const zh: typeof pt = {
-  stall: { label: '冬季攤位', soon: '第二週再來：新遊戲就要到了！' },
+  stall: { label: '冬季攤位' },
   presents: (n) => `+${n} 個聖誕禮物`,
   ice: {
     kicker: '今日謎題',

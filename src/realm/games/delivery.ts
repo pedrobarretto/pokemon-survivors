@@ -12,7 +12,7 @@ import { natalGamesDev } from './natalGames'
 
 /**
  * Entrega Expressa (`MINIGAMES.delivery`), at Natal's winter stall on the
- * trail from the event's second week: Delibird flies over the rooftops for
+ * trail: Delibird flies over the rooftops for
  * 60 s (`delivery.rules.ts`) and a tap drops the present it holds. The
  * present falls as the street goes by under it, so it's let go a little
  * before the chimney; down one, the house's windows light up. Deliveries in

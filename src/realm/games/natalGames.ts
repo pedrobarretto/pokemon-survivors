@@ -27,7 +27,7 @@ export const holdNatalGamesDay = (day: DayKey | null) => void (heldDay = day)
 /** The Brasília day the games play on now. */
 export const natalGamesDay = (): DayKey => heldDay ?? brasiliaDay(today())
 
-/** The games the winter stall offers on `day`, in its order: none outside the event, Gelo Liso from the opening, Entrega Expressa from the second week. */
+/** The games the winter stall offers on `day`, in its order: none outside their days (`MINIGAMES[id].days`: both from the event's opening through the grace). */
 export const stallGames = (day: DayKey): MinigameId[] => NATAL_GAMES.filter((g) => gameOpen(g, day))
 
 /**
