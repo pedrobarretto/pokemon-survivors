@@ -387,23 +387,36 @@ const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: nu
   ctx.globalCompositeOperation = 'source-over'
 }
 
-/** The Nevasca: the air goes white and the snow drives across on the wind. */
+/** The Nevasca: the air goes white, gusts sweep across in bands and the snow drives by on the wind. */
 const drawBlizzard = (ctx: Ctx, w: number, h: number, time: number) => {
-  ctx.fillStyle = 'rgba(236,243,252,0.2)'
+  ctx.fillStyle = 'rgba(236,243,252,0.26)'
   ctx.fillRect(0, 0, w, h)
-  const count = Math.round(((w * h) / 520) * (detail.lean ? 0.5 : 1) * safeShare(detail.safe))
+  const share = (detail.lean ? 0.5 : 1) * safeShare(detail.safe)
+  // Gusts: long pale streaks crossing the view, each on its own row and pace.
+  if (!detail.lean) {
+    ctx.fillStyle = 'rgba(255,255,255,0.32)'
+    for (let i = 0; i < 9; i++) {
+      const speed = 150 + hash2(i, 1, 1230) * 110
+      const long = 50 + Math.round(hash2(i, 2, 1230) * 70)
+      const x = Math.round(((hash2(i, 3, 1230) * (w + 400) + time * speed) % (w + 400)) - 200)
+      const y = Math.round(hash2(i, 4, 1230) * h + Math.sin(time * 0.9 + i) * 6)
+      ctx.fillRect(x, y, long, 1)
+      ctx.fillRect(x + 12, y + 2, Math.round(long * 0.6), 1)
+    }
+  }
+  const count = Math.round(((w * h) / 210) * share)
   const span = h + 24
   const wide = w + 60
   for (const big of [false, true]) {
     ctx.fillStyle = big ? '#ffffff' : '#e4f0fb'
     for (let i = 0; i < count; i++) {
       if (hash2(i, 2, 1229) < 0.45 !== big) continue
-      const speed = 70 + hash2(i, 1, 1229) * 60
-      const gust = Math.sin(time * 0.7 + hash2(i, 6, 1229) * 6) * 10
-      const y = Math.round(((hash2(i, 3, 1229) * span + time * speed * 0.55) % span) - 12)
+      const speed = 80 + hash2(i, 1, 1229) * 70
+      const gust = Math.sin(time * 0.7 + hash2(i, 6, 1229) * 6) * 12
+      const y = Math.round(((hash2(i, 3, 1229) * span + time * speed * 0.5) % span) - 12)
       const x = Math.round(((hash2(i, 4, 1229) * wide + time * speed + gust) % wide) - 30)
-      ctx.fillRect(x, y, big ? 3 : 2, 1)
-      if (big) ctx.fillRect(x + 1, y + 1, 2, 1)
+      ctx.fillRect(x, y, big ? 4 : 2, 1)
+      if (big) ctx.fillRect(x + 2, y + 1, 3, 1)
     }
   }
 }
