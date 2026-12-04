@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { DEED_COOLDOWN_MS } from '../../src/data/realmStamps'
+import { CHALET_EGGS, chaletEggSpot, type ChaletEggId } from '../../src/data/chaletRoom'
+import { REALM_ROOMS, type Spot } from '../../src/data/realmMap'
+import { DEED_COOLDOWN_MS, isDeed } from '../../src/data/realmStamps'
 import { REALM_PROTOCOL, type RealmClientMessage, type RealmIdentity, type RealmServerMessage } from '../../src/net/realm'
 import { DEEDS_EVERY_MS, DEEDS_MAX } from '../../src/net/realmRelay'
 import { connect, createRealm, deedsAnswered, disconnect, hello, identified, message, tick, visited, type RealmEffect, type RealmState } from '../src/realm'
@@ -171,6 +173,40 @@ describe('what the relay sees trainers do', () => {
     trainer(plain, e).y = 334
     act(plain, 'e', { t: 'emote', emote: 'music' }, after + 3100)
     expect(flush(plain, after + DEEDS_EVERY_MS).sort()).toEqual(['u5:emote:music', 'u5:room:plaza'])
+  })
+
+  it("notes the chalet on landing and each of its secrets used from its spot, never from across the room or a spot that isn't one", () => {
+    const day = Date.UTC(2026, 11, 20, 16)
+    const state = createRealm('sa', day)
+    const a = join(state, 'a', 'u1', 'chalet', day)
+    const t = trainer(state, a)
+    const spots: readonly Spot[] = REALM_ROOMS.chalet.spots
+    const egg = (id: ChaletEggId) => spots[chaletEggSpot(id)]!
+    // From the door, the radio is out of reach; the day's first box and the sack are spots with no deed.
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('radio') } }, day + 100)
+    act(state, 'a', { t: 'use', piece: { spot: spots.findIndex((s) => s.kind === 'present') } }, day + 200)
+    act(state, 'a', { t: 'use', piece: { spot: spots.findIndex((s) => s.kind === 'chaletSack') } }, day + 300)
+    act(state, 'a', { t: 'use', piece: { spot: 999 } }, day + 400)
+    expect(flush(state, day + DEEDS_EVERY_MS).sort()).toEqual(['u1:natal:room:chalet'])
+    // Standing by it, the use counts; again within the cooldown, it doesn't.
+    t.x = egg('radio').at.x
+    t.y = egg('radio').at.y
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('radio') } }, day + 4000)
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('radio') } }, day + 4500)
+    t.x = egg('snorlax').at.x + 4
+    t.y = egg('snorlax').at.y
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('snorlax') } }, day + 5000)
+    expect(flush(state, day + 2 * DEEDS_EVERY_MS).sort()).toEqual(['u1:natal:egg:radio', 'u1:natal:egg:snorlax'])
+    expect(CHALET_EGGS.every((id) => isDeed(`natal:egg:${id}`))).toBe(true)
+
+    // The same index in another room is another spot: nothing.
+    const b = join(state, 'b', 'u2', 'plaza', day + 7000)
+    const plaza: readonly Spot[] = REALM_ROOMS.plaza.spots
+    const at = plaza[Math.min(chaletEggSpot('radio'), plaza.length - 1)]!.at
+    trainer(state, b).x = at.x
+    trainer(state, b).y = at.y
+    act(state, 'b', { t: 'use', piece: { spot: Math.min(chaletEggSpot('radio'), plaza.length - 1) } }, day + 7100)
+    expect(flush(state, day + 3 * DEEDS_EVERY_MS).filter((d) => d.includes('egg'))).toEqual([])
   })
 
   it('counts a table game played out, and nothing for one forfeited', () => {

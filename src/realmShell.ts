@@ -4,7 +4,7 @@ import { ownCreatorLinks } from './creator'
 import { playsShiny } from './game/shinyPicks'
 import { equippedLook } from './gems'
 import { isCityId, type CityId } from './net/realm'
-import { fakeErrandsDone, fakeFriendsFrom, fakeRealm, fakeStamp, fakeStampsTo, realmFaked } from './realm/api'
+import { fakeErrandsDone, fakeFriendsFrom, fakeRealm, fakeRelayDeeds, fakeStamp, fakeStampsTo, realmFaked } from './realm/api'
 import { STAMP_IDS, STAMPS, isStampId } from './data/realmStamps'
 import { createRealmClient, type RealmClient } from './realm/client'
 import { startLocalRealm, type LocalRealm } from './realm/localRealm'
@@ -46,6 +46,8 @@ const localSocket = (url: string, on: SocketHandlers): SocketLike => {
         // The missions' clock (`ps.natal('2026-12-12')`), so the rooms that only exist on some days follow the day staged.
         now: () => today().getTime(),
         me: { handle: accountHandle() ?? 'you', partner: save.partner, shiny: playsShiny(save, save.partner), look: equippedLook(), creator: ownCreatorLinks() },
+        // What the machine sees the player do counts on the faked book, as the relay's reports do on the API's (the hello's token is the handle).
+        deeds: (report) => fakeRelayDeeds(report, accountHandle() ?? 'you'),
       }),
     }
   }

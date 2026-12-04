@@ -62,10 +62,29 @@ const watchNatal = (log: DeedLog, t: Trainer, now: number) => {
   } else if (t.room === NATAL_SNOM.room && near(t, NATAL_SNOM.at, NATAL_SNOM.reach)) note('natal:snom')
 }
 
-/** Natal's deed of landing in a town room while its winter is up (a room the tour doesn't count, the chalet, has none). */
+/** Natal's deed of landing in a town room while its winter is up (the Chalé do Delibird among them: the tour takes it in). */
 export const noteNatalRoom = (log: DeedLog, userId: string, room: keyof typeof REALM_ROOMS, now: number) => {
   const deed = `natal:room:${room}`
   if (realmWinterAt(now) && isDeed(deed)) noteDeed(log, userId, deed, now)
+}
+
+/** How far past a spot's reach a trainer may stand and still use it (its position reaches the relay a beat behind its tap). */
+const USE_SLACK = 8
+
+/**
+ * A town room's spot used (the client's `use` of a `spot`): Natal's deed for a
+ * secret of the Chalé do Delibird (`natal:egg:<id>`) when the spot is one and
+ * the trainer stands within its reach, while the town's winter is up. The
+ * device plays the secret; all the relay vouches for is that the trainer was
+ * there and used it. Any other spot has no deed.
+ */
+export const noteNatalUse = (log: DeedLog, t: Trainer, spot: number, now: number) => {
+  if (!realmWinterAt(now) || !(t.room in REALM_ROOMS)) return
+  const spots: readonly Spot[] = REALM_ROOMS[t.room as keyof typeof REALM_ROOMS].spots
+  const used = spots[spot]
+  if (!used || used.kind !== 'chaletEgg' || !near(t, used.at, used.reach + USE_SLACK)) return
+  const deed = `natal:egg:${used.id}`
+  if (isDeed(deed)) noteDeed(log, t.identity.userId, deed, now)
 }
 
 /** Natal's carol: the music emote by the community tree, while the town's winter is up. */

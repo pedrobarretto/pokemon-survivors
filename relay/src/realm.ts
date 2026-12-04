@@ -33,7 +33,7 @@ import { isFeat, isMinigameId } from '../../src/data/minigames'
 import { isTableId } from '../../src/net/realmTables'
 import { isDeed } from '../../src/data/realmStamps'
 import { DEEDS_EVERY_MS, PRESENCE_EVERY_MS, type DeedsAnswer, type DeedsReport, type IdentityResponse, type PresenceReport, type VisitRequest, type VisitResponse } from '../../src/net/realmRelay'
-import { createDeedLog, noteDeed, noteNatalEmote, noteNatalRoom, takeReport, watchDeeds, type DeedLog } from './realmDeeds'
+import { createDeedLog, noteDeed, noteNatalEmote, noteNatalRoom, noteNatalUse, takeReport, watchDeeds, type DeedLog } from './realmDeeds'
 import { play, ready, sit, stand, tablesFor, tickTables, type Table } from './realmTables'
 
 /**
@@ -857,7 +857,12 @@ const vacate = (city: City, room: RoomKey) => {
  * source at a time; past the last track it stops). Rated by `REALM.useBurst`.
  */
 const useFurniture = (city: City, t: Trainer, piece: PieceRef, now: number): RealmEffect[] => {
-  if ('spot' in piece || baseOwner(t.room) === null) return []
+  // A town room's spot does nothing to the room: the device plays it, and the relay only notes the deed it may stand for.
+  if ('spot' in piece) {
+    if (burst(t.used, now, REALM.useBurst, REALM.useWindowMs)) noteNatalUse(city.deeds, t, piece.spot, now)
+    return []
+  }
+  if (baseOwner(t.room) === null) return []
   const p = basePiece(piece)
   if (!p || !near(p.box, t.x, t.y, REALM.useReach) || 'sit' in p.use) return []
   if (!burst(t.used, now, REALM.useBurst, REALM.useWindowMs)) return []

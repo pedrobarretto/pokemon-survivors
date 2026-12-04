@@ -5,8 +5,10 @@ import { STAMP_MILESTONES, STAMPS, type StampGroup, type StampId, type StampTier
 /**
  * The Estampas' art: each is a postage stamp drawn here from its icon
  * (`public/assets/realm/stamps.png`, a sheet of 40 px PixelLab pictures, no
- * Pokémon in any of them), with perforated edges, a frame by difficulty and a
- * background by group. Whole pixels only: the book scales them by 2 or 3.
+ * Pokémon in any of them; the chalet's and the winter stall's are drawn in
+ * code, `scripts/natal-stamps.mjs`), with perforated edges, a frame by
+ * difficulty and a background by group. Whole pixels only: the book scales
+ * them by 2 or 3.
  */
 
 /** A drawn stamp is this many px square; its icon fills the middle `ICON` px. */
@@ -24,7 +26,8 @@ export const SHEET_ORDER = [
   'tableTalk', 'tableChampion', 'bigHaul', 'flawless', 'dugtrioDay', 'ugliestFish', 'redTide', 'perfectDuel', 'highTide',
   'stormChaser', 'tableNight', 'everyHour', 'neverMissed', 'stampDesk', 'stampFrame', 'stampCabinet', 'stampCollector', 'goldenStampPress',
   'safariCatch', 'safariRanger', 'safariShiny', 'firstFind', 'fossilHunter', 'goldenVein', 'firstPlush', 'plushShelf', 'steadyHand',
-  'natalTree', 'natalTour', 'natalSleigh', 'natalBlizzard', 'natalCarol', 'natalSnom', 'natalEve',
+  'natalTree', 'natalTour', 'natalSleigh', 'natalBlizzard', 'natalCarol', 'natalSnom', 'natalEve', 'natalGift', 'natalAllGifts',
+  'natalGolden', 'natalGames', 'natalPar', 'natalCombo', 'natalSnorlax', 'natalDitto', 'natalKecleon', 'natalSecrets',
 ] as const satisfies readonly (StampId | RewardIcon)[]
 
 const COLUMNS = 9
