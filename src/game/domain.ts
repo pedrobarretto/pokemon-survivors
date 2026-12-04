@@ -179,6 +179,7 @@ const STING: Record<ThreatKind, readonly string[]> = {
   mist: ['#f8c8e0', '#ffffff', '#e8e0f8'],
   ultra: ['#f8f0ff', '#f8a0d0', '#98d8f8'],
   fold: ['#f8b8e8', '#b070d8', '#ffffff'],
+  frost: ['#ffffff', '#c8e8f8', '#88c0e8'],
 }
 
 /** The standing player furthest south in the crossing (the threat's front chases them), or furthest north (`lead`: the first to reach the gate). */

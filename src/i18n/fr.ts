@@ -37,6 +37,7 @@ import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -2980,6 +2981,7 @@ export const fr: Messages = {
         phases: ['Darkrai lance *Dark Void* ! Esquive les sphères ou tu vas t’endormir.', 'Le *cauchemar* prend le dessus ! Seul le vrai Darkrai sent tes coups.'],
         cues: { lunarWing: '*Cresselia* traverse le ciel et brise le cauchemar avec *Lunar Wing* !' },
       },
+      kyurem: KYUREM_WORDS.fr.domain,
     },
     pairName: (a: string, b: string) => `${a} & ${b}`,
     pairDown: (down: string, survivor: string) => `*${down}* est à terre ! *${survivor}* est enragé : abats-le avant qu’il ne soigne son partenaire !`,
@@ -3366,6 +3368,7 @@ export const fr: Messages = {
     ...QUEST_WORDS.fr.moves,
     ...MYTHICAL_WORDS.fr.moves,
     ...REGIS_FORCES_WORDS.fr.moves,
+    ...KYUREM_WORDS.fr.moves,
     leechSeed: {
       description: 'Lance des graines sur les ennemis les plus proches. Une graine draine les PV avec le temps et te soigne de la moitié (jusqu’à 10% des PV max par seconde) ; quand l’ennemi est vaincu, elle saute sur deux voisins.',
       upgrades: [
@@ -5968,6 +5971,7 @@ export const fr: Messages = {
     deoxys: 'Virus spatial. Son attaque spéciale change de Forme.',
     arceus: 'Le dieu. Son type change à chaque biome.',
     darkrai: 'Cauchemar. Endort les foules et les blesse en rêve.',
+    kyurem: KYUREM_WORDS.fr.blurbs.kyurem,
     cresselia: 'Croissant de lune. Des lames qui reviennent et une pleine lune qui soigne.',
     terapagos: TERA_WORDS.fr.blurb,
   },

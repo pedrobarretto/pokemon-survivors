@@ -499,6 +499,12 @@ export const BOSS_PATTERNS: Partial<Record<EnemyId, readonly BossPattern[]>> = {
     { kind: 'volley', every: 4.4, count: 3, arc: 0.6, speed: 86, windup: 1, radius: 7, damage: 10, visual: 'shadow', sleep: 1.1 },
     { kind: 'strikes', every: 4, target: 'player', count: 4, spread: 60, radius: 15, delay: 1.1, damage: 20, visual: 'shadow' },
   ],
+  /** Kyurem (its old arena, in co-op): Glaciate lances across the floor, Icy Wind rings and icicles on the player. */
+  kyurem: [
+    { kind: 'beam', every: 4.8, source: 'edge', count: 3, spread: 60, windup: 1.2, duration: 0.45, width: 13, length: 420, damage: 22, visual: 'ice' },
+    { kind: 'ring', every: 3.6, count: 14, speed: 66, radius: 5, damage: 18, visual: 'ice' },
+    { kind: 'strikes', every: 4.2, target: 'player', count: 4, spread: 56, radius: 15, delay: 1.1, damage: 20, visual: 'ice' },
+  ],
   /** Palkia (its old arena, in co-op): Spacial Rend tears across the hall, Aqua Tail rings and Hydro Pump on the player. */
   palkia: [
     { kind: 'beam', every: 4.6, source: 'edge', count: 3, spread: 60, windup: 1.2, duration: 0.45, width: 11, length: 420, damage: 22, visual: 'space' },

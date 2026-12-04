@@ -447,6 +447,8 @@ export const FAMILY_ABILITIES = {
   deoxys: ['sniper', 'moxie', 'adaptability'],
   arceus: ['moldBreaker', 'magicGuard', 'sturdy'],
   darkrai: ['insomnia', 'unnerve', 'infiltrator'],
+  // Snow Warning for the cold it brings, Ice Body to live in it, and Mold Breaker for the Turboblaze and Teravolt it never got.
+  kyurem: ['snowWarning', 'iceBody', 'moldBreaker'],
   cresselia: ['naturalCure', 'magicGuard', 'synchronize'],
   terapagos: ['sturdy', 'clearBody', 'adaptability'],
   nihilego: ['levitate', 'poisonPoint', 'magicGuard'],

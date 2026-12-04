@@ -1,7 +1,7 @@
 import { TAU } from '../engine/math'
 import { momentBusy } from './legendMoments'
 import { range } from '../engine/rng'
-import { EVENT_RIFT, isEventRift, RIFT, type RiftLegend } from '../data/rifts'
+import { EVENT_RIFT, RIFT, type EventRift, type RiftLegend } from '../data/rifts'
 import { enterDomain } from './domain'
 import { burst } from './effects'
 import { chargePortal, endlessRiftAt, pickLegend, portalReach, riftAt, riftDomain, riftDue } from './rift'
@@ -36,16 +36,25 @@ export const openPortal = (g: Game, legend: RiftLegend, at?: { x: number; y: num
 }
 
 /**
+ * The event rift a run may bring: Darkrai's nightmare in a haunted run (Noite
+ * das Bruxas), Kyurem's Ice Cathedral in a Christmas run of the event's
+ * second week (the run's own day, `ChristmasRun.secondWeek`, never the
+ * clock); null in every other run.
+ */
+export const eventRiftOf = (g: Pick<Game, 'halloween' | 'christmas'>): EventRift | null => (g.halloween ? 'darkrai' : g.christmas?.secondWeek ? 'kyurem' : null)
+
+/**
  * The legendary behind the next rift: one not met yet this run, never the
- * team's own legends (`teamLegendIds`). In a haunted run (Noite das Bruxas) Darkrai's
- * nightmare takes its place with `EVENT_RIFT.odds`; that roll is the only
- * draw a haunted run adds, so every other run draws as before.
+ * team's own legends (`teamLegendIds`). In a run with an event rift
+ * (`eventRiftOf`) that one takes its place with `EVENT_RIFT.odds`; that roll
+ * is the only draw such a run adds, so every other run draws as before.
  */
 export const drawRiftLegend = (g: Game): RiftLegend => {
   const selves = teamLegendIds(g)
   const drawn = pickLegend(g.rng, g.rift.met, selves)
-  // Playing Darkrai itself (Legend mode), its nightmare never comes.
-  return g.halloween && !selves.some(isEventRift) && g.rng() < EVENT_RIFT.odds ? 'darkrai' : drawn
+  const event = eventRiftOf(g)
+  // Playing the event's legend itself (Legend mode), its rift never comes.
+  return event !== null && !selves.some((s) => s === event) && g.rng() < EVENT_RIFT.odds ? event : drawn
 }
 
 /**

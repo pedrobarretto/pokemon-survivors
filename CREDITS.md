@@ -1986,6 +1986,8 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 491 | Darkrai | [CHUNSOFT](https://www.spike-chunsoft.com/), baronessfaron | [CHUNSOFT](https://www.spike-chunsoft.com/), baronessfaron |
 | 491 | Darkrai (shiny) | Chi, baronessfaron | Prismatic, Emboarger, baronessfaron |
 | 491 | Darkrai (Mega) | [Johanne2](https://github.com/Johanne2) | [Deeshura](https://bsky.app/profile/deeshura.bsky.social) |
+| 646 | Kyurem | [Emmuffin](https://twitter.com/Ernmuffin) | [Noo](https://artfight.net/~NooNoo_Skidoo) |
+| 646 | Kyurem (shiny) | [Emmuffin](https://twitter.com/Ernmuffin) | [Noo](https://artfight.net/~NooNoo_Skidoo) |
 | 488 | Cresselia | [CHUNSOFT](https://www.spike-chunsoft.com/), baronessfaron | [CHUNSOFT](https://www.spike-chunsoft.com/), baronessfaron, [Emmuffin](https://twitter.com/Ernmuffin) |
 | 488 | Cresselia (shiny) | El_Pangoro_Parse | El_Pangoro_Parse, baronessfaron, [Emmuffin](https://twitter.com/Ernmuffin) |
 | 493 | Arceus | baronessfaron, JFain | baronessfaron |

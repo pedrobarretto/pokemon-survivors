@@ -3,6 +3,7 @@ import { clamp, type Dir8, type Vec } from '../engine/math'
 import { artImages, blitCentered, canvasCache, context2d, createCanvas, glow, lazy, readPixels } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 import { drawSnow } from './natalArt'
+import { drawColdOmen } from './kyuremOmen'
 import { drawSnowGround, snowAt, snowLook, type SnowLook } from './natalSnow'
 import type { Piece } from './plaza'
 import { detail } from './quality'
@@ -169,6 +170,8 @@ export type Winter = {
   night: boolean
   /** The community goal's stage, which the lobby's tree grows with. */
   stage: TreeStage
+  /** The event's second week is open: the sky darkens and a blizzard blows in (`render/kyuremOmen.ts`). */
+  omen: boolean
   look: SnowLook
   home: Vec
   keep: readonly Keep[]
@@ -193,13 +196,14 @@ export type Winter = {
   around: { key: string; items: Decor[] }
 }
 
-export const createWinter = (home: Vec, keep: readonly Keep[], depth: number, night: boolean, stage: TreeStage): Winter => {
+export const createWinter = (home: Vec, keep: readonly Keep[], depth: number, night: boolean, stage: TreeStage, omen = false): Winter => {
   loadWinterArt()
-  return { depth, night, stage, look: snowLook(depth, home), home, keep, decor: [], title: null, placed: null, lane: 0, flyAt: -99, prints: [], trod: new Map(), around: { key: '', items: [] } }
+  return { depth, night, stage, omen, look: snowLook(depth, home), home, keep, decor: [], title: null, placed: null, lane: 0, flyAt: -99, prints: [], trod: new Map(), around: { key: '', items: [] } }
 }
 
 /** Brings a winter up to date (a new day, the tree grown): the same object while nothing changed. */
-export const tuneWinter = (winter: Winter, depth: number, night: boolean, stage: TreeStage) => {
+export const tuneWinter = (winter: Winter, depth: number, night: boolean, stage: TreeStage, omen = false) => {
+  winter.omen = omen
   if (winter.depth !== depth) {
     winter.depth = depth
     winter.look = snowLook(depth, winter.home)
@@ -584,7 +588,7 @@ const drawFlight = (ctx: Ctx, winter: Winter, w: number, time: number) => {
   drawSleighTeam(ctx, x, y, time, true)
 }
 
-/** What comes over everyone, last: on the Christmas Night the dusk, the lights' glow, the aurora and Delibird's sleigh; then the snow in the air, thicker as the days go. */
+/** What comes over everyone, last: on the Christmas Night the dusk, the lights' glow, the aurora and Delibird's sleigh; from the second week the cold's omen; then the snow in the air, thicker as the days go. */
 export const drawWinterSky = (ctx: Ctx, winter: Winter, camX: number, camY: number, w: number, h: number, time: number) => {
   if (winter.night) {
     ctx.globalCompositeOperation = 'multiply'
@@ -603,5 +607,6 @@ export const drawWinterSky = (ctx: Ctx, winter: Winter, camX: number, camY: numb
     if (strong > 0.02) drawAurora(ctx, w, h, time, strong)
     drawFlight(ctx, winter, w, time)
   }
+  if (winter.omen) drawColdOmen(ctx, w, h, time, winter.night)
   drawSnow(ctx, w, h, time, 1.3 + winter.depth * 0.9)
 }

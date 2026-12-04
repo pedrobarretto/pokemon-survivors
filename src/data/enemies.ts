@@ -137,6 +137,10 @@ export const ENEMIES = {
   // The Noite das Bruxas' event rift (`EVENT_RIFTS`): Darkrai, and the shadow clones of its Nightmare (`game/darkraiDomain.ts`), which vanish at a hit and give nothing.
   darkrai: { dex: 491, name: 'Darkrai', types: ['dark'], hp: 3400, speed: 58, damage: 30, xp: 0, mass: 40, boss: true, legendary: true },
   darkraiShade: { dex: 491, name: 'Darkrai', types: ['dark'], hp: 1, speed: 46, damage: 16, xp: 0, mass: 40 },
+  // Natal's event rift (`EVENT_RIFTS`): Kyurem, and the ice pillars that hold its Cathedral's closing walls (`game/kyuremDomain.ts`): they stand where
+  // they rose, bite nobody and are broken rather than beaten (the hooks take them away, so they give and log nothing).
+  kyurem: { dex: 646, name: 'Kyurem', types: ['dragon', 'ice'], hp: 3600, speed: 52, damage: 30, xp: 0, mass: 44, boss: true, legendary: true },
+  kyuremPillar: { dex: 646, name: 'Kyurem', types: ['ice'], hp: 1, speed: 0, damage: 0, xp: 0, mass: 4000 },
   // The Ultra Wormholes' beasts (`data/ultraBeasts.ts`), fought in their Ultra Space domains (`data/domains/ultra.ts`).
   nihilego: { dex: 793, name: 'Nihilego', types: ['rock', 'poison'], hp: 2000, speed: 44, damage: 26, xp: 0, mass: 40, boss: true, legendary: true },
   buzzwole: { dex: 794, name: 'Buzzwole', types: ['bug', 'fighting'], hp: 2200, speed: 50, damage: 30, xp: 0, mass: 40, boss: true, legendary: true },
