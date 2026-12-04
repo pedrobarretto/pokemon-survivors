@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { REALM_ROOMS, TOWN_ROOMS, type Point, type Shape, type TownRoomId } from '../data/realmMap'
+import { REALM_ROOMS, TOWN_ROOMS, type Point, type Shape, type Spot, type TownRoomId } from '../data/realmMap'
 import { NATAL_SLEIGH, NATAL_SNOM, NATAL_TREE } from '../data/realmNatal'
 import { NATAL_SITE } from './natalSite'
 import { TOWN_LAYOUT } from './realmLayout'
@@ -64,7 +64,7 @@ describe("Natal's decoration in the town", () => {
       for (const d of r.doors) expect(reach(s, { x: d.at.x + d.at.w / 2, y: d.at.y + d.at.h / 2 }), `door to ${d.to}`).toBeGreaterThan(24)
       for (const spot of r.spots) {
         expect(reach(s, spot.at), `${spot.kind} at ${spot.at.x},${spot.at.y}`).toBeGreaterThan(12)
-        for (const seat of spot.seats ?? []) expect(reach(s, seat), 'a seat').toBeGreaterThan(12)
+        for (const seat of (spot as Spot).seats ?? []) expect(reach(s, seat), 'a seat').toBeGreaterThan(12)
       }
       expect(reach(s, r.spawn)).toBeGreaterThan(24)
     }

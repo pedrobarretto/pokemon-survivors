@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CHRISTMAS } from '../christmas'
 import { tradable } from '../furniture'
@@ -11,6 +10,8 @@ import { weekStart } from '../../game/day'
 import { CHRISTMAS_FURNITURE } from './christmas'
 
 const ids = Object.keys(CHRISTMAS_FURNITURE) as (keyof typeof CHRISTMAS_FURNITURE)[]
+
+const art = new Set(Object.keys(import.meta.glob('../../../public/assets/furniture/xmas*.png')).map((p) => p.slice(p.lastIndexOf('/') + 1, -4)))
 
 describe("Natal's furniture", () => {
   it('is on the shelves from the opening day through the grace, and never outside', () => {
@@ -33,7 +34,7 @@ describe("Natal's furniture", () => {
   })
 
   it('has art for every piece, and never trades what gems bought', () => {
-    for (const id of ids) expect(existsSync(`public/assets/furniture/${id}.png`), id).toBe(true)
+    expect(ids.filter((id) => !art.has(id))).toEqual([])
     expect(tradable('xmasLights')).toBe(false)
     expect(tradable('xmasFireplace')).toBe(false)
     expect(soldOn({ from: '2026-12-12' }, '2030-01-01')).toBe(true)
