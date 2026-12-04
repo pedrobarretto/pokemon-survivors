@@ -1,11 +1,12 @@
 import { CHRISTMAS } from '../data/christmas'
-import { dayNumber, type DayKey } from './day'
+import { brasiliaDay, dayNumber, previousDay, type DayKey } from './day'
 
 /**
  * Natal 2026's calendar (`data/christmas.ts`): where a Brasília day stands to
  * the event and which of its phases it's in. Only day helpers, pure functions
- * of a `YYYY-MM-DD` key: no run rules live here, and nothing here is read by
- * the simulation. Shared with the API.
+ * of a `YYYY-MM-DD` key (or of a moment handed in): no run rules live here and
+ * nothing here reads the clock, so the simulation may ask it about the day its
+ * run was dealt (`game/christmasRun.ts`). Shared with the API.
  */
 
 /**
@@ -68,4 +69,28 @@ export const snowDepth = (day: DayKey): number => {
   const from = dayNumber(CHRISTMAS.from)
   const whole = dayNumber(CHRISTMAS.phases.night.from)
   return Math.min(1, FIRST_SNOW + ((1 - FIRST_SNOW) * (dayNumber(day) - from)) / (whole - from))
+}
+
+/* ---------------- The run's day ---------------- */
+
+/**
+ * The Christmas run a run starting at `now` plays: its Brasília day on an
+ * event day (the run input, `ReplayStart.christmas`), else null. The API deals
+ * it with a ranked run's ticket by its own clock.
+ */
+export const christmasAt = (now: Date): DayKey | null => {
+  const day = brasiliaDay(now)
+  return isChristmasDay(day) ? day : null
+}
+
+/**
+ * Whether a run that started at `startedAt` may have played the Christmas run
+ * of `day`: an event day, the day the run started or the day before (the menus
+ * planned it, or the API dealt its ticket, just before midnight; a ticket's
+ * day holds less than a day). A run that isn't a Christmas run always fits.
+ */
+export const christmasFits = (day: DayKey | null | undefined, startedAt: Date) => {
+  if (day === null || day === undefined) return true
+  const started = brasiliaDay(startedAt)
+  return isChristmasDay(day) && (day === started || day === previousDay(started))
 }

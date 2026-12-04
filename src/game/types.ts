@@ -58,6 +58,7 @@ import type { DamageBonus, Ward } from './kitRules'
 import type { GaKitB } from './gaKitBRules'
 import type { FossilKit, FossilVisual } from './fossilKitRules'
 import type { ScKit } from './scKitRules'
+import type { ChristmasRun } from './christmasRun'
 import type { GaKitHook } from './gaHookRules'
 import type { MoveSound } from './moveVerbs'
 import type { TmSource } from './tmRules'
@@ -1026,6 +1027,8 @@ export type Game = {
   mythicalHunt: MythicalHunt | null
   /** Candies collected this run (a haunted one), banked into the save's jar at the end. */
   candies: number
+  /** Natal 2026 (`game/christmasRun.ts`): the run is a Christmas run, a run input like the outbreak; null in every other run. */
+  christmas: ChristmasRun | null
   /** Multiplier on wild shiny odds: Shiny Charm ranks and a Lure (`shinyBoost`). */
   shinyBoost: number
   spawnBudget: number

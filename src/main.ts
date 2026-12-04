@@ -217,7 +217,7 @@ import { discordScreen } from './ui/discord'
 import { createHud, type Hud } from './ui/hud'
 import { openGameModes } from './ui/gameModes'
 import { loadLobbyMode, saveLobbyMode } from './ui/lobbyMode'
-import { bankEggs, challengeToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, natalToday, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
+import { bankEggs, challengeToday, christmasRunToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, natalToday, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
 import { challengeScreen, challengeShiny, type ChallengeSide } from './ui/challenge'
 import { manaphyEggScene } from './ui/manaphyEgg'
 import { hatchScene, incubator } from './ui/incubator'
@@ -1581,19 +1581,20 @@ const endRun = () => {
 
 const loadingScreen = () => h('div', { class: 'screen' }, h('p', { class: 'loading blink' }, t().loading))
 
-/** The next run's seed, the day's outbreak, whether it's haunted (Noite das Bruxas) and the wild cast (a legend's own, `legend`), drawn ahead so the menus can warm up its first stage. */
-type RunPlan = { seed: number; outbreak: EnemyId; halloween: boolean; legend: boolean; roster: Roster }
+/** The next run's seed, the day's outbreak, whether it's haunted (Noite das Bruxas), Natal's Christmas run (its day) and the wild cast (a legend's own, `legend`), drawn ahead so the menus can warm up its first stage. */
+type RunPlan = { seed: number; outbreak: EnemyId; halloween: boolean; legend: boolean; christmas: DayKey | null; roster: Roster }
 
 /** A Desafio do dia run, as `startRun` takes it: the challenge, and whether the screen called it official. */
 type ChallengeRun = { challenge: Challenge; official: boolean }
 
-/** A run's plan from `seed`, `outbreak`, `halloween` and `legend`: the API's for a ranked run, else the game's own and the device's day. */
-const planRun = (seed = Date.now(), outbreak = outbreakToday(), halloween = halloweenToday(), legend = false): RunPlan => ({
+/** A run's plan from `seed`, `outbreak`, `halloween`, `legend` and `christmas`: the API's for a ranked run, else the game's own and the device's day. */
+const planRun = (seed = Date.now(), outbreak = outbreakToday(), halloween = halloweenToday(), legend = false, christmas = christmasRunToday()): RunPlan => ({
   seed,
   outbreak,
   halloween,
   legend,
-  roster: runRoster(seed, outbreak, halloween, legend),
+  christmas,
+  roster: runRoster(seed, outbreak, halloween, legend, christmas),
 })
 
 let upcoming = planRun()
@@ -1609,7 +1610,8 @@ const prefetchRun = (day: DayKey | null = null) =>
     if (!ticket || ticket.seed === null || day) return
     const outbreak = outbreakToday(ticket.outbreak)
     const halloween = halloweenToday(ticket.halloween)
-    if (upcoming.seed !== ticket.seed || upcoming.outbreak !== outbreak || upcoming.halloween !== halloween) upcoming = planRun(ticket.seed, outbreak, halloween, upcoming.legend)
+    const christmas = christmasRunToday(ticket.christmas)
+    if (upcoming.seed !== ticket.seed || upcoming.outbreak !== outbreak || upcoming.halloween !== halloween || upcoming.christmas !== christmas) upcoming = planRun(ticket.seed, outbreak, halloween, upcoming.legend, christmas)
   })
 
 /**
@@ -1815,13 +1817,15 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
   const outbreak = outbreakToday(ranked?.outbreak ?? null)
   const halloween = halloweenToday(ranked?.halloween ?? null)
   const ultra = ultraToday(ranked?.ultra ?? null)
+  // Natal's Christmas run, by the API's clock too.
+  const christmas = christmasRunToday(ranked?.christmas ?? null)
   const legend = !c && isLegend(starter)
-  // A plan from another day (the menus stayed open past midnight) would play yesterday's outbreak (or haunting).
+  // A plan from another day (the menus stayed open past midnight) would play yesterday's outbreak (or haunting, or Christmas run).
   const plan = c
-    ? planRun(seed, c.outbreak, c.halloween)
-    : upcoming.seed === seed && upcoming.outbreak === outbreak && upcoming.halloween === halloween && upcoming.legend === legend
+    ? planRun(seed, c.outbreak, c.halloween, false, c.christmas)
+    : upcoming.seed === seed && upcoming.outbreak === outbreak && upcoming.halloween === halloween && upcoming.legend === legend && upcoming.christmas === christmas
       ? upcoming
-      : planRun(seed, outbreak, halloween, legend)
+      : planRun(seed, outbreak, halloween, legend, christmas)
   // The next run likely plays the same mode: its plan draws that horde.
   if (!c) upcoming = planRun(undefined, undefined, undefined, legend)
   // Armed bag items are used up as the run starts, as many as the shop's level lets a run take (the challenge leaves them in the Bag).
@@ -1843,6 +1847,7 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
     luckyEgg: save.eggs.length === 0 && HATCHLING_IDS.every((id) => !save.hatched[id]),
     outbreak: plan.outbreak,
     halloween: plan.halloween,
+    ...(plan.christmas ? { christmas: plan.christmas } : {}),
     bag: used,
     // The shop's armed TMs, evolution items and this Pokémon's Bottle Caps (the challenge brings none).
     tms: armedTms(save.tms, tmLimit(save.shop.level)),
