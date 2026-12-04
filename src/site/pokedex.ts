@@ -27,7 +27,7 @@ import { TAILOR } from '../data/visitors'
 import { isUltraBeast, WORMHOLE } from '../data/ultraBeasts'
 import { brasiliaDay } from '../game/day'
 import { eventRevealed, secretDex } from '../game/eventLegends'
-import { EVENT_LEGENDS, eggLegend, giftLegend, LEGEND_IDS, LEGENDS, legendFestival, PATH_LEGENDS, type LegendId, type LegendUnlock } from '../data/legends'
+import { EVENT_LEGENDS, eggLegend, giftLegend, LEGEND_IDS, legendEvent, LEGENDS, legendFestival, PATH_LEGENDS, type LegendEvent, type LegendId, type LegendUnlock } from '../data/legends'
 import { ZERAORA } from '../data/mythicals'
 import { COSMOG_DEX, PATH_FORMS, REGIGIGAS } from '../data/legendPaths'
 import { nationalDex } from '../data/regionalForms'
@@ -228,6 +228,12 @@ export const gameDex = (secret: ReadonlySet<number> = secretToday()): DexEntry[]
 /** The species still secret today, by the clock (`secretDex`). */
 export const secretToday = () => secretDex(brasiliaDay(new Date()))
 
+/** The legends the site may name today, by the clock (the build's day): every one but an event legend still secret (`eventRevealed`). */
+export const siteLegends = (): readonly LegendId[] => {
+  const today = brasiliaDay(new Date())
+  return LEGEND_IDS.filter((id) => eventRevealed(id, today))
+}
+
 /**
  * Whether a run can knock the species out, so the Pokédex counts its defeats:
  * the horde's (wild, or a playable family that also roams it) and the fleeing
@@ -295,8 +301,8 @@ export type Appearance =
   | { kind: 'trio'; at: number; trio: TrioId }
   /** Waits behind a legendary rift, which first opens at `from`. */
   | { kind: 'rift'; from: number }
-  /** An event legend (`EVENT_LEGENDS`): its event's rift may take a rift's place in a haunted run, from `from`. */
-  | { kind: 'eventRift'; from: number }
+  /** An event legend (`EVENT_LEGENDS`): its event's rift may take a rift's place in a run of that `event` (a haunted run, a Christmas run), from `from`. */
+  | { kind: 'eventRift'; from: number; event: LegendEvent }
   /** A Tera Raid's giant (`RAID_BOSSES`), in a den from `from`; `stellar` for Terapagos, the weekends' 7★ raid of the day. */
   | { kind: 'raid'; from: number; stellar: boolean }
   /** An Ultra Beast (`data/ultraBeasts.ts`): its Ultra Wormhole opens once a solo run, at `at`. */
@@ -358,9 +364,9 @@ export const appearances = (id: EnemyId): Appearance[] => {
     if (e.tier !== def.tier || (e.kind === 'swarm' && !def.types.includes('flying'))) return []
     return [{ kind: e.kind, at: e.at, count: e.count }]
   })
-  const event = EVENT_LEGENDS.some((l) => l === id)
+  const event = EVENT_LEGENDS.find((l) => l === id)
   const rift: Appearance[] = event
-    ? [{ kind: 'eventRift', from: RIFT.slots[0] }]
+    ? [{ kind: 'eventRift', from: RIFT.slots[0], event: legendEvent(event) ?? 'halloween' }]
     : isUltraBeast(id)
       ? [{ kind: 'wormhole', at: WORMHOLE.at + RIFT.omenTime }]
       : isRiftLegend(id)
@@ -387,8 +393,10 @@ export const appearances = (id: EnemyId): Appearance[] => {
   const summoned = (Object.keys(SUMMONS) as Array<keyof typeof SUMMONS>)
     .filter((by) => SUMMONS[by].includes(id))
     .map((by): Appearance => ({ kind: 'summoned', by }))
+  // A secret legend's domain (Kyurem's, before its reveal) names nobody yet.
+  const secret = secretToday()
   const retinue = (Object.keys(DOMAINS) as RiftLegend[])
-    .filter((by) => domainCast(by).includes(id))
+    .filter((by) => !secret.has(ENEMIES[by].dex) && domainCast(by).includes(id))
     .map((by): Appearance => ({ kind: 'retinue', by }))
   // The legends met on the open map, and the ones Hoopa's rings bring back.
   const quest: Appearance[] = [

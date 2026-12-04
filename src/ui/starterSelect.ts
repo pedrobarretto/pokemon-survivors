@@ -253,7 +253,8 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   /** A Sword of Justice's locked line: the biomes it waits in and its test, read from `SWORD_DUELS` so it follows the numbers. */
   const swordWhere = (id: LegendId) => {
     const sword = SWORDS.find((s) => s === id)
-    if (!sword) return m.legend.where[legendSource(id)]
+    // Natal's legend says its own place (the table's event line is the Noite das Bruxas').
+    if (!sword) return legendEvent(id) === 'christmas' ? kyuremWords().where : m.legend.where[legendSource(id)]
     const { biomes, test }: (typeof SWORD_DUELS)[SwordId] = SWORD_DUELS[sword]
     const d = t().quests.duel
     const rule = test.kind === 'endure' ? d.rules.endure(Math.round(test.floor * 100), test.time) : test.kind === 'power' ? d.rules.power(test.time) : d.rules.speed(test.marks, test.time)
