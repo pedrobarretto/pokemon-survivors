@@ -31,6 +31,7 @@ import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
 import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
@@ -6821,6 +6822,7 @@ export const pt = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: 'Cesta de frutas',
       goldenMallet: 'Marreta de ouro',
+      ...NATAL_GAME_NAMES.pt.trophies,
       stampDesk: 'Escrivaninha de Estampas',
       stampCabinet: 'Arquivo de Estampas',
       goldenStampPress: 'Prensa Dourada de Estampas',
@@ -7230,8 +7232,9 @@ export const pt = {
       dig: SEASON_ONE_DIG_WORDS.pt.game,
       slots: { name: ROCKET_WORDS.pt.slots.name, blurb: ROCKET_WORDS.pt.slots.blurb },
       sweep: { name: ROCKET_WORDS.pt.sweep.name, blurb: ROCKET_WORDS.pt.sweep.blurb },
+      ...NATAL_GAME_NAMES.pt.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.pt.feats, fishing: { feebas: 'Pesquei um Feebas!', shinyGyarados: 'Pesquei um Gyarados shiny!!', wishiwashi: 'Pesquei um Wishiwashi!', bigHaul: 'Pescaria de 300 pontos!' }, berryCatch: { flawless: 'Chuva de Frutas sem perder uma vida!', goldRush: 'Três frutas douradas numa rodada!', combo50: 'Combo de 50 frutas!' }, whackDiglett: { combo30: 'Combo de 30 marteladas!', dugtrio: 'Acertou 5 Dugtrio numa rodada!' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duelo perfeito, sem perder uma rodada!' }, claw: SEASON_ONE_CLAW_WORDS.pt.feats, safari: SEASON_ONE_SAFARI_WORDS.pt.feats, dig: SEASON_ONE_DIG_WORDS.pt.feats, slots: ROCKET_WORDS.pt.feats.slots, sweep: ROCKET_WORDS.pt.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.pt.feats, fishing: { feebas: 'Pesquei um Feebas!', shinyGyarados: 'Pesquei um Gyarados shiny!!', wishiwashi: 'Pesquei um Wishiwashi!', bigHaul: 'Pescaria de 300 pontos!' }, berryCatch: { flawless: 'Chuva de Frutas sem perder uma vida!', goldRush: 'Três frutas douradas numa rodada!', combo50: 'Combo de 50 frutas!' }, whackDiglett: { combo30: 'Combo de 30 marteladas!', dugtrio: 'Acertou 5 Dugtrio numa rodada!' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duelo perfeito, sem perder uma rodada!' }, claw: SEASON_ONE_CLAW_WORDS.pt.feats, safari: SEASON_ONE_SAFARI_WORDS.pt.feats, dig: SEASON_ONE_DIG_WORDS.pt.feats, slots: ROCKET_WORDS.pt.feats.slots, sweep: ROCKET_WORDS.pt.feats.sweep, ...NATAL_GAME_NAMES.pt.feats },
     duel: {
       pick: 'Escolha uma carta',
       play: 'Jogar',

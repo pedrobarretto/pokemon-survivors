@@ -1,6 +1,7 @@
 import { MINIGAMES, type MinigameId } from '../data/minigames'
 import { brasiliaDay } from '../game/day'
 import { GAME_BOARD_SIZE, periodStart, type GameBoard, type GameBoardEntry, type GameBoardPeriod } from './boards'
+import { iceScore } from './games/iceSlide.rules'
 
 /**
  * Made-up mini game boards (`ps.realm('fake')`, `ps.realmBoard(…)`), so the
@@ -28,6 +29,8 @@ const topOf = (game: MinigameId) => {
 
 /** Fake line `n` (0 the leader): the scores fall off a bit faster near the top. */
 const scoreAt = (game: MinigameId, period: GameBoardPeriod, n: number) => {
+  // Gelo Liso's score packs moves over the minimum and seconds: the first few at the minimum, each slower than the last.
+  if (game === 'iceSlide') return iceScore(9 + Math.floor(n / (period === 'day' ? 3 : 8)), 9, (period === 'day' ? 14 : 9) + n * 4)
   const top = topOf(game) * (period === 'day' ? 0.8 : 1)
   return Math.max(1, Math.round(top * (1 - 0.6 * (n / HANDLES.length) ** 0.8)))
 }
