@@ -5,6 +5,9 @@ import { regionFamilies, regionOfWeek } from '../game/travel'
 import { isRegion } from './regionalForms'
 import type { LegendId } from './legends'
 import { legendWant } from '../game/legendHunt'
+import { CHRISTMAS } from './christmas'
+import { isWinterDay } from '../game/christmas'
+import type { DayKey } from '../game/day'
 
 /**
  * The Zona Safári's habitats and who lives in them (`realm/games/safari.rules.ts`
@@ -13,6 +16,9 @@ import { legendWant } from '../game/legendHunt'
  * (`only`, no egg brings them) and the families of the week's trip
  * (`regionOfWeek`, `game/travel.ts`). A Safari-only family behind a legend
  * (`SAFARI_GATED`) only lives there for the accounts that own the legend.
+ * Natal 2026's three families (`WINTER_VISITORS`) came with the event: who
+ * lives where follows the Brasília day too (`winterStay`), so every pool and
+ * Pokédex here is asked with the `day` it's for.
  */
 
 /**
@@ -30,7 +36,7 @@ export const SAFARI_HABITATS = {
   meadow: { types: ['normal', 'flying', 'grass', 'bug', 'fairy'], only: ['tandemaus', 'scatterbug', 'kangaskhan', 'pinsir', 'buneary', 'flabebe'] },
   marsh: { types: ['ghost', 'dark', 'poison', 'psychic'], only: ['mimikyu', 'meditite', 'skrelp'] },
   ridge: { types: ['electric', 'rock', 'ground', 'steel', 'fighting', 'fire', 'dragon'], only: ['morpeko', 'skarmory', 'drilbur', 'drampa', 'numel', 'minior', 'tyrogue'] },
-  cove: { types: ['water', 'ice'], only: ['lapras', 'phione'] },
+  cove: { types: ['water', 'ice'], only: ['lapras', 'phione', 'cubchoo', 'cetoddle', 'bergmite'] },
 } as const satisfies Record<string, { types: readonly string[]; only: readonly HatchlingId[] }>
 
 export type SafariHabitat = keyof typeof SAFARI_HABITATS
@@ -77,12 +83,34 @@ export const openGated = (owns: (legend: LegendId) => boolean): ReadonlySet<Hatc
 
 const NONE: ReadonlySet<HatchlingId> = new Set()
 
-/** Whether a family lives in the Safari for an account with `open` gated families. */
-const allowed = (id: HatchlingId, open: ReadonlySet<HatchlingId>) => SAFARI_GATED[id] === undefined || open.has(id)
+/**
+ * Natal 2026's Safári de Natal: the event's three families that aren't its
+ * own. They're the cove's (`SAFARI_HABITATS.cove.only`), but the event brings
+ * them first: nowhere before it opens, visiting every habitat from the
+ * opening through the grace, and living in the cove alone for good after it
+ * (`winterStay`).
+ */
+export const WINTER_VISITORS = ['cubchoo', 'cetoddle', 'bergmite'] as const satisfies readonly HatchlingId[]
+
+const isWinterVisitor = (id: HatchlingId) => (WINTER_VISITORS as readonly HatchlingId[]).includes(id)
+
+/** Where the winter families stand on a Brasília day: `away` (the event hasn't opened), `visiting` every habitat (the opening through the grace) or at `home` in the cove. */
+export type WinterStay = 'away' | 'visiting' | 'home'
+
+export const winterStay = (day: DayKey): WinterStay => (day < CHRISTMAS.from ? 'away' : isWinterDay(day) ? 'visiting' : 'home')
+
+/** The winter families visiting every habitat on `day`: all three on the event's days, none otherwise. */
+export const winterVisitors = (day: DayKey): readonly HatchlingId[] => (winterStay(day) === 'visiting' ? WINTER_VISITORS : [])
+
+/** Whether a family lives in the Safari on `day` for an account with `open` gated families. */
+const allowed = (id: HatchlingId, open: ReadonlySet<HatchlingId>, day: DayKey) =>
+  (SAFARI_GATED[id] === undefined || open.has(id)) && (!isWinterVisitor(id) || winterStay(day) !== 'away')
 
 const typesOf = (id: HatchlingId): readonly string[] => HATCHLINGS[id].line[0].types
 
-const rarityOf = (id: HatchlingId): SafariRarity => {
+const rarityOf = (id: HatchlingId, day: DayKey): SafariRarity => {
+  // A winter family on its visit is as rare as the trip's visitors; at home it's an exclusive like any other.
+  if (isWinterVisitor(id) && winterStay(day) === 'visiting') return 'rare'
   if (SAFARI_ONLY.includes(id)) return 'special'
   const tier = HATCHLINGS[id].egg
   // The trip's visitors are as rare as a rare egg's.
@@ -90,25 +118,37 @@ const rarityOf = (id: HatchlingId): SafariRarity => {
   return tier === 'ultra' ? 'ultra' : tier === 'rare' ? 'rare' : 'common'
 }
 
-/** A family as the Safari weighs it (the guarantee can bring one from outside the week's pool). */
-export const safariEntry = (id: HatchlingId): SafariEntry<HatchlingId> => ({ family: id, rarity: rarityOf(id), types: typesOf(id) })
+/** A family as the Safari weighs it on `day` (the guarantee can bring one from outside the week's pool). */
+export const safariEntry = (id: HatchlingId, day: DayKey): SafariEntry<HatchlingId> => ({ family: id, rarity: rarityOf(id, day), types: typesOf(id) })
 
 /** Every family a Safari can hold: the regular eggs' and the Safari-only ones. */
 export const SAFARI_FAMILIES: readonly HatchlingId[] = [...REGULAR, ...SAFARI_ONLY]
 
-/** A habitat's Safari-only families an account with `open` gated ones meets there. */
-export const habitatOnly = (habitat: SafariHabitat, open: ReadonlySet<HatchlingId> = NONE): readonly HatchlingId[] =>
-  (SAFARI_HABITATS[habitat].only as readonly HatchlingId[]).filter((id) => allowed(id, open))
+/**
+ * A habitat's Safari-only families an account with `open` gated ones meets
+ * there as its exclusives on `day`: the winter families only once they're
+ * home (on their visit they're every habitat's visitors, `winterVisitors`).
+ */
+export const habitatOnly = (habitat: SafariHabitat, day: DayKey, open: ReadonlySet<HatchlingId> = NONE): readonly HatchlingId[] =>
+  (SAFARI_HABITATS[habitat].only as readonly HatchlingId[]).filter((id) => allowed(id, open, day) && !winterVisitors(day).includes(id))
+
+/** A habitat's Safari-only families as the board lists them on `day`: the gated ones too (as a mystery), the winter families only once they're home. */
+export const habitatListed = (habitat: SafariHabitat, day: DayKey): readonly HatchlingId[] =>
+  (SAFARI_HABITATS[habitat].only as readonly HatchlingId[]).filter((id) => !isWinterVisitor(id) || winterStay(day) === 'home')
 
 /** A habitat's own residents, at any time of day: its types' families and its Safari-only ones (`poolAt` keeps who's about at one). */
-const residentPool = (habitat: SafariHabitat, open: ReadonlySet<HatchlingId>): SafariEntry<HatchlingId>[] => {
+const residentPool = (habitat: SafariHabitat, day: DayKey, open: ReadonlySet<HatchlingId>): SafariEntry<HatchlingId>[] => {
   const { types } = SAFARI_HABITATS[habitat]
-  return [...REGULAR.filter((id) => typesOf(id).some((type) => (types as readonly string[]).includes(type))), ...habitatOnly(habitat, open)].map(safariEntry)
+  return [...REGULAR.filter((id) => typesOf(id).some((type) => (types as readonly string[]).includes(type))), ...habitatOnly(habitat, day, open)].map((id) => safariEntry(id, day))
 }
 
-/** Who can turn up in a habitat's tall grass in the week starting on `week`, at any time of day: its residents and the trip's region's families. */
-export const habitatPool = (habitat: SafariHabitat, week: string, open: ReadonlySet<HatchlingId> = NONE): SafariEntry<HatchlingId>[] =>
-  [...residentPool(habitat, open), ...regionFamilies(regionOfWeek(week)).map(safariEntry)]
+/**
+ * Who can turn up in a habitat's tall grass on `day`, in the week starting on
+ * `week`, at any time of day: its residents, the trip's region's families
+ * and, on Natal's days, the winter visitors (every habitat's, the cove's too).
+ */
+export const habitatPool = (habitat: SafariHabitat, week: string, day: DayKey, open: ReadonlySet<HatchlingId> = NONE): SafariEntry<HatchlingId>[] =>
+  [...residentPool(habitat, day, open), ...[...regionFamilies(regionOfWeek(week)), ...winterVisitors(day)].map((id) => safariEntry(id, day))]
 
 /*
  * Day and night (`daypartOf` in `safari.rules.ts`, from the player's own
@@ -141,38 +181,43 @@ const aboutAt = (id: HatchlingId, part: SafariDaypart) => {
   return when === 'any' || part === 'dawn' || part === 'dusk' || (part === 'day' ? when === 'day' : when === 'night')
 }
 
-/** Who can turn up in a habitat's tall grass at a time of day in the week starting on `week`: its residents and the trip's visitors about then, and its night visitors after dark (dawn and dusk too). */
-export const poolAt = (habitat: SafariHabitat, part: SafariDaypart, week: string, open: ReadonlySet<HatchlingId> = NONE): SafariEntry<HatchlingId>[] => {
-  const own = habitatPool(habitat, week, open).filter((e) => aboutAt(e.family, part))
+/** Who can turn up in a habitat's tall grass on `day` at a time of day, in the week starting on `week`: its residents and the visitors about then, and its night visitors after dark (dawn and dusk too). */
+export const poolAt = (habitat: SafariHabitat, part: SafariDaypart, week: string, day: DayKey, open: ReadonlySet<HatchlingId> = NONE): SafariEntry<HatchlingId>[] => {
+  const own = habitatPool(habitat, week, day, open).filter((e) => aboutAt(e.family, part))
   const visitors: readonly HatchlingId[] = part === 'day' ? [] : NIGHT_VISITORS[habitat]
-  return [...own, ...visitors.filter((id) => !own.some((e) => e.family === id)).map(safariEntry)]
+  return [...own, ...visitors.filter((id) => !own.some((e) => e.family === id)).map((id) => safariEntry(id, day))]
 }
 
 /**
- * Everyone who lives in a habitat, by day or by night: its Pokédex (`habitatDexDone`), in the board's order. The week's
- * trip's visitors aren't residents, so the Pokédex holds still; nor are the gated families (`SAFARI_GATED`).
+ * Everyone who lives in a habitat on `day`, by day or by night: its Pokédex
+ * (`habitatDexDone`), in the board's order. The week's trip's visitors aren't
+ * residents, so the Pokédex holds still; nor are the gated families
+ * (`SAFARI_GATED`). The winter families count in the cove's, their home, from
+ * the day Natal opens (on their visit too), and never in the habitats they
+ * only visit.
  */
-export const habitatResidents = (habitat: SafariHabitat): SafariEntry<HatchlingId>[] => {
-  const own = residentPool(habitat, NONE)
-  return [...own, ...(NIGHT_VISITORS[habitat] as readonly HatchlingId[]).filter((id) => !own.some((e) => e.family === id)).map(safariEntry)]
+export const habitatResidents = (habitat: SafariHabitat, day: DayKey): SafariEntry<HatchlingId>[] => {
+  const own = residentPool(habitat, day, NONE)
+  const home = (SAFARI_HABITATS[habitat].only as readonly HatchlingId[]).filter((id) => winterVisitors(day).includes(id))
+  return [...own, ...[...home, ...(NIGHT_VISITORS[habitat] as readonly HatchlingId[])].filter((id) => !own.some((e) => e.family === id)).map((id) => safariEntry(id, day))]
 }
 
-/** Whether `caught` (the families caught there) completes a habitat's Pokédex. */
-export const habitatDexDone = (habitat: SafariHabitat, caught: readonly string[]) => habitatResidents(habitat).every((e) => caught.includes(e.family))
+/** Whether `caught` (the families caught there) completes a habitat's Pokédex as it stands on `day`. */
+export const habitatDexDone = (habitat: SafariHabitat, caught: readonly string[], day: DayKey) => habitatResidents(habitat, day).every((e) => caught.includes(e.family))
 
 /**
- * Whether a habitat counts as completed: its Pokédex full now, or its reward
- * already sent (`rewarded`, the API's word), so a habitat completed before
- * its residents grew stays completed.
+ * Whether a habitat counts as completed: its Pokédex full on `day`, or its
+ * reward already sent (`rewarded`, the API's word), so a habitat completed
+ * before its residents grew stays completed.
  */
-export const habitatDone = (habitat: SafariHabitat, caught: readonly string[], rewarded: readonly string[]) => rewarded.includes(habitat) || habitatDexDone(habitat, caught)
+export const habitatDone = (habitat: SafariHabitat, caught: readonly string[], rewarded: readonly string[], day: DayKey) => rewarded.includes(habitat) || habitatDexDone(habitat, caught, day)
 
-/** The Concurso de Insetos's grass: every Bug family the Safari holds, whatever the habitat and the hour. */
-export const CONTEST_POOL: readonly SafariEntry<HatchlingId>[] = SAFARI_FAMILIES.filter((id) => typesOf(id).includes('bug')).map(safariEntry)
+/** The Concurso de Insetos's grass: every Bug family the Safari holds, whatever the habitat, the hour and the day (no winter family is a Bug). */
+export const CONTEST_POOL: readonly SafariEntry<HatchlingId>[] = SAFARI_FAMILIES.filter((id) => typesOf(id).includes('bug') && !isWinterVisitor(id)).map((id) => safariEntry(id, CHRISTMAS.from))
 
-/** A session's pool: the contest's bugs, or the habitat's at that time of day in the week starting on `week` (with the gated families `open`). */
-export const sessionPool = (mode: SafariMode, habitat: SafariHabitat, part: SafariDaypart, week: string, open: ReadonlySet<HatchlingId> = NONE) =>
-  mode === 'contest' ? [...CONTEST_POOL] : poolAt(habitat, part, week, open)
+/** A session's pool on `day`: the contest's bugs, or the habitat's at that time of day in the week starting on `week` (with the gated families `open`). */
+export const sessionPool = (mode: SafariMode, habitat: SafariHabitat, part: SafariDaypart, week: string, day: DayKey, open: ReadonlySet<HatchlingId> = NONE) =>
+  mode === 'contest' ? [...CONTEST_POOL] : poolAt(habitat, part, week, day, open)
 
 /** The pool with the Safari-only families `lacks` says the account still lacks marked (`SafariEntry.lacking`: they weigh more). */
 export const markLacking = (pool: readonly SafariEntry<HatchlingId>[], lacks: (id: HatchlingId) => boolean): SafariEntry<HatchlingId>[] =>
@@ -214,9 +259,9 @@ export const HABITAT_REWARDS = {
 /** The gift key of a habitat's `i`-th reward (`HABITAT_REWARDS`); `DEX_GIFT` keeps the habitat's own key, `safariDex:<habitat>`. */
 export const dexRewardKey = (habitat: SafariHabitat, i: number) => `safariDex:${habitat}:${i}`
 
-/** The Safari families an account still lacks, given what it hatched, the family gifts it already has waiting and the gated families it opened. */
-export const lackingFamilies = (hatched: Readonly<Record<string, unknown>>, gifted: readonly string[], open: ReadonlySet<HatchlingId> = NONE) =>
-  SAFARI_FAMILIES.filter((id) => allowed(id, open) && hatched[id] === undefined && !gifted.includes(id)).map(safariEntry)
+/** The Safari families an account still lacks on `day`, given what it hatched, the family gifts it already has waiting and the gated families it opened. */
+export const lackingFamilies = (hatched: Readonly<Record<string, unknown>>, gifted: readonly string[], day: DayKey, open: ReadonlySet<HatchlingId> = NONE) =>
+  SAFARI_FAMILIES.filter((id) => allowed(id, open, day) && hatched[id] === undefined && !gifted.includes(id)).map((id) => safariEntry(id, day))
 
 /** A family's first form, the one met in the grass. */
 export const safariForm = (family: HatchlingId) => HATCHLINGS[family].line[0]
