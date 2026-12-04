@@ -1,6 +1,6 @@
 import { accountHandle } from '../account'
 import type { Input } from '../engine/input'
-import { christmasDaysLeft, isChristmasNight, isWinterDay, snowDepth } from '../game/christmas'
+import { christmasDaysLeft, isChristmasNight, isWinterDay, secondWeekOpen, snowDepth } from '../game/christmas'
 import { brasiliaDay } from '../game/day'
 import { decorWords } from '../i18n/natal/decor'
 import { teaserWords } from '../i18n/natal/teaser'
@@ -235,7 +235,7 @@ export const natalIntroRoom = (screen: HTMLElement | null, scale: number) => {
 }
 
 /** The meadow's dress for today, worked out once a minute (it's asked every menu frame). */
-let dress: { minute: number; winter: boolean; depth: number; night: boolean } = { minute: -1, winter: false, depth: 0, night: false }
+let dress: { minute: number; winter: boolean; depth: number; night: boolean; omen: boolean } = { minute: -1, winter: false, depth: 0, night: false, omen: false }
 
 /** Dresses the meadow for today: the countdown's first flakes, then the winter (its snow as deep as the day says), and nothing outside the event. */
 export const dressMeadow = (scene: TitleScene) => {
@@ -244,13 +244,13 @@ export const dressMeadow = (scene: TitleScene) => {
   const minute = Math.floor(now.getTime() / 60_000)
   if (dress.minute !== minute) {
     const day = brasiliaDay(now)
-    dress = { minute, winter: isWinterDay(day), depth: snowDepth(day), night: isChristmasNight(day) }
+    dress = { minute, winter: isWinterDay(day), depth: snowDepth(day), night: isChristmasNight(day), omen: secondWeekOpen(day) }
   }
   const night = held.night ?? dress.night
   winterLook.on = dress.winter
   winterLook.depth = dress.depth
   if (!dress.winter) scene.winter = null
-  else scene.winter = scene.winter ? tuneWinter(scene.winter, dress.depth, night, natalTreeStage()) : createWinter(scene.home, placesOf(scene), dress.depth, night, natalTreeStage())
+  else scene.winter = scene.winter ? tuneWinter(scene.winter, dress.depth, night, natalTreeStage(), dress.omen) : createWinter(scene.home, placesOf(scene), dress.depth, night, natalTreeStage(), dress.omen)
   if (held.fly && scene.winter) {
     held.fly = false
     scene.winter.flyAt = scene.time
