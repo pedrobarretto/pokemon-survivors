@@ -1,6 +1,7 @@
 import { dirTo, fromAngle, TAU } from '../engine/math'
 import * as dm from '../engine/dmath'
 import type { PokeType } from '../data/types'
+import { shakeScreen } from './effects'
 import { LUNGE_IFRAMES, LUNGE_MIN_COOLDOWN } from './moveRules'
 import type { CastStats, Look, MoveDef, MoveId, MoveStats } from './moves'
 import { inPlay, ownAttack } from './players'
@@ -154,6 +155,13 @@ export const WINTER_KIT_A_MOVES = {
     type: 'normal',
     base: stats({ damage: 10, cooldown: 1.7, knockback: 50 }),
     upgrades: WINTER_KIT_A_UPGRADES.present,
+    // The big one lands with a thump (once, however many it hits: its flight's `memo` is spent by then).
+    onHit: (g, a) => {
+      if (a.visual !== 'waPresent' || a.tier !== 2 || a.memo <= 0) return
+      a.memo = 0
+      shakeScreen(g, 3)
+      g.events.push({ kind: 'quake' })
+    },
     fire: (g, s) => {
       const p = g.player
       const from = { x: p.x, y: p.y - 12 }
