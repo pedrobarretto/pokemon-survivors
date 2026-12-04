@@ -47,6 +47,8 @@ const FEATS = [
   'delivery:combo25',
   'delivery:golden5',
 ] as const
+/** The secrets of Natal's Chalé do Delibird (`CHALET_EGGS` in `data/chaletRoom.ts`, held to it by `realmStamps.test.ts`). */
+const CHALET_EGGS = ['snorlax', 'ditto', 'kecleon', 'globe', 'radio', 'list', 'cookies', 'stockings'] as const
 /** The kinds of Hora do Realm the year round (`REALM_ROTATION` in `data/realmEvents.ts`); Natal's Nevasca is a deed of its own. */
 const EVENT_KINDS = ['tide', 'storm', 'tables'] as const
 
@@ -88,8 +90,9 @@ const DEED_LIST = [
    * Natal 2026 (`data/realmNatal.ts`), the relay's too, only while the town's
    * winter is up: by the community tree on the plaza, the music emote there
    * (a carol), there on the Christmas Night, by the parked sleigh, by Snom
-   * half buried on the trail, landing in each room of the dressed town, and
-   * on the trail during the Nevasca.
+   * half buried on the trail, landing in each room of the dressed town (the
+   * Chalé do Delibird among them), on the trail during the Nevasca, and each
+   * of the chalet's secrets used from its spot in the room (`natal:egg:<id>`).
    */
   'natal:tree',
   'natal:carol',
@@ -97,7 +100,9 @@ const DEED_LIST = [
   'natal:sleigh',
   'natal:snom',
   ...ROOMS.map((r) => `natal:room:${r}` as const),
+  'natal:room:chalet',
   'event:blizzard',
+  ...CHALET_EGGS.map((e) => `natal:egg:${e}` as const),
   /* The API. */
   ...GAMES.map((g) => `game:${g}` as const),
   ...FEATS.map((f) => `feat:${f}` as const),
@@ -122,6 +127,9 @@ const DEED_LIST = [
   'furnish',
   /** Finished all of a day's Recados. */
   'errands:all',
+  /** Natal 2026: a present of the day opened at the Chalé do Delibird, and the golden one (`server/src/christmasGifts.ts`, as the box opens). */
+  'natal:gift',
+  'natal:golden',
 ] as const
 
 export type Deed = (typeof DEED_LIST)[number]
@@ -129,6 +137,9 @@ export type Deed = (typeof DEED_LIST)[number]
 const DEEDS: ReadonlySet<string> = new Set(DEED_LIST)
 
 export const isDeed = (v: unknown): v is Deed => typeof v === 'string' && DEEDS.has(v)
+
+/** The wrapped boxes of the Chalé do Delibird (`CHALET_BOXES` in `data/chaletGifts.ts`, held to it by `realmStamps.test.ts`): opening them all is a stamp. */
+const CHALET_BOXES = 14
 
 /** A room this full is a crowd (`crowd`). */
 export const CROWD = 5
@@ -213,14 +224,30 @@ export const STAMPS = {
   everyHour: { group: 'events', tier: 'medium', when: { all: every('event', EVENT_KINDS) } },
   neverMissed: { group: 'events', tier: 'extreme', when: { deed: 'event', at: 25 } },
 
-  /* Natal 2026: the dressed town (the chalet's and the event's mini games' stamps come with their fronts). */
+  /*
+   * Natal 2026: the dressed town (the tour takes in the Chalé do Delibird),
+   * the chalet's presents of the day, the event's mini games (the winter
+   * stall's two and the Guerra de Neve), and, hidden, the town's and the
+   * chalet's secrets.
+   */
   natalTree: { group: 'natal', tier: 'easy', when: { deed: 'natal:tree' }, season: 'christmas' },
-  natalTour: { group: 'natal', tier: 'easy', when: { all: every('natal:room', ROOMS) }, season: 'christmas' },
+  natalTour: { group: 'natal', tier: 'easy', when: { all: every('natal:room', [...ROOMS, 'chalet']) }, season: 'christmas' },
   natalSleigh: { group: 'natal', tier: 'easy', when: { deed: 'natal:sleigh' }, season: 'christmas' },
+  natalGift: { group: 'natal', tier: 'easy', when: { deed: 'natal:gift' }, season: 'christmas' },
+  natalAllGifts: { group: 'natal', tier: 'hard', when: { deed: 'natal:gift', at: CHALET_BOXES }, season: 'christmas' },
+  natalGolden: { group: 'natal', tier: 'medium', when: { deed: 'natal:golden' }, season: 'christmas' },
+  // Every mini game the event brought, once each (`realmStamps.test.ts` holds the list to the games that pay presents).
+  natalGames: { group: 'natal', tier: 'easy', when: { all: ['game:iceSlide', 'game:delivery', 'game:snowFight'] }, season: 'christmas' },
+  natalPar: { group: 'natal', tier: 'hard', when: { deed: 'feat:iceSlide:par' }, season: 'christmas' },
+  natalCombo: { group: 'natal', tier: 'hard', when: { deed: 'feat:delivery:combo25' }, season: 'christmas' },
   natalBlizzard: { group: 'natal', tier: 'medium', when: { deed: 'event:blizzard' }, season: 'christmas' },
   natalCarol: { group: 'natal', tier: 'easy', when: { deed: 'natal:carol' }, hidden: true, season: 'christmas' },
   natalSnom: { group: 'natal', tier: 'medium', when: { deed: 'natal:snom' }, hidden: true, season: 'christmas' },
   natalEve: { group: 'natal', tier: 'hard', when: { deed: 'natal:eve' }, hidden: true, season: 'christmas' },
+  natalSnorlax: { group: 'natal', tier: 'medium', when: { deed: 'natal:egg:snorlax' }, hidden: true, season: 'christmas' },
+  natalDitto: { group: 'natal', tier: 'easy', when: { deed: 'natal:egg:ditto' }, hidden: true, season: 'christmas' },
+  natalKecleon: { group: 'natal', tier: 'easy', when: { deed: 'natal:egg:kecleon' }, hidden: true, season: 'christmas' },
+  natalSecrets: { group: 'natal', tier: 'hard', when: { all: every('natal:egg', CHALET_EGGS) }, hidden: true, season: 'christmas' },
 } as const satisfies Record<string, StampDef>
 
 export type StampId = keyof typeof STAMPS

@@ -1097,6 +1097,7 @@ export const pt = {
       present: CHALET_WORDS.pt.spots.open,
       chaletEgg: CHALET_WORDS.pt.name,
       chaletHost: CHALET_WORDS.pt.spots.host,
+      chaletSack: 'Saco do Delibird',
     } satisfies Record<SpotKind, string>,
     use: 'Usar',
     pieces: {

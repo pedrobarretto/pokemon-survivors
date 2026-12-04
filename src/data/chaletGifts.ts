@@ -1,4 +1,5 @@
 import type { GiftContent } from '../game/gifts'
+import type { FurnitureId } from './furniture'
 
 /**
  * The Chalé do Delibird's presents (Natal 2026's Presente do dia): fourteen
@@ -26,21 +27,21 @@ export const isChaletBox = (v: unknown): v is ChaletBoxId => typeof v === 'strin
 
 /**
  * What a box holds: a Mystery Gift (`GiftContent`, which lands on the save at
- * once), or gems, which only the API holds (credited to the account's ledger
- * as the box opens). A prize the save can't hold (a base's furniture, a
- * plush) is a new kind here and a case in the API's `grant`.
+ * once), gems, which only the API holds (credited to the account's ledger as
+ * the box opens), or a piece of furniture for the secret base (a plush is
+ * one), which only the API holds too: it goes among the account's pieces as
+ * the carpentry's and the Máquina de Pelúcias' do. A prize of another nature
+ * is a new kind here and a case in the API's `grant`.
  */
-export type ChaletPrize = { kind: 'gift'; content: GiftContent } | { kind: 'gems'; amount: number }
+export type ChaletPrize = { kind: 'gift'; content: GiftContent } | { kind: 'gems'; amount: number } | { kind: 'furniture'; id: FurnitureId }
 
 const gift = (content: GiftContent): ChaletPrize => ({ kind: 'gift', content })
 
 /**
  * What's in each box. The one table to change a present in: the API sends
- * from it and the game names what came out from it.
- *
- * `provisional`: the box's real prize belongs to another front that isn't in
- * this base yet, and what's here stands in until the integrator swaps it
- * (the value says what goes there).
+ * from it and the game names what came out from it. `b12` and `b13` hold the
+ * Realm's pieces made for them (`xmasGifts` in `data/furnitureSets/christmas.ts`,
+ * never sold; Delibird's plush, `XMAS_PLUSHES` in `data/plushes.ts`).
  */
 export const CHALET_PRIZES = {
   b01: { prize: gift({ kind: 'coins', amount: 3000 }) },
@@ -54,10 +55,10 @@ export const CHALET_PRIZES = {
   b09: { prize: gift({ kind: 'style', style: { slot: 'background', id: 'christmasSnow' } }) },
   b10: { prize: gift({ kind: 'style', style: { slot: 'wallpaper', id: 'christmas' } }) },
   b11: { prize: gift({ kind: 'cosmetic', id: 'spawnGift' }) },
-  b12: { prize: gift({ kind: 'coins', amount: 2500 }), provisional: "a Christmas piece of furniture for the base (the Realm's front, WAV-256)" },
-  b13: { prize: gift({ kind: 'bag', item: 'rareCandy', count: 2 }), provisional: "Delibird's plush (the Realm's front, WAV-256)" },
+  b12: { prize: { kind: 'furniture', id: 'xmasGifts' } },
+  b13: { prize: { kind: 'furniture', id: 'plush:xmasDelibird' } },
   b14: { prize: { kind: 'gems', amount: 100 } },
   golden: { prize: gift({ kind: 'cosmetic', id: 'dragoniteCourier' }) },
-} as const satisfies Record<ChaletBoxId, { prize: ChaletPrize; provisional?: string }>
+} as const satisfies Record<ChaletBoxId, { prize: ChaletPrize }>
 
 export const chaletPrize = (box: ChaletBoxId): ChaletPrize => CHALET_PRIZES[box].prize

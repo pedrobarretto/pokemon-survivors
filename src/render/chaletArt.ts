@@ -636,6 +636,7 @@ export const chaletLabelTop = (at: Point): number => {
   if (near(F.sofa, 30)) return F.sofa.y - 46
   if (near(F.lectern, 22)) return F.lectern.y - 48
   if (near(F.host, 22)) return F.host.y - 40
+  if (near(F.mailSack, 22)) return F.mailSack.y - 30
   if (near(F.radio, 24) || near(F.cookies, 22) || near(F.globe, 24)) return at.y - 54
   return at.y - 32
 }

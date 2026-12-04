@@ -7,7 +7,7 @@ import { nextHour } from '../../src/data/realmEvents'
 import type { Deed } from '../../src/data/realmStamps'
 import { brasiliaDay } from '../../src/game/day'
 import type { GameClaim } from '../../src/net/realmApi'
-import { ERRANDS_BONUS, drawErrands } from '../../src/realm/errands'
+import { ERRANDS_BONUS, NATAL_ERRAND_PRESENTS, drawErrands } from '../../src/realm/errands'
 import type { Sql } from './db'
 import { realmStore } from './realm'
 import { ownTestDatabase } from './testDatabase'
@@ -344,6 +344,22 @@ describe.skipIf(!url)('Poké Realm (Postgres)', () => {
       const three = await realm.claimErrand('u_ash', list[2]!.id)
       expect(three).toMatchObject({ ok: true, coins: list[2]!.reward + ERRANDS_BONUS, book: { errands: [{ claimed: true }, { claimed: true }, { claimed: true }] } })
       expect(await realm.claimErrand('u_ash', 'not-today:1')).toEqual({ ok: false, error: 'unfinished' })
+    })
+
+    it("pays a Recado de Natal's presents with its ₽, by the day's own draw, and none outside the event", async () => {
+      const natalDay = '2026-12-20'
+      const natal = realmStore(sql, { now: () => new Date(`${natalDay}T15:00:00Z`) })
+      const job = drawErrands(natalDay)[1]!
+      expect(job.presents).toBe(NATAL_ERRAND_PRESENTS)
+      await natal.deeds(Array.from({ length: job.target }, () => ({ userId: 'u_ash', deed: job.deed })))
+      const book = await natal.book('u_ash')
+      expect(book.ok && book.book.errands[1]).toMatchObject({ id: job.id, presents: NATAL_ERRAND_PRESENTS })
+      expect(await natal.claimErrand('u_ash', job.id)).toMatchObject({ ok: true, coins: job.reward, presents: NATAL_ERRAND_PRESENTS })
+      expect(await natal.claimErrand('u_ash', job.id)).toEqual({ ok: false, error: 'claimed' })
+      // A day of the year: no errand pays presents.
+      expect(drawErrands(day).every((e) => e.presents === undefined)).toBe(true)
+      await finish('u_ash', 0)
+      expect(await realm.claimErrand('u_ash', drawErrands(day)[0]!.id)).toMatchObject({ ok: true, presents: 0 })
     })
 
     it('pays one claim of an errand asked for many times at once', async () => {

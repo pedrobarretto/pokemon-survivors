@@ -1281,7 +1281,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     if (!realm.takeErrand(c.var.userId)) return c.json({ error: 'too many claims' }, 429)
     const got = await realm.claimErrand(c.var.userId, claim.id)
     if (!got.ok) return c.json({ error: got.error }, got.error === 'profile' || got.error === 'banned' ? 403 : 409)
-    return c.json({ coins: got.coins, book: got.book } satisfies ErrandClaimed)
+    return c.json({ coins: got.coins, presents: got.presents, book: got.book } satisfies ErrandClaimed)
   })
 
   app.get('/realm/boards/:game', maybeAuth, async (c) => {

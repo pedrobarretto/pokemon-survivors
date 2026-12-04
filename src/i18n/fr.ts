@@ -899,6 +899,7 @@ export const fr: Messages = {
       present: CHALET_WORDS.fr.spots.open,
       chaletEgg: CHALET_WORDS.fr.name,
       chaletHost: CHALET_WORDS.fr.spots.host,
+      chaletSack: 'Sac de Delibird',
     },
     use: 'Utiliser',
     pieces: {

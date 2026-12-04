@@ -1,5 +1,5 @@
 import { chaletBlock, openChaletBox, type ChaletOpening } from '../chalet'
-import { GOLDEN_BOX, type ChaletBoxId, type ChaletPrize } from '../data/chaletGifts'
+import { GOLDEN_BOX, chaletPrize, type ChaletBoxId, type ChaletPrize } from '../data/chaletGifts'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { context2d } from '../engine/pixelart'
@@ -55,6 +55,9 @@ export const openChaletGift = (root: HTMLElement, input: Input, opts: { box: Cha
   let closed = false
   let scraps: Scrap[] = []
   let icon: HTMLImageElement | null = null
+  /** A prize with a drawing of its own (a piece of furniture, a plush): asked for as the box starts to shake, drawn once it's in. */
+  let art: HTMLCanvasElement | null = null
+  let artAsked = false
 
   const leave = () => {
     if (closed) return
@@ -75,6 +78,12 @@ export const openChaletGift = (root: HTMLElement, input: Input, opts: { box: Cha
     title.textContent = w.open.opening
     note.textContent = ''
     setButtons([])
+    // The box's prize is the same for everyone, so its drawing can be on its way while the API answers.
+    const ahead = prizeView(chaletPrize(box)).art
+    if (ahead && !artAsked) {
+      artAsked = true
+      void ahead().then((canvas) => void (art = canvas))
+    }
     const mine = phase
     void openChaletBox(box).then((result) => {
       if (!closed) mine.result = result
@@ -115,8 +124,11 @@ export const openChaletGift = (root: HTMLElement, input: Input, opts: { box: Cha
       }
     }
     const view = prizeView(prize)
-    icon = new Image()
-    icon.src = view.src
+    // A prize with its own drawing shows that alone (nothing until it lands, rather than a stand-in that flickers away).
+    if (!view.art) {
+      icon = new Image()
+      icon.src = view.src
+    }
     opts.opened?.(box)
   }
 
@@ -130,11 +142,14 @@ export const openChaletGift = (root: HTMLElement, input: Input, opts: { box: Cha
 
   /** The prize's picture, as big as whole pixels allow in its place. */
   const drawIcon = (x: number, y: number, squash: number) => {
-    if (!icon || !icon.complete || icon.naturalWidth === 0) return
-    const scale = Math.max(1, Math.min(4, Math.floor(44 / Math.max(icon.naturalWidth, icon.naturalHeight))))
-    const iw = icon.naturalWidth * scale
-    const ih = Math.round(icon.naturalHeight * scale * squash)
-    ctx.drawImage(icon, Math.round(x - iw / 2), Math.round(y - ih / 2), iw, ih)
+    const img = art ?? (icon && icon.complete && icon.naturalWidth > 0 ? icon : null)
+    if (!img) return
+    const [nw, nh] = img instanceof HTMLCanvasElement ? [img.width, img.height] : [img.naturalWidth, img.naturalHeight]
+    // A piece of furniture is drawn at the base's own size, small beside the icons: it gets a little more room to grow whole.
+    const scale = Math.max(1, Math.min(4, Math.floor((img instanceof HTMLCanvasElement ? 68 : 44) / Math.max(nw, nh))))
+    const iw = nw * scale
+    const ih = Math.round(nh * scale * squash)
+    ctx.drawImage(img, Math.round(x - iw / 2), Math.round(y - ih / 2), iw, ih)
   }
 
   const draw = (dt: number) => {

@@ -6,19 +6,87 @@
 
 /* ---------------- The strip (inside the room) ---------------- */
 
-.chalet-hud {
+/* The strip and its doors (the sack, the hunt): one block, laid where the strip stood. */
+.chalet-bar {
   position: absolute;
   top: calc(max(8px, var(--safe-t)) + 78px);
   left: max(8px, var(--safe-l));
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  pointer-events: none;
+}
+
+.chalet-hud {
+  display: flex;
   align-items: center;
   gap: 8px;
   width: fit-content;
-  max-width: calc(100% - 16px);
+  max-width: 100%;
   padding: 4px 12px 4px 8px;
   font-size: 18px;
   line-height: 1.1;
-  pointer-events: none;
+}
+
+.chalet-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+/* A door: a small button of the strip's own paper, its icon and what it counts. */
+.chalet-door {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 10px 3px 6px;
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.chalet-door:active {
+  transform: translateY(1px);
+}
+
+.chalet-door-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.chalet-door .present-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--title);
+  font-size: 20px;
+}
+
+.chalet-door .present-wallet img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}
+
+.chalet-door-name {
+  white-space: nowrap;
+}
+
+.chalet-door b {
+  font-family: var(--title);
+  font-size: 20px;
+  font-weight: normal;
+  color: color-mix(in srgb, #1c6fb0 var(--dk-lift, 100%), #fff);
 }
 
 .chalet-hud img {
@@ -69,23 +137,33 @@
 }
 
 /* A party's bar stands in the same place on the left: the strip steps down under it. */
-.realm:has(.realm-party:not(.hidden)) .chalet-hud {
+.realm:has(.realm-party:not(.hidden)) .chalet-bar {
   top: calc(max(8px, var(--safe-t)) + 118px);
 }
 
 /* A phone held upright: the top is the bars' (the city, the Hora do Realm), so the strip sits over the buttons at the bottom, on the dark under the room. */
 @media (max-width: 720px) and (orientation: portrait) {
-  .chalet-hud,
-  .realm:has(.realm-party:not(.hidden)) .chalet-hud {
+  .chalet-bar,
+  .realm:has(.realm-party:not(.hidden)) .chalet-bar {
     top: auto;
     left: 8px;
     right: 8px;
     bottom: calc(max(10px, var(--safe-b)) + 66px);
-    margin: 0 auto;
+    /* The doors over the strip, both in the middle. */
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+
+  .chalet-doors {
+    justify-content: center;
   }
 }
 
 @media (max-height: 480px) {
+  .chalet-bar {
+    gap: 4px;
+  }
+
   .chalet-hud {
     font-size: 16px;
   }
@@ -93,6 +171,22 @@
   .chalet-hud img {
     width: 22px;
     height: 22px;
+  }
+
+  .chalet-door {
+    min-height: 30px;
+    padding-block: 1px;
+    font-size: 16px;
+  }
+
+  .chalet-door-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .chalet-door .present-wallet,
+  .chalet-door b {
+    font-size: 18px;
   }
 }
 

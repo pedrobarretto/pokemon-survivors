@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { CHALET_BOXES, CHALET_BOX_IDS, CHALET_PRIZES, GOLDEN_BOX } from '../data/chaletGifts'
+import { CHALET_BOXES, CHALET_BOX_IDS, CHALET_PRIZES, GOLDEN_BOX, type ChaletPrize } from '../data/chaletGifts'
 import { CHRISTMAS } from '../data/christmas'
+import { FURNITURE, isFurnitureId } from '../data/furniture'
+import { plushPiece } from '../data/plushes'
 import { chaletOpen, chaletStatus, chaletWaits, goldenOpen, openBlock, openedDeed, parseChaletState, type ChaletOpened } from './chaletGifts'
 import { addDays } from './day'
 import { parseGiftContent } from './gifts'
@@ -85,12 +87,19 @@ describe('what the API says', () => {
 })
 
 describe('what the boxes hold', () => {
-  it('is a prize the game can land for every box: a gift that parses, or gems', () => {
+  it('is a prize the game can land for every box: a gift that parses, gems, or a piece of the catalog', () => {
     for (const box of CHALET_BOX_IDS) {
-      const { prize } = CHALET_PRIZES[box]
+      const prize: ChaletPrize = CHALET_PRIZES[box].prize
       if (prize.kind === 'gems') expect(prize.amount, box).toBeGreaterThan(0)
+      else if (prize.kind === 'furniture') expect(isFurnitureId(prize.id), box).toBe(true)
       else expect(parseGiftContent(JSON.parse(JSON.stringify(prize.content))), box).toEqual(prize.content)
     }
+  })
+
+  it("gives the Realm's pieces made for the chalet: the pile of presents nothing sells, and Delibird's plush", () => {
+    expect(CHALET_PRIZES.b12.prize).toEqual({ kind: 'furniture', id: 'xmasGifts' })
+    expect(FURNITURE.xmasGifts.price).toBeNull()
+    expect(CHALET_PRIZES.b13.prize).toEqual({ kind: 'furniture', id: plushPiece('xmasDelibird') })
   })
 
   it("names the Realm's deed of an opened box", () => {

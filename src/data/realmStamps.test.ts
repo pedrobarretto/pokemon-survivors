@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { claimable, MINIGAME_IDS, MINIGAMES } from './minigames'
+import { CHALET_BOXES } from './chaletGifts'
+import { CHALET_EGGS, CHALET_ROOM, chaletEggSpot } from './chaletRoom'
+import { claimable, MINIGAME_IDS, MINIGAMES, NATAL_GAMES } from './minigames'
 import { REALM_EVENTS } from './realmEvents'
 import { REALM_ROOMS, ROOM_DAYS, TOWN_ROOMS } from './realmMap'
 import { isDeed, STAMP_IDS, STAMP_MILESTONES, STAMPS, type StampCondition } from './realmStamps'
@@ -25,6 +27,21 @@ describe('the stamp book', () => {
       for (const feat of MINIGAMES[game].feats) expect(isDeed(`feat:${game}:${feat}`)).toBe(claimed)
     }
     for (const kind of Object.keys(REALM_EVENTS)) expect(isDeed(`event:${kind}`)).toBe(true)
+  })
+
+  it("takes Natal's tour through every room of the dressed town, the chalet among them", () => {
+    expect([...STAMPS.natalTour.when.all].sort()).toEqual(TOWN_ROOMS.map((r) => `natal:room:${r}`).sort())
+  })
+
+  it("hangs Natal's stamps on the chalet's presents, its secrets and the winter stall's games", () => {
+    expect(STAMPS.natalAllGifts.when.at).toBe(CHALET_BOXES.length)
+    expect(STAMPS.natalSecrets.when.all).toEqual(CHALET_EGGS.map((id) => `natal:egg:${id}`))
+    for (const id of CHALET_EGGS) expect(CHALET_ROOM.spots[chaletEggSpot(id)]).toMatchObject({ kind: 'chaletEgg', id })
+    // Every game the event brought (the ones that pay its presents): one that joins them joins the stamp.
+    const natal = MINIGAME_IDS.filter((g) => 'presents' in MINIGAMES[g])
+    expect(natal).toEqual(expect.arrayContaining([...NATAL_GAMES, 'snowFight']))
+    expect([...STAMPS.natalGames.when.all].sort()).toEqual(natal.map((g) => `game:${g}`).sort())
+    for (const id of STAMP_IDS) if (STAMPS[id].group === 'natal') expect(STAMPS[id]).toMatchObject({ season: 'christmas' })
   })
 
   it('has milestones the book can reach', () => {

@@ -1,5 +1,6 @@
 import { CHALET_BOXES, GOLDEN_BOX, isChaletBox, type ChaletBoxId } from '../data/chaletGifts'
 import { CHRISTMAS } from '../data/christmas'
+import type { Deed } from '../data/realmStamps'
 import { christmasStanding } from './christmas'
 import { dayNumber, isDayKey, type DayKey } from './day'
 import { isRecord } from './parse'
@@ -81,7 +82,7 @@ export const parseChaletState = (raw: unknown): ChaletState | null => {
 
 /**
  * The Realm's deed an opened box stands for (`natal:gift`, the golden one
- * `natal:golden`), for the hidden Estampas a later front hangs on them: the
- * API calls its `deed` hook with it as a box opens (`server/src/christmasGifts.ts`).
+ * `natal:golden`; `data/realmStamps.ts` hangs Natal's Estampas on them): the
+ * API reports it as a box opens (`server/src/christmasGifts.ts`).
  */
-export const openedDeed = (box: ChaletBoxId) => (box === GOLDEN_BOX ? 'natal:golden' : 'natal:gift')
+export const openedDeed = (box: ChaletBoxId): Deed => (box === GOLDEN_BOX ? 'natal:golden' : 'natal:gift')

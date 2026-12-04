@@ -138,8 +138,17 @@ export const CHALET_ROOM = {
     egg('globe', F.globe.x - 8, F.globe.y + 8, 16),
     egg('kecleon', F.tree.x - 28, F.tree.y + 4, 15),
     egg('ditto', F.ditto.x, F.ditto.y + 7, 13),
+    // Delibird's sack, last: the secrets' places in this list are what the relay hears them by (`use`), so a new spot goes after them.
+    { kind: 'chaletSack', at: { x: F.mailSack.x - 6, y: F.mailSack.y + 10 }, reach: 15 },
   ],
 } as const satisfies TownRoom
+
+/**
+ * Where easter egg `id`'s spot stands in the room's `spots`: how the relay
+ * hears which one a trainer used (`use` with `{ spot }`, `net/realm.ts`), and
+ * reads it back from the same table.
+ */
+export const chaletEggSpot = (id: ChaletEggId): number => (CHALET_ROOM.spots as readonly Spot[]).findIndex((s) => s.kind === 'chaletEgg' && s.id === id)
 
 /**
  * The chalet on the plaza, on the lot the teaser's construction site stood on

@@ -728,6 +728,11 @@
   image-rendering: pixelated;
 }
 
+/* A Recado that pays an event's presents too: a little apart from the ₽. */
+.rboard-pay .rboard-pay-presents {
+  margin-left: 6px;
+}
+
 .rboard-claim {
   align-self: stretch;
   min-height: 34px;

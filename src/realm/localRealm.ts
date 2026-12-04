@@ -9,6 +9,7 @@ import {
   tick,
   visited,
   identified,
+  deedsAnswered,
   presence,
   type ConnId,
   type RealmEffect,
@@ -22,7 +23,7 @@ import { gameOpen, isMinigameId, isTableGame } from '../data/minigames'
 import { TABLE_GAMES } from './games/tables'
 import type { TableView } from '../net/realmTables'
 import { REALM, REALM_LINES, REALM_EMOTES, baseRoom, type CityId, type Facing, type RealmIdentity, type RealmServerMessage, type RoomKey } from '../net/realm'
-import type { PresenceReport } from '../net/realmRelay'
+import type { DeedsAnswer, DeedsReport, PresenceReport } from '../net/realmRelay'
 import type { SocketHandlers, SocketLike } from '../coop/client'
 import { dir8 } from '../engine/math'
 
@@ -61,6 +62,13 @@ export type LocalRealmOptions = {
   log?: (ev: string, data: Record<string, unknown>) => void
   /** Bots (by handle) that land in another town room than the plaza, to stage a friend somewhere. */
   start?: Readonly<Record<string, TownRoomId>>
+  /**
+   * The API's part of `POST /realm/deeds`: what the machine saw trainers do
+   * (the player's entries carry the token it said hello with), answered with
+   * what they earned, which the machine then tells the room as the relay
+   * does. Left out, the reports are dropped (no API in the tab).
+   */
+  deeds?: (report: DeedsReport) => DeedsAnswer
 }
 
 export type LocalRealm = {
@@ -271,7 +279,10 @@ export const startLocalRealm = (opts: LocalRealmOptions): LocalRealm => {
         const friends = Object.fromEntries(e.userIds.map((id) => [id, identities.has(id) ? [me] : [...identities.values()].map((b) => b.handle.toLowerCase())]))
         later(() => step(() => identified(state, e.ask, { identities: identities_, banned: [], friends }, now())))
       } else if (e.k === 'visit') later(() => step(() => visited(state, e.ask, { allowed: true }, now())))
-      else if (e.k === 'event') opts.log?.(e.ev, e.data)
+      else if (e.k === 'deeds') {
+        const answer = opts.deeds?.(e.report)
+        if (answer) later(() => step(() => deedsAnswered(state, e.ask, answer)))
+      } else if (e.k === 'event') opts.log?.(e.ev, e.data)
       // `presence`: no API in the tab.
     }
   }

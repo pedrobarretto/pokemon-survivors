@@ -75,7 +75,7 @@ import { routeToward } from '../realm/route'
 import { drawHourGround, drawHourOverhead } from '../render/realmHours'
 import { drawNatalSiteGround, NATAL_SITE, natalSitePieces } from '../render/natalSite'
 import { drawNatalGround, drawNatalOverhead, natalPieces } from '../render/realmNatal'
-import { CHALET_LOT } from '../data/chaletRoom'
+import { CHALET_LOT, chaletEggSpot, type ChaletEggId } from '../data/chaletRoom'
 import { chaletOutsidePieces, drawChaletOutsideGround } from '../render/chaletOutside'
 import { chaletArrived, chaletHud, chaletSpotLabel, isChaletKind, useChaletSpot } from './chaletRoom'
 import { realmHourBar } from './realmHour'
@@ -86,6 +86,8 @@ import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
 import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterUp, treeLabelAt } from './realmNatal'
+import { openBlizzardHunt } from './natalBosses'
+import { natalEconomyScreen, type NatalEconomyTab } from './natalEconomy'
 import { openStall, stallGround, stallGroundIn, stallLabel, stallLabelAt, stallPiecesIn, stallSpots } from './natalStall'
 import { loadSave, natalToday, today, updateSave } from './save'
 import { holdsPass, readPoster } from '../game/hideoutPass'
@@ -140,6 +142,8 @@ export type RealmDeps = {
   hideout: () => void
   /** On the way to Natal's chalet with every city full (the client already left): the chalet's window, in the lobby. */
   chaletFull?: () => void
+  /** Out to the lobby's gift box (the client already left), from Natal's Presentes de Natal sheet when a prize waits there. */
+  gifts?: () => void
 }
 
 /**
@@ -626,8 +630,11 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     const leaveButton = h('button', { class: 'realm-leave box', type: 'button', onclick: () => (playSfx('select'), leave()) }, `← ${m().leave}`)
     const hourBar = realmHourBar((to) => walkToHour(to))
     // Natal's chalet: the player's presents, in sight while inside it (`ui/chaletRoom.ts`).
-    const presents = chaletHud()
-    const chaletHost = { root, input, openSub, closeSub, clock: () => clock }
+    // Natal's sheets over the town (`ui/natalEconomy.ts`, `ui/natalBosses.ts`): the chalet's sack and the community tree open the first, the chalet's strip the hunt.
+    const natalSheet = (tab: NatalEconomyTab) => openSub((r) => natalEconomyScreen(r, input, { ...(deps.gifts ? { gifts: () => (closeSub(), leaveTo(deps.gifts!)) } : {}), close: closeSub }, tab))
+    const huntSheet = () => openSub((r) => openBlizzardHunt(r, input, closeSub))
+    const presents = chaletHud({ sack: () => natalSheet('sack'), hunt: huntSheet })
+    const chaletHost = { root, input, openSub, closeSub, clock: () => clock, secret: (id: ChaletEggId) => client.send({ t: 'use', piece: { spot: chaletEggSpot(id) } }), sack: () => natalSheet('sack') }
     el.replaceChildren(
       signs,
       layer,
@@ -1260,7 +1267,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         case 'hideoutStairs':
           return goDownstairs()
         case 'natalTree':
-          return openSub((r) => openNatalTree(r, input, { close: closeSub }))
+          return openSub((r) => openNatalTree(r, input, { close: closeSub, goal: () => natalSheet('goal') }))
         case 'pool':
           return void toast(root, m().pool, 2600, 'realmSpot')
         case 'bench':
@@ -1273,6 +1280,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         case 'present':
         case 'chaletEgg':
         case 'chaletHost':
+        case 'chaletSack':
           return useChaletSpot(spot, chaletHost)
       }
     }

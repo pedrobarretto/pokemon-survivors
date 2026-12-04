@@ -8,7 +8,9 @@ import { context2d, createCanvas } from '../engine/pixelart'
 import { isChristmasNight, isWinterDay, snowDepth } from '../game/christmas'
 import { brasiliaDay, dayNumber } from '../game/day'
 import { formatNumber } from '../i18n'
+import { linkWords } from '../i18n/natal/links'
 import { realmNatalWords } from '../i18n/natal/realm'
+import { presentIconUrl } from '../natalIcons'
 import type { TreeStage } from '../render/natalMeadow'
 import { dressRealm, flySleigh, sleighFlying, treeLabelTop, winterSolids } from '../render/realmNatal'
 import { realmWinter } from '../render/realmNatalArt'
@@ -143,11 +145,13 @@ const VIEW_SCALE = 2
 /**
  * The community tree's sheet (the plaza's tree spot): the tree as it stands
  * today, the goal's stage in pips (and the presents toward the next one, when
- * the goal tells them), and the ornaments hung so far, today's first.
+ * the goal tells them), the way on to the Meta da comunidade (`goal`, when
+ * the screen has one) and the ornaments hung so far, today's first.
  */
-export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: () => void }): Screen => {
+export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: () => void; goal?: () => void }): Screen => {
   const w = realmNatalWords().tree
-  const goal = goalFeed()
+  const goal = opts.goal
+  const feed = goalFeed()
   const stage = realmWinter.stage
   const day = realmWinter.day
   const hung = ornamentsOn(day)
@@ -156,7 +160,7 @@ export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: ()
   canvas.style.width = `${TREE_VIEW.w * VIEW_SCALE}px`
   const ctx = context2d(canvas)
   const pips = h('div', { class: 'ntree-pips', role: 'img', 'aria-label': w.stage(stage, TREE_STAGES) }, ...Array.from({ length: TREE_STAGES }, (_, i) => h('i', { class: i < stage ? 'on' : '' })))
-  const progress = stage >= TREE_STAGES ? w.full : goal.have !== null && goal.need !== null ? w.progress(formatNumber(goal.have), formatNumber(goal.need)) : null
+  const progress = stage >= TREE_STAGES ? w.full : feed.have !== null && feed.need !== null ? w.progress(formatNumber(feed.have), formatNumber(feed.need)) : null
   const todays = hung > 0 ? ORNAMENTS[hung - 1]! : null
   const ornament = (i: number) => {
     const o = ORNAMENTS[i]!
@@ -182,7 +186,16 @@ export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: ()
         'div',
         { class: 'ntree-text' },
         h('p', { class: 'ntree-intro' }, w.intro),
-        h('div', { class: 'ntree-goal' }, h('b', {}, w.stage(stage, TREE_STAGES)), pips, h('p', {}, w.stages[stage] ?? ''), progress ? h('p', { class: 'ntree-progress' }, progress) : null),
+        h(
+          'div',
+          { class: 'ntree-goal' },
+          h('b', {}, w.stage(stage, TREE_STAGES)),
+          pips,
+          h('p', {}, w.stages[stage] ?? ''),
+          progress ? h('p', { class: 'ntree-progress' }, progress) : null,
+          // On to the Meta da comunidade (the Presentes de Natal sheet): each stage's prize and what this player added.
+          goal ? h('button', { class: 'ntree-more', type: 'button', onclick: () => (playSfx('select'), goal()) }, h('img', { src: presentIconUrl(), alt: '' }), linkWords().tree.goal, h('span', { 'aria-hidden': 'true' }, '›')) : null,
+        ),
         h(
           'div',
           { class: 'ntree-day' },

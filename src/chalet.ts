@@ -234,8 +234,10 @@ const eggHooks = new Set<(id: ChaletEggId) => void>()
 
 /**
  * Hears each easter egg the first time this device finds it. The hidden
- * Estampas hang here: that front reports the Realm's deed `natal:egg:<id>`
- * from this hook (the relay or the API then vouches for it its own way).
+ * Estampas don't hang here: a device that found a secret before (another
+ * account's, a report that got lost) would never tell again, so the room
+ * tells the relay of every use (`ChaletHost.secret`, `ui/chaletRoom.ts`) and
+ * the relay notes the deed `natal:egg:<id>` from where the trainer stands.
  */
 export const onChaletEgg = (fn: (id: ChaletEggId) => void) => {
   eggHooks.add(fn)
@@ -304,7 +306,22 @@ export const chaletStep = (step: ChaletStep) => {
   track('natal_chalet', { step, guest: chaletSignedIn() ? 0 : 1, opened: chaletNow().opened.filter((o) => o.box !== GOLDEN_BOX).length })
 }
 
-const opened = (box: ChaletBoxId) => chaletStep(box === GOLDEN_BOX ? 'golden' : 'gift')
+const openedHooks = new Set<(box: ChaletBoxId, prize: ChaletPrize) => void>()
+
+/**
+ * Hears each box this device opened, with what it held. The Realm's faked
+ * API hangs here (`realm/chaletFakes.ts`): faking, nobody else counts the
+ * deed or keeps the piece of furniture a box gave.
+ */
+export const onChaletOpened = (fn: (box: ChaletBoxId, prize: ChaletPrize) => void) => {
+  openedHooks.add(fn)
+  return () => void openedHooks.delete(fn)
+}
+
+const opened = (box: ChaletBoxId) => {
+  chaletStep(box === GOLDEN_BOX ? 'golden' : 'gift')
+  openedHooks.forEach((fn) => fn(box, chaletPrize(box)))
+}
 
 /** A box id from untrusted input (the dev console). */
 export const asChaletBox = (v: unknown): ChaletBoxId | null => (isChaletBox(v) ? v : null)

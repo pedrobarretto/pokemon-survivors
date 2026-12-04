@@ -28,7 +28,7 @@ const pt = {
   sheet: {
     title: 'Presentes de Natal',
     tabs: { goal: 'Meta da comunidade', sack: 'Saco do Delibird' },
-    how: 'Os presentes vêm das *runs de Natal*, das *missões de Natal* e do *Kecleon*, todo dia.',
+    how: 'Os presentes vêm das *runs de Natal*, das *missões de Natal*, dos *mini games e Recados do Realm* e do *Kecleon*, todo dia.',
     openGifts: (n: number) => (n === 1 ? 'Abrir presente' : `Abrir presentes (${n})`),
     stall: 'Ir à barraca',
     close: 'Fechar',
@@ -136,7 +136,7 @@ export const economyWords = natalWords(pt, {
     sheet: {
       title: 'Christmas Presents',
       tabs: { goal: 'Community goal', sack: 'Delibird’s Sack' },
-      how: 'Presents come from *Christmas runs*, the *Christmas missions* and *Kecleon*, every day.',
+      how: 'Presents come from *Christmas runs*, the *Christmas missions*, the *Realm’s mini games and Errands* and *Kecleon*, every day.',
       openGifts: (n) => (n === 1 ? 'Open gift' : `Open gifts (${n})`),
       stall: 'Go to the stall',
       close: 'Close',
@@ -238,7 +238,7 @@ export const economyWords = natalWords(pt, {
     sheet: {
       title: 'Regalos de Navidad',
       tabs: { goal: 'Meta de la comunidad', sack: 'Saco de Delibird' },
-      how: 'Los regalos vienen de las *partidas de Navidad*, las *misiones de Navidad* y *Kecleon*, todos los días.',
+      how: 'Los regalos vienen de las *partidas de Navidad*, las *misiones de Navidad*, los *minijuegos y Recados del Realm* y *Kecleon*, todos los días.',
       openGifts: (n) => (n === 1 ? 'Abrir regalo' : `Abrir regalos (${n})`),
       stall: 'Ir al puesto',
       close: 'Cerrar',
@@ -340,7 +340,7 @@ export const economyWords = natalWords(pt, {
     sheet: {
       title: 'Cadeaux de Noël',
       tabs: { goal: 'Objectif commun', sack: 'Sac de Delibird' },
-      how: 'Les cadeaux viennent des *parties de Noël*, des *missions de Noël* et de *Kecleon*, chaque jour.',
+      how: 'Les cadeaux viennent des *parties de Noël*, des *missions de Noël*, des *mini-jeux et Courses du Realm* et de *Kecleon*, chaque jour.',
       openGifts: (n) => (n === 1 ? 'Ouvrir le cadeau' : `Ouvrir les cadeaux (${n})`),
       stall: 'Aller au stand',
       close: 'Fermer',
@@ -442,7 +442,7 @@ export const economyWords = natalWords(pt, {
     sheet: {
       title: '聖誕禮物',
       tabs: { goal: '社群目標', sack: 'Delibird的禮物袋' },
-      how: '禮物來自*聖誕冒險*、*聖誕任務*和 *Kecleon*，每天都有。',
+      how: '禮物來自*聖誕冒險*、*聖誕任務*、*Realm 的小遊戲和跑腿*和 *Kecleon*，每天都有。',
       openGifts: (n) => (n === 1 ? '開啟禮物' : `開啟禮物（${n}）`),
       stall: '前往攤位',
       close: '關閉',

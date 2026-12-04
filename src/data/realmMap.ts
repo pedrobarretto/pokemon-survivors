@@ -47,10 +47,11 @@ export type SpotKind =
   | 'hideoutStairs'
   /** Natal's community tree on the plaza (`data/realmNatal.ts`): the screen's own while the winter is up, never in a room's `spots`. */
   | 'natalTree'
-  /** Natal 2026's Chalé do Delibird (`data/chaletRoom.ts`): a present (`id`: its box), an easter egg (`id`) and Delibird. */
+  /** Natal 2026's Chalé do Delibird (`data/chaletRoom.ts`): a present (`id`: its box), an easter egg (`id`), Delibird, and his sack (the event's presents, the currency: the Presentes de Natal sheet). */
   | 'present'
   | 'chaletEgg'
   | 'chaletHost'
+  | 'chaletSack'
 
 /** The town's rooms (their shapes are `REALM_ROOMS`). */
 export const TOWN_ROOMS = ['plaza', 'pier', 'cafe', 'trail', 'arcade', 'gameCorner', 'chalet'] as const
