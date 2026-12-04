@@ -8,17 +8,18 @@ import { megasOf } from '../data/megas'
 import { bodyOf } from '../data/bodies'
 import { DIFFICULTY_IDS, type Difficulty } from '../game/difficulty'
 import { incubatorSlots, isReady } from '../game/eggs'
-import { eggLegend, giftLegend, isRoamer, isLegend, isUltraLegend, LEGEND_IDS, legendEvent, legendFestival, legendPath, LEGENDS, REGULAR_LEGENDS, SWORDS, type LegendId, type SwordId } from '../data/legends'
+import { eggLegend, giftLegend, isRoamer, isLegend, isUltraLegend, LEGEND_IDS, legendEvent, legendFestival, legendPath, LEGENDS, REGULAR_LEGENDS, SWORDS, type LegendEvent, type LegendId, type SwordId } from '../data/legends'
 import { ULTRA_BEASTS } from '../data/ultraBeasts'
 import { SWORD_DUELS } from '../data/quests'
 import { ULTRA_SHINY, ultraCaptured, ultraShinies } from '../game/ultraGifts'
 import { beastBallIcon } from '../render/ultraArt'
 import { rushOpen } from '../game/rush'
 import { openRushSheet, rushBanner, rushPool } from './rush'
-import { HALLOWEEN } from '../data/halloween'
 import { brasiliaDay } from '../game/day'
 import { claimOpen, festivalById, festivalEnd, shownLegends } from '../game/festival'
-import { halloweenStanding } from '../game/halloween'
+import { eventStanding as legendEventStanding, LEGEND_EVENTS } from '../game/eventLegends'
+import { kyuremWords } from '../i18n/natal/kyurem'
+import { christmasLegendIcon } from '../render/kyurem'
 import { festivalIcon } from './festival'
 import { eventLegendIcon } from '../render/halloweenArt'
 import { innateText } from './innateText'
@@ -205,11 +206,14 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     )
   }
   const shinyTag = () => h('img', { class: 'partner-cell-shiny', src: sparkleIcon(), alt: 'Shiny' })
-  /** A legend's event badge: Darkrai's Noite das Bruxas 2026, Cresselia's Festival das Lanternas 2026; null for a regular one. */
+  /** What an event says of its legend (`LegendUnlock.event`): the Noite das Bruxas' lines are the table's, Natal's its own file's. */
+  const eventWords = (event: LegendEvent) => (event === 'christmas' ? kyuremWords() : m.legend.event)
+  /** A legend's event badge: Darkrai's Noite das Bruxas 2026, Kyurem's Natal 2026, Cresselia's Festival das Lanternas 2026; null for a regular one. */
   const legendBadge = (id: LegendId) => {
     const f = festivalById(legendFestival(id) ?? '')
     if (f) return { src: festivalIcon(f.id), text: `${m.festival.names[f.id]} ${f.start.slice(0, 4)}` }
-    return legendEvent(id) ? { src: eventLegendIcon(), text: m.legend.event.badge } : null
+    const event = legendEvent(id)
+    return event ? { src: event === 'christmas' ? christmasLegendIcon() : eventLegendIcon(), text: eventWords(event).badge } : null
   }
   const eventTag = (id: LegendId) => {
     const badge = legendBadge(id)
@@ -223,7 +227,8 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     const day = brasiliaDay(today())
     const f = festivalById(legendFestival(id) ?? '')
     if (f) return day < f.start ? 'before' : claimOpen(f, day) ? 'on' : 'after'
-    return legendEvent(id) ? halloweenStanding(day) : null
+    const event = legendEvent(id)
+    return event ? legendEventStanding(event, day) : null
   }
   /** What the locked card says of the legend's event: Darkrai's dates, or the festival pot that brings Cresselia. */
   const eventText = (id: LegendId, standing: 'before' | 'on' | 'after') => {
@@ -233,8 +238,10 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
       const name = m.festival.names[f.id]
       return standing === 'after' ? m.legend.festival.gone(name) : m.legend.festival.prize(name, formatPokeDollarsShort(milestone.pot), formatDay(f.start), formatDay(festivalEnd(f)))
     }
-    const ev = m.legend.event
-    return standing === 'before' ? ev.soon(formatDay(HALLOWEEN.from), formatDay(HALLOWEEN.to)) : standing === 'on' ? ev.live(formatDay(HALLOWEEN.to)) : ev.gone
+    const event = legendEvent(id) ?? 'halloween'
+    const ev = eventWords(event)
+    const { from, to } = LEGEND_EVENTS[event]
+    return standing === 'before' ? ev.soon(formatDay(from), formatDay(to)) : standing === 'on' ? ev.live(formatDay(to)) : ev.gone
   }
   /** A path legend's locked line (`paths.where`). */
   const pathWhere = (id: LegendId) => {

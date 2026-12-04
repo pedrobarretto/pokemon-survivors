@@ -44,6 +44,7 @@ import { LEGENDARY_ICONS_4 } from './legendaryFx4'
 import { SC_KIT_ICONS } from './scKitArt'
 import { LEGENDARY_ICONS_5 } from './legendaryFx5'
 import { LEGENDARY_ICONS_6 } from './legendaryFx6'
+import { LEGENDARY_ICONS_7 } from './legendaryFx7'
 import * as TE from './typeEvolvedArt'
 
 /**
@@ -728,6 +729,7 @@ const MOVE_ICON_ART: Record<MoveId, () => PixelSprite> = {
   ...LEGENDARY_ICONS_4,
   ...LEGENDARY_ICONS_5,
   ...LEGENDARY_ICONS_6,
+  ...LEGENDARY_ICONS_7,
   ember: () => FX.ember()[0]!,
   fireSpin: () => FX.flame()[0]!,
   waterGun: () => FX.water(),

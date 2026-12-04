@@ -8,6 +8,7 @@ import { riftDomain } from '../game/rift'
 import { roomOf } from '../game/room'
 import { stormUnderWay } from '../game/zeraora'
 import { PRISM } from './rift'
+import { detail } from './quality'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -565,6 +566,53 @@ const foldedSpace: Painter = (ctx, w, h, camX, camY, t, g) => {
   }
 }
 
+/**
+ * Kyurem's old cold: the sky goes dark and a blizzard drives across the
+ * screen, thicker as the omen goes on. In the Ice Cathedral the snow keeps
+ * falling, thin, until its last phase, when the storm comes down in full (the
+ * white-out itself is `render/kyurem.ts`'s); it stops as Kyurem falls.
+ */
+const blizzard: Painter = (ctx, w, h, camX, camY, t, g) => {
+  const d = g.rift.arena?.domain
+  const omen = g.rift.omen
+  // How hard it blows (0..1): rising through the omen, calm in the domain until the last phase.
+  const storm = d ? (d.act === 'battle' && phaseOf(g) >= 2 ? 1 : d.act === 'battle' ? 0.3 : 0) : omen ? 0.25 + 0.75 * Math.min(1, 1 - omen.left / RIFT.omenTime) : 1
+  if (!d) {
+    ctx.fillStyle = `rgba(10,22,52,${(0.16 + 0.3 * storm).toFixed(2)})`
+    ctx.fillRect(0, 0, w, h)
+    // The dark weighs most on the top of the screen, in bands that thin out downward.
+    const band = h * 0.4
+    for (let y = 0; y < band; y += 2) {
+      ctx.fillStyle = `rgba(6,12,36,${(0.4 * storm * (1 - y / band)).toFixed(2)})`
+      ctx.fillRect(0, y, w, 2)
+    }
+  }
+  if (storm <= 0) return
+  // Snow driven sideways, each flake a short streak along the wind.
+  const n = Math.round(((w * h) / (detail.lean ? 1500 : 620)) * storm)
+  for (let i = 0; i < n; i++) {
+    const speed = 150 + hash2(i, 3, 67) * 150
+    const x = Math.round(mod(hash2(i, 1, 67) * 4096 - camX + t * speed, w + 24) - 12)
+    const y = Math.round(mod(hash2(i, 2, 67) * 4096 - camY + t * speed * 0.42 + Math.sin(t * 2 + i) * 3, h + 12) - 6)
+    ctx.fillStyle = i % 4 === 0 ? '#ffffff' : '#d4e8f8'
+    ctx.fillRect(x, y, i % 5 === 0 ? 3 : 2, 1)
+  }
+  if (detail.lean || storm < 0.6) return
+  // Gusts: now and then a sheet of white sweeps across.
+  const beat = Math.floor(t / 4.1)
+  const since = (t - beat * 4.1) / 1.3
+  if (since < 1 && hash2(beat, 1, 69) < 0.75) {
+    const gx = Math.round(-80 + since * (w + 160))
+    for (let y = 0; y < h; y += 3) {
+      const lean = Math.round(Math.sin(y / 17 + beat) * 10)
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'
+      ctx.fillRect(gx + lean, y, 46, 1)
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'
+      ctx.fillRect(gx + lean + 30, y, 12, 1)
+    }
+  }
+}
+
 const TINTS: Record<LegendSky, string> = {
   downpour: 'rgba(8,18,52,0.42)',
   harshSun: 'rgba(248,152,40,0.18)',
@@ -577,10 +625,11 @@ const TINTS: Record<LegendSky, string> = {
   newMoon: 'rgba(6,2,16,0.5)',
   ultraSpace: 'rgba(28,10,64,0.3)',
   foldedSpace: 'rgba(176,96,200,0.16)',
+  blizzard: 'rgba(10,22,52,0.36)',
 }
 
 /** The skies painted so far; the others get their tint until theirs are written. */
-const PAINTERS: Partial<Record<LegendSky, Painter>> = { downpour, harshSun, gale, storm, embers, timeWarp, mist, meteors, newMoon, ultraSpace, foldedSpace }
+const PAINTERS: Partial<Record<LegendSky, Painter>> = { downpour, harshSun, gale, storm, embers, timeWarp, mist, meteors, newMoon, ultraSpace, foldedSpace, blizzard }
 
 /** The sky in play: a domain legendary's omen or open portal on the map, its domain once it has shown itself, or Zeraora's storm. */
 export const skyNow = (g: Game): LegendSky | null => {

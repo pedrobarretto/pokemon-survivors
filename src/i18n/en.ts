@@ -32,6 +32,7 @@ import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -2969,6 +2970,7 @@ export const en: Messages = {
         phases: ['Darkrai unleashes *Dark Void*! Dodge the orbs or you’ll fall asleep.', 'The *nightmare* takes over! Only the real Darkrai feels your hits.'],
         cues: { lunarWing: '*Cresselia* crosses the sky and breaks the nightmare with *Lunar Wing*!' },
       },
+      kyurem: KYUREM_WORDS.en.domain,
     },
     pairName: (a: string, b: string) => `${a} & ${b}`,
     pairDown: (down: string, survivor: string) => `*${down}* is down! *${survivor}* is enraged: take it down before it heals its partner!`,
@@ -3354,6 +3356,7 @@ export const en: Messages = {
     ...QUEST_WORDS.en.moves,
     ...MYTHICAL_WORDS.en.moves,
     ...REGIS_FORCES_WORDS.en.moves,
+    ...KYUREM_WORDS.en.moves,
     leechSeed: {
       description: 'Lobs seeds at the nearest foes. A seed drains HP over time and heals you half of it (up to 10% of max HP per second); when the foe faints, it jumps to two neighbors.',
       upgrades: [
@@ -5955,6 +5958,7 @@ export const en: Messages = {
     deoxys: 'Space virus. Its special swaps Formes.',
     arceus: 'The god. Its type changes with every biome.',
     darkrai: 'Nightmare. Puts crowds to sleep and hurts them in their dreams.',
+    kyurem: KYUREM_WORDS.en.blurbs.kyurem,
     cresselia: 'Crescent moon. Returning blades and a healing full moon.',
     terapagos: TERA_WORDS.en.blurb,
   },

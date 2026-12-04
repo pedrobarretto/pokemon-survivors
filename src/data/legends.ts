@@ -30,9 +30,10 @@ export const REGULAR_LEGENDS = [
  * Event legends: captured only while their event runs (`LegendUnlock.event`),
  * then played for good. They stay out of `REGULAR_LEGENDS`: Arceus never
  * waits for them and no "every legend" count needs them. Darkrai comes from
- * the Noite das Bruxas' nightmare rift.
+ * the Noite das Bruxas' nightmare rift, Kyurem from Natal's Ice Cathedral (a
+ * secret until the event's second week: `legendShown`).
  */
-export const EVENT_LEGENDS = ['darkrai'] as const satisfies readonly EnemyId[]
+export const EVENT_LEGENDS = ['darkrai', 'kyurem'] as const satisfies readonly EnemyId[]
 
 /**
  * Festival legends: never fought, a Festival da Praça's milestone gift brings
@@ -154,14 +155,14 @@ export type LegendForm = 'primal' | 'mega' | 'attack' | 'defense' | 'speed' | 't
  */
 export type Innate = { ability: AbilityId; extra?: readonly AbilityEffect[] }
 
-/** The events a legend can be captured in (their days live in `data/halloween.ts`). */
-export type LegendEvent = 'halloween'
+/** The events a legend can be captured in (their days live in `data/halloween.ts` and `data/christmas.ts`). */
+export type LegendEvent = 'halloween' | 'christmas'
 
 /**
  * How a legend is unlocked: beat it as a boss `wins` times, in any mode.
  * `endless`: the win must come in the endless mode; `last`: only once every
  * regular legend is unlocked (Arceus, the final trophy); `event`: it only
- * shows up while that event runs (Darkrai, the Noite das Bruxas');
+ * shows up while that event runs (Darkrai, the Noite das Bruxas'; Kyurem, Natal's second week);
  * `festival`: no win ever counts, that festival's milestone gift captures it
  * (Cresselia, the Festival das Lanternas'); `ultra`: an Ultra Beast, beaten
  * out of an Ultra Wormhole (`wormhole`), or a gift for capturing them all
@@ -543,6 +544,20 @@ export const LEGENDS = {
     innate: { ability: 'badDreams' },
     form: { key: 'mega', name: 'Mega Darkrai', community: true },
     unlock: { wins: 2, event: 'halloween' },
+  },
+
+  /* ---------- Natal's old cold (`data/domains/kyurem.ts`) ---------- */
+  /** Kyurem: Pressure, as in the games. Its Ice Burn is a cold so deep it burns; no form to change into (Black and White Kyurem stay out). */
+  kyurem: {
+    name: 'Kyurem',
+    color: '#a8c8e0',
+    stats: { maxHp: 50, might: 0.22, area: 0.08, speed: -2 },
+    signature: LEGENDARY_MOVE_OF.kyurem,
+    learnset: [[LEGENDARY_MOVE_OF.kyurem, 'iceShard', 'frostBreath', 'sheerCold', 'dragonBreath', 'dragonPulse', 'avalanche', 'dragonTail']],
+    line: stage(646, 'Kyurem', ['dragon', 'ice']),
+    awakenings: [{ maxHp: 30, might: 0.12, area: 0.05 }, { maxHp: 45, might: 0.24, area: 0.08, cooldown: -0.04 }],
+    innate: { ability: 'pressure' },
+    unlock: { wins: 2, event: 'christmas' },
   },
 
   /* ---------- Palkia, out of its rift (`data/domains/palkia.ts`) ---------- */

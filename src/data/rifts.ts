@@ -14,9 +14,10 @@ export const RIFT_LEGENDS = ['lugia', 'hoOh', 'kyogre', 'groudon', 'rayquaza', '
  * Event rifts: legendaries a rift brings only during an event, in place of
  * the one it drew (`EVENT_RIFT`), kept out of `RIFT_LEGENDS` (the "every
  * legend" achievement and the Pokédex's rift list count those). Darkrai's
- * nightmare comes in a haunted run (Noite das Bruxas).
+ * nightmare comes in a haunted run (Noite das Bruxas), Kyurem's Ice Cathedral
+ * in a Christmas run of the event's second week (Natal).
  */
-export const EVENT_RIFTS = ['darkrai'] as const satisfies readonly EnemyId[]
+export const EVENT_RIFTS = ['darkrai', 'kyurem'] as const satisfies readonly EnemyId[]
 
 export type EventRift = (typeof EVENT_RIFTS)[number]
 
@@ -30,8 +31,9 @@ export type RiftLegend = (typeof RIFT_LEGENDS)[number] | EventRift | UltraBeast
 
 /**
  * How an event rift takes a rift's place: in a haunted run each omen is
- * Darkrai's with `odds` (rolled on the run's rng, and only in a haunted run,
- * so any other run plays as before).
+ * Darkrai's with `odds`, and in a Christmas run of the second week Kyurem's
+ * (rolled on the run's rng, and only in such a run, so any other run plays as
+ * before).
  */
 export const EVENT_RIFT = { odds: 0.35 } as const
 
@@ -85,6 +87,8 @@ export const ARENAS: Record<RiftLegend, ArenaTheme> = {
   deoxys: { floor: ['#484058', '#544c68', '#201830'], wall: ['#f89850', '#a84020'], void: '#020208', motes: '#f8f8ff' },
   /** The Nightmare: slabs of a dream gone dark adrift in a black void, cyan eyes and embers glinting all around. */
   darkrai: { floor: ['#2c2440', '#342a4c', '#140e20'], wall: ['#58e8f0', '#5c3c8c'], void: '#04020a', motes: '#58e8f0' },
+  /** The Ice Cathedral: pale blue ice under frost, walls of old glacier, a night-blue cold all around. */
+  kyurem: { floor: ['#a8c8e0', '#b8d4e8', '#5c84b0'], wall: ['#f0f8ff', '#6890c0'], void: '#081428', motes: '#d8f0ff' },
   /** Folded Space: pearl slabs with pink seams adrift in a rose-dark void. */
   palkia: { floor: ['#d8d0e8', '#e4dcf0', '#9c88b8'], wall: ['#f8b8e8', '#8858b8'], void: '#140820', motes: '#f8c8f0' },
 }

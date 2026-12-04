@@ -11,13 +11,14 @@ import { DEOXYS_HOOKS } from './deoxysHooks'
 import { DARKRAI_HOOKS } from './darkraiDomain'
 import { ULTRA_HOOKS } from './ultraHooks'
 import { PALKIA_HOOKS } from './palkiaDomain'
+import { KYUREM_HOOKS } from './kyuremDomain'
 
 /**
  * Mechanics a legendary's domain needs beyond its data (`data/domains.ts`):
  * Dialga's time skips, Lugia's channel whirlpools, Ho-Oh's falling beams and
  * the flames of its rebirth, Latias's mirages, Deoxys's meteor shower,
  * Darkrai's lanterns, Bad Dreams and shadow clones, Buzzwole's muscle pump, Palkia's twin portals,
- * its wrapping hall, its swaps and its fold. Each hook
+ * its wrapping hall, its swaps and its fold, Kyurem's frost, closing walls and cracks. Each hook
  * runs inside the simulation, so it must stay deterministic (seeded rng,
  * `engine/dmath`) and never touch the DOM.
  * A legendary's hooks live in their own module, added to `DOMAIN_HOOKS`.
@@ -47,6 +48,7 @@ export const DOMAIN_HOOKS: Partial<Record<RiftLegend, DomainHooks>> = {
   latias: LATIS_HOOKS,
   deoxys: DEOXYS_HOOKS,
   darkrai: DARKRAI_HOOKS,
+  kyurem: KYUREM_HOOKS,
   ...ULTRA_HOOKS,
   palkia: PALKIA_HOOKS,
 }

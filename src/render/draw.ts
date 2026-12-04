@@ -3,6 +3,7 @@ import { beginRects, blitCentered, blitPacked, blitEllipse, blitRing, blitRotate
 import { HAZARD_COLORS } from './hazardColors'
 import { capturePlaying, drawCapture, underCapture } from './capture'
 import { drawNightmareAir, drawNightmareDark, drawNightmareGround, shadeAlpha, SLEEP_TINT } from './darkrai'
+import { drawBlizzardVeil, drawIcePillar, isIcePillar } from './kyurem'
 import { isAsleep } from '../game/playerSleep'
 import { drawDomainFloor, drawTear, drawWormhole, warmDomain } from './domain'
 import { inFight, watchFights } from './fightArt'
@@ -89,6 +90,7 @@ import { drawLegendary4Air } from './legendaryFx4'
 import { drawScKitAir, drawScKitAttack, drawScKitGround } from './scKitFx'
 import { drawLegendary5Air, drawLegendary5Ground } from './legendaryFx5'
 import { drawLegendary6Air, drawLegendary6Ground } from './legendaryFx6'
+import { drawLegendary7Air, drawLegendary7Ground } from './legendaryFx7'
 import { drawSignatureAttack, drawSignatureGround, drawSignaturePlayer } from './signatureFx'
 import { drawTraitAir, drawTraitGround, traitLift, traitTint } from './traits'
 import { bolt, dashedRing } from './strokes'
@@ -523,6 +525,8 @@ const enemyAnim = (e: Enemy, s: SpeciesSprites, aloft: boolean): AnimName =>
  */
 /** `shadow`: the Rocket Hideout's grunts' Pokémon burn with the Shadow aura (its bosses wear their own looks). */
 const drawEnemy = (ctx: Ctx, e: Enemy, time: number, t: number, calm: boolean, aloft: boolean, clone: boolean, ringed: boolean, shadow = false) => {
+  // The Ice Cathedral's pillars are things, not Pokémon (`render/kyurem.ts`).
+  if (isIcePillar(e)) return drawIcePillar(ctx, e, time)
   const def: EnemyDef = ENEMIES[e.kind]
   const s = sprites(def.dex, e.shiny, bossForm(e))
   const scale = drawScale(e)
@@ -1152,6 +1156,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
       drawLegendary3Ground(into, v, t)
       drawLegendary5Ground(into, v)
       drawLegendary6Ground(into, v, t)
+      drawLegendary7Ground(into, v, t)
     })
   }
   for (const hz of g.hazards) if (hz.kind === 'beam') drawBeamGround(ctx, hz)
@@ -1309,6 +1314,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
       drawLegendary4Air(into, v, t, visible)
       drawLegendary5Air(into, v, t, visible)
       drawLegendary6Air(into, v, t, visible)
+      drawLegendary7Air(into, v, t, visible)
       drawDrainVines(into, v, t)
     })
   }
@@ -1358,6 +1364,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   // The cave's dark and the graveyard's night, then the weather, over the world but under damage numbers.
   drawPlaceDark(ctx, g, camX, camY, t)
   drawNightmareDark(ctx, g, camX, camY, t)
+  drawBlizzardVeil(ctx, g, camX, camY, t)
   drawTunnelDark(ctx, g, camX, camY)
   drawWeather(ctx, g, camX, camY, t, opts.fog)
   drawLegendSky(ctx, g, camX, camY, t)
