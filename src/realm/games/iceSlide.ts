@@ -628,7 +628,9 @@ const start = (ctx: SoloCtx): GameRun => {
     // The flag stands beside the planks: on the bank, or past it under the pond, never over the ice.
     const foot = side === 'down' ? { x: px + 13, y: py + 17 } : side === 'up' ? { x: px + 13, y: py + 3 } : { x: px - 1, y: py - 10 }
     const wave = solved === null ? Math.floor(clock * 3) % 2 : 0
-    g.drawImage(FLAG(), Math.round(foot.x) - 1, Math.round(foot.y) - 12 - wave)
+    // Kept on the canvas where the pond reaches its edge (a phone held sideways leaves no room over the bank).
+    const flag = FLAG()
+    g.drawImage(flag, Math.max(0, Math.min(g.canvas.width - flag.width, Math.round(foot.x) - 1)), Math.max(0, Math.min(g.canvas.height - flag.height, Math.round(foot.y) - 12 - wave)))
     if (solved !== null) return
     // The planks glow, and chevrons run out of the gap wherever the screen has room past it.
     const beat = 0.5 + 0.5 * Math.sin(clock * 5)
