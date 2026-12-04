@@ -6271,6 +6271,8 @@ if (import.meta.env.DEV) {
       showTitle,
       showMenu,
       theme: currentTheme,
+      /** `ps.sfx('giftOpen')` plays a sound effect by name (`SFX` in `engine/audio.ts`; Natal's: `giftPickup`, `giftOpen`, `treeBell`). */
+      sfx: (name: Sfx) => playSfx(name, 0),
       /**
        * The Rádio (`src/radio.ts`): `ps.radio()` prints its state, the track playing and the tracks open; `('open')` opens
        * its sheet (through the lobby's button when it shows); `('unlock')` opens every track for a look, until a reload.

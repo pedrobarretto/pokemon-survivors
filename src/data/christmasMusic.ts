@@ -200,7 +200,7 @@ const lobbyChristmas: Score = {
  * the tune sung over a music box, which takes it up an octave where it climbs.
  */
 const lobbyChristmasNight: Score = {
-  bpm: 80,
+  bpm: 72,
   bar: 12,
   duty: { lead: 0.25, harmony: 0.125 },
   tracks: {
@@ -470,7 +470,7 @@ const chalet: Score = {
  * everyone comes back in.
  */
 const realmChristmas: Score = {
-  bpm: 120,
+  bpm: 126,
   duty: { lead: 0.25, harmony: 0.125 },
   tracks: {
     // | F | F | C7 F | F C F | twice |  then  | C7 | F | F G7 | C C7 | F | F | Bb F | F C7 F |
@@ -1300,22 +1300,23 @@ const carolTree: Score = {
       pah('A4', 'C5'),
     ],
     bass: [
-      'F2:12',
-      'A2:12',
-      'C3:12',
-      'F2:12',
-      'F2:12',
-      'A2:12',
-      'C3:12',
-      'F2:12',
-      'F2:4 Bb2:8',
-      'C3:12',
-      'C3:12',
-      'F2:12',
-      'F2:12',
-      'A2:12',
-      'C3:12',
-      'F2:12',
+      // Under the music box the bass only marks each bar.
+      'F3:4 r:8',
+      'A3:4 r:8',
+      'C3:4 r:8',
+      'F3:4 r:8',
+      'F3:4 r:8',
+      'A3:4 r:8',
+      'C3:4 r:8',
+      'F3:4 r:8',
+      'F3:4 Bb3:4 r:4',
+      'C3:4 r:8',
+      'E3:4 r:8',
+      'F3:4 r:8',
+      'F3:4 r:8',
+      'A3:4 r:8',
+      'C3:4 r:8',
+      'F3:4 r:8',
       'F2:8 C3:4',
       'F2:8 A2:4',
       'C3:8 G2:4',
@@ -1408,7 +1409,12 @@ const carolBells: Score = {
       '-:8 r:4',
     ],
     harmony: [
-      ...times(8, 'r:12'),
+      ...times(4, 'r:12'),
+      // The falling line comes in quietly, before the bass takes it.
+      'G4:12',
+      'F4:12',
+      'Eb4:12',
+      'D4:12',
       ...BELLS_UNDER,
       ...BELLS_UNDER,
       ...times(4, RING_LOW),
@@ -1423,11 +1429,7 @@ const carolBells: Score = {
       ...times(2, 'r:12'),
     ],
     bass: [
-      ...times(4, 'r:12'),
-      'G3:12',
-      'F3:12',
-      'Eb3:12',
-      'D3:12',
+      ...times(8, 'r:12'),
       'G2:8 G2:4',
       'F2:8 F2:4',
       'Eb2:8 Eb2:4',

@@ -11,6 +11,8 @@ import { halloweenToday, natalToday, today } from './ui/save'
  * rule is `pickLobbyTheme` (`data/lobbyMusic.ts`), pure; this side asks it as
  * the player comes into the menus and holds the pick until a run starts or the
  * theme has looped `HOLD_LOOPS` times, so it never flaps on an hour's edge.
+ * Natal 2026 doesn't wait for that: the day it opens, or ends, the lobby picks
+ * again at once.
  */
 
 /** A held pick plays this many loops before the lobby picks again. */
@@ -33,7 +35,7 @@ const clockNow = (visit: number): LobbyClock => {
   return { hour: now.getHours(), day: localDay(now), visit, festival: festivalOn(festivalDay()) !== null, halloween: halloweenToday(), natal: natalNow() }
 }
 
-let held: (LobbyPick & { until: number }) | null = null
+let held: (LobbyPick & { until: number; natal: LobbyNatal }) | null = null
 let visits = 0
 /** Dev: a theme held until reload (`ps.lobbyTheme`). */
 let devTheme: ThemeId | null = null
@@ -42,10 +44,11 @@ let devTheme: ThemeId | null = null
 export const lobbyTheme = (): ThemeId => {
   if (devTheme) return devTheme
   const now = performance.now()
-  if (held && now >= held.until) leaveLobby()
+  if (held && (now >= held.until || held.natal !== natalNow())) leaveLobby()
   if (!held) {
-    const pick = pickLobbyTheme(clockNow(visits))
-    held = { ...pick, until: now + HOLD_LOOPS * loopMs(pick.theme) }
+    const clock = clockNow(visits)
+    const pick = pickLobbyTheme(clock)
+    held = { ...pick, until: now + HOLD_LOOPS * loopMs(pick.theme), natal: clock.natal }
   }
   return held.theme
 }

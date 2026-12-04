@@ -47,8 +47,8 @@ const KIT = {
   j: { filter: 'highpass', freq: 5200, gain: 0.07, decay: 0.1 },
 } as const satisfies Record<Drum, { filter: BiquadFilterType; freq: number; gain: number; decay: number }>
 
-/** The sleigh bells' ring over their noise: a few high partials out of tune with each other (Hz), each at `gain`, gone in `decay` seconds. */
-const JINGLE = { partials: [2890, 4170, 5630], gain: 0.02, decay: 0.09 } as const
+/** The sleigh bells' ring over their noise: a few high partials out of tune with each other (Hz), each at `gain`, gone in `decay` seconds (longer than the rattle, or it reads as a hi-hat). */
+const JINGLE = { partials: [2890, 4170, 5630, 7350], gain: 0.026, decay: 0.3 } as const
 
 type Event = { voice: Voice | 'bells'; sym: string; len: number }
 
