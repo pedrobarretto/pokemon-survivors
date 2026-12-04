@@ -23,7 +23,7 @@ import type { HatchlingDef } from './playableLines'
  */
 export const WINTER_FAMILIES_C = {
   ironBundle: {
-    name: 'Iron Bundle', color: '#e04040', egg: 'found', stats: { maxHp: 5, might: 0.1, speed: 10, cooldown: -0.04 }, signature: 'chillingWater',
+    name: 'Iron Bundle', color: '#e04040', egg: 'found', stats: { maxHp: 10, might: 0.14, speed: 10, cooldown: -0.04 }, signature: 'chillingWater',
     learnset: [['chillingWater', 'powderSnow', 'waterGun', 'whirlpool', 'auroraVeil', 'avalanche', 'drillPeck', 'acrobatics', 'airCutter', 'uTurn']],
     line: [{ name: 'Iron Bundle', dex: 991, types: ['ice', 'water'], bonus: {} }],
   },

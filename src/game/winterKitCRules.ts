@@ -16,11 +16,11 @@ export const WINTER_KIT_C = {
    * `extend.cap` s a burn. Then the sack vents for `cooldown` s, charging nothing.
    */
   quark: {
-    need: { base: 26, perLevel: 2, cap: 80 },
+    need: { base: 14, perLevel: 1.5, cap: 60 },
     gain: { xp: 1, other: 4 },
     hold: 7,
     extend: { per: 0.08, cap: 3 },
-    cooldown: 12,
+    cooldown: 10,
     /**
      * What makes a stat the best: its gain over a Pokémon with none, counted in levels of the held item that
      * raises it (a Choice Scarf's speed, a Muscle Band's might, a Quick Claw's cooldown, a Wide Lens's area).

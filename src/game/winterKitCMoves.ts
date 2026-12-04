@@ -47,7 +47,7 @@ export const WINTER_KIT_C_MOVES = {
   chillingWater: {
     name: 'Chilling Water',
     type: 'water',
-    base: stats({ damage: 6, cooldown: 1.7, amount: 4, speed: 280, knockback: 28 }),
+    base: stats({ damage: 8, cooldown: 1.7, amount: 4, speed: 280, knockback: 28 }),
     status: { kind: 'slow', chance: 0.7, duration: 1.6, power: 0.35 },
     minCooldown: LUNGE_MIN_COOLDOWN,
     upgrades: WINTER_KIT_C_UPGRADES.chillingWater,
