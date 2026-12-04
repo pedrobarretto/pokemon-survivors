@@ -1,10 +1,10 @@
-import { COSMETICS, COSMETIC_IDS, COSMETIC_SLOTS, cosmeticPrice, showsIn, slotOf, withSkins, type Look, type CosmeticBase, type CosmeticId, type CosmeticSlot, type Rarity } from '../data/cosmetics'
+import { COSMETICS, COSMETIC_IDS, COSMETIC_SLOTS, cosmeticPrice, showsIn, slotOf, withSkins, type Look, type CosmeticId, type CosmeticSlot, type Rarity } from '../data/cosmetics'
 import { PLAYABLE } from '../data/hatchlings'
 import { isSkinId, lineOf, SKIN_IDS, SKIN_LINES, SKINS, type SkinId, type SkinLine } from '../data/skinCatalog'
 import { GEM_FX, GEM_PACK_IDS, oncePack, packGems, packGemsOn, packPrice, type GemMarket, type GemPackId, type ShownCurrency } from '../data/gems'
 import { createRng, pick, seedFrom } from '../engine/rng'
 import type { DayKey } from '../game/day'
-import { onSale } from '../game/gems'
+import { inSeason, onSale } from '../game/gems'
 
 /**
  * The Arena shop's rules, DOM-free (`ui/gemShop.ts` draws them, `gems.ts`
@@ -132,17 +132,12 @@ export const RARITIES = ['common', 'rare', 'epic', 'legendary'] as const satisfi
 
 export const rarityOf = (id: CosmeticId): Rarity => COSMETICS[id].rarity
 
-const fromOf = (id: CosmeticId): DayKey | undefined => {
-  const { from }: CosmeticBase = COSMETICS[id]
-  return from
-}
-
-/** Whether the shop shows `id` on `day`: on sale (a price) and out by then (`from`), or owned already. */
-export const shownOn = (id: CosmeticId, day: DayKey, owned: ReadonlySet<CosmeticId>) => owned.has(id) || (cosmeticPrice(id) !== null && (fromOf(id) ?? '') <= day)
+/** Whether the shop shows `id` on `day`: on sale (a price) on one of its days there (`inSeason`: out by then, not gone yet), or owned already. */
+export const shownOn = (id: CosmeticId, day: DayKey, owned: ReadonlySet<CosmeticId>) => owned.has(id) || (cosmeticPrice(id) !== null && inSeason(id, day))
 
 /**
  * What the shop shows on `day` (Brasília), by slot (skins have their own page, `ui/skinShop.ts`): the items on sale (a
- * price) that are out by then (`from`), plainest first, plus anything the
+ * price) on one of their days in the shop (`from`, `to`), plainest first, plus anything the
  * player owns already (a gift, an item off sale), so it still shows as
  * theirs. Slots with nothing are left out.
  */
