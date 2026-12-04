@@ -80,7 +80,7 @@ export const chaletStore = (
 
   return {
     /** Whether `userId` may call now (a burst limit; counts the call). */
-    take: (userId: string) => limit(userId),
+    take: (userId: string) => limit.take([userId], now().getTime()),
 
     /** `GET /christmas`: the day and the account's opened boxes. */
     state: (userId: string): Promise<ChaletState> => stateOf(sql, userId, now()),
