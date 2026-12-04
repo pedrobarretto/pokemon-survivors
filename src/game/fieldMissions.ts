@@ -17,6 +17,7 @@ import { DIRECTOR, spawnSpot } from './mapEventRules'
 import type { MapEvent, MapEventDef, MapEventNotice, MapEventOf } from './mapEvents'
 import { COIN_VALUES } from './meta'
 import { awardEgg, dropCoins } from './pickups'
+import { missionPresents } from './presents'
 import { isAlive } from './queries'
 import { countNotice } from './tally'
 import { clearSpot } from './terrain'
@@ -36,6 +37,11 @@ import * as dm from '../engine/dmath'
  *   while raid waves walk to the egg and bite it (`raid` behavior in `enemies.ts`).
  * - Collect: lost Poké Balls scattered around a wide area, against the clock.
  * - Escort: a lost Togepi follows the player when close; lead it to its nest alive.
+ *
+ * A Christmas run (Natal 2026) plays the last two under other names, their
+ * rules untouched but for presents (`missionPresents`): Chaminés (a present
+ * down each chimney) and Trenó atolado (Stantler's stuck sled, led to its
+ * drop-off); the shell draws and words them (`render/christmasMissions.ts`).
  */
 
 export type FieldMissionStates = {
@@ -105,6 +111,8 @@ const reward = (g: Game, ev: MapEventOf<FieldMissionKind>, x: number, y: number,
   const r = tuningOf(g).reward
   const coins = Array.from({ length: missionCoins(g.time, r) }, () => COIN_VALUES[1])
   dropCoins(g, x, y - 4, coins)
+  // A Christmas run's missions pay presents too (`game/presents.ts`).
+  missionPresents(g, 'done', x, y)
   const before = g.eggs.found.length
   if (egg && chance(g.rng, Math.min(1, r.egg * g.eggs.boost))) awardEgg(g, 'mission', x, y)
   const hatched = g.eggs.found.length > before
@@ -191,6 +199,8 @@ export const FIELD_MISSIONS: { [K in FieldMissionKind]: MapEventDef<K> } = {
         b.got = true
         s.got++
         dropCoins(g, b.x, b.y - 4, [COIN_VALUES[0]])
+        // In a Christmas run each one is a chimney: a present down it, presents back.
+        missionPresents(g, 'stop', b.x, b.y)
         burst(g, b.x, b.y - 6, { colors: ['#f83838', '#ffffff', '#ffd830'], count: 18, speed: 90, ttl: 0.5 })
         if (s.got < s.balls.length) {
           if (t.guards > 0) ambushRing(g, b.x, b.y, BALLS.guardRing, t.guards, t.eliteGuards ? t.guards : 0, null)

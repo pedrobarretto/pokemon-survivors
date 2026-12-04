@@ -152,6 +152,9 @@ const GLYPHS = lazySheet(() => ({
     defense: glyph(FLAG, { g: '#58d878', k: '#e8e8e8' }),
     collect: glyph(FLAG, { g: '#58d878', k: '#e8e8e8' }),
     escort: glyph(FLAG, { g: '#f878a8', k: '#e8e8e8' }),
+    // A Christmas run's own: the Pinheiro de luzes and the Delibird viajante's present.
+    lightPine: glyph(['.y.', '.g.', 'ggg', '.b.'], { y: '#f8d048', g: '#58d878', b: '#a8743c' }),
+    courier: glyph(['y.y', 'rrr', 'ryr', 'rrr'], { y: '#f8d048', r: '#f04838' }),
   } satisfies Record<MapEventKind, PixelSprite>,
   stairs: glyph(['yyy.', 'yyyy', '.yyy'], { y: '#f8e070' }),
   keystone: glyph(DIAMOND, { c: '#9878e8', w: '#e8d8ff' }),

@@ -106,6 +106,8 @@ type AnalyticsEvents = {
     challenge?: 'official' | 'practice'
     /** A haunted run's (Noite das Bruxas) candies, to tune the candy jar. */
     candies?: number
+    /** A Christmas run's (Natal 2026) presents, to tune the event's coin. */
+    presents?: number
     /** Runs quit in their first minute since the last report (restarts hunting for a good start). */
     rerolls: number
     /** The lobby entries opened since the last report (`lobbyPress`), each once. */

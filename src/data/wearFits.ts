@@ -443,8 +443,21 @@ export const WEAR_FITS: Partial<Record<FitKey, SpeciesFit>> = {
   '1017:wellspringTera': { no: ['head'] },
   '1017:hearthflameTera': { no: ['head'] },
   '1017:cornerstoneTera': { no: ['head'] },
+  // Natal 2026's families (data/winterFamiliesA.ts), `fit-check` 12-04.
+  // Natal 2026's families (data/winterFamiliesA.ts), `fit-check` 12-04: off where a quarter or more of the checks failed in a direction.
+  // Delibird's hats stay on in profile: the check counts the tufts of its brow as its face, and by eye the hats sit right over them.
+  582: { no: ['head:E'] }, // Vanillite: turned, its head is no taller than a hat's brim, which came down on its eye
+  584: { no: ['head:SE'] }, // Vanilluxe: turned a little, one hat lies across both heads and down on their faces
+  875: { no: ['head:SE'] }, // Eiscue: turned a little, the brim comes down the Ice Face's front, over its eyes
+  899: { no: ['head:E'] }, // Wyrdeer: turned, the hat lands among its antlers and over its face
   // The hats' fitting review (WAV-58): where the seat spanned the whole body or sat on the face.
   95: { rig: { S: { seat: [0, -11, -2], eyesAt: [[-6, 9], [5, 9]] }, SE: { seat: [2, -13, -11] }, E: { seat: [-3, -12, -9], eyesAt: [[3, 10]] } } }, // Onix: facing us its mouth's corners read as the eyes and the seat sat between its real ones; turned, no eye is found and the seat dropped onto its face: it goes on the head's top, under the horn
   484: { rig: { S: { seat: [0, 9, -21], eyesAt: [[-3, 8], [3, 8]] }, SE: { seat: [19, 4, -35], eyesAt: [[0, 8]] }, E: { seat: [13, 0, -24], eyesAt: [[4, 6]] }, NE: { seat: [7, -1, -13] }, N: { seat: [0, 3, -4] } }, no: ['back'] }, // Palkia: its own wings; a small head between its shoulder pearls and wings, which the seat spanned (a hat as wide as the whole body), and the pearls read as its eyes
   977: { rig: { SE: { seat: [8, -6, -25], eyesAt: [[-4, 7], [5, 8]] } } }, // Dondozo: turned a little, the seat spanned its whole back and its mouth's edge read as the eye: the hat goes on the head's top, over its real eyes
+  // Natal 2026's second batch of families (data/winterFamiliesB.ts), `fit-check` 12-04: looked at frame by frame.
+  358: { no: ['head'] }, // Chimecho: its head is the whole little bell, face and all, and a hat covers it
+  614: { no: ['head:E'] }, // Beartic: turned, its narrow head is all muzzle and the hat came down over its eye
+  713: { no: ['head:E'] }, // Avalugg: turned, its flat-topped head has no eye the rig can find, and the hat sat on its face
+  613: { rig: { E: { seat: [-2, -3] } } }, // Cubchoo: turned, the brim reached its eye
+  974: { rig: { E: { seat: [-2, -2] } } }, // Cetoddle: turned, it is all head, and the brim came down onto its eye
 }
