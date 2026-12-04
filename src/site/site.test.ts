@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { CHANGELOG } from './changelog'
+import { CHANGELOG, updatesBy } from './changelog'
+import { changelogPage } from './pages/changelog'
 import { SITE_PAGES, sitemap } from '.'
 import { LOCALE_IDS } from '../i18n'
 import { absolute, HREFLANG, ROUTE_IDS, ROUTES } from './routes'
 import { dexPages, siteLegends, slugOf } from './pokedex'
 import { HATCHLING_IDS, PLAYABLE } from '../data/hatchlings'
-import { brasiliaDay } from '../game/day'
+import { brasiliaDay, previousDay } from '../game/day'
 import { familySecret } from '../game/eventFamilies'
 import { legendFestival } from '../data/legends'
 
@@ -26,8 +27,11 @@ describe('site pages', () => {
     for (const page of SITE_PAGES) expect(xml).toContain(`<loc>${absolute(page.path)}</loc>`)
   })
 
-  it('date the changelog in the sitemap with its newest update', () => {
-    expect(sitemap()).toContain(`<loc>${absolute(ROUTES.changelog.en)}</loc>\n    <lastmod>${CHANGELOG[0]?.date}</lastmod>`)
+  it('date the changelog in the sitemap with its newest update out by the day of the build', () => {
+    const [newest, before] = CHANGELOG
+    const dated = (date: string | undefined) => `<loc>${absolute(ROUTES.changelog.en)}</loc>\n    <lastmod>${date}</lastmod>`
+    expect(sitemap(newest!.date)).toContain(dated(newest!.date))
+    expect(sitemap(previousDay(newest!.date))).toContain(dated(before!.date))
   })
 
   it('name no secret family before the day it comes out: no page, no list, no sitemap entry, not even its sprites', () => {
@@ -56,6 +60,20 @@ describe('site pages', () => {
 })
 
 describe('changelog', () => {
+  it('holds an update dated ahead back until its day: the list, the page and its anchor', () => {
+    const updates = [{ date: '2026-12-12' }, { date: '2026-12-03' }, { date: '2026-12-01' }].map((u) => ({ ...CHANGELOG[0]!, ...u }))
+    expect(updatesBy('2026-12-11', updates).map((u) => u.date)).toEqual(['2026-12-03', '2026-12-01'])
+    expect(updatesBy('2026-12-12', updates).map((u) => u.date)).toEqual(['2026-12-12', '2026-12-03', '2026-12-01'])
+    expect(updatesBy('2026-11-30', updates)).toEqual([])
+    // The page as a build on each day renders it: the newest update's card is there from its own day on.
+    const newest = CHANGELOG[0]!
+    expect(changelogPage('en', newest.date)).toContain(`id="${newest.date}"`)
+    const before = changelogPage('en', previousDay(newest.date))
+    expect(before).not.toContain(`id="${newest.date}"`)
+    expect(before).not.toContain(newest.title.en)
+    expect(before).toContain(`id="${CHANGELOG[1]!.date}"`)
+  })
+
   it('is one update per day, newest first, with ISO dates', () => {
     const dates = CHANGELOG.map((u) => u.date)
     for (const d of dates) expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/)

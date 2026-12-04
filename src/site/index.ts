@@ -1,7 +1,8 @@
 import { TIER_SNAPSHOT } from '../data/tierRuns'
 import { DEX_REGIONS } from '../data/nationalDex'
 import { LOCALE_IDS, type Locale } from '../i18n'
-import { CHANGELOG } from './changelog'
+import { brasiliaDay } from '../game/day'
+import { updatesBy } from './changelog'
 import { alternativesPage } from './pages/alternatives'
 import { changelogPage } from './pages/changelog'
 import { comparePage } from './pages/compare'
@@ -70,16 +71,17 @@ export const NOT_FOUND_PAGE = { path: '/404.html', file: '404.html', render: not
  * change with each update, the tier list with its snapshot. Every other page goes
  * without one, since a date that moves when the page didn't teaches Google to ignore them all.
  */
-const LASTMOD: Partial<Record<RouteId, string>> = {
-  play: CHANGELOG[0]?.date,
-  changelog: CHANGELOG[0]?.date,
-  tierList: TIER_SNAPSHOT.date,
+const lastmod = (day: string): Partial<Record<RouteId, string>> => {
+  const newest = updatesBy(day)[0]?.date
+  return { play: newest, changelog: newest, tierList: TIER_SNAPSHOT.date }
 }
 
-/** sitemap.xml: every route, every region's Pokédex and every Pokémon page. */
-export const sitemap = () =>
-  routesSitemap([
-    ...ROUTE_IDS.map((id) => ({ paths: ROUTES[id], lastmod: LASTMOD[id] })),
+/** sitemap.xml: every route, every region's Pokédex and every Pokémon page, as of `day` (the build's: an update dated ahead dates nothing yet). */
+export const sitemap = (day = brasiliaDay(new Date())) => {
+  const dates = lastmod(day)
+  return routesSitemap([
+    ...ROUTE_IDS.map((id) => ({ paths: ROUTES[id], lastmod: dates[id] })),
     ...DEX_REGIONS.map((r) => ({ paths: dexRegionPaths(r) })),
     ...dexPages().map((p) => ({ paths: dexPaths(p.slug) })),
   ])
+}
