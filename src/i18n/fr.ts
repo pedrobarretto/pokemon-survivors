@@ -27,6 +27,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -814,7 +815,7 @@ export const fr: Messages = {
       offline: 'Impossible de charger les villes. Tu peux quand même entrer.',
       back: 'Retour',
     },
-    rooms: { plaza: 'Place', pier: 'Jetée', cafe: 'Café', trail: 'Bosquet des bases', arcade: "Salle d'arcade", gameCorner: ROCKET_WORDS.fr.corner.name },
+    rooms: { plaza: 'Place', pier: 'Jetée', cafe: 'Café', trail: 'Bosquet des bases', arcade: "Salle d'arcade", gameCorner: ROCKET_WORDS.fr.corner.name, chalet: CHALET_WORDS.fr.name },
     base: (handle: string) => `Base de @${handle}`,
     status: {
       connecting: 'Connexion…',
@@ -887,6 +888,9 @@ export const fr: Messages = {
       poster: ROCKET_WORDS.fr.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.fr.corner.spots.stairs,
       natalTree: 'Sapin de Noël',
+      present: CHALET_WORDS.fr.spots.open,
+      chaletEgg: CHALET_WORDS.fr.name,
+      chaletHost: CHALET_WORDS.fr.spots.host,
     },
     use: 'Utiliser',
     pieces: {

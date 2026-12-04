@@ -7,7 +7,9 @@ import { BAG_ITEMS, EVO_ITEMS } from '../data/shop'
 import { giftInbox, nextGift, openGift } from '../account'
 import { isCosmeticId, slotOf } from '../data/cosmetics'
 import { gemsSignedIn } from '../gems'
+import { chaletWords } from '../i18n/natal/chalet'
 import { xmasLookWords } from '../i18n/natal/cosmetics'
+import { quickIcon } from '../render/chaletIcons'
 import { slotIconUrl } from '../render/gemArt'
 import { loadWearables, wearableIcon } from '../render/wearables'
 import { xmasIconUrl } from '../render/xmasIcons'
@@ -88,6 +90,10 @@ export const contentLine = (gift: Pick<Gift, 'content'>): { src: string; text: s
     case 'cosmetic':
       // A gem shop look: its icon (its slot's until `reveal` draws a worn one itself) and its name (an id this build's catalog lacks reads as a look, unnamed).
       return isCosmeticId(c.id) ? { src: xmasIconUrl(c.id) ?? slotIconUrl(slotOf(c.id)), text: xmasLookWords().gift.look(itemName(c.id), gemsSignedIn()) } : { src: giftIcon(), text: xmasLookWords().gift.unknown }
+    case 'quick':
+      return { src: quickIcon(), text: chaletWords().gift.quick(c.count) }
+    case 'cap':
+      return { src: itemArt('bottleCap'), text: chaletWords().gift.cap }
   }
 }
 
@@ -138,6 +144,8 @@ export const reasonLine = (gift: Gift) => {
       return t().gifts.dex(r.region === 'national' ? null : t().dex.regions[r.region])
     case 'rocket':
       return t().rocket.gifts.reason
+    case 'chalet':
+      return chaletWords().gift.reason
     case 'bugContest':
       return t().gifts.bugContest(r.rank)
     case 'safariDex':

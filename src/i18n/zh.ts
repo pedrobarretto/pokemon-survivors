@@ -27,6 +27,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -814,7 +815,7 @@ export const zh: Messages = {
       offline: '目前無法載入城市。你仍然可以進入。',
       back: '返回',
     },
-    rooms: { plaza: '廣場', pier: '碼頭', cafe: '咖啡館', trail: '秘密基地樹林', arcade: '遊樂場', gameCorner: ROCKET_WORDS.zh.corner.name },
+    rooms: { plaza: '廣場', pier: '碼頭', cafe: '咖啡館', trail: '秘密基地樹林', arcade: '遊樂場', gameCorner: ROCKET_WORDS.zh.corner.name, chalet: CHALET_WORDS.zh.name },
     base: (handle: string) => `@${handle} 的基地`,
     status: {
       connecting: '連線中…',
@@ -887,6 +888,9 @@ export const zh: Messages = {
       poster: ROCKET_WORDS.zh.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.zh.corner.spots.stairs,
       natalTree: '聖誕樹',
+      present: CHALET_WORDS.zh.spots.open,
+      chaletEgg: CHALET_WORDS.zh.name,
+      chaletHost: CHALET_WORDS.zh.spots.host,
     },
     use: '使用',
     pieces: {

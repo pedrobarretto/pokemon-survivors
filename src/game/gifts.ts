@@ -13,7 +13,8 @@ import { HATCHLING_IDS, HATCHLINGS, type HatchlingId, type PlayableId } from '..
 import { STYLE_SLOTS, styleIds, stylePrice, type StyleId, type StyleSlot } from '../data/style'
 import { isPlayable, parseHandle } from './ranking'
 import { addToBag, BAG_ITEM_IDS, type BagItem } from './bag'
-import { EVO_ITEM_IDS, type EvoItemId } from '../data/shop'
+import { BOTTLE_CAPS, EVO_ITEM_IDS, MAX_CAPS, type EvoItemId } from '../data/shop'
+import { capLevel, grantCaps } from './evoItems'
 import { captureByGift, type Captures } from './capture'
 import { markHatch } from './dex'
 import { EGG_TIER_IDS, EGG_TIERS, grantEgg, incubatorFull, type EggTier, type Hatch } from './eggs'
@@ -70,6 +71,10 @@ export type GiftContent =
    * modules never reach the catalog (`coop/simBuild.ts`): whoever reads it checks it (`isCosmeticId`).
    */
   | { kind: 'cosmetic'; id: string }
+  /** `count` Quick Incubators (`game/incubator.ts`), to use on walking eggs. */
+  | { kind: 'quick'; count: number }
+  /** A Bottle Cap (`game/evoItems.ts`) for the save's partner as the gift lands: its next cap level, or, at the top already, the first cap's price in ₽. */
+  | { kind: 'cap' }
 
 export type GiftKind = GiftContent['kind']
 
@@ -121,6 +126,8 @@ export type GiftReason =
   | { kind: 'era1'; tier: Era1Tier; rank: number; side: Era1Side; difficulty: Difficulty }
   /** Team Rocket's Game Corner prize counter (`data/rocketCorner.ts`): sent by the API, which took the tokens. */
   | { kind: 'rocket' }
+  /** A present opened at Natal 2026's Chalé do Delibird (`data/chaletGifts.ts`): sent by the API, which opened the box. */
+  | { kind: 'chalet' }
   /** A top place `rank` on a week's Concurso de Insetos board (`data/safari.ts`), sent by the API from its own board. */
   | { kind: 'bugContest'; rank: number }
   /**
@@ -212,6 +219,12 @@ export const parseGiftContent = (v: unknown): GiftContent | null => {
       return isPlayable(v.id) ? { kind: 'reshadow', id: v.id } : null
     case 'cosmetic':
       return typeof v.id === 'string' && LOOK_ID.test(v.id) ? { kind: 'cosmetic', id: v.id } : null
+    case 'quick': {
+      const count = wholeNumber(v.count, MAX_BAG)
+      return count > 0 ? { kind: 'quick', count } : null
+    }
+    case 'cap':
+      return { kind: 'cap' }
     default:
       return null
   }
@@ -239,6 +252,7 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'season' && (v.way === 'find' || v.way === 'research' || v.way === 'fishing' || v.way === 'safari' || v.way === 'dig')) return { kind: 'season', way: v.way }
   if (v.kind === 'dex' && (v.region === 'national' || isOneOf(v.region, DEX_REGIONS))) return { kind: 'dex', region: v.region }
   if (v.kind === 'rocket') return { kind: 'rocket' }
+  if (v.kind === 'chalet') return { kind: 'chalet' }
   if (v.kind === 'bugContest') return { kind: 'bugContest', rank: wholeNumber(v.rank) }
   if (v.kind === 'safariDex') return { kind: 'safariDex', habitat: typeof v.habitat === 'string' && /^[a-z]{1,16}$/.test(v.habitat) ? v.habitat : null }
   if (v.kind === 'era1' && isOneOf(v.tier, ERA1_TIERS) && isEra1Side(v.side) && isDifficulty(v.difficulty)) return { kind: 'era1', tier: v.tier, rank: wholeNumber(v.rank), side: v.side, difficulty: v.difficulty }
@@ -346,6 +360,14 @@ const give = (save: Save, content: GiftContent, id: string): { save: Save; hatch
     case 'cosmetic':
       // The look is the account's, not the save's: the gift's id on the save is what the API grants it from.
       return { save, hatch: null }
+    case 'quick': {
+      const { quick } = save.incubator
+      return { save: { ...save, incubator: { ...save.incubator, quick: { ...quick, got: quick.got + content.count } } }, hatch: null }
+    }
+    case 'cap': {
+      const level = capLevel(save.caps, save.partner)
+      return { save: level >= MAX_CAPS ? { ...save, wallet: save.wallet + BOTTLE_CAPS.prices[0] } : { ...save, caps: grantCaps(save.caps, save.partner, level + 1) }, hatch: null }
+    }
   }
 }
 

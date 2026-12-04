@@ -204,7 +204,12 @@ import { ERA1_GIFTS, era1Gifts, type Era1Tier } from './game/era1'
 import { giftScreen } from './ui/gifts'
 import { arenaGate, askSignIn, coopGate, emailGate, installedGate, playGate, realmGate } from './ui/account'
 import { takeSignInPlace, type SignInPlace } from './signInPlace'
-import { TOWN_ROOMS, isTownRoomId } from './data/realmMap'
+import { LANDING, TOWN_ROOMS, isTownRoomId, type TownRoomId } from './data/realmMap'
+import { chaletStep } from './chalet'
+import { chaletWords } from './i18n/natal/chalet'
+import { chaletDev } from './ui/chaletDev'
+import { setChaletShell } from './ui/chaletWay'
+import { openChaletWindow } from './ui/chaletWindow'
 import { isLocalRealm, realmUrl } from './realmUrl'
 import { realmGame, realmJukebox, realmTheme } from './realmMusic'
 import { openTracks, radio, radioOver, radioSounding, unlockAllTracks } from './radio'
@@ -4130,10 +4135,10 @@ const realmErrandsNow = (): Promise<number> | null => {
 /** `?realm` (or `?realm=<city>`): the Poké Realm's own link; it stays on the address while a guest signs in, so the round trip comes back to it. */
 const REALM_PARAM = 'realm'
 
-const realmLink = (on: boolean) => {
+const realmLink = (on: boolean, room = '') => {
   const url = new URL(location.href)
-  if (on === url.searchParams.has(REALM_PARAM)) return
-  if (on) url.searchParams.set(REALM_PARAM, '')
+  if (on === url.searchParams.has(REALM_PARAM) && (!on || url.searchParams.get(REALM_PARAM) === room)) return
+  if (on) url.searchParams.set(REALM_PARAM, room)
   else url.searchParams.delete(REALM_PARAM)
   history.replaceState(null, '', `${url.pathname}${url.search.replace(/=(?=&|$)/g, '')}${url.hash}`)
 }
@@ -4142,18 +4147,47 @@ const realmLink = (on: boolean) => {
  * Opens the Poké Realm (`ui/realm.ts`), at `city` or the first with room. Like co-op
  * it's for accounts with a @handle: a guest signs in first ("Entre para
  * entrar no Poké Realm", `realmGate`) and an account without a handle picks
- * one. The in-page realm (`ps.realm('local')`) skips the door.
+ * one. The in-page realm (`ps.realm('local')`) skips the door. `room`: where
+ * to land (Natal's chalet, from the lobby's hook; the link keeps it through a
+ * sign in as `?realm=chalet`); a guest on the way to the chalet peeks through
+ * its window instead of the gate (`ui/chaletWindow.ts`).
  */
-const enterRealm = (city: CityId | null) => {
+const enterRealm = (city: CityId | null, room: TownRoomId = LANDING) => {
   const local = isLocalRealm()
   const access = local ? 'open' : coopAccess(accountsEnabled, accountState())
-  if (access === 'handle') return setScreen(profileEditor(ui, input, (saved) => (saved ? enterRealm(city) : showTitle({ focus: 'realm' }))))
+  if (access === 'handle') return setScreen(profileEditor(ui, input, (saved) => (saved ? enterRealm(city, room) : showTitle({ focus: 'realm' }))))
   if (access !== 'open') {
+    if (room === 'chalet') return showChaletWindow('guest')
     realmLink(true)
     return setScreen(realmGate(ui, input, { play: () => enterRealm(city), back: () => (realmLink(false), showTitle({ focus: 'realm' })) }))
   }
-  showRealm(city)
+  showRealm(city, room)
 }
+
+/** Natal's chalet through its window, on its own over the meadow: a guest's peek with the invite, or (`account`) the presents opened from there when the Realm has no room. */
+const showChaletWindow = (mode: 'guest' | 'account', note?: string) => {
+  realmLink(false)
+  setScreen(openChaletWindow(ui, input, { mode, close: () => showTitle(), ...(mode === 'guest' && accountsEnabled ? { signIn: chaletSignIn } : {}), ...(note ? { note } : {}) }))
+}
+
+/** A guest takes the chalet's invite: the account is made (the link keeps `?realm=chalet` through a provider's round trip) and they walk straight in. */
+const chaletSignIn = () => {
+  realmLink(true, 'chalet')
+  asking?.dispose()
+  asking = askSignIn(ui, input, {
+    why: chaletWords().window.why,
+    place: null,
+    back: () => ((asking = null), realmLink(false)),
+    done: () => ((asking = null), chaletStep('account'), enterRealm(null, 'chalet')),
+  })
+}
+
+// Natal's way from the lobby to the chalet (`ui/chaletWay.ts`) asks the shell where the player stands.
+setChaletShell({
+  access: () => (isLocalRealm() ? 'realm' : !accountsEnabled ? 'closed' : accountState().kind !== 'signedIn' ? 'guest' : realmUrl() ? 'realm' : 'window'),
+  enter: () => enterRealm(null, 'chalet'),
+  signIn: chaletSignIn,
+})
 
 /** The Poké Realm's code (`realmMode.ts`), a chunk of its own: it loads as a player goes in (and is kept, for the lobby's dev fakes). */
 const realmMode = () => import('./realmMode').then((m) => (realmLoaded = m))
@@ -4161,7 +4195,7 @@ const realmMode = () => import('./realmMode').then((m) => (realmLoaded = m))
 /** The realm's screen once it's up (the dev console's `ps.realm('walk', …)` walks it). */
 let realmShown: ReturnType<typeof import('./ui/realm').openRealm> | null = null
 
-const showRealm = (city: CityId | null) => {
+const showRealm = (city: CityId | null, room: TownRoomId = LANDING) => {
   if (!realmUrl()) return toast(ui, t().realm.off, 4000, 'realmOff')
   realmLink(false)
   endRun()
@@ -4184,8 +4218,10 @@ const showRealm = (city: CityId | null) => {
           joinRoom: (_mode, code) => void joinCoop(code, 'link').then((res) => (res.ok ? showRoom() : (toast(ui, closedText(res.why), 4000, 'realmParty'), showRealm(null)))),
           // Down the Game Corner's stairs: the partner select, and the run picked there opens the Hideout's hatch (the pass, `game/hideoutPass.ts`).
           hideout: () => showMenu(),
+          chaletFull: () => showChaletWindow('account', chaletWords().window.full),
         },
         city,
+        room,
       )),
     )
   }
@@ -5245,8 +5281,10 @@ const boot = () => {
   else if (new URLSearchParams(location.search).has(SHOP_PARAM)) showTitle({ shop: 'shop', instant: true })
   else if (new URLSearchParams(location.search).has(BOUTIQUE_PARAM)) showBoutique(new URLSearchParams(location.search).get(BOUTIQUE_PARAM) === 'skins' ? 'skins' : 'shop')
   else if (realmUrl() && new URLSearchParams(location.search).has(REALM_PARAM)) {
-    const city = new URLSearchParams(location.search).get(REALM_PARAM)
-    enterRealm(isCityId(city) ? city : null)
+    const where = new URLSearchParams(location.search).get(REALM_PARAM)
+    // Back from signing in on the chalet's invite (`?realm=chalet`): straight to the chalet.
+    if (where === 'chalet' && backFromSignIn()) chaletStep('account')
+    enterRealm(isCityId(where) ? where : null, isTownRoomId(where) ? where : LANDING)
   } else if (patreonReturn()) showPatreonReturn(patreonReturn() === 'linked')
   // Back from a gem pack's checkout (`?gems=<ref>`): the Boutique's Loja, waiting for that pack (or, given up, offering it again).
   else if (checkoutRef !== null) showBoutique('shop', undefined, checkoutRef)
@@ -5494,7 +5532,7 @@ const devGifts = {
    * `why`: an inviter's handle (welcome), a count of friends brought, or a legend path (`ps.gift('legend', 'solgaleo', 'cosmog')`: Cosmog's evolution scene as it opens).
    */
   gift: (kind: GiftKind = 'egg', arg?: string, why?: string | number) => {
-    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' }, cosmetic: { id: arg ?? 'elfHat' } }[kind]
+    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' }, cosmetic: { id: arg ?? 'elfHat' }, quick: { count: Number(arg ?? 2) }, cap: {} }[kind]
     const content = parseGiftContent({ kind, ...raw })
     if (!content) return 'Kinds: egg (tier), coins (amount), title, style (frame id), shinyHatch (family), ribbon (tier), shinyPick, companion (id), bag (item, 3 of it), legend (id)'
     const path = PATH_IDS.find((id) => id === why)
@@ -6500,6 +6538,8 @@ if (import.meta.env.DEV) {
       natalDecor: natalDecorDev((opts) => showTitle(opts)),
       /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
       realmNatal: realmNatalDev,
+      /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
+      chalet: chaletDev({ ui, input, enter: () => enterRealm(null, 'chalet'), show: (make) => setScreen(make(() => showTitle())), signIn: () => chaletSignIn() }),
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)

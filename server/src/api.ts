@@ -22,6 +22,7 @@ import { discordStore, startDiscord } from './discord'
 import { discordLink } from './discordLink'
 import { candyGoalStore } from './candyGoal'
 import { clawStore } from './claw'
+import { chaletStore } from './christmasGifts'
 import { cornerStore } from './corner'
 import { safariStore } from './safari'
 import { digStore } from './dig'
@@ -132,6 +133,7 @@ const app = createApp({
   safari: safariStore(sql, { closed: realm.closedIn, earn: realm.earn }),
   dig: digStore(sql, { closed: realm.closedIn, earn: realm.earn }),
   corner: cornerStore(sql, { closed: realm.closedIn }),
+  chalet: chaletStore(sql),
   arenaReportSecret: env.arenaReportSecret,
   patreon: env.patreon ? patreonOAuth(env.patreon) : null,
   webhooks: {

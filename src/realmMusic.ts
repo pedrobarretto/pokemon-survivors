@@ -21,6 +21,7 @@ const ROOM_THEMES = {
   trail: 'realmTown',
   arcade: 'arcade',
   gameCorner: 'gameCorner',
+  chalet: 'chalet',
   base: 'realmTown',
 } as const satisfies Record<TownRoomId | 'base', ThemeId>
 
