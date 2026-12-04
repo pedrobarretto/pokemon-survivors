@@ -309,6 +309,12 @@
   font-size: 22px;
 }
 
+.chalet-window-progress small {
+  flex-basis: 100%;
+  font-size: 17px;
+  opacity: 0.8;
+}
+
 .chalet-window-invite img,
 .chalet-window-progress img {
   flex: none;

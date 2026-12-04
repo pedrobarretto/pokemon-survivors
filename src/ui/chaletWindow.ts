@@ -91,7 +91,7 @@ export const openChaletWindow = (
     const now = chaletNow()
     const day = formatDay(CHRISTMAS.chalet.golden)
     const line = !now.known ? hud.loading : s.golden === 'ready' ? hud.golden : s.today ? hud.today : s.left === 0 ? hud.done : w.spots.tomorrow
-    progress.replaceChildren(h('img', { src: presentIconUrl(), alt: '' }), h('b', {}, hud.count(CHALET_BOXES.length - s.left, CHALET_BOXES.length)), ` ${line}`, ...(s.golden === 'locked' ? [h('small', {}, ` · ${hud.goldenDay(day)}`)] : []))
+    progress.replaceChildren(h('img', { src: presentIconUrl(), alt: '' }), h('b', {}, hud.count(CHALET_BOXES.length - s.left, CHALET_BOXES.length)), ` ${line}`, ...(s.golden === 'locked' ? [h('small', {}, hud.goldenDay(day))] : []))
   }
   const offChalet = onChalet(paint)
   paint()
