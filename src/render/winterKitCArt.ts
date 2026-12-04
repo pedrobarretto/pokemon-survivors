@@ -85,6 +85,25 @@ export const WINTER_C_FX = {
   quarkHot: lazy(() => sprite(QUARK, { 1: '#f8e060', 2: '#ffffff' })),
 }
 
+/* ---------------- The Paradox Pokémon's mark ---------------- */
+
+/** An hourglass, for the partner select's Paradox section (`ui/starterSelect.ts`): 1 its frame, 2 the glass, 3 the sand. */
+const HOURGLASS = [
+  '11111111111',
+  '.122222221.',
+  '.123333321.',
+  '..1233321..',
+  '...12321...',
+  '....131....',
+  '...12321...',
+  '..1223221..',
+  '.122333221.',
+  '.123333321.',
+  '11111111111',
+]
+
+export const paradoxMark = () => outline(sprite(HOURGLASS, { 1: '#e8b020', 2: '#d8f4ff', 3: '#48b8e8' }), '#182040')
+
 /* ---------------- Move icon ---------------- */
 
 /** Chilling Water: a drop of water with frost in its heart (1 deep, 2 water, 3 light, 4 frost). */

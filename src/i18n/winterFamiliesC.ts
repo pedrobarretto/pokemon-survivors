@@ -79,6 +79,8 @@ type Words = {
   moves: Record<MoveId, string>
   /** The partner select's locked card: where it comes from. */
   where: Record<FamilyId, string>
+  /** The heading of the partner select's section for the Paradox Pokémon (`data/paradox.ts`). */
+  paradox: string
 }
 
 const wordsOf = (v: Vocab, w: Words) => ({
@@ -113,6 +115,7 @@ const pt = wordsOf(
     where: {
       ironBundle: 'O último prêmio da *Meta da comunidade* do Natal.',
     },
+    paradox: 'Pokémon Paradoxo',
   },
 )
 
@@ -140,6 +143,7 @@ const en = wordsOf(
     where: {
       ironBundle: 'The last prize of Christmas’s *Community goal*.',
     },
+    paradox: 'Paradox Pokémon',
   },
 )
 
@@ -167,6 +171,7 @@ const es = wordsOf(
     where: {
       ironBundle: 'El último premio de la *Meta de la comunidad* de Navidad.',
     },
+    paradox: 'Pokémon Paradoja',
   },
 )
 
@@ -194,6 +199,7 @@ const fr = wordsOf(
     where: {
       ironBundle: 'Le dernier prix de l’*Objectif commun* de Noël.',
     },
+    paradox: 'Pokémon Paradoxe',
   },
 )
 
@@ -221,6 +227,7 @@ const zh = wordsOf(
     where: {
       ironBundle: '聖誕*社群目標*的最後一份獎勵。',
     },
+    paradox: '悖謬寶可夢',
   },
 )
 
