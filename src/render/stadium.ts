@@ -4,7 +4,7 @@ import { dir8, type Dir8, type Vec } from '../engine/math'
 import { blitCentered, blitPacked, context2d, createCanvas, drawable, ellipse, lazy } from '../engine/pixelart'
 import { EMOTES } from './art'
 import { shadow } from './draw'
-import { snowyArt } from './natalDress'
+import { floorSnow, snowyArt } from './natalDress'
 import type { Piece } from './plaza'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
 
@@ -189,6 +189,9 @@ export const drawStadiumGround = (ctx: CanvasRenderingContext2D, s: Stadium, cam
   const floor = { left: s.x - COURT_FLOOR.rx, right: s.x + COURT_FLOOR.rx, bottom: s.y + COURT_FLOOR.y + COURT_FLOOR.ry }
   if (floor.right - camX < 0 || floor.left - camX > w || floor.bottom - camY < 0 || box.top - camY > h) return
   blitCentered(ctx, forecourt(), s.x + COURT_FLOOR.x - camX, s.y + COURT_FLOOR.y - camY)
+  // Natal's winter: snow between the slabs and drifts round the forecourt, the chalk court kept clear.
+  const snow = floorSnow('stadium', forecourt(), (x, y) => Math.hypot((x - COURT_FLOOR.rx) / COURT_FLOOR.rx, (y - COURT_FLOOR.ry) / COURT_FLOOR.ry), [SEAM], [CHALK])
+  if (snow) blitCentered(ctx, snow, s.x + COURT_FLOOR.x - camX, s.y + COURT_FLOOR.y - camY)
   const art = arts.get('stadium')
   if (art) blitPacked(ctx, ellipse(Math.round(art.w * 0.46), 9, SHADOW), s.x - camX, s.y - camY)
 }

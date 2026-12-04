@@ -33,6 +33,7 @@ import {
   type Plaza,
 } from './plaza'
 import { createDojo, dojoFrame, dojoPieces, drawDojoGround, greetSensei, pushOutDojo, SENSEI, senseiSpot, stepDojo, type Dojo } from './dojo'
+import { createSleighStop, drawSleighGround, greetSleighKeeper, pushOutSleigh, SLEIGH_KEEPER, sleighFrame, sleighPieces, sleighSpot, stepSleighStop, type SleighStop } from './sleighStop'
 import {
   createStadium,
   drawStadiumGround,
@@ -97,8 +98,8 @@ export type Partner = {
   hopAt: number
 }
 
-/** Where the camera rests: the partner's home, the Kecleon plaza (the shop, or Leavanny's Boutique on its north-west), the Dojo or the Estádio. */
-export type Place = 'home' | 'plaza' | 'boutique' | 'carpentry' | 'dojo' | 'stadium'
+/** Where the camera rests: the partner's home, the Kecleon plaza (the shop, or Leavanny's Boutique on its north-west), the Dojo, the Estádio or, in Natal's winter, the Parada do trenó. */
+export type Place = 'home' | 'plaza' | 'boutique' | 'carpentry' | 'dojo' | 'stadium' | 'sleigh'
 
 /** A camera trip to a place, eased over `time` seconds, the partner hopping from `from` to its spot there. */
 type Trip = { to: Place; t: number; time: number; cam: Vec; from: Vec }
@@ -120,6 +121,8 @@ export type TitleScene = {
   dojo: Dojo
   /** The Estádio, south of home. */
   stadium: Stadium
+  /** The Parada do trenó, north of home: it stands only in Natal's winter (`winter`). */
+  sleigh: SleighStop
   wanderers: Wanderer[]
   /** The grass the lobby leaves free; null until it stands at home. */
   room: Room | null
@@ -222,6 +225,7 @@ export const createTitleScene = (seed: number): TitleScene => {
     plaza: createPlaza(home),
     dojo: createDojo(home),
     stadium: createStadium(home),
+    sleigh: createSleighStop(home),
     wanderers: [],
     room: null,
     nextSpawn: 0,
@@ -267,6 +271,7 @@ const restCam = (s: TitleScene, place: Place, w: number, h: number): Vec =>
   : place === 'carpentry' ? lotFrame(s.plaza, 'carpentry', w, h)
   : place === 'dojo' ? dojoFrame(s.dojo, w, h)
   : place === 'stadium' ? stadiumFrame(s.stadium, w, h)
+  : place === 'sleigh' ? sleighFrame(s.sleigh, w, h)
   : { x: Math.round(s.home.x - w / 2), y: Math.round(s.home.y - h / 2) }
 
 const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2)
@@ -278,6 +283,7 @@ const tripGoal = (s: TitleScene, place: Place) =>
   : place === 'carpentry' ? lotSpot(s.plaza, 'carpentry')
   : place === 'dojo' ? senseiSpot(s.dojo)
   : place === 'stadium' ? judgeSpot(s.stadium)
+  : place === 'sleigh' ? sleighSpot(s.sleigh)
   : s.home
 
 /** What every trip's pan takes on top of what its distance asks for (s): long enough to enjoy the hop across the map. */
@@ -320,6 +326,10 @@ const arrive = (s: TitleScene, to: Place) => {
   if (to === 'stadium') {
     greetJudge(s.stadium, s.time)
     cry(s, JUDGE.dex)
+  }
+  if (to === 'sleigh') {
+    greetSleighKeeper(s.sleigh, s.time)
+    cry(s, SLEIGH_KEEPER.dex)
   }
   if (to === 'boutique') {
     greetShopkeeper(s.plaza, 'boutique', s.time)
@@ -526,6 +536,7 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
   stepPlaza(s.plaza, p && p.state !== 'home' ? p : null)
   stepDojo(s.dojo, p && p.state !== 'home' ? p : null)
   stepStadium(s.stadium, p && p.state !== 'home' ? p : null)
+  if (s.winter) stepSleighStop(s.sleigh, p && p.state !== 'home' ? p : null)
   // The companion waits with the partner at home and follows it on a trip.
   const c = s.companion
   if (c && p && p.state === 'home') Object.assign(c, createCompanion(c.dex, c.shiny, p, c.sparkles))
@@ -559,6 +570,7 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
     pushOut(s.plaza, wd)
     pushOutDojo(s.dojo, wd)
     pushOutStadium(s.stadium, wd)
+    if (s.winter) pushOutSleigh(s.sleigh, wd)
     if (room) stepClear(s, wd, room, fromX, fromY)
   }
   if (s.winter) stepWinter(s.winter, s.wanderers, s.time)
@@ -595,7 +607,10 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   const camX = Math.round(s.cam.x)
   const camY = Math.round(s.cam.y)
   drawGround(ctx, camX, camY, w, h)
-  if (s.winter) drawWinterGround(ctx, s.winter, camX, camY, w, h, s.time)
+  if (s.winter) {
+    drawWinterGround(ctx, s.winter, camX, camY, w, h, s.time)
+    drawSleighGround(ctx, s.sleigh, camX, camY, w, h)
+  }
   drawPlazaGround(ctx, s.plaza, camX, camY, w, h)
   drawDojoGround(ctx, s.dojo, camX, camY, w, h)
   drawStadiumGround(ctx, s.stadium, camX, camY, w, h)
@@ -639,7 +654,10 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   for (const piece of plazaPieces(s.plaza)) pending.push(piece)
   for (const piece of dojoPieces(s.dojo)) pending.push(piece)
   for (const piece of stadiumPieces(s.stadium)) pending.push(piece)
-  if (s.winter) for (const piece of winterPieces(s.winter, camX, camY, w, h)) pending.push(piece)
+  if (s.winter) {
+    for (const piece of winterPieces(s.winter, camX, camY, w, h)) pending.push(piece)
+    for (const piece of sleighPieces(s.sleigh)) pending.push(piece)
+  }
   pending.sort(byFeet)
   let next = 0
   const flush = (y: number) => {

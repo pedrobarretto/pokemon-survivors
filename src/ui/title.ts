@@ -48,7 +48,8 @@ import { COSMOG, COSMOG_DEX } from '../data/legendPaths'
 import { pathSheet } from './legendPaths'
 import { festivalBanner, festivalCard, festivalCardShows, type FestivalTab } from './festival'
 import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './halloween'
-import { natalCard, natalCardShows, natalTeasing, presentButton } from './natal'
+import { markSleighSeen, natalBySleigh, natalDress, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
+import { decorWords } from '../i18n/natal/decor'
 import { presentSprite } from '../render/natalArt'
 import { contentLine } from './gifts'
 import { isUnread, latestUpdate } from './news'
@@ -166,8 +167,10 @@ export type TitleActions = {
   settings: (focus: LobbyFocus) => Screen
   /** Opens the Noite das Bruxas screen (its Hoje card) over the title, like `settings`. */
   halloween: (focus: LobbyFocus) => Screen
-  /** Opens Natal's preview sheet (`ui/natal.ts`: its Hoje card, the present beside the cast) over the title, like `settings`. */
-  natal: (focus: LobbyFocus) => Screen
+  /** Natal's countdown: opens its way in (`openNatal` in `ui/natalLobby.ts`: the Hoje card's, the present's beside the cast) over the title, like `settings`. */
+  natal: (focus: LobbyFocus, from: NatalFrom) => Screen
+  /** Natal open: its way in (`openNatal`) over the Parada do trenó once the camera got there; `close` goes home, like `festival`. */
+  sleigh: (close: () => void, from: NatalFrom) => Screen
   /** Opens Novidades (the newest update's highlights) over the title, like `settings`. */
   news: (focus: LobbyFocus) => Screen
   /** Opens the difficulty survey over the title, like `settings`; the lobby also opens it by itself once (`takeSurveyOffer`). */
@@ -751,11 +754,11 @@ const HOTKEYS: Readonly<Record<string, LobbyFocus>> = { KeyJ: 'radio', KeyF: 'fe
  * carpentry on the plaza's north-east, where it says hello and opens its sheet. `dojo` and
  * `stadium` go west to the Dojo and south to the Estádio instead, where Machoke or Ninjask says hello.
  */
-export type ShopTrip = 'shop' | 'festival' | 'look' | 'boutique' | 'skins' | 'locker' | 'carpentry' | 'dojo' | 'stadium'
+export type ShopTrip = 'shop' | 'festival' | 'look' | 'boutique' | 'skins' | 'locker' | 'carpentry' | 'dojo' | 'stadium' | 'sleigh'
 
 /** The place a trip goes to. */
 const tripPlace = (mode: ShopTrip): Place =>
-  mode === 'dojo' || mode === 'stadium' || mode === 'carpentry' ? mode : mode === 'boutique' || mode === 'skins' || mode === 'locker' ? 'boutique' : 'plaza'
+  mode === 'dojo' || mode === 'stadium' || mode === 'carpentry' || mode === 'sleigh' ? mode : mode === 'boutique' || mode === 'skins' || mode === 'locker' ? 'boutique' : 'plaza'
 
 /** What the wipe in and out of a trip lasts, each way (s). */
 const WIPE_TIME = 0.28
@@ -808,7 +811,7 @@ export const titleScreen = (
   const lang = locale()
 
   const logo = h('canvas', { class: 'title-logo', width: 1, height: 1, 'aria-hidden': 'true' })
-  void titleLogo(halloweenToday()).then((sprite) => {
+  void titleLogo(halloweenToday() ? 'haunted' : natalLogo() ? 'natal' : 'plain').then((sprite) => {
     logo.width = sprite.width
     logo.height = sprite.height
     context2d(logo).drawImage(sprite, 0, 0)
@@ -823,6 +826,8 @@ export const titleScreen = (
   const wipeEl = h('div', { class: 'lobby-wipe hidden', 'aria-hidden': 'true' })
   // The Noite das Bruxas dresses the lobby in orange and purple (`style.css`).
   const el = h('div', { class: halloweenToday() ? 'screen shell title-home haunted' : 'screen shell title-home' }, bar, intro, wipeEl)
+  // Natal's winter dresses it too: snow on the cards, a string of lights, bulbs round "press start" (`ui/natalLobby.ts`).
+  natalDress(el)
 
   let lobby: HTMLElement | null = null
   let tickers: ((time: number) => void)[] = []
@@ -848,6 +853,8 @@ export const titleScreen = (
   let candyCard: HTMLElement | null = null
   /** A sheet open over the lobby (Comunidade, a bottom tab's). */
   let sheet: Screen | null = null
+  /** Which of Natal's ways in was pressed last: its Hoje card or the present at the door. */
+  let natalFrom: NatalFrom = 'card'
 
   /** On a trip the meadow's partner hops along; at home the cast stands in for it. */
   let onTrip = false
@@ -951,7 +958,8 @@ export const titleScreen = (
     news: () => openOver(actions.news),
     survey: () => openOver(waitingSurvey() === 'design' ? actions.designSurvey : actions.survey),
     halloween: () => openOver(actions.halloween),
-    natal: () => openOver(actions.natal),
+    // Natal open: by sleigh, from the stop north of home. Its countdown opens on the spot.
+    natal: () => (natalBySleigh() ? visitShop('sleigh') : openOver((focus) => actions.natal(focus, natalFrom))),
     campaign: () => {
       const promo = livePromo()
       if (promo) openOver((focus) => actions.campaign(promo, 'card', focus))
@@ -1029,6 +1037,8 @@ export const titleScreen = (
     })
   }
   const pressable = <T extends HTMLElement>(node: T, key: keyof typeof runs) => (node.addEventListener('click', press(key)), navigable(node, key))
+  /** Marks `node` as one of Natal's ways in: its press says where it came from (`natalFrom`). */
+  const natalWay = <T extends HTMLElement>(node: T, from: NatalFrom) => (node.addEventListener('click', () => (natalFrom = from), true), node)
 
   /* ---------- Sheets ---------- */
 
@@ -1190,7 +1200,7 @@ export const titleScreen = (
     const dayCards = [
       ...(promo ? [pressable(campaignCard(promo), 'campaign')] : []),
       // Natal's countdown (and, from its opening day, that it's open): up front, so an upright phone shows it without scrolling.
-      ...(natalCardShows() ? [pressable(natalCard(), 'natal')] : []),
+      ...(natalLobbyShows() ? [pressable(natalWay(natalLobbyCard(), 'card'), 'natal')] : []),
       ...(ultraBadge ? [ultra()] : []),
       ...(halloweenCardShows() ? [pressable((candyCard = halloweenCard()), 'halloween')] : []),
       pressable(giftsCard(), 'gifts'),
@@ -1259,8 +1269,8 @@ export const titleScreen = (
     slot = stageEl
     const castCanvas = h('canvas', { class: 'lobby-cast', 'aria-hidden': 'true' })
     // Natal's countdown leaves a wrapped present beside the cast; a press opens the preview, like its Hoje card.
-    const present = natalTeasing() ? presentButton() : null
-    present?.addEventListener('click', press('natal'))
+    const present = natalPresent()
+    if (present) natalWay(present, 'present').addEventListener('click', press('natal'))
     const painter = castPainter(castCanvas, stageEl, present)
     const arrow = (side: 'prev' | 'next') => {
       const label = h('span', { class: 'lobby-arrow-name' })
@@ -1498,6 +1508,7 @@ export const titleScreen = (
     visit.phase = 'shop'
     if (visit.mode === 'dojo') return greetAtDojo()
     if (visit.mode === 'stadium') return greetAtStadium()
+    if (visit.mode === 'sleigh') return greetAtSleigh()
     if (visit.mode === 'boutique' || visit.mode === 'skins' || visit.mode === 'locker') return greetAtBoutique(visit.mode === 'boutique' ? 'shop' : visit.mode, visit.instant)
     if (visit.mode === 'carpentry') return greetAtCarpentry()
     if (visit.mode === 'festival') overScreen = actions.festival(goHome, 'fountain')
@@ -1535,6 +1546,23 @@ export const titleScreen = (
           STADIUM.mark()
           ARENA.mark()
           actions.arena()
+        }),
+    })
+  }
+
+  /** Delibird's hello at the Parada do trenó (the long one the first time), then Natal's way in over the stop; Esc during it turns back home. */
+  function greetAtSleigh() {
+    const m = decorWords().sleigh
+    const lines = sleighSeen() ? [m.hello[Math.floor(Math.random() * m.hello.length)]!] : m.first
+    chat = dialogue(root, input, {
+      speaker: sleighSpeaker(),
+      lines: lines.map((text, i) => ({ text, emotion: i === 0 ? 'Happy' : 'Joyous' })),
+      onDone: () =>
+        later(() => {
+          chat?.dispose()
+          chat = null
+          markSleighSeen()
+          if (visit?.phase === 'shop') overScreen = actions.sleigh(goHome, natalFrom)
         }),
     })
   }

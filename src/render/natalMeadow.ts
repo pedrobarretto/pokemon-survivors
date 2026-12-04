@@ -225,7 +225,7 @@ const arrange = (covers: readonly Box[] | null, w: number, h: number): { kind: D
   const out: { kind: DecorKind; x: number; y: number }[] = []
   const blocks: Box[] = covers ? [...covers] : []
   const cast = covers?.[covers.length - 1]
-  const anchor = cast ? { x: (cast.left + cast.right) / 2, y: cast.bottom } : { x: w / 2, y: Math.round(h * 0.5 + Math.min(h * 0.33, 150)) }
+  const anchor = cast ? { x: (cast.left + cast.right) / 2, y: cast.bottom } : { x: w / 2, y: Math.round(h * 0.5 + Math.min(h * 0.22, 80)) }
   const fits = (kind: DecorKind, x: number, y: number) => {
     const b = boxOf(kind, x, y)
     return b.left >= 2 && b.right <= w - 2 && b.top >= 2 && b.bottom <= h - 2 && !touches(blocks, b, GAP)
@@ -255,9 +255,10 @@ const arrange = (covers: readonly Box[] | null, w: number, h: number): { kind: D
     // The snowman on the side the tree isn't.
     put('snowman', (x, y) => near(x, y) + (tree && x > anchor.x === tree.x > anchor.x ? 70 : 0))
   } else {
-    // The title: the tree under the logo, the snowman beside it.
-    put('tree', (x, y) => Math.abs(x - anchor.x) + Math.abs(y - anchor.y))
-    put('snowman', (x, y) => Math.abs(x - (anchor.x + 46)) + Math.abs(y - (anchor.y + 4)))
+    // The title: the tree and the snowman on either side of "press start", under the logo.
+    const aside = Math.min(76, w / 2 - 28)
+    put('tree', (x, y) => Math.abs(x - (anchor.x - aside)) + Math.abs(y - (anchor.y + 8)))
+    put('snowman', (x, y) => Math.abs(x - (anchor.x + aside)) + Math.abs(y - (anchor.y + 2)))
   }
   // Pines where the view is emptiest: each as far as it can get from what's placed, the cast and the others.
   const pines = clamp(Math.round((w * h) / 38000), 2, 4)
@@ -293,8 +294,9 @@ const freeLane = (covers: readonly Box[] | null, w: number, h: number, tall: num
  */
 export const placeWinter = (winter: Winter, covers: readonly Box[] | null, w: number, h: number, cam: Vec, time: number) => {
   const p = winter.placed
-  // A lobby that hasn't measured itself yet says nothing: what stands stays.
-  if (covers?.length === 0) return false
+  // A lobby that hasn't measured itself or its cast yet says nothing: what stands stays.
+  const cast = covers?.[covers.length - 1]
+  if (covers && (!cast || cast.right - cast.left < 8)) return false
   if (p && p.w === w && p.h === h && (p.covers === covers || covers === null)) return false
   winter.placed = { covers, w, h }
   winter.decor = arrange(covers, w, h).map((d, i) => ({ kind: d.kind, x: d.x + cam.x, y: d.y + cam.y, at: time, id: i }))
@@ -325,13 +327,13 @@ const scattered = (winter: Winter, camX: number, camY: number, w: number, h: num
   for (let cy = y0; cy <= y1; cy++) {
     for (let cx = x0; cx <= x1; cx++) {
       const roll = hash2(cx, cy, 1225)
-      if (roll > 0.62) continue
+      if (roll > 0.44) continue
       const x = Math.round(cx * SCATTER_CELL + 18 + hash2(cx, cy, 1226) * (SCATTER_CELL - 36))
       const y = Math.round(cy * SCATTER_CELL + 18 + hash2(cx, cy, 1227) * (SCATTER_CELL - 36))
       if (x > home.left && x < home.right && y > home.top && y < home.bottom) continue
       if (winter.keep.some((k) => ((x - k.x) / k.rx) ** 2 + ((y - k.y) / k.ry) ** 2 < 1)) continue
       if (meadowPath(x, y) || meadowPath(x - 10, y) || meadowPath(x + 10, y) || meadowPath(x, y - 6)) continue
-      items.push({ kind: roll < 0.2 ? 'pineLights' : roll < 0.47 ? 'pine' : 'snowman', x, y, at: -9, id: 100 + ((cx * 31 + cy * 17) & 1023) })
+      items.push({ kind: roll < 0.14 ? 'pineLights' : roll < 0.32 ? 'pine' : 'snowman', x, y, at: -9, id: 100 + ((cx * 31 + cy * 17) & 1023) })
     }
   }
   winter.around = { key, items }

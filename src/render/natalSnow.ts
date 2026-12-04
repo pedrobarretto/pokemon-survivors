@@ -129,7 +129,7 @@ const buildChunk = (look: SnowLook, cx: number, cy: number, canvas: HTMLCanvasEl
   const img = (pixels ??= new ImageData(CHUNK, CHUNK))
   const data = img.data
   // A dusted path: thin on the first day, never hidden.
-  const dusted = 0.1 + 0.16 * look.depth
+  const dusted = 0.04 + 0.07 * look.depth
   for (let y = 0; y < CHUNK; y++) {
     const wy = oy + y
     for (let x = 0; x < CHUNK; x++) {

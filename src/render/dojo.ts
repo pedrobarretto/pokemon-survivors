@@ -3,7 +3,7 @@ import { dir8, type Dir8, type Vec } from '../engine/math'
 import { blitCentered, blitPacked, context2d, createCanvas, drawable, drawLoaded, ellipse, lazy } from '../engine/pixelart'
 import { EMOTES } from './art'
 import { shadow } from './draw'
-import { snowyArt } from './natalDress'
+import { floorSnow, snowyArt } from './natalDress'
 import type { Piece } from './plaza'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
 
@@ -156,6 +156,9 @@ export const drawDojoGround = (ctx: CanvasRenderingContext2D, d: Dojo, camX: num
   const box = hallBox(d)
   if (box.right + 40 - camX < 0 || d.x + YARD.x - YARD.rx - camX > w || d.y + YARD.y + YARD.ry - camY < 0 || box.top - camY > h) return
   blitCentered(ctx, yard(), d.x + YARD.x - camX, d.y + YARD.y - camY)
+  // Natal's winter: drifts round the yard, the straw ring kept clear.
+  const snow = floorSnow('dojo', yard(), (x, y) => Math.hypot((x - YARD.rx) / YARD.rx, (y - YARD.ry) / YARD.ry), [], [STRAW, STRAW_LO])
+  if (snow) blitCentered(ctx, snow, d.x + YARD.x - camX, d.y + YARD.y - camY)
   const hall = arts.get('hall')
   if (hall) blitPacked(ctx, ellipse(Math.round(hall.w * 0.46), 9, SHADOW), d.x - camX + 2, d.y - camY)
   for (const p of SPOTS.posts) blitPacked(ctx, ellipse(7, 3, SHADOW), d.x + p.x - camX, d.y + p.y - camY)

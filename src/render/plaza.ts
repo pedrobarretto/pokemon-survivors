@@ -4,7 +4,7 @@ import { blitCentered, blitPacked, canvasCache, context2d, createCanvas, drawabl
 import { EMOTES, type Emote } from './art'
 import { drawSparkles, shadow } from './draw'
 import { LANTERN_ART, lanternString, stringLanterns, type LanternKind, type LanternString } from './lanterns'
-import { snowyArt } from './natalDress'
+import { floorSnow, snowyArt } from './natalDress'
 import { detail } from './quality'
 import { drawPokemon, loadedSprites, loadSpecies, type SpeciesSprites } from './sprites'
 import { meadowPath, meadowPathRgb } from './world'
@@ -1133,6 +1133,8 @@ const INNER: Paving = {
   hi: rgb('#f0e6c8'),
   lo: rgb('#c4b28a'),
 }
+/** Every paving's mortar: where Natal's snow settles first (`floorSnow`). */
+const PAVING_JOINTS = [FIELD.mortar, BAND.mortar, INNER.mortar]
 const TUFT = [rgb('#6aa850'), rgb('#7cc060')] as const
 
 /** The cobblestones' pixel at (x, y) from their origin: staggered 10×6 stones with mortar, a lit top edge and a shaded bottom one. */
@@ -1486,6 +1488,9 @@ export const drawPlazaGround = (ctx: CanvasRenderingContext2D, plaza: Plaza, cam
   if (!seen(layout.bounds)) return
   const floor = floorArt(plaza)
   ctx.drawImage(floor.canvas, Math.round(plaza.x + floor.x - camX), Math.round(plaza.y + floor.y - camY))
+  // Natal's winter: snow in the paving's joints and drifts along the curb.
+  const snow = floorSnow('plaza', floor.canvas, (x, y) => Math.hypot((x + floor.x - SQUARE.x) / SQUARE.rx, (y + floor.y - SQUARE.y) / SQUARE.ry), PAVING_JOINTS)
+  if (snow) ctx.drawImage(snow, Math.round(plaza.x + floor.x - camX), Math.round(plaza.y + floor.y - camY))
   for (const s of layout.shadows) drawShadow(ctx, s, plaza.x + s.x - camX, plaza.y + s.y - camY)
 }
 

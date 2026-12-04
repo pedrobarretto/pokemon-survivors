@@ -232,8 +232,7 @@ import { pcBoxScreen } from './ui/pcBox'
 import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
-import { natalScreen } from './ui/natal'
-import { dressMeadow, natalDecorDev } from './ui/natalLobby'
+import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
@@ -914,7 +913,8 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
       // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
-      natal: (focus) => natalScreen(ui, input, () => showTitle({ focus })),
+      natal: (focus, from) => openNatal(ui, input, () => showTitle({ focus }), from),
+      sleigh: (close, from) => openNatal(ui, input, close, from),
       halloween: (focus) =>
         halloweenScreen(ui, input, {
           gifts: showGifts,
@@ -6439,7 +6439,7 @@ if (import.meta.env.DEV) {
        * once it's opened again; `'2026-12-12'` the opening day), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
        * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
        */
-      natalDecor: natalDecorDev,
+      natalDecor: natalDecorDev((opts) => showTitle(opts)),
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)

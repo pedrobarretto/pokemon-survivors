@@ -1,28 +1,210 @@
-import { isChristmasNight, isWinterDay, snowDepth } from '../game/christmas'
+import { accountHandle } from '../account'
+import type { Input } from '../engine/input'
+import { christmasDaysLeft, isChristmasNight, isWinterDay, snowDepth } from '../game/christmas'
 import { brasiliaDay } from '../game/day'
+import { decorWords } from '../i18n/natal/decor'
+import { teaserWords } from '../i18n/natal/teaser'
+import { BOW_SIZE, BULB_FRAME, LIGHTS_TILE, SNOW_CAP, bowUrl, bulbFrameUrl, lightsTileUrl, snowCapUrl } from '../render/natalDecorArt'
 import { winterLook } from '../render/natalDress'
 import { createWinter, tuneWinter, type TreeStage } from '../render/natalMeadow'
 import { OVAL } from '../render/plaza'
+import { SLEIGH_KEEPER } from '../render/sleighStop'
+import { portraitUrl } from '../render/sprites'
 import type { TitleScene } from '../render/titleScene'
+import { emotionUrl, type Speaker } from './dialogue'
+import { h } from './dom'
+import { natalCard, natalScreen, presentButton } from './natal'
 import { natalToday, today } from './save'
+import type { Screen } from './screens'
+import './natalLobby.css'
 
 /**
  * Natal 2026's decoration of the lobby (`game/christmas.ts` says when): the
- * meadow under snow, the title and the cards dressed. Switched on by the
- * Brasília day alone, on the missions' clock.
+ * meadow under snow (`dressMeadow`), the title and the lobby's cards dressed
+ * (`natalDress`), the event's Hoje card and the present at the door, and the
+ * one way they all lead (`openNatal`). Switched on by the Brasília day alone,
+ * on the missions' clock; outside the event nothing here shows.
  */
 
-/** What the dev console holds whatever the day and the feeds say (`ps.natalDecor`); null follows them. */
-const held: { stage: TreeStage | null; night: boolean | null } = { stage: null, night: null }
+/* ---------------- What the other fronts feed ---------------- */
+
+/** The community tree's stages: the goal's, which the lobby's tree grows through. */
+export const TREE_STAGES = 5
 
 /**
- * The community goal's stage the lobby's tree stands at, 0 (a pot waiting) to
- * 5 (the star on top). Neutral until the event's economy feeds it: that front
- * replaces `treeStageFeed`'s body.
+ * What the lobby's Natal card and the present at the door show: whether
+ * today's present waits at the chalet (a dot on both), and the community
+ * goal's stage (the card's pips, and the tree on the meadow), null while
+ * there's no goal to show.
  */
-const treeStageFeed = (): TreeStage => 0
+export type NatalCardState = { gift: boolean; goal: { stage: TreeStage } | null }
 
-export const natalTreeStage = (): TreeStage => held.stage ?? treeStageFeed()
+/**
+ * Whether today's present still waits to be opened. Neutral until the
+ * chalet's front (WAV-249) answers here from what it knows of the account.
+ */
+const giftFeed = (): boolean => false
+
+/**
+ * The community goal's stage, 0 to `TREE_STAGES`; null hides it. Neutral
+ * until the economy's front (WAV-255) answers here from the goal it reads.
+ */
+const goalFeed = (): NatalCardState['goal'] => null
+
+/** What the dev console holds whatever the day and the feeds say (`ps.natalDecor`); null follows them. */
+const held: { stage: TreeStage | null; night: boolean | null; gift: boolean | null } = { stage: null, night: null, gift: null }
+
+export const natalCardState = (): NatalCardState => ({ gift: held.gift ?? giftFeed(), goal: held.stage !== null ? { stage: held.stage } : goalFeed() })
+
+/** The stage the lobby's tree stands at: the community goal's, a pot waiting (0) while there's none. */
+export const natalTreeStage = (): TreeStage => natalCardState().goal?.stage ?? 0
+
+/* ---------------- The way to the chalet ---------------- */
+
+/** Where a way into Natal started: the Hoje card, the present at the door, or the sleigh stop itself. */
+export type NatalFrom = 'card' | 'present' | 'sleigh'
+
+/**
+ * Where the lobby's three ways into Natal lead (the Hoje card, the present at
+ * the door and the Parada do trenó all call this, over the meadow once the
+ * camera is at the stop; in the countdown, over the title): the Chalé do
+ * Delibird. That's the chalet's front (WAV-249): it replaces this body with
+ * its way in (straight inside for an account, the invite for a guest). Until
+ * then it opens the countdown's preview sheet.
+ */
+export const openNatal = (root: HTMLElement, input: Input, close: () => void, _from: NatalFrom): Screen => natalScreen(root, input, close)
+
+/** Whether the lobby's ways into Natal go by the sleigh stop: from the opening day through the grace (the countdown opens its sheet on the spot). */
+export const natalBySleigh = () => {
+  const standing = natalToday()
+  return standing === 'open' || standing === 'grace'
+}
+
+/** Delibird as a dialogue speaker at the sleigh stop: its name in its red and its emotion portraits. */
+export const sleighSpeaker = (): Speaker => ({
+  name: SLEIGH_KEEPER.name,
+  color: '#c83030',
+  portrait: (emotion) => h('img', { src: emotionUrl(SLEIGH_KEEPER.dex, emotion), alt: '', width: 40, height: 40 }),
+})
+
+const SEEN = 'ps:sleighSeen'
+
+/** Whether this device already heard Delibird's first words at the stop; `mark` remembers it. */
+export const sleighSeen = () => {
+  try {
+    return localStorage.getItem(SEEN) !== null
+  } catch {
+    return true
+  }
+}
+
+export const markSleighSeen = () => {
+  try {
+    localStorage.setItem(SEEN, '1')
+  } catch {
+    // Nothing to do.
+  }
+}
+
+/* ---------------- The Hoje card and the present ---------------- */
+
+/** Whether the lobby shows Natal's card today: counting down, open, or in the grace (the chalet's late presents). */
+export const natalLobbyShows = () => {
+  const standing = natalToday()
+  return standing === 'teaser' || standing === 'open' || standing === 'grace'
+}
+
+const dot = () => h('em', { class: 'arc-badge natal-dot', 'aria-hidden': 'true' }, '!')
+
+/**
+ * The lobby's Natal card: the countdown's while it counts down (`natalCard`);
+ * from the opening day on, the event's, under a bow: today's line (a present
+ * waiting, the Christmas Night, the days left), a dot when a present waits
+ * and the community tree's stage in pips beside its name.
+ */
+export const natalLobbyCard = () => {
+  if (natalToday() === 'teaser') return natalCard()
+  const w = decorWords()
+  const name = teaserWords().name
+  const day = brasiliaDay(today())
+  const state = natalCardState()
+  const left = christmasDaysLeft(day)
+  const line = state.gift ? w.card.gift : isChristmasNight(day) ? w.card.night : left !== null ? w.card.daysLeft(left) : w.card.grace
+  const pips = state.goal && h('span', { class: 'natal-pips', 'aria-hidden': 'true' }, ...Array.from({ length: TREE_STAGES }, (_, i) => h('i', { class: i < state.goal!.stage ? 'on' : '' })))
+  const el = h(
+    'button',
+    { class: 'arc-card lobby-day natal natal-open', type: 'button' },
+    h('span', { class: 'lobby-day-icon' }, h('img', { class: 'lobby-natal-face', src: portraitUrl(SLEIGH_KEEPER.dex), alt: '' })),
+    h('span', { class: 'lobby-day-text' }, h('b', {}, h('span', { class: 'natal-name' }, name), pips), h('small', {}, line)),
+    state.gift ? dot() : null,
+  )
+  el.setAttribute('aria-label', [`${name}: ${line}`, ...(state.goal ? [w.card.goal(state.goal.stage, TREE_STAGES)] : [])].join('. '))
+  return el
+}
+
+/**
+ * The present beside the lobby's Pokémon (its art is drawn with the cast,
+ * `castPainter`): the countdown's with its opening day, then the one left at
+ * the door, tagged with who it's for (the account's @handle; a guest's says
+ * "for you") and a dot when today's present waits. Null outside the event.
+ */
+export const natalPresent = () => {
+  const standing = natalToday()
+  if (standing === 'teaser') return presentButton()
+  if (standing !== 'open' && standing !== 'grace') return null
+  const w = decorWords()
+  const handle = accountHandle()
+  return h(
+    'button',
+    { class: 'lobby-present natal-door', type: 'button', hidden: true, 'aria-label': w.present.label },
+    h('span', { class: 'lobby-present-tag' }, handle ? w.present.to(`@${handle}`) : w.present.you),
+    natalCardState().gift ? dot() : null,
+  )
+}
+
+/* ---------------- The title and the lobby dressed ---------------- */
+
+let styled = false
+
+/** Hands the CSS the decoration's pictures (drawn in code, `render/natalDecorArt.ts`), once. */
+const style = () => {
+  if (styled) return
+  styled = true
+  const root = document.documentElement.style
+  root.setProperty('--natal-cap', `url(${snowCapUrl()})`)
+  root.setProperty('--natal-lights', `url(${lightsTileUrl()})`)
+  root.setProperty('--natal-frame-a', `url(${bulbFrameUrl(0)})`)
+  root.setProperty('--natal-frame-b', `url(${bulbFrameUrl(1)})`)
+  root.setProperty('--natal-bow', `url(${bowUrl()})`)
+  root.setProperty('--natal-cap-end', `${SNOW_CAP.end}`)
+  root.setProperty('--natal-cap-h', `${SNOW_CAP.h}`)
+  root.setProperty('--natal-cap-lap', `${SNOW_CAP.lap}`)
+  root.setProperty('--natal-lights-w', `${LIGHTS_TILE.w}`)
+  root.setProperty('--natal-lights-h', `${LIGHTS_TILE.h}`)
+  root.setProperty('--natal-frame-cell', `${BULB_FRAME.cell}`)
+  root.setProperty('--natal-bow-w', `${BOW_SIZE.w}`)
+  root.setProperty('--natal-bow-h', `${BOW_SIZE.h}`)
+}
+
+/**
+ * Dresses the title's screen for today (`el` is the `.title-home`): from the
+ * opening day through the grace, snow on the lobby's cards, the string of
+ * lights across the top and the bulbs round "press start" (`natalLobby.css`,
+ * under `.natal-lobby`). The string is its own layer under the lobby's
+ * blocks, so it never covers a button nor takes a tap. Nothing outside the
+ * winter.
+ */
+export const natalDress = (el: HTMLElement) => {
+  if (!isWinterDay(brasiliaDay(today()))) return
+  style()
+  el.classList.add('natal-lobby')
+  el.prepend(h('div', { class: 'natal-lights', 'aria-hidden': 'true' }))
+}
+
+/** Which logo the title wears today: Natal's (a hat, snow and a garland) from the opening day through the grace. */
+export const natalLogo = () => isWinterDay(brasiliaDay(today()))
+
+/* ---------------- The meadow ---------------- */
 
 /** The meadow's dress for today, worked out once a minute (it's asked every menu frame). */
 let dress: { minute: number; winter: boolean; depth: number; night: boolean } = { minute: -1, winter: false, depth: 0, night: false }
@@ -38,12 +220,14 @@ export const dressMeadow = (scene: TitleScene) => {
   }
   const night = held.night ?? dress.night
   winterLook.on = dress.winter
+  winterLook.depth = dress.depth
   if (!dress.winter) scene.winter = null
   else scene.winter = scene.winter ? tuneWinter(scene.winter, dress.depth, night, natalTreeStage()) : createWinter(scene.home, placesOf(scene), dress.depth, night, natalTreeStage())
 }
 
-/** The meadow's places, which no pine or snowman stands in: the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt (world px). */
-const placesOf = ({ plaza, dojo, stadium }: TitleScene) => [
+/** The meadow's places, which no pine or snowman stands in: the sleigh stop, the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt (world px). */
+const placesOf = ({ plaza, dojo, stadium, sleigh }: TitleScene) => [
+  { x: sleigh.x + 20, y: sleigh.y + 8, rx: 150, ry: 80 },
   { x: plaza.x + OVAL.x, y: plaza.y + OVAL.y - 50, rx: OVAL.rx + 60, ry: OVAL.ry + 130 },
   { x: dojo.x, y: dojo.y - 20, rx: 200, ry: 170 },
   { x: stadium.x, y: stadium.y - 30, rx: 170, ry: 150 },
@@ -52,14 +236,23 @@ const placesOf = ({ plaza, dojo, stadium }: TitleScene) => [
 /* ---------------- Dev ---------------- */
 
 /**
- * `ps.natalDecor` (dev builds): `('stage', 3)` holds the lobby's tree at a
- * stage of the community goal, 0 to 5, `('night', true)` the Christmas Night
- * (the aurora, the sleigh crossing) on any winter day, `('reset')` lets go of
- * both, and no argument prints what's held. Pair with `ps.natal('2026-12-12')`.
+ * `ps.natalDecor` (dev builds), with `ps.natal('2026-12-12')` setting the
+ * day: `('stage', 3)` holds the community tree at a stage, 0 to 5 (the tree
+ * on the meadow and the card's pips), `('gift', true)` the dot of a present
+ * waiting, `('night', true)` the Christmas Night (the aurora, the sleigh
+ * crossing) on any winter day, `('sleigh')` goes to the Parada do trenó,
+ * `('intro')` shows the title's intro again, `('reset')` lets go of what's
+ * held, and no argument prints it. `rebuild` shows the lobby again.
  */
-export const natalDecorDev = (what?: 'stage' | 'night' | 'reset', value?: number | boolean) => {
-  if (what === 'stage') held.stage = typeof value === 'number' ? (Math.max(0, Math.min(5, Math.round(value))) as TreeStage) : null
-  if (what === 'night') held.night = typeof value === 'boolean' ? value : null
-  if (what === 'reset') held.stage = held.night = null
-  return { ...held, stage: natalTreeStage() }
-}
+export const natalDecorDev =
+  (rebuild: (opts?: { intro?: boolean; shop?: 'sleigh' }) => void) =>
+  (what?: 'stage' | 'gift' | 'night' | 'sleigh' | 'intro' | 'reset', value?: number | boolean) => {
+    if (what === 'stage') held.stage = typeof value === 'number' ? (Math.max(0, Math.min(TREE_STAGES, Math.round(value))) as TreeStage) : null
+    if (what === 'gift') held.gift = typeof value === 'boolean' ? value : null
+    if (what === 'night') held.night = typeof value === 'boolean' ? value : null
+    if (what === 'reset') held.stage = held.night = held.gift = null
+    if (what === 'sleigh') rebuild({ shop: 'sleigh' })
+    else if (what === 'intro') rebuild({ intro: true })
+    else if (what !== undefined) rebuild()
+    return { ...held, shown: natalCardState() }
+  }
