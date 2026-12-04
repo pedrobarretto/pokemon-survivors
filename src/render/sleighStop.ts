@@ -36,8 +36,8 @@ const SPOTS = {
     { x: -58, y: 16, wrap: 'green' },
     { x: -50, y: 24, wrap: 'red' },
     { x: -66, y: 26, wrap: 'blue' },
-  ],
-} as const satisfies Record<string, unknown> & { presents: readonly { x: number; y: number; wrap: Wrap }[] }
+  ] satisfies readonly { x: number; y: number; wrap: Wrap }[],
+} as const
 
 /** The packed snow the stop stands on, and the two tracks its runners left, off to the east. */
 const PAD = { x: 0, y: 18, rx: 98, ry: 30 } as const
