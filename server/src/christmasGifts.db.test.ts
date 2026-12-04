@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { CHALET_BOXES, CHALET_PRIZES, GOLDEN_BOX } from '../../src/data/chaletGifts'
+import { brasiliaDay } from '../../src/game/day'
 import { chaletStore } from './christmasGifts'
 import type { Sql } from './db'
+import { applyDeeds } from './realmDeeds'
 import { ownTestDatabase } from './testDatabase'
 
 /**
@@ -27,11 +29,11 @@ describe.skipIf(!url)("Natal 2026's chalet (Postgres)", () => {
     const { connect, migrate } = await import('./db')
     sql = connect(await ownTestDatabase(url!, 'natal_chalet'), 4)
     await migrate(sql, new URL('../migrations/', import.meta.url))
-    chalet = chaletStore(sql, { now: () => clock, deed: async (_tx, userId, deed) => void deeds.push(`${userId}:${deed}`) })
+    chalet = chaletStore(sql, { now: () => clock, earn: async (userId, earned) => void deeds.push(...[...earned].map(([deed, n]) => `${userId}:${deed}${n === 1 ? '' : `×${n}`}`)) })
   })
 
   beforeEach(async () => {
-    await sql`truncate christmas_gifts, gem_ledger, gifts, users cascade`
+    await sql`truncate christmas_gifts, gem_ledger, gifts, furniture_owned, realm_deeds, realm_stamps, users cascade`
     deeds.length = 0
     clock = noon('2026-12-12')
   })
@@ -114,6 +116,54 @@ describe.skipIf(!url)("Natal 2026's chalet (Postgres)", () => {
     const [u] = await sql<{ gems: number }[]>`select gems from users where id = 'ash'`
     expect(u?.gems).toBe(prize.amount)
     expect(await sql`select reason, amount from gem_ledger where user_id = 'ash'`).toEqual([{ reason: 'grant', amount: prize.amount }])
+  })
+
+  it("gives the base's piece and the plush as furniture of the account, once each, with no gift to land", async () => {
+    await user('ash')
+    const pieces = CHALET_BOXES.flatMap((box) => {
+      const prize = CHALET_PRIZES[box].prize
+      return prize.kind === 'furniture' ? [{ box, id: prize.id }] : []
+    })
+    expect(pieces.map((p) => p.id)).toEqual(['xmasGifts', 'plush:xmasDelibird'])
+    for (const [i, { box }] of pieces.entries()) {
+      clock = noon(`2026-12-${12 + i}`)
+      const got = await chalet.open('ash', box)
+      if (!got.ok) throw new Error(got.error)
+      expect(got.gift).toBeNull()
+      expect(got.gems).toBeNull()
+      expect(await chalet.open('ash', box)).toEqual({ ok: false, error: 'opened' })
+    }
+    expect(await sql`select furniture, source, count from furniture_owned where user_id = 'ash' order by furniture`).toEqual([
+      { furniture: 'plush:xmasDelibird', source: 'gift', count: 1 },
+      { furniture: 'xmasGifts', source: 'gift', count: 1 },
+    ])
+    expect(await gifts('ash')).toEqual([])
+    expect(deeds).toEqual(['ash:natal:gift', 'ash:natal:gift'])
+  })
+
+  it('adds the piece to one the account already had as a gift', async () => {
+    await user('ash')
+    await sql`insert into furniture_owned (user_id, furniture, source, count) values ('ash', 'xmasGifts', 'gift', 1)`
+    expect((await chalet.open('ash', 'b12')).ok).toBe(true)
+    expect(await sql`select count from furniture_owned where user_id = 'ash' and furniture = 'xmasGifts'`).toEqual([{ count: 2 }])
+  })
+
+  it("earns Natal's Estampas through the Realm's deeds: the first present, the golden one, and all fourteen", async () => {
+    await user('ash')
+    const stamped = chaletStore(sql, { now: () => clock, earn: async (userId, earned) => void (await sql.begin((tx) => applyDeeds(tx, userId, earned, brasiliaDay(clock)))) })
+    const stamps = async () => (await sql<{ stamp: string }[]>`select stamp from realm_stamps where user_id = 'ash' order by stamp`).map((r) => r.stamp)
+    expect((await stamped.open('ash', 'b01')).ok).toBe(true)
+    expect(await stamps()).toEqual(['natalGift'])
+    // A refused call counts nothing.
+    expect((await stamped.open('ash', 'b02')).ok).toBe(false)
+    expect(await sql`select deed, count from realm_deeds where user_id = 'ash'`).toEqual([{ deed: 'natal:gift', count: 1 }])
+    for (const [i, box] of CHALET_BOXES.slice(1).entries()) {
+      clock = noon(`2026-12-${13 + i}`)
+      expect((await stamped.open('ash', box)).ok).toBe(true)
+    }
+    expect(await stamps()).toEqual(['natalAllGifts', 'natalGift'])
+    expect((await stamped.open('ash', GOLDEN_BOX)).ok).toBe(true)
+    expect(await stamps()).toEqual(['natalAllGifts', 'natalGift', 'natalGolden'])
   })
 
   it('takes two calls at once in turn: one box a day, whatever the race', async () => {
