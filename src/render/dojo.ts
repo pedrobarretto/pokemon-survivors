@@ -3,6 +3,7 @@ import { dir8, type Dir8, type Vec } from '../engine/math'
 import { blitCentered, blitPacked, context2d, createCanvas, drawable, drawLoaded, ellipse, lazy } from '../engine/pixelart'
 import { EMOTES } from './art'
 import { shadow } from './draw'
+import { snowyArt } from './natalDress'
 import type { Piece } from './plaza'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
 
@@ -28,7 +29,9 @@ export const DOJO_OFFSET = { x: -500, y: 130 } as const
 /** The hall's PNGs, by id. */
 const ART_FILES = { hall: 'dojo', post: 'dummy', banner: 'banner' } as const
 type ArtId = keyof typeof ART_FILES
-type Art = { img: HTMLImageElement; w: number; h: number }
+/** A PNG and, for the ones Natal's winter dresses, its snowy twin's URL (`render/natalDress.ts`). */
+type Art = { img: HTMLImageElement; w: number; h: number; snowy: string | null }
+const SNOWY: Partial<Record<ArtId, string>> = { hall: 'dojo-snow', banner: 'banner-snow' }
 const arts = new Map<ArtId, Art>()
 let asked = false
 
@@ -45,7 +48,8 @@ const loadDojoArt = () => {
 const loadArt = (id: ArtId) => {
   const img = new Image()
   img.src = assetUrl(`dojo/${ART_FILES[id]}.png`)
-  const landed = () => void (drawable(img) && arts.set(id, { img, w: img.width, h: img.height }))
+  const twin = SNOWY[id]
+  const landed = () => void (drawable(img) && arts.set(id, { img, w: img.width, h: img.height, snowy: twin ? assetUrl(`dojo/${twin}.png`) : null }))
   void img.decode().then(landed, landed)
 }
 
@@ -130,6 +134,8 @@ const SHADOW = 'rgba(30,40,30,0.3)'
 
 /** Draws `art` with the bottom center of its box at (x, y), screen px. */
 const put = (ctx: CanvasRenderingContext2D, art: Art, x: number, y: number) => {
+  const snowy = art.snowy && snowyArt(art.snowy)
+  if (snowy && drawLoaded(() => ctx.drawImage(snowy, Math.round(x - art.w / 2), Math.round(y - art.h)))) return
   if (lost.has(art) || drawLoaded(() => ctx.drawImage(art.img, Math.round(x - art.w / 2), Math.round(y - art.h)))) return
   // Broken after it loaded (`drawLoaded`): skipped, and loaded again once.
   lost.add(art)

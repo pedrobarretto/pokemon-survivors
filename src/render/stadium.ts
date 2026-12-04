@@ -4,6 +4,7 @@ import { dir8, type Dir8, type Vec } from '../engine/math'
 import { blitCentered, blitPacked, context2d, createCanvas, drawable, ellipse, lazy } from '../engine/pixelart'
 import { EMOTES } from './art'
 import { shadow } from './draw'
+import { snowyArt } from './natalDress'
 import type { Piece } from './plaza'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
 
@@ -211,7 +212,8 @@ export const stepStadium = (s: Stadium, partner: Vec | null) => {
 export const stadiumPieces = (s: Stadium): Piece[] => {
   const pieces: Piece[] = []
   const art = arts.get('stadium')
-  if (art) pieces.push({ y: s.y, draw: (ctx, camX, camY) => put(ctx, art.img, s.x - camX, s.y - camY) })
+  // Natal's winter draws the stadium's snowy twin, on the same canvas (`render/natalDress.ts`).
+  if (art) pieces.push({ y: s.y, draw: (ctx, camX, camY) => put(ctx, snowyArt(assetUrl('stadium/stadium-snow.png')) ?? art.img, s.x - camX, s.y - camY) })
   // The pennants fly from the rim, so they draw just after the stadium (whatever their feet's y).
   const pennants = PENNANTS()
   if (art) {

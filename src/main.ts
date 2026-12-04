@@ -233,7 +233,7 @@ import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
 import { natalScreen } from './ui/natal'
-import { dressMeadow } from './ui/natalLobby'
+import { dressMeadow, natalDecorDev } from './ui/natalLobby'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
@@ -6439,6 +6439,7 @@ if (import.meta.env.DEV) {
        * once it's opened again; `'2026-12-12'` the opening day), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
        * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
        */
+      natalDecor: natalDecorDev,
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)

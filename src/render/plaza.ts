@@ -4,6 +4,7 @@ import { blitCentered, blitPacked, canvasCache, context2d, createCanvas, drawabl
 import { EMOTES, type Emote } from './art'
 import { drawSparkles, shadow } from './draw'
 import { LANTERN_ART, lanternString, stringLanterns, type LanternKind, type LanternString } from './lanterns'
+import { snowyArt } from './natalDress'
 import { detail } from './quality'
 import { drawPokemon, loadedSprites, loadSpecies, type SpeciesSprites } from './sprites'
 import { meadowPath, meadowPathRgb } from './world'
@@ -122,6 +123,9 @@ type ArtId = keyof typeof ART_FILES
 const ART_IDS = Object.keys(ART_FILES) as ArtId[]
 const artFile = (id: ArtId) => assetUrl(`shop/${ART_FILES[id]}.png`)
 
+/** The PNGs Natal's winter dresses: each has a snowy twin beside it, `<file>-snow.png`, on the same canvas (`render/natalDress.ts`). */
+const SNOWY: ReadonlySet<ArtId> = new Set(['lv1', 'lv2', 'lv3', 'lv4', 'lv5', 'boutique', 'carpentry', 'bed', 'lantern', 'flowers', 'bench', 'bench-w', 'board', 'crates'])
+
 /** The fountain's water frames for each stage (stage 2 keeps stage 1's fountain, stage 4 stage 3's). */
 const FOUNTAIN_FRAMES = {
   0: ['fountain-s0-f0', 'fountain-s0-f1', 'fountain-s0-f2'],
@@ -153,7 +157,7 @@ const BASE_ART = ART_IDS.filter((id) => !FESTIVAL_ART.has(id))
 const FESTIVAL_IDS = [...FESTIVAL_ART]
 
 /** A loaded PNG and the box of its painted pixels, so pieces stand on their real feet whatever padding the image has. */
-type Art = { img: HTMLImageElement; minX: number; minY: number; maxY: number; w: number; h: number }
+type Art = { img: HTMLImageElement; minX: number; minY: number; maxY: number; w: number; h: number; snowy?: string }
 const arts = new Map<ArtId, Art>()
 let loading = false
 
@@ -189,7 +193,7 @@ const loadArt = (ids: Iterable<ArtId>, tries = ART_TRIES) => {
     const img = new Image()
     img.src = artFile(id)
     const landed = () => {
-      if (drawable(img)) arts.set(id, measure(img))
+      if (drawable(img)) arts.set(id, SNOWY.has(id) ? { ...measure(img), snowy: assetUrl(`shop/${ART_FILES[id]}-snow.png`) } : measure(img))
       else if (tries > 1) setTimeout(() => loadArt([id], tries - 1), ART_RETRY_MS)
     }
     void img.decode().then(landed, landed)
@@ -222,6 +226,9 @@ const lost = new WeakSet<Art>()
 
 /** Draws `art` through `draw`; a broken one is skipped and loaded again, once. */
 const drawArt = (art: Art, draw: (img: HTMLImageElement) => void) => {
+  // Natal's winter: the snowy twin stands in, measured as the plain one.
+  const snowy = art.snowy && snowyArt(art.snowy)
+  if (snowy && drawLoaded(() => draw(snowy))) return
   if (lost.has(art) || drawLoaded(() => draw(art.img))) return
   lost.add(art)
   const id = [...arts].find(([, a]) => a === art)?.[0]

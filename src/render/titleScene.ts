@@ -10,7 +10,7 @@ import { drawPokemon, hasShiny, loadedSprites, loadSpecies, type Dex } from './s
 import { drawGround } from './world'
 import { drawMeadowJacks, drawMeadowNight } from './halloweenArt'
 import { drawSnow } from './natalArt'
-import { drawWinterGround, drawWinterSky, type Winter } from './natalMeadow'
+import { drawWinterGround, drawWinterSky, placeWinter, stepWinter, winterBlocks, winterPieces, type Winter } from './natalMeadow'
 import {
   celebratePlaza,
   createPlaza,
@@ -82,7 +82,7 @@ type Wanderer = {
 }
 
 /** The spots of the view (world px from its top-left) a wanderer can stand on at home, worked out when `covers` or the view change. */
-type Room = { covers: readonly Cover[]; w: number; h: number; spots: Vec[] }
+type Room = { covers: readonly Cover[]; blocks: readonly Cover[]; w: number; h: number; spots: Vec[] }
 
 /** The lobby's partner: `home` at the meadow's middle, `trip` while it hops along a camera trip (`visitPlaza`) and `shop` while it stands at a counter. */
 export type Partner = {
@@ -187,15 +187,19 @@ const covered = (covers: readonly Cover[], x: number, y: number, halfW: number, 
   return false
 }
 
-const roomFor = (covers: readonly Cover[], w: number, h: number): Room => {
+/** The room `covers` leaves, less what stands on the grass at home (`standing`: Natal's tree, its pines and snowman). */
+const roomFor = (covers: readonly Cover[], w: number, h: number, standing: readonly Cover[]): Room => {
+  const blocks = standing.length > 0 ? [...covers, ...standing] : covers
   const spots: Vec[] = []
   for (let y = SPOT_BODY.tall; y <= h - 4; y += SPOT_CELL) {
     for (let x = SPOT_BODY.halfW; x <= w - SPOT_BODY.halfW; x += SPOT_CELL) {
-      if (!covered(covers, x, y, SPOT_BODY.halfW, SPOT_BODY.tall)) spots.push({ x, y })
+      if (!covered(blocks, x, y, SPOT_BODY.halfW, SPOT_BODY.tall)) spots.push({ x, y })
     }
   }
-  return { covers, w, h, spots }
+  return { covers, blocks, w, h, spots }
 }
+
+const NOTHING: readonly Cover[] = []
 
 /** The half width and height a wanderer takes up: its sprite's body, or a typical one while the sheet isn't there. */
 const bodyOf = (wd: Pick<Wanderer, 'dex' | 'shiny'>) => {
@@ -414,7 +418,7 @@ const nextLegClear = (s: TitleScene, wd: Wanderer, room: Room) => {
     if (wd.vx === 0 && wd.vy === 0) return
     const x = wd.x + wd.vx * wd.timer - s.cam.x
     const y = wd.y + wd.vy * wd.timer - s.cam.y
-    if (x > halfW && x < room.w - halfW && y > tall && y < room.h && !covered(room.covers, x, y, halfW, tall)) return
+    if (x > halfW && x < room.w - halfW && y > tall && y < room.h && !covered(room.blocks, x, y, halfW, tall)) return
   }
   wd.vx = 0
   wd.vy = 0
@@ -432,7 +436,7 @@ const freeSpot = (s: TitleScene, room: Room, species: Pick<Wanderer, 'dex' | 'sh
   const { halfW, tall } = bodyOf(species)
   for (let i = 0; i < 8 && room.spots.length > 0; i++) {
     const spot = pick(s.rng, room.spots)
-    if (!covered(room.covers, spot.x, spot.y, halfW, tall)) return { x: spot.x + s.cam.x, y: spot.y + s.cam.y }
+    if (!covered(room.blocks, spot.x, spot.y, halfW, tall)) return { x: spot.x + s.cam.x, y: spot.y + s.cam.y }
   }
   return null
 }
@@ -484,8 +488,8 @@ const spawn = (s: TitleScene, w: number, h: number, room: Room | null) => {
 /** A wanderer's step at home: stops short of what covers the grass, and one caught under it (a layout change, the way back from a trip) fades away. */
 const stepClear = (s: TitleScene, wd: Wanderer, room: Room, fromX: number, fromY: number) => {
   const { halfW, tall } = bodyOf(wd)
-  if (!covered(room.covers, wd.x - s.cam.x, wd.y - s.cam.y, halfW, tall)) return
-  if (covered(room.covers, fromX - s.cam.x, fromY - s.cam.y, halfW, tall)) wd.goneAt = s.time
+  if (!covered(room.blocks, wd.x - s.cam.x, wd.y - s.cam.y, halfW, tall)) return
+  if (covered(room.blocks, fromX - s.cam.x, fromY - s.cam.y, halfW, tall)) wd.goneAt = s.time
   else {
     wd.x = fromX
     wd.y = fromY
@@ -502,7 +506,9 @@ const stepClear = (s: TitleScene, wd: Wanderer, room: Room, fromX: number, fromY
  */
 export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, covers?: readonly Cover[]) => {
   s.time += dt
-  if (covers && (s.room?.covers !== covers || s.room.w !== w || s.room.h !== h)) s.room = roomFor(covers, w, h)
+  // Natal's winter stands its pieces on the grass the lobby leaves free; the wild keep clear of them too.
+  if (s.winter && placeWinter(s.winter, covers ?? null, w, h, restCam(s, 'home', w, h), s.time)) s.room = null
+  if (covers && (s.room?.covers !== covers || s.room.w !== w || s.room.h !== h)) s.room = roomFor(covers, w, h, s.winter ? winterBlocks(s.winter, restCam(s, 'home', w, h)) : NOTHING)
   const room = covers ? s.room : null
   const p = s.partner
   if (!s.placed) {
@@ -555,6 +561,7 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
     pushOutStadium(s.stadium, wd)
     if (room) stepClear(s, wd, room, fromX, fromY)
   }
+  if (s.winter) stepWinter(s.winter, s.wanderers, s.time)
   const ahead = s.trip && restCam(s, s.trip.to, w, h)
   retain(s.wanderers, (wd) => (wd.goneAt === null || s.time - wd.goneAt < FADE_OUT) && (near(wd.x, wd.y, cam, w, h) || (ahead !== null && near(wd.x, wd.y, ahead, w, h))))
   retain(s.puffs, (puff) => s.time - puff.at < PUFF_TIME)
@@ -588,7 +595,7 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   const camX = Math.round(s.cam.x)
   const camY = Math.round(s.cam.y)
   drawGround(ctx, camX, camY, w, h)
-  if (s.winter) drawWinterGround(ctx, s.winter, camX, camY, w, h)
+  if (s.winter) drawWinterGround(ctx, s.winter, camX, camY, w, h, s.time)
   drawPlazaGround(ctx, s.plaza, camX, camY, w, h)
   drawDojoGround(ctx, s.dojo, camX, camY, w, h)
   drawStadiumGround(ctx, s.stadium, camX, camY, w, h)
@@ -632,6 +639,7 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   for (const piece of plazaPieces(s.plaza)) pending.push(piece)
   for (const piece of dojoPieces(s.dojo)) pending.push(piece)
   for (const piece of stadiumPieces(s.stadium)) pending.push(piece)
+  if (s.winter) for (const piece of winterPieces(s.winter, camX, camY, w, h)) pending.push(piece)
   pending.sort(byFeet)
   let next = 0
   const flush = (y: number) => {
@@ -657,5 +665,5 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   drawPlazaDusk(ctx, s.plaza, camX, camY, w, h, s.time)
   if (s.haunted) drawMeadowNight(ctx, camX, camY, w, h, s.time)
   if (s.snow) drawSnow(ctx, w, h, s.time)
-  if (s.winter) drawWinterSky(ctx, s.winter, w, h, s.time)
+  if (s.winter) drawWinterSky(ctx, s.winter, camX, camY, w, h, s.time)
 }

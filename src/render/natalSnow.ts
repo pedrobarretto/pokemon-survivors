@@ -67,7 +67,7 @@ const CHUNK = 256
 const STEP = 4
 const LATTICE = CHUNK / STEP + 3
 /** How far outside the drift (in lie) loose flakes still dust the grass. */
-const DUST = 0.075
+const DUST = 0.045
 
 const rgb = (hex: string): Rgb => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
 
@@ -149,7 +149,7 @@ const buildChunk = (look: SnowLook, cx: number, cy: number, canvas: HTMLCanvasEl
           const shades = noise(wx, wy, 88, SEED + 3) > 0.56 ? HOLLOW : FIELD
           c = shades[r < 0.7 ? 0 : r < 0.9 ? 1 : 2]!
         }
-      } else if (f > -DUST && r < (1 + f / DUST) * 0.42) c = FLAKE
+      } else if (f > -DUST && r < (1 + f / DUST) * 0.3) c = FLAKE
       const i = (y * CHUNK + x) * 4
       if (c) {
         data[i] = c[0]
