@@ -1,9 +1,10 @@
-import { LOBBY_ROTATION, pickLobbyTheme, type LobbyClock, type LobbyPick } from './data/lobbyMusic'
+import { CHRISTMAS_ROTATION } from './data/christmasMusic'
+import { LOBBY_ROTATION, pickLobbyTheme, type LobbyClock, type LobbyNatal, type LobbyPick } from './data/lobbyMusic'
 import { THEMES, type ThemeId } from './data/music'
 import { parseTrack } from './engine/score'
 import { festivalDay } from './festival'
 import { festivalOn } from './game/festival'
-import { halloweenToday, today } from './ui/save'
+import { halloweenToday, natalToday, today } from './ui/save'
 
 /**
  * Which theme the lobby and the menus play (the results screens too). The
@@ -21,9 +22,15 @@ const loopMs = (id: ThemeId) => (parseTrack(THEMES[id].tracks.lead).length * 15_
 /** The device's local day, counted from the epoch. */
 const localDay = (d: Date) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / 86_400_000)
 
+/** Where today stands to Natal 2026 for the music (`natalToday`, the Brasília day on the missions' clock). */
+const natalNow = (): LobbyNatal => {
+  const standing = natalToday()
+  return standing === 'teaser' || standing === 'open' || standing === 'grace' ? standing : null
+}
+
 const clockNow = (visit: number): LobbyClock => {
   const now = today()
-  return { hour: now.getHours(), day: localDay(now), visit, festival: festivalOn(festivalDay()) !== null, halloween: halloweenToday() }
+  return { hour: now.getHours(), day: localDay(now), visit, festival: festivalOn(festivalDay()) !== null, halloween: halloweenToday(), natal: natalNow() }
 }
 
 let held: (LobbyPick & { until: number }) | null = null
@@ -54,5 +61,5 @@ export const leaveLobby = () => {
 export const devLobbyTheme = (id?: ThemeId | null) => {
   if (id !== undefined) devTheme = id !== null && id in THEMES ? id : null
   const clock = clockNow(visits)
-  return { playing: devTheme ?? held?.theme ?? null, dev: devTheme, held, next: pickLobbyTheme(clock), clock, rotation: LOBBY_ROTATION }
+  return { playing: devTheme ?? held?.theme ?? null, dev: devTheme, held, next: pickLobbyTheme(clock), clock, rotation: clock.natal === 'open' || clock.natal === 'grace' ? CHRISTMAS_ROTATION : LOBBY_ROTATION }
 }
