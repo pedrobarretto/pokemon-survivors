@@ -10,6 +10,7 @@ import { createWinter, tuneWinter, type TreeStage } from '../render/natalMeadow'
 import { OVAL } from '../render/plaza'
 import { SLEIGH_KEEPER } from '../render/sleighStop'
 import { portraitUrl } from '../render/sprites'
+import { onPresentGoal, presentGoalStage } from '../presentGoal'
 import type { TitleScene } from '../render/titleScene'
 import { emotionUrl, type Speaker } from './dialogue'
 import { h } from './dom'
@@ -49,10 +50,14 @@ export type NatalCardState = { gift: boolean; goal: { stage: TreeStage } | null 
 const giftFeed = (): boolean => chaletGiftWaits()
 
 /**
- * The community goal's stage, 0 to `TREE_STAGES`; null hides it. Neutral
- * until the economy's front (WAV-255) answers here from the goal it reads.
+ * The community goal's stage, 0 to `TREE_STAGES`; null hides it: the Meta da
+ * comunidade's, as the API last counted it (`src/presentGoal.ts`), null
+ * before its first answer.
  */
-const goalFeed = (): NatalCardState['goal'] => null
+const goalFeed = (): NatalCardState['goal'] => {
+  const stage = presentGoalStage()
+  return stage === null ? null : { stage: Math.max(0, Math.min(TREE_STAGES, stage)) as TreeStage }
+}
 
 /** What the dev console holds whatever the day and the feeds say (`ps.natalDecor`); null follows them. */
 const held: { stage: TreeStage | null; night: boolean | null; gift: boolean | null; fly: boolean } = { stage: null, night: null, gift: null, fly: false }
@@ -130,6 +135,14 @@ export const natalLobbyCard = () => {
   if (natalToday() === 'teaser') return natalCard()
   // The hook's funnel starts here: the lobby showed the way to the chalet (once per device).
   chaletStep('card')
+  const el = fillNatalCard(h('button', { class: 'arc-card lobby-day natal natal-open', type: 'button' }))
+  // The pips follow the goal as the API answers, in place (the lobby keeps the same button).
+  const off = onPresentGoal(() => (el.isConnected ? fillNatalCard(el) : off()))
+  return el
+}
+
+/** Lays the open event's card out from today's state, in place. */
+const fillNatalCard = (el: HTMLButtonElement) => {
   const w = decorWords()
   const name = teaserWords().name
   const day = brasiliaDay(today())
@@ -137,12 +150,10 @@ export const natalLobbyCard = () => {
   const left = christmasDaysLeft(day)
   const line = state.gift ? w.card.gift : isChristmasNight(day) ? w.card.night : left !== null ? w.card.daysLeft(left) : w.card.grace
   const pips = state.goal && h('span', { class: 'natal-pips', 'aria-hidden': 'true' }, ...Array.from({ length: TREE_STAGES }, (_, i) => h('i', { class: i < state.goal!.stage ? 'on' : '' })))
-  const el = h(
-    'button',
-    { class: 'arc-card lobby-day natal natal-open', type: 'button' },
+  el.replaceChildren(
     h('span', { class: 'lobby-day-icon' }, h('img', { class: 'lobby-natal-face', src: portraitUrl(SLEIGH_KEEPER.dex), alt: '' })),
     h('span', { class: 'lobby-day-text' }, h('b', {}, h('span', { class: 'natal-name' }, name), pips), h('small', {}, line)),
-    state.gift ? dot() : null,
+    ...(state.gift ? [dot()] : []),
   )
   el.setAttribute('aria-label', [`${name}: ${line}`, ...(state.goal ? [w.card.goal(state.goal.stage, TREE_STAGES)] : [])].join('. '))
   return el

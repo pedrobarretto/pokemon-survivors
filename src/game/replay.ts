@@ -310,8 +310,8 @@ export const parseReplay = (raw: unknown): Replay | null => {
  */
 export const runRoster = (seed: number, outbreak: EnemyId | null, halloween: boolean, legend = false, christmas: DayKey | null = null) =>
   legend
-    ? withWinter(withHaunts(drawRoster(createRng(seed), LEGEND_HORDE), halloween, seed, true), christmas, true)
-    : withOutbreak(withWinter(withHaunts(drawRoster(createRng(seed)), halloween, seed), christmas), outbreak)
+    ? withWinter(withHaunts(drawRoster(createRng(seed), LEGEND_HORDE), halloween, seed, true), christmas, seed, true)
+    : withOutbreak(withWinter(withHaunts(drawRoster(createRng(seed)), halloween, seed), christmas, seed), outbreak)
 
 /** A fresh run from a replay's start, exactly as the shell creates it: it opens on the opening draft. */
 export const startGame = (start: ReplayStart, view: Game['view'] = { ...start.view }) =>

@@ -1,6 +1,7 @@
 import * as dm from '../engine/dmath'
 import type { EnemyId } from './enemies'
 import { HALLOWEEN } from './halloween'
+import { surpriseWave, WINTER_BOSS } from './winterBosses'
 import type { Tier } from './roster'
 
 /**
@@ -165,14 +166,22 @@ export const bossOf = (e: BossEvent, trio: TrioId, mythical: Mythical): EnemyId 
 export const nightCandidates = (e: BossEvent): readonly EnemyId[] =>
   'enemy' in e ? ((HALLOWEEN.bosses as Partial<Record<EnemyId, readonly EnemyId[]>>)[e.enemy] ?? []) : []
 
+/** Natal 2026's winter bosses that may take a boss event's slot in a Christmas run from the event's second week on (`WINTER_BOSS.pools`). */
+export const winterCandidates = (e: BossEvent): readonly EnemyId[] =>
+  'enemy' in e ? ((WINTER_BOSS.pools as Partial<Record<EnemyId, readonly EnemyId[]>>)[e.enemy] ?? []) : []
+
 /** `bossWaveAt` by species, worked out once: the boss system asks it of every foe on every tick. */
 const waveOfBoss = new Map<EnemyId, number | null>()
 
-/** When the wave a boss belongs to arrives (its scheduled event, a night boss's slot included), or null for bosses off the schedule (rifts, Arceus). */
+/**
+ * When the wave a boss belongs to arrives (its scheduled event, a night
+ * boss's or a winter boss's slot included; the wave a Christmas run's surprise
+ * boss counts as, `surpriseWave`), or null for bosses off the schedule (rifts, Arceus).
+ */
 export const bossWaveAt = (enemy: EnemyId) => {
   let at = waveOfBoss.get(enemy)
   if (at === undefined) {
-    at = EVENTS.find((e) => e.kind === 'boss' && (bossCandidates(e).includes(enemy) || nightCandidates(e).includes(enemy)))?.at ?? null
+    at = EVENTS.find((e) => e.kind === 'boss' && (bossCandidates(e).includes(enemy) || nightCandidates(e).includes(enemy) || winterCandidates(e).includes(enemy)))?.at ?? surpriseWave(enemy)
     waveOfBoss.set(enemy, at)
   }
   return at

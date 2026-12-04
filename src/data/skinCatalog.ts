@@ -1,3 +1,4 @@
+import { XMAS_SALE } from './christmasLooks'
 import type { CosmeticBase } from './cosmetics'
 
 /**
@@ -20,17 +21,25 @@ export const SKIN_LAUNCH = '2026-11-05'
 /** How many days the seasons' launch offers (`SKIN_BUNDLES`, `days`) stay on sale from `SKIN_LAUNCH`. */
 export const SKIN_OFFER_DAYS = 14
 
-/** The seasonal series: each 3-stage and 2-stage grass line wears all three. */
+/**
+ * The series: the seasons (each 3-stage and 2-stage grass line wears sakura,
+ * autumn and winter) and Natal 2026's `christmas`, whose skins go on sale as
+ * the event opens (`CHRISTMAS.from`).
+ */
 export const SEASONS = ['sakura', 'autumn', 'winter'] as const
 
-export type Season = (typeof SEASONS)[number]
+/** A skin's series: one of the grass lines' seasons, or an event's collection (`christmas`: Natal 2026's, on sale from the event's opening). */
+export type Season = (typeof SEASONS)[number] | 'christmas'
+
+/** A skin's series (`Season`, the event's included). */
+export type SkinSeries = Season
 
 /**
  * `line`: the evolution line it dresses, by its first stage's `PlayableId`
  * (the look's one-skin-per-line key); `dexes`: the stages it covers;
  * `season`: its series, for the bundles.
  */
-export type SkinDef = CosmeticBase & { slot: 'skin'; line: string; dexes: readonly number[]; season?: Season }
+export type SkinDef = CosmeticBase & { slot: 'skin'; line: string; dexes: readonly number[]; season?: SkinSeries }
 
 const at = { slot: 'skin', from: SKIN_LAUNCH } as const
 
@@ -49,8 +58,18 @@ export const SKINS = {
   rayquazaCelestial: { ...at, rarity: 'epic', line: 'rayquaza', dexes: [384] },
   groudonObsidian: { ...at, rarity: 'epic', line: 'groudon', dexes: [383] },
 
+  /* ---------- Natal 2026: on sale with the Christmas collection (`XMAS_SALE`), back next Christmas ---------- */
+  /** Santa's hat, open red coat with white fur trim and the belt for Snorlax; the hat and a little jacket for Munchlax. */
+  snorlaxSanta: { slot: 'skin', rarity: 'epic', price: 750, line: 'munchlax', dexes: [446, 143], season: 'christmas', ...XMAS_SALE },
+  /** A Santa hat between the ears and a green Christmas sweater, down to Pichu. */
+  pikachuXmas: { slot: 'skin', rarity: 'epic', price: 750, line: 'pichu', dexes: [172, 25, 26], season: 'christmas', ...XMAS_SALE },
+  /** An elf's green hat with a bell, a collar and cuffs or boots, down to Gastly. */
+  gengarElf: { slot: 'skin', rarity: 'epic', price: 750, line: 'gastly', dexes: [92, 93, 94], season: 'christmas', ...XMAS_SALE },
+
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
+  /** Natal 2026's golden present (December 25): the courier's cap and mailbag, down to Dratini. Granted by the event (`grantCosmetic` in the API). */
+  dragoniteCourier: { slot: 'skin', rarity: 'legendary', price: null, line: 'dratini', dexes: [147, 148, 149], season: 'christmas' },
 
   /* ---------- The seasons: 3-stage lines (epic) ---------- */
   bulbasaurSakura: { ...at, rarity: 'epic', line: 'bulbasaur', dexes: [1, 2, 3], season: 'sakura' },
@@ -107,10 +126,13 @@ export const skinCovers = (id: SkinId, dex: number) => (SKINS[id].dexes as reado
  */
 export type SkinBundle = { items: readonly SkinId[]; price: number; days?: number; line?: SkinLine; season?: Season }
 
+/** Whether a skin's series is one of the grass lines' seasons (not an event's collection). */
+const isSeason = (v: SkinSeries | undefined) => (SEASONS as readonly unknown[]).includes(v)
+
 const seasonsOf = (line: SkinLine) =>
   SKIN_IDS.filter((id) => {
     const def: SkinDef = SKINS[id]
-    return def.line === line && def.season !== undefined
+    return def.line === line && isSeason(def.season)
   })
 
 const lineBundle = (line: SkinLine, price: number): SkinBundle => ({ items: seasonsOf(line), price, line })

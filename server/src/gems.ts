@@ -111,6 +111,17 @@ export const vouchedLooks = async (q: Q, userIds: readonly string[]): Promise<Ma
   return new Map(rows.map((r) => [r.id, toStatus(r).look] as const))
 }
 
+/**
+ * Grants `userId` cosmetic `id` as a gift (one never sold, like an event's
+ * skin, or a prize): owned from then on, no gems moved, never locked by a
+ * refund. Once: whether this call is the one that granted it. The account's
+ * row must exist.
+ */
+export const grantCosmetic = async (q: Q, userId: string, id: CosmeticId) => {
+  const rows = await q`insert into cosmetics_owned (user_id, cosmetic, source) values (${userId}, ${id}, 'gift') on conflict do nothing returning 1`
+  return rows.length > 0
+}
+
 /** One Arena seat that played its match out, for its play gems. */
 export type PlaySeat = { userId: string; won: boolean }
 

@@ -728,7 +728,7 @@ type Spent = { ok: true; body: Record<string, unknown> } | { ok: false; error: s
  * `payload` on top of this device's revision (`base`); keeps the save it
  * brings back (`{ save, revision }`).
  */
-const spendOnce = async (path: string, payload: Record<string, unknown>, amount: number): Promise<Spent> => {
+const spendOnce = async (path: string, payload: Record<string, unknown>, amount: number, spend: (save: Save, amount: number) => Save): Promise<Spent> => {
   const link = readLink()
   const token = await sessionToken()
   if (!link || !token) return { ok: false, error: 'offline' }
@@ -745,7 +745,7 @@ const spendOnce = async (path: string, payload: Record<string, unknown>, amount:
   if (!done || !isRecord(body)) return { ok: false, error: 'offline' }
   // The stored save was this device's as of `base`: kept as is, unless the save changed meanwhile, which then spends the same ₽.
   // A write the storage refused keeps the old revision, so the next push merges the spending in (`push`).
-  if (writeSave(JSON.stringify(loadSave()) === before ? done.save : donateFrom(loadSave(), amount))) writeLink({ ...(readLink() ?? link), revision: done.revision })
+  if (writeSave(JSON.stringify(loadSave()) === before ? done.save : spend(loadSave(), amount))) writeLink({ ...(readLink() ?? link), revision: done.revision })
   savedListeners.forEach((fn) => fn())
   return { ok: true, body }
 }
@@ -755,17 +755,19 @@ const spendOnce = async (path: string, payload: Record<string, unknown>, amount:
  * donation, a piece of furniture): only the API takes ₽, from the save it
  * stores, so this syncs first (₽ that never synced can't go) and once more if
  * another device pushed in between (`stale`). The API's answer becomes the
- * local save. `guest` without an account, `offline` when it couldn't ask,
+ * local save. `spend` is what the spending does to a save that changed while
+ * the API answered: ₽ out of the wallet unless told otherwise (Natal's stall
+ * takes presents). `guest` without an account, `offline` when it couldn't ask,
  * `rate` past the route's limit, else the API's error. Never throws.
  */
-export const spendFromSave = async (path: string, payload: Record<string, unknown>, amount: number): Promise<Spent> => {
+export const spendFromSave = async (path: string, payload: Record<string, unknown>, amount: number, spend: (save: Save, amount: number) => Save = donateFrom): Promise<Spent> => {
   if (!accountsEnabled || !readLink()) return { ok: false, error: 'guest' }
   try {
     await synced()
-    const first = await spendOnce(path, payload, amount)
+    const first = await spendOnce(path, payload, amount, spend)
     if (first.ok || first.error !== 'stale') return first
     await synced()
-    return await spendOnce(path, payload, amount)
+    return await spendOnce(path, payload, amount, spend)
   } catch (err) {
     console.warn(`spending from the save (${path}) failed`, err)
     return { ok: false, error: 'offline' }

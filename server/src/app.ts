@@ -49,6 +49,7 @@ import type { SaveStore } from './db'
 import type { DiscordLink } from './discordLink'
 import type { Report, TellRevenue } from './errors'
 import type { CandyGoalStore } from './candyGoal'
+import { parseStallBuy, stallFurniturePrice, type PresentGoalStore, type StallBuyError } from './communityGoals'
 import type { DonateError, FestivalStore } from './festival'
 import type { FriendStore } from './friends'
 import type { GemStore } from './gems'
@@ -92,6 +93,7 @@ export type AppDeps = {
   festival: Pick<FestivalStore, 'status' | 'donate' | 'setPublic' | 'takeDonate' | 'takeToggle' | 'held' | 'review'>
   /** Meta da comunidade: every account's candy jar summed, toward the goal that opens Mega Darkrai. */
   candyGoal: Pick<CandyGoalStore, 'status'>
+  presentGoal: Pick<PresentGoalStore, 'status' | 'takeBuy' | 'buyFurniture'>
   /** The idea board. */
   suggestions: SuggestionStore
   /** Bug reports: stored, then posted to the community Discord's #bug-reports. */
@@ -169,6 +171,9 @@ const DONATE_ERRORS = { closed: 409, profile: 403, runs: 403, cap: 409, funds: 4
 
 /** What a furniture purchase answers when it's refused, by `BuyError`. */
 const BUY_ERRORS = { profile: 403, gems: 402, funds: 402, nosave: 409, stale: 409 } as const satisfies Record<BuyError, number>
+
+/** What a purchase of the Christmas stall's furniture answers when it's refused, by `StallBuyError`. */
+const STALL_BUY_ERRORS = { unsold: 404, closed: 409, profile: 403, nosave: 409, stale: 409, funds: 402 } as const satisfies Record<StallBuyError, number>
 
 /** What a realm report answers when it's refused: only what's about the reporter. */
 const REALM_REPORT_ERRORS = { self: 400, limit: 429 } as const
@@ -312,6 +317,12 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   null before the first): its `start` and `end` days, every festival's `pots`, its `pot` and milestones `reached`,
  *   the `top` donors by @handle (counted donations of players who show their name) and how many `donors`; the
  *   public part is cached 30 s. With a token, `me` (`FestivalMine`): ₽ given today (the cap), per festival, held, the plaque setting and the place among the festival's donors (`rank`).
+ * - `GET /present-goal`: `PresentGoal`, Natal 2026's Meta da comunidade (`game/christmasGoal.ts`): the `presents` counted over every
+ *   account (each up to the cap, banned players' left out; the highest sum ever seen, so a stage never falls back), the API's
+ *   Brasília `day` (the last stage's gift follows it) and the day each stage was `reached`. Public, cached 2 min.
+ * - `POST /christmas/stall/furniture` (auth) `{ id, base }`: one piece of furniture from Delibird's stall (`STALL_FURNITURE`) for
+ *   presents out of the stored save at revision `base`. `{ save, revision, count }`; 404 `unsold`, 409 `closed`, `nosave` or
+ *   `stale`, 403 `profile`, 402 `funds`.
  * - `POST /festival/donate` (auth) `{ amount, base }`: puts `amount` whole ₽ of the stored save in the running festival's
  *   pot, on top of revision `base`. `{ save, revision, held, today }`: the save with the ₽ moved to `spent`, for the device
  *   to keep. 400 invalid amount, 403 `profile` (no @handle) or `runs` (fewer than `FESTIVAL.minRuns` verified runs),
@@ -366,7 +377,7 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   `GET /admin/creators`: `CreatorDesk` (requests waiting, approved creators). `POST /admin/creators/:userId/approve`
  *   (the tag, and the creator title and frame as gifts), `/reject` or `/revoke`: `{ status }`, 404 `unknown`, 409 `state`.
  */
-export const createApp = ({ store, ranking, friends, gifts, verify, donate, supporters, gems, gemCheckout, festival, candyGoal, suggestions, bugReports, discord, admin, creators, moderation, arena, coop, realm, claw, safari, dig, corner, chalet, arenaReportSecret, patreon, webhooks, allowedOrigin, ping, report, revenue = () => {} }: AppDeps) => {
+export const createApp = ({ store, ranking, friends, gifts, verify, donate, supporters, gems, gemCheckout, festival, candyGoal, presentGoal, suggestions, bugReports, discord, admin, creators, moderation, arena, coop, realm, claw, safari, dig, corner, chalet, arenaReportSecret, patreon, webhooks, allowedOrigin, ping, report, revenue = () => {} }: AppDeps) => {
   // `userId` is set by `auth` or `maybeAuth` on the routes that ask who's calling; `onError` reports it.
   const app = new Hono<MaybeAuth>()
   const donations = rateLimiter(DONATION_LIMIT.count, DONATION_LIMIT.windowMs)
@@ -858,6 +869,22 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.get('/candy-goal', async (c) => {
     c.header('Cache-Control', 'public, max-age=60')
     return c.json(await candyGoal.status())
+  })
+
+  app.get('/present-goal', async (c) => {
+    c.header('Cache-Control', 'public, max-age=60')
+    return c.json(await presentGoal.status())
+  })
+
+  app.post('/christmas/stall/furniture', auth, smallBody, async (c) => {
+    const buy = parseStallBuy(await json(c))
+    if (!buy) return c.json({ error: 'expected { id, base }' }, 400)
+    const price = stallFurniturePrice(buy.id)
+    if (price === null) return c.json({ error: 'unsold' }, 404)
+    if (!presentGoal.takeBuy(c.var.userId)) return c.json({ error: 'too many buys' }, 429)
+    const bought = await presentGoal.buyFurniture(c.var.userId, buy.id, price, buy.base)
+    if (!bought.ok) return c.json({ error: bought.error }, STALL_BUY_ERRORS[bought.error])
+    return c.json({ save: bought.save, revision: bought.revision, count: bought.count })
   })
 
   app.post('/festival/donate', auth, smallBody, async (c) => {

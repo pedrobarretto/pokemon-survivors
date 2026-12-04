@@ -15,6 +15,8 @@ import { realmWinter } from '../render/realmNatalArt'
 import { drawTreeView, ORNAMENTS, ornamentsOn, ornamentUrl, TREE_VIEW } from '../render/realmNatalTree'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
+import { presentStanding } from '../game/christmasGoal'
+import { presentGoal } from '../presentGoal'
 import { natalTreeStage, TREE_STAGES } from './natalLobby'
 import { today } from './save'
 import type { Screen } from './screens'
@@ -39,11 +41,15 @@ import './realmNatal.css'
 export type TreeGoal = { stage: TreeStage; have: number | null; need: number | null }
 
 /**
- * The community goal now. Neutral until the economy's front (WAV-255) answers
- * here: the stage is the lobby's (`natalTreeStage`, which that front feeds),
- * and no numbers show. It replaces this body with what its goal reads.
+ * The community goal now: the stage is the lobby's (`natalTreeStage`, fed by
+ * the Meta da comunidade, `src/presentGoal.ts`) and the numbers are the
+ * presents the API last counted against the next stage's mark (none before
+ * its first answer, or once every stage is reached).
  */
-const goalFeed = (): TreeGoal => ({ stage: natalTreeStage(), have: null, need: null })
+const goalFeed = (): TreeGoal => {
+  const goal = presentGoal()
+  return { stage: natalTreeStage(), have: goal?.presents ?? null, need: goal ? presentStanding(goal.presents).next : null }
+}
 
 /* ---------------- Today's dress ---------------- */
 

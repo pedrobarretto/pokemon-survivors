@@ -11,6 +11,7 @@ import { ENEMIES } from '../data/enemies'
 import { BAG_ITEMS, type BagItem } from '../game/bag'
 import { bagIcon, coinIcon, eggIcon, giftIcon, medalIcon } from '../render/art'
 import { h, later, rich, setText } from './dom'
+import { natalMissionRows } from './natalMissions'
 import { researchRows } from './research'
 import { equipTitle, loadSave, outbreakToday, today } from './save'
 import { convertedEggLines, hint, type Screen } from './screens'
@@ -189,12 +190,13 @@ export const missionsScreen = (root: HTMLElement, input: Input, onClose: () => v
   const missionsTab = () => {
     resets.length = 0
     const all = missionStatus(loadSave().missions, today())
-    return MISSION_PERIODS.flatMap((period) => {
+    // Natal's missions lead on the event's days (`ui/natalMissions.ts`).
+    return [...natalMissionRows(), ...MISSION_PERIODS.flatMap((period) => {
       const left = h('span', {}, resetsIn(period))
       resets.push([left, period])
       const rows = all.filter((s) => s.period === period).map((s) => missionRow(s))
       return [h('div', { class: 'missions-head' }, h('b', {}, m[period]), left), ...rows]
-    })
+    })]
   }
 
   const achievementsTab = () => {
