@@ -3,6 +3,7 @@ import { range } from '../engine/rng'
 import { circle, lane, type ArenaShape } from '../data/arenas'
 import type { ArenaTransform } from '../data/domains'
 import { CATHEDRAL, KYUREM_DOMAIN } from '../data/domains/kyurem'
+import { onFloor } from './arenaFloor'
 import { spawnHazard } from './bosses'
 import type { DomainHooks } from './domainHooks'
 import { arenaPoint, type DomainState } from './domain'
@@ -80,8 +81,14 @@ const stalactites = (g: Game, d: DomainState, dt: number) => {
   d.memo[FALLEN] = slot(d, FALLEN) + 1
   const p = anchorPlayer(g)
   const big = slot(d, FALLEN) % FALL.bigEvery === 0
-  const x = big ? p.x + p.vx * FALL.delay : p.x + range(g.rng, -84, 84)
-  const y = big ? p.y + p.vy * FALL.delay : p.y + range(g.rng, -130, 36)
+  const arena = g.rift.arena
+  let x = big ? p.x + p.vx * FALL.delay : p.x + range(g.rng, -84, 84)
+  let y = big ? p.y + p.vy * FALL.delay : p.y + range(g.rng, -130, 36)
+  // Over the nave's floor only: one that would fall into the dark comes down on the player instead.
+  if (arena && !onFloor(arena.layout.floor, x - arena.x, y - arena.y)) {
+    x = p.x
+    y = p.y
+  }
   const r = big ? FALL.bigRadius : FALL.radius
   spawnHazard(g, { kind: 'strike', visual: 'ice', x, y, r, damage: big ? FALL.bigDamage : FALL.damage, armAt: FALL.delay, disarmAt: FALL.delay + 0.15, ttl: FALL.delay + 0.45, by: harmBy('kyurem') })
 }

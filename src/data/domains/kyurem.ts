@@ -225,9 +225,9 @@ export const KYUREM_DOMAIN: LegendDomain = {
         first: 10,
         every: 24,
         steps: [
-          { at: 0, pattern: glaciate(0, 5, 54, 1.5, 22) },
-          { at: 1.8, pattern: glaciate(0, 5, 54, 1.3, 22) },
-          { at: 3.6, pattern: glaciate(0, 5, 54, 1.2, 22) },
+          { at: 0, pattern: glaciate(0, 4, 64, 1.5, 22) },
+          { at: 1.8, pattern: glaciate(0, 4, 64, 1.3, 22) },
+          { at: 3.6, pattern: glaciate(0, 4, 64, 1.2, 22) },
         ],
       },
     },

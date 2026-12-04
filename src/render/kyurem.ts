@@ -61,31 +61,66 @@ const clipSegment = (x1: number, y1: number, x2: number, y2: number, left: numbe
   return [x1 + dx * t0, y1 + dy * t0, x1 + dx * t1, y1 + dy * t1] as const
 }
 
-/** A frozen strip: a band of pale ice with a bright rim each side and a sheen down its middle; it blinks through its last moments. */
+/** The part of segment (x1, y1)-(x2, y2) inside the circle of radius `r` at (cx, cy), or null when it misses it. */
+const chord = (x1: number, y1: number, x2: number, y2: number, cx: number, cy: number, r: number) => {
+  const dx = x2 - x1
+  const dy = y2 - y1
+  const a = dx * dx + dy * dy
+  if (a === 0) return null
+  const b = 2 * ((x1 - cx) * dx + (y1 - cy) * dy)
+  const disc = b * b - 4 * a * ((x1 - cx) * (x1 - cx) + (y1 - cy) * (y1 - cy) - r * r)
+  if (disc <= 0) return null
+  const root = Math.sqrt(disc)
+  const t0 = Math.max(0, (-b - root) / (2 * a))
+  const t1 = Math.min(1, (-b + root) / (2 * a))
+  return t0 < t1 ? ([x1 + dx * t0, y1 + dy * t0, x1 + dx * t1, y1 + dy * t1] as const) : null
+}
+
+/**
+ * A frozen strip: a band of glassy ice across the choir (never past its rim),
+ * a bright lip on one side and a shaded one on the other, a sheen down it and
+ * glints along it; it blinks through its last moments.
+ */
 const drawStrips = (ctx: Ctx, g: Game, t: number) => {
   const here = cathedral(g)
   if (!here || here.d.act !== 'battle') return
   const { x: camX, y: camY } = g.camera
   const { w, h } = g.view
-  for (const s of frozenStrips(g, here.arena, here.d)) {
+  const c = arenaPoint(here.arena, here.d, [0, 0])
+  const rim = wallRadius(here.d) - 1
+  const strips = frozenStrips(g, here.arena, here.d)
+  if (strips.length === 0) return
+  // Cut to the choir's floor: the bands end at its rim, whatever their slant.
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(Math.round(c.x), Math.round(c.y), rim, 0, TAU)
+  ctx.clip()
+  for (const s of strips) {
     if (s.left < 1.4 && Math.floor(t * 8) % 2 === 0) continue
     const m = s.half + 4
-    const seg = clipSegment(s.x1, s.y1, s.x2, s.y2, camX - m, camY - m, camX + w + m, camY + h + m)
+    const inside = chord(s.x1, s.y1, s.x2, s.y2, c.x, c.y, rim + m)
+    const seg = inside && clipSegment(inside[0], inside[1], inside[2], inside[3], camX - m, camY - m, camX + w + m, camY + h + m)
     if (!seg) continue
     const [x1, y1, x2, y2] = seg
     const len = Math.hypot(x2 - x1, y2 - y1) || 1
-    const nx = (-(y2 - y1) / len) * s.half
-    const ny = ((x2 - x1) / len) * s.half
-    ctx.globalAlpha = 0.5
-    thickLine(ctx, x1, y1, x2, y2, s.half * 2, '#cfeaf8')
-    ctx.globalAlpha = 0.9
-    thickLine(ctx, x1 + nx, y1 + ny, x2 + nx, y2 + ny, 1, '#f0faff')
-    thickLine(ctx, x1 - nx, y1 - ny, x2 - nx, y2 - ny, 1, '#8cc4e8')
-    if (!detail.lean) {
-      ctx.globalAlpha = 0.55
-      thickLine(ctx, x1 + nx * 0.3, y1 + ny * 0.3, x2 + nx * 0.3, y2 + ny * 0.3, 2, '#ffffff')
-    }
+    const ux = (x2 - x1) / len
+    const uy = (y2 - y1) / len
+    const nx = -uy * s.half
+    const ny = ux * s.half
+    ctx.globalAlpha = 0.66
+    thickLine(ctx, x1, y1, x2, y2, s.half * 2, '#a4d4f4')
+    ctx.globalAlpha = 1
+    thickLine(ctx, x1 + nx, y1 + ny, x2 + nx, y2 + ny, 1, '#f4fbff')
+    thickLine(ctx, x1 - nx, y1 - ny, x2 - nx, y2 - ny, 1, '#6ca8d8')
+    if (detail.lean) continue
+    ctx.globalAlpha = 0.7
+    thickLine(ctx, x1 + nx * 0.4, y1 + ny * 0.4, x2 + nx * 0.4, y2 + ny * 0.4, 2, '#e4f6ff')
+    // Glints sliding slowly down the band.
+    ctx.fillStyle = '#ffffff'
+    ctx.globalAlpha = 1
+    for (let along = (t * 9) % 26; along < len; along += 26) ctx.fillRect(Math.round(x1 + ux * along - nx * 0.3), Math.round(y1 + uy * along - ny * 0.3), 2, 1)
   }
+  ctx.restore()
   ctx.globalAlpha = 1
 }
 
@@ -105,21 +140,30 @@ const glacierTile = lazy(() => {
       const face = hash2(u, v, 61)
       const seam = (x + Math.floor(y * 0.5)) % 8 === 0 || y % 8 === 0
       const glint = hash2(x, y, 62) > 0.985
-      ctx.fillStyle = glint ? '#ffffff' : seam ? '#5c8cc0' : face < 0.35 ? '#8cb8e0' : face < 0.75 ? '#a4cce8' : '#c4e2f6'
+      ctx.fillStyle = glint ? '#e4f4ff' : seam ? '#2c5488' : face < 0.35 ? '#4c7cb4' : face < 0.75 ? '#5c8cc4' : '#7ca8d8'
       ctx.fillRect(x, y, 1, 1)
     }
   }
   return canvas
 })
 
-/** The teeth along the glacier's edge, three shapes: 1 the bright face, 2 the mid, 3 the shaded side. */
-const TEETH = lazy(() =>
-  [
-    ['...1...', '..112..', '..123..', '.1123..', '.1223..', '.12233.', '1122333', '1122333'],
+/** The glacier's teeth, by size: 1 the bright face, 2 the mid, 3 the shaded side. The small ones line its south edge, where the room's floor runs under them. */
+const TOOTH_ROWS = {
+  small: [
     ['..1....', '..12...', '.112...', '.1123..', '.1223..', '1122333'],
-    ['....1..', '...12..', '...123.', '..1123.', '..1223.', '.112233', '.112233', '1122333', '1122333', '1122333'],
-  ].map((rows) => art(rows, { 1: '#f4fbff', 2: '#b4d8f0', 3: '#6c9ccc' }, '#1c3c64')),
-)
+    ['...1...', '..112..', '..123..', '.1123..', '.12233.', '1122333', '1122333'],
+  ],
+  big: [
+    ['....1....', '....1....', '...112...', '...123...', '..1123...', '..1223...', '..12233..', '.112233..', '.1122333.', '.1122333.', '11222333.', '112223333', '112223333', '112223333'],
+    ['...1...', '...12..', '..112..', '..123..', '.1123..', '.12233.', '.12233.', '1122333', '1122333', '1122333'],
+    ['.....1.....', '.....1.....', '....112....', '....123....', '....123....', '...1123....', '...1223....', '...12233...', '..112233...', '..112233...', '..1222333..', '.11222333..', '.11222333..', '.112223333.', '1112223333.', '11122233333', '11122233333', '11122233333'],
+  ],
+} as const
+
+const TEETH = lazy(() => {
+  const cut = (rows: readonly string[]) => art(rows, { 1: '#f4fbff', 2: '#b4d8f0', 3: '#6c9ccc' }, '#1c3c64')
+  return { small: TOOTH_ROWS.small.map(cut), big: TOOTH_ROWS.big.map(cut) }
+})
 
 /** Whether the glacier stands now: through the walls' phase, once they started in. */
 const wallNow = (g: Game) => {
@@ -129,20 +173,25 @@ const wallNow = (g: Game) => {
   return r < WALLS.from - 0.5 ? { ...arenaPoint(here.arena, here.d, [0, 0]), r } : null
 }
 
-/** The glacier's teeth along its edge: the north half stands behind whoever is in the room (`south: false`), the south half in front. */
+/**
+ * The glacier's teeth along its edge. The north half (`south: false`) stands
+ * behind whoever is in the room: tall spikes on the ice past the edge. The
+ * south half stands in front, so its teeth are small: nothing on the floor
+ * under them is ever hidden for more than a few px.
+ */
 const drawTeeth = (ctx: Ctx, g: Game, wall: { x: number; y: number; r: number }, south: boolean) => {
-  const teeth = TEETH()
+  const teeth = south ? TEETH().small : TEETH().big
   const { x: camX, y: camY } = g.camera
   const { w, h } = g.view
-  const n = Math.max(12, Math.round((TAU * wall.r) / 8))
+  const n = Math.max(12, Math.round((TAU * wall.r) / (south ? 8 : 10)))
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU
     const sin = Math.sin(a)
     if (sin >= 0 !== south) continue
     const x = Math.round(wall.x + Math.cos(a) * (wall.r + 2))
     const y = Math.round(wall.y + sin * (wall.r + 2))
-    if (x < camX - 8 || x > camX + w + 8 || y < camY - 4 || y > camY + h + 12) continue
-    const tooth = teeth[Math.floor(hash2(i, 0, 63) * teeth.length)]!
+    if (x < camX - 10 || x > camX + w + 10 || y < camY - 4 || y > camY + h + 20) continue
+    const tooth = teeth[Math.floor(hash2(i, south ? 1 : 0, 63) * teeth.length)]!
     ctx.drawImage(tooth, x - (tooth.width >> 1), y - tooth.height + 3)
   }
 }
@@ -158,7 +207,9 @@ const drawGlacier = (ctx: Ctx, wall: { x: number; y: number; r: number }) => {
   ctx.fillStyle = pattern
   ctx.fill()
   ctx.restore()
-  blitRing(ctx, wall.r + 1, 2, '#2c5488', wall.x, wall.y)
+  // Where it meets the floor: a dark foot, then a lip of light.
+  blitRing(ctx, wall.r + 2, 2, '#1c3c64', wall.x, wall.y)
+  blitRing(ctx, wall.r, 1, '#f4fbff', wall.x, wall.y)
 }
 
 /* ---------------- Pillars ---------------- */
@@ -228,10 +279,15 @@ export const drawIcePillar = (ctx: Ctx, e: Enemy, now: number) => {
   ctx.fillRect(bx, by, Math.max(1, Math.round(bar * (1 - share))), 2)
 }
 
-/** Where a pillar is about to grow: a ring of frost on the floor, closing as its time comes. */
+/** Where a pillar is about to grow: a ring of frost on the floor, closing as its time comes; under one that stands, a gold ring pulsing: it's what to break. */
 const drawPosts = (ctx: Ctx, g: Game, t: number) => {
   const here = cathedral(g)
   if (!here) return
+  for (const e of g.enemies) {
+    if (!isIcePillar(e) || e.dying >= 0) continue
+    blitEllipse(ctx, 11, 6, 'rgba(248,216,104,0.22)', e.x, e.y)
+    blitRing(ctx, 11 + Math.round((Math.sin(t * 4 + e.id) + 1) * 1.5), 1, '#f8d868', e.x, e.y)
+  }
   pillarsGrowing(g, here.d).forEach((left, i) => {
     if (left <= 0 || left > 3) return
     const at = postAt(here.arena, here.d, i)
@@ -294,7 +350,7 @@ export const drawBlizzardVeil = (ctx: Ctx, g: Game, camX: number, camY: number, 
   const c = layer.ctx
   c.globalCompositeOperation = 'source-over'
   c.clearRect(0, 0, w, h)
-  c.fillStyle = `rgba(226,240,252,${(BLIZZARD.shade * k).toFixed(3)})`
+  c.fillStyle = `rgba(150,174,206,${(BLIZZARD.shade * k).toFixed(3)})`
   c.fillRect(0, 0, w, h)
   c.globalCompositeOperation = 'destination-out'
   const cut = (x: number, y: number, r: number) => {

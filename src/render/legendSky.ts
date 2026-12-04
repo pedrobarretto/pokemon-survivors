@@ -589,7 +589,7 @@ const blizzard: Painter = (ctx, w, h, camX, camY, t, g) => {
   }
   if (storm <= 0) return
   // Snow driven sideways, each flake a short streak along the wind.
-  const n = Math.round(((w * h) / (detail.lean ? 1500 : 620)) * storm)
+  const n = Math.round(((w * h) / (detail.lean ? 1100 : 480)) * storm)
   for (let i = 0; i < n; i++) {
     const speed = 150 + hash2(i, 3, 67) * 150
     const x = Math.round(mod(hash2(i, 1, 67) * 4096 - camX + t * speed, w + 24) - 12)
