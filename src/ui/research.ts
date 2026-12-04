@@ -5,6 +5,7 @@ import { COSMOG, COSMOG_DEX } from '../data/legendPaths'
 import { researchStatus } from '../game/seasonOneUnlocks'
 import { formatNumber, t, inLanguage } from '../i18n'
 import { MEGA_FAMILIES_B_WORDS } from '../i18n/megaFamiliesB'
+import { WINTER_FAMILIES_B_WORDS } from '../i18n/winterFamiliesB'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
 import { loadSave } from './save'
@@ -34,7 +35,8 @@ export const lockedWhere = (id: HatchlingId): string | null => {
   // The Mega families and the Safári and Game Corner wave's families say where they come from too.
   const where: Partial<Record<HatchlingId, string>> = { ...words.where, ...t().megaFamiliesWhere, ...t().scWave.where }
   const megaWhere: Partial<Record<HatchlingId, string>> = inLanguage(MEGA_FAMILIES_B_WORDS).where
-  return where[id] ?? megaWhere[id] ?? null
+  const winterWhereB: Partial<Record<HatchlingId, string>> = inLanguage(WINTER_FAMILIES_B_WORDS).where
+  return where[id] ?? megaWhere[id] ?? winterWhereB[id] ?? null
 }
 
 /** A step's line. */

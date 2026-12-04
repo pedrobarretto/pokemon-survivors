@@ -7,6 +7,11 @@ import type { MoveId } from '../game/moves'
  * hits already sound.
  */
 const CAST_SOUNDS: Partial<Record<MoveId, readonly [Sfx, number]>> = {
+  // Natal 2026's second batch of families (`game/winterKitBMoves.ts`).
+  uproar: ['moonChime', 300],
+  hail: ['frost', 300],
+  iceSpinner: ['roll', 300],
+  bodyPress: ['thud', 250],
   // Ponyta's gallop batch (`game/gallopMoves.ts`).
   highHorsepower: ['rumble', 300],
   headlongRush: ['rockBurst', 300],
