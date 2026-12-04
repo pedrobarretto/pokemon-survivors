@@ -25,12 +25,15 @@ export const SEASONS = ['sakura', 'autumn', 'winter'] as const
 
 export type Season = (typeof SEASONS)[number]
 
+/** A skin's series: a season, or an event's (Natal 2026's `christmas`, whose bundle is the event's own). */
+export type SkinSeries = Season | 'christmas'
+
 /**
  * `line`: the evolution line it dresses, by its first stage's `PlayableId`
  * (the look's one-skin-per-line key); `dexes`: the stages it covers;
  * `season`: its series, for the bundles.
  */
-export type SkinDef = CosmeticBase & { slot: 'skin'; line: string; dexes: readonly number[]; season?: Season }
+export type SkinDef = CosmeticBase & { slot: 'skin'; line: string; dexes: readonly number[]; season?: SkinSeries }
 
 const at = { slot: 'skin', from: SKIN_LAUNCH } as const
 
@@ -51,6 +54,8 @@ export const SKINS = {
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
+  /** Natal 2026's golden present (December 25): the courier's cap and mailbag, down to Dratini. Granted by the event (`grantCosmetic` in the API). */
+  dragoniteCourier: { slot: 'skin', rarity: 'legendary', price: null, line: 'dratini', dexes: [147, 148, 149], season: 'christmas' },
 
   /* ---------- The seasons: 3-stage lines (epic) ---------- */
   bulbasaurSakura: { ...at, rarity: 'epic', line: 'bulbasaur', dexes: [1, 2, 3], season: 'sakura' },
@@ -107,10 +112,12 @@ export const skinCovers = (id: SkinId, dex: number) => (SKINS[id].dexes as reado
  */
 export type SkinBundle = { items: readonly SkinId[]; price: number; days?: number; line?: SkinLine; season?: Season }
 
+const isSeason = (v: SkinSeries | undefined): v is Season => (SEASONS as readonly unknown[]).includes(v)
+
 const seasonsOf = (line: SkinLine) =>
   SKIN_IDS.filter((id) => {
     const def: SkinDef = SKINS[id]
-    return def.line === line && def.season !== undefined
+    return def.line === line && isSeason(def.season)
   })
 
 const lineBundle = (line: SkinLine, price: number): SkinBundle => ({ items: seasonsOf(line), price, line })
