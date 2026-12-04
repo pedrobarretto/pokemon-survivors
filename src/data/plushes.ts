@@ -1,5 +1,7 @@
 import { HATCHLINGS, HATCHLING_IDS, type HatchlingId } from './hatchlings'
 import { STARTERS, STARTER_IDS, type StarterId } from './starters'
+import { WINTER_FAMILY_A_IDS } from './winterFamiliesA'
+import { WINTER_FAMILY_B_IDS } from './winterFamiliesB'
 
 /**
  * The Máquina de Pelúcias' prizes (`realm/games/claw.rules.ts` rotates them):
@@ -27,10 +29,15 @@ export const XMAS_PLUSH_IDS = Object.keys(XMAS_PLUSHES) as XmasPlush[]
 
 export const isXmasPlush = (v: unknown): v is XmasPlush => typeof v === 'string' && Object.hasOwn(XMAS_PLUSHES, v)
 
-export type PlushFamily = StarterId | HatchlingId | XmasPlush
+/** Natal's own families (`game/eventFamilies.ts` shows them on its days only): none has a plush of the year's, so the machine's weeks are what they were. */
+const EVENT_ONLY: readonly string[] = [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS]
+
+type EventFamily = (typeof WINTER_FAMILY_A_IDS)[number] | (typeof WINTER_FAMILY_B_IDS)[number]
+
+export type PlushFamily = StarterId | Exclude<HatchlingId, EventFamily> | XmasPlush
 
 /** Every family that can stand in the machine the year round. */
-export const PLUSH_POOL: readonly PlushFamily[] = [...STARTER_IDS, ...HATCHLING_IDS]
+export const PLUSH_POOL: readonly PlushFamily[] = [...STARTER_IDS, ...HATCHLING_IDS].filter((id): id is StarterId | Exclude<HatchlingId, EventFamily> => !EVENT_ONLY.includes(id))
 
 /**
  * The machine's weeks (their Monday, Brasília) that hold Natal's plushes: the
@@ -51,7 +58,7 @@ export const clawPrizes = (week: string, draw: (week: string, pool: readonly Plu
 
 export type PlushPiece = `plush:${PlushFamily}`
 
-export const isPlushFamily = (v: unknown): v is PlushFamily => typeof v === 'string' && (Object.hasOwn(STARTERS, v) || Object.hasOwn(HATCHLINGS, v) || isXmasPlush(v))
+export const isPlushFamily = (v: unknown): v is PlushFamily => typeof v === 'string' && !EVENT_ONLY.includes(v) && (Object.hasOwn(STARTERS, v) || Object.hasOwn(HATCHLINGS, v) || isXmasPlush(v))
 
 /** The furniture piece a family's plush is. */
 export const plushPiece = (family: PlushFamily): PlushPiece => `plush:${family}`

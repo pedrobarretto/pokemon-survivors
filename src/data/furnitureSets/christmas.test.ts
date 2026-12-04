@@ -57,6 +57,11 @@ describe("Natal's plushes", () => {
     }
   })
 
+  it('leave the event\'s own families out of the year\'s machine', () => {
+    for (const id of ['delibird', 'stantler', 'vanillite', 'eiscue', 'chingling', 'cubchoo', 'cetoddle', 'bergmite']) expect(PLUSH_POOL as readonly string[]).not.toContain(id)
+    expect(PLUSH_POOL).toContain('snom')
+  })
+
   it('are sewn with holly, and Snom wears the hat', () => {
     expect(plushDress('xmasSnom')).toEqual({ holly: true, hat: true })
     expect(plushDress('xmasDelibird')).toEqual({ holly: true, hat: false })
