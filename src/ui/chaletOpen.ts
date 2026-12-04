@@ -139,9 +139,18 @@ export const openChaletGift = (root: HTMLElement, input: Input, opts: { box: Cha
 
   const draw = (dt: number) => {
     ctx.imageSmoothingEnabled = false
-    ctx.clearRect(0, 0, ART.w, ART.h)
-    // A warm floor of light under the box.
-    ctx.fillStyle = golden ? 'rgba(255,220,120,0.22)' : 'rgba(255,190,110,0.16)'
+    // The stage: the chalet's dusk, warm where the box stands, its boards underfoot.
+    const dusk = ctx.createRadialGradient(FLOOR.x, PRIZE_Y + 8, 6, FLOOR.x, PRIZE_Y + 8, 104)
+    dusk.addColorStop(0, golden ? '#8a5c1c' : '#7a3c30')
+    dusk.addColorStop(0.55, golden ? '#4a2c1a' : '#3a2030')
+    dusk.addColorStop(1, '#1a1226')
+    ctx.fillStyle = dusk
+    ctx.fillRect(0, 0, ART.w, ART.h)
+    ctx.fillStyle = 'rgba(20,10,8,0.35)'
+    ctx.fillRect(0, FLOOR.y + 8, ART.w, ART.h - FLOOR.y - 8)
+    ctx.fillStyle = 'rgba(255,200,130,0.10)'
+    for (let y = FLOOR.y + 8; y < ART.h; y += 8) ctx.fillRect(0, y, ART.w, 1)
+    ctx.fillStyle = golden ? 'rgba(255,220,120,0.30)' : 'rgba(255,190,110,0.24)'
     ctx.beginPath()
     ctx.ellipse(FLOOR.x, FLOOR.y + 2, 46, 9, 0, 0, Math.PI * 2)
     ctx.fill()
@@ -179,7 +188,7 @@ export const openChaletGift = (root: HTMLElement, input: Input, opts: { box: Cha
     ctx.save()
     ctx.translate(FLOOR.x, PRIZE_Y)
     ctx.rotate(clock * 0.5)
-    ctx.fillStyle = golden ? 'rgba(255,224,120,0.30)' : 'rgba(255,240,180,0.22)'
+    ctx.fillStyle = golden ? 'rgba(255,224,120,0.34)' : 'rgba(255,236,170,0.26)'
     for (let i = 0; i < 10; i++) {
       ctx.rotate((Math.PI * 2) / 10)
       ctx.beginPath()

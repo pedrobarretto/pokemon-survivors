@@ -77,12 +77,12 @@ export const CHALET_FLOOR = {
     { box: 'b11', x: 228, y: 258 },
     { box: 'b12', x: 144, y: 276 },
     { box: 'b13', x: 256, y: 276 },
-    { box: 'b14', x: 200, y: 280 },
+    { box: 'b14', x: 200, y: 276 },
   ],
   /** The present that blinks: a Ditto. */
   ditto: { x: 304, y: 206, dex: 132 },
   /** Kecleon, camouflaged against the tree. */
-  kecleon: { x: 52, y: 186, dex: 352, facing: 1 },
+  kecleon: { x: 62, y: 172, dex: 352, facing: 1 },
   /** Snorlax, asleep on the sofa. */
   snorlax: { x: 334, y: 146, dex: 143 },
 } as const satisfies { presents: readonly PresentAt[]; [k: string]: unknown }
@@ -136,7 +136,7 @@ export const CHALET_ROOM = {
     egg('cookies', F.cookies.x, F.cookies.y + 8, 15),
     egg('radio', F.radio.x, F.radio.y + 10, 15),
     egg('globe', F.globe.x - 8, F.globe.y + 8, 16),
-    egg('kecleon', F.kecleon.x - 14, F.kecleon.y + 16, 14),
+    egg('kecleon', F.tree.x - 28, F.tree.y + 4, 15),
     egg('ditto', F.ditto.x, F.ditto.y + 7, 13),
   ],
 } as const satisfies TownRoom

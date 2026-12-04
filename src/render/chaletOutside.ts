@@ -19,10 +19,10 @@ type Ctx = CanvasRenderingContext2D
 /** The picture's rows below its doorstep (the presents by the door hang lower than the walls' foot). */
 const BELOW = 4
 /** Where the chimney's mouth and the two windows are in the picture (px from its top left). */
-const CHIMNEY = { x: 31, y: 21 }
+const CHIMNEY = { x: 37, y: 12 }
 const WINDOWS = [
-  { x: 24, y: 63, w: 8, h: 12 },
-  { x: 71, y: 63, w: 8, h: 12 },
+  { x: 31, y: 68, w: 7, h: 11 },
+  { x: 80, y: 68, w: 7, h: 11 },
 ]
 
 let art: { img: HTMLImageElement; shadow: HTMLCanvasElement | null } | null = null
@@ -86,7 +86,7 @@ export const chaletOutsidePieces = (): readonly Piece[] =>
         // The fire inside, flickering through the windows.
         ctx.fillStyle = '#fff2a8'
         for (const [i, w] of WINDOWS.entries()) {
-          ctx.globalAlpha = 0.12 + 0.12 * (0.5 + 0.5 * Math.sin(time * (5 + i) + i * 2))
+          ctx.globalAlpha = 0.1 + 0.18 * (0.5 + 0.5 * Math.sin(time * (5 + i) + i * 2))
           ctx.fillRect(x + w.x, y + w.y, w.w, w.h)
         }
         ctx.globalAlpha = 1
@@ -97,7 +97,7 @@ export const chaletOutsidePieces = (): readonly Piece[] =>
           const life = (time * 0.22 + i / 5) % 1
           const size = 2 + Math.round(life * 3)
           ctx.globalAlpha = 0.55 * (1 - life)
-          ctx.fillRect(Math.round(x + CHIMNEY.x + life * 9 + Math.sin(time * 0.8 + i * 2.3) * 2 + hash2(i, 0, 71) * 2), Math.round(y + CHIMNEY.y - 2 - life * 22), size, size)
+          ctx.fillRect(Math.round(x + CHIMNEY.x + 4 + life * 10 + Math.sin(time * 0.8 + i * 2.3) * 2 + hash2(i, 0, 71) * 2), Math.round(y + CHIMNEY.y - 10 - life * 20), size, size)
         }
         ctx.globalAlpha = 1
       },

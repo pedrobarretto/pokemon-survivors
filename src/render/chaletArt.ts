@@ -486,7 +486,7 @@ export const chaletPieces = (view: ChaletView): Piece[] => {
       const shown = time - fx.kecleon < SHOWN
       const k = F.kecleon
       if (shown) drawPokemon(ctx, s, 'Idle', k.facing, time, k.x, k.y)
-      else drawPokemon(ctx, s, 'Idle', k.facing, 0, k.x, k.y, { alpha: 0.3 + 0.06 * Math.sin(time * 1.3), tint: { color: '#1f5a34', amount: 0.75 } })
+      else drawPokemon(ctx, s, 'Idle', k.facing, 0, k.x, k.y, { alpha: 0.5 + 0.08 * Math.sin(time * 1.3), tint: { color: '#1c4a2c', amount: 0.82 } })
     }),
     prop('sofa', F.sofa),
     piece(F.sofa.y + 0.5, (ctx, time) => {
@@ -629,6 +629,8 @@ export const drawChaletOverhead = (ctx: Ctx, camX: number, camY: number, time: n
 /** Where a label over a spot at `at` floats (world px, its bottom): over the piece the spot belongs to. */
 export const chaletLabelTop = (at: Point): number => {
   const near = (p: Point, r = 26) => Math.hypot(p.x - at.x, p.y - at.y) < r
+  // The door's label sits on the doormat, clear of the boxes on the rug.
+  if (at.y > F.h - 24) return F.h - 15
   if (near(F.stand, 20)) return F.stand.y - 56
   if (near(F.fireplace, 30)) return F.fireplace.y - 60
   if (near(F.sofa, 30)) return F.sofa.y - 46

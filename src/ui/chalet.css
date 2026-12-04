@@ -8,12 +8,12 @@
 
 .chalet-hud {
   position: absolute;
-  top: calc(max(8px, var(--safe-t)) + 52px);
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(max(8px, var(--safe-t)) + 56px);
+  left: max(8px, var(--safe-l));
   display: flex;
   align-items: center;
   gap: 8px;
+  width: fit-content;
   max-width: calc(100% - 16px);
   padding: 4px 12px 4px 8px;
   font-size: 18px;
@@ -70,24 +70,30 @@
 
 /* A party's bar stands in the same place on the left: the strip steps down under it. */
 .realm:has(.realm-party:not(.hidden)) .chalet-hud {
-  top: calc(max(8px, var(--safe-t)) + 92px);
+  top: calc(max(8px, var(--safe-t)) + 96px);
+}
+
+/* A phone held upright: the top is the bars' (the city, the Hora do Realm), so the strip sits over the buttons at the bottom, on the dark under the room. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .chalet-hud,
+  .realm:has(.realm-party:not(.hidden)) .chalet-hud {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(max(10px, var(--safe-b)) + 66px);
+    margin: 0 auto;
+  }
 }
 
 @media (max-height: 480px) {
   .chalet-hud {
-    top: calc(max(8px, var(--safe-t)) + 46px);
+    top: calc(max(8px, var(--safe-t)) + 60px);
     font-size: 16px;
   }
 
   .chalet-hud img {
     width: 22px;
     height: 22px;
-  }
-
-  .chalet-hud-text {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 8px;
   }
 }
 
@@ -104,15 +110,10 @@
   padding: 14px 14px 12px;
   align-items: center;
   text-align: center;
-  background:
-    radial-gradient(120% 80% at 50% 38%, rgba(255, 196, 110, 0.38), transparent 70%),
-    var(--kit-paper);
 }
 
 .dialog.chalet-open-sheet.golden {
-  background:
-    radial-gradient(120% 80% at 50% 38%, rgba(255, 224, 120, 0.6), transparent 72%),
-    var(--kit-paper);
+  border-color: #c08018;
 }
 
 .chalet-open-title {
@@ -127,6 +128,9 @@
   height: auto;
   aspect-ratio: 144 / 128;
   image-rendering: pixelated;
+  border: 3px solid var(--kit-tinta, #1b2040);
+  border-radius: 10px;
+  background: #1a1226;
 }
 
 .chalet-open-note {
@@ -200,6 +204,7 @@
 }
 
 .chalet-window-body {
+  margin-top: 16px;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -284,6 +289,7 @@
 
 .chalet-window-invite,
 .chalet-window-progress {
+  text-wrap: balance;
   display: flex;
   align-items: center;
   justify-content: center;

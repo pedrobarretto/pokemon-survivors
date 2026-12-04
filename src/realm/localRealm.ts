@@ -16,7 +16,7 @@ import {
 } from '../../relay/src/realm'
 import { COSMETIC_IDS, slotOf, type CosmeticSlot } from '../data/cosmetics'
 import { PLAYABLE_IDS } from '../data/hatchlings'
-import { BASE_ROOM, REALM_ROOMS, isTownRoomId, type Door, type Point, type Shape, type Spot, type TownRoomId } from '../data/realmMap'
+import { BASE_ROOM, REALM_ROOMS, brasiliaDayAt, isTownRoomId, openDoors, type Door, type Point, type Shape, type Spot, type TownRoomId } from '../data/realmMap'
 import { tableAt } from '../../relay/src/realmTables'
 import { isMinigameId, isTableGame } from '../data/minigames'
 import { TABLE_GAMES } from './games/tables'
@@ -356,7 +356,8 @@ export const startLocalRealm = (opts: LocalRealmOptions): LocalRealm => {
   const aim = (bot: Bot) => {
     if (!isTownRoomId(bot.room)) return
     const room = REALM_ROOMS[bot.room]
-    const doors: readonly Door[] = room.doors
+    // Only the doors whose room exists today (`ROOM_DAYS`: Natal's chalet).
+    const doors: readonly Door[] = openDoors(bot.room, brasiliaDayAt(now()))
     const from = { x: bot.x, y: bot.y }
     if (bot.arcade === 'at') step(() => message(state, bot.conn, { t: 'act', act: null }, now()))
     bot.arcade = null
