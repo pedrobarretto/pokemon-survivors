@@ -24,10 +24,11 @@ export const SKIN_OFFER_DAYS = 14
 /** The seasonal series: each 3-stage and 2-stage grass line wears all three. */
 export const SEASONS = ['sakura', 'autumn', 'winter'] as const
 
-export type Season = (typeof SEASONS)[number]
+/** A skin's series: one of the grass lines' seasons, or an event's collection (`christmas`: Natal 2026's, on sale from the event's opening). */
+export type Season = (typeof SEASONS)[number] | 'christmas'
 
-/** A skin's series: a season, or an event's (Natal 2026's `christmas`, whose bundle is the event's own). */
-export type SkinSeries = Season | 'christmas'
+/** A skin's series (`Season`, the event's included). */
+export type SkinSeries = Season
 
 /**
  * `line`: the evolution line it dresses, by its first stage's `PlayableId`
@@ -56,6 +57,8 @@ export const SKINS = {
   /* ---------- Natal 2026: on sale with the Christmas collection (`XMAS_SALE`), back next Christmas ---------- */
   /** Santa's hat, open red coat with white fur trim and the belt for Snorlax; the hat and a little jacket for Munchlax. */
   snorlaxSanta: { slot: 'skin', rarity: 'epic', price: 750, line: 'munchlax', dexes: [446, 143], season: 'christmas', ...XMAS_SALE },
+  /** A Santa hat between the ears and a green Christmas sweater, down to Pichu. */
+  pikachuXmas: { slot: 'skin', rarity: 'epic', price: 750, line: 'pichu', dexes: [172, 25, 26], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

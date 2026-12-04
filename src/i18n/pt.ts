@@ -759,6 +759,7 @@ export const pt = {
     froakieSuit: 'Froakie de Terno',
     rioluSuit: 'Riolu de Terno',
     scorbunnySuit: 'Scorbunny de Terno',
+    pikachuXmas: 'Pikachu de Natal',
     rayquazaCelestial: 'Rayquaza Celestial',
     groudonObsidian: 'Groudon Obsidiana',
     ponytaPink: 'Ponyta Rosa',
@@ -938,7 +939,7 @@ export const pt = {
       boughtBundle: (name: string) => `${name} é sua! Escolha qual usar em cada linha.`,
       /** Before the skins' launch day (`SKIN_LAUNCH`). */
       soon: (day: string) => `À venda a partir de ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno' } satisfies Record<Season, string>,
+      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno', christmas: 'Natal' } satisfies Record<Season, string>,
       /** Visual's skins section: one per line. */
       locker: 'Skins',
       lockerNote: 'Uma skin por linha: ela aparece em todos os estágios que veste.',
