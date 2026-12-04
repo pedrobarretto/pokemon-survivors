@@ -16,6 +16,7 @@ import { MEGA_BRANCHES_B_ABILITIES, MEGA_FAMILIES_B_ABILITIES } from './megaFami
 import { SC_FAMILY_ABILITIES } from './scFamilies'
 import { GA_BRANCHES_HOOK_ABILITIES, GA_FAMILIES_HOOK_ABILITIES } from './gaFamiliesHook'
 import { WINTER_FAMILIES_B_ABILITIES } from './winterFamiliesB'
+import { WINTER_FAMILIES_A_ABILITIES } from './winterFamiliesA'
 import type { PokeType } from './types'
 
 /**
@@ -495,6 +496,7 @@ export const FAMILY_ABILITIES = {
   ...SC_FAMILY_ABILITIES,
   ...GA_FAMILIES_HOOK_ABILITIES,
   ...WINTER_FAMILIES_B_ABILITIES,
+  ...WINTER_FAMILIES_A_ABILITIES,
 } as const satisfies Record<PlayableId, AbilitySet>
 
 /** The abilities of a branch picked at the family's first evolution (`data/branches.ts`). */
