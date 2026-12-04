@@ -122,4 +122,6 @@ export const NATAL_LAYOUT = {
     solids: [],
     wall: { garlands: [{ x0: 8, x1: 432, y: 3 }], wreaths: [], windows: [] },
   },
+  /** The Chalé do Delibird dresses itself (`render/chaletArt.ts`): nothing of the town's winter stands in it. */
+  chalet: { props: [], figures: [], strands: [], solids: [] },
 } as const satisfies Record<TownRoomId, NatalRoom>

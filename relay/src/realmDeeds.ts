@@ -1,7 +1,7 @@
 import { REALM_ROOMS, type Spot } from '../../src/data/realmMap'
 import { REALM_EVENTS, hourAt } from '../../src/data/realmEvents'
 import { NATAL_SLEIGH, NATAL_SNOM, NATAL_TREE, realmNightAt, realmWinterAt } from '../../src/data/realmNatal'
-import { CROWD, DEED_COOLDOWN_MS, type Deed } from '../../src/data/realmStamps'
+import { CROWD, DEED_COOLDOWN_MS, isDeed, type Deed } from '../../src/data/realmStamps'
 import type { RoomKey } from '../../src/net/realm'
 import { DEEDS_EVERY_MS, DEEDS_MAX, type DeedsReport } from '../../src/net/realmRelay'
 import type { City, Trainer } from './realm'
@@ -62,9 +62,10 @@ const watchNatal = (log: DeedLog, t: Trainer, now: number) => {
   } else if (t.room === NATAL_SNOM.room && near(t, NATAL_SNOM.at, NATAL_SNOM.reach)) note('natal:snom')
 }
 
-/** Natal's deed of landing in a town room while its winter is up. */
+/** Natal's deed of landing in a town room while its winter is up (a room the tour doesn't count, the chalet, has none). */
 export const noteNatalRoom = (log: DeedLog, userId: string, room: keyof typeof REALM_ROOMS, now: number) => {
-  if (realmWinterAt(now)) noteDeed(log, userId, `natal:room:${room}`, now)
+  const deed = `natal:room:${room}`
+  if (realmWinterAt(now) && isDeed(deed)) noteDeed(log, userId, deed, now)
 }
 
 /** Natal's carol: the music emote by the community tree, while the town's winter is up. */
