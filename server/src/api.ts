@@ -21,6 +21,7 @@ import { createEra1Rewards } from './era1'
 import { discordStore, startDiscord } from './discord'
 import { discordLink } from './discordLink'
 import { candyGoalStore } from './candyGoal'
+import { presentGoalStore } from './communityGoals'
 import { clawStore } from './claw'
 import { cornerStore } from './corner'
 import { safariStore } from './safari'
@@ -119,6 +120,7 @@ const app = createApp({
   supporters,
   festival: festivalStore(sql),
   candyGoal: candyGoalStore(sql),
+  presentGoal: presentGoalStore(sql),
   discord,
   suggestions,
   bugReports,
