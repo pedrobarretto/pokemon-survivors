@@ -30,6 +30,7 @@ import { ROCKET_KIT_MOVES } from './rocketKitMoves'
 import { GA_KIT_MA_MOVES } from './gaKitMAMoves'
 import { GALLOP_MOVES } from './gallopMoves'
 import { MEGA_KIT_B_MOVES } from './megaKitBMoves'
+import { WINTER_KIT_A_MOVES } from './winterKitAMoves'
 import { TM_MOVES } from './tmMoves'
 import { SHOP_TM_MOVES } from './shopTmMoves'
 import { SHOP_TM_MOVES_2 } from './shopTmMoves2'
@@ -2357,6 +2358,8 @@ export const MOVES = {
   ...MEGA_KIT_B_MOVES,
   /* ---------- The wave's hook families (`gaHookMoves.ts`) ---------- */
   ...GA_HOOK_MOVES,
+  /* ---------- Natal 2026's first batch of families (`winterKitAMoves.ts`) ---------- */
+  ...WINTER_KIT_A_MOVES,
 } as const satisfies Record<string, MoveDef>
 
 export type MoveId = keyof typeof MOVES
@@ -2397,6 +2400,7 @@ export const MOVE_TABLES: Readonly<Record<string, Readonly<Record<string, MoveDe
   GA_KIT_MA_MOVES,
   MEGA_KIT_B_MOVES,
   GA_HOOK_MOVES,
+  WINTER_KIT_A_MOVES,
 }
 
 export const MOVE_IDS = Object.keys(MOVES) as MoveId[]

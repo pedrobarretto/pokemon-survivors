@@ -3,6 +3,7 @@ import { burst } from './effects'
 import { gaKitACast } from './gaKitASystem'
 import { nextStacks, type StackEvent } from './kitRules'
 import { stampWard, wardHolder } from './moveKit'
+import { winterKitACast } from './winterKitASystem'
 import { MOVES, moveStats, type CastStats, type MoveDef, type MoveId } from './moves'
 import type { Attack, Enemy, Game, MoveWindow, OwnedMove } from './types'
 
@@ -38,6 +39,7 @@ export const afterCast = (g: Game, owned: OwnedMove) => {
   if (def.stacks) owned.stacks = nextStacks(def.stacks, owned.stacks ?? 0, 'cast')
   owned.walkedAt = g.player.walked
   gaKitACast(g)
+  winterKitACast(g, owned)
 }
 
 const ownedOf = (g: Game, w: MoveWindow) => g.player.moves.find((m) => m.id === w.move)

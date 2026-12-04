@@ -90,6 +90,7 @@ import type { SeasonKit } from './seasonOneKitRules'
 import type { GaKitA, GaKitAVisual } from './gaKitARules'
 import type { GaKitMA, GaKitMAVisual } from './gaKitMARules'
 import type { MegaKitB } from './megaKitBRules'
+import type { WinterKitA } from './winterKitARules'
 import type { RocketKit } from './rocketKitRules'
 import type { ShadowVariant } from './shadow'
 import type { MythicalHunt } from './mythicalHunt'
@@ -283,6 +284,8 @@ export type Player = {
   megaB?: MegaKitB
   /** The wave's hook families (`gaHookRules.ts`): their running state. Absent for everyone else. */
   kitH?: GaKitHook
+  /** Natal 2026's first batch of families (`winterKitARules.ts`): their running state. Absent for everyone else. */
+  kitWA?: WinterKitA
   /** A Shadow or Purified Pokémon (`shadow.ts`), decided as the run starts. Absent for the plain one, so its state hashes as before. */
   variant?: ShadowVariant
 }
@@ -472,6 +475,8 @@ export type Visual =
   /** The big update's Mega families (`megaKitBMoves.ts`, `megaKitBSystem.ts`), drawn by `render/megaKitBFx.ts`; `mbLeap`, `mbHop` and `mbCrash` never hit. */
   | 'mbKick' | 'mbLeap' | 'mbCrash' | 'mbQuake' | 'mbBomb' | 'mbMagma' | 'mbPunch' | 'mbHop' | 'mbStomp' | 'mbWind' | 'mbBlossom' | 'mbPetal'
   | 'mbGlob' | 'mbSplash' | 'mbDrop'
+  /** Natal 2026's first batch of families (`winterKitAMoves.ts`, `winterKitASystem.ts`), drawn by `render/winterKitAFx.ts`; `waGift` and `waTrail`'s light never hit on their own. */
+  | 'waPresent' | 'waGift' | 'waBash' | 'waTrail' | 'waMirror' | 'waFrost' | 'waHeadbutt' | 'waShatter' | 'waShard'
   /** The regional forms' moves (`regionalMoves.ts`), drawn by `render/regionalFx.ts`. */
   | 'metalClaw' | 'shellSlam' | 'shellShot' | 'obstructGuard' | 'obstructX' | 'leekJoust' | 'chloroblast' | 'barb' | 'toxicGlob' | 'toxicPool' | 'bullCharge' | 'bitterMalice'
   /** The Rocket Game Corner's prize families, drawn by `render/rocketKitFx.ts`. */

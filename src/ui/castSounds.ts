@@ -58,6 +58,11 @@ const CAST_SOUNDS: Partial<Record<MoveId, readonly [Sfx, number]>> = {
   spore: ['sporePuff', 400],
   waterfall: ['geyser', 300],
   lastResort: ['starFall', 300],
+  // Natal 2026's first batch of families (`game/winterKitAMoves.ts`).
+  present: ['lob', 250],
+  psyshieldBash: ['charge', 300],
+  mirrorShot: ['shing', 200],
+  headbutt: ['thud', 250],
 }
 
 export const castSound = (move: MoveId) => CAST_SOUNDS[move] ?? null

@@ -39,6 +39,8 @@ import { ruledBranch, updateKitH } from './gaHookSystem'
 import { createRocketKit } from './rocketKitRules'
 import { createMegaKitB } from './megaKitBRules'
 import { updateMegaKitB } from './megaKitBSystem'
+import { createWinterKitA } from './winterKitARules'
+import { updateWinterKitA } from './winterKitASystem'
 import { updateRocketKit } from './rocketKitSystem'
 import type { ShadowVariant } from './shadow'
 import { FRESH_LEVELUPS } from './learnsets'
@@ -143,7 +145,8 @@ const kitField = (starter: PlayableId) => {
   const megaB = createMegaKitB(starter)
   const kitSC = createKitSC(starter)
   const kitH = createKitH(starter)
-  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }) }
+  const kitWA = createWinterKitA(starter)
+  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }), ...(kitWA && { kitWA }) }
 }
 
 /** What the save brings into a run besides the Poké Mart ranks. */
@@ -991,6 +994,7 @@ export const stepMoves = (g: Game, input: StepInput, dt: number) => {
   updateRocketKit(g, dt)
   updateKitMA(g, dt)
   updateMegaKitB(g, dt)
+  updateWinterKitA(g, dt)
   updateSignatures(g, dt)
   updateShopTms(g, dt)
   updateLegendary(g)
