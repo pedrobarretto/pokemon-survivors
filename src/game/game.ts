@@ -342,7 +342,7 @@ export const createRun = (view: Game['view'], seed: number, setups: readonly Pla
     roster: withHunt(
       avoidLegends(
         withHoney(
-          withOutbreak(withWinter(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), options.christmas ?? null, legendRun), legendRun ? null : (options.outbreak ?? null)),
+          withOutbreak(withWinter(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), options.christmas ?? null, seed, legendRun), legendRun ? null : (options.outbreak ?? null)),
           legendRun ? null : (options.outbreak ?? null),
           bag.includes('honey') ? BAG_ITEMS.honey.effect.outbreakWeight : 1,
         ),

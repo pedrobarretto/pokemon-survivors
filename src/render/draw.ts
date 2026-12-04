@@ -1,6 +1,7 @@
 import { drawEvoItem } from './evoItemArt'
 import { beginRects, blitCentered, blitPacked, blitEllipse, blitRing, blitRotated, context2d, createCanvas, drawThrew, fillPlotted, lazy, plot, textSprite, traceEllipseAt } from '../engine/pixelart'
 import { HAZARD_COLORS } from './hazardColors'
+import { drawGiftHazard, isGiftHazard } from './winterBossFx'
 import { capturePlaying, drawCapture, underCapture } from './capture'
 import { drawNightmareAir, drawNightmareDark, drawNightmareGround, shadeAlpha, SLEEP_TINT } from './darkrai'
 import { isAsleep } from '../game/playerSleep'
@@ -420,6 +421,8 @@ const drawWorldZone = (ctx: Ctx, h: Hazard, line: string, fill: string) => {
  * player's own (an enemy's Ember is the player's Ember sprite).
  */
 const drawHazard = (ctx: Ctx, h: Hazard) => {
+  // Delibird Noel's presents (Natal 2026) have their own look, flying or falling.
+  if (isGiftHazard(h.visual)) return drawGiftHazard(ctx, h)
   if (h.kind === 'shot') {
     const y = h.y - 6
     switch (h.visual) {

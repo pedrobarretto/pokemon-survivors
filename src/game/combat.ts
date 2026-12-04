@@ -19,6 +19,7 @@ import { modKill } from './mods'
 import { awardEgg, dropCoins, dropPickup, dropXp } from './pickups'
 import { bustDisguise, faintCandies, nightBossDown } from './halloween'
 import { faintPresents } from './christmasRun'
+import { winterBossDown } from './winterBosses'
 import { faintNuts } from './hexNuts'
 import { trialHit } from './towerTrial'
 import { applyStatus, breakOnHit, hitTakenMult, STATUS_RULES, type StatusKind } from './status'
@@ -279,6 +280,7 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
       g.events.push({ kind: 'legendBeaten', legend: e.kind, shiny: e.shiny })
     }
     nightBossDown(g, e)
+    winterBossDown(g, e)
     // The loot lands where a player can walk to it, not over the water or the hole the boss flew over (`lootSpot`).
     const at = lootSpot(g, e.x, e.y)
     // A choice of two Tera Shards for each player (`tera.ts`); a raid pays its own type's (`teraRaid.ts`).
