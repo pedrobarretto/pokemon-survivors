@@ -4,7 +4,6 @@ import { CHRISTMAS_RUN } from '../data/christmasRun'
 import { ENEMIES } from '../data/enemies'
 import type { MapEventOf } from '../game/mapEvents'
 import { art, lazy, outlined, toIconUrl } from './art'
-import { presentChip } from './christmasRunArt'
 import { detail } from './quality'
 import { drawPokemon, loadedSprites } from './sprites'
 import { dashedRing } from './strokes'
@@ -166,8 +165,6 @@ const TAG = lazy(() => art(['.111111111111111111.', '12222222222222222221', '122
 /** The present in the tag and in the edge arrow: the HUD's, drawn small. */
 const TAG_PRESENT = lazy(() => art(['.4.4.', '11411', '12421', '14441', '12421', '11111'], { 1: '#6a1420', 2: '#d83a3a', 4: '#f2b824' }))
 export const courierMark = () => TAG_PRESENT()
-
-export const courierIcon = presentChip
 
 /**
  * The Delibird viajante: Delibird itself (its sheet, facing whoever is near)

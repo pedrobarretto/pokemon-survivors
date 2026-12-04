@@ -13,7 +13,8 @@ import type { MapEventNotice } from '../game/mapEvents'
 import type { Game, GameEvent } from '../game/types'
 import { formatNumber, formatPokeDollars } from '../i18n'
 import { runWords } from '../i18n/natal/runs'
-import { presentChip, snowmanIcon } from '../render/christmasRunArt'
+import { presentIconUrl } from '../natalIcons'
+import { snowmanIcon } from '../render/christmasRunArt'
 import { chimneyIcon, sledIcon } from '../render/christmasMissions'
 import { consumableIcon } from '../render/props'
 import { cryUrl, portraitUrl } from '../render/sprites'
@@ -36,7 +37,7 @@ export type RunSay = (content: HTMLElement | string, ms?: number, key?: string |
 /** The sack's counter beside the ₽ (hidden outside a Christmas run): `update` each frame with the run on screen. */
 export const presentCounter = () => {
   const count = h('span')
-  const el = h('div', { class: 'kills presents hidden' }, h('img', { src: presentChip(), alt: runWords().presents }), count)
+  const el = h('div', { class: 'kills presents hidden' }, h('img', { src: presentIconUrl(), alt: runWords().presents }), count)
   let shown = -1
   return {
     el,
@@ -52,7 +53,7 @@ export const presentCounter = () => {
 
 /** The results' chip with the presents the run brought (`presents`: this player's, their share in co-op); nothing outside a Christmas run. */
 export const presentsChip = (g: Game, presents = g.christmas?.presents ?? 0) =>
-  g.christmas !== null && h('span', { class: 'news-chip present-chip' }, h('img', { src: presentChip(), alt: runWords().presents }), `+${formatNumber(presents)}`)
+  g.christmas !== null && h('span', { class: 'news-chip present-chip' }, h('img', { src: presentIconUrl(), alt: runWords().presents }), `+${formatNumber(presents)}`)
 
 /* ---------------- Toasts and sounds ---------------- */
 
@@ -64,7 +65,7 @@ export const natalRunStarted = (day: DayKey | null | undefined, aside: RunSay) =
   if (!day) return
   const m = runWords()
   const night = isChristmasNight(day)
-  aside(toast(presentChip(), night ? m.night : m.started, night ? m.nightHint : m.startedHint), 4600, 'natalRun')
+  aside(toast(presentIconUrl(), night ? m.night : m.started, night ? m.nightHint : m.startedHint), 4600, 'natalRun')
 }
 
 /** A Christmas run's event on screen and in the speakers; false when the event isn't one of its own. */
@@ -72,11 +73,11 @@ export const natalRunEvent = (e: GameEvent, news: RunSay, aside: RunSay): boolea
   const m = runWords()
   switch (e.kind) {
     case 'present':
-      playSfx('treat', 50)
+      playSfx('giftPickup', 50)
       return true
     case 'snowman': {
       if (!e.prank) {
-        playSfx('heal')
+        playSfx('giftOpen')
         aside(toast(snowmanIcon(), m.gift), 2200, 'snowman')
         return true
       }
@@ -87,25 +88,25 @@ export const natalRunEvent = (e: GameEvent, news: RunSay, aside: RunSay): boolea
       return true
     }
     case 'presentFlurry':
-      if (e.moment === 'warn') aside(toast(presentChip(), m.flurryWarn), 2600, 'presentFlurry')
+      if (e.moment === 'warn') aside(toast(presentIconUrl(), m.flurryWarn), 2600, 'presentFlurry')
       if (e.moment === 'start') {
         playSfx('levelUp')
-        news(toast(presentChip(), m.flurry), 3600, 'presentFlurry')
+        news(toast(presentIconUrl(), m.flurry), 3600, 'presentFlurry')
       }
       return true
     case 'natalMap': {
       const n = e.notice
       const delibird = ENEMIES.delibird.dex
       if (n.kind === 'pineLit') {
-        playSfx('altar')
+        playSfx('treeBell')
         news(toast(consumableIcon(n.buff), m.pineLit(BUFFS[n.buff].name, n.presents)), 3400, 'lightPine')
       } else if (n.kind === 'courier') {
         playCry(cryUrl(delibird), 0.4)
         news(toast(portraitUrl(delibird), m.courier(n.cost)), 4000, 'courier')
       } else if (n.kind === 'courierTrade') {
         playSfx('payDay')
-        aside(toast(presentChip(), m.courierTrade(n.cost)), 3000, 'courier')
-      } else if (n.kind === 'courierShort') aside(toast(presentChip(), m.courierShort(n.cost - n.have)), 2600, 'courier')
+        aside(toast(presentIconUrl(), m.courierTrade(n.cost)), 3000, 'courier')
+      } else if (n.kind === 'courierShort') aside(toast(presentIconUrl(), m.courierShort(n.cost - n.have)), 2600, 'courier')
       else {
         playSfx('escaped')
         aside(toast(portraitUrl(delibird), m.courierLeft), 2000, 'courier')
@@ -146,7 +147,7 @@ export const natalMissionFeedback = (notice: MapEventNotice, news: RunSay, aside
     case 'missionDone':
       if (!natal(notice.mission)) return false
       playSfx('payDay')
-      aside(toast(presentChip(), m.missionDone(formatPokeDollars(notice.coins))), 3600, 'missionDone')
+      aside(toast(presentIconUrl(), m.missionDone(formatPokeDollars(notice.coins))), 3600, 'missionDone')
       return true
     case 'missionFailed':
       if (!natal(notice.mission)) return false
@@ -173,7 +174,10 @@ export const natalLandmark = (root: HTMLElement, g: Game, id: LandmarkId, moment
     if (name) name.textContent = m.workshop
     // Co-op keeps the landmarks' treasures shut (`COOP_LOCKS`): no crate to promise there.
     if (hint) hint.textContent = g.coop === null ? m.workshopHint : m.workshopBusy
-  } else if (moment === 'loot') aside(toast(presentChip(), m.workshopLoot), 3000, 'landmark')
+  } else if (moment === 'loot') {
+    playSfx('giftOpen')
+    aside(toast(presentIconUrl(), m.workshopLoot), 3000, 'landmark')
+  }
 }
 
 /* ---------------- Banking ---------------- */
@@ -193,7 +197,7 @@ export const bankPresents = (g: Game) => {
 
 /** A co-op result card's presents beside its ₽ (`CoopPayout.presents`, the player's share of the team's sack); nothing when the run brought none. */
 export const coopPresents = (presents: number): HTMLElement[] =>
-  presents > 0 ? [h('img', { class: 'team-pay-present', src: presentChip(), alt: runWords().presents }), h('b', {}, `+${formatNumber(presents)}`)] : []
+  presents > 0 ? [h('img', { class: 'team-pay-present', src: presentIconUrl(), alt: runWords().presents }), h('b', {}, `+${formatNumber(presents)}`)] : []
 
 /* ---------------- Sprites ---------------- */
 

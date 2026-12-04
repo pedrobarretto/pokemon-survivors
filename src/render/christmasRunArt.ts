@@ -64,9 +64,6 @@ export const drawPresent = (ctx: Ctx, id: number, x: number, y: number, t: numbe
   if (drop === 0 && (t * 1.3 + id * 0.37) % 2.4 < 0.18) blitCentered(ctx, GLINT(), x + 3, y - 4)
 }
 
-/** The present as a small icon (the HUD's counter, the results' chip, toasts). */
-export const presentChip = () => toIconUrl('natal:presentSmall', () => art(PRESENT, PRESENT_COLORS))
-
 /* ---------------- The snowman ---------------- */
 
 /**
