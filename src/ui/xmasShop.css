@@ -1,0 +1,260 @@
+/* Natal 2026's collection in the Boutique's Loja (ui/xmasShop.ts): fir green, ribbon red and gold, a string of lights along its top. */
+
+.xmas-collection {
+  --xmas-fir: #123a26;
+  --xmas-fir-2: #1c5236;
+  --xmas-red: #c8283a;
+  --xmas-gold: #f8d868;
+  --xmas-snow: #f4f8ff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 10px 10px;
+  color: var(--xmas-snow);
+  background: linear-gradient(180deg, var(--xmas-fir-2), var(--xmas-fir));
+  border: 3px solid var(--xmas-gold);
+  border-radius: 10px;
+}
+
+/* The lights: the garland's tile, twice its size, across the top edge. */
+.xmas-collection::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 10px;
+  background: var(--xmas-garland) repeat-x left top / 32px 10px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.xmas-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xmas-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.xmas-head-text b {
+  font-family: var(--title);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--xmas-gold);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.xmas-head-text small {
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.05;
+  color: #d4ecd8;
+}
+
+.xmas-count {
+  flex: none;
+  padding: 3px 9px;
+  font-family: var(--title);
+  font-size: 18px;
+  line-height: 1;
+  color: #fff;
+  background: var(--xmas-red);
+  border: 2px solid var(--xmas-gold);
+  border-radius: 99px;
+}
+
+/* The looks: one row to swipe through on a phone, a grid where there's room. */
+.xmas-strip {
+  display: flex;
+  gap: 8px;
+  margin: 0 -10px;
+  padding: 4px 10px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--xmas-gold) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.xmas-strip .xmas-item {
+  flex: 0 0 104px;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 900px) {
+  .xmas-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .xmas-strip .xmas-item {
+    padding: 6px 4px;
+  }
+
+  .xmas-strip .gem-item-name {
+    font-size: 15px;
+  }
+}
+
+/* A piece that comes as a present: a little present and where from, in the price's place. */
+.xmas-origin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+  color: #a8182c;
+}
+
+.xmas-origin img {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  image-rendering: pixelated;
+}
+
+.xmas-label {
+  color: #d4ecd8;
+}
+
+.xmas-styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+
+.xmas-style {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  color: var(--dk-ink, #303040);
+  background: var(--dk-surface-0, #fff);
+  border: 2px solid var(--xmas-gold);
+  border-radius: 8px;
+}
+
+.xmas-style-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.xmas-style-art img {
+  width: 40px;
+  height: 50px;
+  image-rendering: pixelated;
+}
+
+.xmas-style-art.tile {
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+}
+
+.xmas-style-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.xmas-style-text small {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--dk-ink-2, #505870);
+}
+
+.xmas-style-text b {
+  font-family: var(--title);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.xmas-style-text .xmas-origin {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.xmas-style .xmas-yours {
+  color: #2f9a40;
+}
+
+/* The pack: the shop's bundle card in ribbon red and gold. */
+.gem-bundle.xmas-pack {
+  border-color: var(--xmas-red);
+  background: linear-gradient(135deg, rgba(248, 216, 104, 0.4), var(--dk-surface-0, #fff) 55%);
+}
+
+.xmas-pack-art {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.xmas-pack-art img {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  image-rendering: pixelated;
+  background: var(--xmas-fir-2);
+  border: 2px solid var(--xmas-gold);
+  border-radius: 6px;
+}
+
+.xmas-pack-art img.face {
+  padding: 0;
+  border-radius: 99px;
+}
+
+/* Where an event's present comes from, in the buy button's place (the Loja's info). */
+.gem-how {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.1;
+  color: #a8182c;
+}
+
+/* A phone: the pack's button under its text. */
+@media (max-width: 420px) {
+  .gem-bundle.xmas-pack {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .gem-bundle.xmas-pack > .btn,
+  .gem-bundle.xmas-pack > .gem-bundle-done {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+}
+
+/* Natal's gem promotion over the packs (`GEM_PROMOS`): the banner in the collection's fir green and gold. */
+.gem-promo-banner.promo-christmas {
+  background: #123a26;
+  border-color: #f8d868;
+}
+
+.gem-promo-banner.promo-christmas b {
+  color: #f8d868;
+}
