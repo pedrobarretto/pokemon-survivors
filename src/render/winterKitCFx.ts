@@ -68,8 +68,10 @@ const drawJet = (ctx: Ctx, a: Attack, t: number, g: Game) => {
   const len = Math.hypot(a.x - sx, a.y - sy)
   const tx = len > 0 ? (a.x - sx) / len : ux
   const ty = len > 0 ? (a.y - sy) / len : uy
-  const gap = detail.lean ? 5 : 2.5
-  const widthAt = (q: number) => 2 + (r - 2) * q * q
+  // Drawing lean: links further apart, a little wider at the mouth so they still touch.
+  const gap = detail.lean ? 4 : 2.5
+  const thin = detail.lean ? 2.6 : 2
+  const widthAt = (q: number) => thin + (r - thin) * q * q
   // Three coats: the deep rim, the water, the lit core.
   const coats = [[1.2, C[0], 0.85], [0, C[1], 0.9], [-0.55, C[3], 0.95]] as const
   for (const [grow, color, alpha] of coats) {
