@@ -13,7 +13,7 @@ type GameNames = {
   trophies: { iceSlideTrophy: string; deliveryTrophy: string }
 }
 
-export const NATAL_GAME_NAMES = {
+export const NATAL_GAME_NAMES: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', GameNames> = {
   pt: {
     games: {
       iceSlide: { name: 'Gelo Liso', blurb: 'Escorregue até a saída no mínimo de movimentos. Um quebra-cabeça novo por dia.' },
@@ -54,4 +54,4 @@ export const NATAL_GAME_NAMES = {
     feats: { iceSlide: { par: '以最少步數通過滑冰迷宮！' }, delivery: { combo25: '連續送達 25 份禮物！', golden5: '一局投中五個金色煙囪！' } },
     trophies: { iceSlideTrophy: '冰晶獎盃', deliveryTrophy: '黃金煙囪' },
   },
-} as const satisfies Record<'pt' | 'en' | 'es' | 'fr' | 'zh', GameNames>
+}

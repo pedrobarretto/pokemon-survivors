@@ -2,10 +2,11 @@ import { NATAL_GAMES, gameOpen, type MinigameId } from '../../data/minigames'
 import { playSfx } from '../../engine/audio'
 import { addPresents } from '../../game/christmasSave'
 import { brasiliaDay, type DayKey } from '../../game/day'
-import { natalGamesWords } from '../../i18n/natal/minigames'
+import { gameClock, natalGamesWords } from '../../i18n/natal/minigames'
 import { presentIconUrl } from '../../natalIcons'
 import { h } from '../../ui/dom'
 import { today, updateSave } from '../../ui/save'
+import { iceResult } from './iceSlide.rules'
 import './natalGames.css'
 
 /**
@@ -41,4 +42,16 @@ export const landPresents = (presents: number | undefined): HTMLElement | null =
   updateSave((save) => addPresents(save, presents))
   playSfx('giftPickup', 60)
   return h('p', { class: 'minigame-trophy minigame-presents' }, h('img', { src: presentIconUrl(), alt: '', width: 20, height: 20 }), natalGamesWords().presents(presents))
+}
+
+/**
+ * A line's score as the Placar says it, for a game whose score isn't a count
+ * of points: Gelo Liso's packs the moves over the day's minimum and the time
+ * (`iceScore`). Null for every other game (the board's own words).
+ */
+export const natalBoardScore = (game: MinigameId, score: number): string | null => {
+  if (game !== 'iceSlide') return null
+  const { over, secs } = iceResult(score)
+  const w = natalGamesWords().ice
+  return over <= 0 ? w.boardPar(gameClock(secs)) : w.boardOver(over, gameClock(secs))
 }

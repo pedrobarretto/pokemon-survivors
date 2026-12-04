@@ -750,9 +750,9 @@ const start = (ctx: SoloCtx): GameRun => {
       if (solved > 0.45) {
         const moves$ = String(moves)
         const wide = textWidth(moves$, 2) + 22
-        plate(g, mx - Math.floor(wide / 2), my + 30, wide, 20)
-        g.drawImage(STEPS(), mx - Math.floor(wide / 2) + 4, my + 36)
-        drawText(g, moves$, mx - Math.floor(wide / 2) + 15, my + 34, MEDALS[medal][0], 'left', 2)
+        plate(g, mx - Math.floor(wide / 2), my + 48, wide, 20)
+        g.drawImage(STEPS(), mx - Math.floor(wide / 2) + 4, my + 54)
+        drawText(g, moves$, mx - Math.floor(wide / 2) + 15, my + 52, MEDALS[medal][0], 'left', 2)
       }
     }
   }

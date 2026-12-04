@@ -1,5 +1,6 @@
 import { newFeatFamily, repeatFeatFamily, repeatShinyHit } from '../game/seasonOneUnlocks'
 import { spendFromSave } from '../account'
+import { today as missionsClock } from '../ui/save'
 import { apiCall } from '../api'
 import { CITY_IDS, isCityId } from '../net/realm'
 import type { BaseCard, BaseList, BaseSave, BaseView, ErrandClaimed, ErrandView, FurnitureBought, FurnitureBuy, GameClaim, GameClaimed, RealmBook, RealmCities, RealmFriend, RealmFriends, RealmMe, RealmReport } from '../net/realmApi'
@@ -320,7 +321,7 @@ export const reportTrainer = async (report: RealmReport): Promise<boolean> => {
   return status === 200
 }
 
-/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`); `day` is the Brasília day the faked claims land on (an event's presents follow it), today when null. */
+/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`); `day` is the Brasília day the faked claims land on (an event's presents follow it), the missions' clock's when null. */
 export const fakeClaims: { shiny: boolean; day: string | null } = { shiny: false, day: null }
 
 /**
@@ -356,7 +357,7 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     const shiny = again && (fakeClaims.shiny || repeatShinyHit(again, Math.random())) ? again : null
     if (shiny) fakeClaims.shiny = false
     // An event's game pays its presents too, under its own cap of the (faked) day.
-    const presents = presentsCapped(claim.game, presentsFor(claim.game, claim.outcome, fakeClaims.day ?? brasiliaDay(new Date())), g.presents[claim.game] ?? 0)
+    const presents = presentsCapped(claim.game, presentsFor(claim.game, claim.outcome, fakeClaims.day ?? brasiliaDay(missionsClock())), g.presents[claim.game] ?? 0)
     g.presents[claim.game] = (g.presents[claim.game] ?? 0) + presents
     return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny, presents }
   }
