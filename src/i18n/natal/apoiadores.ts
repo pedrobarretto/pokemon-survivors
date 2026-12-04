@@ -13,7 +13,7 @@ const pt = {
   /** The seal's name, by a supporter's name. */
   seal: 'Floco de neve: apoiou o jogo no Natal de 2026',
   /** The Hall's perk tile, for who doesn't support yet. */
-  perk: 'Snom de Natal',
+  perk: 'Snom',
   perkTitle: (seal: boolean, until: string) =>
     seal
       ? `Só pelo Patreon: quem apoia até ${until} ganha no Natal o Snom, um companheiro que deixa neve por onde passa (shiny no Gold), e o selo de floco de neve, para sempre.`
@@ -27,7 +27,7 @@ export const supportWords = natalWords(pt, {
   en: {
     gift: 'For supporting the game this Christmas ♥',
     seal: 'Snowflake: supported the game at Christmas 2026',
-    perk: 'Christmas Snom',
+    perk: 'Snom',
     perkTitle: (seal, until) =>
       seal
         ? `Patreon only: support by ${until} and Christmas brings you Snom, a companion that leaves snow wherever it walks (shiny at Gold), and the snowflake seal, for good.`
@@ -38,7 +38,7 @@ export const supportWords = natalWords(pt, {
   es: {
     gift: 'Por apoyar el juego esta Navidad ♥',
     seal: 'Copo de nieve: apoyó el juego en la Navidad de 2026',
-    perk: 'Snom de Navidad',
+    perk: 'Snom',
     perkTitle: (seal, until) =>
       seal
         ? `Solo por Patreon: quien apoya hasta el ${until} recibe en Navidad a Snom, un compañero que deja nieve por donde pasa (shiny en Gold), y el sello de copo de nieve, para siempre.`
@@ -49,7 +49,7 @@ export const supportWords = natalWords(pt, {
   fr: {
     gift: 'Pour ton soutien au jeu ce Noël ♥',
     seal: 'Flocon de neige : a soutenu le jeu à Noël 2026',
-    perk: 'Snom de Noël',
+    perk: 'Snom',
     perkTitle: (seal, until) =>
       seal
         ? `Sur Patreon uniquement : soutiens le jeu avant le ${until} et Noël t'apporte Snom, un compagnon qui laisse de la neige sur son passage (shiny en Gold), et le sceau flocon de neige, pour toujours.`
@@ -60,7 +60,7 @@ export const supportWords = natalWords(pt, {
   zh: {
     gift: '感謝你在這個聖誕節贊助遊戲 ♥',
     seal: '雪花：在 2026 聖誕節贊助了遊戲',
-    perk: '聖誕 Snom',
+    perk: 'Snom',
     perkTitle: (seal, until) =>
       seal
         ? `僅限 Patreon：在 ${until} 前贊助，聖誕節就會收到同伴 Snom，牠走過的地方會留下雪花（Gold 可帶異色），還有永久的雪花徽章。`

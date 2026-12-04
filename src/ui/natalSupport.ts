@@ -1,13 +1,14 @@
 import { CHRISTMAS } from '../data/christmas'
 import { sealEarned, SNOM_GIFT, snomOfferOpen } from '../game/christmasSupport'
 import { brasiliaDay } from '../game/day'
-import type { Gift } from '../game/gifts'
+import { applyGift, type Gift } from '../game/gifts'
 import { formatDay } from '../i18n'
 import { supportWords } from '../i18n/natal/apoiadores'
 import { snowSealIcon } from '../render/natalSupportArt'
+import { fakeSnowBoards } from '../ranking'
 import { knownStatus, stageSnow } from '../supporters'
 import { h } from './dom'
-import { today } from './save'
+import { loadSave, today, updateSave } from './save'
 
 /**
  * The shell's side of the supporters' Christmas thank-you
@@ -44,11 +45,32 @@ export const snomOfferLine = () => {
 
 /**
  * Dev (`ps.snow`): `ps.snow()` puts Snom's gift in the gift box as the API
- * sends it; `ps.snow('seal')` stands the device as wearing the seal (`'off'`
+ * sends it and `ps.snow('own')` applies it to the save at once (Snom walks
+ * along from the next run); `ps.snow('seal')` stands the device as wearing the seal (`'off'`
  * takes it off) until the API next answers, for the Trainer Card and the
- * Hall. Stage a tier first (`ps.supporter('gold')`).
+ * Hall (stage a tier first: `ps.supporter('gold')`); `ps.snow('board')` makes
+ * the live boards answer a made-up one with sealed supporters and opens the
+ * Ranking (`'api'` asks the API again): its lines are frosted on event days
+ * (`ps.natal('2026-12-20')`); `ps.snow('hall')` opens the Hall da Fama,
+ * whose tiles tell who doesn't support yet of Snom during the event.
  */
-export const devSnow = (stage: (gifts: Gift[]) => unknown) => (what?: 'seal' | 'off') => {
-  if (what === undefined) return stage([{ id: `dev-snom-${Date.now()}`, content: SNOM_GIFT.content, reason: SNOM_GIFT.reason }])
-  return stageSnow(what === 'seal') ? knownStatus() : 'ps.supporter() first'
-}
+export const devSnow =
+  (o: { gifts: (gifts: Gift[]) => unknown; ranking: () => void; hall: () => void }) =>
+  (what?: 'own' | 'seal' | 'off' | 'board' | 'api' | 'hall') => {
+    const gift: Gift = { id: `dev-snom-${Date.now()}`, content: SNOM_GIFT.content, reason: SNOM_GIFT.reason }
+    if (what === undefined) return o.gifts([gift])
+    if (what === 'own') {
+      updateSave((save) => {
+        const out = applyGift(save, gift)
+        return out.status === 'applied' ? out.save : save
+      })
+      return loadSave().companion
+    }
+    if (what === 'hall') return o.hall()
+    if (what === 'board' || what === 'api') {
+      fakeSnowBoards(what === 'board')
+      if (what === 'board') o.ranking()
+      return what === 'board' ? 'boards: made-up, with sealed supporters' : 'boards: the API again'
+    }
+    return stageSnow(what === 'seal') ? knownStatus() : 'ps.supporter() first'
+  }

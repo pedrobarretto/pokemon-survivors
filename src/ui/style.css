@@ -35186,7 +35186,7 @@ span.arena-hub-face {
   vertical-align: -5px;
 }
 
-/* A sealed supporter's line during the event (`snowRow`): frosted, with a flake on its edge. */
+/* A sealed supporter's line during the event (`snowRow`): frosted, with snow resting on top of it. */
 .rank-row.snow {
   position: relative;
   background: linear-gradient(100deg, rgba(150, 215, 255, 0.3), rgba(60, 110, 190, 0.34) 60%, rgba(40, 70, 150, 0.4));
@@ -35202,41 +35202,29 @@ span.arena-hub-face {
   text-shadow: 0 0 6px rgba(140, 210, 255, 0.8);
 }
 
-.rank-row img.rank-flake {
+.rank-row .rank-snowcap {
   position: absolute;
-  right: 88px;
-  bottom: -5px;
-  width: 22px;
-  height: 22px;
+  left: 6px;
+  right: 6px;
+  top: -8px;
+  height: 12px;
+  /* The tile is a 32 px square with the 6 rows of snow in its middle (`toIconUrl`), drawn at 2×. */
+  background-repeat: repeat-x;
+  background-size: 64px 64px;
+  background-position: 0 -26px;
   image-rendering: pixelated;
   pointer-events: none;
-  animation: rank-flake 3.2s steps(4) infinite;
 }
 
 .rank-list:has(.rank-row.snow) {
-  gap: 8px;
-  padding: 8px;
-}
-
-@keyframes rank-flake {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rank-row img.rank-flake {
-    animation: none;
-  }
+  gap: 10px;
+  padding: 10px 8px 8px;
 }
 
 /* The Patreon card's and the lobby ask's Christmas line: Snom and the seal, for patrons. */
 .patreon-card-snow,
 .support-ask-snow {
-  color: #bfe6ff;
+  color: color-mix(in srgb, #1f66b0 var(--dk-lift, 100%), #fff);
 }
 
 .patreon-card-snow img,

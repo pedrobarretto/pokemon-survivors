@@ -19,7 +19,7 @@ import { coopIcon, flagIcon } from '../render/art'
 import { jackIcon } from '../render/halloweenArt'
 import { today } from './save'
 import { h, later, rich } from './dom'
-import { snowSealIcon } from '../render/natalSupportArt'
+import { snowCapUrl } from '../render/natalSupportArt'
 import { profileScreen, runForm, runPortrait, supporterBadges } from './profile'
 import { reportDialog } from './report'
 import { shopIcon } from './shopIcons'
@@ -42,7 +42,7 @@ export const runBag = (bag: unknown) => {
  * One player's line: position, Pokémon, name (with their supporter badge) and
  * handle, the Bag items the run took, time. During the Noite das Bruxas, a jack-o'-lantern supporter's
  * line glows like a candle, with a jack-o'-lantern on its edge (`pumpkinRow`);
- * during Natal 2026, a snowflake supporter's line is frosted, with a flake on its edge (`snowRow`).
+ * during Natal 2026, a snowflake supporter's line is frosted, with snow resting on top of it (`snowRow`).
  */
 const entryRow = (e: BoardEntry, me: boolean) => {
   const lit = e.supporter != null && pumpkinRow(e.supporterSince, today())
@@ -56,7 +56,7 @@ const entryRow = (e: BoardEntry, me: boolean) => {
     runBag(e.bag) ?? h('span', {}),
     h('span', { class: 'rank-time' }, h('b', {}, formatTime(e.time)), h('small', {}, t().ranking.outcomes[e.outcome])),
     lit && h('img', { class: 'rank-jack', src: jackIcon(), alt: '' }),
-    frosted && h('img', { class: 'rank-flake', src: snowSealIcon(), alt: '' }),
+    frosted && h('span', { class: 'rank-snowcap', style: `background-image:url(${snowCapUrl()})` }),
   )
 }
 

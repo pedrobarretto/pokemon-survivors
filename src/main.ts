@@ -167,6 +167,7 @@ import { playsShiny } from './game/shinyPicks'
 import { grantShadow, pickShadow, purifySteps, runVariant, type ShadowSave } from './game/shadow'
 import { canWalkWith, companionForm, companionSparkles, OG_GIFT, SUPPORTER_TIERS, TIER_GIFTS, type CompanionId, type SupporterTier } from './game/supporters'
 import { createCompanion, stepCompanion, type CompanionView } from './render/companion'
+import { devSnow } from './ui/natalSupport'
 import { MOVES } from './game/moves'
 import type { Game, GameEvent, Offer, Phase, Player } from './game/types'
 import { setWeather } from './game/weather'
@@ -5494,6 +5495,12 @@ const devGifts = {
   },
   /** Takes `id` along as the companion (`shiny` if owned so; a gift-only one like `pumpkaboo` must be owned); no argument walks alone. Shows from the next run. */
   companion: (id?: CompanionId, shiny = false) => updateSave((s) => ({ ...s, companion: id ? { id, shiny } : null })),
+  /** Natal 2026's thank-you to the supporters (`devSnow` in `ui/natalSupport.ts`): Snom's gift, `'seal'`, `'board'`. */
+  snow: devSnow({
+    gifts: (gifts) => stageGifts(gifts),
+    ranking: () => (endRun(), setScreen(rankingScreen(ui, input, () => showTitle({ focus: 'ranking' }), { difficulty: 'normal', mode: 'standard', period: 'week' }))),
+    hall: () => (endRun(), setScreen(supportersScreen(ui, input, { play: (id) => void startRun(id), onClose: () => showTitle({ focus: 'hall' }) }))),
+  }),
   /** Lands as a guest invited by `handle` (shown as `name`): the title shows the invite banner. */
   invite: (handle = 'ash', name = 'Ash') => {
     stageInvite(handle, name)

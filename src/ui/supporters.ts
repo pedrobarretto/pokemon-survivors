@@ -8,7 +8,7 @@ import { LEGEND_IDS } from '../data/legends'
 import { pollOptions, SUPPORTER, type PollKind, type PollOption } from '../data/supporters'
 import { pendingPicks, pickShiny, shinyChoices } from '../game/shinyPicks'
 import { canWalkWith, companionForm, hallOf, isSupporter, mayVote, parseCode, pollToVote, SUPPORTER_TIERS, supporterCount, voteIn, walksShiny, type Companion, type CompanionId, type SupporterStatus, type SupporterTier, type Wall, type WallEntry } from '../game/supporters'
-import { isSpecialCompanion, SPECIAL_COMPANION_IDS } from '../data/companions'
+import { SPECIAL_COMPANION_IDS } from '../data/companions'
 import { isPlayable } from '../game/ranking'
 import { brasiliaDay } from '../game/day'
 import { pumpkinOfferOpen } from '../game/halloween'
@@ -262,7 +262,7 @@ const companionPicker = (root: HTMLElement, input: Input, tier: SupporterTier | 
       el.classList.toggle('picked', id === picked)
       return { cell: { id, shiny: false }, el }
     }
-    const regular = [null, ...[...SPECIAL_COMPANION_IDS, ...PLAYABLE_IDS.filter((id) => !isSpecialCompanion(id))].filter(walks)].map(cellOf)
+    const regular = [null, ...[...SPECIAL_COMPANION_IDS.filter((id) => !isPlayable(id)), ...PLAYABLE_IDS].filter(walks)].map(cellOf)
     const legends = LEGEND_IDS.filter(walks).map(cellOf)
     const cells = [...regular, ...legends]
     const canShiny = companionShiny(save, picked, tier)
