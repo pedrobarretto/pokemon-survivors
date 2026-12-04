@@ -6,6 +6,8 @@ import type { BaseExterior } from '../data/secretBases'
 import type { Piece } from './plaza'
 import { ENTRANCE_ART, TOWN_ART, TOWN_FPS, TOWN_FRAMES, TOWN_LAYOUT, type Host, type Prop, type Surface, type TownArt } from './realmLayout'
 import { drawPokemon, loadSpecies, loadedSprites } from './sprites'
+import { chaletLabelTop, chaletPieces, drawChaletGround, drawChaletOverhead } from './chaletArt'
+import { chaletView } from '../realm/chaletView'
 
 /** Every Pokémon standing in a town room: the hosts at their spots and the ones standing for show (`figures`). */
 const townFigures = (room: TownRoomId): readonly Host[] => [...(TOWN_LAYOUT[room].hosts ?? []), ...(TOWN_LAYOUT[room].figures ?? [])]
@@ -781,6 +783,8 @@ const resolve = (p: Prop, exterior: BaseExterior): { art: TownArt; x: number } =
  */
 export const drawTownGround = (ctx: CanvasRenderingContext2D, room: TownRoomId, camX: number, camY: number, _w: number, _h: number, time: number, exterior: BaseExterior = 'cave') => {
   loadTownArt()
+  // Natal's chalet paints its own room (`render/chaletArt.ts`), for the player's own presents.
+  if (room === 'chalet') return drawChaletGround(ctx, camX, camY, time, chaletView())
   const g = groundOf(room)
   ctx.drawImage(g.canvas, -Math.round(camX), -Math.round(camY))
   if (room === 'arcade') drawArcadeLights(ctx, camX, camY, time)
@@ -815,6 +819,7 @@ const pieceCache = new Map<string, { count: number; pieces: Piece[] }>()
  */
 export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): readonly Piece[] => {
   loadTownArt()
+  if (room === 'chalet') return chaletPiecesNow()
   const key = `${room}:${exterior}`
   const cached = pieceCache.get(key)
   if (cached?.count === arts.size) return cached.pieces
@@ -848,6 +853,14 @@ export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): r
   return pieces
 }
 
+/** The chalet's pieces for the player's chalet as it stands now: made again only when it changes. */
+let chaletNowPieces: { view: unknown; pieces: Piece[] } | null = null
+const chaletPiecesNow = () => {
+  const view = chaletView()
+  if (chaletNowPieces?.view !== view) chaletNowPieces = { view, pieces: chaletPieces(view) }
+  return chaletNowPieces.pieces
+}
+
 /** How far (px) above a spot its label floats when no piece stands behind it. */
 const LABEL_LIFT = 34
 
@@ -857,6 +870,7 @@ const LABEL_LIFT = 34
  * Pokémon too; the Game Corner's stairs, their far rim), else a little over the spot. World px, the label's bottom.
  */
 export const labelTop = (room: TownRoomId, at: Point, exterior: BaseExterior = 'cave'): number => {
+  if (room === 'chalet') return chaletLabelTop(at)
   // The stairs to the Hideout lie in the floor: their label floats over the far rim, off the steps.
   if (room === 'gameCorner' && at.x === CORNER_STAIRS.spot.at.x && at.y === CORNER_STAIRS.spot.at.y) return CORNER_STAIRS.hole.y - 1
   let best: { d: number; top: number } | null = null
@@ -885,6 +899,7 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({ x: [60, 340][i % 2]! - 14 
  * sorted over the walkers behind them).
  */
 export const drawTownOverhead = (ctx: CanvasRenderingContext2D, room: TownRoomId, camX: number, camY: number, _w: number, _h: number, time: number) => {
+  if (room === 'chalet') return drawChaletOverhead(ctx, camX, camY, time, chaletView())
   if (room !== 'cafe') return
   ctx.fillStyle = 'rgba(255,248,214,0.8)'
   for (const m of MOTES) {

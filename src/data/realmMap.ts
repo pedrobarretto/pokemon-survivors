@@ -13,6 +13,8 @@
  * to walk up to and press E or tap: a portal, a board, a counter.
  */
 
+import { CHALET_LOT, CHALET_ROOM } from './chaletRoom'
+
 export type Rect = { x: number; y: number; w: number; h: number }
 
 export type Point = { x: number; y: number }
@@ -43,9 +45,13 @@ export type SpotKind =
   | 'poster'
   /** The stairs down to the Rocket Hideout the poster's switch opens (`CORNER_STAIRS`): the screen's own, never in a room's `spots`. */
   | 'hideoutStairs'
+  /** Natal 2026's Chalé do Delibird (`data/chaletRoom.ts`): a present (`id`: its box), an easter egg (`id`) and Delibird. */
+  | 'present'
+  | 'chaletEgg'
+  | 'chaletHost'
 
 /** The town's rooms (their shapes are `REALM_ROOMS`). */
-export const TOWN_ROOMS = ['plaza', 'pier', 'cafe', 'trail', 'arcade', 'gameCorner'] as const
+export const TOWN_ROOMS = ['plaza', 'pier', 'cafe', 'trail', 'arcade', 'gameCorner', 'chalet'] as const
 
 export type TownRoomId = (typeof TOWN_ROOMS)[number]
 
@@ -192,6 +198,8 @@ export const REALM_ROOMS = {
       { at: { x: 630, y: 236, w: 10, h: 40 }, to: 'pier', spawn: { x: 40, y: 256 } },
       { at: { x: 308, y: 108, w: 26, h: 10 }, to: 'cafe', spawn: { x: 200, y: 272 } },
       { at: { x: 458, y: 112, w: 24, h: 8 }, to: 'gameCorner', spawn: { x: 220, y: 290 }, sign: { x: 452, y: 86 } },
+      // Natal 2026's chalet, on the lot west of the café: there only on the room's days (`ROOM_DAYS`).
+      { at: CHALET_LOT.door, to: 'chalet', spawn: CHALET_LOT.landing, sign: CHALET_LOT.sign },
     ],
     spots: [
       { kind: 'coopPortal', at: { x: 150, y: 252 }, reach: 28 },
@@ -397,10 +405,32 @@ export const REALM_ROOMS = {
       }),
     ],
   },
+  chalet: CHALET_ROOM,
 } as const satisfies Record<TownRoomId, TownRoom>
 
 /** Where every trainer lands in a city. */
 export const LANDING: TownRoomId = 'plaza'
+
+/**
+ * Rooms that only exist on some days (Brasília days, each included): outside
+ * them the room takes no one and the doors to it aren't there, on the relay
+ * as on the game. Natal 2026's chalet: from the opening through the grace
+ * (`CHRISTMAS.from` and `.grace` in `data/christmas.ts`, repeated here because
+ * this file imports no game data; `chaletRoom.test.ts` holds the two together).
+ */
+export const ROOM_DAYS: Partial<Record<TownRoomId, { from: string; to: string }>> = { chalet: { from: '2026-12-12', to: '2027-01-04' } }
+
+/** The Brasília day (`YYYY-MM-DD`) at `ms` of the UTC clock: Brasília keeps UTC-3 all year. */
+export const brasiliaDayAt = (ms: number) => new Date(ms - 3 * 3_600_000).toISOString().slice(0, 10)
+
+/** Whether `room` exists on `day` (a Brasília day key): always, but for the rooms of `ROOM_DAYS` outside their days. */
+export const roomOpen = (room: string, day: string) => {
+  const days = isTownRoomId(room) ? ROOM_DAYS[room] : undefined
+  return days === undefined || (day >= days.from && day <= days.to)
+}
+
+/** A room's doors on `day`: those whose room exists then. */
+export const openDoors = (room: TownRoomId, day: string): readonly Door[] => REALM_ROOMS[room].doors.filter((d) => roomOpen(d.to, day))
 
 /**
  * How many trainers a room holds: a town room `town`, a secret base `base`
@@ -409,8 +439,11 @@ export const LANDING: TownRoomId = 'plaza'
  */
 export const ROOM_CAP = { town: 20, base: 8 } as const
 
-/** A room's cap (`ROOM_CAP`), or null for the landing. */
-export const roomCap = (room: string): number | null => (room.startsWith('base:') ? ROOM_CAP.base : room === LANDING ? null : ROOM_CAP.town)
+/** Town rooms with no cap of their own, like the landing: the chalet, where everyone goes for the day's present. */
+const UNCAPPED: readonly string[] = ['chalet']
+
+/** A room's cap (`ROOM_CAP`), or null for the landing and the uncapped rooms. */
+export const roomCap = (room: string): number | null => (room.startsWith('base:') ? ROOM_CAP.base : room === LANDING || UNCAPPED.includes(room) ? null : ROOM_CAP.town)
 
 /**
  * A secret base's interior as a grid (`data/secretBases.ts` places furniture

@@ -86,6 +86,10 @@ const rewardName = (c: GiftContent): string => {
       return contentLine({ content: c }).text.replace(/[*_]/g, '')
     case 'cosmetic':
       return isCosmeticId(c.id) ? itemName(c.id) : c.id
+    case 'quick':
+      return `${c.count}× Quick Incubator`
+    case 'cap':
+      return 'Bottle Cap'
   }
 }
 

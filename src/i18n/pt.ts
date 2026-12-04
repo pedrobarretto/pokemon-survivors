@@ -26,6 +26,7 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
 import { ROCKET_WORDS } from './rocket/words'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
@@ -1010,7 +1011,7 @@ export const pt = {
       offline: 'Não deu para ver as cidades agora. Você ainda pode entrar.',
       back: 'Voltar',
     },
-    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name },
+    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name, chalet: CHALET_WORDS.pt.name },
     base: (handle: string) => `Base de @${handle}`,
     status: {
       connecting: 'Conectando…',
@@ -1082,6 +1083,9 @@ export const pt = {
       rocketPrizes: ROCKET_WORDS.pt.corner.spots.prizes,
       poster: ROCKET_WORDS.pt.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.pt.corner.spots.stairs,
+      present: CHALET_WORDS.pt.spots.open,
+      chaletEgg: CHALET_WORDS.pt.name,
+      chaletHost: CHALET_WORDS.pt.spots.host,
     } satisfies Record<SpotKind, string>,
     use: 'Usar',
     pieces: {

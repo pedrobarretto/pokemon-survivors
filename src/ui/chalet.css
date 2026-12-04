@@ -1,0 +1,335 @@
+/*
+ * Natal 2026's Chalé do Delibird: the strip of the player's presents inside
+ * the Realm's room (`ui/chaletRoom.ts`), the opening scene (`ui/chaletOpen.ts`)
+ * and the window a guest peeks through from the lobby (`ui/chaletWindow.ts`).
+ */
+
+/* ---------------- The strip (inside the room) ---------------- */
+
+.chalet-hud {
+  position: absolute;
+  top: calc(max(8px, var(--safe-t)) + 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 12px 4px 8px;
+  font-size: 18px;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.chalet-hud img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+.chalet-hud-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chalet-hud-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.chalet-hud-count {
+  flex: none;
+  font-family: var(--title);
+  font-size: 20px;
+  font-weight: normal;
+}
+
+.chalet-hud-line {
+  min-width: 0;
+}
+
+.chalet-hud-golden {
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+/* A present waits: the strip glows, gently. */
+.chalet-hud.waits {
+  border-color: #c08018;
+  box-shadow:
+    0 var(--kit-lip) 0 var(--kit-tinta),
+    0 0 0 2px rgba(248, 192, 48, 0.55);
+}
+
+.chalet-hud.waits .chalet-hud-line {
+  color: color-mix(in srgb, #a05a00 var(--dk-lift, 100%), #ffd870);
+}
+
+/* A party's bar stands in the same place on the left: the strip steps down under it. */
+.realm:has(.realm-party:not(.hidden)) .chalet-hud {
+  top: calc(max(8px, var(--safe-t)) + 92px);
+}
+
+@media (max-height: 480px) {
+  .chalet-hud {
+    top: calc(max(8px, var(--safe-t)) + 46px);
+    font-size: 16px;
+  }
+
+  .chalet-hud img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .chalet-hud-text {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
+
+/* ---------------- The opening scene ---------------- */
+
+.chalet-open {
+  z-index: 40;
+}
+
+.dialog.chalet-open-sheet {
+  width: min(380px, 94 * var(--vw));
+  max-height: 100%;
+  gap: 8px;
+  padding: 14px 14px 12px;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(120% 80% at 50% 38%, rgba(255, 196, 110, 0.38), transparent 70%),
+    var(--kit-paper);
+}
+
+.dialog.chalet-open-sheet.golden {
+  background:
+    radial-gradient(120% 80% at 50% 38%, rgba(255, 224, 120, 0.6), transparent 72%),
+    var(--kit-paper);
+}
+
+.chalet-open-title {
+  min-height: 1.2em;
+}
+
+/* 144 × 128 art px, twice the size (once on a short landscape phone). */
+.chalet-open-art {
+  flex: none;
+  width: 288px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 144 / 128;
+  image-rendering: pixelated;
+}
+
+.chalet-open-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 2.4em;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.chalet-open-prize {
+  font-family: var(--title);
+  font-size: 26px;
+  font-weight: normal;
+  color: color-mix(in srgb, #b02030 var(--dk-lift, 100%), #ff9aa8);
+}
+
+.chalet-open-note small {
+  font-size: 17px;
+  opacity: 0.8;
+}
+
+.chalet-open-buttons {
+  min-height: 44px;
+  align-self: stretch;
+}
+
+@media (max-height: 480px) {
+  .dialog.chalet-open-sheet {
+    width: min(560px, 94 * var(--vw));
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'art title'
+      'art note'
+      'art buttons';
+    column-gap: 14px;
+    padding: 10px 14px;
+  }
+
+  .chalet-open-title {
+    grid-area: title;
+  }
+
+  .chalet-open-art {
+    grid-area: art;
+    width: 216px;
+  }
+
+  .chalet-open-note {
+    grid-area: note;
+  }
+
+  .chalet-open-buttons {
+    grid-area: buttons;
+  }
+}
+
+/* ---------------- The window (from the lobby) ---------------- */
+
+.dialog.chalet-window-sheet {
+  position: relative;
+  width: min(680px, 96 * var(--vw));
+  max-height: 100%;
+  min-height: 0;
+  flex-shrink: 1;
+  gap: 8px;
+  padding: 14px 14px 10px;
+}
+
+.chalet-window-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The window's frame: thick dark wood, snow on its sill, frost creeping in from the corners. */
+.chalet-window-frame {
+  position: relative;
+  flex: none;
+  padding: 6px;
+  background: #5a3418;
+  border: 3px solid #2a1608;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 2px #8a5a2e,
+    0 5px 0 #f4f8ff,
+    0 8px 0 #c4d6ee;
+  line-height: 0;
+}
+
+.chalet-window-frame::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(60px 44px at 0 0, rgba(232, 244, 255, 0.85), transparent 70%),
+    radial-gradient(60px 44px at 100% 0, rgba(232, 244, 255, 0.8), transparent 70%),
+    radial-gradient(70px 40px at 0 100%, rgba(232, 244, 255, 0.75), transparent 70%),
+    radial-gradient(70px 40px at 100% 100%, rgba(232, 244, 255, 0.75), transparent 70%);
+}
+
+.chalet-window-art {
+  display: block;
+  image-rendering: pixelated;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.chalet-window-peek {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 2px 10px;
+  color: #fff6dc;
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: rgba(27, 32, 64, 0.72);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.chalet-window-words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  width: 100%;
+  text-align: center;
+}
+
+.chalet-window-lead,
+.chalet-window-note,
+.chalet-window-invite,
+.chalet-window-progress {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.chalet-window-note {
+  color: color-mix(in srgb, #a05a00 var(--dk-lift, 100%), #ffd870);
+}
+
+.chalet-window-invite,
+.chalet-window-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--title);
+  font-size: 22px;
+}
+
+.chalet-window-progress {
+  font-family: inherit;
+  font-size: 19px;
+  flex-wrap: wrap;
+}
+
+.chalet-window-progress b {
+  font-family: var(--title);
+  font-weight: normal;
+  font-size: 22px;
+}
+
+.chalet-window-invite img,
+.chalet-window-progress img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .dialog.chalet-window-sheet {
+    width: min(820px, 96 * var(--vw));
+    padding: 8px 12px 6px;
+  }
+
+  .chalet-window-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .chalet-window-words {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .chalet-window-lead {
+    font-size: 17px;
+  }
+}

@@ -28,6 +28,8 @@ export const CHRISTMAS = {
    * teaser); a Patreon pledge counts whenever it's active.
    */
   support: { donatedBy: '2026-12-07' },
+  /** The Chalé do Delibird (`data/chaletGifts.ts`): its golden present opens from `golden` on, through the grace. */
+  chalet: { golden: '2026-12-25' },
 } as const satisfies {
   teaser: string
   from: string
@@ -35,6 +37,7 @@ export const CHRISTMAS = {
   grace: string
   phases: { secondWeek: string; night: { from: string; to: string } }
   support: { donatedBy: string }
+  chalet: { golden: string }
 }
 
 /**

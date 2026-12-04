@@ -330,6 +330,12 @@ type AnalyticsEvents = {
   gems_return: { outcome: 'ok' | 'timeout' | 'cancel'; gems: number; seconds: number }
   /** A Poké Realm visit, summed as it ends (`ui/realm.ts`): one event per city entered, never per line or step. */
   realm_session: { city: string; seconds: number; rooms: number; peers: number; lines: number; emotes: number; party: 0 | 1; portal: 'coop' | 'arena' | 'none' }
+  /**
+   * Natal 2026's hook to the Chalé do Delibird (`chaletStep` in `src/chalet.ts`): each step once per device, never per tap
+   * (`card` the lobby showed the way in, `window` a guest looked in, `account` they signed in from its invite, `inside`
+   * first time in the chalet, `gift` first present opened, `golden` the golden one); `opened`: wrapped boxes opened by then.
+   */
+  natal_chalet: { step: 'card' | 'window' | 'account' | 'inside' | 'gift' | 'golden'; guest: 0 | 1; opened: number }
   /** A cosmetic bought with gems (a skin's `slot` is `skin`). */
   cosmetic_buy: { id: CosmeticId; slot: CatalogSlot; rarity: Rarity; price: number }
   /** A skin bundle bought with gems (`SKIN_BUNDLES`): what it cost the buyer and how many skins it brought. */

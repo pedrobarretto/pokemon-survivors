@@ -56,6 +56,8 @@ import type { PatreonOAuth } from './patreon'
 import type { Revenue } from './revenue'
 import type { RankingStore } from './ranking'
 import { parseClawDrop, parseClawInsert, type ClawRefusal, type ClawStore } from './claw'
+import type { ChaletState } from '../../src/game/chaletGifts'
+import { parseChaletOpen, type ChaletRefusal, type ChaletStore } from './christmasGifts'
 import { parseCornerBank, parseCornerBuy, parseCornerFlip, parseCornerRedeem, parseCornerSpin, type CornerRefusal, type CornerStore } from './corner'
 import { parseSafariAct, parseSafariStart, type SafariRefusal, type SafariStore } from './safari'
 import { parseDigHit, parseDigStart, parseDigStop, type DigRefusal, type DigStore } from './dig'
@@ -115,6 +117,8 @@ export type AppDeps = {
   dig: Pick<DigStore, 'state' | 'start' | 'hit' | 'stop' | 'take'>
   /** The Rocket Game Corner: tokens, spins, Koffing Sweep boards and the prize counter. */
   corner: Pick<CornerStore, 'state' | 'buy' | 'spin' | 'deal' | 'flip' | 'bank' | 'redeem' | 'take'>
+  /** Natal 2026's Chalé do Delibird: the presents an account opened, and opening one. */
+  chalet: Pick<ChaletStore, 'state' | 'open' | 'take'>
   /** The secret the relay signs Arena and co-op reports and ticket lookups with; unset, those routes answer 503. */
   arenaReportSecret: string | undefined
   /** Linking a Patreon account (its OAuth client), null when the server has none. */
@@ -360,7 +364,7 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   `GET /admin/creators`: `CreatorDesk` (requests waiting, approved creators). `POST /admin/creators/:userId/approve`
  *   (the tag, and the creator title and frame as gifts), `/reject` or `/revoke`: `{ status }`, 404 `unknown`, 409 `state`.
  */
-export const createApp = ({ store, ranking, friends, gifts, verify, donate, supporters, gems, gemCheckout, festival, candyGoal, suggestions, bugReports, discord, admin, creators, moderation, arena, coop, realm, claw, safari, dig, corner, arenaReportSecret, patreon, webhooks, allowedOrigin, ping, report, revenue = () => {} }: AppDeps) => {
+export const createApp = ({ store, ranking, friends, gifts, verify, donate, supporters, gems, gemCheckout, festival, candyGoal, suggestions, bugReports, discord, admin, creators, moderation, arena, coop, realm, claw, safari, dig, corner, chalet, arenaReportSecret, patreon, webhooks, allowedOrigin, ping, report, revenue = () => {} }: AppDeps) => {
   // `userId` is set by `auth` or `maybeAuth` on the routes that ask who's calling; `onError` reports it.
   const app = new Hono<MaybeAuth>()
   const donations = rateLimiter(DONATION_LIMIT.count, DONATION_LIMIT.windowMs)
@@ -1158,6 +1162,20 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     const got = await corner.redeem(c.var.userId, body.prize, body.target)
     if (!got.ok) return c.json({ error: got.error }, CORNER_REFUSALS[got.error])
     return c.json({ tokens: got.tokens, gift: got.gift } satisfies CornerRedeemed)
+  })
+
+  const CHALET_REFUSALS = { closed: 403, opened: 409, locked: 403, today: 403 } as const satisfies Record<ChaletRefusal, number>
+
+  // Natal 2026's Presente do dia: the day is this server's (Brasília), one wrapped box a day, the golden one from Christmas Day.
+  app.get('/christmas', auth, async (c) => c.json((await chalet.state(c.var.userId)) satisfies ChaletState))
+
+  app.post('/christmas/open', auth, smallBody, async (c) => {
+    const body = parseChaletOpen(await json(c))
+    if (!body) return c.json({ error: 'expected { box }' }, 400)
+    if (!chalet.take(c.var.userId)) return c.json({ error: 'too many calls' }, 429)
+    const got = await chalet.open(c.var.userId, body.box)
+    if (!got.ok) return c.json({ error: got.error }, CHALET_REFUSALS[got.error])
+    return c.json({ state: got.state, gift: got.gift, gems: got.gems })
   })
 
   const SAFARI_REFUSALS = { profile: 403, banned: 403, cap: 403, funds: 402, nosave: 409, stale: 409, closed: 403 } as const satisfies Record<SafariRefusal, number>
