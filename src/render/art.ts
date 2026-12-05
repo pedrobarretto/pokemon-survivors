@@ -27,6 +27,7 @@ import { MEGA_KIT_B_ICONS } from './megaKitBArt'
 import { WINTER_KIT_B_ICONS } from './winterKitBArt'
 import { WINTER_KIT_A_ICONS } from './winterKitAArt'
 import { WINTER_KIT_C_ICONS } from './winterKitCArt'
+import { WINTER_KIT_D_ICONS } from './winterKitDArt'
 import { GALLOP_ICONS } from './gallopArt'
 import { EGG_MOVE_2_ICONS } from './eggMove2Art'
 import { SIGNATURE_ICONS } from './signatureArt'
@@ -837,6 +838,7 @@ const MOVE_ICON_ART: Record<MoveId, () => PixelSprite> = {
   ...WINTER_KIT_B_ICONS,
   ...WINTER_KIT_A_ICONS,
   ...WINTER_KIT_C_ICONS,
+  ...WINTER_KIT_D_ICONS,
   ...GALLOP_ICONS,
   ...FOSSIL_KIT_ICONS,
   ...SC_KIT_ICONS,

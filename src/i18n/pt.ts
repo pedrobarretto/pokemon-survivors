@@ -22,6 +22,7 @@ import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
 import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -3079,6 +3080,7 @@ export const pt = {
     speedBoost: 'A cada 20 s, velocidade +3, até +30.',
     competitive: 'Ao levar um golpe, golpes +25% por 4 s.',
     steadfast: 'Ao levar um golpe, velocidade +14 por 3 s.',
+    rattled: 'Ao levar um golpe, velocidade +18 por 3 s.',
     weakArmor: 'Ao levar um golpe, velocidade +12 e recargas −10% por 3 s, mas recebe 5% mais dano nesse tempo.',
     contrary: 'Cada golpe que você leva dá +2% de dano até o fim da partida, até +30%.',
     moody: 'A cada 15 s, um bônus forte e aleatório: dano, velocidade, área, recarga ou defesa.',
@@ -3757,6 +3759,7 @@ export const pt = {
     ...WINTER_FAMILIES_B_WORDS.pt.moves,
     ...WINTER_FAMILIES_A_WORDS.pt.moves,
     ...WINTER_FAMILIES_C_WORDS.pt.moves,
+    ...WINTER_FAMILIES_D_WORDS.pt.moves,
     ...GA_FAMILIES_A_WORDS.pt.moves,
     ...GA_FOSSILS_WORDS.pt.moves,
     ...ROCKET_FAMILY_WORDS.pt.moves,
@@ -6248,6 +6251,7 @@ export const pt = {
     ...WINTER_FAMILIES_B_WORDS.pt.blurbs,
     ...WINTER_FAMILIES_A_WORDS.pt.blurbs,
     ...WINTER_FAMILIES_C_WORDS.pt.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.pt.blurbs,
     ...GA_FAMILIES_A_WORDS.pt.blurbs,
     ...GA_FOSSILS_WORDS.pt.blurbs,
     ...ROCKET_FAMILY_WORDS.pt.blurbs,

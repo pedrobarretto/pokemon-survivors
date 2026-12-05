@@ -21,6 +21,7 @@ import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
 import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -2720,6 +2721,7 @@ export const fr: Messages = {
     speedBoost: 'Toutes les 20 s, vitesse +3, jusqu’à +30.',
     competitive: 'Quand tu es touché, capacités +25% pendant 4 s.',
     steadfast: 'Quand tu es touché, vitesse +14 pendant 3 s.',
+    rattled: 'Quand tu es touché, vitesse +18 pendant 3 s.',
     weakArmor: 'Quand tu es touché, vitesse +12 et recharges −10% pendant 3 s, mais tu subis 5% de dégâts en plus pendant ce temps.',
     contrary: 'Chaque coup reçu donne +2% de dégâts pour le reste de la partie, jusqu’à +30%.',
     moody: 'Toutes les 15 s, un gros bonus aléatoire : dégâts, vitesse, zone, recharge ou défense.',
@@ -3358,6 +3360,7 @@ export const fr: Messages = {
     ...WINTER_FAMILIES_B_WORDS.fr.moves,
     ...WINTER_FAMILIES_A_WORDS.fr.moves,
     ...WINTER_FAMILIES_C_WORDS.fr.moves,
+    ...WINTER_FAMILIES_D_WORDS.fr.moves,
     ...GA_FAMILIES_A_WORDS.fr.moves,
     ...GA_FOSSILS_WORDS.fr.moves,
     ...ROCKET_FAMILY_WORDS.fr.moves,
@@ -5848,6 +5851,7 @@ export const fr: Messages = {
     ...WINTER_FAMILIES_B_WORDS.fr.blurbs,
     ...WINTER_FAMILIES_A_WORDS.fr.blurbs,
     ...WINTER_FAMILIES_C_WORDS.fr.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.fr.blurbs,
     ...GA_FAMILIES_A_WORDS.fr.blurbs,
     ...GA_FOSSILS_WORDS.fr.blurbs,
     ...ROCKET_FAMILY_WORDS.fr.blurbs,

@@ -137,6 +137,7 @@ import { gaKitADevTools } from './game/gaKitADev'
 import { winterKitBDevTools } from './game/winterKitBDev'
 import { winterKitADevTools } from './ui/winterKitADev'
 import { winterKitCDevTools } from './ui/winterKitCDev'
+import { winterKitDDevTools } from './ui/winterKitDDev'
 import { gaHookDevTools } from './gaHookDev'
 import { fighterNow } from './game/gaHookSystem'
 import { devicePattern } from './vivillonRegion'
@@ -6767,6 +6768,7 @@ if (import.meta.env.DEV) {
       ...winterKitBDevTools(() => run?.game),
       ...winterKitADevTools(() => run?.game),
       ...winterKitCDevTools(() => run?.game),
+      ...winterKitDDevTools(() => run?.game),
       ...gaHookDevTools(() => run?.game),
       ...eggMoveDevTools(() => run?.game),
       ...learnDevTools(() => run?.game),

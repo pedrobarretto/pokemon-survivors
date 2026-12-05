@@ -45,6 +45,8 @@ import { createWinterKitA } from './winterKitARules'
 import { updateWinterKitA } from './winterKitASystem'
 import { createWinterKitC } from './winterKitCRules'
 import { updateWinterKitC } from './winterKitCSystem'
+import { createWinterKitD } from './winterKitDRules'
+import { updateWinterKitD } from './winterKitDSystem'
 import { updateRocketKit } from './rocketKitSystem'
 import type { ShadowVariant } from './shadow'
 import { FRESH_LEVELUPS } from './learnsets'
@@ -154,7 +156,8 @@ const kitField = (starter: PlayableId) => {
   const kitWA = createWinterKitA(starter)
   const kitWB = createWinterKitB(starter)
   const kitWC = createWinterKitC(starter)
-  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }), ...(kitWB && { kitWB }), ...(kitWA && { kitWA }), ...(kitWC && { kitWC }) }
+  const kitWD = createWinterKitD(starter)
+  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }), ...(kitWB && { kitWB }), ...(kitWA && { kitWA }), ...(kitWC && { kitWC }), ...(kitWD && { kitWD }) }
 }
 
 /** What the save brings into a run besides the Poké Mart ranks. */
@@ -1009,6 +1012,7 @@ export const stepMoves = (g: Game, input: StepInput, dt: number) => {
   updateWinterKitB(g, dt)
   updateWinterKitA(g, dt)
   updateWinterKitC(g, dt)
+  updateWinterKitD(g, dt)
   updateSignatures(g, dt)
   updateShopTms(g, dt)
   updateLegendary(g)

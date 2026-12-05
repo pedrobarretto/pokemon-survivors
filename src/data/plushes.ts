@@ -1,6 +1,7 @@
 import { HATCHLINGS, HATCHLING_IDS, type HatchlingId } from './hatchlings'
 import { STARTERS, STARTER_IDS, type StarterId } from './starters'
 import { WINTER_FAMILY_A_IDS } from './winterFamiliesA'
+import { WINTER_FAMILY_D_IDS } from './winterFamiliesD'
 import { WINTER_FAMILY_B_IDS } from './winterFamiliesB'
 
 /**
@@ -30,9 +31,9 @@ export const XMAS_PLUSH_IDS = Object.keys(XMAS_PLUSHES) as XmasPlush[]
 export const isXmasPlush = (v: unknown): v is XmasPlush => typeof v === 'string' && Object.hasOwn(XMAS_PLUSHES, v)
 
 /** Natal's own families (`game/eventFamilies.ts` shows them on its days only): none has a plush of the year's, so the machine's weeks are what they were. */
-const EVENT_ONLY: readonly string[] = [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS]
+const EVENT_ONLY: readonly string[] = [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS, ...WINTER_FAMILY_D_IDS]
 
-type EventFamily = (typeof WINTER_FAMILY_A_IDS)[number] | (typeof WINTER_FAMILY_B_IDS)[number]
+type EventFamily = (typeof WINTER_FAMILY_A_IDS)[number] | (typeof WINTER_FAMILY_B_IDS)[number] | (typeof WINTER_FAMILY_D_IDS)[number]
 
 export type PlushFamily = StarterId | Exclude<HatchlingId, EventFamily> | XmasPlush
 

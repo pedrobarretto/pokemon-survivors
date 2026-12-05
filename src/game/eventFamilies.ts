@@ -3,6 +3,7 @@ import { HATCHLING_IDS, HATCHLINGS, type HatchlingId } from '../data/hatchlings'
 import { WINTER_FAMILY_A_IDS } from '../data/winterFamiliesA'
 import { WINTER_FAMILY_B_IDS } from '../data/winterFamiliesB'
 import { WINTER_FAMILY_C_IDS } from '../data/winterFamiliesC'
+import { WINTER_FAMILY_D_IDS } from '../data/winterFamiliesD'
 import { isWinterDay } from './christmas'
 import type { DayKey } from './day'
 
@@ -22,6 +23,8 @@ const SAFARI_STAYS: readonly HatchlingId[] = ['cubchoo', 'cetoddle', 'bergmite']
 const EVENT_FAMILIES: readonly { ids: readonly HatchlingId[]; from: DayKey; locked: (day: DayKey) => boolean; secret?: true }[] = [
   // Natal 2026 (`data/winterFamiliesA.ts`, `data/winterFamiliesB.ts`): locked cards from the opening through the grace.
   { ids: [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS].filter((id) => !SAFARI_STAYS.includes(id)), from: CHRISTMAS.from, locked: isWinterDay },
+  // Bonsly's line (`data/winterFamiliesD.ts`), the Ovo de Natal's like Stantler's: locked cards from the opening through the grace.
+  { ids: WINTER_FAMILY_D_IDS, from: CHRISTMAS.from, locked: isWinterDay },
   // The Safári de Natal's three (`WINTER_VISITORS` in `data/safari.ts`) stay in the Zona Safári after it: locked cards from the opening on, for good.
   { ids: SAFARI_STAYS, from: CHRISTMAS.from, locked: (day) => day >= CHRISTMAS.from },
   // Iron Bundle (`data/winterFamiliesC.ts`), the Christmas Night's secret: nowhere before the night, then locked through the grace.

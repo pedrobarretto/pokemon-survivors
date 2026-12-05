@@ -21,6 +21,7 @@ import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
 import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -2720,6 +2721,7 @@ export const zh: Messages = {
     speedBoost: '每20秒速度+3，最多+30。',
     competitive: '受到攻擊時，招式+25%，持續4秒。',
     steadfast: '受到攻擊時，速度+14，持續3秒。',
+    rattled: '受到攻擊時，速度+18，持續3秒。',
     weakArmor: '受到攻擊時，速度+12、冷卻−10%，持續3秒，但期間受到的傷害增加5%。',
     contrary: '每受到一次攻擊，本局剩餘時間傷害+2%，最多+30%。',
     moody: '每15秒隨機獲得一種強力提升：傷害、速度、範圍、冷卻或防禦。',
@@ -3358,6 +3360,7 @@ export const zh: Messages = {
     ...WINTER_FAMILIES_B_WORDS.zh.moves,
     ...WINTER_FAMILIES_A_WORDS.zh.moves,
     ...WINTER_FAMILIES_C_WORDS.zh.moves,
+    ...WINTER_FAMILIES_D_WORDS.zh.moves,
     ...GA_FAMILIES_A_WORDS.zh.moves,
     ...GA_FOSSILS_WORDS.zh.moves,
     ...ROCKET_FAMILY_WORDS.zh.moves,
@@ -5848,6 +5851,7 @@ export const zh: Messages = {
     ...WINTER_FAMILIES_B_WORDS.zh.blurbs,
     ...WINTER_FAMILIES_A_WORDS.zh.blurbs,
     ...WINTER_FAMILIES_C_WORDS.zh.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.zh.blurbs,
     ...GA_FAMILIES_A_WORDS.zh.blurbs,
     ...GA_FOSSILS_WORDS.zh.blurbs,
     ...ROCKET_FAMILY_WORDS.zh.blurbs,

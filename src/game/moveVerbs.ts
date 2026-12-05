@@ -37,6 +37,8 @@ export type MoveSound =
   | 'jingle'
   /** Iron Bundle's Quark Drive igniting (`winterKitCSystem.ts`). */
   | 'quarkDrive'
+  /** Bonsly's Fake Tears and Sudowoodo's whack out of its tree pose (`winterKitDSystem.ts`). */
+  | 'fakeTears' | 'treeWhack'
 
 const sound = (g: Game, s: MoveSound) => g.events.push({ kind: 'moveSound', sound: s })
 
