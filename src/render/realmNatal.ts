@@ -8,9 +8,13 @@ import { drawNatalPic, drawSleighTeam, loadWinterArt, type TreeStage } from './n
 import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
+import { drawGroveGround, drawGroveOverhead, grovePieces } from './realmNatalGrove'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
 import { drawLifeGround, drawLifeOverhead, drawLifeSnow } from './realmNatalLife'
 import { drawStaff } from './realmNatalStaff'
+import { pierPieces } from './realmNatalPier'
+import { drawRoomGround, drawRoomOverhead, loadRoomArt, roomPieces } from './realmNatalRooms'
+import { drawVillageGround, loadVillageArt, villagePieces } from './realmNatalPlaza'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT } from './realmLayout'
 import { loadedSprites, loadSpecies } from './sprites'
@@ -70,6 +74,8 @@ export const dressRealm = (d: RealmDress) => {
     loadWinterTwins()
     loadWinterArt()
     loadTreeArt()
+    loadRoomArt()
+    loadVillageArt()
     for (const room of Object.values(NATAL_LAYOUT)) for (const f of room.figures) void loadSpecies(f.dex).catch(() => {})
   }
 }
@@ -254,6 +260,8 @@ const shade = (ctx: Ctx, x: number, y: number, rx: number, ry: number) => {
 export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, time: number) => {
   if (!realmWinter.on) return
   drawWall(ctx, room, camX, camY, time)
+  drawRoomGround(ctx, room, camX, camY, time)
+  if (room === 'trail') drawGroveGround(ctx, camX, camY)
   ctx.fillStyle = SHADOW
   const { props, figures } = NATAL_LAYOUT[room]
   for (const p of props as readonly NatalProp[]) {
@@ -264,6 +272,7 @@ export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: 
     } else shade(ctx, p.x - camX, p.y - camY, p.pic === 'snowman' ? 9 : 12, 3)
   }
   for (const f of figures) shade(ctx, f.x - camX, f.y - camY, 7, 3)
+  if (room === 'plaza') drawVillageGround(ctx, camX, camY, time, REALM_ROOMS.plaza.w, REALM_ROOMS.plaza.h)
   drawLifeGround(ctx, room, camX, camY, time)
 }
 
@@ -293,7 +302,8 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
   if (list) return list
   const { props, figures, strands } = NATAL_LAYOUT[room]
   list = [
-    ...(room === 'plaza' ? [treePiece()] : []),
+    ...(room === 'plaza' ? [treePiece(), ...villagePieces()] : []),
+    ...(room === 'pier' ? pierPieces(drawStrand) : []),
     ...(props as readonly NatalProp[]).map(
       (p): Piece => ({
         y: p.y,
@@ -315,6 +325,8 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
       }),
     ),
     ...(strands as readonly Strand[]).map((s, i): Piece => ({ y: s.y, draw: (ctx, camX, camY, time) => drawStrand(ctx, s, i * 2, camX, camY, time) })),
+    ...roomPieces(room),
+    ...(room === 'trail' ? grovePieces() : []),
   ]
   pieceLists.set(room, list)
   return list
@@ -440,10 +452,8 @@ export const sleighFlying = (time: number) => realmWinter.eve && ((time - flyAt 
  */
 export const drawNatalOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
   if (!realmWinter.on) return
-  if (TOWN_LAYOUT[room].indoor) {
-    if (drawLifeOverhead(ctx, room, camX, camY, w, h, time)) ctx.globalCompositeOperation = 'source-over'
-    return
-  }
+  // Indoors nothing falls: the three rooms have their own layer (`render/realmNatalRooms.ts`), their night's dark included.
+  if (TOWN_LAYOUT[room].indoor) return drawRoomOverhead(ctx, room, camX, camY, time)
   // A small room sits centered on a dark screen: keep to it.
   const { w: rw, h: rh } = REALM_ROOMS[room]
   ctx.save()
@@ -454,6 +464,7 @@ export const drawNatalOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY
     drawNightBlink(ctx, room, camX, camY, w, h, time)
     ctx.globalCompositeOperation = 'source-over'
   }
+  if (room === 'trail') drawGroveOverhead(ctx, camX, camY, w, h, time)
   if (realmWinter.eve) drawFlight(ctx, w, h, time)
   if (realmWinter.blizzard) drawBlizzard(ctx, w, h, time)
   else drawLifeSnow(ctx, camX, camY, w, h, time)

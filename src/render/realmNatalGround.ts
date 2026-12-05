@@ -2,6 +2,7 @@ import type { TownRoomId } from '../data/realmMap'
 import { canvasCache, context2d, createCanvas } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 import { realmWinter } from './realmNatalArt'
+import { paintRink } from './realmNatalRink'
 
 /**
  * Natal 2026's snow on the Poké Realm's ground: a layer over a town room's
@@ -194,6 +195,8 @@ export const drawWinterGround = (ctx: CanvasRenderingContext2D, room: TownRoomId
   if (!layer || layer.depth !== depth) {
     const map = ground(room)
     layers.set(room, (layer = { depth, canvas: map.indoor ? null : paint(map, depth) }))
+    // The pier's lagoon is a skating rink (`render/realmNatalRink.ts`).
+    if (room === 'pier' && layer.canvas) paintRink(layer.canvas, map, depth)
   }
   if (layer.canvas) ctx.drawImage(layer.canvas, -Math.round(camX), -Math.round(camY))
 }

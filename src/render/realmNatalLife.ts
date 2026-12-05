@@ -78,22 +78,20 @@ const NONE: readonly Piece[] = []
 const LANTERN = 22
 
 /**
- * Over everyone, before the snow in the air. Outdoors: the powder driven
- * over the ground, the smoke over the roofs, then the night (`drawNightLayer`)
- * with a small pool of light round each walker; indoors only the night's warm
- * lamplight. Returns whether the night is up, with the context left adding
- * (`lighter`) for the caller's own blinking lights: the caller sets
- * `source-over` back.
+ * Over everyone outdoors, before the snow in the air: the powder driven over
+ * the ground, the smoke over the roofs, then the night (`drawNightLayer`)
+ * with a small pool of light round each walker. Returns whether the night is
+ * up, with the context left adding (`lighter`) for the caller's own blinking
+ * lights: the caller sets `source-over` back. Indoors nothing: the rooms
+ * dress their own night.
  */
 export const drawLifeOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
-  if (!realmWinter.on) return false
-  if (outdoors(room)) {
-    // The Nevasca blows its own gusts.
-    if (!realmWinter.blizzard) drawGroundDrift(ctx, w, h, camX, camY, time)
-    drawSmoke(ctx, room, camX, camY, time)
-  }
+  if (!outdoors(room)) return false
+  // The Nevasca blows its own gusts.
+  if (!realmWinter.blizzard) drawGroundDrift(ctx, w, h, camX, camY, time)
+  drawSmoke(ctx, room, camX, camY, time)
   if (!nightUp(room) || !drawNightLayer(ctx, room, camX, camY, time)) return false
-  if (!detail.lean && outdoors(room)) {
+  if (!detail.lean) {
     const art = halo(LANTERN, '#ffd29a')
     for (const p of walkers.values()) {
       const x = Math.round(p.x - camX) - LANTERN

@@ -605,7 +605,7 @@ const SIGN_FONT: Record<string, readonly string[]> = {
 }
 
 /** The sign over the slot machines: a gold frame of chasing bulbs round a dark board, GAME CORNER in gold tube. */
-const CORNER_BOARD = { x: 34, y: 6, w: 144, h: 32, text: 'GAME CORNER' } as const
+export const CORNER_BOARD = { x: 34, y: 6, w: 144, h: 32, text: 'GAME CORNER' } as const
 
 /** A letter of the board in tube: each pixel of the font a 2×2 block, its top-left lit as the tube's core. */
 const boardLetters = canvasCache<string, HTMLCanvasElement>()

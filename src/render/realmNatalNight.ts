@@ -6,16 +6,20 @@ import { canvasCache, context2d, createCanvas, readPixels } from '../engine/pixe
 import { detail } from './quality'
 import { townArtCount, townArtPlaced } from './realmArt'
 import { realmWinter } from './realmNatalArt'
+import { trailLights } from './realmNatalGrove'
 import { NATAL_LAYOUT, type NatalProp, type Strand } from './realmNatalLayout'
+import { pierLights } from './realmNatalPierLayout'
+import { plazaLights } from './realmNatalPlaza'
 import { treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT, type TownArt } from './realmLayout'
 
 /**
  * The Poké Realm's night under Natal 2026's winter, one layer for the whole
- * town: outdoors the dark comes down blue and every light opens a warm pool
+ * town outdoors: the dark comes down blue and every light opens a warm pool
  * on the ground (the lamp posts, the buildings' windows with their light
- * lying on the snow before them, the strings of lights, the community tree);
- * indoors the room goes a shade warmer, lamplit. A room's night is baked once
+ * lying on the snow before them, the strings of lights, the community tree,
+ * and whatever each room's decoration lights). The rooms indoors keep their
+ * own night (`render/realmNatalRooms.ts`). A room's night is baked once
  * into a light map (what multiplies the frame, and the glow added over it)
  * and baked again only when its lights change, so a frame blits it twice, or
  * once on a lean frame. Only the canvas darkens: the labels, the trainers'
@@ -46,9 +50,10 @@ export type NatalLight = { x: number; y: number; r: number; color: string; ry?: 
  * THEM: add the front's function to its room's list.
  */
 const FRONT_LIGHTS: Record<TownRoomId, readonly (() => readonly NatalLight[])[]> = {
-  plaza: [],
-  pier: [],
-  trail: [],
+  plaza: [plazaLights],
+  pier: [() => pierLights(realmWinter.eve)],
+  trail: [trailLights],
+  // The three rooms indoors light their own night (`drawRoomOverhead` in `render/realmNatalRooms.ts`, from `cafeLights`, `arcadeLights` and `gameCornerLights`): the town's layer stays out of them.
   cafe: [],
   arcade: [],
   gameCorner: [],
@@ -136,13 +141,12 @@ type Lit = { lights: NatalLight[]; shining: number[] }
  * at its foot), each building's lit windows and the light they lay on the
  * snow before it, the portals, the lighthouse, the bases' doorways, the
  * chalet's windows, the strings of lights, the lit pines and the community
- * tree. Indoors, none: a room's night is one even, warmer shade.
+ * tree. Indoors, none.
  */
 const townLights = (room: TownRoomId): Lit => {
   const { w, h } = REALM_ROOMS[room]
   const lights: NatalLight[] = []
   const shining: number[] = []
-  // Indoors the room only goes a shade warmer, evenly: the pools there are its decoration's own (`FRONT_LIGHTS`).
   if (TOWN_LAYOUT[room].indoor) return { lights, shining }
   for (const p of townArtPlaced(room, nightScene.exterior)) {
     const mid = p.mid
@@ -224,12 +228,11 @@ export const lightColor = (color: string): Rgb => {
   return parts ? [Math.min(1, Number(parts[1]) / 255), Math.min(1, Number(parts[2]) / 255), Math.min(1, Number(parts[3]) / 255)] : [1, 0.84, 0.6]
 }
 
-/** The dark each kind of night multiplies the town by: the device's night, the Festa de Natal by day (a long dusk) and by night, and a lamplit room. */
+/** The dark each kind of night multiplies the town by: the device's night, and the Festa de Natal by day (a long dusk) and by night. */
 const AMBIENT = {
   night: [0.5, 0.57, 0.88],
   eveDay: [0.7, 0.72, 0.94],
   eveNight: [0.43, 0.5, 0.86],
-  indoor: [0.97, 0.88, 0.76],
 } as const satisfies Record<string, Rgb>
 
 /** How many steps a pool's light falls off in (no gradient), and how strongly its color is added back over the frame. */
@@ -305,11 +308,10 @@ let looked = -1e9
 const LOOK_EVERY = 1
 
 /** Which dark is up: null by day outside the Festa de Natal. */
-const ambientNow = (indoor: boolean): keyof typeof AMBIENT | null =>
-  indoor ? (realmWinter.night ? 'indoor' : null) : realmWinter.eve ? (realmWinter.night ? 'eveNight' : 'eveDay') : realmWinter.night ? 'night' : null
+const ambientNow = (): keyof typeof AMBIENT | null => (realmWinter.eve ? (realmWinter.night ? 'eveNight' : 'eveDay') : realmWinter.night ? 'night' : null)
 
-/** Whether the town's night is up in a room now (the lights lit: by night, and all the Festa de Natal long outdoors). */
-export const nightUp = (room: TownRoomId) => realmWinter.on && room !== 'chalet' && ambientNow(TOWN_LAYOUT[room].indoor) !== null
+/** Whether the town's night is up in a room now: outdoors, with the lights lit (by night, and all the Festa de Natal long). */
+export const nightUp = (room: TownRoomId) => realmWinter.on && !TOWN_LAYOUT[room].indoor && ambientNow() !== null
 
 /** What a room's night depends on, as text: baked again when it changes. */
 const keyOf = (room: TownRoomId, ambient: string, lights: readonly NatalLight[]) => {
@@ -319,8 +321,7 @@ const keyOf = (room: TownRoomId, ambient: string, lights: readonly NatalLight[])
 }
 
 const bake = (room: TownRoomId, time: number): Baked | null => {
-  const indoor = TOWN_LAYOUT[room].indoor
-  const ambient = ambientNow(indoor)
+  const ambient = ambientNow()
   if (!ambient) return null
   let held = baked.get('night')
   if (held?.room === room && time - looked < LOOK_EVERY && time >= looked) return held
