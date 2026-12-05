@@ -11,6 +11,8 @@ import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
 import { drawGroveGround, drawGroveOverhead, grovePieces, trailLights } from './realmNatalGrove'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
+import { drawRoomGround, drawRoomOverhead, loadRoomArt, roomPieces } from './realmNatalRooms'
+import { drawVillageGround, loadVillageArt, plazaLights, villagePieces } from './realmNatalPlaza'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT } from './realmLayout'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
@@ -67,6 +69,8 @@ export const dressRealm = (d: RealmDress) => {
     loadWinterTwins()
     loadWinterArt()
     loadTreeArt()
+    loadRoomArt()
+    loadVillageArt()
     for (const room of Object.values(NATAL_LAYOUT)) for (const f of room.figures) void loadSpecies(f.dex).catch(() => {})
   }
 }
@@ -251,6 +255,7 @@ const shade = (ctx: Ctx, x: number, y: number, rx: number, ry: number) => {
 export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, time: number) => {
   if (!realmWinter.on) return
   drawWall(ctx, room, camX, camY, time)
+  drawRoomGround(ctx, room, camX, camY, time)
   if (room === 'trail') drawGroveGround(ctx, camX, camY)
   ctx.fillStyle = SHADOW
   const { props, figures } = NATAL_LAYOUT[room]
@@ -262,6 +267,7 @@ export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: 
     } else shade(ctx, p.x - camX, p.y - camY, p.pic === 'snowman' ? 9 : 12, 3)
   }
   for (const f of figures) shade(ctx, f.x - camX, f.y - camY, 7, 3)
+  if (room === 'plaza') drawVillageGround(ctx, camX, camY, time, REALM_ROOMS.plaza.w, REALM_ROOMS.plaza.h)
 }
 
 /* ---------------- Among the walkers ---------------- */
@@ -290,7 +296,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
   if (list) return list
   const { props, figures, strands } = NATAL_LAYOUT[room]
   list = [
-    ...(room === 'plaza' ? [treePiece()] : []),
+    ...(room === 'plaza' ? [treePiece(), ...villagePieces()] : []),
     ...(props as readonly NatalProp[]).map(
       (p): Piece => ({
         y: p.y,
@@ -312,6 +318,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
       }),
     ),
     ...(strands as readonly Strand[]).map((s, i): Piece => ({ y: s.y, draw: (ctx, camX, camY, time) => drawStrand(ctx, s, i * 2, camX, camY, time) })),
+    ...roomPieces(room),
     ...(room === 'trail' ? grovePieces() : []),
   ]
   pieceLists.set(room, list)
@@ -379,6 +386,8 @@ const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: nu
   for (const g of glows) put(g.x - camX, g.y - camY, g.r, g.color)
   for (const p of NATAL_LAYOUT[room].props as readonly NatalProp[]) if (p.pic === 'pineLights') put(p.x - camX, p.y - camY - 26, 26, '255,220,150')
   if (room === 'plaza') for (const g of treeGlows(camX, camY, time)) put(g.x, g.y, g.r, g.color)
+  // The village's and the grove's own lights (`plazaLights`, `trailLights`): until the night layer draws every room's list, their halos are added here.
+  if (room === 'plaza') for (const g of plazaLights()) put(g.x - camX, g.y - camY, g.r, g.color)
   if (room === 'trail') for (const g of trailLights()) put(g.x - camX, g.y - camY, g.r, g.color)
   if (!detail.lean) {
     const beat = Math.floor(time * 2.2)
@@ -460,7 +469,9 @@ export const sleighFlying = (time: number) => realmWinter.eve && ((time - flyAt 
  * (thicker as the days go) and the Nevasca. Indoors nothing falls.
  */
 export const drawNatalOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
-  if (!realmWinter.on || TOWN_LAYOUT[room].indoor) return
+  if (!realmWinter.on) return
+  // Indoors nothing falls: the three rooms have their own layer (`render/realmNatalRooms.ts`).
+  if (TOWN_LAYOUT[room].indoor) return drawRoomOverhead(ctx, room, camX, camY, time)
   // A small room sits centered on a dark screen: keep to it.
   const { w: rw, h: rh } = REALM_ROOMS[room]
   ctx.save()

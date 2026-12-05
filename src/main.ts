@@ -6576,6 +6576,8 @@ if (import.meta.env.DEV) {
       realmNatal: realmNatalDev,
       /** Natal 2026's Christmas grove on the Realm's trail (`ui/realmNatalGroveDev.ts`): `ps.grove()` what stands today, `('sudowoodo')` a sheet of Sudowoodo dressed in its eight directions. */
       grove: async (what?: 'sudowoodo', value?: number) => (await import('./ui/realmNatalGroveDev')).groveDev(what, value),
+      /** Natal 2026's Christmas village on the Realm's plaza (`ui/realmNatalPlazaDev.ts` has what each command does): `ps.natalVila()` what it holds and what a frame of it costs, `('view')` the whole plaza over the page (`n` night, `e` the Festa, `0`-`5` the tree's stage, `l` lean, `g` geometry and lights). */
+      natalVila: async (what?: 'view', opts?: { scale?: number; time?: number }) => (await import('./ui/realmNatalPlazaDev')).villageDev(what, opts),
       /** Natal 2026's solo mini games at the winter stall (`realm/games/natalGamesDev.ts` has what each command does): `ps.natalGames()` their state and the day's puzzle, `('day', '2026-12-20')`, `('puzzle', '2026-12-25')`, `('auto', true)`. */
       natalGames: async (what?: 'day' | 'puzzle' | 'auto', value?: string | boolean | null) => (await import('./realm/games/natalGamesDev')).natalGamesTools(what, value),
       /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
