@@ -153,8 +153,18 @@ describe('what the relay sees trainers do', () => {
     t.y = 200
     expect(flush(state, day + DEED_COOLDOWN_MS + DEEDS_EVERY_MS).filter((d) => d.startsWith('u1:natal'))).toEqual(['u1:natal:sleigh'])
 
-    // The Christmas Night, by the tree; and the Nevasca on the trail (23:00 UTC), its own deed and never the year's count of hours.
-    const eve = Date.UTC(2026, 11, 24, 23)
+    // The day before the Christmas Night (22 to 25/12) the tree's own deed is all there is.
+    const before = Date.UTC(2026, 11, 21, 23)
+    const early = createRealm('sa', before)
+    const z = join(early, 'z', 'u9', 'plaza', before)
+    trainer(early, z).x = 320
+    trainer(early, z).y = 334
+    const waiting = flush(early, before + 3000)
+    expect(waiting).toContain('u9:natal:tree')
+    expect(waiting).not.toContain('u9:natal:eve')
+
+    // The Christmas Night's first day, by the tree; and the Nevasca on the trail (23:00 UTC), its own deed and never the year's count of hours.
+    const eve = Date.UTC(2026, 11, 22, 23)
     const night = createRealm('sa', eve)
     const c = join(night, 'c', 'u3', 'plaza', eve)
     join(night, 'd', 'u4', 'trail', eve)

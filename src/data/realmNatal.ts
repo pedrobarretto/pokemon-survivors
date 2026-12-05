@@ -14,7 +14,7 @@ export const REALM_NATAL_DAYS = {
   from: '2026-12-12',
   to: '2026-12-28',
   grace: '2027-01-04',
-  night: { from: '2026-12-24', to: '2026-12-25' },
+  night: { from: '2026-12-22', to: '2026-12-25' },
 } as const
 
 const DAY_MS = 86_400_000
@@ -35,7 +35,7 @@ export const realmWinterAt = (now: number) => within(now, REALM_NATAL_DAYS.from,
 /** Whether `now` is one of the event's days (the grace isn't). */
 export const realmNatalAt = (now: number) => within(now, REALM_NATAL_DAYS.from, REALM_NATAL_DAYS.to)
 
-/** Whether `now` is in the Christmas Night's two days. */
+/** Whether `now` is in the Christmas Night's days (the Festa de Natal to players). */
 export const realmNightAt = (now: number) => within(now, REALM_NATAL_DAYS.night.from, REALM_NATAL_DAYS.night.to)
 
 /**

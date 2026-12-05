@@ -23,7 +23,7 @@ import { loadSave, updateSave } from './save'
  * - `ps.blizzard()` prints the running run's side: its winter bosses, the
  *   surprise bosses still to come and the ones beaten. `ps.blizzard('santa')`
  *   or `('bundle')` makes that surprise due in 3 s (a Christmas run:
- *   `ps.natal('2026-12-13')` then `ps.startRun()`; the night's guest only on 24 and 25/12).
+ *   `ps.natal('2026-12-13')` then `ps.startRun()`; the night's guest only on 22 to 25/12).
  * - The bosses themselves come with `ps.boss('bearticBoss')` (`froslassBoss`,
  *   `jynxBoss`, `glalieBoss`, `cetitanBoss`, `abomasnowBoss`, `mamoswineBoss`,
  *   `avaluggBoss`, `walreinBoss`, `baxcaliburBoss`, `delibirdNoel`,

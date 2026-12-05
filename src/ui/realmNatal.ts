@@ -14,7 +14,7 @@ import { presentIconUrl } from '../natalIcons'
 import type { TreeStage } from '../render/natalMeadow'
 import { dressRealm, flySleigh, sleighFlying, treeLabelTop, winterSolids } from '../render/realmNatal'
 import { realmWinter } from '../render/realmNatalArt'
-import { drawTreeView, ORNAMENTS, ornamentsOn, ornamentUrl, TREE_VIEW } from '../render/realmNatalTree'
+import { drawTreeView, ORNAMENTS, ornamentsHungOn, ornamentsOn, ornamentUrl, TREE_VIEW } from '../render/realmNatalTree'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
 import { presentStanding } from '../game/christmasGoal'
@@ -146,7 +146,8 @@ const VIEW_SCALE = 2
  * The community tree's sheet (the plaza's tree spot): the tree as it stands
  * today, the goal's stage in pips (and the presents toward the next one, when
  * the goal tells them), the way on to the Meta da comunidade (`goal`, when
- * the screen has one) and the ornaments hung so far, today's first.
+ * the screen has one) and the ornaments hung so far, today's first (one or
+ * two a day until the tree is whole, then none: `ornamentsHungOn`).
  */
 export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: () => void; goal?: () => void }): Screen => {
   const w = realmNatalWords().tree
@@ -161,11 +162,12 @@ export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: ()
   const ctx = context2d(canvas)
   const pips = h('div', { class: 'ntree-pips', role: 'img', 'aria-label': w.stage(stage, TREE_STAGES) }, ...Array.from({ length: TREE_STAGES }, (_, i) => h('i', { class: i < stage ? 'on' : '' })))
   const progress = stage >= TREE_STAGES ? w.full : feed.have !== null && feed.need !== null ? w.progress(formatNumber(feed.have), formatNumber(feed.need)) : null
-  const todays = hung > 0 ? ORNAMENTS[hung - 1]! : null
+  const todays = ornamentsHungOn(day)
+  const names = todays.map((i) => w.ornaments[ORNAMENTS[i]!.id])
   const ornament = (i: number) => {
     const o = ORNAMENTS[i]!
     const on = i < hung
-    const el = h('li', { class: `ntree-orn${on ? ' on' : ''}${i === hung - 1 ? ' today' : ''}`, title: on ? w.ornaments[o.id] : '' }, on ? h('img', { src: ornamentUrl(i), alt: w.ornaments[o.id] }) : h('span', { 'aria-hidden': 'true' }, `${i + 1}`))
+    const el = h('li', { class: `ntree-orn${on ? ' on' : ''}${todays.includes(i) ? ' today' : ''}`, title: on ? w.ornaments[o.id] : '' }, on ? h('img', { src: ornamentUrl(i), alt: w.ornaments[o.id] }) : h('span', { 'aria-hidden': 'true' }, `${i + 1}`))
     return el
   }
   const panel = h(
@@ -199,10 +201,12 @@ export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: ()
         h(
           'div',
           { class: 'ntree-day' },
-          todays ? h('p', { class: 'ntree-today' }, h('img', { src: ornamentUrl(hung - 1), alt: '' }), h('span', {}, h('small', {}, w.today), h('b', {}, w.ornaments[todays.id]))) : null,
+          todays.length > 0
+            ? h('p', { class: 'ntree-today' }, ...todays.map((i) => h('img', { src: ornamentUrl(i), alt: '' })), h('span', {}, h('small', {}, w.today(todays.length)), h('b', {}, names.length > 1 ? w.both(names[0]!, names[1]!) : names[0]!)))
+            : null,
           h('p', { class: 'ntree-count' }, w.hung(hung, ORNAMENTS.length)),
           h('ul', { class: 'ntree-orns' }, ...ORNAMENTS.map((_, i) => ornament(i))),
-          h('p', { class: 'ntree-note' }, stage < 2 && hung > 2 ? w.waiting : w.daily),
+          h('p', { class: 'ntree-note' }, stage < 2 && hung > 2 ? w.waiting : hung >= ORNAMENTS.length ? w.whole : w.daily),
           h('p', { class: 'ntree-note' }, w.night),
         ),
       ),
@@ -237,8 +241,9 @@ export const openNatalTree = (root: HTMLElement, input: Input, opts: { close: ()
  * `ps.realmNatal` (dev builds), with `ps.natal('2026-12-20')` setting the day
  * before the Realm opens (`ps.realm('local')`): `('stage', 4)` holds the
  * community tree at a stage, 0 to 5, `('day', 9)` the event day (0 the
- * opening day: ten ornaments hang), `('night', true)` the device's night
- * (false the day), `('eve', true)` the Christmas Night, `('depth', 0.5)` the
+ * opening day; 9 hangs fifteen ornaments, 10 the last two: `ornamentsOn`),
+ * `('night', true)` the device's night (false the day), `('eve', true)` the
+ * Christmas Night (22 to 25/12, the Festa de Natal), `('depth', 0.5)` the
  * snow's depth, `('fly')` sends the sleigh across now, `('winter', true)` puts
  * the winter up whatever the day (the ground and the tree's spot follow as
  * the Realm opens), `('reset')` lets go of what's held and no argument prints

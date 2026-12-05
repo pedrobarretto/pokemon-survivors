@@ -37,7 +37,7 @@ export const WINTER_BOSS = {
    */
   santa: { enemy: 'delibirdNoel', chance: 0.15, at: 195, jitter: 12, wait: 40, until: 270, wave: 200, heal: 0.1, presents: 40 },
   /**
-   * The Christmas Night's secret guest (24 and 25/12, `ChristmasRun.night`):
+   * The Christmas Night's secret guest (22 to 25/12, `ChristmasRun.night`):
    * every run of the night meets it, between Snorlax's slot and the first
    * legendary's, timed like Delibird Noel. Beaten, it leaves `presents` more
    * (each counting double on the night, like every present).

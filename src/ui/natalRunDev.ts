@@ -17,7 +17,7 @@ import { loadSave, updateSave } from './save'
  * Dev console for the Christmas runs (Natal 2026, `game/christmasRun.ts`).
  * A run started on an event day of the missions' clock is a Christmas run, so
  * `ps.natal('2026-12-14')` then `ps.startRun('squirtle')` plays one
- * (`ps.natal('2026-12-24')` the Christmas Night's: double presents, the
+ * (`ps.natal('2026-12-22')` the Christmas Night's first day: double presents, the
  * aurora). On top of that:
  *
  * - `ps.natalRun('2026-12-20')` turns the running run into that day's
