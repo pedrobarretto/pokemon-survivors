@@ -221,6 +221,8 @@ export const challengeScreen = (root: HTMLElement, input: Input, actions: Challe
             h('small', { class: 'challenge-map' }, `${t().maps.label}: ${t().maps.names[runArchetype(c.seed)]}`),
           ),
         ),
+        // Right under the Pokémon it's about, so a phone held sideways shows it without scrolling.
+        testDrive,
         h(
           'div',
           { class: official ? 'challenge-status official' : 'challenge-status' },
@@ -228,7 +230,6 @@ export const challengeScreen = (root: HTMLElement, input: Input, actions: Challe
           h('span', {}, official ? m.officialHint : m.practiceHint),
           attempt !== null && h('span', { class: 'challenge-attempt' }, m.attempt(formatTime(attempt)), mine ? ` · ${m.place(mine.rank, server?.total ?? mine.rank)}` : ''),
         ),
-        testDrive,
         h('p', { class: 'challenge-rules' }, `${m.same} ${m.off}`),
         !testDrive && !isUnlocked(loadSave().hatched, c.starter) && h('p', { class: 'challenge-note' }, m.locked),
         h('p', { class: 'challenge-note' }, h('img', { src: ribbonIcon('gold'), alt: '' }), signedIn() ? m.ribbons : m.guest),

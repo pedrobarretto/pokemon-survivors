@@ -51,3 +51,11 @@
 .test-drive-go {
   margin-top: 4px;
 }
+
+/* A phone held sideways: the banner keeps to what a short dialog can show under the Pokémon. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .test-drive {
+    gap: 2px;
+    padding: 5px 10px;
+  }
+}
