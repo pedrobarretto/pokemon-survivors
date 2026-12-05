@@ -60,15 +60,15 @@ export type Stand = { art: VillageArt; x: number; y: number }
  * A market stall: its picture, the string of bulbs along its awning's edge
  * (px from the picture's top left: `y` the edge, `x0` to `x1`), and what moves
  * on it: `steam` rising from a pot, `fire` flickering in an oven, a `star`
- * painted on its sign.
+ * painted on its sign; `lamp` where its light shines from.
  */
 export type Stall = Stand & { awning: { x0: number; x1: number; y: number }; steam?: Point; fire?: Point; star?: Point; lamp: Point }
 
 export const STALLS: readonly Stall[] = [
   // Hot chocolate, on the south-west lawn.
-  { art: 'stallCocoa', x: 140, y: 464, awning: { x0: 13, x1: 72, y: 36 }, steam: { x: 58, y: 42 }, lamp: { x: 6, y: 44 } },
+  { art: 'stallCocoa', x: 140, y: 464, awning: { x0: 13, x1: 72, y: 36 }, steam: { x: 58, y: 42 }, lamp: { x: 40, y: 50 } },
   // Toys, on the south-east lawn.
-  { art: 'stallToys', x: 500, y: 464, awning: { x0: 9, x1: 73, y: 34 }, star: { x: 41, y: 11 }, lamp: { x: 41, y: 26 } },
+  { art: 'stallToys', x: 500, y: 464, awning: { x0: 9, x1: 73, y: 34 }, star: { x: 41, y: 11 }, lamp: { x: 40, y: 50 } },
   // Roasted chestnuts, behind the sleigh on the north-east lawn.
   { art: 'cartChestnuts', x: 592, y: 150, awning: { x0: 12, x1: 70, y: 29 }, fire: { x: 30, y: 47 }, lamp: { x: 30, y: 46 } },
 ]
@@ -122,8 +122,8 @@ export const SNOWMAN_SITE = {
 export const CHOIR: readonly Villager[] = [
   { dex: 39, x: 288, y: 334, facing: 1 },
   { dex: 433, x: 301, y: 341, facing: 0 },
-  { dex: 441, x: 339, y: 341, facing: 0 },
-  { dex: 728, x: 351, y: 334, facing: 7 },
+  { dex: 441, x: 336, y: 343, facing: 0 },
+  { dex: 728, x: 348, y: 338, facing: 7 },
 ]
 
 /* ---------------- Ice sculptures ---------------- */
@@ -168,12 +168,11 @@ export type Line = { from: Point; to: Point; sag: number; y: number }
 const LAMP_TOP = 40
 
 /**
- * Strings across the square from post to post: between the south lamps,
- * before the tree, and from each north lamp to the portal on its side (the
- * co-op's lantern, the Arena's torch).
+ * Strings across the square from post to post: from each north lamp to the
+ * portal on its side (the co-op's lantern, the Arena's torch). The south
+ * lamps keep none between them: the choir sings there.
  */
 export const LINES: readonly Line[] = [
-  { from: { x: 270, y: 372 - LAMP_TOP }, to: { x: 370, y: 372 - LAMP_TOP }, sag: 8, y: 371 },
   { from: { x: 246, y: 262 - LAMP_TOP }, to: { x: 195, y: 186 }, sag: 6, y: 261 },
   { from: { x: 394, y: 262 - LAMP_TOP }, to: { x: 447, y: 186 }, sag: 6, y: 261 },
 ]

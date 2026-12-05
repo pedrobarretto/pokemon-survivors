@@ -635,8 +635,8 @@ export const plazaLights = (): readonly PlazaLight[] => {
   const { loose, gates } = strings()
   list = [
     ...loose.map(mid),
-    ...gates.flatMap(({ sides, arches, mid: star }) => [...[...sides, ...arches].map(mid), { x: star.x, y: star.y, r: 16, color: '255,236,150' }]),
-    ...STALLS.map((s): PlazaLight => ({ x: s.x - 40 + s.lamp.x, y: s.y - 80 + s.lamp.y, r: s.fire ? 22 : 24, color: s.fire ? '255,150,80' : WARM })),
+    ...gates.flatMap(({ sides, mid: star }) => [...sides.map(mid), { x: star.x, y: star.y, r: 12, color: '255,236,150' }]),
+    ...STALLS.map((s): PlazaLight => ({ x: s.x - 40 + s.lamp.x, y: s.y - 80 + s.lamp.y, r: s.fire ? 24 : 30, color: s.fire ? '255,150,80' : WARM })),
     ...PINES.map((p): PlazaLight => ({ x: p.x, y: p.y - 24, r: p.art === 'pineSmall' ? 14 : 22, color: '255,220,150' })),
     ...SCULPTURES.map((s): PlazaLight => ({ x: s.x, y: s.y - 20, r: 14, color: '170,220,255' })),
     ...(eve ? LANTERNS.map((p): PlazaLight => ({ x: p.x, y: p.y - 3, r: 9, color: '255,200,110' })) : []),

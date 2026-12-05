@@ -310,25 +310,34 @@ const plinth = (g: CanvasRenderingContext2D, x: number, y: number) => {
 }
 
 /** Ice, dark to light: a carving's outline and its deep lines, then its body's four tones. */
-const ICE = { line: [58, 104, 172], deep: [86, 140, 204], tones: [[126, 180, 228], [164, 210, 244], [204, 234, 255], [244, 252, 255]] } as const
+const ICE = { line: [28, 58, 116], deep: [46, 92, 160], tones: [[78, 138, 206], [120, 178, 232], [170, 214, 248], [228, 246, 255]] } as const
 
 /**
  * Turns a sprite frame to ice, in place: its own shading told in four tones of
- * ice (so the Pokémon still reads), its outline and dark lines in deep blue,
- * and streaks of light slanting across it as on a polished block.
+ * ice, spread over the frame's own range of brightness (a yellow Pokémon and a
+ * brown one both come out with darks and lights, so the carving reads), its
+ * outline and dark lines in deep blue, and streaks of light slanting across
+ * it as on a polished block.
  */
 const freeze = (px: Uint8ClampedArray, w: number, h: number) => {
   const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3]! > 96
+  const lumAt = (i: number) => (px[i]! * 0.3 + px[i + 1]! * 0.55 + px[i + 2]! * 0.15) / 255
+  // The body's brightness, sorted: its quarters are where one tone gives way to the next.
+  const body: number[] = []
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (solid(x, y) && lumAt((y * w + x) * 4) >= 0.2) body.push(lumAt((y * w + x) * 4))
+  body.sort((a, b) => a - b)
+  const cut = (share: number) => body[Math.min(body.length - 1, Math.floor(body.length * share))] ?? 1
+  const cuts = [cut(0.22), cut(0.55), cut(0.86)]
   const out = new Uint8ClampedArray(px.length)
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (!solid(x, y)) continue
       const i = (y * w + x) * 4
-      const lum = (px[i]! * 0.3 + px[i + 1]! * 0.55 + px[i + 2]! * 0.15) / 255
+      const lum = lumAt(i)
       const rim = !solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1)
       // A streak of light every few px, slanting down to the left.
-      const streak = (x + y) % 9 < 2 ? 1 : 0
-      const tone = Math.min(3, (lum < 0.42 ? 0 : lum < 0.62 ? 1 : lum < 0.82 ? 2 : 3) + streak)
+      const streak = (x + y) % 11 === 0 ? 1 : 0
+      const tone = Math.min(3, (lum <= cuts[0]! ? 0 : lum <= cuts[1]! ? 1 : lum <= cuts[2]! ? 2 : 3) + streak)
       const c = rim ? ICE.line : lum < 0.2 ? ICE.deep : ICE.tones[tone]!
       out[i] = c[0]
       out[i + 1] = c[1]
@@ -382,8 +391,8 @@ export const sculpture = (dex: number, facing: Dir8): Standing | null => {
       top = y
       break
     }
-    if (top < 0 || top > minY + 6 || !solid(x, top + 3)) continue
-    for (const [k, c] of [[0, [255, 255, 255]], [1, [255, 255, 255]], [2, [214, 228, 246]]] as const) {
+    if (top < 0 || top > minY + 4 || !solid(x, top + 3)) continue
+    for (const [k, c] of [[1, [255, 255, 255]], [2, [214, 228, 246]]] as const) {
       const i = ((top + k) * fw + x) * 4
       px[i] = c[0]
       px[i + 1] = c[1]
