@@ -47,8 +47,10 @@ export const drawSnowfall = (ctx: Ctx, w: number, h: number, camX: number, camY:
   const spanX = w + 24
   // A hard wind stretches the flakes into streaks.
   const streak = Math.abs(wind) > 0.6 && fall > 1.4
-  for (const big of [false, true]) {
-    ctx.fillStyle = big ? '#ffffff' : '#e4f0fb'
+  // Three passes, a fill style each: the shade under the near flakes (so they read over the white ground too), the far flakes, the near ones.
+  for (const pass of [0, 1, 2] as const) {
+    const big = pass !== 1
+    ctx.fillStyle = pass === 0 ? 'rgba(120,146,190,0.55)' : big ? '#ffffff' : '#e4f0fb'
     for (let i = 0; i < count; i++) {
       if (hash2(i, 2, 1291) < 0.4 !== big) continue
       const near = big ? 1 : 0.6
@@ -56,7 +58,8 @@ export const drawSnowfall = (ctx: Ctx, w: number, h: number, camX: number, camY:
       const y = Math.round(wrap(hash2(i, 3, 1291) * spanY + time * speed - camY * near, spanY) - 6)
       const sway = Math.sin(time * (0.5 + hash2(i, 5, 1291)) + i) * 4
       const x = Math.round(wrap(hash2(i, 4, 1291) * spanX + drift * (0.7 + hash2(i, 6, 1291) * 0.6) * near + sway - camX * near, spanX) - 12)
-      if (streak) {
+      if (pass === 0) ctx.fillRect(x + 1, y + (streak ? 1 : 2), streak ? 3 : 2, 1)
+      else if (streak) {
         ctx.fillRect(x, y, big ? 3 : 2, 1)
         if (big) ctx.fillRect(x + (wind > 0 ? 2 : -1), y + 1, 2, 1)
       } else if (big) ctx.fillRect(x, y, 2, 2)
@@ -68,24 +71,27 @@ export const drawSnowfall = (ctx: Ctx, w: number, h: number, camX: number, camY:
 /**
  * Powder the wind drives over the ground under a heavy snow: pale streaks
  * racing across the view, each on its own row and pace, and a thin white in
- * the air. Under everyone's heads, over the ground.
+ * the air. Over everyone, under the night.
  */
 export const drawGroundDrift = (ctx: Ctx, w: number, h: number, camX: number, camY: number, time: number) => {
   const { fall, wind, drift } = winterAir
   const hard = Math.min(1, Math.max(0, (fall - 1.2) / 1.2)) * Math.min(1, Math.abs(wind) * 1.4)
   if (hard <= 0.05) return
-  ctx.fillStyle = `rgba(236,243,252,${(0.1 * hard).toFixed(3)})`
+  ctx.fillStyle = `rgba(236,243,252,${(0.16 * hard).toFixed(3)})`
   ctx.fillRect(0, 0, w, h)
   if (detail.lean) return
-  const rows = Math.round(7 * hard * safeShare(detail.safe))
+  const rows = Math.round(10 * hard * safeShare(detail.safe))
   const span = w + 260
-  ctx.fillStyle = 'rgba(255,255,255,0.5)'
-  for (let i = 0; i < rows; i++) {
-    const long = 26 + Math.round(hash2(i, 2, 1292) * 44)
-    const x = Math.round(wrap(hash2(i, 3, 1292) * span + drift * (2.2 + hash2(i, 1, 1292)) - camX, span) - 130)
-    const y = Math.round(wrap(hash2(i, 4, 1292) * (h + 40) + Math.sin(time * 0.8 + i) * 5 - camY, h + 40) - 20)
-    ctx.fillRect(x, y, long, 1)
-    ctx.fillRect(x + (wind > 0 ? 8 : -4), y + 1, Math.round(long * 0.55), 1)
+  // Each streak white over a line of shade: it reads on the stones and on the snow alike.
+  for (const shade of [true, false]) {
+    ctx.fillStyle = shade ? 'rgba(132,156,196,0.45)' : 'rgba(255,255,255,0.7)'
+    for (let i = 0; i < rows; i++) {
+      const long = 26 + Math.round(hash2(i, 2, 1292) * 44)
+      const x = Math.round(wrap(hash2(i, 3, 1292) * span + drift * (2.2 + hash2(i, 1, 1292)) - camX, span) - 130)
+      const y = Math.round(wrap(hash2(i, 4, 1292) * (h + 40) + Math.sin(time * 0.8 + i) * 5 - camY, h + 40) - 20) + (shade ? 1 : 0)
+      ctx.fillRect(x, y, long, 1)
+      ctx.fillRect(x + (wind > 0 ? 8 : -4), y + 1, Math.round(long * 0.55), 1)
+    }
   }
 }
 
