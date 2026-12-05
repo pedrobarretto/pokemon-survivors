@@ -19,6 +19,7 @@ import { drawPokemon, loadedSprites, loadSpecies } from '../render/sprites'
 import { coopBoardsFaked, fetchChallengeBoard, fetchCoopChallengeBoard, rankingEnabled } from '../ranking'
 import { h, later } from './dom'
 import { teamRow } from './ranking'
+import { testDriveBanner } from './testDrive'
 import { challengeToday, loadAttempt, loadSave, today } from './save'
 import { difficultyTag, hint, menu, typeBadge, type Screen } from './screens'
 
@@ -53,7 +54,8 @@ const countdown = () => {
  * Desafio do dia: the day's Pokémon walking, its difficulty and outbreak,
  * what's off, whether the next run is the official attempt or practice (this
  * device's attempt, confirmed by the API when signed in), the attempt's place
- * and the countdown to the next challenge. Play, the challenge board and
+ * and the countdown to the next challenge; on one of Natal 2026's days, the
+ * test drive's banner (`ui/testDrive.ts`). Play, the challenge board and
  * Back; Esc or Backspace close it. At midnight it turns to the new day.
  *
  * With co-op (`actions.coop`), a Co-op side (Q/E, or its tab): the Desafio
@@ -188,6 +190,8 @@ export const challengeScreen = (root: HTMLElement, input: Input, actions: Challe
     const mine = server?.me ?? null
     const attempt = mine?.time ?? (local?.day === c.day ? local.time : null)
     void loadSpecies(form.dex, shiny).catch(() => {})
+    // On one of Natal's days the Pokémon is the day's test drive, lent to who lacks its family (`ui/testDrive.ts`).
+    const testDrive = testDriveBanner(c.day)
     const actionsList = [() => actions.play(c, official), ...(actions.board ? [actions.board] : []), close]
     const buttons = [
       h('button', { class: 'btn confirm' }, official ? m.play : m.practicePlay),
@@ -224,8 +228,9 @@ export const challengeScreen = (root: HTMLElement, input: Input, actions: Challe
           h('span', {}, official ? m.officialHint : m.practiceHint),
           attempt !== null && h('span', { class: 'challenge-attempt' }, m.attempt(formatTime(attempt)), mine ? ` · ${m.place(mine.rank, server?.total ?? mine.rank)}` : ''),
         ),
+        testDrive,
         h('p', { class: 'challenge-rules' }, `${m.same} ${m.off}`),
-        !isUnlocked(loadSave().hatched, c.starter) && h('p', { class: 'challenge-note' }, m.locked),
+        !testDrive && !isUnlocked(loadSave().hatched, c.starter) && h('p', { class: 'challenge-note' }, m.locked),
         h('p', { class: 'challenge-note' }, h('img', { src: ribbonIcon('gold'), alt: '' }), signedIn() ? m.ribbons : m.guest),
         h('p', { class: 'challenge-clock' }, m.next(''), clock),
         h('div', { class: 'buttons' }, ...buttons),

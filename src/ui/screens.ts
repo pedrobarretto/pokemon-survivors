@@ -1108,6 +1108,8 @@ type ResultsExtras = {
   invite?: ResultsInvite | null
   /** A signed-in player's run gems, once the report answers (`runGemsLine`), under the ranking line. */
   gems?: HTMLElement | null
+  /** After Natal's test drive, for who lacks the family: the way to where it comes from (`testDriveInvite`), its button joining the row's keys. */
+  testDrive?: SaveCard | null
 }
 
 const NO_EXTRAS: ResultsExtras = { badge: null, report: null, medals: [], eggs: { converted: { full: [], cap: [] }, ready: 0 }, news: { species: 0, shinies: 0 }, ranking: null, share: null }
@@ -1289,6 +1291,7 @@ export const results = (
     boards && [boards, () => openSub(ranking?.open, boards)],
     [toggle, () => (showDetails(!detailsShown, true), playSfx('select'), detailsShown && reveal(body, toggle))],
     invite && [invite.button, () => invite.press((open) => openSub(open, invite.button))],
+    ...(extras.testDrive?.buttons ?? []).map((b) => [b.button, b.run] as const),
     ...(extras.save?.buttons ?? []).map((b) => [b.button, b.run] as const),
   ]
   const bound = entries.filter((entry) => entry !== null)
@@ -1358,6 +1361,7 @@ export const results = (
         runNews(g, extras),
         // Right under the run's news, where a phone held upright sees it before scrolling.
         invite?.card,
+        extras.testDrive?.el,
         extras.save?.el,
         toggle,
         details,

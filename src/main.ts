@@ -250,6 +250,7 @@ import { realmNatalDev } from './ui/realmNatal'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
 import { natalMissionChips, natalMissionToast, noteNatalMissions } from './ui/natalMissions'
 import { natalEconomyScreen } from './ui/natalEconomy'
+import { loanedLog, onLoan, testDriveInvite, type TestDriveDoors } from './ui/testDrive'
 import { devPresentGoal, startPresentGoal } from './presentGoal'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
@@ -1422,8 +1423,8 @@ const bankRun = (r: Run, withBonus: boolean) => {
   r.nuts = bankNuts(ui, g, r.nuts)
   bankHatchery(r)
   bankRoamerHp(g)
-  // Merged into the stored Pokédex, which an account sync may have grown during the run.
-  updateSave((save) => ({ ...save, dex: mergeDex(save.dex, recordRun(r.dexBase, g.dexLog)) }))
+  // Merged into the stored Pokédex, which an account sync may have grown during the run (a family on loan is seen, never caught: `loanedLog`).
+  updateSave((save) => ({ ...save, dex: mergeDex(save.dex, recordRun(r.dexBase, loanedLog(r.challenge?.day ?? null, g.dexLog))) }))
 }
 
 /**
@@ -1898,7 +1899,8 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
   if (devMap) setDevMap(game, devMap)
   const me = localPlayer(game)
   // The 1/64 roll unlocks this Pokémon's shiny for good (Normal/Shiny on the select screen).
-  if (me.luckyShiny) updateSave((s) => ({ ...s, shinyStarters: unlockShinyStarter(s.shinyStarters, starter) }))
+  // (Never for a family Natal's test drive only lends, `ui/testDrive.ts`: the shiny would say it's had.)
+  if (me.luckyShiny && !onLoan(c?.day ?? null)) updateSave((s) => ({ ...s, shinyStarters: unlockShinyStarter(s.shinyStarters, starter) }))
   // A shiny run starts in its own colors (and loads only those).
   await loadRunSheets(familySheets(starter, me.shiny), openingDex(plan), firstSheets)
   // The outbreak's shiny can show up in the first minute (in safe mode it loads when one does).
@@ -2581,6 +2583,7 @@ const syncOverlay = (r: Run) => {
           credits: g.phase === 'victory' && rankingEnabled ? creditsLine() : null,
           save: guestSaveCard(),
           invite: rankingEnabled ? resultsInvite(ui, input, { won: wonRun(g), time: g.time, bestBefore: r.bestBefore }) : null,
+          testDrive: testDriveInvite(r.challenge?.day ?? null, testDriveDoors()),
         },
       )
       break
@@ -2588,6 +2591,16 @@ const syncOverlay = (r: Run) => {
   // Co-op pick screens wear the auto-pick clock (and the level-up who already picked).
   if (c && r.overlay) c.team.decorate(r.overlay, g, me, phase)
 }
+
+/**
+ * Where the results of Natal's test drive lead who liked the family (`testDriveInvite`): Delibird's Saco, his stall while it
+ * sells (the Ovo de Natal) and the Safári's trail where there's a Realm. Each banks the run first, as the other ways out.
+ */
+const testDriveDoors = (): TestDriveDoors => ({
+  sack: () => afterRun(() => setScreen(natalEconomyScreen(ui, input, { gifts: showGifts, ...(stallSelling() === 'christmas' ? { stall: () => showTitle({ shop: 'shop', shelf: 'stall' }) } : {}), close: () => showTitle({ focus: 'natalSack' }) }))),
+  ...(stallSelling() === 'christmas' ? { egg: () => afterRun(() => showTitle({ shop: 'shop', shelf: 'stall' })) } : {}),
+  ...(realmUrl() || isLocalRealm() ? { safari: () => afterRun(() => enterRealm(null, 'trail')) } : {}),
+})
 
 /** Dev: the next results' gem line as if the report brought this many gems (`ps.gems('run', n)`, faking), or null. */
 let stagedRunGems: number | null = null

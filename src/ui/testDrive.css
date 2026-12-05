@@ -1,0 +1,53 @@
+/* Natal 2026's test drive (`ui/testDrive.ts`): the Desafio do dia's banner on the event's days, and the results' card that leads to the family. */
+
+.test-drive {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  font-size: 18px;
+  line-height: 1.15;
+  text-align: center;
+  background: var(--dk-wash-red, #fdecea);
+  border: 2px solid #c8322f;
+  border-radius: 6px;
+}
+
+.test-drive-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--title);
+  font-size: 20px;
+  line-height: 1;
+  color: color-mix(in srgb, #b8232e var(--dk-lift, 100%), #fff);
+}
+
+.test-drive-title img {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.test-drive-where {
+  font-size: 16px;
+  color: var(--dk-ink-2, #505870);
+}
+
+.test-drive-where b {
+  color: var(--ink);
+}
+
+/* On the results: a card of the run's side column, its button under the line. */
+.results .test-drive-invite {
+  margin: 0;
+  border-radius: 10px;
+}
+
+.test-drive-go {
+  margin-top: 4px;
+}
