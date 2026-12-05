@@ -134,22 +134,19 @@ type Lit = { lights: NatalLight[]; shining: number[] }
 /**
  * The town's own lights in a room: its lamp posts (the lantern and the pool
  * at its foot), each building's lit windows and the light they lay on the
- * snow before it, the portals, the lighthouse, the bases' doorways, the chalet's windows, the strings of lights, the lit pines and
- * the community tree; indoors, the room's lamplight.
+ * snow before it, the portals, the lighthouse, the bases' doorways, the
+ * chalet's windows, the strings of lights, the lit pines and the community
+ * tree. Indoors, none: a room's night is one even, warmer shade.
  */
 const townLights = (room: TownRoomId): Lit => {
   const { w, h } = REALM_ROOMS[room]
   const lights: NatalLight[] = []
   const shining: number[] = []
-  if (TOWN_LAYOUT[room].indoor) {
-    // Lamplight: a wide pool over the middle of the floor, and one by the counter along the back wall.
-    lights.push({ x: w / 2, y: h * 0.62, r: w * 0.52, ry: h * 0.42, color: WARM, power: 0.85 })
-    lights.push({ x: w / 2, y: 84, r: w * 0.36, ry: 60, color: HEARTH, power: 0.6 })
-    return { lights, shining }
-  }
+  // Indoors the room only goes a shade warmer, evenly: the pools there are its decoration's own (`FRONT_LIGHTS`).
+  if (TOWN_LAYOUT[room].indoor) return { lights, shining }
   for (const p of townArtPlaced(room, nightScene.exterior)) {
     const mid = p.mid
-    if (p.id === 'lamp') lights.push({ x: mid, y: p.foot + 1, r: 46, ry: 20, color: WARM })
+    if (p.id === 'lamp') lights.push({ x: mid, y: p.foot + 1, r: 46, ry: 20, color: WARM, power: 0.85 })
     else if (p.id === 'portalCoop') lights.push({ x: mid, y: p.foot - 40, r: 34, color: '#ff965a', power: 0.8 }, { x: mid, y: p.foot + 4, r: 30, ry: 10, color: '#ff965a', power: 0.5 })
     else if (p.id === 'portalArena') lights.push({ x: mid, y: p.foot - 44, r: 34, color: '#6eaaff', power: 0.8 }, { x: mid, y: p.foot + 4, r: 30, ry: 10, color: '#6eaaff', power: 0.5 })
     else if (p.id === 'lighthouse') lights.push({ x: mid, y: p.foot - 112, r: 44, color: '#fff0aa' })
@@ -232,7 +229,7 @@ const AMBIENT = {
   night: [0.5, 0.57, 0.88],
   eveDay: [0.7, 0.72, 0.94],
   eveNight: [0.43, 0.5, 0.86],
-  indoor: [0.93, 0.83, 0.72],
+  indoor: [0.97, 0.88, 0.76],
 } as const satisfies Record<string, Rgb>
 
 /** How many steps a pool's light falls off in (no gradient), and how strongly its color is added back over the frame. */
