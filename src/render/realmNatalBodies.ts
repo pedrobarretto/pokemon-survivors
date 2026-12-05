@@ -186,27 +186,42 @@ const pile = (size: number) => {
 /** Each facing's step (0 down, clockwise as seen from above). */
 const STEPS = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]] as const
 
+/** A breath as it leaves, swells and thins: 1 the mist, 2 its shade (it has to read over the snow too). */
+const BREATHS = [
+  ['11', '22'],
+  ['.11.', '1111', '.22.'],
+  ['.111.', '11111', '.1122'],
+  ['.1.1.', '1.1.1', '.2.2.'],
+] as const
+const BREATH_INK: Record<string, string> = { 1: '#ffffff', 2: '#c2d0e6' }
+const breathArt = canvasCache<number, HTMLCanvasElement>()
+const breath = (step: number) => {
+  let c = breathArt.get(step)
+  if (!c) {
+    const rows = BREATHS[step]!
+    c = createCanvas(rows[0]!.length, rows.length)
+    const g = context2d(c)
+    rows.forEach((row, y) => [...row].forEach((ch, x) => BREATH_INK[ch] && ((g.fillStyle = BREATH_INK[ch]!), g.fillRect(x, y, 1, 1))))
+    breathArt.set(step, c)
+  }
+  return c
+}
+
 const drawBreath = (ctx: Ctx, head: ReturnType<typeof headOf>, facing: Dir8, id: number, time: number) => {
   const k = ((time + hash2(id, 1, 1312) * BODIES.breath) % BODIES.breath) / BODIES.puff
   if (k >= 1) return
   const [fx, fy] = STEPS[facing]
   // Out of the mouth: under the eyes, on the side it faces (over the head's far side when it looks away).
   const mouthY = (head.eyes ?? head.y + Math.max(4, Math.round(head.w * 0.5))) + 3
-  const x0 = head.x + fx * (Math.round(head.w / 2) + 1)
-  const y0 = fy < 0 ? head.y + 2 : mouthY
-  const out = 2 + k * 6
-  const alpha = k < 0.15 ? 0.5 : k < 0.5 ? 0.75 : k < 0.75 ? 0.5 : 0.25
-  ctx.fillStyle = '#ffffff'
-  ctx.globalAlpha = alpha
-  const x = Math.round(x0 + fx * out + (fx === 0 ? Math.sin(time * 2 + id) * 1.5 : 0))
-  const y = Math.round(y0 + (fy > 0 ? 1 : 0) - k * 4)
-  const size = k < 0.3 ? 1 : 2
-  ctx.fillRect(x, y, size, size)
-  if (k > 0.2) ctx.fillRect(x + (fx === 0 ? 2 : fx * 2), y - 1, size + (k > 0.5 ? 1 : 0), size)
-  if (k > 0.45) {
-    ctx.globalAlpha = alpha * 0.7
-    ctx.fillRect(x + (fx === 0 ? -2 : fx * 4), y - 2, 2, 2)
-  }
+  const x0 = head.x + fx * (Math.round(head.w / 2) + 2)
+  const y0 = fy < 0 ? head.y + 1 : mouthY
+  // It drifts out the way the head faces (with the wind, facing the camera or away), and up as it thins.
+  const out = 1 + k * 7
+  const art = breath(k < 0.2 ? 0 : k < 0.5 ? 1 : k < 0.8 ? 2 : 3)
+  ctx.globalAlpha = k < 0.8 ? 0.9 : 0.6
+  const x = x0 + (fx === 0 ? (winterAir.wind < 0 ? -1 : 1) * (2 + k * 4) : fx * out)
+  const y = y0 + (fy > 0 ? 2 : 0) - k * k * 6
+  ctx.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height / 2))
   ctx.globalAlpha = 1
 }
 

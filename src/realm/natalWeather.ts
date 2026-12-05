@@ -22,7 +22,7 @@ export const WEATHER = {
   /** Each sky's share of the spells. */
   odds: { fine: 0.5, heavy: 0.22, clear: 0.28 },
   /** How thick each sky's snow falls (1: the town's usual snow) and how hard its wind can blow (0 to 1). */
-  fall: { clear: 0, fine: 1, heavy: 2.4 },
+  fall: { clear: 0, fine: 1, heavy: 3 },
   wind: { clear: 0.15, fine: 0.4, heavy: 1 },
 } as const
 
