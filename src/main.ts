@@ -245,6 +245,7 @@ import { pcBoxScreen } from './ui/pcBox'
 import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
+import { arenaSnowDev, dressArena } from './ui/natalArena'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
 import { realmNatalDev } from './ui/realmNatal'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
@@ -3639,6 +3640,8 @@ const startCoopRun = async (client: CoopClient, runner: Runner, startsIn: number
   if (run?.coop?.runner === live) return awaitFirstFrame()
   if (run) endRun()
   const save = loadSave()
+  // Natal 2026: an Arena match is drawn under today's snow (this screen's own look, `ui/natalArena.ts`).
+  if (live.game.versus) dressArena()
   const view = createDrawView(live.game)
   const driver = coopDriver(client, () => backToRoom())
   // A match's social layer maps the field through the drawn camera (`view.camera`, refreshed in place every frame).
@@ -6567,6 +6570,8 @@ if (import.meta.env.DEV) {
        * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
        */
       natalDecor: natalDecorDev((opts) => showTitle(opts)),
+      /** Natal 2026's snow in the Arena (`ui/natalArena.ts`): `ps.arenaSnow(0.5)` holds its depth, `(null)` back to the day's. */
+      arenaSnow: arenaSnowDev,
       /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
       realmNatal: realmNatalDev,
       /** Natal 2026's solo mini games at the winter stall (`realm/games/natalGamesDev.ts` has what each command does): `ps.natalGames()` their state and the day's puzzle, `('day', '2026-12-20')`, `('puzzle', '2026-12-25')`, `('auto', true)`. */
