@@ -162,12 +162,14 @@ const HOP = 3
 
 /**
  * The player's own trainer's glide: its velocity on the ice (px/s), what the
- * last step did (for the spray: `braking`, `bumped`), and a tap's way through
- * a gate (`legs`: the points still to pass, the last one the tap's own).
+ * last step did (`braking`, `bumped`), and a tap's way round the fence
+ * (`legs`: the points still to pass, the last one the tap's own; `near` and
+ * `stall`: how close to the next one it has come and for how long it hasn't
+ * come closer, so a way something stands in is given up).
  */
-export type Glide = { vx: number; vy: number; braking: boolean; bumped: boolean; legs: Vec[] }
+export type Glide = { vx: number; vy: number; braking: boolean; bumped: boolean; legs: Vec[]; near: number; stall: number }
 
-export const createGlide = (): Glide => ({ vx: 0, vy: 0, braking: false, bumped: false, legs: [] })
+export const createGlide = (): Glide => ({ vx: 0, vy: 0, braking: false, bumped: false, legs: [], near: Infinity, stall: 0 })
 
 const free = (ground: Ground, x: number, y: number) => inside(ground, x, y) && !blocked(ground, x, y)
 
@@ -199,7 +201,7 @@ export const skate = (w: Walker, move: Vec, dt: number, ground: Ground, g: Glide
         mx = dx / d
         my = dy / d
         // Slower the nearer, so the glide ends on the spot.
-        throttle = through ? 1 : Math.max(0.1, Math.min(1, Math.sqrt(2 * SKATE.glide * d) / SKATE.max))
+        throttle = Math.max(through ? 0.6 : 0.1, Math.min(1, Math.sqrt(2 * SKATE.glide * d) / SKATE.max))
       }
     }
   }
@@ -241,7 +243,7 @@ export const skate = (w: Walker, move: Vec, dt: number, ground: Ground, g: Glide
     g.vx *= left / speed
     g.vy *= left / speed
     speed = left
-    if (speed < SKATE.rest) g.vx = g.vy = speed = 0
+    if (speed <= SKATE.rest) g.vx = g.vy = speed = 0
   }
   if (speed > SKATE.max) {
     g.vx *= SKATE.max / speed
@@ -269,8 +271,6 @@ export const skate = (w: Walker, move: Vec, dt: number, ground: Ground, g: Glide
       g.vx *= -SKATE.bump
       g.vy *= -SKATE.bump
     }
-    // A tap's walk ends at the fence, as a walk does at a wall.
-    w.target = null
     break
   }
   speed = Math.hypot(g.vx, g.vy)
@@ -279,49 +279,143 @@ export const skate = (w: Walker, move: Vec, dt: number, ground: Ground, g: Glide
   else if (throttle > 0) w.facing = dir8(mx, my)
 }
 
-/* ---------------- The way through a gate ---------------- */
+/* ---------------- A tap's way ---------------- */
 
-/** The gate a walk from `from` to `to` goes through when one is inside the fence and the other isn't: the one that makes the shortest way. */
-export const gateBetween = (from: Vec, to: Vec): GateId | null => {
-  if (inFence(from.x, from.y) === inFence(to.x, to.y)) return null
-  let best: { id: GateId; d: number } | null = null
-  for (const g of RINK.gates) {
-    const p = gateAt(g.id)
-    const d = Math.hypot(p.x - from.x, p.y - from.y) + Math.hypot(p.x - to.x, p.y - to.y)
-    if (!best || d < best.d) best = { id: g.id, d }
+/** The grid a way is searched on: its cells' size (px). Small enough for a gate to be several cells wide. */
+const CELL = 6
+
+type Grid = { cols: number; rows: number; open: Uint8Array }
+
+const grids = new WeakMap<Ground, Grid>()
+
+/** A ground's cells a trainer can stand in the middle of, worked out once per ground. */
+const gridOf = (ground: Ground): Grid => {
+  let grid = grids.get(ground)
+  if (!grid) {
+    const cols = Math.ceil(ground.w / CELL)
+    const rows = Math.ceil(ground.h / CELL)
+    const open = new Uint8Array(cols * rows)
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) open[r * cols + c] = free(ground, (c + 0.5) * CELL, (r + 0.5) * CELL) ? 1 : 0
+    grids.set(ground, (grid = { cols, rows, open }))
   }
-  return best!.id
+  return grid
 }
 
-/** How far inside and outside a gate (px from the fence's line) the way through it passes. */
-const GATE_IN = -12
-const GATE_OUT = 12
-
-/** The points a walk from `from` to `to` passes: through a gate when the fence stands between them (its near side, then its far side), then `to`. */
-export const wayTo = (from: Vec, to: Vec): Vec[] => {
-  const gate = gateBetween(from, to)
-  if (!gate) return [to]
-  const into = inFence(to.x, to.y)
-  return [gateAt(gate, into ? GATE_OUT : GATE_IN), gateAt(gate, into ? GATE_IN : GATE_OUT), to]
+/** Whether the straight line from `a` to `b` is free to walk, a point every 2 px. */
+const clear = (ground: Ground, a: Vec, b: Vec) => {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2))
+  for (let i = 1; i <= n; i++) if (!free(ground, a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n)) return false
+  return true
 }
+
+/** The same, read off the grid: every cell the line crosses is open. */
+const clearCells = (grid: Grid, a: Vec, b: Vec) => {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (CELL / 2)))
+  for (let i = 0; i <= n; i++) {
+    const c = Math.floor((a.x + ((b.x - a.x) * i) / n) / CELL)
+    const r = Math.floor((a.y + ((b.y - a.y) * i) / n) / CELL)
+    if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows || !grid.open[r * grid.cols + c]) return false
+  }
+  return true
+}
+
+const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const
+
+/**
+ * The points a walk from `from` to `to` passes on `ground`: `to` alone when
+ * the straight line is free, else the shortest way round what stands between
+ * them (the fence: through a gate, or round the rink), corner by corner. A
+ * place no way leads to is walked toward as far as the way goes.
+ */
+export const wayTo = (ground: Ground, from: Vec, to: Vec): Vec[] => {
+  if (clear(ground, from, to)) return [to]
+  const grid = gridOf(ground)
+  const { cols, rows, open } = grid
+  const cellOf = (p: Vec) => Math.min(rows - 1, Math.max(0, Math.floor(p.y / CELL))) * cols + Math.min(cols - 1, Math.max(0, Math.floor(p.x / CELL)))
+  const middle = (i: number): Vec => ({ x: ((i % cols) + 0.5) * CELL, y: (Math.floor(i / cols) + 0.5) * CELL })
+  // From the open cell nearest the start (its own, or one beside it).
+  let start = cellOf(from)
+  if (!open[start]) {
+    let best = -1
+    for (const [dx, dy] of STEPS) {
+      const c = (start % cols) + dx
+      const r = Math.floor(start / cols) + dy
+      if (c >= 0 && r >= 0 && c < cols && r < rows && open[r * cols + c] && best < 0) best = r * cols + c
+    }
+    if (best < 0) return [to]
+    start = best
+  }
+  const goal = cellOf(to)
+  const prev = new Int32Array(cols * rows).fill(-1)
+  const queue = new Int32Array(cols * rows)
+  let head = 0
+  let tail = 0
+  queue[tail++] = start
+  prev[start] = start
+  let nearest = start
+  let nearestD = Math.hypot(middle(start).x - to.x, middle(start).y - to.y)
+  while (head < tail && prev[goal]! < 0) {
+    const at = queue[head++]!
+    const c = at % cols
+    const r = Math.floor(at / cols)
+    for (const [dx, dy] of STEPS) {
+      const nc = c + dx
+      const nr = r + dy
+      if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue
+      const next = nr * cols + nc
+      // A diagonal step never cuts a corner.
+      if (prev[next]! >= 0 || !open[next] || (dx !== 0 && dy !== 0 && (!open[r * cols + nc] || !open[nr * cols + c]))) continue
+      prev[next] = at
+      queue[tail++] = next
+      const d = Math.hypot(middle(next).x - to.x, middle(next).y - to.y)
+      if (d < nearestD) {
+        nearestD = d
+        nearest = next
+      }
+    }
+  }
+  const reached = prev[goal]! >= 0
+  const cells: Vec[] = []
+  for (let at = reached ? goal : nearest; at !== start; at = prev[at]!) cells.push(middle(at))
+  cells.reverse()
+  if (reached) cells.push(to)
+  // Only the corners: from each point, the furthest one the line to is free.
+  const way: Vec[] = []
+  let corner = from
+  for (let i = 0; i < cells.length; ) {
+    let j = cells.length - 1
+    while (j > i && !clearCells(grid, corner, cells[j]!)) j--
+    way.push(cells[j]!)
+    corner = cells[j]!
+    i = j + 1
+  }
+  return way.length > 0 ? way : [to]
+}
+
+/** A way's next point is given up when the trainer comes no closer to it for this long (s). */
+const STALL = 1.2
 
 /**
  * The player's own trainer's step on the pier while the rink is up, in
  * `walk`'s place: on the ice it skates (`skate`), off it it walks (and
- * steps onto the ice with the speed it walked at). A tap across the fence
- * goes through the nearest gate (`wayTo`): the walker's target is the next
+ * steps onto the ice with the speed it walked at). A tap goes round the
+ * fence and through its gates (`wayTo`): the walker's target is the next
  * point of the way, the tap's own last.
  */
 export const stride = (w: Walker, move: Vec, dt: number, ground: Ground, g: Glide) => {
   // A new tap (a target the way didn't set): plan its way.
   if (w.target && w.target !== g.legs[0]) {
-    g.legs = wayTo(w, w.target)
+    g.legs = wayTo(ground, w, w.target)
     w.target = g.legs[0]!
+    g.near = Infinity
+    g.stall = 0
   } else if (!w.target) g.legs = []
-  // A leg of the way is passed, not stopped at.
+  // A point of the way is passed, not stopped at.
   while (g.legs.length > 1 && Math.hypot(g.legs[0]!.x - w.x, g.legs[0]!.y - w.y) <= PASS) {
     g.legs.shift()
     w.target = g.legs[0]!
+    g.near = Infinity
+    g.stall = 0
   }
   const through = g.legs.length > 1
   if (onIce(w.x, w.y)) skate(w, move, dt, ground, g, through)
@@ -339,6 +433,14 @@ export const stride = (w: Walker, move: Vec, dt: number, ground: Ground, g: Glid
     }
     g.braking = g.bumped = false
   }
-  // The walk dropped its target (it got there, or something stood in the way): the way ends with it.
+  // Something stands in the way (the fence it bounces off, its own momentum past a corner): the tap is given up.
+  if (w.target) {
+    const d = Math.hypot(w.target.x - w.x, w.target.y - w.y)
+    if (d < g.near - 0.5) {
+      g.near = d
+      g.stall = 0
+    } else if ((g.stall += dt) > STALL) w.target = null
+  }
+  // The walk dropped its target (it got there, or it gave up): the way ends with it.
   if (!w.target) g.legs = []
 }

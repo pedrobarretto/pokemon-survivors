@@ -141,7 +141,7 @@ export const ARCADE_WREATH = { x: 383, y: 84 } as const
 export const PIER_NATAL = {
   props: [
     { pic: 'snowman', x: 204, y: 356 },
-    { pic: 'pineLights', x: 228, y: 380 },
+    { pic: 'pineLights', x: 132, y: 384 },
     { pic: 'snowman', x: 508, y: 380 },
     { pic: 'pineLights', x: 486, y: 250 },
     { pic: 'sleigh', x: 118, y: 232 },
@@ -169,7 +169,7 @@ export const PIER_NATAL = {
     // The smoother asleep in its nook.
     oval(SMOOTHER.nook.x, SMOOTHER.nook.y - 4, 15, 6),
     foot(204, 356),
-    foot(228, 380),
+    foot(132, 384),
     foot(508, 380),
     foot(486, 250),
     rect(96, 222, 46, 10),
