@@ -162,7 +162,7 @@
 
   /* The Hora do Realm's banner stands under the city's bar: the doors step down under it. */
   .realm:has(.realm-hour:not(.hidden)) .chalet-bar {
-    top: calc(max(8px, var(--safe-t)) + 108px);
+    top: calc(max(8px, var(--safe-t)) + 130px);
   }
 
   .chalet-doors {

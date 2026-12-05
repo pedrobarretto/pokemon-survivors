@@ -30857,7 +30857,8 @@ span.arena-hub-face {
 /* Under the top bar where they don't fit side by side. */
 @media (max-width: 720px) {
   .realm-hour {
-    top: calc(max(8px, var(--safe-t)) + 52px);
+    /* Under the city's bar, whose two lines (the room, who's here) stand 69 px tall. */
+    top: calc(max(8px, var(--safe-t)) + 74px);
     left: max(8px, var(--safe-l));
     right: max(8px, var(--safe-r));
     max-width: none;
