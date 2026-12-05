@@ -7,14 +7,15 @@ import { isRecord, wholeNumber } from './parse'
  * The save's side of Natal 2026 (`Save.christmas`), in `HalloweenSave`'s
  * mold: every present earned (what the event's rewards count, so spending
  * never takes one back), the presents spent and the winter bosses hunted, in
- * `WINTER_BOSSES` order; what the save took on a day from the counters that
+ * `WINTER_BOSSES` order (`hunted`, and `huntedNightmare` for the hunt's
+ * second lap: the ones beaten in a Nightmare run); what the save took on a day from the counters that
  * have a daily stock (`trade`: Delibird's stall and the Kecleon Shop's
  * Christmas cards) and the event's missions (`missions`,
  * `game/christmasMissions.ts`). Pure; shared with the API, which parses and
  * merges every push with this code: an API build from before a change here
  * drops what it doesn't know.
  */
-export type ChristmasSave = { presents: number; spent: number; hunted: readonly EnemyId[]; trade: ChristmasTrade; missions: ChristmasBoards }
+export type ChristmasSave = { presents: number; spent: number; hunted: readonly EnemyId[]; huntedNightmare: readonly EnemyId[]; trade: ChristmasTrade; missions: ChristmasBoards }
 
 /** What the save took on Brasília `day` ('' never) from the stocks that turn over each day, by key (an older day's counts start over). */
 export type ChristmasTrade = { day: DayKey | ''; bought: Readonly<Record<string, number>> }
@@ -27,7 +28,7 @@ export type ChristmasBoards = { daily: ChristmasBoard; weekly: ChristmasBoard }
 const NO_TRADE: ChristmasTrade = { day: '', bought: {} }
 const NO_BOARD: ChristmasBoard = { key: '', progress: {} }
 
-export const NO_CHRISTMAS: ChristmasSave = { presents: 0, spent: 0, hunted: [], trade: NO_TRADE, missions: { daily: NO_BOARD, weekly: NO_BOARD } }
+export const NO_CHRISTMAS: ChristmasSave = { presents: 0, spent: 0, hunted: [], huntedNightmare: [], trade: NO_TRADE, missions: { daily: NO_BOARD, weekly: NO_BOARD } }
 
 /** The winter bosses of a list, once each, in `WINTER_BOSSES` order (unknown ids dropped). */
 const huntOf = (ids: readonly unknown[]) => WINTER_BOSSES.filter((id) => ids.includes(id))
@@ -64,6 +65,8 @@ export const parseChristmas = (raw: unknown): ChristmasSave => {
     presents,
     spent: wholeNumber(r.spent, presents),
     hunted: Array.isArray(r.hunted) ? huntOf(r.hunted) : [],
+    // A save from before the second lap has none: it reads as empty.
+    huntedNightmare: Array.isArray(r.huntedNightmare) ? huntOf(r.huntedNightmare) : [],
     trade: parseTrade(r.trade),
     missions: { daily: parseBoard(missions.daily), weekly: parseBoard(missions.weekly) },
   }
@@ -75,7 +78,7 @@ const mergeBoard = (a: ChristmasBoard, b: ChristmasBoard): ChristmasBoard => (a.
 /**
  * Two devices' sides: the larger count of presents earned and the larger
  * spending (presents earned or spent on both sides apart aren't added up,
- * like the candy jar's) and every winter boss either hunted; the day's
+ * like the candy jar's) and every winter boss either hunted, lap by lap; the day's
  * counters of the later day, each at its larger count on the same day; the
  * missions board by board (`mergeBoard`).
  */
@@ -83,6 +86,7 @@ export const mergeChristmas = (a: ChristmasSave, b: ChristmasSave): ChristmasSav
   presents: Math.max(a.presents, b.presents),
   spent: Math.max(a.spent, b.spent),
   hunted: huntOf([...a.hunted, ...b.hunted]),
+  huntedNightmare: huntOf([...a.huntedNightmare, ...b.huntedNightmare]),
   trade: a.trade.day !== b.trade.day ? (a.trade.day > b.trade.day ? a.trade : b.trade) : { day: a.trade.day, bought: mergeCounts(a.trade.bought, b.trade.bought) },
   missions: { daily: mergeBoard(a.missions.daily, b.missions.daily), weekly: mergeBoard(a.missions.weekly, b.missions.weekly) },
 })

@@ -1,12 +1,13 @@
 import { rarityOf, wearing } from '../arena/gemShop'
 import { xmasShown } from '../arena/xmasCollection'
-import { XMAS_SALE, XMAS_STYLES, xmasFeatured, xmasOrigin, type XmasLookId } from '../data/christmasLooks'
+import { XMAS_SALE, XMAS_STYLES, xmasFeatured, xmasOrigin, xmasSurprise, type XmasLookId } from '../data/christmasLooks'
 import { cosmeticPrice, type CosmeticId, type Look } from '../data/cosmetics'
 import { bundleDef, type LookBundleId } from '../data/lookBundles'
 import { isSkinId, SKINS } from '../data/skinCatalog'
 import { playSfx } from '../engine/audio'
 import { fromStrings, lazy } from '../engine/pixelart'
 import type { DayKey } from '../game/day'
+import { lapShows } from '../game/blizzardHunt'
 import { bundleMissing, bundleOnSale, bundlePrice, type GemsStatus } from '../game/gems'
 import { buyBundle, fetchGems, ownedSet } from '../gems'
 import { formatDay, formatNumber, t } from '../i18n'
@@ -27,7 +28,8 @@ import './xmasShop.css'
  * (`XMAS_LOOKS`: a tap chooses it in the Loja's preview, where it's tried
  * on, bought or worn) and the Trainer Card's styles. A piece that isn't
  * sold wears where it comes from instead of a price (`XMAS_ORIGIN`), and
- * shows only once its day came (every one from the opening, today). The
+ * shows only once its day came (every one from the opening, today; the hunt's
+ * second lap's only once that lap shows, `lapShows`). The
  * rules are the shop's own (`inSeason`, `bundlePrice`); this only draws.
  */
 
@@ -84,10 +86,12 @@ export const xmasCollection = (o: XmasShopContext): HTMLElement | null => {
   const w = xmasLookWords()
   const status = o.status()
   const owned = ownedSet(status)
-  const looks = xmasShown(day, owned)
-  const styles = XMAS_STYLES.filter((s) => s.from <= day)
   const save = loadSave()
+  // The hunt's second lap is a surprise: its pieces show once its page does (the first lap complete), or to who has them.
+  const surprises = lapShows(save.christmas, 'nightmare')
+  const looks = xmasShown(day, owned, surprises)
   const hasStyle = (s: (typeof XMAS_STYLES)[number]) => (save.style.owned[s.slot] as readonly string[]).includes(s.id)
+  const styles = XMAS_STYLES.filter((s) => s.from <= day && (surprises || !xmasSurprise(s.origin) || hasStyle(s)))
   const have = looks.filter((id) => owned.has(id)).length + styles.filter(hasStyle).length
 
   /** What stands in a price's place on something given: a present and where it comes from. */

@@ -6,14 +6,18 @@ import { GAME_SPECIES } from '../data/species'
 import { bossWaveAt, EVENTS, fleesFrom } from '../data/waves'
 import { isSurpriseBoss, isWinterBoss, SECRET_ENEMIES, WINTER_BOSS } from '../data/winterBosses'
 import { createRng } from '../engine/rng'
-import { BLIZZARD_REWARDS, blizzardGiftId, blizzardGifts, blizzardHuntDone, blizzardHuntOpen, blizzardHuntShows, recordBlizzardHunt } from './blizzardHunt'
+import { BLIZZARD_REWARDS, blizzardGiftId, blizzardGiftLap, blizzardGifts, blizzardHuntDone, blizzardHuntOpen, blizzardHuntShows, currentLap, lapDone, lapShows, NIGHTMARE_REWARDS, recordBlizzardHunt } from './blizzardHunt'
 import { withWinter } from './christmasCast'
 import { previousDay } from './day'
 import { secretFamilyDex } from './eventFamilies'
 import { createChristmasRun } from './christmasRun'
 import { mergeChristmas, NO_CHRISTMAS, parseChristmas } from './christmasSave'
 import { gameGifts, gameGiftsApplied, isGameGift } from './gameGifts'
-import { EMPTY_SAVE, type Save } from './meta'
+import { EMPTY_SAVE, parseSaveData, recordRun, type Save } from './meta'
+import { mergeSaves } from './sync'
+import { summary } from './tally.fixture'
+import { parseGiftContent } from './gifts'
+import { xmasShown } from '../arena/xmasCollection'
 import { drawRoster } from './roster'
 import { drawWinterBosses, surprisesOf } from './winterBossCast'
 import { CHRISTMAS_RUN } from '../data/christmasRun'
@@ -146,11 +150,11 @@ describe('the Caça da Nevasca', () => {
   const hunting = (n: number): Save => ({ ...EMPTY_SAVE, christmas: { ...NO_CHRISTMAS, hunted: beaten(n) } })
 
   it("pays presents for each winter boss's first defeat, once", () => {
-    const once = recordBlizzardHunt({ ...NO_CHRISTMAS, presents: 10, spent: 4 }, [WINTER_BOSSES[2]!, WINTER_BOSSES[0]!, WINTER_BOSSES[2]!])
+    const once = recordBlizzardHunt({ ...NO_CHRISTMAS, presents: 10, spent: 4 }, [WINTER_BOSSES[2]!, WINTER_BOSSES[0]!, WINTER_BOSSES[2]!], 'normal')
     expect(once).toEqual({ ...NO_CHRISTMAS, presents: 10 + 2 * WINTER_BOSS.hunt.presents, spent: 4, hunted: [WINTER_BOSSES[0], WINTER_BOSSES[2]] })
-    expect(recordBlizzardHunt(once, [WINTER_BOSSES[0]!])).toBe(once)
+    expect(recordBlizzardHunt(once, [WINTER_BOSSES[0]!], 'hard')).toBe(once)
     // Delibird Noel, the night's guest and anyone else aren't on the checklist.
-    expect(recordBlizzardHunt(once, [WINTER_BOSS.santa.enemy, WINTER_BOSS.bundle.enemy, 'onix'])).toBe(once)
+    expect(recordBlizzardHunt(once, [WINTER_BOSS.santa.enemy, WINTER_BOSS.bundle.enemy, 'onix'], 'nightmare')).toBe(once)
   })
 
   it('gives the title and the frame once every winter boss fell, each until it was opened', () => {
@@ -172,6 +176,82 @@ describe('the Caça da Nevasca', () => {
   it('keeps the checklist through a parse and a merge', () => {
     expect(parseChristmas({ presents: 4, spent: 0, hunted: [WINTER_BOSSES[1], 'onix', WINTER_BOSS.santa.enemy, 7, WINTER_BOSSES[1]] })).toEqual({ ...NO_CHRISTMAS, presents: 4, hunted: [WINTER_BOSSES[1]] })
     expect(mergeChristmas({ ...NO_CHRISTMAS, presents: 5, hunted: beaten(1) }, { ...NO_CHRISTMAS, presents: 3, hunted: [WINTER_BOSSES[3]!] }).hunted).toEqual([WINTER_BOSSES[0], WINTER_BOSSES[3]])
+  })
+
+  describe('its second lap, the ten in Nightmare runs', () => {
+    const { presents: FIRST, nightmare: NIGHTMARE } = WINTER_BOSS.hunt
+    /** A save with the first `first` bosses on the first lap and the first `second` on the second. */
+    const lapped = (first: number, second: number): Save => ({ ...EMPTY_SAVE, christmas: { ...NO_CHRISTMAS, hunted: beaten(first), huntedNightmare: beaten(second) } })
+
+    it('ticks by the difficulty of the run: any run the first lap, only a Nightmare run the second', () => {
+      const [a, b] = [WINTER_BOSSES[0]!, WINTER_BOSSES[6]!]
+      for (const level of ['normal', 'hard'] as const) expect(recordBlizzardHunt(NO_CHRISTMAS, [a, b], level)).toEqual({ ...NO_CHRISTMAS, presents: 2 * FIRST, hunted: [a, b] })
+      // A Nightmare win ticks both laps and pays both, whenever it comes.
+      expect(recordBlizzardHunt(NO_CHRISTMAS, [a, b], 'nightmare')).toEqual({ ...NO_CHRISTMAS, presents: 2 * (FIRST + NIGHTMARE.presents), hunted: [a, b], huntedNightmare: [a, b] })
+    })
+
+    it("pays each boss's first Nightmare defeat once, more than the first lap's, whatever the first lap already holds", () => {
+      expect(NIGHTMARE.presents).toBeGreaterThan(FIRST)
+      const first = recordBlizzardHunt(NO_CHRISTMAS, [WINTER_BOSSES[1]!], 'normal')
+      const again = recordBlizzardHunt(first, [WINTER_BOSSES[1]!, WINTER_BOSSES[2]!], 'nightmare')
+      expect(again).toEqual({ ...NO_CHRISTMAS, presents: FIRST + NIGHTMARE.presents + (FIRST + NIGHTMARE.presents), hunted: [WINTER_BOSSES[1], WINTER_BOSSES[2]], huntedNightmare: [WINTER_BOSSES[1], WINTER_BOSSES[2]] })
+      expect(recordBlizzardHunt(again, [WINTER_BOSSES[1]!, WINTER_BOSSES[2]!], 'nightmare')).toBe(again)
+      expect(recordBlizzardHunt(again, [WINTER_BOSSES[1]!], 'normal')).toBe(again)
+    })
+
+    it('goes from a run to the save by the difficulty the run was played on', () => {
+      const run = (difficulty: 'normal' | 'nightmare') => recordRun(EMPTY_SAVE, summary({ difficulty, winterBosses: [WINTER_BOSSES[4]!] }), null, new Date('2026-12-14T15:00:00Z')).save.christmas
+      expect(run('normal')).toMatchObject({ hunted: [WINTER_BOSSES[4]], huntedNightmare: [] })
+      expect(run('nightmare')).toMatchObject({ hunted: [WINTER_BOSSES[4]], huntedNightmare: [WINTER_BOSSES[4]] })
+      expect(run('nightmare').presents - run('normal').presents).toBe(NIGHTMARE.presents)
+    })
+
+    it('shows only once the first lap is complete, with what the Nightmare runs ticked before', () => {
+      const early = lapped(9, 4)
+      expect([lapShows(early.christmas, 'first'), lapShows(early.christmas, 'nightmare'), currentLap(early.christmas)]).toEqual([true, false, 'first'])
+      const closed = recordBlizzardHunt(early.christmas, [WINTER_BOSSES[9]!], 'normal')
+      expect([lapShows(closed, 'nightmare'), currentLap(closed), closed.huntedNightmare.length, lapDone(closed, 'nightmare')]).toEqual([true, 'nightmare', 4, false])
+    })
+
+    it('gives its own title and sky once the ten fell in Nightmare runs, beside the first lap\'s', () => {
+      expect(blizzardGifts(lapped(10, 9)).map((g) => g.content)).toEqual([...BLIZZARD_REWARDS])
+      const done = lapped(10, 10)
+      const gifts = blizzardGifts(done)
+      expect(gifts.map((g) => g.content)).toEqual([...BLIZZARD_REWARDS, ...NIGHTMARE_REWARDS])
+      // Ids of their own, in the first lap's pattern, and every reward a gift the game can parse back.
+      const ids = gifts.map((g) => g.id)
+      expect(new Set(ids).size).toBe(4)
+      expect(ids.every(isGameGift)).toBe(true)
+      expect(ids.map(blizzardGiftLap)).toEqual(['first', 'first', 'nightmare', 'nightmare'])
+      expect(gifts.slice(2).every((g) => g.reason?.kind === 'blizzardHunt' && g.reason.nightmare === true)).toBe(true)
+      for (const content of NIGHTMARE_REWARDS) expect(parseGiftContent(JSON.parse(JSON.stringify(content)))).toEqual(content)
+      // Opened, the API vouches for it; claimed without the lap, it doesn't.
+      const opened: Save = { ...done, gifts: [blizzardGiftId(1, 'nightmare')] }
+      expect(blizzardGifts(opened).map((g) => g.id)).toEqual([blizzardGiftId(0), blizzardGiftId(1), blizzardGiftId(0, 'nightmare')])
+      expect(gameGiftsApplied(opened)).toEqual([{ id: blizzardGiftId(1, 'nightmare'), content: NIGHTMARE_REWARDS[1] }])
+      expect(gameGiftsApplied({ ...lapped(10, 9), gifts: [blizzardGiftId(0, 'nightmare')] })).toEqual([])
+    })
+
+    it('reads a save from before it as empty, and keeps the lap through the API\'s parse and a merge with a device that never heard of it', () => {
+      const old = { presents: 300, spent: 20, hunted: [...beaten(10)] }
+      expect(parseChristmas(old)).toEqual({ ...NO_CHRISTMAS, presents: 300, spent: 20, hunted: beaten(10) })
+      expect(parseChristmas({ ...old, huntedNightmare: [WINTER_BOSSES[3], 'onix', WINTER_BOSS.santa.enemy, WINTER_BOSSES[3], 9] }).huntedNightmare).toEqual([WINTER_BOSSES[3]])
+      expect(parseChristmas({ ...old, huntedNightmare: 'all' }).huntedNightmare).toEqual([])
+      // The account's side has the lap; a push from a client that drops the field (its parse knows nothing of it) merges without taking it back.
+      const account = parseSaveData(JSON.parse(JSON.stringify(lapped(10, 6))))
+      expect(account.christmas.huntedNightmare).toEqual(beaten(6))
+      const stale = parseSaveData({ ...JSON.parse(JSON.stringify(lapped(10, 0))), christmas: old })
+      expect(mergeSaves(account, stale).christmas.huntedNightmare).toEqual(beaten(6))
+      expect(mergeSaves(stale, account).christmas.huntedNightmare).toEqual(beaten(6))
+      // Two devices' laps: a union, in checklist order.
+      expect(mergeChristmas(lapped(10, 2).christmas, { ...NO_CHRISTMAS, huntedNightmare: [WINTER_BOSSES[7]!, WINTER_BOSSES[1]!] }).huntedNightmare).toEqual([WINTER_BOSSES[0], WINTER_BOSSES[1], WINTER_BOSSES[7]])
+    })
+
+    it("keeps its pieces out of the Boutique's collection until the lap shows", () => {
+      expect(xmasShown(CHRISTMAS.from, new Set())).not.toContain('blizzardTerrorTitle')
+      expect(xmasShown(CHRISTMAS.from, new Set(), true)).toContain('blizzardTerrorTitle')
+      expect(xmasShown(CHRISTMAS.from, new Set(['blizzardTerrorTitle']))).toContain('blizzardTerrorTitle')
+    })
   })
 
   it('shows from the opening through the grace, never before; its bosses come on the event days only', () => {

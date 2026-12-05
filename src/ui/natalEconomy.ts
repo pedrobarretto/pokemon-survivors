@@ -23,7 +23,7 @@ import { loadWearables, wearableIcon } from '../render/wearables'
 import { h, later, rich } from './dom'
 import { itemName } from './gemBits'
 import { contentLine } from './gifts'
-import { blizzardHuntBody } from './natalBosses'
+import { blizzardHuntPages, huntPageKey, type HuntPages } from './natalBosses'
 import { loadSave, today } from './save'
 import { hint, type Screen } from './screens'
 import './natalEconomy.css'
@@ -312,8 +312,8 @@ export type NatalEconomyActions = {
  * The sheet the sack's card opens, over the lobby (and, in the Poké Realm,
  * the chalet's sack and the community tree): the balance always in sight (to
  * spend and earned, apart), then its tabs, the Saco do Delibird's ladder, the
- * Meta da comunidade and the Caça da Nevasca (`blizzardHuntBody`, on the days
- * it shows). Abrir presentes goes to the gift box when a prize waits there;
+ * Meta da comunidade and the Caça da Nevasca (`blizzardHuntPages`, on the days
+ * it shows; 1 and 2 turn between its laps' pages once the second shows). Abrir presentes goes to the gift box when a prize waits there;
  * Ir à barraca to Delibird's stall. ← → switch tabs, Esc or Backspace close
  * it. `first`: the tab it opens on (the sack's when that one isn't there today).
  */
@@ -335,8 +335,11 @@ export const natalEconomyScreen = (root: HTMLElement, input: Input, actions: Nat
   ]
   let index = 0
 
+  /** The hunt's pages while its tab is the one open. */
+  let hunt: HuntPages | null = null
   const render = () => {
-    body.replaceChildren(tab === 'goal' ? goalBox(waiting) : tab === 'hunt' ? h('section', { class: 'natal-eco-hunt' }, blizzardHuntBody()) : sackBox(waiting))
+    hunt = tab === 'hunt' ? blizzardHuntPages() : null
+    body.replaceChildren(tab === 'goal' ? goalBox(waiting) : hunt ? h('section', { class: 'natal-eco-hunt' }, hunt.el) : sackBox(waiting))
     body.scrollTop = 0
     tabs.forEach((el, i) => {
       el.classList.toggle('on', TABS[i] === tab)
@@ -380,6 +383,7 @@ export const natalEconomyScreen = (root: HTMLElement, input: Input, actions: Nat
 
   const offKeys = input.onKey((key) => {
     if (key === 'Escape' || key === 'Backspace') close()
+    else if (hunt && huntPageKey(hunt, key)) playSfx('move')
     else if (key === 'KeyQ' || key === 'BracketLeft') switchTab(TABS[TABS.indexOf(tab) - 1])
     else if (key === 'KeyE' || key === 'BracketRight' || key === 'Tab') switchTab(TABS[(TABS.indexOf(tab) + 1) % TABS.length])
     else if (key === 'ArrowLeft' || key === 'KeyA') (index === 0 ? switchTab(TABS[TABS.indexOf(tab) - 1]) : focus(index - 1))

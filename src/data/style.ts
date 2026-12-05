@@ -23,10 +23,10 @@ export const STYLE_SHELF = {
    * the National Dex frame with every region's Pokédex complete (`game/dexRegions.ts`);
    * the Rocket frame at the Rocket Game Corner's counter (`data/rocketCorner.ts`);
    * Natal 2026's (`data/christmasLooks.ts`): the Christmas frame with the community goal, the snow sky and the
-   * Christmas wallpaper in the day's presents, the Blizzard frame with the blizzard hunt.
+   * Christmas wallpaper in the day's presents, the Blizzard frame with the blizzard hunt and the Blizzard night sky with its second lap.
    */
   frame: { classic: 0, poke: 1000, great: 2000, ultra: 3500, master: 5000, ambassador: null, supporter: null, pumpkin: null, spectral: null, regular: null, kecleon: null, meowth: null, lantern: null, creator: null, grotto: null, stampFrame: null, era1: null, era1Champion: null, bugContest: null, rocket: null, nationalDex: null, christmas: null, blizzard: null },
-  background: { night: 0, meadow: 1500, forest: 1500, cave: 1500, snow: 1500, tower: 2000, supporter: null, halloween: null, friendship: null, era1Champion: null, christmasSnow: null },
+  background: { night: 0, meadow: 1500, forest: 1500, cave: 1500, snow: 1500, tower: 2000, supporter: null, halloween: null, friendship: null, era1Champion: null, christmasSnow: null, blizzardNight: null },
   wallpaper: { classic: 0, forest: 1000, cave: 1000, snow: 1000, tower: 1500, supporter: null, haunted: null, secretBase: null, christmas: null },
 } as const satisfies Record<string, Record<string, number | null>>
 

@@ -129,7 +129,7 @@ export const reasonLine = (gift: Gift) => {
     case 'ghostHunt':
       return t().gifts.ghostHunt
     case 'blizzardHunt':
-      return bossWords().gift
+      return r.nightmare ? bossWords().giftNightmare(t().difficulty.names.nightmare) : bossWords().gift
     case 'loyalty':
       return t().gifts.loyalty(r.stamps)
     case 'tycoon':
