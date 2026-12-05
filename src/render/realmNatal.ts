@@ -9,6 +9,7 @@ import { drawNatalPic, drawSleighTeam, loadWinterArt, type TreeStage } from './n
 import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
+import { drawGroveGround, drawGroveOverhead, grovePieces, trailLights } from './realmNatalGrove'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT } from './realmLayout'
@@ -250,6 +251,7 @@ const shade = (ctx: Ctx, x: number, y: number, rx: number, ry: number) => {
 export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, time: number) => {
   if (!realmWinter.on) return
   drawWall(ctx, room, camX, camY, time)
+  if (room === 'trail') drawGroveGround(ctx, camX, camY)
   ctx.fillStyle = SHADOW
   const { props, figures } = NATAL_LAYOUT[room]
   for (const p of props as readonly NatalProp[]) {
@@ -310,6 +312,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
       }),
     ),
     ...(strands as readonly Strand[]).map((s, i): Piece => ({ y: s.y, draw: (ctx, camX, camY, time) => drawStrand(ctx, s, i * 2, camX, camY, time) })),
+    ...(room === 'trail' ? grovePieces() : []),
   ]
   pieceLists.set(room, list)
   return list
@@ -376,6 +379,7 @@ const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: nu
   for (const g of glows) put(g.x - camX, g.y - camY, g.r, g.color)
   for (const p of NATAL_LAYOUT[room].props as readonly NatalProp[]) if (p.pic === 'pineLights') put(p.x - camX, p.y - camY - 26, 26, '255,220,150')
   if (room === 'plaza') for (const g of treeGlows(camX, camY, time)) put(g.x, g.y, g.r, g.color)
+  if (room === 'trail') for (const g of trailLights()) put(g.x - camX, g.y - camY, g.r, g.color)
   if (!detail.lean) {
     const beat = Math.floor(time * 2.2)
     for (const [n, s] of (NATAL_LAYOUT[room].strands as readonly Strand[]).entries()) {
@@ -464,6 +468,7 @@ export const drawNatalOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY
   ctx.rect(-camX, -camY, rw, rh)
   ctx.clip()
   if (lit()) drawNight(ctx, room, camX, camY, w, h, time)
+  if (room === 'trail') drawGroveOverhead(ctx, camX, camY, w, h, time)
   if (realmWinter.eve) drawFlight(ctx, w, h, time)
   if (realmWinter.blizzard) drawBlizzard(ctx, w, h, time)
   else drawSnow(ctx, w, h, time, (0.7 + realmWinter.depth * 0.9) * safeShare(detail.safe))
