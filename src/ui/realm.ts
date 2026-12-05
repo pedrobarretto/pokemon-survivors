@@ -75,6 +75,7 @@ import { routeToward } from '../realm/route'
 import { drawHourGround, drawHourOverhead } from '../render/realmHours'
 import { drawNatalSiteGround, NATAL_SITE, natalSitePieces } from '../render/natalSite'
 import { drawNatalGround, drawNatalOverhead, natalPieces } from '../render/realmNatal'
+import { groveWears } from '../render/realmNatalGrove'
 import { CHALET_LOT, chaletEggSpot, type ChaletEggId } from '../data/chaletRoom'
 import { chaletOutsidePieces, drawChaletOutsideGround } from '../render/chaletOutside'
 import { chaletArrived, chaletHud, chaletSpotLabel, isChaletKind, useChaletSpot } from './chaletRoom'
@@ -1536,6 +1537,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       const town = isTownRoomId(room) ? room : null
       setRealmRoom(town ?? 'base')
       natalFrame(town, seated ? walker : null, hour?.kind ?? null, clock)
+      groveWears(exterior)
       if (town) drawTownGround(ctx, town, cam.x, cam.y, w, hgt, clock, exterior)
       if (town) drawNatalGround(ctx, town, cam.x, cam.y, clock)
       if (town === 'plaza' && lot === 'site') drawNatalSiteGround(ctx, cam.x, cam.y, clock)

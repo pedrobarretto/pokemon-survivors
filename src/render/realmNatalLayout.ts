@@ -1,8 +1,8 @@
 import type { Point, Shape, TownRoomId } from '../data/realmMap'
-import { NATAL_SNOM } from '../data/realmNatal'
 import type { NatalPic } from './natalMeadow'
 import type { Host } from './realmLayout'
 import { PIER_NATAL } from './realmNatalPierLayout'
+import { GROVE_ROOM } from './realmNatalGroveLayout'
 import { ARCADE_NATAL, CAFE_NATAL, CORNER_NATAL } from './realmNatalRoomsLayout'
 import { VILLAGE_SOLIDS } from './realmNatalPlazaLayout'
 
@@ -96,13 +96,8 @@ export const NATAL_LAYOUT = {
     solids: CAFE_NATAL.solids,
     wall: { garlands: [{ x0: 8, x1: 392, y: 3 }], wreaths: [{ x: 114, y: 27 }, { x: 286, y: 27 }], windows: [60, 340] },
   },
-  /** The trail: a string of lights over your base's entrance, a snowman north of the road, and Snom half buried by the mine (who finds it earns a hidden Estampa, `NATAL_SNOM`). */
-  trail: {
-    props: [{ pic: 'snowman', x: 456, y: 200 }],
-    figures: [{ dex: 872, x: NATAL_SNOM.at.x, y: NATAL_SNOM.at.y - 6, facing: 1, buried: true }],
-    strands: [{ from: { x: 244, y: 196 - LAMP_TOP }, to: { x: 400, y: 196 - LAMP_TOP }, sag: 10, y: 195 }],
-    solids: [foot(456, 200), oval(NATAL_SNOM.at.x, NATAL_SNOM.at.y - 8, 5, 3)],
-  },
+  /** The trail is the Christmas grove (`render/realmNatalGroveLayout.ts`): lanterns, lit pines, a campfire, an igloo, the toy workshop, and Snom half buried by the mine (who finds it earns a hidden Estampa, `NATAL_SNOM`). */
+  trail: GROVE_ROOM,
   /** The arcade: a garland along the neon wall and a wreath between its signs; the rest of its party is `ARCADE_NATAL`. */
   arcade: {
     props: [],
