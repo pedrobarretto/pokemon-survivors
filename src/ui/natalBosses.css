@@ -220,6 +220,11 @@
   color: var(--dk-ink-2, #505870);
 }
 
+/* Two even lines when it wraps, never a lone word under the first. */
+.blizzard-tip {
+  text-wrap: balance;
+}
+
 .blizzard-tip img {
   width: 18px;
   height: 18px;
@@ -563,21 +568,45 @@
   border-color: #78b868;
 }
 
-/* Wide and lying down: the switch sits in the words' column, clear of nothing. */
+/*
+ * Two columns with the switch: over the words on a wide screen; on a phone lying down the words' column has no row to
+ * spare (its rewards would slide under the fold), so it goes over the checklist, which has.
+ */
 @media (min-width: 760px) and (min-height: 521px) {
-  .blizzard-laps {
-    margin-right: 0;
+  .blizzard-body.laps {
+    display: grid;
+    grid-template: 'laps list' auto 'side list' 1fr / 300px minmax(0, 1fr);
+    gap: 8px 16px;
+    align-items: start;
   }
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  .blizzard-laps {
-    margin-right: 0;
+  .blizzard-body.laps {
+    display: grid;
+    grid-template: 'side laps' auto 'side list' 1fr / 38% minmax(0, 1fr);
+    gap: 5px 12px;
+    align-items: start;
   }
 
   .blizzard-lap {
-    min-height: 30px;
+    min-height: 28px;
     font-size: 16px;
+  }
+}
+
+@media (min-width: 760px) and (min-height: 521px), (orientation: landscape) and (max-height: 520px) {
+  .blizzard-body.laps > .blizzard-laps {
+    grid-area: laps;
+    margin-right: 0;
+  }
+
+  .blizzard-body.laps > .blizzard-side {
+    grid-area: side;
+  }
+
+  .blizzard-body.laps > .blizzard-list {
+    grid-area: list;
   }
 }
 

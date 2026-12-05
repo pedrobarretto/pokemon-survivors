@@ -232,12 +232,13 @@ export const blizzardHuntPages = (): HuntPages => {
       tab.classList.toggle('on', laps[i] === lap)
       tab.setAttribute('aria-selected', String(laps[i] === lap))
     })
-    el.className = `blizzard-body lap-${lap}`
+    el.className = `blizzard-body lap-${lap}${switcher ? ' laps' : ''}`
     el.replaceChildren(
+      // The switch is the body's own child: over the words upright and on a wide screen, over the checklist on a phone lying down (the CSS places it).
+      ...(switcher ? [switcher] : []),
       h(
         'div',
         { class: 'blizzard-side' },
-        switcher,
         h('div', { class: 'blizzard-head' }, h('div', { class: 'dialog-title blizzard-title' }, m.hunt), h('b', { class: 'blizzard-count', 'aria-label': ahead }, m.count(hunted.length, total))),
         h('span', { class: 'blizzard-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round((hunted.length / total) * 100)}%` })),
         h('p', { class: 'blizzard-lead' }, rich(lead)),
