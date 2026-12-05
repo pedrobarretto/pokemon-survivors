@@ -10,6 +10,7 @@ import { teamFile, valeArt, type PostLook } from './arenaArt'
 import { dashedRing } from './strokes'
 import { concealed } from './valeGrass'
 import { bannerOf, DRIFTWOOD, FLOWER_PATCHES, lampOf, LOG, MUSHROOMS, PEBBLES, SEAWEED, SHELLS, STARFISH, TALL_GRASS, TALL_GRASS_SMALL } from './valeDecor'
+import { arenaSnow, capDecor, dropValeSnow, FLOE, floeAt, hedgeSnow, paintSnow, shelfBands, shelfIce, snowBitAt, snowBits, snowBitSpot, snowLie, SNOW_REACH, snowyVale, SURFACE, sweptBy, type SnowyKind, type Surface } from './valeSnow'
 
 /**
  * The Arena's maps (`data/versusMaps.ts`) on screen, draw-only, all in the
@@ -22,7 +23,8 @@ import { bannerOf, DRIFTWOOD, FLOWER_PATCHES, lampOf, LOG, MUSHROOMS, PEBBLES, S
  * Energy orbs, each scorer's channel arc and the goals' points left. The pads
  * and posts are PixelLab pictures (`render/arenaArt.ts`), a set per theme;
  * until they load, the code's own (`bakePad`, `bakePost`) stand in. `render`
- * calls the passes only while `g.versus` is set.
+ * calls the passes only while `g.versus` is set. On Natal 2026's winter days
+ * the same bake lays snow over it all (`render/valeSnow.ts`).
  */
 
 type Ctx = CanvasRenderingContext2D
@@ -62,8 +64,8 @@ export const zoneAt = (look: MapLook, x: number, y: number): FloorZone => {
 /** A camp's nest on the ground (its trampled floor and pebble ring), sized to what stands there. */
 type Nest = { x: number; y: number; r: number }
 
-/** A decor sprite baked into the floor with its top left at (x, y). */
-type Decor = { sprite: () => PixelSprite; x: number; y: number }
+/** A decor sprite baked into the floor with its top left at (x, y). `snow`: how Natal's snow takes it (capped like a standing piece, or buried where a drift lies); left as it is without one. */
+type Decor = { sprite: () => PixelSprite; x: number; y: number; snow?: SnowyKind | 'buried' }
 
 /**
  * What the bake knows of a map, worked out once per map: its data, the
@@ -80,6 +82,8 @@ type Painter = {
   bounds: Rect
   /** The spawn pads' |x|: the carpet's arm runs from the gate to it. */
   pad: number
+  /** The discs Natal's snow never settles on: the goal zones and the spawn pads. */
+  swept: readonly { x: number; y: number; r: number }[]
   decor: () => Decor[]
   tiles: () => readonly (readonly [number, number])[]
 }
@@ -107,6 +111,7 @@ const painterOf = (id: MapId): Painter => {
       y1: Math.max(...map.rects.map((r) => r.y1)),
     },
     pad: Math.abs(map.spawn[1].x),
+    swept: [...map.goals.map((goal) => ({ x: goal.x, y: goal.y, r: goal.r + 3 })), ...map.spawn.map((pad) => ({ x: pad.x, y: pad.y, r: VERSUS.spawnPad.r + 3 }))],
     decor: lazy(() => decorOf(P)),
     tiles: lazy(() => floorTilesOf(P)),
   }
@@ -155,6 +160,9 @@ const TINTS = [hex(TEAM_COLORS[0]), hex(TEAM_COLORS[1])] as const
 const TEAM_LIGHT_RGB = [hex(TEAM_LIGHT[0]), hex(TEAM_LIGHT[1])] as const
 
 /* ---------------- Ground patterns (world px) ---------------- */
+
+/** What the floor pixel `floorAt` painted last is (`SURFACE`), for the snow that may lie on it. */
+let surface: Surface = SURFACE.ground
 
 /** Grass, two tones in soft patches, specks, tufts and (out of the jungle) a few flowers. */
 const grassAt = (x: number, y: number, jungle: boolean, out: number[]) => {
@@ -300,6 +308,7 @@ const plazaAt = (P: Painter, x: number, y: number, out: number[]) => {
   const ax = Math.abs(x)
   const ay = Math.abs(y)
   const { spine, emblemY } = P.look.plaza
+  surface = SURFACE.kept
   if (emblemAt(ax - spine, y - (y < 0 ? -emblemY : emblemY), team, out)) return
   const carpet = carpetAt(P, ax, ay)
   if (carpet) {
@@ -320,6 +329,7 @@ const plazaAt = (P: Painter, x: number, y: number, out: number[]) => {
   const col = Math.floor(sx / W)
   const lx = sx - col * W
   const ly = y + 1400 - row * H
+  surface = lx === 0 || ly === 0 ? SURFACE.joint : SURFACE.stone
   if (lx === 0 || ly === 0) set(out, hash2(x, y, 53) < 0.07 ? fleck : grout)
   else {
     const tone = stones[Math.floor(hash2(col, row, 51) * stones.length)]!
@@ -337,6 +347,7 @@ const centerAt = (S: Scenery, x: number, y: number, wx: number, wy: number, out:
   const d = Math.sqrt(x * x + y * y)
   const { inner, outer } = CENTER
   if (d > outer + 3) return false
+  surface = SURFACE.ring
   if (d > outer) {
     S.ground(wx, wy, true, out)
     mixInto(out, out, SHADOW, 0.3)
@@ -352,6 +363,7 @@ const centerAt = (S: Scenery, x: number, y: number, wx: number, wy: number, out:
     return true
   }
   const painted = Math.abs(d - 30) < 1 || (d < 6 && (Math.abs(x) < 1.5 || Math.abs(y) < 1.5))
+  surface = painted ? SURFACE.kept : SURFACE.court
   set(out, painted ? SAND.line : hash2(x, y, 56) < 0.04 ? SAND.dark : noise2(x, y, 12, 57) > 0.55 ? SAND.alt : SAND.main)
   // The ring's shadow on the sand under its north side.
   if (d > inner - 4 && y < 0) mixInto(out, out, SHADOW, 0.25)
@@ -369,6 +381,8 @@ const nestAt = (P: Painter, x: number, y: number, out: number[]) => {
     if (Math.abs(dx) > n.r + 1 || Math.abs(dy) > n.r + 1) continue
     const d = Math.sqrt(dx * dx + dy * dy)
     if (d > n.r + 0.5) continue
+    // A nest on open ground is trampled slush under snow; one on a path stays as swept as the path.
+    surface = d > n.r - 2.5 || surface === SURFACE.path ? SURFACE.kept : SURFACE.nest
     if (d > n.r - 2.5) {
       const seg = Math.floor(((Math.atan2(dy, dx) + Math.PI) * n.r) / 3)
       if (hash2(seg, n.r, 58) < 0.72) set(out, d > n.r - 0.5 ? PEBBLE.dark : dy < 0 ? PEBBLE.lit : PEBBLE.main)
@@ -392,12 +406,16 @@ const chevronAt = (P: Painter, x: number, y: number, out: number[]) => {
   if (k === 0 || k === 1) mixInto(out, out, TEAM_LIGHT_RGB[x < 0 ? 0 : 1], 0.55)
 }
 
+/** How much the hedge leaf `hedgeAt` painted last faces the light (-1 to 1), -9 in the gaps between clumps: the snow caps the lit side. */
+let hedgeLight = -9
+
 /**
  * The hedge wall: round leafy clumps, lit from the top left, dark gaps
  * between. Repeats every 256 px (its cells hashed modulo 32), so a tile with
  * no floor near it is the same everywhere and baked once.
  */
 const hedgeAt = (x: number, y: number, out: number[]) => {
+  hedgeLight = -9
   const C = 8
   const cx = Math.floor(x / C)
   const cy = Math.floor(y / C)
@@ -425,6 +443,7 @@ const hedgeAt = (x: number, y: number, out: number[]) => {
   }
   if (best > 0) return set(out, HEDGE.gap)
   const k = (-bdx * 0.55 - bdy * 0.75) / br
+  hedgeLight = k
   const px = ((x % 256) + 256) % 256
   const py = ((y % 256) + 256) % 256
   if (hash2(px, py, 64) < 0.05) return set(out, HEDGE.leaf)
@@ -453,8 +472,12 @@ const floorAt = (P: Painter, x: number, y: number, out: number[]) => {
   if (zone === 'jungle' && centerAt(S, x - P.map.center.x, y - P.map.center.y, x, y, out)) return
   const hit = pathAt(P.look, x, y, S.ragged, HIT)
   if (S.path(x, y, hit, out)) {
+    surface = SURFACE.path
     if (zone === 'lane') chevronAt(P, x, y, out)
-  } else S.ground(x, y, zone === 'jungle', out)
+  } else {
+    surface = zone === 'jungle' ? SURFACE.jungle : SURFACE.ground
+    S.ground(x, y, zone === 'jungle', out)
+  }
   nestAt(P, x, y, out)
 }
 
@@ -478,6 +501,8 @@ type Scenery = {
   wall: (x: number, y: number, south: number, near: number, out: number[]) => void
   /** A floor pixel `north` px below the wall (0: not within 6), or (`side`) beside it. */
   edge: (x: number, y: number, north: number, side: boolean, out: number[]) => void
+  /** Natal's snow on a wall pixel `wall` just painted (the same `south` and `near`), `depth` deep. */
+  frost: (x: number, y: number, south: number, near: number, depth: number, out: number[]) => void
   plaza: { stones: readonly RGB[]; lit: RGB; edge: RGB; grout: RGB; fleck: RGB }
   ring: Stones
   /** The jungle's clumps (a big one, a small one), the lanes' verge sprites (three) and the rare one among them, and the logs. */
@@ -512,6 +537,10 @@ const MEADOW: Scenery = {
     if (north) mixInto(out, out, SHADOW, 0.5 - north * 0.065)
     else if (side) mixInto(out, out, SHADOW, 0.25)
   },
+  frost: (x, y, south, near, depth, out) => {
+    // The clumps' tops are capped; the hedge's dark face over the floor and its rim stay, so the wall still reads as one.
+    if (!south && !near) hedgeSnow(hedgeLight, x, y, depth, out)
+  },
   plaza: { stones: [hex('#d2c6aa'), hex('#dcd2b8'), hex('#c8bc9e')], lit: hex('#eee6d0'), edge: hex('#b4a888'), grout: hex('#8c8068'), fleck: MOSS },
   ring: { ...STONE, fleck: MOSS },
   jungle: [TALL_GRASS, TALL_GRASS_SMALL],
@@ -534,6 +563,7 @@ const sandAt = (x: number, y: number, jungle: boolean, out: number[]) => {
   const p = jungle ? WET : BEACH
   if (jungle) {
     const n = noise2(x, y, 26, 23)
+    if (n > 0.765) surface = n > 0.78 ? SURFACE.pool : SURFACE.shore
     if (n > 0.78) return set(out, hash2(x, y, 24) < 0.012 ? POOL.glint : n > 0.84 ? POOL.deep : POOL.main)
     if (n > 0.765) return set(out, POOL.rim)
   }
@@ -564,8 +594,12 @@ const boardwalkAt = (x: number, y: number, hit: PathHit, out: number[]) => {
   return true
 }
 
+/** Which part of a wave `seaAt` painted last: its crest (1), the trough under it (2), or open water (0). A floe drifts in a wave's place. */
+let seaCrest = 0
+
 /** The open sea round the coast, waves cresting in short light dashes; repeats every 256 px, like the hedge. */
 const seaAt = (x: number, y: number, out: number[]) => {
+  seaCrest = 0
   const cx = Math.floor(x / 12)
   const cy = Math.floor(y / 6)
   const kx = ((cx % 21) + 21) % 21
@@ -575,8 +609,8 @@ const seaAt = (x: number, y: number, out: number[]) => {
     const oy = cy * 6 + 2
     const dx = x - ox
     if (dx >= 0 && dx < 5) {
-      if (y === oy) return set(out, SEA.crest)
-      if (y === oy + 1 && dx > 0 && dx < 4) return set(out, SEA.trough)
+      if (y === oy) return ((seaCrest = 1), set(out, SEA.crest))
+      if (y === oy + 1 && dx > 0 && dx < 4) return ((seaCrest = 2), set(out, SEA.trough))
     }
   }
   return set(out, noise2(((x % 256) + 256) % 256, ((y % 256) + 256) % 256, 32, 74) > 0.55 ? SEA.alt : hash2(x, y, 75) < 0.04 ? SEA.deep : SEA.main)
@@ -600,6 +634,13 @@ const COAST: Scenery = {
     if (north) mixInto(out, out, WET.dark, 0.55 - north * 0.08)
     else if (side) mixInto(out, out, WET.dark, 0.35)
     if ((north === 1 || side) && hash2(x, y, 77) < 0.2) set(out, SURF[1])
+  },
+  frost: (x, y, south, near, depth, out) => {
+    // The surf's first bands freeze, from the sand out, and floes drift where waves crested.
+    const d = south || near
+    if (!d) return void (seaCrest && floeAt(((Math.floor(x / 12) % 21) + 21) % 21, ((Math.floor(y / 6) % 42) + 42) % 42, depth) && set(out, seaCrest === 1 ? FLOE.top : FLOE.side))
+    const k = d - 1 + (hash2(x, Math.floor(y / 3), 76) < 0.25 ? 1 : 0)
+    if (k < shelfBands(depth)) shelfIce(k, x, y, out)
   },
   plaza: { stones: [hex('#e6dccb'), hex('#eee6d6'), hex('#dcd2be')], lit: hex('#faf6ec'), edge: hex('#c6baa2'), grout: hex('#a8987c'), fleck: BEACH.dark },
   ring: { a: hex('#e0a898'), b: hex('#d49888'), grout: hex('#8a5448'), lit: hex('#f6cfc0'), fleck: hex('#4aa0a0') },
@@ -642,11 +683,11 @@ const decorOf = (P: Painter): Decor[] => {
   const out: Decor[] = []
   for (const team of [0, 1] as const) {
     const sx = team === 0 ? -1 : 1
-    for (const ax of look.banners.xs) out.push({ sprite: () => bannerOf(team), x: sx * ax - 5, y: look.banners.y })
-    for (const [ax, ay] of look.lamps) out.push({ sprite: () => lampOf(team), x: sx * ax - 3, y: ay - 13 })
+    for (const ax of look.banners.xs) out.push({ sprite: () => bannerOf(team), x: sx * ax - 5, y: look.banners.y, snow: 'decor' })
+    for (const [ax, ay] of look.lamps) out.push({ sprite: () => lampOf(team), x: sx * ax - 3, y: ay - 13, snow: 'decor' })
   }
   const S = P.scenery
-  for (const [x, y] of look.logs) out.push({ sprite: S.log, x, y })
+  for (const [x, y] of look.logs) out.push({ sprite: S.log, x, y, snow: 'log' })
   for (const j of look.jungles) {
     for (let cy = j.y0; cy < j.y1; cy += 26) {
       for (let cx = j.x0; cx < j.x1; cx += 30) {
@@ -668,18 +709,19 @@ const decorOf = (P: Painter): Decor[] => {
       const x = cx + Math.floor(hash2(cx, cy, 95) * 20)
       const y = cy + Math.floor(hash2(cx, cy, 96) * 12)
       if (zoneAt(look, x, y) !== 'lane' || keepsClear(P, x + 3, y + 3, 4) || !fits(P, x, y, 7, 7)) continue
-      out.push({ sprite: h < 0.04 ? S.rare : () => S.verge()[Math.floor(hash2(cx, cy, 97) * 3)]!, x, y })
+      out.push({ sprite: h < 0.04 ? S.rare : () => S.verge()[Math.floor(hash2(cx, cy, 97) * 3)]!, x, y, snow: 'buried' })
     }
   }
   return out
 }
 
-/** Bakes the decor overlapping the tile at world (ox, oy) onto it. */
-const stampDecor = (P: Painter, ctx: CanvasRenderingContext2D, ox: number, oy: number) => {
+/** Bakes the decor overlapping the tile at world (ox, oy) onto it; under snow `depth` deep, what stands is capped and the verge's flowers and shells lie buried where a drift covers them. */
+const stampDecor = (P: Painter, ctx: CanvasRenderingContext2D, ox: number, oy: number, depth: number) => {
   for (const d of P.decor()) {
     const s = d.sprite()
     if (d.x + s.width <= ox || d.x >= ox + TILE || d.y + s.height <= oy || d.y >= oy + TILE) continue
-    ctx.drawImage(s, d.x - ox, d.y - oy)
+    if (depth > 0 && d.snow === 'buried' && snowLie(SURFACE.ground, d.x + 3, d.y + 3, depth, 0, false) > 0) continue
+    ctx.drawImage(depth > 0 && d.snow && d.snow !== 'buried' ? capDecor(s, d.snow) : s, d.x - ox, d.y - oy)
   }
 }
 
@@ -699,11 +741,113 @@ const pureWall = (P: Painter, tx: number, ty: number) => {
   return !P.map.rects.some((r) => r.x0 < x1 && r.x1 > x0 && r.y0 < y1 && r.y1 > y0)
 }
 
-/** Bakes `P`'s tile whose top left is world (ox, oy), or (`P` null) the all-wall tile of `theme`. */
-const bake = (P: Painter | null, S: Scenery, ox: number, oy: number) => {
-  const mask = new Uint8Array(SPAN * SPAN)
-  if (P) for (let py = 0; py < SPAN; py++) for (let px = 0; px < SPAN; px++) mask[py * SPAN + px] = onFloor(P.map.rects, ox + px - M, oy + py - M) ? 1 : 0
-  const at = (px: number, py: number) => mask[(py + M) * SPAN + px + M] === 1
+/** The snow's own margins round a tile: its mask reaches `SNOW_REACH` past the ring of neighbours (`RING` px) a drift's edges look at. */
+const RING = 2
+const FIELD_SPAN = TILE + RING * 2
+/** The snow bake's scratch, one tile at a time (made the first time a tile is baked under snow): each floor pixel's bare color, what it is and how much snow lies on it, `RING` px past every edge. */
+let fieldColors = new Uint8Array(0)
+let fieldKinds = new Uint8Array(0)
+let fieldLies = new Float32Array(0)
+
+/** How much the goal zones and the spawn pads hold the snow off (x, y), in `snowLie`'s terms. */
+const sweptAt = (P: Painter, x: number, y: number) => {
+  let most = 0
+  for (const z of P.swept) {
+    const dx = x - z.x
+    const dy = y - z.y
+    if (Math.abs(dx) > z.r + 6 || Math.abs(dy) > z.r + 6) continue
+    most = Math.max(most, sweptBy(Math.sqrt(dx * dx + dy * dy), z.r))
+  }
+  return most
+}
+
+/** How near (1 to `SNOW_REACH`) the floor's edge is to a floor pixel, by `at` (the tile's mask), or 0 further off. */
+const wallNear = (at: (px: number, py: number) => boolean, px: number, py: number) => {
+  for (let d = 1; d <= SNOW_REACH; d++) if (!at(px - d, py) || !at(px + d, py) || !at(px, py - d) || !at(px, py + d)) return d
+  return 0
+}
+
+/**
+ * How much of Natal's snow lies at a floor pixel of `map` at a `depth` (above
+ * 0: it's white there), away from the floor's edge. What the bake paints
+ * (`snowField`), for the tests of what the snow must leave bare.
+ */
+export const valeSnowAt = (map: MapId, x: number, y: number, depth: number) => {
+  const P = painterOf(map)
+  floorAt(P, x, y, [0, 0, 0])
+  return snowLie(surface, x, y, depth, 0, P.look.theme === 'coast') - sweptAt(P, x, y)
+}
+
+/**
+ * Works out the snow over the tile at world (ox, oy), `depth` deep: every
+ * floor pixel's bare color, what it is and how much snow lies there, into the
+ * scratch. Returns the painter of one of the tile's pixels.
+ */
+const snowField = (P: Painter, ox: number, oy: number, at: (px: number, py: number) => boolean, depth: number) => {
+  const coast = P.look.theme === 'coast'
+  const c = [0, 0, 0]
+  if (fieldLies.length === 0) {
+    fieldColors = new Uint8Array(FIELD_SPAN * FIELD_SPAN * 3)
+    fieldKinds = new Uint8Array(FIELD_SPAN * FIELD_SPAN)
+    fieldLies = new Float32Array(FIELD_SPAN * FIELD_SPAN)
+  }
+  for (let py = -RING; py < TILE + RING; py++) {
+    for (let px = -RING; px < TILE + RING; px++) {
+      const i = (py + RING) * FIELD_SPAN + px + RING
+      if (!at(px, py)) {
+        fieldLies[i] = -1
+        continue
+      }
+      const x = ox + px
+      const y = oy + py
+      floorAt(P, x, y, c)
+      fieldColors[i * 3] = c[0]!
+      fieldColors[i * 3 + 1] = c[1]!
+      fieldColors[i * 3 + 2] = c[2]!
+      fieldKinds[i] = surface
+      fieldLies[i] = snowLie(surface, x, y, depth, wallNear(at, px, py), coast) - sweptAt(P, x, y)
+    }
+  }
+  return (px: number, py: number, out: number[]) => {
+    const i = (py + RING) * FIELD_SPAN + px + RING
+    out[0] = fieldColors[i * 3]!
+    out[1] = fieldColors[i * 3 + 1]!
+    out[2] = fieldColors[i * 3 + 2]!
+    paintSnow(fieldKinds[i] as Surface, fieldLies[i]!, fieldLies[i + FIELD_SPAN]! > 0, fieldLies[i + FIELD_SPAN * 2]! > 0, fieldLies[i - FIELD_SPAN]! > 0, ox + px, oy + py, depth, coast, out)
+  }
+}
+
+/** Mounds and frost on the tile's open drifts (the scratch still holds its snow), each well inside one. */
+const stampSnowBits = (ctx: CanvasRenderingContext2D, ox: number, oy: number) => {
+  const bits = snowBits()
+  const open = (px: number, py: number) => {
+    const i = (py + RING) * FIELD_SPAN + px + RING
+    return fieldLies[i]! > 0.02 && fieldKinds[i] === SURFACE.ground
+  }
+  for (let ty = 0; ty < TILE / 16; ty++) {
+    for (let tx = 0; tx < TILE / 16; tx++) {
+      const cx = Math.floor(ox / 16) + tx
+      const cy = Math.floor(oy / 16) + ty
+      const bit = snowBitAt(cx, cy)
+      if (!bit) continue
+      const [jx, jy] = snowBitSpot(cx, cy)
+      const x = tx * 16 + jx
+      const y = ty * 16 + jy
+      if (y < 2 || y + 7 >= TILE || x + 8 >= TILE) continue
+      if (open(x, y - 2) && open(x + 7, y - 2) && open(x, y + 7) && open(x + 7, y + 7) && open(x + 3, y + 2)) ctx.drawImage(bits[bit], x, y)
+    }
+  }
+}
+
+/** Bakes `P`'s tile whose top left is world (ox, oy), or (`P` null) the all-wall tile of `theme`; under Natal's snow when `depth` > 0. */
+const bake = (P: Painter | null, S: Scenery, ox: number, oy: number, depth = 0) => {
+  // The mask reaches `m` px past the tile: what the rims and shadows look at, and further for the snow (drifts along a wall, the edges of a neighbour's).
+  const m = depth > 0 ? M + RING + SNOW_REACH : M
+  const span = TILE + m * 2
+  const mask = new Uint8Array(span * span)
+  if (P) for (let py = 0; py < span; py++) for (let px = 0; px < span; px++) mask[py * span + px] = onFloor(P.map.rects, ox + px - m, oy + py - m) ? 1 : 0
+  const at = (px: number, py: number) => mask[(py + m) * span + px + m] === 1
+  const snow = P && depth > 0 ? snowField(P, ox, oy, at, depth) : null
   const canvas = createCanvas(TILE, TILE)
   const ctx = context2d(canvas)
   const img = ctx.createImageData(TILE, TILE)
@@ -713,7 +857,8 @@ const bake = (P: Painter | null, S: Scenery, ox: number, oy: number) => {
       const x = ox + px
       const y = oy + py
       if (P && at(px, py)) {
-        floorAt(P, x, y, c)
+        if (snow) snow(px, py, c)
+        else floorAt(P, x, y, c)
         // The wall's edge on the floor: how far below it (up to 6 px), or whether it's beside one.
         let north = 0
         for (let d = 1; d <= 6 && !north; d++) if (!at(px, py - d)) north = d
@@ -725,6 +870,7 @@ const bake = (P: Painter | null, S: Scenery, ox: number, oy: number) => {
         let near = 0
         if (!south) for (let d = 1; d <= 2 && !near; d++) if (at(px - d, py) || at(px + d, py) || at(px, py - d)) near = d
         S.wall(x, y, south, near, c)
+        if (depth > 0) S.frost(x, y, south, near, depth, c)
       }
       const i = (py * TILE + px) * 4
       img.data[i] = c[0]!
@@ -734,26 +880,51 @@ const bake = (P: Painter | null, S: Scenery, ox: number, oy: number) => {
     }
   }
   ctx.putImageData(img, 0, 0)
-  if (P) stampDecor(P, ctx, ox, oy)
+  if (snow) stampSnowBits(ctx, ox, oy)
+  if (P) stampDecor(P, ctx, ox, oy, depth)
   return canvas
 }
 
-/** The baked tiles of one map (`tilesOf`): a match on another map drops them first. */
+/** The baked tiles of one map (`tilesOf`) under one depth of Natal's snow (`tilesSnow`, 0 outside the winter): a match on another map, or under another snow, drops them first. */
 const tiles = canvasCache<number, HTMLCanvasElement>()
 let tilesOf: MapId | null = null
+let tilesSnow = 0
 const keyOf = (tx: number, ty: number) => (tx + 512) * 1024 + (ty + 512)
 /** Each scenery's tile with no floor near it: the same everywhere, baked once. */
 const WALL_TILES = { meadow: lazy(() => bake(null, MEADOW, 0, 0)), coast: lazy(() => bake(null, COAST, 0, 0)) } satisfies Record<MapTheme, () => HTMLCanvasElement>
+/** The same tile under the snow lying now, by scenery and depth: one at a time. */
+const snowWalls = canvasCache<string, HTMLCanvasElement>()
+
+const wallTile = (theme: MapTheme) => {
+  const depth = arenaSnow.depth
+  if (depth <= 0) return WALL_TILES[theme]()
+  const key = `${theme}:${depth}`
+  let tile = snowWalls.get(key)
+  if (!tile) {
+    dropSnowWalls()
+    snowWalls.set(key, (tile = bake(null, SCENERY[theme], 0, 0, depth)))
+  }
+  return tile
+}
+
+const dropSnowWalls = () => {
+  for (const tile of snowWalls.values()) tile.width = tile.height = 0
+  snowWalls.clear()
+}
+
+/** Whether the tiles kept are `map`'s under the snow lying now. */
+const tilesFit = (map: MapId) => tilesOf === map && tilesSnow === arenaSnow.depth
 
 const tileAt = (P: Painter, tx: number, ty: number) => {
-  if (pureWall(P, tx, ty)) return WALL_TILES[P.look.theme]()
-  if (tilesOf !== P.id) {
+  if (pureWall(P, tx, ty)) return wallTile(P.look.theme)
+  if (!tilesFit(P.id)) {
     dropVale()
     tilesOf = P.id
+    tilesSnow = arenaSnow.depth
   }
   const key = keyOf(tx, ty)
   let tile = tiles.get(key)
-  if (!tile) tiles.set(key, (tile = bake(P, P.scenery, tx * TILE, ty * TILE)))
+  if (!tile) tiles.set(key, (tile = bake(P, P.scenery, tx * TILE, ty * TILE, tilesSnow)))
   return tile
 }
 
@@ -772,7 +943,7 @@ const floorTilesOf = (P: Painter) => {
 /** Bakes one of `map`'s tiles not baked yet (idle time, `warmScenery`), so walking into one never stalls a frame. True if it baked one. */
 export const warmVale = (map: MapId) => {
   const P = painterOf(map)
-  const missing = tilesOf === map ? P.tiles().find(([tx, ty]) => !tiles.has(keyOf(tx, ty))) : P.tiles()[0]
+  const missing = tilesFit(map) ? P.tiles().find(([tx, ty]) => !tiles.has(keyOf(tx, ty))) : P.tiles()[0]
   if (!missing) return false
   tileAt(P, missing[0], missing[1])
   return true
@@ -781,6 +952,8 @@ export const warmVale = (map: MapId) => {
 /** Frees the baked tiles (about 0.25 MB each) once no match is on. */
 export const dropVale = () => {
   tilesOf = null
+  dropSnowWalls()
+  dropValeSnow()
   if (tiles.size === 0) return
   for (const tile of tiles.values()) tile.width = tile.height = 0
   tiles.clear()
@@ -1005,7 +1178,10 @@ const postFoot = (goal: GoalState) => Math.round(goal.y + 4)
 /** The painted post's pedestal middle, from the picture's bottom row. */
 const ART_FOOT = 5
 
-const postArt = (s: VersusState, goal: GoalState, look: PostLook) => valeArt(`goal-post-${teamFile(goal.team)}-${look}`, mapOf(s).look.theme)
+const postArt = (s: VersusState, goal: GoalState, look: PostLook) => {
+  const art = valeArt(`goal-post-${teamFile(goal.team)}-${look}`, mapOf(s).look.theme)
+  return art && snowyVale(art, 'post')
+}
 
 /** A goal's post as drawn now: the painted one, or the code's until it lands. Its box (top left, size) and its hoop's middle. */
 const postLayout = (s: VersusState, goal: GoalState, look: PostLook) => {

@@ -117,6 +117,7 @@ import { drawValeAir, drawValeFloor, drawValeGround, drawValeZones, dropVale, TE
 import { concealed, drawGrassFront, drawGrassPatches, grassAlpha } from './valeGrass'
 import { drawValeProp, valePropCovers, valePropsInView, type ValeProp } from './valeProps'
 import { drawValePings } from './valePings'
+import { drawArenaSnowfall } from './valeSnow'
 import { paintAttacks, type AttackSide } from './attackLayers'
 import { drawImpacts, watchImpacts } from './impacts'
 import { drawCrunch, drawDragonBreath, drawEarthquake, drawEmber, drawPinMissile, drawFireSpin, drawWhirlpool, drawFlashCannon, drawPsyshock, drawPyroBall, drawGust, drawRazorLeaf, drawRockTombLanding, drawSludge, drawSludgeGround, drawSwift, drawThunder, drawThunderGround, drawVineWhip, drawWaterGun } from './baseMoveFx'
@@ -1373,6 +1374,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   if (g.halloween && !g.rift.arena && !g.place.inside) drawHauntedNight(ctx, g, camX, camY, t)
   // A Christmas run's sky: the Christmas Night's aurora and the Nevasca de presentes' snow.
   if (g.christmas) drawChristmasSky(ctx, g, camX, camY, t)
+  // An Arena match on Natal's winter days: a light snowfall (each screen's own, `render/valeSnow.ts`).
+  if (g.versus) drawArenaSnowfall(ctx, w, h, t)
   // The cave's dark and the graveyard's night, then the weather, over the world but under damage numbers.
   drawPlaceDark(ctx, g, camX, camY, t)
   drawNightmareDark(ctx, g, camX, camY, t)
