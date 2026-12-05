@@ -8,13 +8,15 @@ import { fromStrings } from '../engine/pixelart'
  * need none: their cards draw the model itself.
  */
 
-const PALETTE = { o: '#181828', w: '#ffffff', r: '#f04858', g: '#48c060', G: '#1c5a2c', y: '#f8d030', Y: '#c08820', b: '#58b8f8', n: '#8c5444', s: '#c0c8d8' }
+const PALETTE = { o: '#181828', w: '#ffffff', r: '#f04858', g: '#48c060', G: '#1c5a2c', y: '#f8d030', Y: '#c08820', b: '#58b8f8', p: '#b070f0', n: '#8c5444', s: '#c0c8d8' }
 
 const FLAKE = ['.....w......', '.w...w...w..', '..w..w..w...', '...w.w.w....', '....www.....', 'wwwwwbwwwww.', '....www.....', '...w.w.w....', '..w..w..w...', '.w...w...w..', '.....w......', '............']
 
 const ROWS: Partial<Record<ArenaEffectId, readonly string[]>> = {
   snowTrail: FLAKE,
   blizzardTitle: FLAKE,
+  // The second lap's: the same flake with Nightmare's red at its heart and violet at its tips.
+  blizzardTerrorTitle: ['.....p......', '.p...w...p..', '..w..w..w...', '...w.w.w....', '....wrw.....', 'pwwwrrrwwwp.', '....wrw.....', '...w.w.w....', '..w..w..w...', '.p...w...p..', '.....p......', '............'],
   candyTrail: ['............', '...ooooo....', '..orrwwro...', '.orwooowro..', '.owro.orwo..', '.ooo..owro..', '......orwo..', '......owro..', '......orwo..', '......owro..', '......orwo..', '.......oo...'],
   giftTrail: ['............', '..oo....oo..', '.oyyo..oyyo.', '..oyyooyyo..', '.oooyyyyooo.', 'orrroyyorrro', 'orrroyyorrro', 'oooooyyooooo', '.orroyyorro.', '.orroyyorro.', '.orroyyorro.', '.oooooooooo.'],
   lightsTrail: ['............', '............', 'GGGGGGGGGGGG', '.G...G...G..', 'rrr.yyy.bbb.', 'rwr.ywy.bwb.', 'rrr.yyy.bbb.', '.r...y...b..', '............', '............', '............', '............'],

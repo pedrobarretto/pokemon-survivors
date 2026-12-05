@@ -314,8 +314,8 @@ export const CARD_FRAMES = {
   blizzard: { edge: '#0a1830', light: '#d8f0ff', main: '#2a62b8', shade: '#78b8f0', accent: '#ffffff', band: 3, studs: '#ffffff', inner: ['#0a1830'], ball: FLAKE, crest: BLIZZARD },
 } as const satisfies Record<FrameId, CardFrame>
 
-/** A card's backdrop: sky bands top to bottom (dithered where they meet) and how many stars (fireflies, crystals, snow…). */
-export type CardBackground = { sky: readonly string[]; stars: number; starColors: readonly string[] }
+/** A card's backdrop: sky bands top to bottom (dithered where they meet) and how many stars (fireflies, crystals, snow…); `gusts` drives that many streaks of wind-blown snow across it. */
+export type CardBackground = { sky: readonly string[]; stars: number; starColors: readonly string[]; gusts?: { count: number; colors: readonly string[] } }
 
 /** Night skies: the classic one and each biome at dusk, all dark enough for the card's white text. */
 export const CARD_BACKGROUNDS = {
@@ -335,6 +335,8 @@ export const CARD_BACKGROUNDS = {
   era1Champion: { sky: ['#0a0614', '#140a24', '#200e30', '#30143a', '#461c40'], stars: 130, starColors: ['#f8d030', '#fff4b0', '#ffffff', '#e02848'] },
   /** Natal 2026, from a day's present: a snowy night over the lights of a town, thick with flakes and a few lights of gold, red and green among them. */
   christmasSnow: { sky: ['#081226', '#0e1e3e', '#162c50', '#263a5c', '#463a54'], stars: 170, starColors: ['#ffffff', '#ffffff', '#e0f0ff', '#ffffff', '#f8d868', '#ffffff', '#f07070', '#70d890'] },
+  /** Natal 2026's blizzard hunt, its second lap (all ten winter bosses in Nightmare runs): Nightmare's violet night with a blizzard driving across it, the Blizzard frame's pair. */
+  blizzardNight: { sky: ['#0a0618', '#120a2c', '#1a1244', '#22205c', '#2c3478'], stars: 150, starColors: ['#ffffff', '#ffffff', '#d8f0ff', '#c8a8f8', '#ffffff', '#78b8f0'], gusts: { count: 46, colors: ['#ffffff', '#d8f0ff', '#a8a0e8'] } },
 } as const satisfies Record<BackgroundId, CardBackground>
 
 /** What a card wears. */
