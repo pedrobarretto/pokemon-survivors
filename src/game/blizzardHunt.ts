@@ -98,6 +98,9 @@ export const blizzardGiftId = (index: number, lap: HuntLap = 'first') => `natal2
 /** Whether a gift is one of the hunt's, either lap's, made by the game rather than listed by the API. */
 export const isBlizzardGift = (id: string) => id.startsWith('natal2026:blizzard')
 
+/** The lap a gift of the hunt's rewards belongs to, or null for any other gift. */
+export const blizzardGiftLap = (id: string): HuntLap | null => (!isBlizzardGift(id) ? null : id.startsWith('natal2026:blizzardNightmare') ? 'nightmare' : 'first')
+
 /** Every id the hunt gives and what it brought, for a save that finished a lap (none before): what the API vouches for (`gameGiftContents`). */
 export const blizzardGiftList = (save: { christmas: ChristmasSave }): (Pick<Gift, 'id' | 'content'> & { lap: HuntLap })[] =>
   HUNT_LAPS.flatMap((lap) => (lapDone(save.christmas, lap) ? lapRewards(lap).map((content, i) => ({ id: blizzardGiftId(i, lap), content, lap })) : []))

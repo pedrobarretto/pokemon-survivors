@@ -262,7 +262,9 @@ export const chaletHud = (doors: { sack: () => void; hunt: () => void }) => {
   const press = (run: () => void) => () => (playSfx('select'), run())
   const sack = h('button', { class: 'chalet-door box', type: 'button', onclick: press(doors.sack) }, h('img', { class: 'chalet-door-icon', src: natalIconUrl('lootSack'), alt: '' }), wallet.el)
   const huntCount = h('b', {})
-  const hunt = h('button', { class: 'chalet-door hunt box', type: 'button', onclick: press(doors.hunt) }, h('img', { class: 'chalet-door-icon', src: natalIconUrl('neverMeltIce'), alt: '' }), h('span', { class: 'chalet-door-name' }, bossWords().hunt), huntCount)
+  // The level's chip, for the hunt's second lap (hidden until that lap shows).
+  const huntLevel = h('small', { class: 'difficulty-tag nightmare chalet-door-level hidden' })
+  const hunt = h('button', { class: 'chalet-door hunt box', type: 'button', onclick: press(doors.hunt) }, h('img', { class: 'chalet-door-icon', src: natalIconUrl('neverMeltIce'), alt: '' }), h('span', { class: 'chalet-door-name' }, bossWords().hunt), huntLevel, huntCount)
   const el = h('div', { class: 'chalet-bar hidden' }, strip, h('div', { class: 'chalet-doors' }, sack, hunt))
   let shown = false
   const paint = () => {
@@ -287,13 +289,17 @@ export const chaletHud = (doors: { sack: () => void; hunt: () => void }) => {
     const hunting = blizzardHuntShows(brasiliaDay(today()))
     hunt.classList.toggle('hidden', !hunting)
     if (hunting) {
-      const { hunted, total } = blizzardHuntCount()
+      // The second lap's count once it shows, in Nightmare's color.
+      const { lap, hunted, total, level } = blizzardHuntCount()
       const tally = bossWords().count(hunted, total)
-      if (huntCount.textContent !== tally) {
+      const huntLabel = lap === 'nightmare' ? linkWords().hunt.doorNightmare(hunted, total, level) : linkWords().hunt.door(hunted, total)
+      if (huntCount.textContent !== tally || hunt.title !== huntLabel) {
         huntCount.textContent = tally
-        const huntLabel = linkWords().hunt.door(hunted, total)
         hunt.setAttribute('aria-label', huntLabel)
         hunt.title = huntLabel
+        hunt.classList.toggle('nightmare', lap === 'nightmare')
+        huntLevel.textContent = level
+        huntLevel.classList.toggle('hidden', lap !== 'nightmare')
       }
     }
   }

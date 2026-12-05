@@ -583,3 +583,8 @@
     font-size: 15px;
   }
 }
+
+/* The hunt's second lap: its switch has no × to keep clear of here. */
+.natal-eco-hunt .blizzard-laps {
+  margin-right: 0;
+}

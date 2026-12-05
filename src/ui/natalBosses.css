@@ -449,3 +449,140 @@
     font-size: 12px;
   }
 }
+
+/* ---------- The second lap (the ten in Nightmare runs): the switch between the laps' pages, and its page in Nightmare's colors ---------- */
+
+.blizzard-laps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-right: 30px;
+  overflow: hidden;
+  background: #16284a;
+  border: 2px solid #0c1830;
+  border-radius: 6px;
+}
+
+.blizzard-lap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 3px 6px;
+  font-family: var(--title);
+  font-size: 18px;
+  line-height: 1;
+  color: #a8c0e8;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.blizzard-lap.on {
+  color: #0c1830;
+  background: linear-gradient(#e8f8ff 0 50%, #a8dcf8 50% 100%);
+}
+
+.blizzard-lap.nightmare.on {
+  color: #fff;
+  background: linear-gradient(#7a34a8 0 50%, #5a2484 50% 100%);
+  text-shadow: 1px 1px 0 #2a0c40;
+}
+
+.blizzard-lap .difficulty-tag {
+  align-self: center;
+  padding: 2px 5px 1px;
+  font-size: 13px;
+  text-shadow: none;
+}
+
+.blizzard-lap.nightmare.on .difficulty-tag {
+  color: #5a2484;
+  background: #f0d8ff;
+}
+
+/* The second lap's page: the same night of snow, gone violet. */
+.lap-nightmare .blizzard-count {
+  color: color-mix(in srgb, #8a34c0 var(--dk-lift, 100%), #fff);
+}
+
+.lap-nightmare .blizzard-bar {
+  background: #2a1444;
+  border-color: #180828;
+}
+
+.lap-nightmare .blizzard-bar > span {
+  background: linear-gradient(#f0d0ff 0 50%, #b868f0 50% 100%);
+}
+
+.lap-nightmare .blizzard-pool {
+  background: #2a1444;
+  border-color: #180828;
+}
+
+.lap-nightmare .blizzard-pool .blizzard-section {
+  color: #dcb8f8;
+}
+
+.lap-nightmare .blizzard-boss {
+  background: #1c0c30;
+  border-color: #4c2a78;
+}
+
+.lap-nightmare .blizzard-boss.hunted {
+  background: #7a34a8;
+  border-color: #f0d8ff;
+}
+
+/* Its ten were met on the first lap: a face waiting in the dark, not a shadow with a question mark. */
+.blizzard-boss.known .blizzard-boss-face img {
+  filter: grayscale(0.85) brightness(0.6);
+}
+
+.blizzard-boss.known .blizzard-boss-face::after {
+  content: none;
+}
+
+.blizzard-boss.known b {
+  color: #b89cd8;
+}
+
+.lap-nightmare .blizzard-reward {
+  border-color: #c8a8e8;
+}
+
+.lap-nightmare .blizzard-reward.ready {
+  border-color: #e09020;
+}
+
+.lap-nightmare .blizzard-reward.done {
+  border-color: #78b868;
+}
+
+/* Wide and lying down: the switch sits in the words' column, clear of nothing. */
+@media (min-width: 760px) and (min-height: 521px) {
+  .blizzard-laps {
+    margin-right: 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .blizzard-laps {
+    margin-right: 0;
+  }
+
+  .blizzard-lap {
+    min-height: 30px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .blizzard-lap {
+    font-size: 16px;
+  }
+}

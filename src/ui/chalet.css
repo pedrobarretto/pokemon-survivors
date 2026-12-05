@@ -449,3 +449,13 @@
     font-size: 17px;
   }
 }
+
+/* The Caça da Nevasca's door on its second lap (the ten in Nightmare runs): the level's chip, and the count in its color. */
+.chalet-door-level {
+  padding: 2px 5px 1px;
+  font-size: 13px;
+}
+
+.chalet-door.nightmare b {
+  color: color-mix(in srgb, #8a34c0 var(--dk-lift, 100%), #fff);
+}

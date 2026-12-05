@@ -16,6 +16,8 @@ const pt = {
   },
   hunt: {
     door: (n: number, of: number) => `Caça da Nevasca: ${n} de ${of} chefes vencidos`,
+    /** The same once the hunt's second lap shows (`difficulty`: the level's name). */
+    doorNightmare: (n: number, of: number, difficulty: string) => `Caça da Nevasca, segunda volta: ${n} de ${of} chefes vencidos no ${difficulty}`,
   },
   tree: {
     /** The tree's sheet: on to the Meta da comunidade. */
@@ -37,6 +39,7 @@ export const linkWords = natalWords(pt, {
     },
     hunt: {
       door: (n, of) => `Blizzard Hunt: ${n} of ${of} bosses beaten`,
+      doorNightmare: (n, of, difficulty) => `Blizzard Hunt, second lap: ${n} of ${of} bosses beaten on ${difficulty}`,
     },
     tree: {
       goal: 'See the goal',
@@ -54,6 +57,7 @@ export const linkWords = natalWords(pt, {
     },
     hunt: {
       door: (n, of) => `Caza de la Ventisca: ${n} de ${of} jefes vencidos`,
+      doorNightmare: (n, of, difficulty) => `Caza de la Ventisca, segunda vuelta: ${n} de ${of} jefes vencidos en ${difficulty}`,
     },
     tree: {
       goal: 'Ver la meta',
@@ -71,6 +75,7 @@ export const linkWords = natalWords(pt, {
     },
     hunt: {
       door: (n, of) => `Chasse du Blizzard : ${n} boss vaincus sur ${of}`,
+      doorNightmare: (n, of, difficulty) => `Chasse du Blizzard, second tour : ${n} boss vaincus sur ${of} en ${difficulty}`,
     },
     tree: {
       goal: 'Voir l’objectif',
@@ -88,6 +93,7 @@ export const linkWords = natalWords(pt, {
     },
     hunt: {
       door: (n, of) => `暴風雪狩獵：已擊敗 ${n}／${of} 隻頭目`,
+      doorNightmare: (n, of, difficulty) => `暴風雪狩獵第二輪：已在${difficulty}難度擊敗 ${n}／${of} 隻頭目`,
     },
     tree: {
       goal: '查看目標',

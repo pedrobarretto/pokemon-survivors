@@ -1,6 +1,6 @@
 import { WINTER_BOSSES } from '../data/christmas'
 import { WINTER_BOSS } from '../data/winterBosses'
-import { blizzardGifts } from '../game/blizzardHunt'
+import { blizzardGiftLap, blizzardGifts, lapDone, type HuntLap } from '../game/blizzardHunt'
 import { drawWinterBosses, surprisesOf } from '../game/winterBossCast'
 import type { Game } from '../game/types'
 import { loadSave, updateSave } from './save'
@@ -13,7 +13,12 @@ import { loadSave, updateSave } from './save'
  *   Nevasca (one short of all by default, so beating the last one in a
  *   Christmas run completes it and its title and frame land in the
  *   gift box; `ps.blizzardHunt(10)` completes it now, 0 clears it and takes
- *   its gifts back); `ps.blizzardHunt('open')` opens its sheet over the lobby;
+ *   its gifts back, the second lap with it). `ps.blizzardHunt(n, 'nightmare')`
+ *   does the same for the second lap (the ten in Nightmare runs), completing
+ *   the first, which it needs to show: `(9, 'nightmare')` leaves one to beat
+ *   in a Nightmare run, `(10, 'nightmare')` puts its title and sky in the gift
+ *   box, `(0, 'nightmare')` leaves the first lap complete and the second empty.
+ *   `ps.blizzardHunt('open')` opens its sheet over the lobby;
  *   `ps.blizzardHunt()` with no run prints the checklist.
  * - `ps.blizzard()` prints the running run's side: its winter bosses, the
  *   surprise bosses still to come and the ones beaten. `ps.blizzard('santa')`
@@ -25,16 +30,24 @@ import { loadSave, updateSave } from './save'
  *   `ironBundleBoss`); `ps.bossHp(0.4)` unlocks the enrage.
  */
 export const natalBossDevTools = (tools: { game: () => Game | undefined; open: () => void; refresh: () => void }) => ({
-  blizzardHunt: (n: number | 'open' = WINTER_BOSSES.length - 1) => {
+  blizzardHunt: (n: number | 'open' = WINTER_BOSSES.length - 1, lap: HuntLap = 'first') => {
     if (n === 'open') {
       tools.open()
-      return loadSave().christmas.hunted
+      return { hunted: loadSave().christmas.hunted, nightmare: loadSave().christmas.huntedNightmare }
     }
-    const hunted = WINTER_BOSSES.slice(0, Math.max(0, n))
-    // Cleared or cut back, its gifts go back too, so the hunt can be completed again for a look.
-    updateSave((s) => ({ ...s, christmas: { ...s.christmas, hunted }, gifts: hunted.length < WINTER_BOSSES.length ? s.gifts.filter((id) => !id.startsWith('natal2026:blizzard')) : s.gifts }))
+    const ticked = WINTER_BOSSES.slice(0, Math.max(0, n))
+    // The second lap needs the first complete to show; cutting the first back cuts the second to what it still holds.
+    const hunted = lap === 'nightmare' ? WINTER_BOSSES : ticked
+    const huntedNightmare = lap === 'nightmare' ? ticked : loadSave().christmas.huntedNightmare.filter((id) => ticked.includes(id))
+    // Cleared or cut back, a lap's gifts go back too, so the hunt can be completed again for a look.
+    const after = { ...loadSave().christmas, hunted, huntedNightmare }
+    const kept = (id: string) => {
+      const of = blizzardGiftLap(id)
+      return of === null || lapDone(after, of)
+    }
+    updateSave((s) => ({ ...s, christmas: { ...s.christmas, hunted, huntedNightmare }, gifts: s.gifts.filter(kept) }))
     if (!tools.game()) tools.refresh()
-    return { hunted, waiting: blizzardGifts(loadSave()).map((g) => g.id) }
+    return { hunted, nightmare: huntedNightmare, waiting: blizzardGifts(loadSave()).map((g) => g.id) }
   },
   blizzard: (due?: 'santa' | 'bundle') => {
     const g = tools.game()
