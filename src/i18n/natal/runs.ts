@@ -6,10 +6,10 @@ import { natalWords } from './words'
  * Pokémon names come from the data, in English.
  */
 const pt = {
-  /** The run's first toast, and the Christmas Night's (22 to 25/12). */
+  /** The run's first toast, and the Christmas Night's (22 to 25/12: the Festa de Natal, its name to players). */
   started: '*Natal!*',
   startedHint: 'Pokémon derrotados largam presentes, os de Gelo ainda mais. Derrube os bonecos de neve!',
-  night: '*Noite de Natal!*',
+  night: '*Festa de Natal!*',
   nightHint: 'Hoje cada presente vale por dois.',
   /** The sack's counter (the HUD's icon, the results' chip). */
   presents: 'Presentes',
@@ -50,7 +50,7 @@ export const runWords = natalWords(pt, {
   en: {
     started: '*Christmas!*',
     startedHint: 'Fainted Pokémon leave presents, Ice types even more. Knock down the snowmen!',
-    night: '*Christmas Night!*',
+    night: '*Christmas Party!*',
     nightHint: 'Every present counts double today.',
     presents: 'Presents',
     gift: '*A gift!* The snowman was hiding presents.',
@@ -80,7 +80,7 @@ export const runWords = natalWords(pt, {
   es: {
     started: '*¡Navidad!*',
     startedHint: 'Los Pokémon derrotados dejan regalos, y los de Hielo aún más. ¡Derriba los muñecos de nieve!',
-    night: '*¡Noche de Navidad!*',
+    night: '*¡Fiesta de Navidad!*',
     nightHint: 'Hoy cada regalo vale por dos.',
     presents: 'Regalos',
     gift: '*¡Regalo!* El muñeco de nieve escondía regalos.',
@@ -110,7 +110,7 @@ export const runWords = natalWords(pt, {
   fr: {
     started: '*Noël !*',
     startedHint: 'Les Pokémon vaincus laissent des cadeaux, ceux de type Glace encore plus. Renversez les bonshommes de neige !',
-    night: '*Nuit de Noël !*',
+    night: '*Fête de Noël !*',
     nightHint: "Aujourd'hui, chaque cadeau compte double.",
     presents: 'Cadeaux',
     gift: '*Un cadeau !* Le bonhomme de neige cachait des cadeaux.',
@@ -140,7 +140,7 @@ export const runWords = natalWords(pt, {
   zh: {
     started: '*聖誕節！*',
     startedHint: '打倒的寶可夢會留下禮物，冰屬性的更多。把雪人推倒吧！',
-    night: '*聖誕夜！*',
+    night: '*聖誕派對！*',
     nightHint: '今天每個禮物都算兩個。',
     presents: '禮物',
     gift: '*禮物！*雪人裡藏著禮物。',
