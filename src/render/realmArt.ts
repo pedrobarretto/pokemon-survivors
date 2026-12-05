@@ -6,8 +6,9 @@ import type { BaseExterior } from '../data/secretBases'
 import type { Piece } from './plaza'
 import { winterArt, winterArtCount } from './realmNatalArt'
 import { drawWinterGround } from './realmNatalGround'
+import { drawStaff } from './realmNatalStaff'
 import { ENTRANCE_ART, TOWN_ART, TOWN_FPS, TOWN_FRAMES, TOWN_LAYOUT, type Host, type Prop, type Surface, type TownArt } from './realmLayout'
-import { drawPokemon, loadSpecies, loadedSprites } from './sprites'
+import { loadSpecies, loadedSprites } from './sprites'
 import { chaletLabelTop, chaletPieces, drawChaletGround, drawChaletOverhead } from './chaletArt'
 import { chaletView } from '../realm/chaletView'
 
@@ -484,7 +485,7 @@ const paintRoom = (room: TownRoomId) => {
 const grounds = canvasCache<TownRoomId, ReturnType<typeof paintRoom>>()
 
 /** What each pixel of a room's ground is made of (`kinds` names the values), for what's painted over it: Natal's snow (`render/realmNatalGround.ts`). */
-const groundMap = (room: TownRoomId) => {
+export const groundMap = (room: TownRoomId) => {
   const { w, h } = REALM_ROOMS[room]
   return { w, h, mat: materials(w, h, TOWN_LAYOUT[room].ground), kinds: M, indoor: TOWN_LAYOUT[room].indoor }
 }
@@ -791,6 +792,24 @@ const resolve = (p: Prop, exterior: BaseExterior): { art: TownArt; x: number } =
 }
 
 /**
+ * Where each of a room's standing pieces draws now, as `townPieces` puts it:
+ * its art (the winter's twin while that's up), the image's top-left (world px),
+ * whether it's mirrored, and its feet (`mid`, `foot`). For layers that read a piece's own pixels: the
+ * night's lit windows (`render/realmNatalNight.ts`). `townArtCount` tells such
+ * a layer when the answer may have changed.
+ */
+export const townArtPlaced = (room: TownRoomId, exterior: BaseExterior = 'cave') =>
+  TOWN_LAYOUT[room].props.flatMap((p) => {
+    const { art: id, x } = resolve(p, exterior)
+    const art = shown(id)
+    const middle = art ? art.minX + art.w / 2 : 0
+    return art ? [{ id, img: art.img, x: Math.round(x - (p.flip ? art.img.width - middle : middle)), y: Math.round(p.y - art.maxY - 1), flip: p.flip ?? false, mid: x, foot: p.y }] : []
+  })
+
+/** How many of the town's pictures are in (its own and the winter's twins): grows as they load. */
+export const townArtCount = () => arts.size + winterArtCount()
+
+/**
  * Draws a town room's ground under everyone: the painted ground, the pieces'
  * shadows and, on the water, glints that come and go. `exterior`: the one
  * the player's own base entrance wears (the trail's `mine` piece).
@@ -861,7 +880,8 @@ export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): r
       y: host.y,
       draw: (ctx, camX, camY, time) => {
         const s = loadedSprites(host.dex)
-        if (s) drawPokemon(ctx, s, 'Idle', host.facing, time, Math.round(host.x - camX), Math.round(host.y - camY))
+        // In its Christmas hat while Natal's winter is up (`render/realmNatalStaff.ts`).
+        if (s) drawStaff(ctx, s, host, time, Math.round(host.x - camX), Math.round(host.y - camY))
       },
     })
   }

@@ -4,25 +4,29 @@ import { REALM_ROOMS } from '../data/realmMap'
 import { NATAL_TREE } from '../data/realmNatal'
 import { artImages, canvasCache, context2d, createCanvas } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
-import { drawSnow } from './natalArt'
 import { drawNatalPic, drawSleighTeam, loadWinterArt, type TreeStage } from './natalMeadow'
 import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
+import { drawLifeGround, drawLifeOverhead, drawLifeSnow } from './realmNatalLife'
+import { drawStaff } from './realmNatalStaff'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT } from './realmLayout'
-import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
+import { loadedSprites, loadSpecies } from './sprites'
 
 /**
  * Natal 2026 in the Poké Realm's town, drawn over and among what the town
  * already draws (`ui/realm.ts` calls here beside `render/realmArt.ts`): the
  * decoration standing in each room (`render/realmNatalLayout.ts`), the
  * community tree on the plaza (`render/realmNatalTree.ts`), strings of lights,
- * the walls dressed indoors, the snow in the air, the device's night with
- * every light lit, the Hora do Realm's Nevasca and, on the Christmas Night,
- * Delibird's sleigh crossing the sky. The snow on the ground and on the roofs
- * is the town's own art's (`realmNatalGround.ts`, `realmNatalArt.ts`).
+ * the walls dressed indoors, the lights that blink by night, the Hora do
+ * Realm's Nevasca and, on the Christmas Night, Delibird's sleigh crossing the
+ * sky. The snow on the ground and on the roofs is the town's own art's
+ * (`realmNatalGround.ts`, `realmNatalArt.ts`); what lives in every room
+ * alike (footprints, breath, smoke, the hour's weather, the night's dark and
+ * its pools of light, the staff's hats) is `render/realmNatalLife.ts`, called
+ * from the three passes here.
  *
  * Everything reads `realmWinter`, set once a frame by `dressRealm`: off, every
  * function here returns at once and the town is what it was. A lean frame
@@ -260,6 +264,7 @@ export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: 
     } else shade(ctx, p.x - camX, p.y - camY, p.pic === 'snowman' ? 9 : 12, 3)
   }
   for (const f of figures) shade(ctx, f.x - camX, f.y - camY, 7, 3)
+  drawLifeGround(ctx, room, camX, camY, time)
 }
 
 /* ---------------- Among the walkers ---------------- */
@@ -304,7 +309,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
         draw: (ctx, camX, camY, time) => {
           const s = loadedSprites(f.dex)
           if (!s) return
-          drawPokemon(ctx, s, 'Idle', f.facing, time, Math.round(f.x - camX), Math.round(f.y - camY))
+          drawStaff(ctx, s, f, time, Math.round(f.x - camX), Math.round(f.y - camY))
           if ((f as { buried?: true }).buried) ctx.drawImage(moundArt(), Math.round(f.x - camX) - 6, Math.round(f.y - camY) - 3)
         },
       }),
@@ -318,10 +323,6 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
 const NONE: readonly Piece[] = []
 
 /* ---------------- Over everyone ---------------- */
-
-/** The night's tint over the outdoors (multiplied), deeper on the Christmas Night. */
-const DUSK = '#a9b6e6'
-const EVE = '#8f9cd8'
 
 const glowArt = canvasCache<string, HTMLCanvasElement>()
 
@@ -344,38 +345,20 @@ const glow = (r: number, color: string) => {
   return c
 }
 
-const WARM = '255,196,120'
+/** Pools this wide and wider are the night's own, baked steady (`render/realmNatalNight.ts`): only the small ones blink here. */
+const STEADY = 20
 
-/** Where a room's own pieces shine by night: its lamp posts, its buildings' doors and windows, the portals, the lighthouse. */
-const roomGlows = (room: TownRoomId) => {
-  const out: { x: number; y: number; r: number; color: string }[] = []
-  for (const p of TOWN_LAYOUT[room].props) {
-    if (p.art === 'lamp') out.push({ x: p.x, y: p.y - 34, r: 30, color: WARM })
-    else if (p.art === 'cafe' || p.art === 'arcade' || p.art === 'carpentry') out.push({ x: p.x, y: p.y - 26, r: 44, color: WARM })
-    else if (p.art === 'gameCorner') out.push({ x: p.x, y: p.y - 26, r: 44, color: '255,170,90' })
-    else if (p.art === 'portalCoop') out.push({ x: p.x, y: p.y - 44, r: 36, color: '255,150,90' })
-    else if (p.art === 'portalArena') out.push({ x: p.x, y: p.y - 44, r: 36, color: '110,170,255' })
-    else if (p.art === 'lighthouse') out.push({ x: p.x, y: p.y - 112, r: 40, color: '255,240,170' })
-    else if (p.mine) out.push({ x: p.x, y: p.y - 22, r: 30, color: WARM })
-  }
-  return out
-}
-const roomGlowCache = new Map<TownRoomId, ReturnType<typeof roomGlows>>()
-
-const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
-  ctx.globalCompositeOperation = 'multiply'
-  ctx.fillStyle = realmWinter.eve ? EVE : DUSK
-  ctx.fillRect(0, 0, w, h)
-  ctx.globalCompositeOperation = 'lighter'
-  let glows = roomGlowCache.get(room)
-  if (!glows) roomGlowCache.set(room, (glows = roomGlows(room)))
+/**
+ * The lights that blink over the town's night, added over it (the dark and
+ * every steady pool are `render/realmNatalNight.ts`'s, which leaves the
+ * context adding): the community tree's bulbs and star, and the strings'.
+ */
+const drawNightBlink = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
   const put = (x: number, y: number, r: number, color: string) => {
     if (x + r < 0 || y + r < 0 || x - r > w || y - r > h) return
     ctx.drawImage(glow(r, color), Math.round(x - r), Math.round(y - r))
   }
-  for (const g of glows) put(g.x - camX, g.y - camY, g.r, g.color)
-  for (const p of NATAL_LAYOUT[room].props as readonly NatalProp[]) if (p.pic === 'pineLights') put(p.x - camX, p.y - camY - 26, 26, '255,220,150')
-  if (room === 'plaza') for (const g of treeGlows(camX, camY, time)) put(g.x, g.y, g.r, g.color)
+  if (room === 'plaza') for (const g of treeGlows(camX, camY, time)) if (g.r < STEADY) put(g.x, g.y, g.r, g.color)
   if (!detail.lean) {
     const beat = Math.floor(time * 2.2)
     for (const [n, s] of (NATAL_LAYOUT[room].strands as readonly Strand[]).entries()) {
@@ -384,7 +367,6 @@ const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: nu
       for (const [i, p] of along(s.from, to, s.sag, 9).entries()) if (i > 0 && (i + n * 2 + beat) % 3 === 0) put(p.x - camX, p.y - camY + 2, 5, BULBS[(i + n * 2) % BULBS.length]!.glow)
     }
   }
-  ctx.globalCompositeOperation = 'source-over'
 }
 
 /** The Nevasca: the air goes white, gusts sweep across in bands and the snow drives by on the wind. */
@@ -451,22 +433,30 @@ const drawFlight = (ctx: Ctx, w: number, h: number, time: number) => {
 export const sleighFlying = (time: number) => realmWinter.eve && ((time - flyAt >= 0 && time - flyAt <= FLIGHT.time) || (time >= FLIGHT.first && (time - FLIGHT.first) % FLIGHT.every <= FLIGHT.time))
 
 /**
- * Over everyone, last. Outdoors: the device's night with every light adding
- * its pool back, the sleigh on the Christmas Night, the snow in the air
- * (thicker as the days go) and the Nevasca. Indoors nothing falls.
+ * Over everyone, last. Outdoors: the winter's life (`drawLifeOverhead`: smoke
+ * over the roofs and the night with every light's pool) with the lights that
+ * blink added over it, the sleigh on the Christmas Night, then the Nevasca or
+ * the snow of the hour. Indoors nothing falls: only the night's lamplight.
  */
 export const drawNatalOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
-  if (!realmWinter.on || TOWN_LAYOUT[room].indoor) return
+  if (!realmWinter.on) return
+  if (TOWN_LAYOUT[room].indoor) {
+    if (drawLifeOverhead(ctx, room, camX, camY, w, h, time)) ctx.globalCompositeOperation = 'source-over'
+    return
+  }
   // A small room sits centered on a dark screen: keep to it.
   const { w: rw, h: rh } = REALM_ROOMS[room]
   ctx.save()
   ctx.beginPath()
   ctx.rect(-camX, -camY, rw, rh)
   ctx.clip()
-  if (lit()) drawNight(ctx, room, camX, camY, w, h, time)
+  if (drawLifeOverhead(ctx, room, camX, camY, w, h, time)) {
+    drawNightBlink(ctx, room, camX, camY, w, h, time)
+    ctx.globalCompositeOperation = 'source-over'
+  }
   if (realmWinter.eve) drawFlight(ctx, w, h, time)
   if (realmWinter.blizzard) drawBlizzard(ctx, w, h, time)
-  else drawSnow(ctx, w, h, time, (0.7 + realmWinter.depth * 0.9) * safeShare(detail.safe))
+  else drawLifeSnow(ctx, camX, camY, w, h, time)
   ctx.restore()
 }
 

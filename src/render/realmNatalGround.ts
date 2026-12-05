@@ -179,6 +179,9 @@ const paint = ({ w, h, mat, kinds: K }: GroundMap, depth: number) => {
 
 const layers = canvasCache<TownRoomId, { depth: number; canvas: HTMLCanvasElement | null }>()
 
+/** The snow as it lies baked on `room` now (and at what depth), for layers that read where it is (`render/realmNatalSnowMask.ts`); null before its first frame and indoors. */
+export const winterLayer = (room: TownRoomId) => layers.get(room) ?? null
+
 /**
  * Draws the snow lying on `room` right over its painted ground. `ground`
  * tells what the room's ground is made of (asked once per room and depth).

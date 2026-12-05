@@ -247,6 +247,7 @@ import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurvey
 import { halloweenScreen } from './ui/halloween'
 import { arenaSnowDev, dressArena } from './ui/natalArena'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
+import { realmLifeDev } from './ui/realmLife'
 import { realmNatalDev } from './ui/realmNatal'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
 import { natalMissionChips, natalMissionToast, noteNatalMissions } from './ui/natalMissions'
@@ -6574,6 +6575,8 @@ if (import.meta.env.DEV) {
       arenaSnow: arenaSnowDev,
       /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
       realmNatal: realmNatalDev,
+      /** The winter's life in the Poké Realm (`realmLifeDev` in `ui/realmLife.ts`): `('sky', 'heavy')` holds the hour's sky (`'fine'`, `'clear'`), `('wind', -0.8)`, `('pile', 1)` snow on every head, `('lights')` the room's night lights, `('relight')`, `('reset')`; no argument prints the weather and the forecast. */
+      realmLife: realmLifeDev,
       /** Natal 2026's solo mini games at the winter stall (`realm/games/natalGamesDev.ts` has what each command does): `ps.natalGames()` their state and the day's puzzle, `('day', '2026-12-20')`, `('puzzle', '2026-12-25')`, `('auto', true)`. */
       natalGames: async (what?: 'day' | 'puzzle' | 'auto', value?: string | boolean | null) => (await import('./realm/games/natalGamesDev')).natalGamesTools(what, value),
       /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
