@@ -91,7 +91,7 @@ export const realmBookEn: RealmBookText = {
       natalBlizzard: { name: 'Eye of the Blizzard', desc: 'Was on the trail during the Blizzard Hour.' },
       natalCarol: { name: 'Christmas Carol', desc: 'Sang to the Christmas tree. In tune? Nobody can promise that.' },
       natalSnom: { name: 'Anybody There?', desc: "Found Snom hiding in the trail's snow." },
-      natalEve: { name: 'Silent Night', desc: 'Stood by the tree on Christmas Night.' },
+      natalEve: { name: 'Silent Night', desc: 'Stood by the tree during the Christmas Party.' },
       natalGift: { name: 'First Unwrapping', desc: "Opened a present of the day at Delibird's Chalet." },
       natalAllGifts: { name: 'None Left Wrapped', desc: "Opened all 14 of the chalet's presents. Only wrapping paper is left on the rug." },
       natalGolden: { name: 'The Golden One', desc: "Opened the golden present at Delibird's Chalet." },

@@ -12,8 +12,8 @@ const pt = {
     daysLeft: (days: number) => (days === 1 ? 'Último dia do evento' : `Faltam ${days} dias`),
     /** The card's line while today's present waits at the chalet. */
     gift: 'Tem presente!',
-    /** The card's line on the Christmas Night. */
-    night: 'Noite de Natal!',
+    /** The card's line on the Christmas Night (22 to 25/12: the Festa de Natal, its name to players). */
+    night: 'Festa de Natal!',
     /** The card's line in the days after the event. */
     grace: 'Últimos dias do chalé',
     /** The community goal under the card's line: the tree's stage out of its stages. */
@@ -42,7 +42,7 @@ export const decorWords = natalWords(pt, {
     card: {
       daysLeft: (days) => (days === 1 ? 'Last day of the event' : `${days} days left`),
       gift: 'A present to open!',
-      night: 'Christmas Night!',
+      night: 'Christmas Party!',
       grace: "The chalet's last days",
       goal: (stage, of) => `Community tree: stage ${stage} of ${of}`,
       waiting: 'present to open',
@@ -62,7 +62,7 @@ export const decorWords = natalWords(pt, {
     card: {
       daysLeft: (days) => (days === 1 ? 'Último día del evento' : `Faltan ${days} días`),
       gift: '¡Hay un regalo!',
-      night: '¡Nochebuena!',
+      night: '¡Fiesta de Navidad!',
       grace: 'Últimos días del chalet',
       goal: (stage, of) => `Árbol de la comunidad: etapa ${stage} de ${of}`,
       waiting: 'regalo para abrir',
@@ -82,7 +82,7 @@ export const decorWords = natalWords(pt, {
     card: {
       daysLeft: (days) => (days === 1 ? "Dernier jour de l'événement" : `Encore ${days} jours`),
       gift: 'Cadeau du jour !',
-      night: 'Nuit de Noël !',
+      night: 'Fête de Noël !',
       grace: 'Derniers jours du chalet',
       goal: (stage, of) => `Sapin de la communauté : étape ${stage} sur ${of}`,
       waiting: 'cadeau à ouvrir',
@@ -102,7 +102,7 @@ export const decorWords = natalWords(pt, {
     card: {
       daysLeft: (days) => (days === 1 ? '活動最後一天' : `還有 ${days} 天`),
       gift: '有禮物等你拆！',
-      night: '聖誕夜！',
+      night: '聖誕派對！',
       grace: '小木屋的最後幾天',
       goal: (stage, of) => `社群聖誕樹：第 ${stage} / ${of} 階段`,
       waiting: '有禮物可拆',

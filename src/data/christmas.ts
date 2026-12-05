@@ -18,10 +18,15 @@ export const CHRISTMAS = {
   to: '2026-12-28',
   /** The last day of the grace after the event. */
   grace: '2027-01-04',
-  /** What changes inside the event: the second week opens on `secondWeek`, the Christmas Night is `night.from` to `night.to`. */
+  /**
+   * What changes inside the event: the second week opens on `secondWeek`, the
+   * Christmas Night is `night.from` to `night.to` (four days, which players
+   * read as the Festa de Natal: the 24th alone finds most of them away with
+   * their families).
+   */
   phases: {
     secondWeek: '2026-12-19',
-    night: { from: '2026-12-24', to: '2026-12-25' },
+    night: { from: '2026-12-22', to: '2026-12-25' },
   },
   /**
    * The supporters' thank-you (`game/christmasSupport.ts`): a one-time
