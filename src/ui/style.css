@@ -28738,6 +28738,17 @@ span.arena-hub-face {
   cursor: pointer;
 }
 
+/* The way out keeps its one line whatever the room's name asks for (in Chinese it broke between its two characters): the name is what shortens. */
+.realm-leave {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Cubic 11's wide glyphs: the way out gives the room's name a few pixels back on a phone. */
+:lang(zh) .realm-leave {
+  padding-inline: 9px;
+}
+
 .realm-title {
   position: relative;
   display: flex;
@@ -28772,6 +28783,7 @@ span.arena-hub-face {
 }
 
 .realm-where {
+  max-width: 100%;
   font-family: var(--title);
   font-size: 20px;
   white-space: nowrap;
