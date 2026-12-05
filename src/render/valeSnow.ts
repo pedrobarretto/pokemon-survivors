@@ -65,24 +65,60 @@ const SEED = 2712
 export const SNOW_REACH = 8
 
 /** The drifts' field at a spot (0..1): broad drifts with a finer grain. */
-const drift = (x: number, y: number) => 0.68 * noise(x, y, 84, SEED) + 0.32 * noise(x, y, 26, SEED + 1)
+export const snowDrift = (x: number, y: number) => 0.68 * noise(x, y, 84, SEED) + 0.32 * noise(x, y, 26, SEED + 1)
+
+/** Where the open snow dips into a hollow (a bluer patch): above 0.56. */
+export const snowHollow = (x: number, y: number) => noise(x, y, 44, SEED + 3)
+
+/**
+ * A slow field (`snowDrift`, `snowHollow`) sampled every `GRID` px over a
+ * square `span` px wide: the bake eases between the samples (`gridAt`)
+ * instead of asking pixel by pixel. `side` samples a side.
+ */
+const GRID = 4
+export type SnowGrid = { side: number; at: Float32Array }
+export const snowGrid = (span: number): SnowGrid => {
+  const side = Math.ceil(span / GRID) + 2
+  return { side, at: new Float32Array(side * side) }
+}
+
+/** Samples `field` into `grid` for the square whose top left is world (x0, y0). */
+export const fillGrid = (grid: SnowGrid, field: (x: number, y: number) => number, x0: number, y0: number) => {
+  const { side, at } = grid
+  for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) at[j * side + i] = field(x0 + i * GRID, y0 + j * GRID)
+}
+
+/** The grid's field at pixel (fx, fy) of its square. */
+export const gridAt = (grid: SnowGrid, fx: number, fy: number) => {
+  const i = fx >> 2
+  const j = fy >> 2
+  const tx = (fx & 3) / GRID
+  const ty = (fy & 3) / GRID
+  const at = j * grid.side + i
+  const a = grid.at[at]!
+  const b = grid.at[at + 1]!
+  const c = grid.at[at + grid.side]!
+  const d = grid.at[at + grid.side + 1]!
+  return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty
+}
 
 /** The bar a spot's drift has to clear at a depth, as the lobby's snow: a third of the ground on the opening day, all of it once the snow is whole (still within a sweep's reach: `sweptBy`). */
 const barOf = (depth: number) => (depth >= 1 ? -0.25 : 0.675 - 0.38 * depth)
 
 /**
- * How much snow lies at a floor pixel: above 0 it's white, and how far above
- * says how deep into the drift. `wall`: how near the floor's edge is (1 to
- * `SNOW_REACH`, 0 further off); on the `coast` the sand by the water stays
- * wet, in the meadow the bases' flagstones gather drifts along the hedge.
+ * How much snow lies at a floor pixel whose drift is `drift` (`snowDrift`):
+ * above 0 it's white, and how far above says how deep into the drift.
+ * `wall`: how near the floor's edge is (1 to `SNOW_REACH`, 0 further off);
+ * on the `coast` the sand by the water stays wet, in the meadow the bases'
+ * flagstones gather drifts along the hedge.
  */
-export const snowLie = (surface: Surface, x: number, y: number, depth: number, wall: number, coast: boolean) => {
+export const snowLie = (surface: Surface, drift: number, depth: number, wall: number, coast: boolean) => {
   if (depth <= 0) return -1
   let lie: number
-  if (surface === SURFACE.ground) lie = drift(x, y) - barOf(depth)
-  else if (surface === SURFACE.jungle) lie = drift(x, y) - barOf(depth) - 0.03
+  if (surface === SURFACE.ground) lie = drift - barOf(depth)
+  else if (surface === SURFACE.jungle) lie = drift - barOf(depth) - 0.03
   // The bases stay paved: patches, and (the meadow's) what piles up along the hedge.
-  else if (surface === SURFACE.stone || surface === SURFACE.joint) lie = drift(x, y) - (0.8 - 0.2 * depth) + (wall && !coast ? ((SNOW_REACH + 1 - wall) / SNOW_REACH) * 0.34 * depth : 0)
+  else if (surface === SURFACE.stone || surface === SURFACE.joint) lie = drift - (0.8 - 0.2 * depth) + (wall && !coast ? ((SNOW_REACH + 1 - wall) / SNOW_REACH) * 0.34 * depth : 0)
   else return -1
   if (coast && wall) lie -= ((SNOW_REACH + 1 - wall) / SNOW_REACH) * 1.6
   return lie
@@ -131,10 +167,11 @@ const soften = (out: number[], c: Rgb, k: number) => {
  * Paints the snow over a floor pixel's color in `out` (left alone where none
  * lies): `lie` is the pixel's own (`snowLie`, the sweeps taken off), `below`,
  * `below2` and `above` say whether it lies thick one and two pixels south and
- * one north, so a drift has a lit crest and a shaded lip. On the `coast` the
- * jungle is wet sand, with no blades to poke through.
+ * one north, so a drift has a lit crest and a shaded lip; `hollow`, whether
+ * the open snow dips there (`snowHollow`). On the `coast` the jungle is wet
+ * sand, with no blades to poke through.
  */
-export const paintSnow = (surface: Surface, lie: number, below: boolean, below2: boolean, above: boolean, x: number, y: number, depth: number, coast: boolean, out: number[]) => {
+export const paintSnow = (surface: Surface, lie: number, below: boolean, below2: boolean, above: boolean, hollow: boolean, x: number, y: number, depth: number, coast: boolean, out: number[]) => {
   if (surface === SURFACE.kept) return
   const r = hash2(x, y, SEED + 2)
   if (surface === SURFACE.pool || surface === SURFACE.shore) {
@@ -150,16 +187,16 @@ export const paintSnow = (surface: Surface, lie: number, below: boolean, below2:
     if (!below2) return set(out, jungle ? LIP : LIP_SOFT)
     if (!above) return set(out, jungle ? FIELD[0]! : CREST)
     // The jungle's grass still pokes through its snow, a blade here and there.
-    if (jungle && !coast && hash2(x >> 1, y, SEED + 7) < 0.06) return
+    if (jungle && !coast && hash2(x >> 1, y, SEED + 7) < 0.035) return
     if (!jungle && r > 0.994) return set(out, GLINT)
-    const shades = jungle ? SHADED : noise(x, y, 44, SEED + 3) > 0.56 ? HOLLOW : FIELD
+    const shades = jungle ? SHADED : hollow ? HOLLOW : FIELD
     return set(out, shades[r < 0.7 ? 0 : r < 0.9 ? 1 : 2]!)
   }
   // Off the drifts: a path's dusting (never hidden), snow in the flagstones' mortar, a nest's trampled slush, loose flakes by a drift's edge.
   if (surface === SURFACE.path) return void (r < 0.01 + 0.02 * depth && soften(out, FLAKE, 0.75))
   if (surface === SURFACE.joint) return void (r < 0.3 + 0.5 * depth && set(out, JOINT))
   if (surface === SURFACE.ring || surface === SURFACE.court) return void (r < 0.03 + 0.05 * depth && soften(out, FLAKE, 0.8))
-  if (surface === SURFACE.nest) return void (noise(x, y, 6, SEED + 12) < 0.2 + 0.25 * depth && soften(out, SHADED[2]!, r < 0.5 ? 0.45 : 0.6))
+  if (surface === SURFACE.nest) return soften(out, SHADED[2]!, (0.12 + 0.2 * depth) * (r < 0.25 ? 1.8 : 1))
   if (surface === SURFACE.stone && r < 0.015 + 0.03 * depth) return set(out, FLAKE)
   if (lie > -DUST && r < (1 + lie / DUST) * 0.22) set(out, FLAKE)
 }
@@ -218,8 +255,13 @@ export const snowBitSpot = (cx: number, cy: number) => [Math.floor(hash2(cx, cy,
 
 /* ---------------- What stands up ---------------- */
 
-/** How deep each kind of standing piece is capped at most (`snowCapLevel`'s 1 to 3): the bushes only dusted, so they still read as cover. */
-const CAP = { post: 2, pillar: 3, gate: 3, clump: 1, decor: 1, log: 2 } as const
+/**
+ * How deep each kind of standing piece is capped at most (`snowCapLevel`'s 1
+ * to 3): a goal's hoop keeps its team's color and a pillar its lantern under
+ * a thin cap, the bushes are only dusted (they still read as cover), a gate's
+ * roof and a log may carry more.
+ */
+const CAP = { post: 1, pillar: 1, gate: 2, clump: 1, decor: 1, log: 2 } as const
 export type SnowyKind = keyof typeof CAP
 
 const capped = canvasCache<HTMLCanvasElement, { level: number; art: HTMLCanvasElement }>()

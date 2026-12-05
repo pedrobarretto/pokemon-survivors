@@ -8,6 +8,7 @@ import { roomOf } from '../game/room'
 import { runSnow } from './biomeLook'
 import { detail } from './quality'
 import { snowCapLevel, snowCapped, snowOnTop } from './snowCaps'
+import { arenaSnowCap } from './valeSnow'
 import { lakeFreezes } from '../game/christmasCast'
 import type { ArenaPiece } from '../data/arenas'
 import { ARENA_PIECES, ARENA_SHADOW, ARENA_TALL } from './arenaPieces'
@@ -961,12 +962,15 @@ const snowed = canvasCache<string, { from: KeptPiece | null; piece: KeptPiece }>
 /** Whether a piece wears Natal's snow this frame: on the open map, but for the lakes, Mt. Silver (snow already) and the arenas' own scenery. */
 const snowy = (biome: BiomeId, kind: AnyPiece) => snowCap > 0 && biome !== 'snow' && kind !== 'lake' && !isArenaPiece(kind)
 
+/** How thick Natal's snow lies on an Arena match's cover this frame (`arenaSnowCap`, set by `drawTerrainGround`); 0 in any other frame, so a rift's arena never wears it. */
+let matchCap = 0
+
 /** A piece's name in the caches: the bare one's, or the one under this frame's snow. */
 const pieceKey = (biome: BiomeId, kind: AnyPiece, variant: number, open = false) =>
-  isArenaPiece(kind) ? `arena:${kind}:${variant}` : `${biome}:${kind}:${variant}${open ? ':open' : ''}${snowy(biome, kind) ? `:snow${snowCap}` : ''}`
+  isArenaPiece(kind) ? `arena:${kind}:${variant}${matchCap > 0 ? `:snow${matchCap}` : ''}` : `${biome}:${kind}:${variant}${open ? ':open' : ''}${snowy(biome, kind) ? `:snow${snowCap}` : ''}`
 
 /** Whether a piece's sprite is built already, as this frame draws it (`warmTerrain` builds what isn't). */
-const hasPiece = (biome: BiomeId, kind: AnyPiece, variant: number) => (snowy(biome, kind) ? snowed : pieces).has(pieceKey(biome, kind, variant))
+const hasPiece = (biome: BiomeId, kind: AnyPiece, variant: number) => (snowy(biome, kind) || (matchCap > 0 && isArenaPiece(kind)) ? snowed : pieces).has(pieceKey(biome, kind, variant))
 
 /** Sculpts a piece of a biome: an open landmark treasure, a place's entrance, a landmark's piece or the map's terrain. */
 const sculptPiece = (biome: BiomeId, kind: Exclude<AnyPiece, ArenaPiece>, variant: number, open: boolean): Piece =>
@@ -989,6 +993,16 @@ const sculptPiece = (biome: BiomeId, kind: Exclude<AnyPiece, ArenaPiece>, varian
 const pieceOf = (biome: BiomeId, kind: AnyPiece, variant: number, open = false): KeptPiece => {
   const art = isArenaPiece(kind) ? null : sceneryPiece(biome, kind, variant, open)
   const key = pieceKey(biome, kind, variant, open)
+  if (isArenaPiece(kind) && matchCap > 0) {
+    // An Arena match's cover under Natal's snow: the piece as sculpted, capped.
+    let hit = snowed.get(key)
+    if (!hit) {
+      const p = ARENA_PIECES[kind](variant)
+      const from = { canvas: p.sprite, x: 0, y: 0, w: p.sprite.width, h: p.sprite.height }
+      snowed.set(key, (hit = { from: null, piece: keepPiece('arena', { sprite: snowCapped(from, matchCap, variant * 31 + kind.length), ax: p.ax, ay: p.ay }) }))
+    }
+    return hit.piece
+  }
   if (!isArenaPiece(kind) && snowy(biome, kind)) {
     // A painted piece still packing draws bare for a frame rather than be read empty.
     if (art && art.packed.w === 0) return art
@@ -1214,6 +1228,7 @@ export const drawTerrainGround = (ctx: CanvasRenderingContext2D, g: Game, camX: 
   const { w, h } = g.view
   // Natal's snow on the scenery, as deep as the ground's; safe mode keeps the bare pieces only.
   snowCap = roomOf(g) || detail.safe > 0 ? 0 : snowCapLevel(runSnow(g))
+  matchCap = g.versus ? arenaSnowCap() : 0
   for (const f of featuresNear(g, camX + w / 2, camY + h / 2, w / 2 + 90, h / 2 + 90)) {
     const biome = featureBiome(g, f)
     const ground = f.landmark?.ground

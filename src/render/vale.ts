@@ -10,7 +10,7 @@ import { teamFile, valeArt, type PostLook } from './arenaArt'
 import { dashedRing } from './strokes'
 import { concealed } from './valeGrass'
 import { bannerOf, DRIFTWOOD, FLOWER_PATCHES, lampOf, LOG, MUSHROOMS, PEBBLES, SEAWEED, SHELLS, STARFISH, TALL_GRASS, TALL_GRASS_SMALL } from './valeDecor'
-import { arenaSnow, capDecor, dropValeSnow, FLOE, floeAt, hedgeSnow, paintSnow, shelfBands, shelfIce, snowBitAt, snowBits, snowBitSpot, snowLie, SNOW_REACH, snowyVale, SURFACE, sweptBy, type SnowyKind, type Surface } from './valeSnow'
+import { arenaSnow, capDecor, dropValeSnow, fillGrid, FLOE, floeAt, gridAt, hedgeSnow, paintSnow, shelfBands, shelfIce, snowBitAt, snowBits, snowBitSpot, snowDrift, snowGrid, snowHollow, snowLie, SNOW_REACH, snowyVale, SURFACE, sweptBy, type SnowGrid, type SnowyKind, type Surface } from './valeSnow'
 
 /**
  * The Arena's maps (`data/versusMaps.ts`) on screen, draw-only, all in the
@@ -720,7 +720,7 @@ const stampDecor = (P: Painter, ctx: CanvasRenderingContext2D, ox: number, oy: n
   for (const d of P.decor()) {
     const s = d.sprite()
     if (d.x + s.width <= ox || d.x >= ox + TILE || d.y + s.height <= oy || d.y >= oy + TILE) continue
-    if (depth > 0 && d.snow === 'buried' && snowLie(SURFACE.ground, d.x + 3, d.y + 3, depth, 0, false) > 0) continue
+    if (depth > 0 && d.snow === 'buried' && snowLie(SURFACE.ground, snowDrift(d.x + 3, d.y + 3), depth, 0, false) > 0) continue
     ctx.drawImage(depth > 0 && d.snow && d.snow !== 'buried' ? capDecor(s, d.snow) : s, d.x - ox, d.y - oy)
   }
 }
@@ -748,23 +748,22 @@ const FIELD_SPAN = TILE + RING * 2
 let fieldColors = new Uint8Array(0)
 let fieldKinds = new Uint8Array(0)
 let fieldLies = new Float32Array(0)
+/** The tile's drifts and hollows, sampled on a grid (`fillGrid`). */
+let fieldDrifts: SnowGrid | null = null
+let fieldHollows: SnowGrid | null = null
 
-/** How much the goal zones and the spawn pads hold the snow off (x, y), in `snowLie`'s terms. */
-const sweptAt = (P: Painter, x: number, y: number) => {
+type Swept = Painter['swept']
+
+/** How much the goal zones and the spawn pads (`zones`) hold the snow off (x, y), in `snowLie`'s terms. */
+const sweptAt = (zones: Swept, x: number, y: number) => {
   let most = 0
-  for (const z of P.swept) {
+  for (const z of zones) {
     const dx = x - z.x
     const dy = y - z.y
     if (Math.abs(dx) > z.r + 6 || Math.abs(dy) > z.r + 6) continue
     most = Math.max(most, sweptBy(Math.sqrt(dx * dx + dy * dy), z.r))
   }
   return most
-}
-
-/** How near (1 to `SNOW_REACH`) the floor's edge is to a floor pixel, by `at` (the tile's mask), or 0 further off. */
-const wallNear = (at: (px: number, py: number) => boolean, px: number, py: number) => {
-  for (let d = 1; d <= SNOW_REACH; d++) if (!at(px - d, py) || !at(px + d, py) || !at(px, py - d) || !at(px, py + d)) return d
-  return 0
 }
 
 /**
@@ -775,15 +774,16 @@ const wallNear = (at: (px: number, py: number) => boolean, px: number, py: numbe
 export const valeSnowAt = (map: MapId, x: number, y: number, depth: number) => {
   const P = painterOf(map)
   floorAt(P, x, y, [0, 0, 0])
-  return snowLie(surface, x, y, depth, 0, P.look.theme === 'coast') - sweptAt(P, x, y)
+  return snowLie(surface, snowDrift(x, y), depth, 0, P.look.theme === 'coast') - sweptAt(P.swept, x, y)
 }
 
 /**
  * Works out the snow over the tile at world (ox, oy), `depth` deep: every
  * floor pixel's bare color, what it is and how much snow lies there, into the
- * scratch. Returns the painter of one of the tile's pixels.
+ * scratch. `mask` is the tile's floor (1), `span` wide with `m` px of margin.
+ * Returns the painter of one of the tile's pixels.
  */
-const snowField = (P: Painter, ox: number, oy: number, at: (px: number, py: number) => boolean, depth: number) => {
+const snowField = (P: Painter, ox: number, oy: number, mask: Uint8Array, span: number, m: number, depth: number) => {
   const coast = P.look.theme === 'coast'
   const c = [0, 0, 0]
   if (fieldLies.length === 0) {
@@ -791,10 +791,22 @@ const snowField = (P: Painter, ox: number, oy: number, at: (px: number, py: numb
     fieldKinds = new Uint8Array(FIELD_SPAN * FIELD_SPAN)
     fieldLies = new Float32Array(FIELD_SPAN * FIELD_SPAN)
   }
+  const drifts = (fieldDrifts ??= snowGrid(FIELD_SPAN))
+  const hollows = (fieldHollows ??= snowGrid(FIELD_SPAN))
+  // The swept zones that reach this tile: most tiles have none.
+  const swept = P.swept.filter((z) => z.x + z.r + 8 > ox && z.x - z.r - 8 < ox + TILE && z.y + z.r + 8 > oy && z.y - z.r - 8 < oy + TILE)
+  fillGrid(drifts, snowDrift, ox - RING, oy - RING)
+  fillGrid(hollows, snowHollow, ox - RING, oy - RING)
+  // How near the floor's edge is to a floor pixel (1 to `SNOW_REACH`, straight up, down or sideways), or 0 further off.
+  const wallNear = (at: number) => {
+    for (let d = 1; d <= SNOW_REACH; d++) if (mask[at - d] === 0 || mask[at + d] === 0 || mask[at - d * span] === 0 || mask[at + d * span] === 0) return d
+    return 0
+  }
   for (let py = -RING; py < TILE + RING; py++) {
     for (let px = -RING; px < TILE + RING; px++) {
       const i = (py + RING) * FIELD_SPAN + px + RING
-      if (!at(px, py)) {
+      const at = (py + m) * span + px + m
+      if (mask[at] === 0) {
         fieldLies[i] = -1
         continue
       }
@@ -805,7 +817,14 @@ const snowField = (P: Painter, ox: number, oy: number, at: (px: number, py: numb
       fieldColors[i * 3 + 1] = c[1]!
       fieldColors[i * 3 + 2] = c[2]!
       fieldKinds[i] = surface
-      fieldLies[i] = snowLie(surface, x, y, depth, wallNear(at, px, py), coast) - sweptAt(P, x, y)
+      // No snow lies but on the open ground and the flagstones; of those, only the flagstones and the coast's shore look at the wall.
+      const paved = surface === SURFACE.stone || surface === SURFACE.joint
+      if (!paved && surface !== SURFACE.ground && surface !== SURFACE.jungle) {
+        fieldLies[i] = -1
+        continue
+      }
+      const lie = snowLie(surface, gridAt(drifts, px + RING, py + RING), depth, coast || paved ? wallNear(at) : 0, coast)
+      fieldLies[i] = swept.length ? lie - sweptAt(swept, x, y) : lie
     }
   }
   return (px: number, py: number, out: number[]) => {
@@ -813,7 +832,10 @@ const snowField = (P: Painter, ox: number, oy: number, at: (px: number, py: numb
     out[0] = fieldColors[i * 3]!
     out[1] = fieldColors[i * 3 + 1]!
     out[2] = fieldColors[i * 3 + 2]!
-    paintSnow(fieldKinds[i] as Surface, fieldLies[i]!, fieldLies[i + FIELD_SPAN]! > 0, fieldLies[i + FIELD_SPAN * 2]! > 0, fieldLies[i - FIELD_SPAN]! > 0, ox + px, oy + py, depth, coast, out)
+    const kind = fieldKinds[i] as Surface
+    const lie = fieldLies[i]!
+    const hollow = lie > 0 && kind === SURFACE.ground && gridAt(hollows, px + RING, py + RING) > 0.56
+    paintSnow(kind, lie, fieldLies[i + FIELD_SPAN]! > 0, fieldLies[i + FIELD_SPAN * 2]! > 0, fieldLies[i - FIELD_SPAN]! > 0, hollow, ox + px, oy + py, depth, coast, out)
   }
 }
 
@@ -847,7 +869,7 @@ const bake = (P: Painter | null, S: Scenery, ox: number, oy: number, depth = 0) 
   const mask = new Uint8Array(span * span)
   if (P) for (let py = 0; py < span; py++) for (let px = 0; px < span; px++) mask[py * span + px] = onFloor(P.map.rects, ox + px - m, oy + py - m) ? 1 : 0
   const at = (px: number, py: number) => mask[(py + m) * span + px + m] === 1
-  const snow = P && depth > 0 ? snowField(P, ox, oy, at, depth) : null
+  const snow = P && depth > 0 ? snowField(P, ox, oy, mask, span, m, depth) : null
   const canvas = createCanvas(TILE, TILE)
   const ctx = context2d(canvas)
   const img = ctx.createImageData(TILE, TILE)
