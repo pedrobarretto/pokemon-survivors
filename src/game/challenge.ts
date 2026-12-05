@@ -12,6 +12,7 @@ import type { Difficulty } from './difficulty'
 import { NO_RANKS, UPGRADE_IDS } from './meta'
 import { isHalloweenDay } from './halloween'
 import { isChristmasDay } from './christmas'
+import { testDriveOf } from './christmasChallenge'
 import { outbreakOf } from './outbreak'
 import type { ReplayStart } from './replay'
 
@@ -22,7 +23,9 @@ import type { ReplayStart } from './replay'
  * included: a taste of it; the exclusive eggs' families aside) and the difficulty. The Poké Mart's upgrades, the
  * Bag's consumables, the armed TMs, evolution items and Bottle Caps, the Shiny Charm and the first run's lucky egg are
  * off, so the board is clean; the day's outbreak stays on (it's the day's
- * too), and so does the Noite das Bruxas on its days. Only the first finished run of each player counts on the challenge
+ * too), and so does the Noite das Bruxas on its days. On Natal 2026's days the Pokémon is the day's test drive instead
+ * (`testDriveOf`: one of the event's families, which the pool never draws), everything else drawn as on any day.
+ * Only the first finished run of each player counts on the challenge
  * board (the API decides, `server/src/ranking.ts`); the rest are practice.
  * The shell plays it like any run, so replays and their check are the same.
  * Pure; shared with the API.
@@ -81,7 +84,11 @@ const cycleOrder = (cycle: number, pool: readonly PlayableId[]) => {
   return order
 }
 
-/** The challenge of a Brasília day. The Pokémon walk through seeded cycles, so none repeats within one; no Nightmare after `CHALLENGE.nightmareUntil`. */
+/**
+ * The challenge of a Brasília day. The Pokémon walk through seeded cycles, so none repeats within one; no Nightmare after `CHALLENGE.nightmareUntil`.
+ * A test drive day (`testDriveOf`) plays its family in the cycle's place: the cycle has an rng of its own, so the day's
+ * seed, difficulty and outbreak are what they'd be without it.
+ */
 export const dailyChallenge = (day: DayKey): Challenge => {
   const n = dayNumber(day)
   const pool = poolOf(day)
@@ -91,7 +98,7 @@ export const dailyChallenge = (day: DayKey): Challenge => {
   return {
     day,
     seed: seedFrom(`challenge-seed:${day}`),
-    starter: cycleOrder(Math.floor(n / size), pool)[((n % size) + size) % size]!,
+    starter: testDriveOf(day)?.family ?? cycleOrder(Math.floor(n / size), pool)[((n % size) + size) % size]!,
     difficulty: drawn === 'nightmare' && day > CHALLENGE.nightmareUntil ? 'hard' : drawn,
     outbreak: outbreakOf(day),
     halloween: isHalloweenDay(day),
