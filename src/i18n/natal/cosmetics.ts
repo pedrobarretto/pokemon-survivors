@@ -28,13 +28,14 @@ const pt = {
     kinds: { frame: 'Moldura', background: 'Fundo', wallpaper: 'Papel de parede' },
     owned: 'Seu',
     /** A piece's tag when it isn't sold: where it comes from. */
-    origin: { daily: 'Presente do dia', sack: 'Saco do Delibird', goal: 'Meta da comunidade', hunt: 'Caça da Nevasca' } satisfies Record<XmasOrigin, string>,
+    origin: { daily: 'Presente do dia', sack: 'Saco do Delibird', goal: 'Meta da comunidade', hunt: 'Caça da Nevasca', nightmare: 'Caça no Pesadelo' } satisfies Record<XmasOrigin, string>,
     /** The same, as a sentence under the chosen piece. */
     how: {
       daily: 'Não se vende: vem num dos presentes do dia, no Chalé do Delibird.',
       sack: 'Não se vende: vem do Saco do Delibird. Junte presentes nas partidas.',
       goal: 'Não se vende: é um presente para todos quando a comunidade alcança a meta.',
       hunt: 'Não se vende: é de quem vencer todos os chefes da Caça da Nevasca.',
+      nightmare: 'Não se vende: é de quem vencer os dez chefes da Caça da Nevasca no Pesadelo.',
     } satisfies Record<XmasOrigin, string>,
   },
   pack: {
@@ -62,12 +63,13 @@ export const xmasLookWords = natalWords(pt, {
       styles: 'For the Trainer Card',
       kinds: { frame: 'Frame', background: 'Background', wallpaper: 'Wallpaper' },
       owned: 'Yours',
-      origin: { daily: 'Daily present', sack: 'Delibird’s Sack', goal: 'Community goal', hunt: 'Blizzard Hunt' },
+      origin: { daily: 'Daily present', sack: 'Delibird’s Sack', goal: 'Community goal', hunt: 'Blizzard Hunt', nightmare: 'Hunt on Nightmare' },
       how: {
         daily: 'Not for sale: it comes in one of the daily presents, at Delibird’s Chalet.',
         sack: 'Not for sale: it comes from Delibird’s Sack. Collect presents in your runs.',
         goal: 'Not for sale: a present for everyone when the community reaches the goal.',
         hunt: 'Not for sale: it goes to whoever beats every boss of the Blizzard Hunt.',
+        nightmare: 'Not for sale: it goes to whoever beats all ten bosses of the Blizzard Hunt on Nightmare.',
       },
     },
     pack: {
@@ -93,12 +95,13 @@ export const xmasLookWords = natalWords(pt, {
       styles: 'Para la Trainer Card',
       kinds: { frame: 'Marco', background: 'Fondo', wallpaper: 'Fondo del PC' },
       owned: 'Tuyo',
-      origin: { daily: 'Regalo del día', sack: 'Saco de Delibird', goal: 'Meta de la comunidad', hunt: 'Caza de la Ventisca' },
+      origin: { daily: 'Regalo del día', sack: 'Saco de Delibird', goal: 'Meta de la comunidad', hunt: 'Caza de la Ventisca', nightmare: 'Caza en Pesadilla' },
       how: {
         daily: 'No se vende: viene en uno de los regalos del día, en el Chalet de Delibird.',
         sack: 'No se vende: viene del Saco de Delibird. Junta regalos en tus partidas.',
         goal: 'No se vende: es un regalo para todos cuando la comunidad alcanza la meta.',
         hunt: 'No se vende: es de quien venza a todos los jefes de la Caza de la Ventisca.',
+        nightmare: 'No se vende: es de quien venza a los diez jefes de la Caza de la Ventisca en Pesadilla.',
       },
     },
     pack: {
@@ -124,12 +127,13 @@ export const xmasLookWords = natalWords(pt, {
       styles: 'Pour la Trainer Card',
       kinds: { frame: 'Cadre', background: 'Fond', wallpaper: 'Fond du PC' },
       owned: 'À toi',
-      origin: { daily: 'Cadeau du jour', sack: 'Sac de Delibird', goal: 'Objectif commun', hunt: 'Chasse du Blizzard' },
+      origin: { daily: 'Cadeau du jour', sack: 'Sac de Delibird', goal: 'Objectif commun', hunt: 'Chasse du Blizzard', nightmare: 'Chasse en Cauchemar' },
       how: {
         daily: 'Pas en vente : il vient dans l’un des cadeaux du jour, au Chalet de Delibird.',
         sack: 'Pas en vente : il vient du Sac de Delibird. Ramasse des cadeaux dans tes parties.',
         goal: 'Pas en vente : c’est un cadeau pour tous quand la communauté atteint l’objectif.',
         hunt: 'Pas en vente : il revient à qui bat tous les boss de la Chasse du Blizzard.',
+        nightmare: 'Pas en vente : il revient à qui bat les dix boss de la Chasse du Blizzard en Cauchemar.',
       },
     },
     pack: {
@@ -155,12 +159,13 @@ export const xmasLookWords = natalWords(pt, {
       styles: '訓練家卡片用',
       kinds: { frame: '邊框', background: '背景', wallpaper: '桌布' },
       owned: '已擁有',
-      origin: { daily: '每日禮物', sack: 'Delibird 的袋子', goal: '社群目標', hunt: '暴風雪狩獵' },
+      origin: { daily: '每日禮物', sack: 'Delibird 的袋子', goal: '社群目標', hunt: '暴風雪狩獵', nightmare: '惡夢狩獵' },
       how: {
         daily: '不販售：會出現在 Delibird 小屋的每日禮物裡。',
         sack: '不販售：來自 Delibird 的袋子。在對戰中收集禮物吧。',
         goal: '不販售：社群達成目標時，大家都會收到的禮物。',
         hunt: '不販售：送給打倒暴風雪狩獵所有頭目的人。',
+        nightmare: '不販售：送給在惡夢難度打倒暴風雪狩獵十隻頭目的人。',
       },
     },
     pack: {

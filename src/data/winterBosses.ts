@@ -20,8 +20,12 @@ export const WINTER_BOSS = {
     onix: ['bearticBoss', 'froslassBoss', 'jynxBoss', 'glalieBoss', 'cetitanBoss'],
     snorlax: ['abomasnowBoss', 'mamoswineBoss', 'avaluggBoss', 'walreinBoss', 'baxcaliburBoss'],
   } as const satisfies Partial<Record<EnemyId, readonly EnemyId[]>>,
-  /** Caça da Nevasca: presents each winter boss's first defeat pays into the save (`recordBlizzardHunt`); beating them all pays `BLIZZARD_REWARDS`. */
-  hunt: { presents: 30 },
+  /**
+   * Caça da Nevasca: presents each winter boss's first defeat pays into the save (`recordBlizzardHunt`); beating them all pays `BLIZZARD_REWARDS`.
+   * Its second lap (`nightmare`) asks for the same ten in a run of that `difficulty`: each one's first defeat there pays `presents` more,
+   * on top of the first lap's when the win ticks both, and all ten pay `NIGHTMARE_REWARDS`.
+   */
+  hunt: { presents: 30, nightmare: { difficulty: 'nightmare', presents: 50 } },
   /**
    * Delibird Noel, the rare surprise: `chance` of a Christmas run (from its
    * seed, never its rng) brings it `at` ± `jitter` seconds in, between Onix's

@@ -177,7 +177,7 @@ export type Save = {
   clears: Clears
   /** The Noite das Bruxas candy jar (`game/halloween.ts`): what it holds pays the event's rewards. */
   halloween: HalloweenSave
-  /** Natal 2026 (`game/christmasSave.ts`): the presents earned and spent and the winter bosses hunted. */
+  /** Natal 2026 (`game/christmasSave.ts`): the presents earned and spent and the winter bosses hunted, on each lap of the hunt. */
   christmas: ChristmasSave
   /** Wins toward capturing each legend for the Legend mode (`game/capture.ts`); its shiny lives in `shinyStarters`. */
   legends: Captures
@@ -508,8 +508,8 @@ export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | 
     ...save,
     clears: addClear(save.clears, summary),
     halloween: recordHunt(save.halloween, summary.nightBosses),
-    // Natal's side: the missions the run moved (paid in presents), then the winter bosses it ticked off.
-    christmas: recordBlizzardHunt(xmas.christmas, summary.winterBosses),
+    // Natal's side: the missions the run moved (paid in presents), then the winter bosses it ticked off (a Nightmare run's on the hunt's second lap too).
+    christmas: recordBlizzardHunt(xmas.christmas, summary.winterBosses, summary.difficulty),
     tms: learnTms(save.tms, summary.tms),
     research: recordResearch(save.research, summary, before),
     paths: { ...save.paths, cosmog },

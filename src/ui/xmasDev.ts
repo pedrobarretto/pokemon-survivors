@@ -22,7 +22,7 @@ import { updateSave } from './save'
  * - `ps.xmas('wardrobe', ids?)` fakes the gems (`ps.gems('fake')`) with a wardrobe of exactly those looks (none without
  *   them): the collection as a new account sees it, every present still to earn.
  * - `ps.xmas('styles')` owns the collection's Trainer Card styles and wears the Christmas frame, sky and
- *   wallpaper (`'blizzard'`: the Blizzard frame); `ps.card()` then shows the card.
+ *   wallpaper (`'blizzard'`: the Blizzard frame; `'nightmare'`: the Blizzard frame over the hunt's second lap's sky); `ps.card()` then shows the card.
  *
  * With `ps.natal('2026-12-20')`, `ps.gems('fake', 1250)` and `ps.gems('shop')` the Boutique shows the collection.
  */
@@ -87,7 +87,7 @@ const table = () => ({
   looks: XMAS_LOOKS.map((id) => ({ id, kind: slotOf(id), rarity: rarityOf(id), price: cosmeticPrice(id), origin: xmasOrigin(id) ?? 'shop' })),
   styles: XMAS_STYLES.map((s) => ({ id: s.id, kind: s.slot, origin: s.origin, from: s.from })),
   bundles: LOOK_BUNDLES,
-  usage: "ps.xmas('strip', id, { dex, frames, scale }) · ('gift', id) · ('wardrobe', ids?) · ('styles' | 'styles', 'blizzard')",
+  usage: "ps.xmas('strip', id, { dex, frames, scale }) · ('gift', id) · ('wardrobe', ids?) · ('styles' | 'styles', 'blizzard' | 'nightmare')",
 })
 
 export const devXmas = async (cmd?: string, arg?: unknown, opts?: unknown) => {
@@ -106,8 +106,9 @@ export const devXmas = async (cmd?: string, arg?: unknown, opts?: unknown) => {
   if (cmd === 'styles') {
     updateSave((save) => {
       let style = save.style
-      style = grantStyle(grantStyle(grantStyle(grantStyle(style, 'frame', 'christmas'), 'frame', 'blizzard'), 'background', 'christmasSnow'), 'wallpaper', 'christmas')
-      style = equipStyle(equipStyle(equipStyle(style, 'frame', arg === 'blizzard' ? 'blizzard' : 'christmas'), 'background', arg === 'blizzard' ? 'snow' : 'christmasSnow'), 'wallpaper', 'christmas')
+      const hunt = arg === 'blizzard' || arg === 'nightmare'
+      style = grantStyle(grantStyle(grantStyle(grantStyle(grantStyle(style, 'frame', 'christmas'), 'frame', 'blizzard'), 'background', 'christmasSnow'), 'background', 'blizzardNight'), 'wallpaper', 'christmas')
+      style = equipStyle(equipStyle(equipStyle(style, 'frame', hunt ? 'blizzard' : 'christmas'), 'background', arg === 'nightmare' ? 'blizzardNight' : arg === 'blizzard' ? 'snow' : 'christmasSnow'), 'wallpaper', 'christmas')
       return { ...save, style }
     })
     return 'ps.card() shows the card; the Caixa do PC (ps.pc()) the wallpaper'

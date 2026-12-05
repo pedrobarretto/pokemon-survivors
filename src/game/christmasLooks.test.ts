@@ -47,7 +47,9 @@ describe("Natal's collection in the shop", () => {
   it("shows the hunt's title and frame from the opening, like the rest", () => {
     expect(xmasShown(CHRISTMAS.from, new Set())).toContain('blizzardTitle')
     expect(XMAS_STYLES.find((s) => s.id === 'blizzard')?.from).toBe(CHRISTMAS.from)
-    expect(xmasShown(CHRISTMAS.from, new Set())).toEqual([...XMAS_LOOKS])
+    // All of it but the surprise: the hunt's second lap shows only to who was let in on it.
+    expect(xmasShown(CHRISTMAS.from, new Set())).toEqual(XMAS_LOOKS.filter((id) => id !== 'blizzardTerrorTitle'))
+    expect(xmasShown(CHRISTMAS.from, new Set(), true)).toEqual([...XMAS_LOOKS])
   })
 
   it('lists only catalog ids, each once', () => {
