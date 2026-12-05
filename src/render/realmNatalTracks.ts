@@ -15,9 +15,9 @@ type Ctx = CanvasRenderingContext2D
 
 export const TRACKS = {
   /** Prints kept at most; a lean frame draws only the newest half. */
-  cap: 640,
+  cap: 900,
   /** Px walked between one foot's print and the other's. */
-  stride: 7,
+  stride: 4.5,
   /** How long a print lasts under a fine snow (s); a heavy one fills it sooner, a clear sky keeps it longer. */
   life: 22,
   /** The snow's depth (0 to 1) from which a step kicks up a puff, and how long the puff flies (s). */
@@ -87,7 +87,7 @@ export const stepTracks = (t: Tracks, gait: Gait, x: number, y: number, paw: Paw
 }
 
 /** A print's hollow, shade by shade as it fills in, the lit lip under a deep one and the puff a step kicks up. */
-const SHADE = ['#8aa2cc', '#a9bcdc', '#c4d2e8', '#d9e3f1'] as const
+const SHADE = ['#9fb3d4', '#b7c7e0', '#ccd8ea', '#dde6f2'] as const
 const LIP = '#ffffff'
 const PUFF = '#ffffff'
 

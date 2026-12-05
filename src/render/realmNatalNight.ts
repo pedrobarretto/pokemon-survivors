@@ -68,6 +68,12 @@ export const nightScene: { chalet: boolean; exterior: BaseExterior } = { chalet:
 /** The town's pieces whose own pixels shine (lit windows, a sign's bulbs): found by color in the piece's art, each cluster a light. */
 const SHINING: ReadonlySet<TownArt> = new Set<TownArt>(['cafe', 'arcade', 'gameCorner', 'lamp'])
 
+/** The game screens glowing in a building's round windows, in px of its winter twin's picture (`w`: the twin's width). */
+const SCREENS: Partial<Record<TownArt, { w: number; color: string; at: readonly { x: number; y: number }[] }>> = {
+  arcade: { w: 140, color: '#8fe4ff', at: [{ x: 30, y: 80 }, { x: 91, y: 84 }] },
+  gameCorner: { w: 124, color: '#7fe0c8', at: [{ x: 24, y: 72 }, { x: 82, y: 75 }] },
+}
+
 /** A lit pixel: bright and warm (a window's yellow, a bulb's orange), never the snow or the wood. */
 const shines = (r: number, g: number, b: number) => r >= 228 && g >= 150 && b <= 150 && r - b >= 90 && g - b >= 40
 
@@ -128,8 +134,7 @@ type Lit = { lights: NatalLight[]; shining: number[] }
 /**
  * The town's own lights in a room: its lamp posts (the lantern and the pool
  * at its foot), each building's lit windows and the light they lay on the
- * snow before it, the portals, the lighthouse, the mine's and the bases'
- * doorways, the chalet's windows, the strings of lights, the lit pines and
+ * snow before it, the portals, the lighthouse, the bases' doorways, the chalet's windows, the strings of lights, the lit pines and
  * the community tree; indoors, the room's lamplight.
  */
 const townLights = (room: TownRoomId): Lit => {
@@ -149,7 +154,13 @@ const townLights = (room: TownRoomId): Lit => {
     else if (p.id === 'portalArena') lights.push({ x: mid, y: p.foot - 44, r: 34, color: '#6eaaff', power: 0.8 }, { x: mid, y: p.foot + 4, r: 30, ry: 10, color: '#6eaaff', power: 0.5 })
     else if (p.id === 'lighthouse') lights.push({ x: mid, y: p.foot - 112, r: 44, color: '#fff0aa' })
     else if (p.id === 'carpentry') lights.push({ x: mid - 8, y: p.foot - 22, r: 30, color: HEARTH, power: 0.85 }, { x: mid - 8, y: p.foot + 5, r: 34, ry: 9, color: HEARTH, power: 0.55 })
-    else if (p.id === 'mine' || p.id.startsWith('door')) lights.push({ x: mid, y: p.foot - 22, r: 26, color: WARM, power: 0.6 })
+    else if (p.id.startsWith('door')) lights.push({ x: mid, y: p.foot - 22, r: 26, color: WARM, power: 0.6 })
+    // The screens in the arcade's and the Game Corner's round windows, and the light of their doors on the ground.
+    const screens = SCREENS[p.id]
+    if (screens && p.img.width === screens.w && !p.flip) {
+      for (const at of screens.at) lights.push({ x: p.x + at.x, y: p.y + at.y, r: 15, color: screens.color, power: 0.9 })
+      lights.push({ x: mid, y: p.foot + 6, r: 40, ry: 9, color: screens.color, power: 0.45 })
+    }
     if (!SHINING.has(p.id)) continue
     for (const c of clustersOf(p.img)) {
       // A mirrored piece's pixels land mirrored.
@@ -163,7 +174,8 @@ const townLights = (room: TownRoomId): Lit => {
         const y = p.y + ((i / p.img.width) | 0)
         if (x >= 0 && y >= 0 && x < w && y < h) shining.push(y * w + x)
       }
-      lights.push({ x: cx, y: cy, r: Math.max(wide, tall) * 0.9 + 12, color: p.id === 'gameCorner' ? '#ffb45a' : WARM, power: 0.85 })
+      // The Game Corner's golden coin glints rather than shines: a sign, not a lamp.
+      lights.push({ x: cx, y: cy, r: Math.max(wide, tall) * 0.9 + 12, color: p.id === 'gameCorner' ? '#ffb45a' : WARM, power: p.id === 'gameCorner' ? 0.5 : 0.85 })
       // A window near the ground lays its light on the snow before the building.
       if (p.id !== 'lamp' && p.foot - (p.y + c.y1) < 44) lights.push({ x: cx, y: p.foot + 6, r: wide + 12, ry: 9, color: WARM, power: 0.6 })
     }
@@ -217,15 +229,15 @@ export const lightColor = (color: string): Rgb => {
 
 /** The dark each kind of night multiplies the town by: the device's night, the Festa de Natal by day (a long dusk) and by night, and a lamplit room. */
 const AMBIENT = {
-  night: [0.6, 0.67, 0.93],
-  eveDay: [0.72, 0.74, 0.95],
-  eveNight: [0.5, 0.57, 0.9],
+  night: [0.5, 0.57, 0.88],
+  eveDay: [0.7, 0.72, 0.94],
+  eveNight: [0.43, 0.5, 0.86],
   indoor: [0.93, 0.83, 0.72],
 } as const satisfies Record<string, Rgb>
 
 /** How many steps a pool's light falls off in (no gradient), and how strongly its color is added back over the frame. */
 const STEPS = 6
-const GLOW = 0.2
+const GLOW = 0.3
 
 /**
  * A room's light map for `lights` under `ambient`: `shade` multiplies the
@@ -248,7 +260,7 @@ export const lightMap = (w: number, h: number, lights: readonly NatalLight[], sh
       for (let x = Math.max(0, Math.floor(l.x - rx)); x <= Math.min(w - 1, Math.ceil(l.x + rx)); x++) {
         const d = ((x - l.x) / rx) ** 2 + ((y - l.y) / ry) ** 2
         if (d >= 1) continue
-        const f = (1 - d) * (1 - d) * power
+        const f = (1 - d) * power
         const i = y * w + x
         sum[i]! += f
         red[i]! += f * cr
