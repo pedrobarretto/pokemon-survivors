@@ -247,6 +247,7 @@ import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurvey
 import { halloweenScreen } from './ui/halloween'
 import { arenaSnowDev, dressArena } from './ui/natalArena'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
+import { realmLifeDev } from './ui/realmLife'
 import { realmNatalDev } from './ui/realmNatal'
 import { rinkDev } from './ui/realmNatalPier'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
@@ -6575,6 +6576,8 @@ if (import.meta.env.DEV) {
       arenaSnow: arenaSnowDev,
       /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
       realmNatal: realmNatalDev,
+      /** The winter's life in the Poké Realm (`realmLifeDev` in `ui/realmLife.ts`): `('sky', 'heavy')` holds the hour's sky (`'fine'`, `'clear'`), `('wind', -0.8)`, `('pile', 1)` snow on every head, `('lights')` the room's night lights, `('relight')`, `('reset')`; no argument prints the weather and the forecast. */
+      realmLife: realmLifeDev,
       /** Natal 2026's skating rink on the Realm's pier (`rinkDev` in `ui/realmNatalPier.ts`): `('smooth')` brings the smoother out now, `('fall')` makes the clumsy skater fall; no argument prints the rink. */
       rink: rinkDev,
       /** Natal 2026's Christmas grove on the Realm's trail (`ui/realmNatalGroveDev.ts`): `ps.grove()` what stands today, `('sudowoodo')` a sheet of Sudowoodo dressed in its eight directions. */

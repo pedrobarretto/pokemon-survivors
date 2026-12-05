@@ -75,6 +75,7 @@ import { routeToward } from '../realm/route'
 import { drawHourGround, drawHourOverhead } from '../render/realmHours'
 import { drawNatalSiteGround, NATAL_SITE, natalSitePieces } from '../render/natalSite'
 import { drawNatalGround, drawNatalOverhead, natalPieces } from '../render/realmNatal'
+import { lifePieces } from '../render/realmNatalLife'
 import { groveWears } from '../render/realmNatalGrove'
 import { CHALET_LOT, chaletEggSpot, type ChaletEggId } from '../data/chaletRoom'
 import { chaletOutsidePieces, drawChaletOutsideGround } from '../render/chaletOutside'
@@ -86,6 +87,7 @@ import { stampArtReady, stampCanvas } from '../render/stampArt'
 import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
+import { lifeFrame } from './realmLife'
 import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterUp, treeLabelAt } from './realmNatal'
 import { groveWords } from '../i18n/natal/grove'
 import { openBlizzardHunt } from './natalBosses'
@@ -1574,6 +1576,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         const benched = town !== null && isPerchAct(tr.av.act) ? tr.y + 24 : undefined
         views.push(seat ? { ...tr, sortY: seat.sortY } : benched !== undefined ? { ...tr, sortY: benched } : tr)
       }
+      // Natal's winter in every room: footprints, breath, the hour's weather (`ui/realmLife.ts`).
+      lifeFrame(town, trainers, lot === 'chalet', exterior, dt, clock, w, hgt)
       // The looks' trails, on the ground under everyone.
       trailFx.step(room, trainers, clock)
       trailFx.draw(ctx, cam.x, cam.y, clock)
@@ -1583,6 +1587,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         ...(town === 'plaza' && lot ? (lot === 'site' ? natalSitePieces() : chaletOutsidePieces()) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town ? natalPieces(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town ? stallPiecesIn(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
+        ...(town ? lifePieces(town, clock) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, pierView(town, v, clock), cam.x, cam.y, clock) })),
         ...[...trainers.values()].filter((tr) => tr.av.act === 'arcade').map((tr) => ({ y: tr.y - 0.5, draw: () => drawScreenGlow(ctx, tr, cam.x, cam.y, clock) })),
       ]
