@@ -36,7 +36,7 @@ export const christmasDaysLeft = (day: DayKey) => (isChristmasDay(day) ? dayNumb
 
 /**
  * The event's phase on one of its days: the `first` week, the `second` (from
- * `phases.secondWeek`), the Christmas `night` (both of its days) and the
+ * `phases.secondWeek`), the Christmas `night` (every one of its days) and the
  * `last` days after it; null outside the event.
  */
 export type ChristmasPhase = 'first' | 'second' | 'night' | 'last'
@@ -50,7 +50,7 @@ export const christmasPhase = (day: DayKey): ChristmasPhase | null => {
 /** Whether the second week's content is out on `day`: from `phases.secondWeek` to the event's last day. */
 export const secondWeekOpen = (day: DayKey) => isChristmasDay(day) && day >= CHRISTMAS.phases.secondWeek
 
-/** Whether `day` is one of the Christmas Night's two days. */
+/** Whether `day` is one of the Christmas Night's days (`phases.night`, the Festa de Natal to players). */
 export const isChristmasNight = (day: DayKey) => christmasPhase(day) === 'night'
 
 /** The share of the snow already down on the opening day (`snowDepth`). */

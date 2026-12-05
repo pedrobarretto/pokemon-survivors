@@ -32,7 +32,7 @@ import { createBlizzard, updateWinterBosses, type BlizzardRun } from './winterBo
 export type ChristmasRun = {
   /** The Brasília day the run was dealt for: the shell draws its snow as deep as that day's (`snowDepth`). */
   day: DayKey
-  /** The Christmas Night (24 and 25/12): presents count double, and the shell lights the aurora. */
+  /** The Christmas Night (22 to 25/12): presents count double, and the shell lights the aurora. */
   night: boolean
   /** The event's second week is open (from 19/12): what its fronts bring from then on (the second week's rift). The Chefes da Nevasca don't wait for it. */
   secondWeek: boolean

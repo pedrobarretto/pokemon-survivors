@@ -6,7 +6,7 @@ import { natalWords } from './words'
  * Pokémon names come from the data, in English.
  */
 const pt = {
-  /** The run's first toast, and the Christmas Night's (24 and 25/12). */
+  /** The run's first toast, and the Christmas Night's (22 to 25/12). */
   started: '*Natal!*',
   startedHint: 'Pokémon derrotados largam presentes, os de Gelo ainda mais. Derrube os bonecos de neve!',
   night: '*Noite de Natal!*',
