@@ -32,7 +32,7 @@ type Ctx = CanvasRenderingContext2D
 
 /** What the screen shows this frame: who walks the room, and the view's size (view px). */
 let walkers: ReadonlyMap<number, Walker> = new Map()
-let view = { w: 0, h: 0 }
+const view = { w: 0, h: 0 }
 
 /** What the screen tells the winter's life each frame. */
 export type LifeFrame = {
@@ -50,7 +50,8 @@ export type LifeFrame = {
 /** Steps the winter's life by a frame of `dt` seconds (`time`: the drawing clock, s). */
 export const stepLife = (f: LifeFrame, dt: number, time: number) => {
   walkers = f.walkers
-  view = { w: f.w, h: f.h }
+  view.w = f.w
+  view.h = f.h
   nightScene.chalet = f.chalet
   nightScene.exterior = f.exterior
   // Under the Hora do Realm's Nevasca the snow settles on heads and fills footprints as a heavy one does, whatever the hour's sky.

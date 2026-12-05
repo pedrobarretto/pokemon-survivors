@@ -19,9 +19,13 @@ import { today } from './save'
 /** What the dev console holds whatever the clock says (`ps.realmLife`); null follows the clock. */
 const held: { sky: WinterSky | null; wind: number | null } = { sky: null, wind: null }
 
+/** The clock's weather, read once a second (it eases over a minute and a half: a frame never tells the difference). */
+let read: { at: number; weather: Weather } = { at: -1e9, weather: { sky: 'fine', fall: 1, wind: 0 } }
+
 /** The weather now: the clock's, or what the dev console holds. */
-const weatherNow = (): Weather => {
-  const w = weatherAt(today().getTime())
+const weatherNow = (clock: number): Weather => {
+  if (clock - read.at >= 1 || clock < read.at) read = { at: clock, weather: weatherAt(today().getTime()) }
+  const w = read.weather
   if (held.sky === null && held.wind === null) return w
   const sky = held.sky ?? w.sky
   return { sky, fall: held.sky ? WEATHER.fall[sky] : w.fall, wind: held.wind ?? (held.sky ? Math.sign(w.wind || 1) * WEATHER.wind[sky] : w.wind) }
@@ -40,7 +44,7 @@ let roomNow: TownRoomId | null = null
 export const lifeFrame = (room: TownRoomId | null, walkers: ReadonlyMap<number, Walker>, chalet: boolean, exterior: BaseExterior, dt: number, clock: number, w: number, h: number) => {
   roomNow = room
   if (!realmWinter.on) return
-  stepLife({ room, walkers, weather: weatherNow(), chalet, exterior, w, h }, dt, clock)
+  stepLife({ room, walkers, weather: weatherNow(clock), chalet, exterior, w, h }, dt, clock)
 }
 
 /**

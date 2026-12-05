@@ -216,8 +216,11 @@ const breath = (step: number) => {
   return c
 }
 
+/** How far a body's breath is through its puff at `time` (under 1 while it shows): each on its own beat. */
+const breathOf = (id: number, time: number) => ((time + hash2(id, 1, 1312) * BODIES.breath) % BODIES.breath) / BODIES.puff
+
 const drawBreath = (ctx: Ctx, head: ReturnType<typeof headOf>, facing: Dir8, id: number, time: number) => {
-  const k = ((time + hash2(id, 1, 1312) * BODIES.breath) % BODIES.breath) / BODIES.puff
+  const k = breathOf(id, time)
   if (k >= 1) return
   const [fx, fy] = STEPS[facing]
   // Out of the mouth: under the eyes, on the side it faces (over the head's far side when it looks away).
@@ -266,7 +269,8 @@ export const bodyPieces = (room: TownRoomId, walkers: ReadonlyMap<number, Walker
     const b = bodies.get(id)
     if (!b) return
     const falling = time - b.fell < BODIES.drop
-    const breathing = !detail.lean && b.still > BODIES.still && w.act !== 'lie' && w.act !== 'soak'
+    // Only while a breath is in the air: most of the time a standing body adds nothing to the frame.
+    const breathing = !detail.lean && b.still > BODIES.still && w.act !== 'lie' && w.act !== 'soak' && breathOf(id, time) < 1
     const piled = b.pile >= BODIES.shows && w.look.head === undefined
     if (!falling && !breathing && !piled) return
     out.push({
