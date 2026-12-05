@@ -33,7 +33,7 @@ export const RINK = {
   gate: 17,
   gates: [
     // A little west of the top, under the hut's window.
-    { id: 'north', angle: -Math.PI / 2 - 0.155 },
+    { id: 'north', angle: -Math.PI / 2 - 0.23 },
     { id: 'west', angle: Math.PI },
     { id: 'east', angle: 0 },
   ],

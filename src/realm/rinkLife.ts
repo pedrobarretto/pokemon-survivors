@@ -114,18 +114,18 @@ const FALL_CYCLE = FALL.skate + FALL.slide + FALL.dazed + FALL.up
 
 export const RINK_CAST: readonly Skater[] = [
   // Piplup laps the outer lane.
-  { id: 'lap', dex: 393, path: (s) => lane(0.78, -s * (TAU / 9.5) + 1), wait: { x: 300, y: 262 } },
+  { id: 'lap', dex: 393, path: (s) => lane(0.78, -s * (TAU / 9.5) + 1), wait: { x: 286, y: 260 } },
   // Glaceon traces eights across the middle.
-  { id: 'eight', dex: 471, path: (s) => ({ x: C.x + 62 * Math.sin((s * TAU) / 13), y: C.y + 24 * Math.sin((s * TAU * 2) / 13) }), wait: { x: 372, y: 260 } },
+  { id: 'eight', dex: 471, path: (s) => ({ x: C.x + 62 * Math.sin((s * TAU) / 13), y: C.y + 24 * Math.sin((s * TAU * 2) / 13) }), wait: { x: 362, y: 262 } },
   // Plusle and Minun go round side by side.
-  { id: 'pairIn', dex: 311, path: (s) => lane(0.46, s * (TAU / 11) + 3), wait: { x: 318, y: 254 } },
-  { id: 'pairOut', dex: 312, path: (s) => lane(0.6, s * (TAU / 11) + 3), wait: { x: 332, y: 258 } },
+  { id: 'pairIn', dex: 311, path: (s) => lane(0.46, s * (TAU / 11) + 3), wait: { x: 302, y: 254 } },
+  { id: 'pairOut', dex: 312, path: (s) => lane(0.6, s * (TAU / 11) + 3), wait: { x: 316, y: 258 } },
   // Psyduck wobbles round its own corner of the ice, and falls.
-  { id: 'clumsy', dex: 54, path: (s) => ({ x: C.x + 30 + 40 * Math.cos(s * (TAU / 10)) + 5 * Math.sin(s * 2.3), y: C.y + 2 + 24 * Math.sin(s * (TAU / 10)) + 3 * Math.sin(s * 3.1) }), wait: { x: 356, y: 256 }, clumsy: true },
+  { id: 'clumsy', dex: 54, path: (s) => ({ x: C.x + 30 + 40 * Math.cos(s * (TAU / 10)) + 5 * Math.sin(s * 2.3), y: C.y + 2 + 24 * Math.sin(s * (TAU / 10)) + 3 * Math.sin(s * 3.1) }), wait: { x: 330, y: 254 }, clumsy: true },
   // The Festa de Natal: Froslass dances in the middle, Delibird and Eiscue circling her.
-  { id: 'dancer', dex: 478, path: (s) => ({ x: C.x + 5 * Math.cos(s * 0.8), y: C.y + 3 * Math.sin(s * 0.8) }), wait: { x: 344, y: 250 }, spins: true, eve: true },
-  { id: 'ringA', dex: 225, path: (s) => lane(0.3, s * (TAU / 7)), wait: { x: 286, y: 256 }, eve: true },
-  { id: 'ringB', dex: 875, path: (s) => lane(0.3, s * (TAU / 7) + Math.PI), wait: { x: 384, y: 252 }, eve: true },
+  { id: 'dancer', dex: 478, path: (s) => ({ x: C.x + 5 * Math.cos(s * 0.8), y: C.y + 3 * Math.sin(s * 0.8) }), wait: { x: 352, y: 256 }, spins: true, eve: true },
+  { id: 'ringA', dex: 225, path: (s) => lane(0.3, s * (TAU / 7)), wait: { x: 272, y: 254 }, eve: true },
+  { id: 'ringB', dex: 875, path: (s) => lane(0.3, s * (TAU / 7) + Math.PI), wait: { x: 372, y: 254 }, eve: true },
 ]
 
 /** The skating time a clumsy skater has behind it at `t` (its falls stop the clock), and where in a fall it is. */

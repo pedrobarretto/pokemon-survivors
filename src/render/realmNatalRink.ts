@@ -37,7 +37,7 @@ const C = RINK.at
 /* ---------------- The ice, baked into the ground ---------------- */
 
 /** The rink's ice: its sheet, the lighter and darker bands across it, its rim, the fence's shade on it, a streak of shine and the mark painted under it. */
-const ICE = { sheet: rgb('#d6ebf8'), light: rgb('#e6f4fd'), dark: rgb('#c6e1f4'), rim: rgb('#b4d5ee'), edge: rgb('#96bfe2'), shade: rgb('#a9cdea'), shine: rgb('#ffffff'), mark: rgb('#b3d4ee') }
+const ICE = { sheet: rgb('#c6e4f7'), light: rgb('#dbf0fc'), dark: rgb('#b4d8f1'), rim: rgb('#a0cbeb'), edge: rgb('#7fb3dd'), shade: rgb('#93c0e6'), shine: rgb('#ffffff'), mark: rgb('#9fc8ea') }
 /** The snow banked round it, as the town's (`render/realmNatalGround.ts`). */
 const SNOW = { field: ['#eef4fb', '#e6eef8', '#f6faff'].map(rgb), hollow: ['#dfe9f6', '#d6e2f2', '#e6eef8'].map(rgb), crest: rgb('#ffffff'), lip: rgb('#aebfdc'), soft: rgb('#c6d5ea') }
 /** The channel's rough ice under the snow. */
@@ -245,7 +245,7 @@ const paintSpan = (a: FencePost, b: FencePost, seed: number): Span => {
 
 const fenceSpans = () => {
   let list = spans.get('spans')
-  if (!list) spans.set('spans', (list = FENCE.flatMap((run, r) => run.slice(1).map((post, i) => paintSpan(run[i]!, post, SEED + r * 31 + i))))))
+  if (!list) spans.set('spans', (list = FENCE.flatMap((run, r) => run.slice(1).map((post, i) => paintSpan(run[i]!, post, SEED + r * 31 + i)))))
   return list
 }
 

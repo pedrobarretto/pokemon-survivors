@@ -76,11 +76,11 @@ export const EVE_STRANDS: readonly Strand[] = (
  * south of it. `chimney`: where its smoke rises from; `window`: its lit pane.
  */
 export const RINK_HUT = {
-  at: { x: 318, y: 240 },
-  keeper: { dex: 869, x: 350, y: 246, facing: 7 },
-  chimney: { x: 290, y: 152 },
-  window: { x: 302, y: 195, w: 36, h: 20 },
-  lantern: { x: 361, y: 197 },
+  at: { x: 310, y: 240 },
+  keeper: { dex: 869, x: 342, y: 246, facing: 7 },
+  chimney: { x: 282, y: 152 },
+  window: { x: 294, y: 195, w: 36, h: 20 },
+  lantern: { x: 353, y: 197 },
 } as const satisfies { at: Point; keeper: Host; chimney: Point; window: { x: number; y: number; w: number; h: number }; lantern: Point }
 
 /** A picture of the pier's own (`public/assets/realm/pier/`) standing with its bottom middle at (x, y); `flip` mirrors it. */
@@ -89,8 +89,8 @@ export type PierProp = { art: 'hut' | 'bench' | 'rack'; x: number; y: number; fl
 export const PIER_PROPS: readonly PierProp[] = [
   { art: 'hut', ...RINK_HUT.at },
   { art: 'rack', x: 474, y: 302 },
-  { art: 'bench', x: 290, y: 410 },
-  { art: 'bench', x: 386, y: 412, flip: true },
+  { art: 'bench', x: 316, y: 420 },
+  { art: 'bench', x: 392, y: 418, flip: true },
 ]
 
 /* ---------------- Presents on the sand ---------------- */
@@ -99,16 +99,16 @@ export const PIER_PROPS: readonly PierProp[] = [
 export type GiftPile = { x: number; y: number; boxes: readonly (readonly [box: ChaletBoxId, dx: number, dy: number])[] }
 
 export const GIFT_PILES: readonly GiftPile[] = [
-  // Between the hut and the snow castle.
-  { x: 380, y: 222, boxes: [['b12', -1, -6], ['b06', -9, 0], ['b03', 7, 0]] },
   // By the road in, under the first lamp.
-  { x: 190, y: 228, boxes: [['b10', 2, -5], ['b05', -7, 0], ['b08', 6, 0]] },
+  { x: 192, y: 228, boxes: [['b10', 2, -5], ['b05', -7, 0], ['b08', 6, 0]] },
+  // Beside the sleigh.
+  { x: 152, y: 236, boxes: [['b06', -4, -3], ['b03', 6, 0]] },
   // On the south beach, by the folded parasol.
-  { x: 222, y: 404, boxes: [['b13', 0, -5], ['b04', -8, 0], ['b01', 7, 1]] },
+  { x: 222, y: 406, boxes: [['b13', 0, -5], ['b04', -8, 0], ['b01', 7, 1]] },
   // Under the east palm.
-  { x: 552, y: 316, boxes: [['b11', -2, -5], ['b07', -9, 1], ['b14', 6, 0], ['b02', -1, 5]] },
-  // At the boardwalk's foot.
-  { x: 486, y: 232, boxes: [['b09', 0, -4], ['b05', 8, 0], ['b03', -7, 1]] },
+  { x: 552, y: 316, boxes: [['b11', -2, -5], ['b07', -9, 1], ['b14', 6, 0]] },
+  // On the south beach, east of the benches.
+  { x: 452, y: 414, boxes: [['b12', 0, -4], ['b09', -9, 1], ['b02', 5, 2]] },
 ]
 
 /* ---------------- The rest of the beach ---------------- */
@@ -140,10 +140,10 @@ export const ARCADE_WREATH = { x: 383, y: 84 } as const
  */
 export const PIER_NATAL = {
   props: [
-    { pic: 'snowman', x: 214, y: 286 },
-    { pic: 'pineLights', x: 222, y: 372 },
+    { pic: 'snowman', x: 204, y: 356 },
+    { pic: 'pineLights', x: 228, y: 380 },
     { pic: 'snowman', x: 508, y: 380 },
-    { pic: 'pineLights', x: 468, y: 252 },
+    { pic: 'pineLights', x: 486, y: 250 },
     { pic: 'sleigh', x: 118, y: 232 },
   ],
   figures: [],
@@ -161,17 +161,17 @@ export const PIER_NATAL = {
   solids: [
     ...RINK_SOLIDS,
     // The hut and the ground its picture hides behind it, its keeper, the rack and the benches.
-    rect(270, 160, 96, 76),
+    rect(262, 160, 94, 76),
     oval(RINK_HUT.keeper.x, RINK_HUT.keeper.y - 2, 6, 3),
     rect(456, 290, 40, 10),
-    rect(274, 398, 34, 9),
-    rect(370, 400, 34, 9),
+    rect(300, 408, 34, 9),
+    rect(376, 406, 34, 9),
     // The smoother asleep in its nook.
     oval(SMOOTHER.nook.x, SMOOTHER.nook.y - 4, 15, 6),
-    foot(214, 286),
-    foot(222, 372),
+    foot(204, 356),
+    foot(228, 380),
     foot(508, 380),
-    foot(468, 252),
+    foot(486, 250),
     rect(96, 222, 46, 10),
     ...GIFT_PILES.map((g) => oval(g.x, g.y - 2, 12, 5)),
   ],
