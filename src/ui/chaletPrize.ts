@@ -132,7 +132,7 @@ export const prizeView = (prize: ChaletPrize): { src: string; name: string; note
       return { src: itemArt(c.item), name: EVO_ITEMS[c.item].name, note: w.landed }
     case 'style': {
       const names: Readonly<Record<string, string>> = t().mart.styles[c.style.slot]
-      return { src: styleIcon(c.style), name: names[c.style.id] ?? c.style.id, note: w.landed }
+      return { src: styleIcon(c.style), name: w.style[c.style.slot](names[c.style.id] ?? c.style.id), note: w.landed }
     }
     case 'cosmetic': {
       // A skin shows its Pokémon wearing it, not its slot's hanger.

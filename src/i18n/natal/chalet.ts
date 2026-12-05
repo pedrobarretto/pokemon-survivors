@@ -1,4 +1,5 @@
 import type { ChaletEggId } from '../../data/chaletRoom'
+import type { StyleSlot } from '../../data/style'
 import { natalWords } from './words'
 
 /**
@@ -62,6 +63,12 @@ const pt = {
     quick: (n: number) => `${n}× Quick Incubator`,
     cap: 'Bottle Cap',
     capFor: (name: string) => `+1 nível de Bottle Cap para ${name}.`,
+    /** A Trainer Card style out of a box, by its slot: the name alone ("Natal") didn't say what it is. */
+    style: {
+      frame: (name: string) => `Moldura: ${name}`,
+      background: (name: string) => `Fundo: ${name}`,
+      wallpaper: (name: string) => `Papel de parede: ${name}`,
+    } satisfies Record<StyleSlot, (name: string) => string>,
   },
   host: {
     first: ['Deli-deli! Bem-vindo ao meu chalé!', 'Embrulhei catorze presentes para você. Pode abrir um por dia, o que quiser.', 'O dourado eu guardo para o dia 25. E fique à vontade: a casa tem seus segredos!'],
@@ -154,6 +161,7 @@ const en: typeof pt = {
     quick: (n) => `${n}× Quick Incubator`,
     cap: 'Bottle Cap',
     capFor: (name) => `+1 Bottle Cap level for ${name}.`,
+    style: { frame: (name) => `Frame: ${name}`, background: (name) => `Background: ${name}`, wallpaper: (name) => `Wallpaper: ${name}` },
   },
   host: {
     first: ['Deli-deli! Welcome to my chalet!', 'I wrapped fourteen presents for you. Open one a day, whichever you like.', "The golden one I'm keeping for the 25th. Make yourself at home: this house has its secrets!"],
@@ -246,6 +254,7 @@ const es: typeof pt = {
     quick: (n) => `${n}× Quick Incubator`,
     cap: 'Bottle Cap',
     capFor: (name) => `+1 nivel de Bottle Cap para ${name}.`,
+    style: { frame: (name) => `Marco: ${name}`, background: (name) => `Fondo: ${name}`, wallpaper: (name) => `Fondo de pantalla: ${name}` },
   },
   host: {
     first: ['¡Deli-deli! ¡Bienvenido a mi chalet!', 'Envolví catorce regalos para ti. Puedes abrir uno por día, el que quieras.', 'El dorado lo guardo para el día 25. Y ponte cómodo: ¡la casa tiene sus secretos!'],
@@ -338,6 +347,7 @@ const fr: typeof pt = {
     quick: (n) => `${n}× Quick Incubator`,
     cap: 'Bottle Cap',
     capFor: (name) => `+1 niveau de Bottle Cap pour ${name}.`,
+    style: { frame: (name) => `Cadre : ${name}`, background: (name) => `Fond : ${name}`, wallpaper: (name) => `Fond d’écran : ${name}` },
   },
   host: {
     first: ['Deli-deli ! Bienvenue dans mon chalet !', "J'ai emballé quatorze cadeaux pour vous. Ouvrez-en un par jour, celui que vous voulez.", 'Le doré, je le garde pour le 25. Et faites comme chez vous : la maison a ses secrets !'],
@@ -430,6 +440,7 @@ const zh: typeof pt = {
     quick: (n) => `${n}× Quick Incubator`,
     cap: 'Bottle Cap',
     capFor: (name) => `${name} 的 Bottle Cap 等級 +1。`,
+    style: { frame: (name) => `外框：${name}`, background: (name) => `背景：${name}`, wallpaper: (name) => `桌布：${name}` },
   },
   host: {
     first: ['Deli-deli！歡迎來到我的小木屋！', '我為你包了十四份禮物，每天可以打開一份，想開哪份都行。', '金色的那份我留到 25 日。別客氣，這間屋子裡藏著不少秘密！'],
