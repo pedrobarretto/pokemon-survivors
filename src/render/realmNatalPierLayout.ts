@@ -122,13 +122,8 @@ const PALM = { west: { x: 250, y: 150 }, east: { x: 528, y: 232 }, south: { x: 1
 /** The lighthouse's roof, where the Festa's star stands. */
 export const LIGHTHOUSE_TOP = { x: 514, y: 16 } as const
 
-/** The boat's rim, bow to stern (world px): a string of lights runs along it. */
-export const BOAT_RIM: readonly Point[] = [
-  { x: 574, y: 322 },
-  { x: 590, y: 312 },
-  { x: 612, y: 308 },
-  { x: 632, y: 312 },
-]
+/** The boat's far rim, bow to stern (world px): a string of lights lies along it. */
+export const BOAT_RIM = { from: { x: 571, y: 308 }, to: { x: 635, y: 284 } } as const
 
 /** The arcade's wreath: over its doors. */
 export const ARCADE_WREATH = { x: 383, y: 84 } as const
@@ -155,6 +150,8 @@ export const PIER_NATAL = {
     { from: { x: 168, y: 222 - LAMP_TOP }, to: { x: 168, y: 300 - LAMP_TOP }, sag: 6, y: 299 },
     { from: { x: 168, y: 222 - LAMP_TOP }, to: PALM.west, sag: 9, y: 221 },
     { from: { x: 168, y: 300 - LAMP_TOP }, to: PALM.south, sag: 8, y: 411 },
+    // Along the boat's rim (it lies flat on the water: under everyone).
+    { from: BOAT_RIM.from, to: BOAT_RIM.to, sag: 1, y: 0 },
     // From the lighthouse's rocks down to the east palm.
     { from: { x: 548, y: 150 }, to: PALM.east, sag: 12, y: 299 },
   ],

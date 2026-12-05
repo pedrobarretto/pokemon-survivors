@@ -42,7 +42,7 @@ import { REPORT_REASONS, type BaseView, type ReportReason } from '../net/realmAp
 import { fetchBase, fetchBook, fetchCities, fetchFriends, fetchMe, isFailure, reportTrainer } from '../realm/api'
 import { firstOpenCity } from '../realm/entry'
 import type { RealmClient } from '../realm/client'
-import { blocked, createWalker, place, pushSample, report, sampleAt, snap, walk, type Ground, type Track } from '../realm/interp'
+import { blocked, createWalker, place, pushSample, report, sampleAt, snap, type Ground, type Track } from '../realm/interp'
 import { nearestReachable } from '../realm/placement'
 import { baseSolids, drawBaseRoom, liftOf } from '../render/base'
 import { drawFurnitureUse } from '../render/furnitureUse'

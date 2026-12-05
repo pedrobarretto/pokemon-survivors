@@ -309,8 +309,8 @@ const fencePieces = (): Piece[] => [
 
 /** The canvas the blades' lines are kept on: the ice's box, a little over. */
 const MARKS = { x: C.x - RINK.rx - 2, y: C.y - RINK.ry - 2, w: RINK.rx * 2 + 4, h: RINK.ry * 2 + 4 }
-/** A line's color, how strong it's cut, how often the lines fade (s) and by how much of 255 each time: about 18 s from fresh to gone. */
-const LINE = { color: '#7fa9d2', alpha: 0.85, every: 0.4, fade: 5 }
+/** A line's color, how strong a trainer's is cut and how strong one of the cast's (`soft`: they go round all day), how often the lines fade (s) and by how much of 255 each time: about 14 s from fresh to gone. */
+const LINE = { color: '#7fa9d2', alpha: 0.85, soft: 0.45, every: 0.4, fade: 6 }
 
 let marks: { canvas: HTMLCanvasElement; ctx: Ctx; fadedAt: number } | null = null
 const held = canvasCache<'marks', HTMLCanvasElement>()
@@ -327,9 +327,9 @@ const marksNow = (clock: number) => {
 }
 
 /** Cuts a blade's line from `a` to `b` (world px). */
-const cut = (m: NonNullable<typeof marks>, a: Vec, b: Vec) => {
+const cut = (m: NonNullable<typeof marks>, a: Vec, b: Vec, alpha: number) => {
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))))
-  m.ctx.globalAlpha = LINE.alpha
+  m.ctx.globalAlpha = alpha
   m.ctx.fillStyle = LINE.color
   for (let i = 0; i <= steps; i++) {
     const x = Math.round(a.x + ((b.x - a.x) * i) / steps)
@@ -372,13 +372,14 @@ const wipe = (m: NonNullable<typeof marks>, at: Vec) => {
 type Burst = { x: number; y: number; ux: number; uy: number; at: number; seed: number }
 
 /** A spray lasts this long (s), flies this far (px) and holds this many flecks (half on a lean frame). */
-const SPRAY = { life: 0.4, far: 13, flecks: 7, max: 28, gap: 0.09 } as const
+const SPRAY = { life: 0.45, far: 17, flecks: 10, max: 28, gap: 0.08 } as const
 
 const bursts: Burst[] = []
 
 const spray = (x: number, y: number, ux: number, uy: number, clock: number) => {
   if (bursts.length >= SPRAY.max) bursts.shift()
-  bursts.push({ x, y, ux, uy, at: clock, seed: Math.floor(clock * 97 + x) })
+  // From just ahead of the blades.
+  bursts.push({ x: x + ux * 6, y: y + uy * 3 - 1, ux, uy, at: clock, seed: Math.floor(clock * 97 + x) })
 }
 
 const drawSprays = (ctx: Ctx, camX: number, camY: number, clock: number) => {
@@ -388,14 +389,17 @@ const drawSprays = (ctx: Ctx, camX: number, camY: number, clock: number) => {
     const k = (clock - b.at) / SPRAY.life
     if (k < 0 || k > 1) continue
     for (let i = 0; i < n; i++) {
-      const turn = (i / (n - 1 || 1) - 0.5) * 1.5 + (hash2(i, b.seed, SEED + 11) - 0.5) * 0.4
+      const turn = (i / (n - 1 || 1) - 0.5) * 2.3 + (hash2(i, b.seed, SEED + 11) - 0.5) * 0.4
       const c = Math.cos(turn)
       const s = Math.sin(turn)
       const far = SPRAY.far * (0.5 + hash2(i, b.seed, SEED + 12) * 0.7) * (1 - (1 - k) * (1 - k))
       const x = b.x + (b.ux * c - b.uy * s) * far
-      const y = b.y + (b.ux * s + b.uy * c) * far * 0.6 - Math.sin(k * Math.PI) * (3 + hash2(i, b.seed, SEED + 13) * 4)
-      ctx.fillStyle = k > 0.6 && i % 2 ? '#cfe4f4' : '#ffffff'
-      const size = k < 0.5 && i % 3 === 0 ? 2 : 1
+      const y = b.y + (b.ux * s + b.uy * c) * far * 0.6 - Math.sin(k * Math.PI) * (4 + hash2(i, b.seed, SEED + 13) * 6)
+      // Shards of ice: white ones and the blue of the sheet's cut, larger while they're fresh.
+      const size = k < 0.55 && i % 2 === 0 ? 2 : 1
+      ctx.fillStyle = '#6fa3d4'
+      ctx.fillRect(Math.round(x - camX), Math.round(y - camY) + 1, size, size)
+      ctx.fillStyle = i % 3 === 1 ? '#dcefff' : '#ffffff'
       ctx.fillRect(Math.round(x - camX), Math.round(y - camY), size, size)
     }
   }
@@ -410,7 +414,7 @@ type Trail = { x: number; y: number; vx: number; vy: number; seen: number; spray
 const THROW = { speed: 34, turn: 0.3, stop: 20, ease: 0.22 } as const
 
 /** Follows a skater one frame: cuts its blades' lines and throws ice where it turns or stops. */
-const follow = (m: NonNullable<typeof marks>, tr: Trail, x: number, y: number, clock: number) => {
+const follow = (m: NonNullable<typeof marks>, tr: Trail, x: number, y: number, clock: number, alpha: number = LINE.alpha) => {
   const dt = clock - tr.seen
   const was = { x: tr.x, y: tr.y }
   tr.seen = clock
@@ -428,8 +432,8 @@ const follow = (m: NonNullable<typeof marks>, tr: Trail, x: number, y: number, c
     // Two blades: a line each side of the way it goes.
     const nx = (-(y - was.y) / far) * 1.2
     const ny = ((x - was.x) / far) * 1.2
-    cut(m, { x: was.x + nx, y: was.y + ny }, { x: x + nx, y: y + ny })
-    cut(m, { x: was.x - nx, y: was.y - ny }, { x: x - nx, y: y - ny })
+    cut(m, { x: was.x + nx, y: was.y + ny }, { x: x + nx, y: y + ny }, alpha)
+    cut(m, { x: was.x - nx, y: was.y - ny }, { x: x - nx, y: y - ny }, alpha)
   }
   const before = Math.hypot(tr.vx, tr.vy)
   const now = Math.hypot(vx, vy)
@@ -493,7 +497,7 @@ export const stepRink = (views: readonly TrainerView[], clock: number) => {
   for (const [i, k] of RINK_CAST.entries()) {
     const pose = k.eve && !realmWinter.eve ? null : skaterAt(k, t)
     cast[i] = pose
-    if (pose?.ice && !k.spins) follow(m, castTrails[i]!, pose.x, pose.y, clock)
+    if (pose?.ice && !k.spins) follow(m, castTrails[i]!, pose.x, pose.y, clock, LINE.soft)
     else castTrails[i]!.seen = -9
   }
   smoother = smootherAt(t)
@@ -526,8 +530,8 @@ const mirrorPokemon = (ctx: Ctx, dex: number, anim: 'Walk' | 'Idle' | 'Hurt', fa
 /**
  * Draws what lies on the ice, under everyone: the blades' lines, a sheen
  * passing over the sheet, glints, the reflections of whoever stands on it and
- * the sprays. `mirror` draws one trainer's reflection (the screen's own
- * `drawTrainer`, upside down). A lean frame keeps the lines and the sprays.
+ * the cast's. `mirror` draws one trainer's reflection (the screen's own
+ * `drawTrainer`, upside down). A lean frame keeps only the lines.
  */
 export const drawRinkUnder = (ctx: Ctx, views: readonly TrainerView[], camX: number, camY: number, clock: number, mirror: (v: TrainerView) => void) => {
   const m = marksNow(clock)
@@ -578,7 +582,6 @@ export const drawRinkUnder = (ctx: Ctx, views: readonly TrainerView[], camX: num
       }
     }
   }
-  drawSprays(ctx, camX, camY, clock)
 }
 
 /** The mirror of a trainer drawn by `draw` at screen feet (x, y): upside down under its feet, faint. */
@@ -674,8 +677,14 @@ const castPieces = (): Piece[] => [
 
 let pieces: readonly Piece[] | null = null
 
-/** The rink's standing pieces: the fence, the poles, the cast and the smoother. */
-export const rinkPieces = (): readonly Piece[] => (pieces ??= [...fencePieces(), ...castPieces()])
+/** The rink's standing pieces: the fence, the poles, the cast, the smoother and the sprays of ice. */
+export const rinkPieces = (): readonly Piece[] =>
+  (pieces ??= [
+    ...fencePieces(),
+    ...castPieces(),
+    // The sprays fly over whoever throws them: sorted at the ice's south edge, behind the fence there.
+    { y: C.y + RINK.ry + 1, draw: (ctx, camX, camY, time) => drawSprays(ctx, camX, camY, time) },
+  ])
 
 /* ---------------- The trainers ---------------- */
 
