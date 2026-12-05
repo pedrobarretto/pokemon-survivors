@@ -17,9 +17,13 @@ const mid = STALL_LOT.x + STALL_LOT.w / 2
 export const NATAL_STALL = {
   /** The booth's doorstep: the bottom middle of its picture. */
   at: { x: mid, y: 412 },
-  /** What it keeps walkers off: the booth's walls and counter, and its keeper. */
+  /**
+   * What it keeps walkers off: the booth and the ground its picture hides
+   * behind it (the roof stands 84 px over the doorstep: a trainer behind the
+   * walls alone was drawn under it whole, only its name showing), and its keeper.
+   */
   solids: [
-    { kind: 'rect', x: mid - 42, y: 380, w: 84, h: 32 },
+    { kind: 'rect', x: mid - 42, y: STALL_LOT.y, w: 84, h: 412 - STALL_LOT.y },
     { kind: 'oval', x: mid + 38, y: 428, rx: 6, ry: 3 },
   ],
   /** Where a trainer stands to play: before the counter's west half (the skates' side), facing it, clear of the lawn's bush to the south. */
