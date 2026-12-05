@@ -968,6 +968,8 @@ export const pt = {
     /** A gem promotion (`GEM_PROMOS`): its name, the packs' tag, the Loja's banner, the split of a pack's gems, the time left (and short, for the lobby's Boutique row). */
     promo: {
       names: { blackFriday: 'Black Friday', christmas: 'Natal' } satisfies Record<GemPromoName, string>,
+      /** The lobby's Hoje card of a promotion: a title of its own where the event's card already says the event's name. */
+      cards: { blackFriday: 'Black Friday', christmas: 'Gemas de Natal' } satisfies Record<GemPromoName, string>,
       tag: (pct: string, name: string) => `+${pct}% ${name}`,
       banner: (name: string, pct: string) => `${name}: +${pct}% de gemas em todos os pacotes`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} da ${name}`,

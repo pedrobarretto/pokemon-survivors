@@ -772,6 +772,7 @@ export const en: Messages = {
     },
     promo: {
       names: { blackFriday: 'Black Friday', christmas: 'Christmas' },
+      cards: { blackFriday: 'Black Friday', christmas: 'Christmas Gems' },
       tag: (pct: string, name: string) => `+${pct}% ${name}`,
       banner: (name: string, pct: string) => `${name}: +${pct}% gems on every pack`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} ${name}`,

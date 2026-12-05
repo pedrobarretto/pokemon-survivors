@@ -34917,8 +34917,16 @@ span.arena-hub-face {
 }
 
 /* An upright phone's Hoje cards are narrow: the line already says the share, so the badge gives its room to the name. */
-.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct {
+.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct,
+.lobby-day.campaign.tight .lobby-badge.campaign-pct {
   display: none;
+}
+
+/* Its title and its countdown are longer than a day card's two words: on the phone's row the card grows with them, up to the row's widest. */
+.lobby-narrow .lobby-day.campaign {
+  width: auto;
+  min-width: clamp(184px, 48 * var(--vw), 240px);
+  max-width: 240px;
 }
 
 .campaign-face {
