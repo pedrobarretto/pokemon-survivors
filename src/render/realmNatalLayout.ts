@@ -2,6 +2,7 @@ import type { Point, Shape, TownRoomId } from '../data/realmMap'
 import { NATAL_SNOM } from '../data/realmNatal'
 import type { NatalPic } from './natalMeadow'
 import type { Host } from './realmLayout'
+import { ARCADE_NATAL, CAFE_NATAL, CORNER_NATAL } from './realmNatalRoomsLayout'
 
 /**
  * Where Natal 2026's decoration stands in the Poké Realm's town, room by
@@ -91,12 +92,12 @@ export const NATAL_LAYOUT = {
     strands: [{ from: { x: 591, y: 258 - LAMP_TOP }, to: { x: 629, y: 258 - LAMP_TOP }, sag: 4, y: 257 }],
     solids: [foot(304, 192)],
   },
-  /** The café: a garland along the back wall, a wreath each side of the shelf and snow on the window sills (its potted plants are little Christmas trees, `render/realmNatalArt.ts`). */
+  /** The café: a garland along the back wall, a wreath each side of the shelf and snow on the window sills (its potted plants are little Christmas trees, `render/realmNatalArt.ts`); the rest of its Christmas is `CAFE_NATAL` (`render/realmNatalRoomsLayout.ts`), whose Growlithe warms up by the hearth. */
   cafe: {
     props: [],
-    figures: [],
+    figures: [CAFE_NATAL.pet],
     strands: [],
-    solids: [],
+    solids: CAFE_NATAL.solids,
     wall: { garlands: [{ x0: 8, x1: 392, y: 3 }], wreaths: [{ x: 114, y: 27 }, { x: 286, y: 27 }], windows: [60, 340] },
   },
   /** The trail: a string of lights over your base's entrance, a snowman north of the road, and Snom half buried by the mine (who finds it earns a hidden Estampa, `NATAL_SNOM`). */
@@ -106,21 +107,21 @@ export const NATAL_LAYOUT = {
     strands: [{ from: { x: 244, y: 196 - LAMP_TOP }, to: { x: 400, y: 196 - LAMP_TOP }, sag: 10, y: 195 }],
     solids: [foot(456, 200), oval(NATAL_SNOM.at.x, NATAL_SNOM.at.y - 8, 5, 3)],
   },
-  /** The arcade: a garland along the neon wall and a wreath between its signs. */
+  /** The arcade: a garland along the neon wall and a wreath between its signs; the rest of its party is `ARCADE_NATAL`. */
   arcade: {
     props: [],
     figures: [],
     strands: [],
-    solids: [],
+    solids: ARCADE_NATAL.solids,
     wall: { garlands: [{ x0: 8, x1: 392, y: 3 }], wreaths: [{ x: 190, y: 30 }], windows: [] },
   },
-  /** The Game Corner: a garland along the wall, over its sign's bulbs. */
+  /** The Game Corner: Team Rocket's own Christmas, all of it `CORNER_NATAL` (its wall wears gold tinsel instead of the town's pine), a Murkrow on watch by the loot. */
   gameCorner: {
     props: [],
-    figures: [],
+    figures: [CORNER_NATAL.guard],
     strands: [],
-    solids: [],
-    wall: { garlands: [{ x0: 8, x1: 432, y: 3 }], wreaths: [], windows: [] },
+    solids: CORNER_NATAL.solids,
+    wall: { garlands: [], wreaths: [], windows: [] },
   },
   /** The Chalé do Delibird dresses itself (`render/chaletArt.ts`): nothing of the town's winter stands in it. */
   chalet: { props: [], figures: [], strands: [], solids: [] },

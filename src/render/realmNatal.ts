@@ -10,6 +10,7 @@ import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
+import { drawRoomGround, drawRoomOverhead, loadRoomArt, roomPieces } from './realmNatalRooms'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT } from './realmLayout'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
@@ -66,6 +67,7 @@ export const dressRealm = (d: RealmDress) => {
     loadWinterTwins()
     loadWinterArt()
     loadTreeArt()
+    loadRoomArt()
     for (const room of Object.values(NATAL_LAYOUT)) for (const f of room.figures) void loadSpecies(f.dex).catch(() => {})
   }
 }
@@ -250,6 +252,7 @@ const shade = (ctx: Ctx, x: number, y: number, rx: number, ry: number) => {
 export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, time: number) => {
   if (!realmWinter.on) return
   drawWall(ctx, room, camX, camY, time)
+  drawRoomGround(ctx, room, camX, camY, time)
   ctx.fillStyle = SHADOW
   const { props, figures } = NATAL_LAYOUT[room]
   for (const p of props as readonly NatalProp[]) {
@@ -310,6 +313,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
       }),
     ),
     ...(strands as readonly Strand[]).map((s, i): Piece => ({ y: s.y, draw: (ctx, camX, camY, time) => drawStrand(ctx, s, i * 2, camX, camY, time) })),
+    ...roomPieces(room),
   ]
   pieceLists.set(room, list)
   return list
@@ -456,7 +460,9 @@ export const sleighFlying = (time: number) => realmWinter.eve && ((time - flyAt 
  * (thicker as the days go) and the Nevasca. Indoors nothing falls.
  */
 export const drawNatalOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
-  if (!realmWinter.on || TOWN_LAYOUT[room].indoor) return
+  if (!realmWinter.on) return
+  // Indoors nothing falls: the three rooms have their own layer (`render/realmNatalRooms.ts`).
+  if (TOWN_LAYOUT[room].indoor) return drawRoomOverhead(ctx, room, camX, camY, time)
   // A small room sits centered on a dark screen: keep to it.
   const { w: rw, h: rh } = REALM_ROOMS[room]
   ctx.save()
