@@ -89,6 +89,7 @@ import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterU
 import { openBlizzardHunt } from './natalBosses'
 import { natalEconomyScreen, type NatalEconomyTab } from './natalEconomy'
 import { openStall, stallGround, stallGroundIn, stallLabel, stallLabelAt, stallPiecesIn, stallSpots } from './natalStall'
+import { openPier, pierStride, pierUnder, pierView, rinkLabel, rinkToast } from './realmNatalPier'
 import { loadSave, natalToday, today, updateSave } from './save'
 import { holdsPass, readPoster } from '../game/hideoutPass'
 import { STAIRS_OPENING, drawCornerStairs } from '../render/cornerStairs'
@@ -300,7 +301,7 @@ const spotLabel = (s: Spot) => {
   const kind = s.kind
   if (isChaletKind(kind)) return chaletSpotLabel(s)
   // Natal's winter stall opens more than one game: it's named for itself.
-  const stall = stallLabel(s)
+  const stall = stallLabel(s) ?? rinkLabel(s)
   if (stall !== null) return stall
   const game = kind === 'cabinet' && s.games?.length === 1 ? s.games[0] : undefined
   return game !== undefined && isMinigameId(game) ? t().minigames.games[game].name : t().realm.spots[kind]
@@ -422,6 +423,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
   natalWinter = realmWinterUp()
   // Natal's winter stall on the trail (`ui/natalStall.ts`), decided as the Realm opens too.
   openStall()
+  // Natal's skating rink on the pier (`ui/realmNatalPier.ts`): there while the winter is.
+  openPier(natalWinter)
   /** The Brasília day the town's doors are read on (the rooms that only exist on some days, `ROOM_DAYS`), as the Realm opens. */
   const townDay = brasiliaDay(today())
   /** Where the way in lands: the room asked for, if it exists today. */
@@ -1269,7 +1272,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         case 'natalTree':
           return openSub((r) => openNatalTree(r, input, { close: closeSub, goal: () => natalSheet('goal') }))
         case 'pool':
-          return void toast(root, m().pool, 2600, 'realmSpot')
+          return void toast(root, rinkToast() ?? m().pool, rinkToast() ? 4200 : 2600, 'realmSpot')
         case 'bench':
           // A bench is furniture: its seats are `usePieces`'.
           return
@@ -1511,7 +1514,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         }
         // On a seat (or waiting a beat for the relay to seat it), the trainer stays put, and says nothing a step would stand it up with.
         const still = perched() || now - perching < PERCH_WAIT_MS
-        if (!going && !still) walk(walker, move, dt, ground)
+        if (!going && !still) pierStride(room, walker, move, dt, ground)
         if (pending && reaches(pending, walker.x, walker.y)) {
           usePiece(pending)
           pending = null
@@ -1571,12 +1574,13 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       // The looks' trails, on the ground under everyone.
       trailFx.step(room, trainers, clock)
       trailFx.draw(ctx, cam.x, cam.y, clock)
+      pierUnder(ctx, town, views, cam.x, cam.y, clock)
       const pieces = [
         ...(town ? townPieces(town, exterior) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town === 'plaza' && lot ? (lot === 'site' ? natalSitePieces() : chaletOutsidePieces()) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town ? natalPieces(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...(town ? stallPiecesIn(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
-        ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, v, cam.x, cam.y, clock) })),
+        ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, pierView(town, v, clock), cam.x, cam.y, clock) })),
         ...[...trainers.values()].filter((tr) => tr.av.act === 'arcade').map((tr) => ({ y: tr.y - 0.5, draw: () => drawScreenGlow(ctx, tr, cam.x, cam.y, clock) })),
       ]
       pieces.sort((a, b) => a.y - b.y)

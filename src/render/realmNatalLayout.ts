@@ -2,6 +2,7 @@ import type { Point, Shape, TownRoomId } from '../data/realmMap'
 import { NATAL_SNOM } from '../data/realmNatal'
 import type { NatalPic } from './natalMeadow'
 import type { Host } from './realmLayout'
+import { PIER_NATAL } from './realmNatalPierLayout'
 
 /**
  * Where Natal 2026's decoration stands in the Poké Realm's town, room by
@@ -84,13 +85,8 @@ export const NATAL_LAYOUT = {
     ],
     solids: [oval(TREE_GUARD.x, TREE_GUARD.y - 2, 6, 3), foot(58, 192), oval(82, 204, 5, 3), rect(534, 170, 82, 12), foot(118, 428), foot(534, 424)],
   },
-  /** The pier: a snowman on the sand north of the lagoon and a string between the fishing platform's lanterns. The ice is the ground's (`render/realmNatalGround.ts`). */
-  pier: {
-    props: [{ pic: 'snowman', x: 304, y: 192 }],
-    figures: [],
-    strands: [{ from: { x: 591, y: 258 - LAMP_TOP }, to: { x: 629, y: 258 - LAMP_TOP }, sag: 4, y: 257 }],
-    solids: [foot(304, 192)],
-  },
+  /** The pier: the lagoon is a skating rink, with its hut, its poles and strings of lights, and Christmas on the beach round it (`render/realmNatalPierLayout.ts`). */
+  pier: PIER_NATAL,
   /** The café: a garland along the back wall, a wreath each side of the shelf and snow on the window sills (its potted plants are little Christmas trees, `render/realmNatalArt.ts`). */
   cafe: {
     props: [],

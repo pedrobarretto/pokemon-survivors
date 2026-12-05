@@ -10,6 +10,8 @@ import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
+import { pierPieces } from './realmNatalPier'
+import { pierLights } from './realmNatalPierLayout'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT } from './realmLayout'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
@@ -289,6 +291,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
   const { props, figures, strands } = NATAL_LAYOUT[room]
   list = [
     ...(room === 'plaza' ? [treePiece()] : []),
+    ...(room === 'pier' ? pierPieces(drawStrand) : []),
     ...(props as readonly NatalProp[]).map(
       (p): Piece => ({
         y: p.y,
@@ -376,6 +379,7 @@ const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: nu
   for (const g of glows) put(g.x - camX, g.y - camY, g.r, g.color)
   for (const p of NATAL_LAYOUT[room].props as readonly NatalProp[]) if (p.pic === 'pineLights') put(p.x - camX, p.y - camY - 26, 26, '255,220,150')
   if (room === 'plaza') for (const g of treeGlows(camX, camY, time)) put(g.x, g.y, g.r, g.color)
+  if (room === 'pier') for (const g of pierLights(realmWinter.eve)) put(g.x - camX, g.y - camY, g.r, g.color)
   if (!detail.lean) {
     const beat = Math.floor(time * 2.2)
     for (const [n, s] of (NATAL_LAYOUT[room].strands as readonly Strand[]).entries()) {

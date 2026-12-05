@@ -64,6 +64,10 @@ const TWINS: Partial<Record<TownArt, Twin>> = {
   palm: locked('realm/palm-snow'),
   palm2: locked('realm/palm-2-snow'),
   boat: locked('realm/boat-snow'),
+  // The pier's beach in the winter: the parasol folded under snow, a bow on the surfboards, a castle of snow.
+  umbrella: locked('realm/umbrella-snow'),
+  surfboards: locked('realm/surfboards-snow'),
+  sandcastle: locked('realm/sandcastle-snow'),
   // The fountain's basin, frozen over and full of snow: the community tree stands in it (`render/realmNatalTree.ts`).
   fountain: locked('realm/natal/basin'),
   fountain1: locked('realm/natal/basin'),
@@ -89,7 +93,7 @@ const TWINS: Partial<Record<TownArt, Twin>> = {
 }
 
 /** Pieces with no twin of their own that wear snow along their top (the portals' frames each wear theirs). */
-const CAPPED: ReadonlySet<TownArt> = new Set<TownArt>(['signpost', 'groveSign', 'rocksRound', 'rocksTall', 'rocksWide', 'rocksFlat', 'umbrella', 'surfboards', 'sandcastle'])
+const CAPPED: ReadonlySet<TownArt> = new Set<TownArt>(['signpost', 'groveSign', 'rocksRound', 'rocksTall', 'rocksWide', 'rocksFlat'])
 const capped = (id: TownArt) => CAPPED.has(id) || id.startsWith('portalCoop') || id.startsWith('portalArena')
 
 /** What `render/realmArt.ts` draws a piece from: an image and the box of its painted pixels. */
