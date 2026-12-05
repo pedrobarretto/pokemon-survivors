@@ -1,12 +1,14 @@
 import type { Score } from '../engine/score'
 import { BIOMES } from './biomes'
+import { CHRISTMAS_ROTATION, CHRISTMAS_TEASER } from './christmasMusic'
 import type { ThemeId } from './music'
 
 /**
  * The lobby's original themes, beside the village `menu` (`data/music.ts`
  * spreads them into `THEMES`), and which one plays when (`pickLobbyTheme`,
  * which the shell's `src/lobbyMusic.ts` asks and holds): by the hour of the
- * device's day, and the Festival da Praça while it runs. Same tracker notation as every theme (`engine/score.ts`).
+ * device's day, the Festival da Praça while it runs, and Natal's own
+ * (`data/christmasMusic.ts`) on its days. Same tracker notation as every theme (`engine/score.ts`).
  */
 
 /* ---------------- Accompaniment figures ---------------- */
@@ -410,22 +412,38 @@ export const LOBBY_ROTATION = {
 export const bandOf = (hour: number): LobbyBand =>
   hour >= BAND_START.night || hour < BAND_START.morning ? 'night' : hour >= BAND_START.evening ? 'evening' : hour >= BAND_START.afternoon ? 'afternoon' : 'morning'
 
-/** What the pick reads: the device's local hour and day (days since the epoch), how many picks came before, and the calendar's events. */
-export type LobbyClock = { hour: number; day: number; visit: number; festival: boolean; halloween: boolean }
+/**
+ * Where the day stands to Natal 2026 for the music: `teaser` while the lobby
+ * counts down, `open` on the event's days, `grace` while the winter
+ * decoration stays up after it; null on any other day.
+ */
+export type LobbyNatal = 'teaser' | 'open' | 'grace' | null
 
-export type LobbyPick = { theme: ThemeId; why: LobbyBand | 'festival' | 'halloween' }
+/** What the pick reads: the device's local hour and day (days since the epoch), how many picks came before, and the calendar's events. */
+export type LobbyClock = { hour: number; day: number; visit: number; festival: boolean; halloween: boolean; natal: LobbyNatal }
+
+export type LobbyPick = { theme: ThemeId; why: LobbyBand | 'festival' | 'halloween' | 'natal' | 'natalBells' }
 
 /**
- * The lobby's theme: the Noite das Bruxas' tower on its days; while a Festival
- * da Praça runs, its theme every other pick; otherwise the band's rotation,
- * one step per pick, starting a step further each day so the first tune of a
- * session changes too.
+ * The lobby's theme: the Noite das Bruxas' tower on its days; Natal's own
+ * rotation by the band on the event's days (every other pick in the grace
+ * after it, as the season winds down), and its bells one pick in three while
+ * the lobby counts down; while a Festival da Praça runs, its theme every other
+ * pick; otherwise the band's rotation, one step per pick, starting a step
+ * further each day so the first tune of a session changes too.
  */
-export const pickLobbyTheme = ({ hour, day, visit, festival, halloween }: LobbyClock): LobbyPick => {
+export const pickLobbyTheme = ({ hour, day, visit, festival, halloween, natal }: LobbyClock): LobbyPick => {
   if (halloween) return { theme: BIOMES.tower.theme, why: 'halloween' }
-  if (festival && visit % 2 === 0) return { theme: 'lobbyFestival', why: 'festival' }
   const band = bandOf(hour)
+  if (natal === 'open' || (natal === 'grace' && visit % 2 === 0)) {
+    const carols: readonly ThemeId[] = CHRISTMAS_ROTATION[band]
+    return { theme: carols[((natal === 'open' ? visit : visit / 2) + day) % carols.length]!, why: 'natal' }
+  }
+  if (natal === 'teaser' && (visit + day) % CHRISTMAS_TEASER.every === 0) return { theme: CHRISTMAS_TEASER.theme, why: 'natalBells' }
+  // In the grace the other picks are the usual ones, each in its turn.
+  const shared = natal === 'grace'
+  if (festival && !shared && visit % 2 === 0) return { theme: 'lobbyFestival', why: 'festival' }
   const turns: readonly ThemeId[] = LOBBY_ROTATION[band]
-  const turn = festival ? (visit - 1) / 2 : visit
+  const turn = festival || shared ? (visit - 1) / 2 : visit
   return { theme: turns[(turn + day) % turns.length]!, why: band }
 }

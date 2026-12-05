@@ -7,6 +7,7 @@ import { HATCHLINGS, isHatchling, isStarter, PLAYABLE, type PlayableId } from '.
 import { ITEMS, type ItemId } from '../../src/data/items'
 import { isLegend, LEGEND_IDS, LEGENDS, type LegendUnlock } from '../../src/data/legends'
 import { legendShown } from '../../src/game/festival'
+import { secretDex } from '../../src/game/eventLegends'
 import { brasiliaDay } from '../../src/game/day'
 import { MEGAS, type MegaId } from '../../src/data/megas'
 import { EVO_ITEMS } from '../../src/data/shop'
@@ -33,7 +34,7 @@ const stat = (o: object) =>
     .map(([k, v]) => `${k} ${typeof v === 'number' && v > 0 ? '+' : ''}${String(v)}`)
     .join(', ') || 'none'
 
-/** Whether the bot may talk about playable `id` today: a festival legend is a surprise until its festival is announced (`legendShown`). */
+/** Whether the bot may talk about playable `id` today: a festival legend is a surprise until its festival is announced, a secret event legend (Natal's Kyurem) until its reveal (`legendShown`); its wild entry waits with it (`secretDex`). */
 const shownNow = (id: PlayableId) => !isLegend(id) || legendShown(id, brasiliaDay(new Date()))
 
 /** The legendary moves of the legends still hidden today: the bot keeps those quiet too. */
@@ -118,7 +119,7 @@ const ENTRIES: readonly { names: string[]; facts: () => string[]; shown?: () => 
   ...keys(ITEMS).map((id) => ({ names: [id, ITEMS[id].name], facts: () => itemFacts(id) })),
   ...keys(ABILITIES).map((id) => ({ names: [id, ABILITIES[id].name], facts: () => abilityFacts(id) })),
   ...keys(MEGAS).map((id) => ({ names: [id, MEGAS[id].name], facts: () => megaFacts(id) })),
-  ...keys(ENEMIES).map((id) => ({ names: [id, ENEMIES[id].name], facts: () => enemyFacts(id) })),
+  ...keys(ENEMIES).map((id) => ({ names: [id, ENEMIES[id].name], facts: () => enemyFacts(id), shown: () => !secretDex(brasiliaDay(new Date())).has(ENEMIES[id].dex) })),
 ].map((e) => ({ ...e, names: e.names.map(norm) }))
 
 /** Entries a lookup returns at most. */

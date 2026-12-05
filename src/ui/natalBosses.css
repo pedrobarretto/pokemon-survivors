@@ -1,0 +1,617 @@
+/* The Caça da Nevasca's sheet (`ui/natalBosses.ts`): a night of snow, the ten winter bosses as shadows until beaten. */
+
+.dialog.blizzard-sheet {
+  position: relative;
+  width: min(560px, 94 * var(--vw));
+  max-height: 100%;
+  min-height: 0;
+  flex-shrink: 1;
+  gap: 8px;
+  padding: 14px 14px 10px;
+}
+
+/* The body scrolls between the × and the button, so a short screen always reaches a way out. */
+.blizzard-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.blizzard-side,
+.blizzard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.blizzard-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 30px;
+}
+
+.blizzard-title {
+  font-size: 28px;
+  text-align: left;
+}
+
+.blizzard-count {
+  font-family: var(--title);
+  font-size: 24px;
+  color: color-mix(in srgb, #1c6fb0 var(--dk-lift, 100%), #fff);
+}
+
+.blizzard-bar {
+  display: block;
+  height: 8px;
+  background: #16284a;
+  border: 2px solid #0c1830;
+  border-radius: 3px;
+}
+
+.blizzard-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#e8f8ff 0 50%, #88d0f8 50% 100%);
+}
+
+.blizzard-lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.05;
+}
+
+.blizzard-lead b {
+  color: color-mix(in srgb, #b8232e var(--dk-lift, 100%), #fff);
+}
+
+.blizzard-balance {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px 10px 3px 6px;
+  font-size: 18px;
+  line-height: 1;
+  color: #fff;
+  background: #b8232e;
+  border: 2px solid #6a1420;
+  border-radius: 4px;
+}
+
+.blizzard-balance img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.blizzard-balance b {
+  font-family: var(--title);
+  font-size: 20px;
+  color: #ffe98a;
+}
+
+.blizzard-section {
+  font-family: var(--title);
+  font-size: 16px;
+  color: var(--dk-ink-2, #505870);
+}
+
+/* The checklist: a night of snow behind each pool. */
+.blizzard-pool {
+  display: grid;
+  gap: 5px;
+  padding: 7px;
+  background: #16284a;
+  border: 2px solid #0c1830;
+  border-radius: 4px;
+}
+
+.blizzard-pool .blizzard-section {
+  color: #a8d8f8;
+}
+
+.blizzard-bosses {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  list-style: none;
+}
+
+.blizzard-boss {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 2px 3px;
+  background: #0e1c38;
+  border: 2px solid #24407a;
+  border-radius: 4px;
+}
+
+.blizzard-boss-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.blizzard-boss-face img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  /* Not beaten yet: a shadow in the snow, with a question mark. */
+  filter: grayscale(1) brightness(0.3) contrast(1.4);
+}
+
+.blizzard-boss:not(.hunted) .blizzard-boss-face::after {
+  content: '?';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--title);
+  font-size: 26px;
+  color: #a8d8f8;
+}
+
+.blizzard-boss b {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #6f8fc4;
+}
+
+.blizzard-boss.hunted {
+  background: #2a5aa0;
+  border-color: #c8ecff;
+}
+
+.blizzard-boss.hunted .blizzard-boss-face img {
+  filter: none;
+}
+
+.blizzard-boss.hunted b {
+  color: #fff;
+}
+
+.blizzard-boss-tick {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font-family: var(--title);
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1;
+  color: #fff;
+  background: #38a048;
+  border: 2px solid #104820;
+  border-radius: 50%;
+}
+
+.blizzard-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.05;
+  color: var(--dk-ink-2, #505870);
+}
+
+/* Two even lines when it wraps, never a lone word under the first. */
+.blizzard-tip {
+  text-wrap: balance;
+}
+
+.blizzard-tip img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.blizzard-rewards {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  list-style: none;
+}
+
+.blizzard-reward {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  column-gap: 6px;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 6px;
+  line-height: 1;
+  background: var(--dk-surface-2, #e4eefa);
+  border: 2px solid #a8c4e4;
+  border-radius: 4px;
+}
+
+.blizzard-reward-icon {
+  grid-row: span 3;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.blizzard-reward-kind {
+  font-family: var(--title);
+  font-size: 13px;
+  color: var(--dk-ink-2, #506080);
+}
+
+.blizzard-reward-name {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.blizzard-reward-at {
+  font-family: var(--title);
+  font-size: 13px;
+  font-style: normal;
+  color: var(--dk-ink-2, #506080);
+}
+
+.blizzard-reward.locked img {
+  filter: grayscale(0.6);
+}
+
+.blizzard-reward.ready {
+  background: var(--dk-wash-gold, #fff0d0);
+  border-color: #e09020;
+  animation: blizzard-glow 1.2s steps(2) infinite;
+}
+
+.blizzard-reward.ready .blizzard-reward-at {
+  color: color-mix(in srgb, #b05808 var(--dk-lift, 100%), #fff);
+}
+
+.blizzard-reward.done {
+  border-color: #78b868;
+}
+
+.blizzard-reward.done .blizzard-reward-at {
+  color: color-mix(in srgb, #388030 var(--dk-lift, 100%), #fff);
+}
+
+@keyframes blizzard-glow {
+  50% {
+    border-color: #ffd060;
+  }
+}
+
+/* A wide screen: the words on the left, the checklist on the right. */
+@media (min-width: 760px) and (min-height: 521px) {
+  .dialog.blizzard-sheet {
+    width: min(820px, 94 * var(--vw));
+    padding: 18px 18px 12px;
+  }
+
+  /* Two columns: the checklist stops short of the ×. */
+  .blizzard-body {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+    padding-right: 26px;
+  }
+
+  .blizzard-side {
+    flex: 0 0 300px;
+    gap: 8px;
+  }
+
+  .blizzard-list {
+    flex: 1 1 0;
+  }
+
+  .blizzard-rewards {
+    grid-template-columns: 1fr;
+  }
+
+  .blizzard-boss-face,
+  .blizzard-boss-face img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .blizzard-boss b {
+    font-size: 15px;
+  }
+}
+
+/* A phone lying down: the same two columns, tighter, the hint line gone. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .dialog.blizzard-sheet {
+    width: min(800px, 96 * var(--vw));
+    padding: 8px 12px 6px;
+    gap: 4px;
+  }
+
+  .blizzard-sheet > .hint {
+    display: none;
+  }
+
+  .blizzard-body {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding-right: 28px;
+  }
+
+  .blizzard-side {
+    flex: 0 0 38%;
+    gap: 5px;
+  }
+
+  .blizzard-list {
+    flex: 1 1 0;
+    gap: 5px;
+  }
+
+  .blizzard-title {
+    font-size: 24px;
+  }
+
+  .blizzard-lead {
+    font-size: 16px;
+  }
+
+  .blizzard-rewards {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .blizzard-pool {
+    padding: 5px;
+    gap: 3px;
+  }
+
+  .blizzard-boss {
+    padding: 3px 2px 2px;
+  }
+
+  .blizzard-boss-face,
+  .blizzard-boss-face img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .blizzard-boss b {
+    font-size: 13px;
+  }
+
+  .blizzard-tip {
+    font-size: 14px;
+  }
+}
+
+/* A phone held upright: a reward a row, so its name fits. */
+@media (max-width: 520px) {
+  .blizzard-rewards {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  /* The longest names (Abomasnow, Mamoswine, Baxcalibur) whole under their faces. */
+  .blizzard-pool {
+    padding: 6px 5px;
+  }
+
+  .blizzard-bosses {
+    gap: 3px;
+  }
+
+  .blizzard-boss {
+    padding: 4px 0 3px;
+  }
+
+  .blizzard-boss b {
+    font-size: 12px;
+    letter-spacing: -0.2px;
+  }
+}
+
+/* A narrow phone: smaller faces so five still fit a row. */
+@media (max-width: 380px) {
+  .blizzard-boss-face,
+  .blizzard-boss-face img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .blizzard-boss b {
+    font-size: 12px;
+  }
+}
+
+/* ---------- The second lap (the ten in Nightmare runs): the switch between the laps' pages, and its page in Nightmare's colors ---------- */
+
+.blizzard-laps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-right: 30px;
+  overflow: hidden;
+  background: #16284a;
+  border: 2px solid #0c1830;
+  border-radius: 6px;
+}
+
+.blizzard-lap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 3px 6px;
+  font-family: var(--title);
+  font-size: 18px;
+  line-height: 1;
+  color: #a8c0e8;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.blizzard-lap.on {
+  color: #0c1830;
+  background: linear-gradient(#e8f8ff 0 50%, #a8dcf8 50% 100%);
+}
+
+.blizzard-lap.nightmare.on {
+  color: #fff;
+  background: linear-gradient(#7a34a8 0 50%, #5a2484 50% 100%);
+  text-shadow: 1px 1px 0 #2a0c40;
+}
+
+.blizzard-lap .difficulty-tag {
+  align-self: center;
+  padding: 2px 5px 1px;
+  font-size: 13px;
+  text-shadow: none;
+}
+
+.blizzard-lap.nightmare.on .difficulty-tag {
+  color: #5a2484;
+  background: #f0d8ff;
+}
+
+/* The second lap's page: the same night of snow, gone violet. */
+.lap-nightmare .blizzard-count {
+  color: color-mix(in srgb, #8a34c0 var(--dk-lift, 100%), #fff);
+}
+
+.lap-nightmare .blizzard-bar {
+  background: #2a1444;
+  border-color: #180828;
+}
+
+.lap-nightmare .blizzard-bar > span {
+  background: linear-gradient(#f0d0ff 0 50%, #b868f0 50% 100%);
+}
+
+.lap-nightmare .blizzard-pool {
+  background: #2a1444;
+  border-color: #180828;
+}
+
+.lap-nightmare .blizzard-pool .blizzard-section {
+  color: #dcb8f8;
+}
+
+.lap-nightmare .blizzard-boss {
+  background: #1c0c30;
+  border-color: #4c2a78;
+}
+
+.lap-nightmare .blizzard-boss.hunted {
+  background: #7a34a8;
+  border-color: #f0d8ff;
+}
+
+/* Its ten were met on the first lap: a face waiting in the dark, not a shadow with a question mark. */
+.blizzard-boss.known .blizzard-boss-face img {
+  filter: grayscale(0.85) brightness(0.6);
+}
+
+.blizzard-boss.known .blizzard-boss-face::after {
+  content: none;
+}
+
+.blizzard-boss.known b {
+  color: #b89cd8;
+}
+
+.lap-nightmare .blizzard-reward {
+  border-color: #c8a8e8;
+}
+
+.lap-nightmare .blizzard-reward.ready {
+  border-color: #e09020;
+}
+
+.lap-nightmare .blizzard-reward.done {
+  border-color: #78b868;
+}
+
+/*
+ * Two columns with the switch: over the words on a wide screen; on a phone lying down the words' column has no row to
+ * spare (its rewards would slide under the fold), so it goes over the checklist, which has.
+ */
+@media (min-width: 760px) and (min-height: 521px) {
+  .blizzard-body.laps {
+    display: grid;
+    grid-template: 'laps list' auto 'side list' 1fr / 300px minmax(0, 1fr);
+    gap: 8px 16px;
+    align-items: start;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .blizzard-body.laps {
+    display: grid;
+    grid-template: 'side laps' auto 'side list' 1fr / 38% minmax(0, 1fr);
+    gap: 5px 12px;
+    align-items: start;
+  }
+
+  .blizzard-lap {
+    min-height: 28px;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 760px) and (min-height: 521px), (orientation: landscape) and (max-height: 520px) {
+  .blizzard-body.laps > .blizzard-laps {
+    grid-area: laps;
+    margin-right: 0;
+  }
+
+  .blizzard-body.laps > .blizzard-side {
+    grid-area: side;
+  }
+
+  .blizzard-body.laps > .blizzard-list {
+    grid-area: list;
+  }
+}
+
+@media (max-width: 380px) {
+  .blizzard-lap {
+    font-size: 16px;
+  }
+}

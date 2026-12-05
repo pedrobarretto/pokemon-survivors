@@ -13,6 +13,8 @@
  * to walk up to and press E or tap: a portal, a board, a counter.
  */
 
+import { CHALET_LOT, CHALET_ROOM } from './chaletRoom'
+
 export type Rect = { x: number; y: number; w: number; h: number }
 
 export type Point = { x: number; y: number }
@@ -43,9 +45,16 @@ export type SpotKind =
   | 'poster'
   /** The stairs down to the Rocket Hideout the poster's switch opens (`CORNER_STAIRS`): the screen's own, never in a room's `spots`. */
   | 'hideoutStairs'
+  /** Natal's community tree on the plaza (`data/realmNatal.ts`): the screen's own while the winter is up, never in a room's `spots`. */
+  | 'natalTree'
+  /** Natal 2026's Chalé do Delibird (`data/chaletRoom.ts`): a present (`id`: its box), an easter egg (`id`), Delibird, and his sack (the event's presents, the currency: the Presentes de Natal sheet). */
+  | 'present'
+  | 'chaletEgg'
+  | 'chaletHost'
+  | 'chaletSack'
 
 /** The town's rooms (their shapes are `REALM_ROOMS`). */
-export const TOWN_ROOMS = ['plaza', 'pier', 'cafe', 'trail', 'arcade', 'gameCorner'] as const
+export const TOWN_ROOMS = ['plaza', 'pier', 'cafe', 'trail', 'arcade', 'gameCorner', 'chalet'] as const
 
 export type TownRoomId = (typeof TOWN_ROOMS)[number]
 
@@ -106,8 +115,8 @@ const post = (x: number, y: number) => oval(x, y - 1, 5, 3)
  * The town, matching its art (`render/realmLayout.ts`, where each piece
  * stands; `render/realmLayout.test.ts` holds the two together). The plaza is
  * where every trainer lands: the co-op portal on the west and the Arena's on
- * the east, the board (today's Desafio, the Festival, events) by the café,
- * whose door is the café's, and the roads west to the trail and east to the
+ * the east, the board (today's Desafio, the Festival, events) on the north-west,
+ * the café on the north, whose door is the café's, and the roads west to the trail and east to the
  * pier. The pier has the lagoon Water types swim in (it doesn't block: the
  * others wade), a bench and, off the boardwalk's end, a fishing platform with
  * two fishing spots; the sea around it does block. The café has its
@@ -166,7 +175,7 @@ export const REALM_ROOMS = {
       rect(272, 108, 40, 14),
       rect(331, 112, 14, 10),
       rect(352, 108, 34, 14),
-      rect(170, 100, 52, 12),
+      rect(78, 102, 52, 12),
       // The Rocket Game Corner's building on the north-east, its double door the way in.
       rect(412, 62, 116, 50),
       rect(414, 108, 44, 12),
@@ -184,7 +193,7 @@ export const REALM_ROOMS = {
       oval(436, 390, 40, 20),
       post(28, 236),
       post(612, 236),
-      ...[trunk(40, 104), trunk(92, 64), shrub(128, 120), trunk(600, 104), trunk(560, 58), trunk(44, 400), trunk(36, 470), shrub(92, 462)],
+      ...[trunk(40, 104), trunk(92, 64), trunk(600, 104), trunk(560, 58), trunk(44, 400), trunk(36, 470), shrub(92, 462)],
       ...[trunk(600, 404), trunk(604, 474), shrub(548, 466)],
     ],
     doors: [
@@ -192,11 +201,13 @@ export const REALM_ROOMS = {
       { at: { x: 630, y: 236, w: 10, h: 40 }, to: 'pier', spawn: { x: 40, y: 256 } },
       { at: { x: 308, y: 108, w: 26, h: 10 }, to: 'cafe', spawn: { x: 200, y: 272 } },
       { at: { x: 458, y: 112, w: 24, h: 8 }, to: 'gameCorner', spawn: { x: 220, y: 290 }, sign: { x: 452, y: 86 } },
+      // Natal 2026's chalet, on the lot west of the café: there only on the room's days (`ROOM_DAYS`).
+      { at: CHALET_LOT.door, to: 'chalet', spawn: CHALET_LOT.landing, sign: CHALET_LOT.sign },
     ],
     spots: [
       { kind: 'coopPortal', at: { x: 150, y: 252 }, reach: 28 },
       { kind: 'arenaPortal', at: { x: 490, y: 252 }, reach: 28 },
-      { kind: 'board', at: { x: 196, y: 128 }, reach: 24 },
+      { kind: 'board', at: { x: 104, y: 130 }, reach: 24 },
       { kind: 'bench', at: { x: 172, y: 314 }, reach: 20, seats: benchSeats(172, 300) },
       { kind: 'bench', at: { x: 468, y: 314 }, reach: 20, seats: benchSeats(468, 300, true) },
     ],
@@ -275,8 +286,8 @@ export const REALM_ROOMS = {
       { kind: 'gameTable', at: { x: 110, y: 280 }, reach: 26, id: 'cafe-1', games: ['fourInRow', 'typeDuel'] },
       { kind: 'gameTable', at: { x: 290, y: 280 }, reach: 26, id: 'cafe-2', games: ['fourInRow', 'typeDuel'] },
       // The round tables of four (the open tables, `TableRules.open`): 2 to 4 trainers, bots in the empty seats, one on each side.
-      { kind: 'gameTable', at: { x: 150, y: 228 }, reach: 30, id: 'cafe-3', games: ['ludo', 'unown'] },
-      { kind: 'gameTable', at: { x: 250, y: 228 }, reach: 30, id: 'cafe-4', games: ['unown', 'ludo'] },
+      { kind: 'gameTable', at: { x: 150, y: 228 }, reach: 30, id: 'cafe-3', games: ['ludo', 'unown', 'snowFight'] },
+      { kind: 'gameTable', at: { x: 250, y: 228 }, reach: 30, id: 'cafe-4', games: ['unown', 'ludo', 'snowFight'] },
     ],
   },
   trail: {
@@ -397,10 +408,32 @@ export const REALM_ROOMS = {
       }),
     ],
   },
+  chalet: CHALET_ROOM,
 } as const satisfies Record<TownRoomId, TownRoom>
 
 /** Where every trainer lands in a city. */
 export const LANDING: TownRoomId = 'plaza'
+
+/**
+ * Rooms that only exist on some days (Brasília days, each included): outside
+ * them the room takes no one and the doors to it aren't there, on the relay
+ * as on the game. Natal 2026's chalet: from the opening through the grace
+ * (`CHRISTMAS.from` and `.grace` in `data/christmas.ts`, repeated here because
+ * this file imports no game data; `chaletRoom.test.ts` holds the two together).
+ */
+export const ROOM_DAYS: Partial<Record<TownRoomId, { from: string; to: string }>> = { chalet: { from: '2026-12-12', to: '2027-01-04' } }
+
+/** The Brasília day (`YYYY-MM-DD`) at `ms` of the UTC clock: Brasília keeps UTC-3 all year. */
+export const brasiliaDayAt = (ms: number) => new Date(ms - 3 * 3_600_000).toISOString().slice(0, 10)
+
+/** Whether `room` exists on `day` (a Brasília day key): always, but for the rooms of `ROOM_DAYS` outside their days. */
+export const roomOpen = (room: string, day: string) => {
+  const days = isTownRoomId(room) ? ROOM_DAYS[room] : undefined
+  return days === undefined || (day >= days.from && day <= days.to)
+}
+
+/** A room's doors on `day`: those whose room exists then. */
+export const openDoors = (room: TownRoomId, day: string): readonly Door[] => REALM_ROOMS[room].doors.filter((d) => roomOpen(d.to, day))
 
 /**
  * How many trainers a room holds: a town room `town`, a secret base `base`
@@ -409,8 +442,11 @@ export const LANDING: TownRoomId = 'plaza'
  */
 export const ROOM_CAP = { town: 20, base: 8 } as const
 
-/** A room's cap (`ROOM_CAP`), or null for the landing. */
-export const roomCap = (room: string): number | null => (room.startsWith('base:') ? ROOM_CAP.base : room === LANDING ? null : ROOM_CAP.town)
+/** Town rooms with no cap of their own, like the landing: the chalet, where everyone goes for the day's present. */
+const UNCAPPED: readonly string[] = ['chalet']
+
+/** A room's cap (`ROOM_CAP`), or null for the landing and the uncapped rooms. */
+export const roomCap = (room: string): number | null => (room.startsWith('base:') ? ROOM_CAP.base : room === LANDING || UNCAPPED.includes(room) ? null : ROOM_CAP.town)
 
 /**
  * A secret base's interior as a grid (`data/secretBases.ts` places furniture

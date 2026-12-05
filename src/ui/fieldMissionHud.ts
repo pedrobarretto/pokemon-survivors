@@ -3,6 +3,7 @@ import { FIELD_TUNING } from '../game/fieldMissionRules'
 import { liveMission } from '../game/fieldMissions'
 import type { Game } from '../game/types'
 import { t } from '../i18n'
+import { runWords } from '../i18n/natal/runs'
 import { h, setText } from './dom'
 
 type Pill = { text: string; urgent: boolean } | null
@@ -22,9 +23,12 @@ const pillFor = (g: Game): Pill => {
       return { text: s.inside ? f.hudDefend(hold) : f.hudAway(hold), urgent: !s.inside }
     }
     case 'collect':
-      return { text: f.hudCollect(ev.state.got, ev.state.balls.length, clock), urgent: left < 10 }
-    case 'escort':
-      return { text: ev.state.following ? f.hudEscort(clock) : f.hudFind(clock), urgent: left < 10 }
+      return { text: (g.christmas ? runWords().hudChimneys : f.hudCollect)(ev.state.got, ev.state.balls.length, clock), urgent: left < 10 }
+    case 'escort': {
+      // A Christmas run's escort is Stantler's stuck sled.
+      const n = g.christmas ? runWords() : null
+      return { text: ev.state.following ? (n?.hudSled ?? f.hudEscort)(clock) : (n?.hudSledFind ?? f.hudFind)(clock), urgent: left < 10 }
+    }
   }
 }
 

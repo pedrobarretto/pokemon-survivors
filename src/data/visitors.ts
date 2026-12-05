@@ -1,5 +1,8 @@
 import type { EggTier } from '../game/eggs'
 import type { GiftContent } from '../game/gifts'
+import type { BagItem } from './shop'
+import { CHRISTMAS } from './christmas'
+import { XMAS_ECONOMY } from './christmasEconomy'
 import { HALLOWEEN } from './halloween'
 import type { PokeType } from './types'
 
@@ -81,11 +84,16 @@ export const TYCOON_REWARDS = [
 ] as const satisfies readonly GiftContent[]
 
 /**
- * What a stall sells, by key: an egg of `egg`'s tier at `price`, paid in ₽
- * (`coins`) or in the Noite das Bruxas' candies (`candies`, from the jar's
- * spendable side, `candiesLeft`). No stock: as many as the incubator takes.
+ * What a stall sells, by key, each at `price` paid in ₽ (`coins`), in the
+ * Noite das Bruxas' candies (`candies`, from the jar's spendable side,
+ * `candiesLeft`) or in Natal's presents (`presents`, `presentsLeft`): an egg
+ * of `egg`'s tier (no stock: as many as the incubator takes), a Quick
+ * Incubator (`quick`, no stock either) or a Bag item (`bag`, `stock` a
+ * Brasília day per save).
  */
-type StallGoods = Readonly<Record<string, { egg: EggTier; price: number; pay: 'coins' | 'candies' }>>
+export type StallGoodDef = { price: number; pay: 'coins' | 'candies' | 'presents' } & ({ egg: EggTier } | { quick: true } | { bag: BagItem; stock: number })
+
+type StallGoods = Readonly<Record<string, StallGoodDef>>
 
 /**
  * Seasonal stalls: during an event's Brasília days (`from` to `to`, both
@@ -108,8 +116,27 @@ export const STALLS = {
     art: 'stall-duskull',
     goods: { hauntedEgg: { egg: 'haunted', price: 6_000, pay: 'coins' }, hauntedEggCandies: { egg: 'haunted', price: 1_000, pay: 'candies' } },
   },
-  /** Christmas: Delibird Presentes (a talk for now, no shop). */
-  christmas: { from: '2026-12-15', to: '2026-12-31', dex: 225, name: 'Delibird', art: 'stall-delibird', goods: {} },
+  /**
+   * Natal: Delibird's stall, on the plaza from the event's opening through its grace (`CHRISTMAS`), where the presents a
+   * run brings are spent (`XMAS_ECONOMY.stall`): the Ovo de Natal, the only way to its four winter families (`HATCHLINGS`
+   * with `egg: 'christmas'`), for ₽ or for presents, as many as the incubator takes; Quick Incubators with no stock (a
+   * keen player always has something to spend on) and a few Bag items a day. Furniture for presents is `STALL_FURNITURE`.
+   */
+  christmas: {
+    from: CHRISTMAS.from,
+    to: CHRISTMAS.grace,
+    dex: 225,
+    name: 'Delibird',
+    art: 'stall-delibird',
+    goods: {
+      christmasEgg: { egg: 'christmas', price: XMAS_ECONOMY.stall.egg.coins, pay: 'coins' },
+      christmasEggPresents: { egg: 'christmas', price: XMAS_ECONOMY.stall.egg.presents, pay: 'presents' },
+      quickPresents: { quick: true, price: XMAS_ECONOMY.stall.quick, pay: 'presents' },
+      lurePresents: { bag: 'lure', price: XMAS_ECONOMY.stall.bag.lure.presents, stock: XMAS_ECONOMY.stall.bag.lure.stock, pay: 'presents' },
+      rareCandyPresents: { bag: 'rareCandy', price: XMAS_ECONOMY.stall.bag.rareCandy.presents, stock: XMAS_ECONOMY.stall.bag.rareCandy.stock, pay: 'presents' },
+      luckyEggPresents: { bag: 'luckyEgg', price: XMAS_ECONOMY.stall.bag.luckyEgg.presents, stock: XMAS_ECONOMY.stall.bag.luckyEgg.stock, pay: 'presents' },
+    },
+  },
 } as const satisfies Record<string, { from: string; to: string; dex: number; name: string; art: string; goods: StallGoods }>
 
 export type StallId = keyof typeof STALLS

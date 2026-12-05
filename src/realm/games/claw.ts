@@ -1,4 +1,4 @@
-import { plushForm, plushPiece, type PlushFamily } from '../../data/plushes'
+import { plushDress, plushForm, plushPiece, type PlushFamily } from '../../data/plushes'
 import { playSfx } from '../../engine/audio'
 import { formatPokeDollars, t } from '../../i18n'
 import type { ClawDropped, ClawPlay, ClawState } from '../../net/realmApi'
@@ -457,7 +457,7 @@ const start = (ctx: SoloCtx): GameRun => {
   const drawPlush = (g: CanvasRenderingContext2D, i: number, x: number, y: number) => {
     const f = familyAt(i)
     if (!f) return
-    const art = plushArt(plushForm(f).dex, PLUSH_W)
+    const art = plushArt(plushForm(f).dex, PLUSH_W, plushDress(f))
     if (art) g.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height))
   }
 

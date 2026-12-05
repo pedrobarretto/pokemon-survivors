@@ -44,6 +44,13 @@ export const EGG_TIERS = {
   kecleon: { steps: 4000, refund: 2500, even: true },
   /** The loyalty card's 100-stamp gift (`LOYALTY`): a Kecleon Egg whose hatch is always shiny. */
   kecleonShiny: { steps: 4000, refund: 2500, even: true, families: 'kecleon', shiny: true },
+  /**
+   * The Ovo de Natal: only Delibird's stall sells it, on Natal's days (`STALLS`
+   * in `data/visitors.ts`; the Saco do Delibird gives a couple too), and only
+   * its five winter families come out (Stantler, Vanillite, Eiscue,
+   * Chingling and Bonsly), at `even` odds, as the stall shows.
+   */
+  christmas: { steps: 3000, refund: 1500, even: true },
   /** The Fossil Egg: Old Amber dug up in the Underground, and only Aerodactyl, the amber's own fossil, comes out. */
   fossil: { steps: 3000, refund: 800, even: true },
   /**

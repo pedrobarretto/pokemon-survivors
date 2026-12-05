@@ -39,8 +39,11 @@ import type { SweepView } from '../realm/games/corner.rules'
  *   the API runs itself, `claimable`). The API
  *   prices it (`coinsFor`), caps it for the Brasília day (`capped`, kept per account and game), updates
  *   the game's stats (`GameStats`) and grants the trophies they reach (`trophiesEarned`, into
- *   `furniture_owned` with source `game`). `GameClaimed`; 400 for an outcome that doesn't fit the game,
- *   429 past the route's rate limit. The client adds `coins` to the wallet like a run's ₽.
+ *   `furniture_owned` with source `game`). `GameClaimed`; 400 for an outcome that doesn't fit the game
+ *   (`outcome`: past its bounds, or refused by its own check, `scoreFits`) or for an event's game outside its
+ *   days (`closed`, `gameOpen`), 429 past the route's rate limit. The client adds `coins` to the wallet like a
+ *   run's ₽. An event's game (Natal's Gelo Liso and Entrega Expressa) also answers `presents`: the event's
+ *   currency it paid under the game's own daily cap (`presentsFor`, `presentsCapped`), banked on the device.
  * - `GET /realm/dig` (auth): `DigState`, the Escavação as the player sees it (the open wall's view, never its layout). 403 `profile` without a @handle.
  * - `POST /realm/dig/start` (auth) `{ partner?, base? }`: a wall (`wallPrice`: free, or ₽ out of the stored save at revision `base`). `DigStarted`, with `{ save, revision }` when it spent; a wall open already comes back uncharged. 403 `cap`/`profile`/`banned`, 402 `funds`, 409 `nosave`/`stale`.
  * - `POST /realm/dig/hit` (auth) `{ id, seq, tool, cell }`: one hit, numbered from 1: `DigHitAnswer` (only the cells it opened and the crack). A number already answered gets its stored answer back. 409 `seq`/`empty`/`over`.
@@ -150,14 +153,14 @@ export type RealmBook = {
   day: string
 }
 
-/** One of the day's errands (`realm/errands.ts`): how far along, and whether its reward was collected. */
-export type ErrandView = { id: string; deed: string; target: number; reward: number; progress: number; claimed: boolean }
+/** One of the day's errands (`realm/errands.ts`): how far along, and whether its reward was collected. `presents`: an event's currency it pays too (Natal's). */
+export type ErrandView = { id: string; deed: string; target: number; reward: number; presents?: number; progress: number; claimed: boolean }
 
 /** `POST /realm/errands/claim` (auth) `{ id }`: collects a finished errand. */
 export type ErrandClaim = { id: string }
 
-/** ₽ paid (the day's bonus included when this was the last one, `ERRANDS_BONUS`), and the book as it stands. 409 `{ error: 'unfinished' | 'claimed' }`. */
-export type ErrandClaimed = { coins: number; book: RealmBook }
+/** ₽ paid (the day's bonus included when this was the last one, `ERRANDS_BONUS`), the presents an event's errand paid (Natal's; none from an API before them) and the book as it stands. 409 `{ error: 'unfinished' | 'claimed' }`. */
+export type ErrandClaimed = { coins: number; presents?: number; book: RealmBook }
 
 /**
  * What the game paid (₽ after the caps), what the account's mini games paid
@@ -165,8 +168,11 @@ export type ErrandClaimed = { coins: number; book: RealmBook }
  * earned (new furniture ids), when it earned any, the new furniture counts,
  * and the family it brought for the first time (a `HatchlingId`, on its way as a gift), if any.
  */
-/** `family`: a family the claim's feat brought, as a gift; `shiny`: a family's shiny a repeat of its feat brought (`REPEAT_SHINY`), as a gift. */
-export type GameClaimed = { coins: number; today: number; trophies: readonly FurnitureId[]; furniture: FurnitureCounts | null; family: string | null; shiny: string | null }
+/**
+ * `family`: a family the claim's feat brought, as a gift; `shiny`: a family's shiny a repeat of its feat brought (`REPEAT_SHINY`), as a gift;
+ * `presents`: Natal's presents an event's game paid under its own daily cap (`presentsFor`), which the client banks like the ₽ (absent from an API of before them).
+ */
+export type GameClaimed = { coins: number; today: number; trophies: readonly FurnitureId[]; furniture: FurnitureCounts | null; family: string | null; shiny: string | null; presents?: number }
 
 /** A credit in play: the seed that shakes the plushes and the week it was put in on. */
 export type ClawPlay = { id: string; seed: number; week: string }
@@ -204,6 +210,8 @@ export type SafariWanderer = { slot: number; family: HatchlingId }
 /** A session as its owner sees it. `turn`: how many actions the API has answered (what the next action sends). */
 export type SafariSession = {
   id: string
+  /** The Brasília day it started on, by the API's clock: who its pool held (Natal's winter visitors, `data/safari.ts`). */
+  day: string
   week: string
   habitat: SafariHabitat
   /** A regular session or a Concurso de Insetos entry. */
@@ -236,6 +244,8 @@ export type SafariContest = { open: boolean; left: number; best: number | null }
  * each habitat's Pokédex (the families caught there).
  */
 export type SafariState = {
+  /** Today's Brasília day by the API's clock: who's about and whose Pokédex it is (`winterStay`). */
+  day: string
   week: string
   habitat: SafariHabitat
   used: number

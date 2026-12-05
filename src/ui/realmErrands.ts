@@ -2,7 +2,10 @@ import { isStampId, type StampId } from '../data/realmStamps'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { createCanvas, context2d } from '../engine/pixelart'
+import { addPresents } from '../game/christmasSave'
 import { formatNumber, t } from '../i18n'
+import { linkWords } from '../i18n/natal/links'
+import { presentIconUrl } from '../natalIcons'
 import type { ErrandView, RealmBook } from '../net/realmApi'
 import { claimErrand, fetchBook, isFailure } from '../realm/api'
 import { ERRANDS_BONUS } from '../realm/errands'
@@ -10,15 +13,16 @@ import { coinIcon } from '../render/art'
 import { iconCanvas, stampArtReady, SHEET_ORDER } from '../render/stampArt'
 import { h } from './dom'
 import type { Screen } from './screens'
-import { depositPokeDollars } from './save'
+import { depositPokeDollars, updateSave } from './save'
 import { toast } from './toasts'
 import './realmBook.css'
 
 /**
  * The plaza's board (`board` spot): the day's three Recados
- * (`realm/errands.ts`) pinned up with how far along each is and its ₽, a
- * button to collect the finished ones (`claimErrand`: the ₽ lands like a
- * run's), and the town's notices it always showed.
+ * (`realm/errands.ts`) pinned up with how far along each is and its ₽ (and
+ * the presents a Recado de Natal pays), a button to collect the finished ones
+ * (`claimErrand`: the ₽ lands like a run's), and the town's notices it always
+ * showed.
  */
 
 type SheetCell = (typeof SHEET_ORDER)[number]
@@ -37,6 +41,10 @@ const ICON_OF: Readonly<Record<string, SheetCell>> = {
   say: 'hello',
   'emote:wave': 'hello',
   'emote:heart': 'fanMail',
+  'natal:tree': 'natalTree',
+  'natal:carol': 'natalCarol',
+  'natal:sleigh': 'natalSleigh',
+  'natal:room:chalet': 'natalGift',
 }
 
 export const errandIcon = (deed: string): SheetCell => ICON_OF[deed] ?? (deed.startsWith('room:') ? 'tourist' : 'errandRunner')
@@ -104,7 +112,10 @@ export const openErrandsBoard = (root: HTMLElement, input: Input, opts: ErrandsB
       h('div', { class: 'rboard-icon' }, iconCanvas(errandIcon(e.deed))),
       h('p', { class: 'rboard-task' }, errandText(e.deed, e.target)),
       e.target > 1 ? h('div', { class: 'rboard-pips', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': e.target, 'aria-valuenow': Math.min(e.progress, e.target) }, ...Array.from({ length: e.target }, (_, n) => h('i', { class: n < e.progress ? 'on' : '' }))) : null,
-      h('p', { class: 'rboard-pay' }, h('img', { src: coinIcon(1), alt: '' }), formatNumber(e.reward)),
+      // An event's Recado pays its presents beside the ₽ (Natal's): both in sight before it's done.
+      e.presents
+        ? h('p', { class: 'rboard-pay', 'aria-label': linkWords().errands.label(formatNumber(e.reward), formatNumber(e.presents)) }, h('img', { src: coinIcon(1), alt: '' }), formatNumber(e.reward), h('img', { class: 'rboard-pay-presents', src: presentIconUrl(), alt: '' }), linkWords().errands.pay(formatNumber(e.presents)))
+        : h('p', { class: 'rboard-pay' }, h('img', { src: coinIcon(1), alt: '' }), formatNumber(e.reward)),
       button,
     )
   }
@@ -133,8 +144,11 @@ export const openErrandsBoard = (root: HTMLElement, input: Input, opts: ErrandsB
     }
     book = res.book
     if (res.coins > 0) depositPokeDollars(res.coins)
+    // The presents the API paid with it go into the save's, as a run's and a mini game's do.
+    const presents = res.presents ?? 0
+    if (presents > 0) updateSave((save) => addPresents(save, presents))
     playSfx('buy')
-    toast(root, m().paid(formatNumber(res.coins)), 2400, 'realmErrands')
+    toast(root, presents > 0 ? linkWords().errands.paid(formatNumber(res.coins), formatNumber(presents)) : m().paid(formatNumber(res.coins)), 2400, 'realmErrands')
     render()
     opts.claimed?.(errandsReady(res.book), res.book.stamps.flatMap((s) => (!before.has(s.id) && isStampId(s.id) ? [s.id] : [])))
   }

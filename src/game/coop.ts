@@ -429,6 +429,8 @@ export type CoopPayout = {
   eggs: { tier: EggTier; steps: number }[]
   /** Their missions' and achievements' view of the run: their Pokémon, their kills, their share. */
   summary: RunSummary
+  /** Their share of the presents a Christmas run's team collected (`game/christmasRun.ts`), divided like the ₽. 0 in any other run. */
+  presents: number
 }
 
 /**
@@ -442,6 +444,8 @@ export const coopPayout = (g: Game, slot: number): CoopPayout => {
   const p = g.players[slot] ?? g.players[0]!
   const n = Math.max(1, g.coop?.joined ?? g.players.length)
   const coins = Math.floor(g.coins / n)
+  // A Christmas run's presents go into one sack for the team, shared out like the ₽.
+  const presents = g.christmas ? Math.floor(g.christmas.presents / n) : 0
   const steps = toSteps(p.walked)
   const eggs = g.eggs.found.map((e) => ({ tier: e.tier, steps: steps - toSteps(e.walked?.[p.slot] ?? e.at) }))
   const before = g.player
@@ -470,9 +474,12 @@ export const coopPayout = (g: Game, slot: number): CoopPayout => {
     legendWins: {},
     nightBosses: [],
     tms: [...t.tms],
+    presents,
+    // The Caça da Nevasca counts in co-op too: the team's winter bosses tick off everyone's checklist.
+    winterBosses: [...(g.christmas?.blizzard.beaten ?? [])],
   }
   const bonus = runBonus({ time: g.time, kills: p.record.kills + p.record.folded, victory: wonRun(g), greed: p.stats.greed, reaperDefeats: g.endless?.reaperDefeats })
-  return { coins, bonus, steps, eggs, summary }
+  return { coins, bonus, steps, eggs, summary, presents }
 }
 
 /*

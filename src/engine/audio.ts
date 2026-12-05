@@ -200,6 +200,26 @@ const SFX = {
   },
   /** A jack-o'-lantern's trick: a ghostly wail sliding down a minor arpeggio. */
   trick: () => [659, 622, 523, 415].forEach((f, i) => tone(f, f * 0.94, 0.22, 'triangle', 0.14, i * 0.12)),
+  /* Natal 2026: other fronts play these by name (`playSfx('giftOpen')`). */
+  /** A present picked up in a run: a small bell, two notes up, with a shake of sleigh bells. Played often, so short. */
+  giftPickup: () => {
+    tone(1047, 1047, 0.05, 'triangle', 0.12)
+    tone(1568, 1568, 0.11, 'triangle', 0.1, 0.045)
+    noise(0.04, 0.03, 0.045)
+  },
+  /** A present opened: the paper tearing, a run of sparkles up and a bright chime to land on. */
+  giftOpen: () => {
+    noise(0.16, 0.1)
+    ;[784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, f, 0.09, 'square', 0.08, 0.1 + i * 0.06))
+    ;[1568, 2093, 2637].forEach((f) => tone(f, f, 0.55, 'triangle', 0.08, 0.42))
+  },
+  /** The Christmas tree's bell: one struck bell ringing out, its overtones dying first. */
+  treeBell: () => {
+    tone(784, 784, 1.3, 'sine', 0.22)
+    tone(1568, 1568, 0.9, 'triangle', 0.07)
+    tone(2164, 2164, 0.5, 'sine', 0.06)
+    tone(4234, 4234, 0.22, 'sine', 0.03)
+  },
   denied: () => tone(160, 120, 0.16, 'square', 0.12),
   select: () => tone(660, 990, 0.08, 'square', 0.12),
   move: () => tone(440, 440, 0.04, 'square', 0.06),
@@ -839,6 +859,38 @@ const SFX = {
     ;[0.5, 0.56, 0.62, 0.68].forEach((d) => tone(1500, 500, 0.08, 'square', 0.05, d))
   },
   wish: () => [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone(f, f, 0.18, 'triangle', 0.06, i * 0.07)),
+  /** Delibird's sack empties (`game/winterKitASystem.ts`): sleigh bells shaking over a bright six-note peal. */
+  jingle: () => {
+    ;[0, 1, 2, 4, 5, 6].forEach((beat) => {
+      tone(1319, 1319, 0.1, 'triangle', 0.07, beat * 0.11)
+      tone(2637, 2637, 0.06, 'sine', 0.04, beat * 0.11)
+      noise(0.04, 0.03, beat * 0.11)
+    })
+    ;[0.055, 0.165, 0.275, 0.495, 0.605].forEach((d) => tone(3136, 3520, 0.04, 'sine', 0.025, d))
+  },
+  /** Iron Bundle's Quark Drive igniting (`game/winterKitCSystem.ts`): a turbine spinning up, three rising beeps and the thrusters' rush. */
+  quarkDrive: () => {
+    tone(110, 880, 0.34, 'sawtooth', 0.07)
+    tone(220, 1760, 0.34, 'square', 0.03)
+    ;[1047, 1319, 1760].forEach((f, i) => tone(f, f, 0.06, 'square', 0.06, 0.1 + i * 0.08))
+    noise(0.3, 0.08, 0.3)
+    tone(1760, 2093, 0.22, 'triangle', 0.06, 0.34)
+  },
+  /** Bonsly's Fake Tears (`game/winterKitDSystem.ts`): three wobbling sobs, each falling, the last one trailing off. */
+  fakeTears: () => {
+    ;[0, 0.13, 0.26].forEach((d, i) => {
+      tone(1175 - i * 60, 830 - i * 60, 0.1, 'triangle', 0.07, d)
+      tone(1245 - i * 60, 880 - i * 60, 0.1, 'sine', 0.03, d + 0.01)
+    })
+    tone(784, 523, 0.22, 'triangle', 0.05, 0.4)
+  },
+  /** Sudowoodo breaks its tree pose (`game/winterKitDSystem.ts`): a rustle of leaves, then a hard wooden crack with a low thump under it. */
+  treeWhack: () => {
+    noise(0.07, 0.05)
+    tone(520, 180, 0.07, 'square', 0.09, 0.05)
+    tone(150, 60, 0.16, 'triangle', 0.1, 0.05)
+    noise(0.1, 0.07, 0.06)
+  },
   /** Ancient Power raised every stat. */
   ancientBoost: () => {
     noise(0.25, 0.08)

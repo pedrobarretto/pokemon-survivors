@@ -152,12 +152,13 @@ export const lavaDepth = (layout: FloorPlan, x: number, y: number) => {
 export const onBridge = (layout: FloorPlan, x: number, y: number) =>
   !!layout.bridges?.some((b) => Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2)
 
-export type ArenaGround = 'land' | 'water' | 'lava'
+export type ArenaGround = 'land' | 'water' | 'lava' | 'ice'
 
 /** What the arena's ground is at (x, y). */
 export const arenaGround = (layout: FloorPlan, x: number, y: number): ArenaGround => {
   if (lavaDepth(layout, x, y) > 0 && !onBridge(layout, x, y)) return 'lava'
   if (layout.lavaFields?.some((s) => fits(s, x, y, 0)) && !layout.cool?.some((s) => fits(s, x, y, 0))) return 'lava'
   const wet = layout.shallow?.some((s) => fits(s, x, y, 0)) && !layout.islands?.some((s) => fits(s, x, y, 0))
-  return wet ? 'water' : 'land'
+  if (wet) return 'water'
+  return layout.ice?.some((s) => fits(s, x, y, 0)) ? 'ice' : 'land'
 }

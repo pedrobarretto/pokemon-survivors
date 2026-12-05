@@ -1,3 +1,4 @@
+import { iceScore } from '../../src/realm/games/iceSlide.rules'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { winsNeeded } from '../../src/game/capture'
 import type { BaseLayout } from '../../src/data/secretBases'
@@ -6,7 +7,7 @@ import { nextHour } from '../../src/data/realmEvents'
 import type { Deed } from '../../src/data/realmStamps'
 import { brasiliaDay } from '../../src/game/day'
 import type { GameClaim } from '../../src/net/realmApi'
-import { ERRANDS_BONUS, drawErrands } from '../../src/realm/errands'
+import { ERRANDS_BONUS, NATAL_ERRAND_PRESENTS, drawErrands } from '../../src/realm/errands'
 import type { Sql } from './db'
 import { realmStore } from './realm'
 import { ownTestDatabase } from './testDatabase'
@@ -168,6 +169,31 @@ describe.skipIf(!url)('Poké Realm (Postgres)', () => {
       expect(await realm.claim('u_ash', fished(100), 100, '2026-11-06')).toMatchObject({ ok: true, coins: 100, today: 100 })
     })
 
+    it("pays Natal's presents under each game's own cap of the day, and none outside the event", async () => {
+      const day = '2026-12-20'
+      const flown = (score: number): GameClaim => ({ game: 'delivery', outcome: { score }, ms: 62_000, feats: [] })
+      const solved: GameClaim = { game: 'iceSlide', outcome: { score: iceScore(9, 9, 30) }, ms: 40_000, feats: ['par'] }
+      const { perPlay, daily } = MINIGAMES.delivery.presents
+      const paid: number[] = []
+      for (let i = 0; i < 5; i++) {
+        const got = await realm.claim('u_ash', flown(3000), 200, day)
+        if (got.ok) paid.push(got.presents)
+      }
+      // Whole rounds' worth until the cap, then what's left of it, then nothing.
+      expect(paid).toEqual([perPlay, perPlay, daily - perPlay * 2, 0, 0])
+      const [row] = await sql<{ presents: number; plays: number }[]>`select presents, plays from realm_game_days where user_id = 'u_ash' and game = 'delivery' and day = ${day}::date`
+      expect(row).toEqual({ presents: daily, plays: 5 })
+      // Gelo Liso's cap is its own: the day's solve pays once, and its minimum brings the trophy.
+      expect(await realm.claim('u_ash', solved, 200, day)).toMatchObject({ ok: true, presents: MINIGAMES.iceSlide.presents.daily, trophies: ['iceSlideTrophy'] })
+      expect(await realm.claim('u_ash', solved, 200, day)).toMatchObject({ ok: true, presents: 0, trophies: [] })
+      // Another account has its own caps; a new day pays again.
+      expect(await realm.claim('u_misty', flown(3000), 200, day)).toMatchObject({ ok: true, presents: perPlay })
+      expect(await realm.claim('u_ash', flown(3000), 200, '2026-12-21')).toMatchObject({ ok: true, presents: perPlay })
+      // In the grace the games still pay ₽, never presents; a game of every day never pays them.
+      expect(await realm.claim('u_ash', flown(3000), 200, '2026-12-30')).toMatchObject({ ok: true, coins: 200, presents: 0 })
+      expect(await realm.claim('u_ash', fished(200), 200, day)).toMatchObject({ ok: true, presents: 0 })
+    })
+
     it('caps every game together at the day\'s total', async () => {
       await sql`insert into realm_game_days (user_id, day, game, paid) values ('u_ash', ${DAY}::date, 'berryCatch', ${MINIGAME_DAILY - 30})`
       expect(await realm.claim('u_ash', fished(200), 200, DAY)).toMatchObject({ ok: true, coins: 30, today: MINIGAME_DAILY })
@@ -186,6 +212,27 @@ describe.skipIf(!url)('Poké Realm (Postgres)', () => {
       // The best score's plaque.
       expect(await realm.claim('u_ash', fished(520), 250, DAY)).toMatchObject({ ok: true, trophies: ['goldenMagikarpPlaque'] })
       expect((await realm.me('u_ash')).ok && (await realm.me('u_ash'))).toMatchObject({ furniture: { shinyGyaradosTrophy: 1, goldenMagikarpPlaque: 1 } })
+    })
+
+    it('pays Natal’s presents for the Guerra de Neve under its own daily cap, and none in the grace', async () => {
+      const XMAS = '2026-12-12'
+      const fought = (result: 'win' | 'loss', vs: 'human' | 'bot', feats: string[] = []): GameClaim => ({ game: 'snowFight', outcome: { result, vs }, ms: 60_000, feats })
+      const pay = MINIGAMES.snowFight.presents
+      expect(await realm.claim('u_ash', fought('win', 'human'), MINIGAMES.snowFight.pay.win, XMAS)).toMatchObject({ ok: true, coins: MINIGAMES.snowFight.pay.win, presents: pay.win })
+      expect(await realm.claim('u_ash', fought('loss', 'bot'), 12, XMAS)).toMatchObject({ ok: true, presents: Math.floor(pay.loss / 2) })
+      let got = pay.win + Math.floor(pay.loss / 2)
+      for (let i = 0; i < 6; i++) {
+        const claimed = await realm.claim('u_ash', fought('win', 'human'), 0, XMAS)
+        if (claimed.ok) got += claimed.presents
+      }
+      expect(got).toBe(pay.daily)
+      const [row] = await sql<{ presents: number; plays: number }[]>`select presents, plays from realm_game_days where user_id = 'u_ash' and game = 'snowFight' and day = ${XMAS}::date`
+      expect(row).toEqual({ presents: pay.daily, plays: 8 })
+      // The next day's cap is its own; a game that pays no presents answers none.
+      expect(await realm.claim('u_ash', fought('win', 'human', ['untouched']), 0, '2026-12-13')).toMatchObject({ ok: true, presents: pay.win, trophies: ['snowFightPennant'] })
+      expect(await realm.claim('u_ash', fished(100), 100, XMAS)).toMatchObject({ ok: true, presents: 0 })
+      // In the grace the game still pays ₽, and no presents (the route refuses the claim of a game outside its days, `gameOpen`).
+      expect(await realm.claim('u_misty', fought('win', 'human'), 120, '2026-12-30')).toMatchObject({ ok: true, coins: 120, presents: 0 })
     })
 
     it('refuses an account without a handle, and one kept out of the realm', async () => {
@@ -297,6 +344,22 @@ describe.skipIf(!url)('Poké Realm (Postgres)', () => {
       const three = await realm.claimErrand('u_ash', list[2]!.id)
       expect(three).toMatchObject({ ok: true, coins: list[2]!.reward + ERRANDS_BONUS, book: { errands: [{ claimed: true }, { claimed: true }, { claimed: true }] } })
       expect(await realm.claimErrand('u_ash', 'not-today:1')).toEqual({ ok: false, error: 'unfinished' })
+    })
+
+    it("pays a Recado de Natal's presents with its ₽, by the day's own draw, and none outside the event", async () => {
+      const natalDay = '2026-12-20'
+      const natal = realmStore(sql, { now: () => new Date(`${natalDay}T15:00:00Z`) })
+      const job = drawErrands(natalDay)[1]!
+      expect(job.presents).toBe(NATAL_ERRAND_PRESENTS)
+      await natal.deeds(Array.from({ length: job.target }, () => ({ userId: 'u_ash', deed: job.deed })))
+      const book = await natal.book('u_ash')
+      expect(book.ok && book.book.errands[1]).toMatchObject({ id: job.id, presents: NATAL_ERRAND_PRESENTS })
+      expect(await natal.claimErrand('u_ash', job.id)).toMatchObject({ ok: true, coins: job.reward, presents: NATAL_ERRAND_PRESENTS })
+      expect(await natal.claimErrand('u_ash', job.id)).toEqual({ ok: false, error: 'claimed' })
+      // A day of the year: no errand pays presents.
+      expect(drawErrands(day).every((e) => e.presents === undefined)).toBe(true)
+      await finish('u_ash', 0)
+      expect(await realm.claimErrand('u_ash', drawErrands(day)[0]!.id)).toMatchObject({ ok: true, presents: 0 })
     })
 
     it('pays one claim of an errand asked for many times at once', async () => {

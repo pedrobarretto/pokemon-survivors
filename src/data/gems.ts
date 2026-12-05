@@ -53,7 +53,7 @@ export const oncePack = (id: GemPackId) => {
 }
 
 /** A promotion's name, for its words (`gems.promo.names` in i18n). A new kind of date is a member here and a name in every language. */
-export type GemPromoName = 'blackFriday'
+export type GemPromoName = 'blackFriday' | 'christmas'
 
 /**
  * A window of extra gems on the packs bought with money: `from` to `to`
@@ -65,7 +65,11 @@ export type GemPromoName = 'blackFriday'
 export type GemPromo = { id: string; name: GemPromoName; from: string; to: string; extra: number; welcome?: true }
 
 /** The promotions, in date order and never overlapping. Natal or any later date is one more entry. */
-export const GEM_PROMOS = [{ id: 'blackFriday2026', name: 'blackFriday', from: '2026-11-27', to: '2026-11-30', extra: 50 }] as const satisfies readonly GemPromo[]
+export const GEM_PROMOS = [
+  { id: 'blackFriday2026', name: 'blackFriday', from: '2026-11-27', to: '2026-11-30', extra: 50 },
+  // Natal 2026's second week through Christmas Day (`CHRISTMAS.phases` in `data/christmas.ts`).
+  { id: 'christmas2026', name: 'christmas', from: '2026-12-19', to: '2026-12-25', extra: 30 },
+] as const satisfies readonly GemPromo[]
 
 /** The promotion running on Brasília `day` (`YYYY-MM-DD`), or null. */
 export const promoOf = (day: string): GemPromo | null => GEM_PROMOS.find((p) => p.from <= day && day <= p.to) ?? null

@@ -2,9 +2,10 @@ import { ENEMIES } from './data/enemies'
 import { RADIO_TRACKS } from './data/radio'
 import type { ThemeId } from './data/music'
 import { currentTheme, loopSeconds, loopsPlayed } from './engine/music'
+import { brasiliaDay } from './game/day'
 import { dexStatus } from './game/dex'
-import { hear, isUnlocked, NO_RADIO, nowPlaying, parseRadio, radioTheme, skip, trackDone, type MusicPlace, type RadioState } from './radioRules'
-import { loadSave } from './ui/save'
+import { hear, hearInSeason, isUnlocked, NO_RADIO, nowPlaying, parseRadio, radioTheme, skip, trackDone, type MusicPlace, type RadioState } from './radioRules'
+import { loadSave, today } from './ui/save'
 
 /**
  * The Rádio's state on this device (`ps:radio`, rules in `radioRules.ts`, the
@@ -32,6 +33,8 @@ let allOpen = false
 let sounding: ThemeId | null = null
 /** Loops already counted against the track playing (repeat one keeps the same theme sounding). */
 let loopBase = 0
+/** The radio's track last checked against its season (`hearInSeason`), so the day is read once per track, not per frame. */
+let seasoned: ThemeId | null = null
 const listeners = new Set<() => void>()
 
 export const radio = (): RadioState => state
@@ -64,10 +67,10 @@ export const unlockAllTracks = () => {
   for (const l of listeners) l()
 }
 
-/** What opens tracks now: this device's `heard` and the save's Pokédex. */
+/** What opens tracks now: this device's `heard`, the save's Pokédex and the day (Brasília, on the missions' clock). */
 export const radioUnlocks = () => {
   const dex = loadSave().dex
-  return { heard: state.heard, seen: (n: number) => dexStatus(dex, n).seen, dexOf: (id: keyof typeof ENEMIES) => ENEMIES[id].dex, all: allOpen }
+  return { heard: state.heard, seen: (n: number) => dexStatus(dex, n).seen, dexOf: (id: keyof typeof ENEMIES) => ENEMIES[id].dex, day: brasiliaDay(today()), all: allOpen }
 }
 
 /** The tracks open now, in the catalog's order. */
@@ -88,6 +91,12 @@ export const radioOver = (auto: ThemeId | null, place: MusicPlace): ThemeId | nu
   const theme = radioTheme(state, place)
   sounding = theme
   if (theme && currentTheme() === theme) {
+    // An event's track played on the radio on its days is heard too, and so kept.
+    if (seasoned !== theme) {
+      seasoned = theme
+      const kept = hearInSeason(state, theme, brasiliaDay(today()))
+      if (kept !== state) setRadio(kept)
+    }
     const loops = loopsPlayed()
     // The theme restarted under the radio (after a fight, say): its loops count from there.
     if (loops < loopBase) loopBase = 0

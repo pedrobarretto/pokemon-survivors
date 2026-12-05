@@ -8,6 +8,7 @@ import type { Prop } from '../game/props'
 import type { Game } from '../game/types'
 import { art, itemArt, lazy } from './art'
 import { drawJack } from './halloweenArt'
+import { drawSnowman } from './christmasRunArt'
 import { localPlayer } from '../game/players'
 import { detail } from './quality'
 
@@ -159,6 +160,8 @@ const drawProp = (ctx: Ctx, prop: Prop, t: number, skin: Sheeted<PropSkin>) => {
     }
     case 'pumpkin':
       return drawJack(ctx, x, prop.y, prop.id, t)
+    case 'snowman':
+      return drawSnowman(ctx, x, prop.y, prop.id, t)
   }
 }
 

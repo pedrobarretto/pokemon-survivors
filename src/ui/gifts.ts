@@ -5,13 +5,26 @@ import { ULTRA_SHINY } from '../game/ultraGifts'
 import type { CosmogLegend } from '../game/legendPaths'
 import { BAG_ITEMS, EVO_ITEMS } from '../data/shop'
 import { giftInbox, nextGift, openGift } from '../account'
+import { isCosmeticId, slotOf } from '../data/cosmetics'
+import { gemsSignedIn } from '../gems'
+import { chaletWords } from '../i18n/natal/chalet'
+import { xmasLookWords } from '../i18n/natal/cosmetics'
+import { quickIcon } from '../render/chaletIcons'
+import { slotIconUrl } from '../render/gemArt'
+import { loadWearables, wearableIcon } from '../render/wearables'
+import { xmasIconUrl } from '../render/xmasIcons'
+import { isWearableId } from '../data/wearables'
+import { itemName } from './gemBits'
 import { playCry, playSfx } from '../engine/audio'
 import { blitEllipse, context2d } from '../engine/pixelart'
 import type { Input } from '../engine/input'
 import type { Hatch } from '../game/eggs'
 import type { Gift, StyleRef } from '../game/gifts'
 import { companionForm } from '../game/supporters'
-import { formatDay, formatPokeDollars, formatPokeDollarsShort, t } from '../i18n'
+import { supportWords } from '../i18n/natal/apoiadores'
+import { bossWords } from '../i18n/natal/bosses'
+import { economyWords } from '../i18n/natal/economy'
+import { formatDay, formatNumber, formatPokeDollars, formatPokeDollarsShort, t } from '../i18n'
 import { bagIcon, coinIcon, eggIcon, giftIcon, itemArt, medalIcon, ribbonIcon, sparkleIcon } from '../render/art'
 import { manaphyEggIcon } from '../render/manaphyEggArt'
 import { styleThumb } from '../render/card'
@@ -76,6 +89,13 @@ export const contentLine = (gift: Pick<Gift, 'content'>): { src: string; text: s
       return { src: portraitUrl(HATCHLINGS[c.family].line[0].dex), text: t().rocket.gifts.shadow(HATCHLINGS[c.family].name) }
     case 'reshadow':
       return { src: portraitUrl(PLAYABLE[c.id].line[0].dex), text: t().rocket.gifts.reshadow(PLAYABLE[c.id].name) }
+    case 'cosmetic':
+      // A gem shop look: its icon (its slot's until `reveal` draws a worn one itself) and its name (an id this build's catalog lacks reads as a look, unnamed).
+      return isCosmeticId(c.id) ? { src: xmasIconUrl(c.id) ?? slotIconUrl(slotOf(c.id)), text: xmasLookWords().gift.look(itemName(c.id), gemsSignedIn()) } : { src: giftIcon(), text: xmasLookWords().gift.unknown }
+    case 'quick':
+      return { src: quickIcon(), text: chaletWords().gift.quick(c.count) }
+    case 'cap':
+      return { src: itemArt('bottleCap'), text: chaletWords().gift.cap }
   }
 }
 
@@ -100,8 +120,16 @@ export const reasonLine = (gift: Gift) => {
       return t().gifts.halloween
     case 'halloweenSupport':
       return t().gifts.halloweenSupport
+    case 'christmasSupport':
+      return supportWords().gift
+    case 'christmasGoal':
+      return economyWords().gifts.goal(r.stage)
+    case 'christmasSack':
+      return economyWords().gifts.sack(formatNumber(r.presents))
     case 'ghostHunt':
       return t().gifts.ghostHunt
+    case 'blizzardHunt':
+      return r.nightmare ? bossWords().giftNightmare(t().difficulty.names.nightmare) : bossWords().gift
     case 'loyalty':
       return t().gifts.loyalty(r.stamps)
     case 'tycoon':
@@ -124,6 +152,8 @@ export const reasonLine = (gift: Gift) => {
       return t().gifts.dex(r.region === 'national' ? null : t().dex.regions[r.region])
     case 'rocket':
       return t().rocket.gifts.reason
+    case 'chalet':
+      return chaletWords().gift.reason
     case 'bugContest':
       return t().gifts.bugContest(r.rank)
     case 'safariDex':
@@ -258,6 +288,18 @@ export const giftScreen = (root: HTMLElement, input: Input, actions: GiftScreenA
       shown = stage.canvas
       void loadSpecies(dex, shiny)
       playCry(cryUrl(dex), 0.5)
+    }
+    // A worn look shows as the piece itself, once the wearables' engine drew it.
+    if (c.kind === 'cosmetic' && isWearableId(c.id)) {
+      const [id, img] = [c.id, shown]
+      void loadWearables().then(() => {
+        const icon = wearableIcon(id)
+        if (!icon || !(img instanceof HTMLImageElement)) return
+        // Three times its pixels, whatever its size: whole pixels, never stretched to the box.
+        img.src = icon.toDataURL()
+        img.style.width = `${icon.width * 3}px`
+        img.style.height = `${icon.height * 3}px`
+      }, () => undefined)
     }
     const prize = h('div', { class: c.kind === 'legend' ? 'gift-prize gift-legend' : 'gift-prize' }, h('span', { class: 'gift-burst', 'aria-hidden': 'true' }), shown)
     const buttons: Action[] = [

@@ -154,6 +154,7 @@ export const sitePt = {
     night: (at: string, percent: number) => `Chefe da Noite das Bruxas em ${at}, nas partidas assombradas do evento (${n(percent)}% de chance)`,
     rift: (from: string) => `No seu domínio, atrás de uma fenda lendária, a partir de ${from} (opcional)`,
     eventRift: (from: string) => `Só na Noite das Bruxas 2026: numa partida assombrada, a fenda do Pesadelo pode tomar o lugar de uma fenda, a partir de ${from} (opcional)`,
+    eventRiftChristmas: (from: string) => `Só no Natal 2026, de 19/12 a 28/12: numa partida de Natal, a fenda da Catedral de Gelo pode tomar o lugar de uma fenda, a partir de ${from} (opcional)`,
     raid: (from: string) => `Gigante de uma Raide Tera: num Covil Tera a partir de ${from}, de qualquer tipo Tera (opcional)`,
     stellarRaid: (from: string) => `Raide Tera Astral 7★ do fim de semana: no covil da Raide do dia, perto de ${from}. Vença uma vez para capturá-lo`,
     wormhole: (at: string) => `Sai de uma Ultrafenda, uma por partida solo, por volta de ${at} (opcional); a Ultracriatura da semana aparece mais`,
@@ -190,6 +191,7 @@ export const sitePt = {
     capture: (need: number, awaken: readonly number[]) => (need === 1 ? `Vença-o 1 vez como chefe, em qualquer modo, e ele fica jogável no Modo Lendário (ranking próprio, horda mais forte, despertares no Nv ${awaken[0]} e ${awaken[1]}).` : `Vença-o ${need} vezes como chefe, em qualquer modo, e ele fica jogável no Modo Lendário (ranking próprio, horda mais forte, despertares no Nv ${awaken[0]} e ${awaken[1]}).`),
     captureLast: (others: number) => `O último troféu: só se deixa capturar no modo sem fim, depois que os outros ${others} lendários forem capturados.`,
     captureEvent: (need: number) => `Lenda de evento: vença-o ${need} vezes na fenda do Pesadelo durante a Noite das Bruxas 2026 (24/10 a 2/11) e ele fica jogável no Modo Lendário para sempre. Ele não conta para o Arceus.`,
+    captureEventChristmas: (need: number) => `Lenda de evento: vença-o ${need} vezes na Catedral de Gelo durante o Natal 2026 (19/12 a 28/12) e ele fica jogável no Modo Lendário para sempre. Ele não conta para o Arceus.`,
     captureShiny: 'Vencer um shiny em qualquer vitória, antes ou depois da captura, libera a forma shiny assim que ele é capturado.',
     innate: (name: string) => `Inata (sempre ativa): ${name}`,
     opens: (move: string) => `Começa com ${move}`,
@@ -211,6 +213,7 @@ export const sitePt = {
     egg: (name: string, types: readonly string[]) => `${name} é uma das famílias que saem dos ovos no Pokémon Survivors, do tipo ${list(types)}.`,
     legend: (name: string, types: readonly string[], count: number) => `${name} é uma das ${count} lendas jogáveis do Pokémon Survivors (lendários, míticos e Ultracriaturas), do tipo ${list(types)}.`,
     eventLegend: (name: string, types: readonly string[]) => `${name} é a lenda de evento da Noite das Bruxas 2026 no Pokémon Survivors, do tipo ${list(types)}.`,
+    eventLegendChristmas: (name: string, types: readonly string[]) => `${name} é a lenda de evento do Natal 2026 no Pokémon Survivors, do tipo ${list(types)}.`,
     faq: 'Perguntas frequentes',
     unlockQ: (name: string) => `Como liberar ${name} no Pokémon Survivors?`,
     starterA: (name: string) => `${name} é um inicial: está liberado desde a primeira partida, sem precisar de nada.`,
@@ -620,7 +623,7 @@ export const sitePt = {
       /** A legend's capture in the guide's table: its wins, or a path legend's own way (`unlock.path`, `unlock.after`). */
       wins: (n: number) => (n === 1 ? '1 vitória' : `${n} vitórias`),
       /** Where a path legend's own path runs (the table's second column). */
-      pathWhere: { cobalion: 'Duelo no Monte Moon ou no Monte Prateado, nas partidas solo (teste de defesa)', terrakion: 'Duelo no deserto ou no Monte Chaminé, nas partidas solo (teste de força)', virizion: 'Duelo na Floresta de Viridian ou na Rota 1, nas partidas solo (teste de velocidade)', zygarde: 'Zygarde Cells e Cores nas partidas solo', solgaleo: 'A Pesquisa estelar da Lanturn, de dia', lunala: 'A Pesquisa estelar da Lanturn, de noite', kubfu: 'A Torre do Dojo do Machoke', meltan: 'A Escavação do Poké Realm' },
+      pathWhere: { kyurem: 'Natal 2026 (evento)', cobalion: 'Duelo no Monte Moon ou no Monte Prateado, nas partidas solo (teste de defesa)', terrakion: 'Duelo no deserto ou no Monte Chaminé, nas partidas solo (teste de força)', virizion: 'Duelo na Floresta de Viridian ou na Rota 1, nas partidas solo (teste de velocidade)', zygarde: 'Zygarde Cells e Cores nas partidas solo', solgaleo: 'A Pesquisa estelar da Lanturn, de dia', lunala: 'A Pesquisa estelar da Lanturn, de noite', kubfu: 'A Torre do Dojo do Machoke', meltan: 'A Escavação do Poké Realm' },
       need: { zygarde: '10 Zygarde Cells no Cube', solgaleo: 'Criar um Cosmog (24 partidas, de dia)', lunala: 'Criar um Cosmog (24 partidas, de noite)', kubfu: 'Os 3 andares da Torre do Dojo', meltan: 'Abrir a Mystery Box da Escavação', regigigas: '1 vitória no templo, com o trio Regi', diancie: 'Desenterrar o Pink Diamond da Escavação' },
       innateHead: 'Inata',
       opensHead: 'Golpe lendário',
@@ -629,6 +632,7 @@ export const sitePt = {
       where: { rift: 'Fenda lendária', trio: 'Trio lendário', mythical: 'Junto do Mewtwo aos 15:00 (1 final em 10 traz um dos três, cada um 1 em 30; sobe a cada final sem mítico)', finale: 'Chefe final', endless: 'Modo sem fim, por último', event: 'Noite das Bruxas 2026 (evento)', festival: 'Festival das Lanternas 2026 (prêmio)', roam: 'Vaga pelo mapa (HP guardado entre partidas)', duel: 'Duelo num bioma que combina', swords: 'Presente das três Espadas da Justiça', rush: 'Vencer os Anéis de Hoopa', ultra: 'Ultrafenda (uma por partida solo)', ultraGift: 'Presente por capturar as 10 Ultracriaturas', path: 'Caminho próprio (Zygarde Cells, Cosmog, Torre do Dojo, Mystery Box)', temple: 'Templo nas partidas, depois de capturar o trio Regi', egg: 'Ovo de Manaphy (Pokédex da Baía Gelada, na Zona Safári)', dig: 'O tesouro mais raro da Escavação do Poké Realm (Pink Diamond)', storm: 'A tempestade da Usina, quando chove', mask: 'A Reide Tera de Ogerpon', ruins: 'Ruínas da Decisão, depois de capturar Regigigas (uma por partida)', force: 'Vaga pelo mapa com o seu clima (HP guardado entre partidas)' },
       /** The event legends (`EVENT_LEGENDS`), after the table. */
       eventNote: 'Na Noite das Bruxas de 2026 (24 de outubro a 2 de novembro), o Darkrai chega como lenda de evento: ele só aparece na fenda do Pesadelo, que pode tomar o lugar de uma fenda numa partida assombrada, e é capturado com 2 vitórias. Joga com o Dark Void, que faz as multidões dormirem, e a inata Bad Dreams, que fere quem dorme perto dele. Depois do evento ele volta para as sombras, mas quem o capturou segue jogando com ele. Ele não conta para o Arceus.',
+      eventNoteChristmas: 'No Natal de 2026, da segunda semana em diante (19 a 28 de dezembro), o Kyurem chega como lenda de evento: ele só aparece na Catedral de Gelo, a fenda que pode tomar o lugar de uma fenda numa partida de Natal, e é capturado com 2 vitórias. Joga com o Ice Burn, um sopro de gelo que queima e deixa o chão ardendo, e a inata Pressure. Depois do evento ele volta a dormir sob o gelo, mas quem o capturou segue jogando com ele. Ele não conta para o Arceus.',
       /** The legends never fought shiny or met once (`OWN_WAY_SHINIES`: Zygarde, Meltan, Diancie, Kubfu, Solgaleo, Lunala, Manaphy, Keldeo, the Swords, the Ruins' Regis): their shinies come their own way (the list under it is the game's words, `paths.shiny`). */
       ownShiny: 'Alguns lendários nunca são enfrentados shiny, ou só aparecem uma vez. O shiny deles vem do próprio caminho, que continua depois da captura até o shiny sair (o normal fica com você, e capturar o normal de novo não dá nada novo):',
       /** The roamers (lake trio, Forces of Nature) caught keep roaming until their shiny comes (`stillRoams`); `n`: one hunt in how many comes shiny. */

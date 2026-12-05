@@ -6,6 +6,7 @@ import { stepTick, onScreen, type TickEntry } from '../game/lockstep'
 import { NO_RANKS, UPGRADE_IDS, UPGRADES, type Ranks } from '../game/meta'
 import { moveCode } from '../game/replay'
 import type { Difficulty } from '../game/difficulty'
+import type { DayKey } from '../game/day'
 import type { Game, Player } from '../game/types'
 
 /**
@@ -26,6 +27,8 @@ export type CoopScenario = {
   team: readonly PlayableId[]
   difficulty: Difficulty
   maxRanks: boolean
+  /** The event day of a Christmas run (Natal 2026, the room's `christmas` setting). Not one when absent. */
+  christmas?: DayKey
 }
 
 const FULL_RANKS = Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxRank])) as Ranks
@@ -35,7 +38,7 @@ export type CoopDriver = { g: Game; tick: number; bot: SeededRng; picks: (number
 
 export const startCoopScenario = (s: CoopScenario): CoopDriver => {
   const loadouts: CoopLoadout[] = s.team.map((starter, i) => ({ starter, ranks: s.maxRanks ? FULL_RANKS : NO_RANKS, shiny: i === 1, name: `bot${i}` }))
-  return { g: createCoopGame(s.seed, loadouts, { difficulty: s.difficulty }), tick: 0, bot: createRng(s.seed ^ 0xc00b), picks: s.team.map(() => null), over: false }
+  return { g: createCoopGame(s.seed, loadouts, { difficulty: s.difficulty, ...(s.christmas && { christmas: s.christmas }) }), tick: 0, bot: createRng(s.seed ^ 0xc00b), picks: s.team.map(() => null), over: false }
 }
 
 /** A bot's stick: away from the foes close by, toward a fainted teammate within reach, plus a slow circle. */

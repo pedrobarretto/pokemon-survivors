@@ -51,6 +51,12 @@ const NIGHT_SLOTS = [
   { hp: 2800, damage: 24, xp: 90, mass: 30, boss: true },
 ] as const
 
+/**
+ * Stats of Natal 2026's winter boss slots (`WINTER_BOSS.pools`): the same two
+ * slots, as strong as the night bosses that took them before.
+ */
+const WINTER_SLOTS = NIGHT_SLOTS
+
 /** A Tera Raid's giant (`data/tera.ts`), before its stars and the run clock: slow, heavy and twice the size. */
 const RAID_GIANT = { hp: 14000, speed: 20, damage: 24, xp: 0, mass: 60, boss: true, scale: 2 } as const
 
@@ -131,6 +137,10 @@ export const ENEMIES = {
   // The Noite das Bruxas' event rift (`EVENT_RIFTS`): Darkrai, and the shadow clones of its Nightmare (`game/darkraiDomain.ts`), which vanish at a hit and give nothing.
   darkrai: { dex: 491, name: 'Darkrai', types: ['dark'], hp: 3400, speed: 58, damage: 30, xp: 0, mass: 40, boss: true, legendary: true },
   darkraiShade: { dex: 491, name: 'Darkrai', types: ['dark'], hp: 1, speed: 46, damage: 16, xp: 0, mass: 40 },
+  // Natal's event rift (`EVENT_RIFTS`): Kyurem, and the ice pillars that hold its Cathedral's closing walls (`game/kyuremDomain.ts`): they stand where
+  // they rose, bite nobody and are broken rather than beaten (the hooks take them away, so they give and log nothing).
+  kyurem: { dex: 646, name: 'Kyurem', types: ['dragon', 'ice'], hp: 3600, speed: 52, damage: 30, xp: 0, mass: 44, boss: true, legendary: true },
+  kyuremPillar: { dex: 646, name: 'Kyurem', types: ['ice'], hp: 1, speed: 0, damage: 0, xp: 0, mass: 4000 },
   // The Ultra Wormholes' beasts (`data/ultraBeasts.ts`), fought in their Ultra Space domains (`data/domains/ultra.ts`).
   nihilego: { dex: 793, name: 'Nihilego', types: ['rock', 'poison'], hp: 2000, speed: 44, damage: 26, xp: 0, mass: 40, boss: true, legendary: true },
   buzzwole: { dex: 794, name: 'Buzzwole', types: ['bug', 'fighting'], hp: 2200, speed: 50, damage: 30, xp: 0, mass: 40, boss: true, legendary: true },
@@ -165,6 +175,23 @@ export const ENEMIES = {
   trevenantBoss: { dex: 709, name: 'Trevenant', types: ['ghost', 'grass'], speed: 28, ...NIGHT_SLOTS[1] },
   honchkrowBoss: { dex: 430, name: 'Honchkrow', types: ['dark', 'flying'], speed: 38, ...NIGHT_SLOTS[1] },
   dusknoirBoss: { dex: 477, name: 'Dusknoir', types: ['ghost'], speed: 30, ...NIGHT_SLOTS[1] },
+  // Natal 2026's winter bosses (`WINTER_BOSS.pools` in `data/winterBosses.ts`), apart from the horde's and the playable ones of
+  // the species: one per slot each Christmas run.
+  bearticBoss: { dex: 614, name: 'Beartic', types: ['ice'], speed: 38, ...WINTER_SLOTS[0] },
+  froslassBoss: { dex: 478, name: 'Froslass', types: ['ice', 'ghost'], speed: 42, ...WINTER_SLOTS[0] },
+  jynxBoss: { dex: 124, name: 'Jynx', types: ['ice', 'psychic'], speed: 38, ...WINTER_SLOTS[0] },
+  glalieBoss: { dex: 362, name: 'Glalie', types: ['ice'], speed: 40, ...WINTER_SLOTS[0] },
+  cetitanBoss: { dex: 975, name: 'Cetitan', types: ['ice'], speed: 32, ...WINTER_SLOTS[0] },
+  abomasnowBoss: { dex: 460, name: 'Abomasnow', types: ['grass', 'ice'], speed: 28, ...WINTER_SLOTS[1] },
+  mamoswineBoss: { dex: 473, name: 'Mamoswine', types: ['ice', 'ground'], speed: 34, ...WINTER_SLOTS[1] },
+  avaluggBoss: { dex: 713, name: 'Avalugg', types: ['ice'], speed: 26, ...WINTER_SLOTS[1] },
+  walreinBoss: { dex: 365, name: 'Walrein', types: ['ice', 'water'], speed: 30, ...WINTER_SLOTS[1] },
+  baxcaliburBoss: { dex: 998, name: 'Baxcalibur', types: ['dragon', 'ice'], speed: 32, ...WINTER_SLOTS[1] },
+  // Its surprise bosses (`WINTER_BOSS.santa`, `.bundle`), off the schedule: Delibird Noel between Onix's slot and Snorlax's,
+  // a little above the first; the Christmas Night's guest between Snorlax's and the first legendary's, a little above the second.
+  // Both twice the size: a Delibird is a small bird, and these two must loom over the horde.
+  delibirdNoel: { dex: 225, name: 'Delibird', types: ['ice', 'flying'], hp: 1500, speed: 44, damage: 18, xp: 70, mass: 20, boss: true, scale: 2 },
+  ironBundleBoss: { dex: 991, name: 'Iron Bundle', types: ['ice', 'water'], hp: 3600, speed: 46, damage: 24, xp: 110, mass: 30, boss: true, scale: 2 },
   // The Tera Raids' giants (`RAID_BOSSES` in `data/tera.ts`): drawn twice the size in crystal, their Tera type set as they come
   // out (`game/teraRaid.ts`), stats tuned for a 4★ den at 8:10 and scaled by the stars and the run clock (`raidScale`).
   raidCharizard: { dex: 6, name: 'Charizard', types: ['fire', 'flying'], ...RAID_GIANT },
