@@ -3,6 +3,7 @@ import { NATAL_SNOM } from '../data/realmNatal'
 import type { NatalPic } from './natalMeadow'
 import type { Host } from './realmLayout'
 import { ARCADE_NATAL, CAFE_NATAL, CORNER_NATAL } from './realmNatalRoomsLayout'
+import { VILLAGE_SOLIDS } from './realmNatalPlazaLayout'
 
 /**
  * Where Natal 2026's decoration stands in the Poké Realm's town, room by
@@ -66,24 +67,23 @@ export const NATAL_LAYOUT = {
   /**
    * The plaza: the tree in the basin with Delibird on guard, a string of
    * lights between the north lamps (behind the tree) and, once the giant is
-   * lit, the maypole's four strings from the lamps to it; on the grass, off
-   * the paving, a snowman and Snom by the board, the sleigh with its two
-   * Stantler parked east of the Game Corner, a lit pine and a snowman at the
-   * south corners.
+   * lit, the maypole's four strings from the lamps to it; the sleigh with its
+   * two Stantler parked east of the Game Corner and a snowman by the road to
+   * the trail. The rest of it is the Christmas village
+   * (`render/realmNatalPlazaLayout.ts`, drawn by `render/realmNatalPlaza.ts`):
+   * its market, lights, presents, sculptures and choir.
    */
   plaza: {
     props: [
-      { pic: 'snowman', x: 58, y: 192 },
+      { pic: 'snowman', x: 22, y: 306 },
       { pic: 'team', x: 548, y: 182 },
-      { pic: 'pineLights', x: 118, y: 428 },
-      { pic: 'snowman', x: 534, y: 424 },
     ],
-    figures: [TREE_GUARD, { dex: 872, x: 82, y: 206, facing: 1 }],
+    figures: [TREE_GUARD],
     strands: [
       { from: { x: LAMPS[0].x, y: LAMPS[0].y - LAMP_TOP }, to: { x: LAMPS[1].x, y: LAMPS[1].y - LAMP_TOP }, sag: 9, y: LAMPS[0].y - 1 },
       ...LAMPS.map((l): Strand => ({ from: { x: l.x, y: l.y - LAMP_TOP }, to: 'tree', sag: 7, y: l.y - 1 })),
     ],
-    solids: [oval(TREE_GUARD.x, TREE_GUARD.y - 2, 6, 3), foot(58, 192), oval(82, 204, 5, 3), rect(534, 170, 82, 12), foot(118, 428), foot(534, 424)],
+    solids: [oval(TREE_GUARD.x, TREE_GUARD.y - 2, 6, 3), foot(22, 306), rect(534, 170, 82, 12), ...VILLAGE_SOLIDS],
   },
   /** The pier: a snowman on the sand north of the lagoon and a string between the fishing platform's lanterns. The ice is the ground's (`render/realmNatalGround.ts`). */
   pier: {
