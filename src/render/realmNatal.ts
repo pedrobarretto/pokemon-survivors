@@ -10,6 +10,8 @@ import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
+import { pierPieces } from './realmNatalPier'
+import { pierLights } from './realmNatalPierLayout'
 import { drawRoomGround, drawRoomOverhead, loadRoomArt, roomPieces } from './realmNatalRooms'
 import { drawVillageGround, loadVillageArt, plazaLights, villagePieces } from './realmNatalPlaza'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
@@ -295,6 +297,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
   const { props, figures, strands } = NATAL_LAYOUT[room]
   list = [
     ...(room === 'plaza' ? [treePiece(), ...villagePieces()] : []),
+    ...(room === 'pier' ? pierPieces(drawStrand) : []),
     ...(props as readonly NatalProp[]).map(
       (p): Piece => ({
         y: p.y,
@@ -385,6 +388,8 @@ const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: nu
   if (room === 'plaza') for (const g of treeGlows(camX, camY, time)) put(g.x, g.y, g.r, g.color)
   // The village's own lights (`plazaLights`): until the night layer draws every room's list, their halos are added here.
   if (room === 'plaza') for (const g of plazaLights()) put(g.x - camX, g.y - camY, g.r, g.color)
+  // The pier's own (`pierLights`), the same way.
+  if (room === 'pier') for (const g of pierLights(realmWinter.eve)) put(g.x - camX, g.y - camY, g.r, g.color)
   if (!detail.lean) {
     const beat = Math.floor(time * 2.2)
     for (const [n, s] of (NATAL_LAYOUT[room].strands as readonly Strand[]).entries()) {

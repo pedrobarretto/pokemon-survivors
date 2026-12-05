@@ -248,6 +248,7 @@ import { halloweenScreen } from './ui/halloween'
 import { arenaSnowDev, dressArena } from './ui/natalArena'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
 import { realmNatalDev } from './ui/realmNatal'
+import { rinkDev } from './ui/realmNatalPier'
 import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
 import { natalMissionChips, natalMissionToast, noteNatalMissions } from './ui/natalMissions'
 import { natalEconomyScreen } from './ui/natalEconomy'
@@ -6574,6 +6575,8 @@ if (import.meta.env.DEV) {
       arenaSnow: arenaSnowDev,
       /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
       realmNatal: realmNatalDev,
+      /** Natal 2026's skating rink on the Realm's pier (`rinkDev` in `ui/realmNatalPier.ts`): `('smooth')` brings the smoother out now, `('fall')` makes the clumsy skater fall; no argument prints the rink. */
+      rink: rinkDev,
       /** Natal 2026's Christmas village on the Realm's plaza (`ui/realmNatalPlazaDev.ts` has what each command does): `ps.natalVila()` what it holds and what a frame of it costs, `('view')` the whole plaza over the page (`n` night, `e` the Festa, `0`-`5` the tree's stage, `l` lean, `g` geometry and lights). */
       natalVila: async (what?: 'view', opts?: { scale?: number; time?: number }) => (await import('./ui/realmNatalPlazaDev')).villageDev(what, opts),
       /** Natal 2026's solo mini games at the winter stall (`realm/games/natalGamesDev.ts` has what each command does): `ps.natalGames()` their state and the day's puzzle, `('day', '2026-12-20')`, `('puzzle', '2026-12-25')`, `('auto', true)`. */
