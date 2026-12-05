@@ -89,70 +89,56 @@ export const stepTracks = (t: Tracks, gait: Gait, x: number, y: number, paw: Paw
 /** A print's hollow, shade by shade as it fills in, the lit lip under a deep one and the puff a step kicks up. */
 const SHADE = ['#9fb3d4', '#b7c7e0', '#ccd8ea', '#dde6f2'] as const
 const LIP = '#ffffff'
-const PUFF = '#ffffff'
 
 /**
  * Draws the prints in view, under everyone. `fill` is how fast the sky fills
- * them (1 a fine snow; `life / fill` seconds each).
+ * them (1 a fine snow; `life / fill` seconds each). One walk over the ring,
+ * newest first, sorting each print's rows into a path per shade: six fills a
+ * frame however many prints lie.
  */
 export const drawTracks = (ctx: Ctx, t: Tracks, camX: number, camY: number, w: number, h: number, now: number, fill: number) => {
   const held = tracksHeld(t)
   if (held === 0) return
   const life = TRACKS.life / fill
   const count = detail.lean ? Math.min(held, TRACKS.cap >> 1) : held
-  // One pass per shade, so the fill style changes four times a frame, not per print.
-  for (let shade = 0; shade < SHADE.length; shade++) {
-    ctx.fillStyle = SHADE[shade]!
-    for (let n = 1; n <= count; n++) {
-      const i = (t.next - n + TRACKS.cap) % TRACKS.cap
-      const age = (now - t.at[i]!) / life
-      if (age >= 1) break
-      const x = t.x[i]! - camX
-      const y = t.y[i]! - camY
-      if (x < -4 || y < -4 || x > w + 4 || y > h + 4) continue
-      const kind = t.kind[i]!
-      const paw = kind & 3
-      const deep = (kind & 4) !== 0
-      // Fresh, a deep print's top row is its darkest; it shallows shade by shade over the last half of its life.
-      const worn = age < 0.45 ? 0 : age < 0.65 ? 1 : age < 0.85 ? 2 : 3
-      const top = Math.min(3, worn + (deep ? 0 : 1))
-      const low = Math.min(3, top + 1)
-      const wide = paw === 2 ? 3 : 2
-      if (shade === top) ctx.fillRect(x - (wide >> 1), y - 1, wide, 1)
-      if (shade === low && paw !== 0 && worn < 3) ctx.fillRect(x - (wide >> 1), y, wide, 1)
-    }
-  }
-  // The lip of light under a fresh deep print, and the snow each step kicks up.
-  ctx.fillStyle = LIP
+  const shades = [new Path2D(), new Path2D(), new Path2D(), new Path2D()]
+  const lips = new Path2D()
+  const puffs = new Path2D()
   for (let n = 1; n <= count; n++) {
     const i = (t.next - n + TRACKS.cap) % TRACKS.cap
     const since = now - t.at[i]!
-    if (since >= life * 0.45) break
-    const kind = t.kind[i]!
-    if (!(kind & 4)) continue
+    const age = since / life
+    if (age >= 1) break
     const x = t.x[i]! - camX
     const y = t.y[i]! - camY
     if (x < -8 || y < -8 || x > w + 8 || y > h + 8) continue
+    const kind = t.kind[i]!
     const paw = kind & 3
+    const deep = (kind & 4) !== 0
+    // Fresh, a deep print's top row is its darkest; it shallows shade by shade over the last half of its life.
+    const worn = age < 0.45 ? 0 : age < 0.65 ? 1 : age < 0.85 ? 2 : 3
+    const top = Math.min(3, worn + (deep ? 0 : 1))
     const wide = paw === 2 ? 3 : 2
-    ctx.fillRect(x - (wide >> 1), y + (paw === 0 ? 0 : 1), wide, 1)
-  }
-  if (detail.lean) return
-  ctx.fillStyle = PUFF
-  for (let n = 1; n <= count; n++) {
-    const i = (t.next - n + TRACKS.cap) % TRACKS.cap
-    const since = now - t.at[i]!
-    if (since >= TRACKS.puff) break
-    if (!(t.kind[i]! & 4)) continue
+    const left = x - (wide >> 1)
+    shades[top]!.rect(left, y - 1, wide, 1)
+    if (paw !== 0 && worn < 3) shades[Math.min(3, top + 1)]!.rect(left, y, wide, 1)
+    if (!deep) continue
+    // The lip of light under a fresh deep print, and the snow the step kicked up: three specks thrown up and out, falling back.
+    if (worn === 0) lips.rect(left, y + (paw === 0 ? 0 : 1), wide, 1)
+    if (since >= TRACKS.puff || detail.lean) continue
     const k = since / TRACKS.puff
-    const x = t.x[i]! - camX
-    const y = t.y[i]! - camY
-    // Three specks thrown up and out, falling back as they go.
-    for (let s = 0; s < 3; s++) {
-      if (k > 0.55 + s * 0.15) continue
-      const out = (hash2(i, s, 311) - 0.5) * 9 * k
-      const up = Math.sin(k * Math.PI) * (3 + hash2(i, s, 312) * 3)
-      ctx.fillRect(Math.round(x + out), Math.round(y - 1 - up), 1, 1)
+    for (let speck = 0; speck < 3; speck++) {
+      if (k > 0.55 + speck * 0.15) continue
+      const out = (hash2(i, speck, 311) - 0.5) * 9 * k
+      const up = Math.sin(k * Math.PI) * (3 + hash2(i, speck, 312) * 3)
+      puffs.rect(Math.round(x + out), Math.round(y - 1 - up), 1, 1)
     }
   }
+  for (let shade = 0; shade < SHADE.length; shade++) {
+    ctx.fillStyle = SHADE[shade]!
+    ctx.fill(shades[shade]!)
+  }
+  ctx.fillStyle = LIP
+  ctx.fill(lips)
+  ctx.fill(puffs)
 }
