@@ -51,6 +51,7 @@ import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './hallowee
 import { markSleighSeen, natalBySleigh, natalDress, natalIntroRoom, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
 import { decorWords } from '../i18n/natal/decor'
 import { fillSackCard, natalSackCard, natalSackCardShows } from './natalEconomy'
+import { testDriveLine } from './testDrive'
 import { presentSprite } from '../render/natalArt'
 import { contentLine } from './gifts'
 import { isUnread, latestUpdate } from './news'
@@ -307,11 +308,11 @@ const challengeState = () => {
   return { c, done: attempt?.day === c.day ? attempt : null }
 }
 
-/** Desafio do dia: today's attempt time once made, else the day's Pokémon, the ribbon it plays for and a "!". */
+/** Desafio do dia: today's attempt time once made, else the day's Pokémon, the ribbon it plays for and a "!"; on one of Natal's days, the day's test drive (`ui/testDrive.ts`). */
 const challengeCard = () => {
   const m = t().home
   const { c, done } = challengeState()
-  const line = done ? m.challengeDone(formatTime(done.time)) : m.challengeLine(PLAYABLE[c.starter].line[0].name)
+  const line = done ? m.challengeDone(formatTime(done.time)) : (testDriveLine(c.day) ?? m.challengeLine(PLAYABLE[c.starter].line[0].name))
   const el = todayCard('challenge', iconImg(ribbonIcon('gold')), m.challengeName, line, done ? null : callBadge())
   el.setAttribute('aria-label', `${m.challengeName}: ${done ? line : m.challengeOpen}`)
   return el
