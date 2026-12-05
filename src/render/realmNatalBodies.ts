@@ -64,6 +64,14 @@ type Body = {
   seen: number
 }
 
+/**
+ * Pokémon of the town that walk about outdoors on their own (a front that
+ * moves one puts it here each frame, under an id of its own below -2000, and
+ * takes it out when it goes): they leave footprints and breathe like anyone.
+ * Nothing walks the town on its own yet.
+ */
+export const townWalkers = new Map<number, Walker>()
+
 const bodies = new Map<number, Body>()
 const tracks = createTracks()
 let roomNow: TownRoomId | null = null
@@ -136,6 +144,7 @@ export const stepBodies = (room: TownRoomId | null, walkers: ReadonlyMap<number,
     if (b.still > BODIES.settle) b.pile = Math.min(1, b.pile + (dt * winterAir.fall) / BODIES.pile)
   }
   for (const [id, w] of walkers) step(id, w, false)
+  for (const [id, w] of townWalkers) step(id, w, false)
   for (const [i, f] of figuresOf(room!).entries()) step(FIGURE_ID - i, f, true)
   for (const [id, b] of bodies) if (b.seen !== frame) bodies.delete(id)
 }
@@ -280,9 +289,13 @@ export const bodyPieces = (room: TownRoomId, walkers: ReadonlyMap<number, Walker
     })
   }
   for (const [id, w] of walkers) add(id, w)
+  for (const [id, w] of townWalkers) add(id, w)
   for (const [i, f] of figuresOf(room).entries()) add(FIGURE_ID - i, f)
   return out
 }
+
+/** The snow gathered on a body's head (0 to 1), by the id the screen gave it; 0 for nobody. */
+export const pileOf = (id: number) => bodies.get(id)?.pile ?? 0
 
 /** Dev: how many footprints lie in the room and how many bodies it follows. */
 export const bodiesHeld = () => ({ prints: tracksHeld(tracks), bodies: bodies.size, room: roomNow })

@@ -1,6 +1,6 @@
 import type { TownRoomId } from '../data/realmMap'
 import type { BaseExterior } from '../data/secretBases'
-import type { Weather } from '../realm/natalWeather'
+import { WEATHER, type Weather } from '../realm/natalWeather'
 import type { Piece } from './plaza'
 import { detail } from './quality'
 import { realmWinter } from './realmNatalArt'
@@ -53,7 +53,8 @@ export const stepLife = (f: LifeFrame, dt: number, time: number) => {
   view = { w: f.w, h: f.h }
   nightScene.chalet = f.chalet
   nightScene.exterior = f.exterior
-  stepAir(f.weather.sky, f.weather.fall, f.weather.wind, dt)
+  // Under the Hora do Realm's Nevasca the snow settles on heads and fills footprints as a heavy one does, whatever the hour's sky.
+  stepAir(f.weather.sky, realmWinter.blizzard ? Math.max(f.weather.fall, WEATHER.fall.heavy) : f.weather.fall, f.weather.wind, dt)
   stepBodies(f.room, f.walkers, dt, time)
 }
 
@@ -86,7 +87,8 @@ const LANTERN = 22
 export const drawLifeOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: number, h: number, time: number) => {
   if (!realmWinter.on) return false
   if (outdoors(room)) {
-    drawGroundDrift(ctx, w, h, camX, camY, time)
+    // The Nevasca blows its own gusts.
+    if (!realmWinter.blizzard) drawGroundDrift(ctx, w, h, camX, camY, time)
     drawSmoke(ctx, room, camX, camY, time)
   }
   if (!nightUp(room) || !drawNightLayer(ctx, room, camX, camY, time)) return false
@@ -102,5 +104,5 @@ export const drawLifeOverhead = (ctx: Ctx, room: TownRoomId, camX: number, camY:
   return true
 }
 
-/** The snow in the air over the view, last of all: the hour's weather, thicker as the days go. */
+/** The snow in the air over the view, last of all: the hour's weather, thicker as the days go (the Nevasca draws its own in its place). */
 export const drawLifeSnow = (ctx: Ctx, camX: number, camY: number, w: number, h: number, time: number) => drawSnowfall(ctx, w, h, camX, camY, time, 0.7 + realmWinter.depth * 0.9)
