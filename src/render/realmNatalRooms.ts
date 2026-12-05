@@ -26,10 +26,11 @@ import {
   stocking,
   swag,
   swagY,
-  TINSEL,
+  tinsel,
   track,
   TRAIN_CARS,
   treeLights,
+  wire,
   WREATH_WICKS,
   type RoomPicture,
   type TinselColor,
@@ -168,14 +169,20 @@ const drawTree = (ctx: Ctx, key: RoomPicture, x: number, y: number, time: number
 /** The presents of a pile that are out today. */
 const out = (gifts: readonly Gift[]) => gifts.filter((g) => (g.eve ? realmWinter.eve : (g.from ?? 0) <= realmWinter.day))
 
-/** A pile of presents as a piece sorted at its front row's feet. */
-const pile = (key: string, gifts: readonly Gift[]): Piece => ({
+/** Draws a pile of presents: the ones out today, as one picture. */
+const drawPile = (ctx: Ctx, key: string, gifts: readonly Gift[], camX: number, camY: number) => {
+  const shown = out(gifts)
+  if (shown.length === 0) return
+  const art = heap(`${key}:${realmWinter.eve}`, shown)
+  ctx.drawImage(art, art.at.x - Math.round(camX), art.at.y - Math.round(camY))
+}
+
+/** A pile of presents as a piece sorted at its front row's feet; `shine`: something in it glints now and then. */
+const pile = (key: string, gifts: readonly Gift[], shine = 0): Piece => ({
   y: Math.max(...gifts.map((g) => g.y)),
-  draw: (ctx, camX, camY) => {
-    const shown = out(gifts)
-    if (shown.length === 0) return
-    const art = heap(`${key}:${realmWinter.eve}`, shown)
-    ctx.drawImage(art, art.at.x - Math.round(camX), art.at.y - Math.round(camY))
+  draw: (ctx, camX, camY, time) => {
+    drawPile(ctx, key, gifts, camX, camY)
+    if (shine) glints(ctx, gifts, camX, camY, time, shine)
   },
 })
 
@@ -336,13 +343,7 @@ const drawSideTable = (ctx: Ctx, n: number, camX: number, camY: number, time: nu
 
 const cafePieces = (): Piece[] => [
   { y: C.tree.y, draw: (ctx, camX, camY, time) => drawTree(ctx, 'cafeTree', C.tree.x - camX, C.tree.y - camY, time, 1) },
-  {
-    ...pile('cafe', C.gifts),
-    draw: (ctx, camX, camY, time) => {
-      pile('cafe', C.gifts).draw(ctx, camX, camY, time)
-      glints(ctx, C.gifts, camX, camY, time, 1)
-    },
-  },
+  pile('cafe', C.gifts, 1),
   {
     y: C.fireplace.y,
     draw: (ctx, camX, camY, time) => {
@@ -364,13 +365,12 @@ const cafePieces = (): Piece[] => [
 /** Where the café's counter stands (its feet), as `TOWN_LAYOUT.cafe` has it: its dress sorts just in front. */
 const TOWN_COUNTER_Y = TOWN_LAYOUT.cafe.props.find((p) => p.art === 'counter')!.y
 
-/** A string of fairy lights from `from` to `to`, sagging: its wire and its bulbs, over everyone. */
+/** A string of fairy lights from `from` to `to`, sagging: its wire (painted once) and its bulbs, over everyone. */
 const drawFairyLights = (ctx: Ctx, s: { from: Point; to: Point; sag: number }, camX: number, camY: number, time: number) => {
   const w = s.to.x - s.from.x
-  const at = (x: number) => Math.round(s.from.y + Math.sin((x / w) * Math.PI) * s.sag)
-  ctx.fillStyle = '#174428'
-  for (let x = 0; x <= w; x++) ctx.fillRect(s.from.x + x - camX, at(x) - camY, 1, 1)
-  for (let x = 6, i = 0; x < w - 4; x += 9, i++) bulb(ctx, s.from.x + x - camX, at(x) + 1 - camY, i % 3 === 1 ? WARM_BULB : BULBS[(i >> 1) % BULBS.length]!, shines(i, time, 1.8))
+  const at = (x: number) => Math.round(Math.sin((x / w) * Math.PI) * s.sag)
+  ctx.drawImage(wire(w + 1, s.sag, at), s.from.x - camX, s.from.y - camY)
+  for (let x = 6, i = 0; x < w - 4; x += 9, i++) bulb(ctx, s.from.x + x - camX, s.from.y + at(x) + 1 - camY, i % 3 === 1 ? WARM_BULB : BULBS[(i >> 1) % BULBS.length]!, shines(i, time, 1.8))
 }
 
 /** The door's dress, over everyone: a swag of pine across the doorway and the mistletoe hanging from its middle, swinging a little; hearts rise while the player stands under it. */
@@ -379,6 +379,10 @@ const drawMistletoe = (ctx: Ctx, camX: number, camY: number, time: number) => {
   const sway = Math.round(Math.sin(time * 1.3) * 1)
   const x = C.mistletoe.x - camX
   const y = C.mistletoe.y - camY
+  // It goes faint over the player's own trainer, so whoever walks in sees themselves.
+  const me = realmWinter.me
+  const under = me !== null && Math.abs(me.x - C.mistletoe.x) < C.mistletoe.w / 2 + 8 && me.y > C.mistletoe.y - 14
+  ctx.globalAlpha = under ? 0.35 : 1
   const arch = swag(C.mistletoe.w, C.mistletoe.w, 5, 'pine')
   ctx.drawImage(arch, x - C.mistletoe.w / 2, y - 14)
   for (let dx = 6, i = 0; dx < C.mistletoe.w - 4; dx += 8, i++) {
@@ -388,7 +392,7 @@ const drawMistletoe = (ctx: Ctx, camX: number, camY: number, time: number) => {
   ctx.fillStyle = '#d83a3a'
   ctx.fillRect(x + sway, y - 6, 1, 4)
   ctx.drawImage(art, x - Math.floor(art.width / 2) + sway, y - 3)
-  const me = realmWinter.me
+  ctx.globalAlpha = 1
   if (!me || Math.abs(me.x - C.mistletoe.x) > 12 || Math.abs(me.y - C.mistletoe.under) > 10) return
   for (let k = 0; k < 3; k++) {
     const age = (time * 0.6 + k / 3) % 1
@@ -425,35 +429,21 @@ const lineY = (points: readonly Point[], x: number, sag: number) => {
   return points[0]!.y
 }
 
-/** Tinsel along a line through `points`: foil `thick` px deep with frills hanging off it, glints running along it, and bulbs of `colors` every `every` px. */
-const drawTinselLine = (ctx: Ctx, points: readonly Point[], sag: number, of: TinselColor, colors: readonly Bulb[], every: number, camX: number, camY: number, time: number, seed: number, thick = 3) => {
-  const tones = TINSEL[of]
+/**
+ * Tinsel along a line through `points` (`key` names the line): its foil, `thick` px deep with frills hanging off it, painted once;
+ * live over it, glints running along and bulbs of `colors` every `every` px.
+ */
+const drawTinselLine = (ctx: Ctx, key: string, points: readonly Point[], sag: number, of: TinselColor, colors: readonly Bulb[], every: number, camX: number, camY: number, time: number, seed: number, thick = 3) => {
   const x0 = points[0]!.x
   const x1 = points[points.length - 1]!.x
-  const run = Math.floor(time * 14)
-  for (let x = x0; x <= x1; x++) {
-    const y = lineY(points, x, sag) - camY
-    const sx = x - camX
-    const r = hash2(x, seed, 1255)
-    ctx.fillStyle = tones[2]
-    ctx.fillRect(sx, y, 1, thick)
-    ctx.fillStyle = tones[1]
-    ctx.fillRect(sx, y + 1, 1, thick - 2)
-    ctx.fillStyle = tones[0]
-    ctx.fillRect(sx, y + (r < 0.5 ? 0 : 1 + Math.floor(r * (thick - 2))), 1, 1)
-    // A strand of foil sticking out, above or below.
-    if (r > 0.6) {
-      ctx.fillStyle = tones[1]
-      ctx.fillRect(sx, r > 0.8 ? y - 1 : y + thick, 1, thick > 3 && r > 0.7 && r < 0.75 ? 2 : 1)
-    }
-    // A glint that runs along the foil.
-    if (!detail.lean && (x * 3 + run + seed * 7) % 37 === 0) {
-      ctx.fillStyle = '#ffffff'
-      ctx.fillRect(sx, y, 1, 2)
-    }
+  const foil = tinsel(key, x1 - x0 + 1, of, thick, seed, (x) => lineY(points, x0 + x, sag))
+  ctx.drawImage(foil, x0 - camX, foil.top - 1 - camY)
+  if (!detail.lean) {
+    // Glints that run along the foil: one every 37 px of it, on the move.
+    ctx.fillStyle = '#ffffff'
+    for (let x = x0 + ((Math.floor(time * 14) + seed * 7) % 37); x <= x1; x += 37) ctx.fillRect(x - camX, lineY(points, x, sag) - camY, 1, 2)
   }
-  if (colors.length === 0) return
-  for (let x = x0 + 3, i = 0; x < x1 - 2; x += every, i++) bulb(ctx, x - camX, lineY(points, x, sag) + thick - 1 - camY, colors[i % colors.length]!, shines(i + seed, time, 4), 2)
+  for (let x = x0 + 3, i = 0; colors.length > 0 && x < x1 - 2; x += every, i++) bulb(ctx, x - camX, lineY(points, x, sag) + thick - 1 - camY, colors[i % colors.length]!, shines(i + seed, time, 4), 2)
 }
 
 /** The toy train's track as points an equal step apart (px of arc), from the oval's east end round by the near side. */
@@ -504,7 +494,7 @@ const trainCar = (i: number): Piece => ({
     const p = carAt(i, time)
     const car = TRAIN_CARS[i]!
     const x = Math.round(p.x - camX)
-    const y = Math.round(p.y - camY) + 3
+    const y = Math.round(p.y - camY) + 1
     if (p.right) {
       ctx.save()
       ctx.translate(x, 0)
@@ -586,24 +576,18 @@ const arcadePieces = (): Piece[] => [
   {
     y: A.cabinetY + 0.5,
     draw: (ctx, camX, camY, time) => {
-      drawTinselLine(ctx, cabinetLine(), 6, 'silver', [RED, GREEN], 5, Math.round(camX), Math.round(camY), time, 3)
+      drawTinselLine(ctx, 'cabinets', cabinetLine(), 6, 'silver', [RED, GREEN], 5, Math.round(camX), Math.round(camY), time, 3)
       for (const h of A.hats.slice(0, 2)) stand(ctx, smallHat(), h.x - camX, h.y - camY)
     },
   },
   { y: 208.5, draw: (ctx, camX, camY) => A.hats.slice(2).forEach((h) => stand(ctx, smallHat(), h.x - camX, h.y - camY)) },
   ...A.balloons.map((b, i): Piece => ({ y: b.y, draw: (ctx, camX, camY, time) => drawBalloons(ctx, b.x - camX, b.y - camY, time, i) })),
-  {
-    ...pile('claws', A.gifts),
-    draw: (ctx, camX, camY, time) => {
-      pile('claws', A.gifts).draw(ctx, camX, camY, time)
-      glints(ctx, A.gifts, camX, camY, time, 2)
-    },
-  },
+  pile('claws', A.gifts, 2),
 ]
 
 /** The mirror ball's spots of light sweeping the room (the Christmas Night): each on its own ring round the ball, in the ball's colors. */
 const drawBallLights = (ctx: Ctx, camX: number, camY: number, time: number) => {
-  const count = detail.lean ? 9 : 18
+  const count = detail.lean ? 12 : 28
   const { w, h } = REALM_ROOMS.arcade
   ctx.globalCompositeOperation = 'lighter'
   for (let i = 0; i < count; i++) {
@@ -613,8 +597,8 @@ const drawBallLights = (ctx: Ctx, camX: number, camY: number, time: number) => {
     const y = 170 + Math.sin(turn) * reach * 0.55
     if (x < 8 || x > w - 10 || y < 66 || y > h - 4) continue
     ctx.fillStyle = `rgba(${['255,255,255', '255,120,200', '120,230,255', '255,230,120'][i % 4]},0.5)`
-    ctx.fillRect(Math.round(x - camX), Math.round(y - camY), 3, 2)
-    ctx.fillRect(Math.round(x - camX) + 1, Math.round(y - camY) - 1, 1, 4)
+    ctx.fillRect(Math.round(x - camX), Math.round(y - camY), 4, 2)
+    ctx.fillRect(Math.round(x - camX) + 1, Math.round(y - camY) - 1, 2, 4)
   }
   ctx.globalCompositeOperation = 'source-over'
 }
@@ -743,7 +727,7 @@ const cornerPieces = (): Piece[] => [
   ...R.rows.map(
     (y, row): Piece => ({
       y: y + 0.5,
-      draw: (ctx, camX, camY, time) => drawTinselLine(ctx, rowLine(row), 3, ROW_TINSEL[row % ROW_TINSEL.length]!, [], 0, Math.round(camX), Math.round(camY), time, row * 5 + 1, 4),
+      draw: (ctx, camX, camY, time) => drawTinselLine(ctx, `row${row}`, rowLine(row), 3, ROW_TINSEL[row % ROW_TINSEL.length]!, [], 0, Math.round(camX), Math.round(camY), time, row * 5 + 1, 4),
     }),
   ),
   {
@@ -755,16 +739,10 @@ const cornerPieces = (): Piece[] => [
   ...R.tables.map(
     (t, i): Piece => ({
       y: t.y + 0.5,
-      draw: (ctx, camX, camY, time) => drawTinselLine(ctx, [{ x: t.x - 27, y: t.y - 12 }, { x: t.x + 27, y: t.y - 12 }], 0, i % 2 ? 'pink' : 'silver', [RED, GREEN], 6, Math.round(camX), Math.round(camY), time, 20 + i),
+      draw: (ctx, camX, camY, time) => drawTinselLine(ctx, `table${i}`, [{ x: t.x - 27, y: t.y - 12 }, { x: t.x + 27, y: t.y - 12 }], 0, i % 2 ? 'pink' : 'silver', [RED, GREEN], 6, Math.round(camX), Math.round(camY), time, 20 + i),
     }),
   ),
-  {
-    ...pile('loot', R.loot),
-    draw: (ctx, camX, camY, time) => {
-      pile('loot', R.loot).draw(ctx, camX, camY, time)
-      glints(ctx, R.loot, camX, camY, time, 3)
-    },
-  },
+  pile('loot', R.loot, 3),
   {
     y: 298.5,
     draw: (ctx, camX, camY) => {
@@ -839,8 +817,8 @@ const CORNER_LIGHTS: readonly RoomLight[] = [
 const LIGHTS: Record<Indoors, () => readonly RoomLight[]> = { cafe: cafeLights, arcade: arcadeLights, gameCorner: gameCornerLights }
 
 /** The night's tint indoors (multiplied): the lamps are low, so what's lit stands out. Lighter than the town's outdoors. */
-const DUSK = '#b9b4dc'
-const EVE = '#aca6d8'
+const DUSK = '#aaa4d6'
+const EVE = '#a09ad0'
 
 /** The device's night inside a room: the room dims and each of its lights adds its pool back. */
 const drawNightfall = (ctx: Ctx, room: Indoors, camX: number, camY: number) => {

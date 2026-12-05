@@ -220,6 +220,45 @@ export const swag = (w: number, span: number, sag: number, of: 'pine' | TinselCo
     return c
   })
 
+/**
+ * A line of tinsel `w` px long whose top runs at `at(x)` (world px): foil
+ * `thick` px deep, a strand sticking out here and there. `top`: the world y
+ * of the canvas's second row (a row above is kept for the strands).
+ */
+export const tinsel = (key: string, w: number, of: TinselColor, thick: number, seed: number, at: (x: number) => number) =>
+  made(`tinsel:${key}`, () => {
+    const ys = Array.from({ length: w }, (_, x) => at(x))
+    const top = Math.min(...ys)
+    const canvas = createCanvas(w, Math.max(...ys) - top + thick + 3)
+    const g = context2d(canvas)
+    const tones = TINSEL[of]
+    for (let x = 0; x < w; x++) {
+      const y = ys[x]! - top + 1
+      const r = hash2(x, seed, 1255)
+      g.fillStyle = tones[2]
+      g.fillRect(x, y, 1, thick)
+      g.fillStyle = tones[1]
+      g.fillRect(x, y + 1, 1, thick - 2)
+      g.fillStyle = tones[0]
+      g.fillRect(x, y + (r < 0.5 ? 0 : 1 + Math.floor(r * (thick - 2))), 1, 1)
+      if (r > 0.6) {
+        g.fillStyle = tones[1]
+        g.fillRect(x, r > 0.8 ? y - 1 : y + thick, 1, thick > 3 && r > 0.7 && r < 0.75 ? 2 : 1)
+      }
+    }
+    return Object.assign(canvas, { top })
+  }) as Canvas & { top: number }
+
+/** A wire `w` px long hanging `at(x)` px down along it (at most `sag`). */
+export const wire = (w: number, sag: number, at: (x: number) => number) =>
+  made(`wire:${w}:${sag}`, () => {
+    const canvas = createCanvas(w, sag + 2)
+    const g = context2d(canvas)
+    g.fillStyle = '#174428'
+    for (let x = 0; x < w; x++) g.fillRect(x, at(x), 1, 1)
+    return canvas
+  })
+
 /** How far down (px) a swag `span` wide and `sag` deep hangs `x` px along it. */
 export const swagY = (x: number, span: number, sag: number) => Math.round(Math.sin(((x % span) / span) * Math.PI) * sag)
 
