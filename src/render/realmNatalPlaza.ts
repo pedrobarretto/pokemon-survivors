@@ -423,7 +423,7 @@ const singerPiece = (v: Villager, i: number): Piece => ({
       const turn = Math.floor(at)
       const art = noteSprite(i + k + turn, i * 3 + turn)
       ctx.globalAlpha = life < 0.15 ? life / 0.15 : Math.min(1, (1 - life) * 2.2)
-      ctx.drawImage(art, Math.round(x - 2 + Math.sin(life * 5 + i * 1.7) * 4), Math.round(y - 22 - life * 22))
+      ctx.drawImage(art, Math.round(x - 3 + Math.sin(life * 5 + i * 1.7) * 5), Math.round(y - 24 - life * 28))
     }
     ctx.globalAlpha = 1
   },
@@ -463,7 +463,7 @@ const snowPieces = (): Piece[] => {
         const y = Math.round(site.roller.y - camY)
         const ball = ballSprite(4 + Math.round(now.grown * 2))
         const ahead = now.facing === 2 ? 11 : -11
-        // The ball rolls ahead of it: behind the roller's sprite when it leads to the left of the screen's depth, in front otherwise.
+        // The ball rolls ahead of it, whichever way it's going.
         ctx.drawImage(ball, x + ahead - (ball.width >> 1), y - ball.height + 1)
         drawPokemon(ctx, s, now.moving ? 'Walk' : 'Idle', now.facing, time, x, y)
       },

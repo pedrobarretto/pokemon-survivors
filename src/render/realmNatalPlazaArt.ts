@@ -3,6 +3,7 @@ import type { ChaletBoxId } from '../data/chaletGifts'
 import type { Dir8 } from '../engine/math'
 import { artImages, canvasCache, context2d, createCanvas, fromStrings, readPixels } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
+import { outlined } from './art'
 import { presentSprite } from './chaletPresents'
 import type { TreeStage } from './natalMeadow'
 import { HEAPS, VILLAGE_ART, type VillageArt } from './realmNatalPlazaLayout'
@@ -154,7 +155,8 @@ const NOTES = [
 ]
 const NOTE_INK = ['#ffffff', '#ffe98a', '#ffc0d4', '#c8f4ff'] as const
 
-export const noteSprite = (shape: number, ink: number) => keep(`note:${shape % 2}:${ink % 4}`, () => fromStrings(NOTES[shape % 2]!, { 1: NOTE_INK[ink % 4]! }))
+/** A note in one of four inks, outlined in night blue so it reads over the snow and the lights alike. */
+export const noteSprite = (shape: number, ink: number) => keep(`note:${shape % 2}:${ink % 4}`, () => outlined(fromStrings(NOTES[shape % 2]!, { 1: NOTE_INK[ink % 4]! }), '#22305a'))
 
 /** A small pine wreath with a red bow, nine px across. */
 export const wreathSprite = () =>
