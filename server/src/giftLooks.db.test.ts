@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { EMPTY_SAVE } from '../../src/game/meta'
+import { WINTER_BOSSES } from '../../src/data/christmas'
+import { blizzardGiftId } from '../../src/game/blizzardHunt'
+import { NO_CHRISTMAS } from '../../src/game/christmasSave'
+import { EMPTY_SAVE, parseSaveData } from '../../src/game/meta'
 import type { Sql } from './db'
 import { ownTestDatabase } from './testDatabase'
 
@@ -62,6 +65,31 @@ describe.skipIf(!url)('looks from gifts (Postgres)', () => {
     const [theirs] = await sql<{ id: string }[]>`insert into gifts (user_id, kind, payload) values ('other', 'cosmetic', ${sql.json({ kind: 'cosmetic', id: 'elfHat' })}) returning id`
     await saveStore(sql).push('u', { save: { ...EMPTY_SAVE, gifts: [unknown, theirs!.id, 'forged'] }, base: null, build: null })
     expect(await owned()).toEqual([])
+  })
+
+  it("vouches for the blizzard hunt's second lap from the save: its title is owned and its sky kept only with the ten beaten in Nightmare runs", async () => {
+    const { saveStore } = await import('./db')
+    const store = saveStore(sql)
+    await sql`insert into users (id) values ('u')`
+    const ids = [blizzardGiftId(0, 'nightmare'), blizzardGiftId(1, 'nightmare')]
+    const sky = { ...EMPTY_SAVE.style, owned: { ...EMPTY_SAVE.style.owned, background: [...EMPTY_SAVE.style.owned.background, 'blizzardNight' as const] } }
+    const lapped = (nightmare: number) => ({ ...EMPTY_SAVE, christmas: { ...NO_CHRISTMAS, hunted: [...WINTER_BOSSES], huntedNightmare: WINTER_BOSSES.slice(0, nightmare) }, gifts: ids, style: sky })
+    // One short of the lap: the gifts it claims bring nothing.
+    const early = await store.push('u', { save: lapped(9), base: null, build: null })
+    expect(early.save.style.owned.background).not.toContain('blizzardNight')
+    expect(await owned()).toEqual([])
+    // The ten: the sky stays and the title joins the wardrobe.
+    const done = await store.push('u', { save: lapped(10), base: early.revision, build: 2 })
+    expect(done.save.style.owned.background).toContain('blizzardNight')
+    expect(await owned()).toEqual([{ cosmetic: 'blizzardTerrorTitle', source: 'gift' }])
+    // A client from before the lap (an older build) pushes a save without the field, on top of the latest revision: its push merges
+    // (`olderBuild`), so what the account holds stays.
+    const { huntedNightmare: _dropped, ...before } = lapped(10).christmas
+    const wire = parseSaveData(JSON.parse(JSON.stringify({ ...lapped(10), christmas: before })))
+    expect(wire.christmas.huntedNightmare).toEqual([])
+    const stale = await store.push('u', { save: wire, base: done.revision, build: 1 })
+    expect(stale.save.christmas.huntedNightmare).toEqual(WINTER_BOSSES)
+    expect(stale.save.style.owned.background).toContain('blizzardNight')
   })
 
   it('keeps a look bought before its gift as bought', async () => {
