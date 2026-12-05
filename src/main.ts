@@ -6274,7 +6274,7 @@ if (import.meta.env.DEV) {
        * `ps.safari('lose')` loses the next action's answer on the way back (the action still applies; the screen asks again with the same turn),
        * `ps.safari('lose', 'always')` every one (the error over the scene; Try again resumes the session), `ps.safari('lose', null)` none.
        * Natal's Safári de Natal: `ps.safari('natal', '2026-12-20')` moves the missions' clock to that Brasília day (the opening day's snow with
-       * `'2026-12-12'`, the deepest from `'2026-12-24'`; a day after `'2027-01-04'` shows the three at home in the cove; `false` back to now) and
+       * `'2026-12-12'`, the deepest from `'2026-12-22'`; a day after `'2027-01-04'` shows the three at home in the cove; `false` back to now) and
        * prints where the winter families stand and their shares in each habitat by day; open the Zone after it (`ps.safari()`), since its snow and
        * its faked sessions read the day as they start. `ps.safari('meet', 'cubchoo')` then makes one the next encounter.
        */
@@ -6563,7 +6563,7 @@ if (import.meta.env.DEV) {
       /**
        * Natal 2026 (`data/christmas.ts`): `ps.natal('2026-12-24')` moves the missions' clock to that Brasília day and rebuilds the
        * lobby (`'2026-12-08'` to `'2026-12-11'` the countdown: the card, the present, the snow, and the Realm's construction site
-       * once it's opened again; `'2026-12-12'` the opening day), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
+       * once it's opened again; `'2026-12-12'` the opening day; `'2026-12-22'` to `'2026-12-25'` the Christmas Night, the Festa de Natal to players), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
        * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
        */
       natalDecor: natalDecorDev((opts) => showTitle(opts)),

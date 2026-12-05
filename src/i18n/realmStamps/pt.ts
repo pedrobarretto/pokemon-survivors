@@ -92,7 +92,7 @@ export const realmBookPt = {
       natalBlizzard: { name: 'No Olho da Nevasca', desc: 'Estava na trilha durante a Hora da Nevasca.' },
       natalCarol: { name: 'Coral de Natal', desc: 'Cantou para a árvore de Natal. Afinado? Isso ninguém garante.' },
       natalSnom: { name: 'Tem Alguém Aí?', desc: 'Achou o Snom escondido na neve da trilha.' },
-      natalEve: { name: 'Noite Feliz', desc: 'Estava ao pé da árvore na Noite de Natal.' },
+      natalEve: { name: 'Noite Feliz', desc: 'Estava ao pé da árvore na Festa de Natal.' },
       natalGift: { name: 'Primeiro Embrulho', desc: 'Abriu um presente do dia no Chalé do Delibird.' },
       natalAllGifts: { name: 'Não Sobrou Nenhum', desc: 'Abriu os 14 presentes do chalé. No tapete, só ficou papel de embrulho.' },
       natalGolden: { name: 'O Dourado', desc: 'Abriu o presente dourado do Chalé do Delibird.' },

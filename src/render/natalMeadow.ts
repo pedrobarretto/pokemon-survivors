@@ -166,7 +166,7 @@ export const WINTER_DEX = [DELIBIRD, STANTLER] as const
 export type Winter = {
   /** How far the snow has come, 0 to 1 (`snowDepth`). */
   depth: number
-  /** The Christmas Night (24 and 25/12): the aurora, and Delibird's sleigh crossing the view. */
+  /** The Christmas Night (22 to 25/12): the aurora, and Delibird's sleigh crossing the view. */
   night: boolean
   /** The community goal's stage, which the lobby's tree grows with. */
   stage: TreeStage

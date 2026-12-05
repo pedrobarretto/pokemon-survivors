@@ -24,22 +24,22 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
-    date: '2026-12-24',
-    title: { pt: 'Noite de Natal', en: 'Christmas Night', es: 'Noche de Navidad', fr: 'Nuit de Noël', zh: '聖誕夜' },
+    date: '2026-12-22',
+    title: { pt: 'Festa de Natal', en: 'Christmas Party', es: 'Fiesta de Navidad', fr: 'Fête de Noël', zh: '聖誕派對' },
     highlights: [
       {
-        pt: 'Noite de Natal: nos dias 24 e 25/12, cada presente das partidas vale por dois, a aurora cruza o céu e o Delibird passa de trenó pelo lobby e pelo Poké Realm.',
-        en: 'Christmas Night: on December 24 and 25, every present in your runs counts double, the aurora crosses the sky and Delibird flies its sleigh over the lobby and the Poké Realm.',
-        es: 'Noche de Navidad: el 24 y el 25/12, cada regalo de las partidas vale por dos, la aurora cruza el cielo y Delibird pasa en trineo por el lobby y el Poké Realm.',
-        fr: 'Nuit de Noël : les 24 et 25/12, chaque cadeau des parties compte double, l’aurore traverse le ciel et Delibird passe en traîneau au-dessus du lobby et du Poké Realm.',
-        zh: '聖誕夜：12 月 24 日和 25 日，對局中的每個禮物都算兩個，極光劃過天空，Delibird 還會駕著雪橇飛過大廳和 Poké Realm。',
+        pt: 'Festa de Natal: de 22 a 25/12, cada presente das partidas vale por dois, a aurora cruza o céu e o Delibird passa de trenó pelo lobby e pelo Poké Realm.',
+        en: 'Christmas Party: from December 22 to 25, every present in your runs counts double, the aurora crosses the sky and Delibird flies its sleigh over the lobby and the Poké Realm.',
+        es: 'Fiesta de Navidad: del 22 al 25/12, cada regalo de las partidas vale por dos, la aurora cruza el cielo y Delibird pasa en trineo por el lobby y el Poké Realm.',
+        fr: 'Fête de Noël : du 22 au 25/12, chaque cadeau des parties compte double, l’aurore traverse le ciel et Delibird passe en traîneau au-dessus du lobby et du Poké Realm.',
+        zh: '聖誕派對：12 月 22 日至 25 日，對局中的每個禮物都算兩個，極光劃過天空，Delibird 還會駕著雪橇飛過大廳和 Poké Realm。',
       },
       {
-        pt: 'Um visitante do futuro invade as partidas da Noite de Natal: o Iron Bundle. Vença-o para salvar o Natal.',
-        en: 'A visitor from the future crashes the Christmas Night’s runs: Iron Bundle. Beat it to save Christmas.',
-        es: 'Un visitante del futuro invade las partidas de la Noche de Navidad: Iron Bundle. Véncelo para salvar la Navidad.',
-        fr: 'Un visiteur du futur s’invite dans les parties de la Nuit de Noël : Iron Bundle. Bats-le pour sauver Noël.',
-        zh: '來自未來的訪客闖進了聖誕夜的對局：Iron Bundle。打倒牠，拯救聖誕節。',
+        pt: 'Um visitante do futuro invade as partidas da Festa de Natal: o Iron Bundle. Vença-o para salvar o Natal.',
+        en: 'A visitor from the future crashes the Christmas Party’s runs: Iron Bundle. Beat it to save Christmas.',
+        es: 'Un visitante del futuro invade las partidas de la Fiesta de Navidad: Iron Bundle. Véncelo para salvar la Navidad.',
+        fr: 'Un visiteur du futur s’invite dans les parties de la Fête de Noël : Iron Bundle. Bats-le pour sauver Noël.',
+        zh: '來自未來的訪客闖進了聖誕派對的對局：Iron Bundle。打倒牠，拯救聖誕節。',
       },
       {
         pt: 'No dia 25, o presente dourado do Chalé do Delibird finalmente abre.',
@@ -58,21 +58,28 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
     changes: [
       {
-        title: { pt: 'Noite de Natal', en: 'Christmas Night', es: 'Noche de Navidad', fr: 'Nuit de Noël', zh: '聖誕夜' },
+        title: { pt: 'Festa de Natal', en: 'Christmas Party', es: 'Fiesta de Navidad', fr: 'Fête de Noël', zh: '聖誕派對' },
         notes: [
           {
-            pt: 'Nos dias 24 e 25/12 (horário de Brasília), cada presente que você pega numa partida vale por dois, e a aurora ilumina o céu das partidas e do lobby. No lobby e no Poké Realm, o Delibird cruza o céu de trenó.',
-            en: 'On December 24 and 25 (Brasília time), every present you pick up in a run counts double, and the aurora lights the sky of your runs and of the lobby. In the lobby and the Poké Realm, Delibird crosses the sky on its sleigh.',
-            es: 'El 24 y el 25/12 (hora de Brasilia), cada regalo que recoges en una partida vale por dos, y la aurora ilumina el cielo de las partidas y del lobby. En el lobby y en el Poké Realm, Delibird cruza el cielo en trineo.',
-            fr: 'Les 24 et 25/12 (heure de Brasília), chaque cadeau ramassé en partie compte double, et l’aurore illumine le ciel des parties et du lobby. Dans le lobby et le Poké Realm, Delibird traverse le ciel en traîneau.',
-            zh: '12 月 24 日和 25 日（巴西利亞時間），你在對局中撿到的每個禮物都算兩個，極光照亮了對局和大廳的天空。在大廳和 Poké Realm，Delibird 會駕著雪橇劃過天際。',
+            pt: 'De 22 a 25/12 (horário de Brasília), cada presente que você pega numa partida vale por dois, e a aurora ilumina o céu das partidas e do lobby. No lobby e no Poké Realm, o Delibird cruza o céu de trenó.',
+            en: 'From December 22 to 25 (Brasília time), every present you pick up in a run counts double, and the aurora lights the sky of your runs and of the lobby. In the lobby and the Poké Realm, Delibird crosses the sky on its sleigh.',
+            es: 'Del 22 al 25/12 (hora de Brasilia), cada regalo que recoges en una partida vale por dos, y la aurora ilumina el cielo de las partidas y del lobby. En el lobby y en el Poké Realm, Delibird cruza el cielo en trineo.',
+            fr: 'Du 22 au 25/12 (heure de Brasília), chaque cadeau ramassé en partie compte double, et l’aurore illumine le ciel des parties et du lobby. Dans le lobby et le Poké Realm, Delibird traverse le ciel en traîneau.',
+            zh: '12 月 22 日至 25 日（巴西利亞時間），你在對局中撿到的每個禮物都算兩個，極光照亮了對局和大廳的天空。在大廳和 Poké Realm，Delibird 會駕著雪橇劃過天際。',
           },
           {
-            pt: 'Em toda partida desses dois dias, por volta dos 6 minutos, o Iron Bundle invade o mapa: um Delibird robô vindo do futuro. Vencê-lo rende mais presentes do que qualquer chefe.',
-            en: 'In every run of these two days, around the 6-minute mark, Iron Bundle crashes the map: a robot Delibird from the future. Beating it brings more presents than any boss.',
-            es: 'En cada partida de estos dos días, alrededor de los 6 minutos, Iron Bundle invade el mapa: un Delibird robot venido del futuro. Vencerlo da más regalos que cualquier jefe.',
-            fr: 'Dans chaque partie de ces deux jours, vers la 6e minute, Iron Bundle débarque sur la carte : un Delibird robot venu du futur. Le battre rapporte plus de cadeaux que n’importe quel boss.',
-            zh: '在這兩天的每場對局中，大約第 6 分鐘時，Iron Bundle 會闖進地圖：一隻來自未來的機器 Delibird。打倒牠得到的禮物比任何頭目都多。',
+            pt: 'A neve agora cobre tudo, no lobby, na praça, no Poké Realm e nas partidas, e a árvore da comunidade recebeu os últimos enfeites: os 17 já estão pendurados.',
+            en: 'The snow now covers everything, in the lobby, on the plaza, in the Poké Realm and in your runs, and the community tree got its last ornaments: all 17 are hanging.',
+            es: 'La nieve ya lo cubre todo, en el lobby, la plaza, el Poké Realm y las partidas, y el árbol de la comunidad recibió sus últimos adornos: los 17 ya están colgados.',
+            fr: 'La neige recouvre maintenant tout, dans le lobby, sur la place, dans le Poké Realm et en partie, et le sapin de la communauté a reçu ses dernières décorations : les 17 sont accrochées.',
+            zh: '現在大廳、廣場、Poké Realm 和對局裡都鋪滿了雪，大家的聖誕樹也掛上了最後幾個裝飾：17 個全都掛好了。',
+          },
+          {
+            pt: 'Em toda partida desses quatro dias, por volta dos 6 minutos, o Iron Bundle invade o mapa: um Delibird robô vindo do futuro. Vencê-lo rende mais presentes do que qualquer chefe.',
+            en: 'In every run of these four days, around the 6-minute mark, Iron Bundle crashes the map: a robot Delibird from the future. Beating it brings more presents than any boss.',
+            es: 'En cada partida de estos cuatro días, alrededor de los 6 minutos, Iron Bundle invade el mapa: un Delibird robot venido del futuro. Vencerlo da más regalos que cualquier jefe.',
+            fr: 'Dans chaque partie de ces quatre jours, vers la 6e minute, Iron Bundle débarque sur la carte : un Delibird robot venu du futur. Le battre rapporte plus de cadeaux que n’importe quel boss.',
+            zh: '在這四天的每場對局中，大約第 6 分鐘時，Iron Bundle 會闖進地圖：一隻來自未來的機器 Delibird。打倒牠得到的禮物比任何頭目都多。',
           },
           {
             pt: 'O presente dourado do Chalé do Delibird abre no dia 25, fora da vez do presente do dia, e pode ser aberto até 04/01.',
@@ -473,11 +480,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             zh: 'Poké Realm 變成了聖誕小鎮：街道和屋頂積了雪，路燈之間掛著燈飾，到處有雪人，碼頭結了冰，Delibird 的雪橇就停在廣場上。',
           },
           {
-            pt: 'A fonte da praça deu lugar à árvore de Natal da comunidade: ela cresce a cada etapa da meta e ganha um enfeite novo por dia. Chegue perto para ver em que etapa a meta está.',
-            en: 'The plaza’s fountain made way for the community’s Christmas tree: it grows with each stage of the goal and gets a new ornament every day. Walk up to it to see which stage the goal is at.',
-            es: 'La fuente de la plaza dio lugar al árbol de Navidad de la comunidad: crece con cada etapa de la meta y gana un adorno nuevo por día. Acércate para ver en qué etapa está la meta.',
-            fr: 'La fontaine de la place a laissé sa place au sapin de Noël de la communauté : il grandit à chaque étape de l’objectif et reçoit une nouvelle décoration chaque jour. Approche-toi pour voir où en est l’objectif.',
-            zh: '廣場的噴水池換成了社群聖誕樹：目標每達成一個階段它就長大一些，每天還會多一個新裝飾。走近就能看到目標進行到哪個階段。',
+            pt: 'A fonte da praça deu lugar à árvore de Natal da comunidade: ela cresce a cada etapa da meta e ganha enfeites novos a cada dia. Chegue perto para ver em que etapa a meta está.',
+            en: 'The plaza’s fountain made way for the community’s Christmas tree: it grows with each stage of the goal and gets new ornaments every day. Walk up to it to see which stage the goal is at.',
+            es: 'La fuente de la plaza dio lugar al árbol de Navidad de la comunidad: crece con cada etapa de la meta y gana adornos nuevos cada día. Acércate para ver en qué etapa está la meta.',
+            fr: 'La fontaine de la place a laissé sa place au sapin de Noël de la communauté : il grandit à chaque étape de l’objectif et reçoit de nouvelles décorations chaque jour. Approche-toi pour voir où en est l’objectif.',
+            zh: '廣場的噴水池換成了社群聖誕樹：目標每達成一個階段它就長大一些，每天還會掛上新裝飾。走近就能看到目標進行到哪個階段。',
           },
           {
             pt: 'Hora do Realm nova: a Nevasca, ao meio-dia e às 20h (horário de Brasília), no Bosque das Bases, paga em dobro os mini games de Natal. Há também Estampas de Natal no Livro de Estampas, algumas escondidas, e Recados do dia com tarefas de Natal.',

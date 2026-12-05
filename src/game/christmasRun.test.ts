@@ -77,6 +77,8 @@ describe('the Christmas run as a run input', () => {
     const first = startGame({ ...START, christmas: CHRISTMAS.from }).christmas
     expect(first).toMatchObject({ day: CHRISTMAS.from, night: false, secondWeek: false, presents: 0 })
     expect(startGame({ ...START, christmas: CHRISTMAS.phases.secondWeek }).christmas).toMatchObject({ night: false, secondWeek: true })
+    expect(startGame({ ...START, christmas: '2026-12-21' }).christmas).toMatchObject({ night: false, secondWeek: true })
+    expect(startGame({ ...START, christmas: '2026-12-22' }).christmas).toMatchObject({ night: true, secondWeek: true })
     expect(startGame({ ...START, christmas: '2026-12-24' }).christmas).toMatchObject({ night: true, secondWeek: true })
     expect(startGame({ ...START, christmas: '2026-12-25' }).christmas).toMatchObject({ night: true })
     expect(startGame({ ...START, christmas: '2026-12-26' }).christmas).toMatchObject({ night: false, secondWeek: true })
@@ -178,6 +180,13 @@ describe('presents', () => {
     collectPresent(day)
     collectPresent(day)
     expect(day.christmas?.presents).toBe(2)
+    // The day before the Christmas Night opens still counts one each.
+    const eve = xmas('2026-12-21')
+    collectPresent(eve)
+    expect(eve.christmas?.presents).toBe(1)
+    const first = xmas('2026-12-22')
+    collectPresent(first)
+    expect(first.christmas?.presents).toBe(P.night)
     const night = xmas('2026-12-25')
     collectPresent(night)
     collectPresent(night)

@@ -91,7 +91,7 @@ export const realmBookZh: RealmBookText = {
       natalBlizzard: { name: '暴風雪中心', desc: '在暴風雪時刻待在小徑上。' },
       natalCarol: { name: '聖誕頌歌', desc: '對著聖誕樹唱了歌。音準？這可沒人敢保證。' },
       natalSnom: { name: '有人在嗎？', desc: '找到了躲在小徑雪堆裡的 Snom。' },
-      natalEve: { name: '平安夜', desc: '在聖誕夜站在聖誕樹下。' },
+      natalEve: { name: '平安夜', desc: '在聖誕派對期間站在聖誕樹下。' },
       natalGift: { name: '第一份禮物', desc: '在 Delibird 的小木屋打開了一份每日禮物。' },
       natalAllGifts: { name: '一份不剩', desc: '打開了小木屋的全部 14 份禮物。地毯上只剩下包裝紙。' },
       natalGolden: { name: '金色的那一份', desc: '打開了 Delibird 的小木屋裡的金色禮物。' },
