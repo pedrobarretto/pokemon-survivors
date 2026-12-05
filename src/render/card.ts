@@ -355,7 +355,7 @@ const drawBackground = (ctx: CanvasRenderingContext2D, bg: CardBackground, { w, 
     const x = Math.floor(rand() * w)
     const y = Math.floor(rand() * h)
     const color = gusts.colors[Math.floor(rand() * gusts.colors.length)]!
-    const length = 4 + Math.floor(rand() * 6)
+    const length = 5 + Math.floor(rand() * 9)
     for (let k = 0; k < length; k++) rect(ctx, x + k, y + Math.floor(k / 3), 1, 1, color)
   }
 }
