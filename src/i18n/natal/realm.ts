@@ -27,7 +27,7 @@ const pt = {
     progress: (have: string, need: string) => `${have} de ${need} presentes`,
     full: 'Meta cumprida. Obrigado, treinadores!',
     /** Over the ornaments hung today: one, or two on some days (`both` joins their names). */
-    today: (n: number) => (n > 1 ? 'Enfeites de hoje' : 'Enfeite de hoje'),
+    today: (n: number): string => (n > 1 ? 'Enfeites de hoje' : 'Enfeite de hoje'),
     both: (a: string, b: string) => `${a} e ${b}`,
     hung: (n: number, of: number) => `Enfeites: ${n} de ${of}`,
     /** Until the last ornament is hung (the Festa de Natal's first day), and from then on. */
