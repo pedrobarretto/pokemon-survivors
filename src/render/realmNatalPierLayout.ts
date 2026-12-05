@@ -52,7 +52,7 @@ const poleNear = (x: number, y: number) => RINK_POLES.reduce((best, p) => (Math.
  * poles to the south side's, crossing over the middle. They sort over
  * everyone on the rink (at their south pole's foot).
  */
-export const EVE_STRANDS: readonly Strand[] = (
+export const EVE_STRANDS: readonly (Strand & { to: Point })[] = (
   [
     [-78, -30, -30, 48],
     [-30, -48, 30, 48],
