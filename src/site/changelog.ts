@@ -251,11 +251,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '9 個新家族：Delibird、Stantler（與 Wyrdeer）、Vanillite、Eiscue、Chingling 和 Bonsly（與 Sudowoodo）來自 Delibird的禮物袋和聖誕蛋，Cubchoo、Cetoddle 和 Bergmite 則在聖誕狩獵中登場。',
       },
       {
-        pt: 'O Poké Realm virou uma cidade de Natal, com pista de patinação no gelo no píer, vila de Natal na praça e três mini games. E mais: a Coleção de Natal na Boutique, com skins para Pikachu, Gengar, Snorlax e Sudowoodo, e o Snom de companheiro para quem apoia o jogo.',
-        en: 'The Poké Realm is a Christmas town, with an ice skating rink on the pier, a Christmas village on the plaza and three mini games. And more: the Christmas Collection at the Boutique, with skins for Pikachu, Gengar, Snorlax and Sudowoodo, and Snom as a companion for supporters.',
-        es: 'El Poké Realm se volvió una ciudad de Navidad, con pista de patinaje sobre hielo en el muelle, villa navideña en la plaza y tres minijuegos. Y más: la Colección de Navidad en la Boutique, con skins para Pikachu, Gengar, Snorlax y Sudowoodo, y Snom de compañero para quienes apoyan el juego.',
-        fr: 'Le Poké Realm est devenu une ville de Noël, avec une patinoire sur la jetée, un village de Noël sur la place et trois mini-jeux. Et aussi : la Collection de Noël à la Boutique, avec des skins pour Pikachu, Gengar, Snorlax et Sudowoodo, et Snom en compagnon pour celles et ceux qui soutiennent le jeu.',
-        zh: 'Poké Realm 變成了聖誕小鎮：碼頭有溜冰場，廣場有聖誕村，還有三款聖誕小遊戲。還有：精品服飾店的聖誕系列與 Pikachu、Gengar、Snorlax、Sudowoodo 的皮膚，以及送給贊助者的同伴 Snom。',
+        pt: 'Poké Realm de Natal: pista de patinação no píer, vila de Natal na praça e três mini games. E mais: a Coleção de Natal na Boutique, com skins para Pikachu, Gengar, Snorlax e Sudowoodo, e o Snom de companheiro para quem apoia o jogo.',
+        en: 'A Christmas Poké Realm: a skating rink on the pier, a Christmas village on the plaza and three mini games. And more: the Christmas Collection at the Boutique, with skins for Pikachu, Gengar, Snorlax and Sudowoodo, and Snom as a companion for supporters.',
+        es: 'Poké Realm de Navidad: pista de patinaje en el muelle, villa navideña en la plaza y tres minijuegos. Y más: la Colección de Navidad en la Boutique, con skins para Pikachu, Gengar, Snorlax y Sudowoodo, y Snom de compañero para quienes apoyan el juego.',
+        fr: 'Le Poké Realm de Noël : une patinoire sur la jetée, un village de Noël sur la place et trois mini-jeux. Et aussi : la Collection de Noël à la Boutique, avec des skins pour Pikachu, Gengar, Snorlax et Sudowoodo, et Snom en compagnon pour qui soutient le jeu.',
+        zh: '聖誕 Poké Realm：碼頭有溜冰場，廣場有聖誕村，還有三款小遊戲。還有：精品服飾店的聖誕系列與 Pikachu、Gengar、Snorlax、Sudowoodo 的皮膚，以及送給贊助者的同伴 Snom。',
       },
     ],
     changes: [
