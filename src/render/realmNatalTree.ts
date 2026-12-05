@@ -1,7 +1,9 @@
 import { assetUrl } from '../assets'
+import { CHRISTMAS } from '../data/christmas'
 import { NATAL_TREE } from '../data/realmNatal'
 import { artImages, canvasCache, context2d, fromStrings, lazy, readPixels } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
+import { dayNumber } from '../game/day'
 import { presentSprite } from './natalArt'
 import type { TreeStage } from './natalMeadow'
 import type { Piece } from './plaza'
@@ -14,8 +16,9 @@ import { realmWinter } from './realmNatalArt'
  * community goal's stage, the same one the lobby's tree shows
  * (`natalTreeStage`): a pot waiting, a sapling, a young pine, then the giant
  * (a PixelLab piece) that gets its strings of lights and its presents, and at
- * last its star. Every event day hangs one more ornament on it (`ORNAMENTS`),
- * and by the device's night the lights and the star are lit. The ornaments,
+ * last its star. Every event day up to the Christmas Night's first hangs one
+ * or two more ornaments on it (`ORNAMENTS`, `ornamentsOn`), so the party finds
+ * it whole, and by the device's night the lights and the star are lit. The ornaments,
  * the bulbs and the star are drawn here in code, so they blink and glow.
  */
 
@@ -41,9 +44,9 @@ const LIGHTS_AT = 4
 const STAR_AT = 5
 
 /**
- * The ornaments, one hung each event day in this order (the opening day's
- * first): its shape and its colors (`1` the outline, `2` the body, `3` its
- * light).
+ * The ornaments, in the order they are hung (the opening day's first;
+ * `ornamentsOn` says how many by each day): its shape and its colors (`1` the
+ * outline, `2` the body, `3` its light).
  */
 export const ORNAMENTS = [
   { id: 'redBall', shape: 'ball', ink: ['#6a1420', '#d83a3a', '#ffb0a0'] },
@@ -96,8 +99,25 @@ export const ornamentUrl = (i: number) => {
   return url
 }
 
-/** How many ornaments hang on event day `day` (0 the opening day), and the one hung today. */
-export const ornamentsOn = (day: number) => Math.max(0, Math.min(ORNAMENTS.length, Math.floor(day) + 1))
+/** The event day (0 the opening day) the last ornament is hung on: the Christmas Night's first, so the party finds the tree whole. */
+export const ORNAMENTS_WHOLE = dayNumber(CHRISTMAS.phases.night.from) - dayNumber(CHRISTMAS.from)
+
+/**
+ * How many ornaments hang on event day `day` (0 the opening day): they are
+ * spread evenly from the opening to `ORNAMENTS_WHOLE`, at least one a day (two
+ * on some, there being more ornaments than days), every one from then on.
+ */
+export const ornamentsOn = (day: number) => {
+  const days = ORNAMENTS_WHOLE + 1
+  const n = ORNAMENTS.length
+  return Math.max(0, Math.min(n, Math.floor(((Math.floor(day) + 1) * n) / days)))
+}
+
+/** The ornaments hung on event day `day` itself, as indices of `ORNAMENTS` in hanging order: one or two up to `ORNAMENTS_WHOLE`, none after it. */
+export const ornamentsHungOn = (day: number): number[] => {
+  const before = ornamentsOn(day - 1)
+  return Array.from({ length: ornamentsOn(day) - before }, (_, i) => before + i)
+}
 
 /** The bulbs' colors: lit, and resting between blinks (the lobby's string, `render/natalDecorArt.ts`). */
 const BULBS = [

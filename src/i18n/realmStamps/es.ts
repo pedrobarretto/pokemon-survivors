@@ -91,7 +91,7 @@ export const realmBookEs: RealmBookText = {
       natalBlizzard: { name: 'En el Ojo de la Ventisca', desc: 'Estuviste en el sendero durante la Hora de la Ventisca.' },
       natalCarol: { name: 'Villancico', desc: 'Le cantaste al árbol de Navidad. ¿Afinado? Eso nadie lo garantiza.' },
       natalSnom: { name: '¿Hay Alguien Ahí?', desc: 'Encontraste a Snom escondido en la nieve del sendero.' },
-      natalEve: { name: 'Noche de Paz', desc: 'Estuviste al pie del árbol en la Nochebuena.' },
+      natalEve: { name: 'Noche de Paz', desc: 'Estuviste al pie del árbol en la Fiesta de Navidad.' },
       natalGift: { name: 'Primer Envoltorio', desc: 'Abriste un regalo del día en el Chalet de Delibird.' },
       natalAllGifts: { name: 'No Quedó Ninguno', desc: 'Abriste los 14 regalos del chalet. En la alfombra solo quedó papel de regalo.' },
       natalGolden: { name: 'El Dorado', desc: 'Abriste el regalo dorado del Chalet de Delibird.' },

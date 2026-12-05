@@ -49,7 +49,7 @@ export const CHRISTMAS_RUN = {
     shiny: 5,
     alpha: 8,
     boss: 10,
-    /** What each present counts on the Christmas Night (24 and 25/12). */
+    /** What each present counts on the Christmas Night (22 to 25/12). */
     night: 2,
   },
   snowman: {
