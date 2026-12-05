@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { clearTracks, createTracks, stepTracks, TRACKS, tracksHeld, type Gait } from './realmNatalTracks'
 
-const everywhere = () => true
+const everywhere = (_x: number, _y: number) => true
 
 /** Walks a gait east from x = 0 for `px`, a pixel a step, and returns how many prints landed. */
-const walk = (t: ReturnType<typeof createTracks>, gait: Gait, px: number, lands = everywhere, y = 100) => {
+const walk = (t: ReturnType<typeof createTracks>, gait: Gait, px: number, lands: (x: number, y: number) => boolean = everywhere, y = 100) => {
   let made = 0
   for (let x = 1; x <= px; x++) if (stepTracks(t, gait, x, y, 1, true, x / 60, lands)) made++
   return made
