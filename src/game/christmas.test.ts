@@ -7,11 +7,13 @@ import { EMPTY_SAVE, parseSaveData } from './meta'
 import { applyPush, mergeSaves } from './sync'
 
 describe('the Natal calendar', () => {
-  it('lets the snow settle from the opening, whole on the Christmas Night and through the grace', () => {
+  it('lets the snow settle from the opening, whole from 12-22 (the Christmas Night) through the grace', () => {
     expect(snowDepth(CHRISTMAS.teaser)).toBe(0)
     expect(snowDepth(addDays(CHRISTMAS.from, -1))).toBe(0)
     expect(snowDepth(CHRISTMAS.from)).toBe(0.25)
-    expect(snowDepth('2026-12-18')).toBeCloseTo(0.625)
+    expect(snowDepth('2026-12-18')).toBeCloseTo(0.7)
+    expect(snowDepth('2026-12-21')).toBeCloseTo(0.925)
+    expect(snowDepth('2026-12-22')).toBe(1)
     expect(snowDepth(CHRISTMAS.phases.night.from)).toBe(1)
     expect(snowDepth(CHRISTMAS.to)).toBe(1)
     expect(snowDepth(CHRISTMAS.grace)).toBe(1)
@@ -52,19 +54,21 @@ describe('the Natal calendar', () => {
     expect([CHRISTMAS.teaser, CHRISTMAS.from, CHRISTMAS.to, CHRISTMAS.grace].map(isChristmasDay)).toEqual([false, true, true, false])
   })
 
-  it('goes through its phases: the first week, the second from 12-19, the Christmas Night and the last days', () => {
+  it('goes through its phases: the first week, the second from 12-19, the Christmas Night from 12-22 to 12-25 and the last days', () => {
+    expect(CHRISTMAS.phases.night).toEqual({ from: '2026-12-22', to: '2026-12-25' })
     expect(christmasPhase('2026-12-11')).toBeNull()
     expect(christmasPhase('2026-12-12')).toBe('first')
     expect(christmasPhase('2026-12-18')).toBe('first')
     expect(christmasPhase('2026-12-19')).toBe('second')
-    expect(christmasPhase('2026-12-23')).toBe('second')
+    expect(christmasPhase('2026-12-21')).toBe('second')
+    expect(christmasPhase('2026-12-22')).toBe('night')
     expect(christmasPhase('2026-12-24')).toBe('night')
     expect(christmasPhase('2026-12-25')).toBe('night')
     expect(christmasPhase('2026-12-26')).toBe('last')
     expect(christmasPhase('2026-12-28')).toBe('last')
     expect(christmasPhase('2026-12-29')).toBeNull()
     expect(['2026-12-18', '2026-12-19', '2026-12-25', '2026-12-28', '2026-12-29'].map(secondWeekOpen)).toEqual([false, true, true, true, false])
-    expect(['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'].map(isChristmasNight)).toEqual([false, true, true, false])
+    expect(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'].map(isChristmasNight)).toEqual([false, true, true, true, true, false])
   })
 })
 
