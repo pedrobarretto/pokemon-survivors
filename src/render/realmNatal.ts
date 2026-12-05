@@ -10,6 +10,7 @@ import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
 import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
+import { drawVillageGround, loadVillageArt, plazaLights, villagePieces } from './realmNatalPlaza'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
 import { TOWN_LAYOUT } from './realmLayout'
 import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
@@ -66,6 +67,7 @@ export const dressRealm = (d: RealmDress) => {
     loadWinterTwins()
     loadWinterArt()
     loadTreeArt()
+    loadVillageArt()
     for (const room of Object.values(NATAL_LAYOUT)) for (const f of room.figures) void loadSpecies(f.dex).catch(() => {})
   }
 }
@@ -260,6 +262,7 @@ export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: 
     } else shade(ctx, p.x - camX, p.y - camY, p.pic === 'snowman' ? 9 : 12, 3)
   }
   for (const f of figures) shade(ctx, f.x - camX, f.y - camY, 7, 3)
+  if (room === 'plaza') drawVillageGround(ctx, camX, camY, time, REALM_ROOMS.plaza.w, REALM_ROOMS.plaza.h)
 }
 
 /* ---------------- Among the walkers ---------------- */
@@ -288,7 +291,7 @@ export const natalPieces = (room: TownRoomId): readonly Piece[] => {
   if (list) return list
   const { props, figures, strands } = NATAL_LAYOUT[room]
   list = [
-    ...(room === 'plaza' ? [treePiece()] : []),
+    ...(room === 'plaza' ? [treePiece(), ...villagePieces()] : []),
     ...(props as readonly NatalProp[]).map(
       (p): Piece => ({
         y: p.y,
@@ -376,6 +379,8 @@ const drawNight = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, w: nu
   for (const g of glows) put(g.x - camX, g.y - camY, g.r, g.color)
   for (const p of NATAL_LAYOUT[room].props as readonly NatalProp[]) if (p.pic === 'pineLights') put(p.x - camX, p.y - camY - 26, 26, '255,220,150')
   if (room === 'plaza') for (const g of treeGlows(camX, camY, time)) put(g.x, g.y, g.r, g.color)
+  // The village's own lights (`plazaLights`): until the night layer draws every room's list, their halos are added here.
+  if (room === 'plaza') for (const g of plazaLights()) put(g.x - camX, g.y - camY, g.r, g.color)
   if (!detail.lean) {
     const beat = Math.floor(time * 2.2)
     for (const [n, s] of (NATAL_LAYOUT[room].strands as readonly Strand[]).entries()) {
