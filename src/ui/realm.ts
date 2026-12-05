@@ -87,6 +87,7 @@ import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
 import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterUp, treeLabelAt } from './realmNatal'
+import { groveWords } from '../i18n/natal/grove'
 import { openBlizzardHunt } from './natalBosses'
 import { natalEconomyScreen, type NatalEconomyTab } from './natalEconomy'
 import { openStall, stallGround, stallGroundIn, stallLabel, stallLabelAt, stallPiecesIn, stallSpots } from './natalStall'
@@ -1369,9 +1370,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       openSub((r) => dialogue(r, input, { speaker: stairsSpeaker(), lines, onDone: () => later(() => (closeSub(), leaveTo(deps.hideout))) }))
     }
 
-    /** Sudowoodo talks: all about secret bases the first time (`first`), else a line of its hellos. */
+    /** Sudowoodo talks: all about secret bases the first time (`first`), else a line of its hellos; while Natal's winter is up it swears it's a Christmas tree (`i18n/natal/grove.ts`). */
     function hostTalk(first: boolean) {
-      const g = m().grove
+      const g = realmWinterUp() ? groveWords() : m().grove
       const lines = first ? g.first : [g.hello[Math.floor(Math.random() * g.hello.length)]!]
       openSub((r) =>
         dialogue(r, input, {
