@@ -77,8 +77,8 @@ describe("Natal's decoration in the town", () => {
     const kept = (x: number, y: number) => own(x, y) || REALM_ROOMS[room].solid.some((s) => [0, 3, 6].some((up) => inShape(s, x, y - up)))
     for (const p of props) expect(kept(p.x, p.y), `${p.pic} at ${p.x},${p.y}`).toBe(true)
     for (const f of figures) expect(kept(f.x, f.y), `#${f.dex} at ${f.x},${f.y}`).toBe(true)
-    // Outdoors nothing of it overlaps a piece of the town's own.
-    for (const s of solids) for (const t of TOWN_LAYOUT[room].props) expect(inShape(s, t.x, t.y - 2), `${t.art} at ${t.x},${t.y}`).toBe(false)
+    // Outdoors nothing of it overlaps a piece of the town's own (indoors `realmNatalRooms.test.ts` holds it, the café's tree standing over a corner's potted one).
+    if (!TOWN_LAYOUT[room].indoor) for (const s of solids) for (const t of TOWN_LAYOUT[room].props) expect(inShape(s, t.x, t.y - 2), `${t.art} at ${t.x},${t.y}`).toBe(false)
   })
 
   it('leaves the chalet its lot and its forecourt on the plaza', () => {
