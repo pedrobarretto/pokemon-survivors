@@ -53,8 +53,8 @@ export const CAFE_NATAL = {
   /** The runner between the round tables, from the counter to the doormat. */
   runner: { x: 186, y: 118, w: 28, h: 166 },
   poinsettia: { x: 244, y: 298 },
-  /** The mistletoe hanging over the door: where it shows (over everyone) and the floor under it. */
-  mistletoe: { x: 200, y: 252, under: 284 },
+  /** The doorway's garland, `w` px across, and the mistletoe hanging from its middle: where they show (over everyone) and the floor under the sprig. */
+  mistletoe: { x: 200, y: 262, w: 64, under: 288 },
   /** The fairy lights strung across the room in front of the counter, wall to wall. */
   strand: { from: { x: 6, y: 106 }, to: { x: 394, y: 106 }, sag: 14 },
   /** The Chingling that sing on the counter on the Christmas Night (their feet on its top). */

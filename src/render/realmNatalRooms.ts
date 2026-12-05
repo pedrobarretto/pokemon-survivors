@@ -271,7 +271,6 @@ const cafeGround = (ctx: Ctx, camX: number, camY: number, time: number) => {
   shade(ctx, C.poinsettia.x - camX + 2, C.poinsettia.y - camY, 11, 3)
   shade(ctx, C.logs.x - camX + 2, C.logs.y - camY, 17, 3)
   shade(ctx, C.pet.x - camX, C.pet.y - camY, 7, 3)
-  shade(ctx, C.mistletoe.x - camX, C.mistletoe.under - camY, 5, 2)
   ctx.fillRect(Math.round(C.fireplace.x - 27 - camX), Math.round(C.fireplace.y - 2 - camY), 58, 4)
   const gifts = out(C.gifts)
   if (gifts.length) ctx.fillRect(48 - camX, 100 - camY, 60, 7)
@@ -374,17 +373,21 @@ const drawFairyLights = (ctx: Ctx, s: { from: Point; to: Point; sag: number }, c
   for (let x = 6, i = 0; x < w - 4; x += 9, i++) bulb(ctx, s.from.x + x - camX, at(x) + 1 - camY, i % 3 === 1 ? WARM_BULB : BULBS[(i >> 1) % BULBS.length]!, shines(i, time, 1.8))
 }
 
-/** The mistletoe hanging over the door on its ribbon, swinging a little, its shadow on the floor; hearts rise while the player stands under it. */
+/** The door's dress, over everyone: a swag of pine across the doorway and the mistletoe hanging from its middle, swinging a little; hearts rise while the player stands under it. */
 const drawMistletoe = (ctx: Ctx, camX: number, camY: number, time: number) => {
   const art = mistletoe()
   const sway = Math.round(Math.sin(time * 1.3) * 1)
   const x = C.mistletoe.x - camX
   const y = C.mistletoe.y - camY
-  ctx.fillStyle = '#8a1c28'
-  ctx.fillRect(x, y - 16, 1, 13)
+  const arch = swag(C.mistletoe.w, C.mistletoe.w, 5, 'pine')
+  ctx.drawImage(arch, x - C.mistletoe.w / 2, y - 14)
+  for (let dx = 6, i = 0; dx < C.mistletoe.w - 4; dx += 8, i++) {
+    if (Math.abs(dx - C.mistletoe.w / 2) < 6) continue
+    bulb(ctx, x - C.mistletoe.w / 2 + dx, y - 14 + swagY(dx, C.mistletoe.w, 5) + 5, BULBS[i % BULBS.length]!, shines(i + 2, time), 2)
+  }
   ctx.fillStyle = '#d83a3a'
-  ctx.fillRect(x + sway, y - 8, 1, 5)
-  ctx.drawImage(art, x - Math.floor(art.width / 2) + sway, y - 4)
+  ctx.fillRect(x + sway, y - 6, 1, 4)
+  ctx.drawImage(art, x - Math.floor(art.width / 2) + sway, y - 3)
   const me = realmWinter.me
   if (!me || Math.abs(me.x - C.mistletoe.x) > 12 || Math.abs(me.y - C.mistletoe.under) > 10) return
   for (let k = 0; k < 3; k++) {
@@ -809,7 +812,6 @@ const CAFE_LIGHTS: readonly RoomLight[] = [
   { x: C.tree.x, y: C.tree.y - 34, r: 34, color: '255,220,150' },
   { x: C.fireplace.x, y: C.fireplace.y - 10, r: 44, color: '255,150,70' },
   ...WINDOWS.map((x): RoomLight => ({ x, y: 32, r: 18, color: WARM })),
-  ...[C.strand.from.x + 60, 200, C.strand.to.x - 60].map((x): RoomLight => ({ x, y: Math.round(C.strand.from.y + Math.sin((x - C.strand.from.x) / (C.strand.to.x - C.strand.from.x) * Math.PI) * C.strand.sag), r: 30, color: '255,220,150' })),
   { x: 196, y: 78, r: 16, color: WARM },
   ...CUPS.slice(2).map((c): RoomLight => ({ x: c.x - 12, y: c.y + 2, r: 14, color: WARM })),
 ]
