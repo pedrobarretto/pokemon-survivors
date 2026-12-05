@@ -24,6 +24,558 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-24',
+    title: { pt: 'Noite de Natal', en: 'Christmas Night', es: 'Noche de Navidad', fr: 'Nuit de Noël', zh: '聖誕夜' },
+    highlights: [
+      {
+        pt: 'Noite de Natal: nos dias 24 e 25/12, cada presente das partidas vale por dois, a aurora cruza o céu e o Delibird passa de trenó pelo lobby e pelo Poké Realm.',
+        en: 'Christmas Night: on December 24 and 25, every present in your runs counts double, the aurora crosses the sky and Delibird flies its sleigh over the lobby and the Poké Realm.',
+        es: 'Noche de Navidad: el 24 y el 25/12, cada regalo de las partidas vale por dos, la aurora cruza el cielo y Delibird pasa en trineo por el lobby y el Poké Realm.',
+        fr: 'Nuit de Noël : les 24 et 25/12, chaque cadeau des parties compte double, l’aurore traverse le ciel et Delibird passe en traîneau au-dessus du lobby et du Poké Realm.',
+        zh: '聖誕夜：12 月 24 日和 25 日，對局中的每個禮物都算兩個，極光劃過天空，Delibird 還會駕著雪橇飛過大廳和 Poké Realm。',
+      },
+      {
+        pt: 'Um visitante do futuro invade as partidas da Noite de Natal: o Iron Bundle. Vença-o para salvar o Natal.',
+        en: 'A visitor from the future crashes the Christmas Night’s runs: Iron Bundle. Beat it to save Christmas.',
+        es: 'Un visitante del futuro invade las partidas de la Noche de Navidad: Iron Bundle. Véncelo para salvar la Navidad.',
+        fr: 'Un visiteur du futur s’invite dans les parties de la Nuit de Noël : Iron Bundle. Bats-le pour sauver Noël.',
+        zh: '來自未來的訪客闖進了聖誕夜的對局：Iron Bundle。打倒牠，拯救聖誕節。',
+      },
+      {
+        pt: 'No dia 25, o presente dourado do Chalé do Delibird finalmente abre.',
+        en: 'On the 25th, the golden present at Delibird’s Chalet finally opens.',
+        es: 'El día 25, el regalo dorado del Chalet de Delibird por fin se abre.',
+        fr: 'Le 25, le cadeau doré du Chalet de Delibird s’ouvre enfin.',
+        zh: '25 日，Delibird 的小木屋裡那份金色禮物終於可以打開了。',
+      },
+      {
+        pt: 'O último prêmio da Meta da comunidade sai a partir de 25/12: o Iron Bundle para jogar, já com o shiny, para todo mundo.',
+        en: 'The Community goal’s last prize is out from December 25: a playable Iron Bundle, shiny included, for everyone.',
+        es: 'El último premio de la Meta de la comunidad sale a partir del 25/12: Iron Bundle para jugar, ya con su shiny, para todos.',
+        fr: 'La dernière récompense de l’Objectif commun arrive à partir du 25/12 : Iron Bundle jouable, chromatique compris, pour tout le monde.',
+        zh: '社群目標的最後一份獎勵從 12 月 25 日起發放：可遊玩的 Iron Bundle，連同異色，人人都有。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Noite de Natal', en: 'Christmas Night', es: 'Noche de Navidad', fr: 'Nuit de Noël', zh: '聖誕夜' },
+        notes: [
+          {
+            pt: 'Nos dias 24 e 25/12 (horário de Brasília), cada presente que você pega numa partida vale por dois, e a aurora ilumina o céu das partidas e do lobby. No lobby e no Poké Realm, o Delibird cruza o céu de trenó.',
+            en: 'On December 24 and 25 (Brasília time), every present you pick up in a run counts double, and the aurora lights the sky of your runs and of the lobby. In the lobby and the Poké Realm, Delibird crosses the sky on its sleigh.',
+            es: 'El 24 y el 25/12 (hora de Brasilia), cada regalo que recoges en una partida vale por dos, y la aurora ilumina el cielo de las partidas y del lobby. En el lobby y en el Poké Realm, Delibird cruza el cielo en trineo.',
+            fr: 'Les 24 et 25/12 (heure de Brasília), chaque cadeau ramassé en partie compte double, et l’aurore illumine le ciel des parties et du lobby. Dans le lobby et le Poké Realm, Delibird traverse le ciel en traîneau.',
+            zh: '12 月 24 日和 25 日（巴西利亞時間），你在對局中撿到的每個禮物都算兩個，極光照亮了對局和大廳的天空。在大廳和 Poké Realm，Delibird 會駕著雪橇劃過天際。',
+          },
+          {
+            pt: 'Em toda partida desses dois dias, por volta dos 6 minutos, o Iron Bundle invade o mapa: um Delibird robô vindo do futuro. Vencê-lo rende mais presentes do que qualquer chefe.',
+            en: 'In every run of these two days, around the 6-minute mark, Iron Bundle crashes the map: a robot Delibird from the future. Beating it brings more presents than any boss.',
+            es: 'En cada partida de estos dos días, alrededor de los 6 minutos, Iron Bundle invade el mapa: un Delibird robot venido del futuro. Vencerlo da más regalos que cualquier jefe.',
+            fr: 'Dans chaque partie de ces deux jours, vers la 6e minute, Iron Bundle débarque sur la carte : un Delibird robot venu du futur. Le battre rapporte plus de cadeaux que n’importe quel boss.',
+            zh: '在這兩天的每場對局中，大約第 6 分鐘時，Iron Bundle 會闖進地圖：一隻來自未來的機器 Delibird。打倒牠得到的禮物比任何頭目都多。',
+          },
+          {
+            pt: 'O presente dourado do Chalé do Delibird abre no dia 25, fora da vez do presente do dia, e pode ser aberto até 04/01.',
+            en: 'The golden present at Delibird’s Chalet opens on the 25th, on top of the day’s present, and can be opened until January 4.',
+            es: 'El regalo dorado del Chalet de Delibird se abre el día 25, aparte del regalo del día, y puede abrirse hasta el 04/01.',
+            fr: 'Le cadeau doré du Chalet de Delibird s’ouvre le 25, en plus du cadeau du jour, et peut être ouvert jusqu’au 04/01.',
+            zh: 'Delibird 的小木屋裡的金色禮物在 25 日開放，不佔當天的每日禮物名額，而且可以一直拆到 1 月 4 日。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Iron Bundle', en: 'Iron Bundle', es: 'Iron Bundle', fr: 'Iron Bundle', zh: 'Iron Bundle' },
+        notes: [
+          {
+            pt: 'O Iron Bundle é o último prêmio da Meta da comunidade, a partir de 25/12: quando a comunidade completar a árvore, todo mundo ganha ele para jogar, já com o shiny. É o primeiro Pokémon Paradoxo do jogo e tem uma seção só dele na seleção de parceiro.',
+            en: 'Iron Bundle is the Community goal’s last prize, from December 25: once the community finishes the tree, everyone gets it to play, shiny included. It’s the game’s first Paradox Pokémon and has a section of its own in the partner select.',
+            es: 'Iron Bundle es el último premio de la Meta de la comunidad, a partir del 25/12: cuando la comunidad complete el árbol, todos lo ganan para jugar, ya con su shiny. Es el primer Pokémon Paradoja del juego y tiene una sección propia en la selección de compañero.',
+            fr: 'Iron Bundle est la dernière récompense de l’Objectif commun, à partir du 25/12 : quand la communauté aura terminé le sapin, tout le monde le reçoit pour le jouer, chromatique compris. C’est le premier Pokémon Paradoxe du jeu, avec sa propre section dans le choix du partenaire.',
+            zh: 'Iron Bundle 是社群目標的最後一份獎勵，從 12 月 25 日起發放：只要社群完成聖誕樹，所有人都能得到牠，連同異色。牠是遊戲裡第一隻悖謬寶可夢，在夥伴選擇畫面有自己的分類。',
+          },
+          {
+            pt: 'Quark Drive: o saco dele carrega com tudo o que você coleta. Cheio, liga os propulsores por alguns segundos e aumenta o seu melhor atributo: Velocidade, Dano, Recarga ou Área, conforme a sua build.',
+            en: 'Quark Drive: its sack charges with everything you pick up. Once full, it fires its thrusters for a few seconds and raises your best stat: Speed, Might, Cooldown or Area, depending on your build.',
+            es: 'Quark Drive: su saco se carga con todo lo que recoges. Lleno, enciende los propulsores por unos segundos y sube tu mejor atributo: Velocidad, Daño, Recarga o Área, según tu build.',
+            fr: 'Quark Drive : son sac se charge avec tout ce que tu ramasses. Une fois plein, il allume ses propulseurs quelques secondes et augmente ta meilleure stat : Vitesse, Dégâts, Recharge ou Zone, selon ton build.',
+            zh: 'Quark Drive：牠的袋子會隨著你撿到的每樣東西充能。充滿後會點燃推進器幾秒鐘，並提升你最強的能力：速度、傷害、冷卻或範圍，依你的配置而定。',
+          },
+          {
+            pt: 'Chilling Water: um jato de água gelada sai do saco e o coice joga o Iron Bundle para o outro lado. Com o Quark Drive ligado, o jato congela.',
+            en: 'Chilling Water: a jet of icy water shoots out of the sack and the kick throws Iron Bundle the other way. While Quark Drive is on, the jet freezes.',
+            es: 'Chilling Water: un chorro de agua helada sale del saco y el retroceso lanza a Iron Bundle hacia el otro lado. Con Quark Drive encendido, el chorro congela.',
+            fr: 'Chilling Water : un jet d’eau glacée sort du sac et le recul projette Iron Bundle de l’autre côté. Tant que Quark Drive est actif, le jet gèle.',
+            zh: 'Chilling Water：一道冰水從袋子裡噴出，後座力會把 Iron Bundle 推向另一邊。Quark Drive 啟動期間，這道水柱還能冰凍敵人。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-19',
+    title: {
+      pt: 'Natal: Kyurem e a Catedral de Gelo',
+      en: 'Christmas: Kyurem and the Ice Cathedral',
+      es: 'Navidad: Kyurem y la Catedral de Hielo',
+      fr: 'Noël : Kyurem et la Cathédrale de Glace',
+      zh: '聖誕節：Kyurem 與冰之大教堂',
+    },
+    highlights: [
+      {
+        pt: 'Novo lendário de evento: Kyurem. Nas partidas de Natal, de 19/12 a 28/12, uma fenda pode levar à Catedral de Gelo em vez do lendário sorteado.',
+        en: 'A new event legend: Kyurem. In Christmas runs, from December 19 to 28, a rift may lead to the Ice Cathedral instead of the legendary it drew.',
+        es: 'Nuevo legendario de evento: Kyurem. En las partidas de Navidad, del 19/12 al 28/12, una grieta puede llevar a la Catedral de Hielo en vez del legendario sorteado.',
+        fr: 'Nouveau légendaire d’événement : Kyurem. Dans les parties de Noël, du 19/12 au 28/12, une faille peut mener à la Cathédrale de Glace à la place du légendaire tiré au sort.',
+        zh: '新的活動傳說寶可夢：Kyurem。12 月 19 日至 28 日的聖誕對局中，裂縫有機會通往冰之大教堂，而不是原本抽到的傳說寶可夢。',
+      },
+      {
+        pt: 'A Catedral de Gelo: corredores de gelo em que você escorrega, estalactites caindo e uma batalha em 3 fases, com paredes de gelo que se fecham e uma nevasca que esconde a sala.',
+        en: 'The Ice Cathedral: aisles of ice you slide on, falling stalactites and a 3-phase battle, with walls of ice closing in and a blizzard that hides the room.',
+        es: 'La Catedral de Hielo: pasillos de hielo en los que resbalas, estalactitas que caen y una batalla en 3 fases, con paredes de hielo que se cierran y una ventisca que esconde la sala.',
+        fr: 'La Cathédrale de Glace : des allées de glace où l’on glisse, des stalactites qui tombent et un combat en 3 phases, avec des murs de glace qui se referment et un blizzard qui cache la salle.',
+        zh: '冰之大教堂：會讓你滑行的冰走道、掉落的冰柱，以及一場三階段的戰鬥：冰牆逐漸合攏，暴風雪遮住整個房間。',
+      },
+      {
+        pt: 'Vença o Kyurem 2 vezes para capturá-lo e jogar com ele no Modo Lendário, com o golpe Ice Burn e a habilidade Pressure.',
+        en: 'Beat Kyurem twice to catch it and play as it in Legend Mode, with the move Ice Burn and the Pressure ability.',
+        es: 'Vence a Kyurem 2 veces para capturarlo y jugar con él en el Modo Legendario, con el movimiento Ice Burn y la habilidad Pressure.',
+        fr: 'Bats Kyurem 2 fois pour le capturer et le jouer en Mode Légendaire, avec la capacité Ice Burn et le talent Pressure.',
+        zh: '打倒 Kyurem 2 次就能收服牠，並在傳說模式中使用，帶著招式 Ice Burn 和特性 Pressure。',
+      },
+      {
+        pt: 'De 19/12 a 25/12, todo pacote de gemas vem com 30% a mais, pelo mesmo preço.',
+        en: 'From December 19 to 25, every gem pack comes with 30% more gems, for the same price.',
+        es: 'Del 19/12 al 25/12, cada paquete de gemas trae un 30% más, por el mismo precio.',
+        fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 30 % de gemmes en plus, au même prix.',
+        zh: '12 月 19 日至 25 日，每個寶石禮包都多送 30%，價格不變。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Kyurem e a Catedral de Gelo', en: 'Kyurem and the Ice Cathedral', es: 'Kyurem y la Catedral de Hielo', fr: 'Kyurem et la Cathédrale de Glace', zh: 'Kyurem 與冰之大教堂' },
+        notes: [
+          {
+            pt: 'A partir de 19/12, a nevasca aperta e o céu do lobby escurece. Nas partidas de Natal, cada fenda tem 35% de chance de ser a do Kyurem, no lugar do lendário sorteado. Ela não aparece para quem está jogando com o próprio Kyurem.',
+            en: 'From December 19, the blizzard picks up and the lobby’s sky darkens. In Christmas runs, each rift has a 35% chance of being Kyurem’s, in place of the legendary it drew. It doesn’t show up for someone playing as Kyurem itself.',
+            es: 'Desde el 19/12, la ventisca arrecia y el cielo del lobby se oscurece. En las partidas de Navidad, cada grieta tiene un 35% de probabilidad de ser la de Kyurem, en lugar del legendario sorteado. No aparece para quien juega con el propio Kyurem.',
+            fr: 'À partir du 19/12, le blizzard redouble et le ciel du lobby s’assombrit. Dans les parties de Noël, chaque faille a 35 % de chances d’être celle de Kyurem, à la place du légendaire tiré au sort. Elle n’apparaît pas pour qui joue Kyurem lui-même.',
+            zh: '從 12 月 19 日起，暴風雪越來越強，大廳的天空也暗了下來。在聖誕對局中，每道裂縫有 35% 的機率變成 Kyurem 的裂縫，取代原本抽到的傳說寶可夢。正在使用 Kyurem 的玩家不會遇到它。',
+          },
+          {
+            pt: 'A travessia é a Catedral de Gelo: o chão dos corredores é gelo, e estalactites caem pelo caminho. A batalha tem três fases: o Glaciate congela faixas do chão; as paredes de gelo se fecham, e você quebra pilares para abrir espaço; por fim a nevasca esconde a sala (os avisos dos golpes continuam aparecendo) e o Freeze Shock racha o chão.',
+            en: 'The crossing is the Ice Cathedral: the aisles’ floor is ice, and stalactites fall along the way. The battle has three phases: Glaciate freezes strips of the floor; the walls of ice close in, and you break pillars to make room; then the blizzard hides the room (the moves’ warnings still show) and Freeze Shock cracks the floor.',
+            es: 'La travesía es la Catedral de Hielo: el suelo de los pasillos es hielo, y caen estalactitas por el camino. La batalla tiene tres fases: Glaciate congela franjas del suelo; las paredes de hielo se cierran, y rompes pilares para abrir espacio; al final la ventisca esconde la sala (los avisos de los golpes siguen apareciendo) y Freeze Shock agrieta el suelo.',
+            fr: 'La traversée, c’est la Cathédrale de Glace : le sol des allées est en glace, et des stalactites tombent en chemin. Le combat a trois phases : Glaciate gèle des bandes du sol ; les murs de glace se referment, et tu brises des piliers pour te faire de la place ; enfin le blizzard cache la salle (les alertes des attaques restent visibles) et Freeze Shock fissure le sol.',
+            zh: '穿越的地方就是冰之大教堂：走道的地面是冰，一路上還有冰柱掉落。戰鬥分三個階段：Glaciate 會凍住一條條地面；冰牆逐漸合攏，你得打碎冰柱來騰出空間；最後暴風雪遮住整個房間（招式的預警仍然看得見），Freeze Shock 還會讓地面裂開。',
+          },
+          {
+            pt: 'Duas vitórias capturam o Kyurem para o Modo Lendário: ele começa com o Ice Burn, tem a habilidade Pressure e dois despertares. Quem o capturar fica com ele depois do evento.',
+            en: 'Two wins catch Kyurem for Legend Mode: it starts with Ice Burn, has the Pressure ability and two awakenings. Whoever catches it keeps it after the event.',
+            es: 'Dos victorias capturan a Kyurem para el Modo Legendario: empieza con Ice Burn, tiene la habilidad Pressure y dos despertares. Quien lo capture se lo queda después del evento.',
+            fr: 'Deux victoires capturent Kyurem pour le Mode Légendaire : il commence avec Ice Burn, a le talent Pressure et deux éveils. Qui le capture le garde après l’événement.',
+            zh: '贏兩次就能收服 Kyurem 並在傳說模式中使用：牠一開始就會 Ice Burn，特性是 Pressure，還有兩次覺醒。收服之後，活動結束牠也會留在你身邊。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Gemas', en: 'Gems', es: 'Gemas', fr: 'Gemmes', zh: '寶石' },
+        notes: [
+          {
+            pt: 'De 19/12 a 25/12 (horário de Brasília), todo pacote pago de gemas vem com 30% a mais pelo mesmo preço, menos o pacote de boas-vindas.',
+            en: 'From December 19 to 25 (Brasília time), every paid gem pack comes with 30% more gems for the same price, except the welcome pack.',
+            es: 'Del 19/12 al 25/12 (hora de Brasilia), cada paquete de gemas de pago trae un 30% más por el mismo precio, menos el paquete de bienvenida.',
+            fr: 'Du 19/12 au 25/12 (heure de Brasília), chaque pack de gemmes payant contient 30 % de gemmes en plus au même prix, sauf le pack de bienvenue.',
+            zh: '12 月 19 日至 25 日（巴西利亞時間），每個付費寶石禮包都多送 30%，價格不變，新手禮包除外。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-12',
+    title: {
+      pt: 'Natal: o Chalé do Delibird, partidas nevadas e 8 famílias novas',
+      en: 'Christmas: Delibird’s Chalet, snowy runs and 8 new families',
+      es: 'Navidad: el Chalet de Delibird, partidas nevadas y 8 familias nuevas',
+      fr: 'Noël : le Chalet de Delibird, des parties enneigées et 8 nouvelles familles',
+      zh: '聖誕節：Delibird 的小木屋、下雪的對局與 8 個新家族',
+    },
+    highlights: [
+      {
+        pt: 'O Natal chegou! De 12/12 a 28/12, o lobby, a praça, o Poké Realm e as partidas estão cobertos de neve, que avança a cada dia, ao som de música de Natal.',
+        en: 'Christmas is here! From December 12 to 28, the lobby, the plaza, the Poké Realm and your runs are under snow that spreads every day, to Christmas music.',
+        es: '¡Llegó la Navidad! Del 12/12 al 28/12, el lobby, la plaza, el Poké Realm y las partidas están cubiertos de nieve, que avanza cada día, con música de Navidad.',
+        fr: 'Noël est là ! Du 12/12 au 28/12, le lobby, la place, le Poké Realm et les parties sont sous une neige qui avance chaque jour, sur des airs de Noël.',
+        zh: '聖誕節到了！12 月 12 日至 28 日，大廳、廣場、Poké Realm 和對局都蓋上了雪，積雪一天比一天多，還有聖誕音樂。',
+      },
+      {
+        pt: 'Chalé do Delibird, no Poké Realm: 14 presentes embrulhados, um por dia, e é você quem escolhe qual abrir. O trenó do lobby leva você até lá.',
+        en: 'Delibird’s Chalet, in the Poké Realm: 14 wrapped presents, one a day, and you pick which to open. The lobby’s sleigh takes you there.',
+        es: 'Chalet de Delibird, en el Poké Realm: 14 regalos envueltos, uno por día, y tú eliges cuál abrir. El trineo del lobby te lleva hasta allá.',
+        fr: 'Chalet de Delibird, dans le Poké Realm : 14 cadeaux emballés, un par jour, et c’est toi qui choisis lequel ouvrir. Le traîneau du lobby t’y emmène.',
+        zh: 'Delibird 的小木屋，就在 Poké Realm：14 份包好的禮物，每天拆一份，拆哪一份由你決定。搭上大廳的雪橇就能過去。',
+      },
+      {
+        pt: 'Partidas de Natal: Pokémon derrotados largam presentes, bonecos de neve escondem surpresas e 10 Chefes da Nevasca tomam o lugar do Onix e do Snorlax.',
+        en: 'Christmas runs: fainted Pokémon leave presents, snowmen hide surprises and 10 Blizzard Bosses take Onix’s and Snorlax’s places.',
+        es: 'Partidas de Navidad: los Pokémon derrotados sueltan regalos, los muñecos de nieve esconden sorpresas y 10 Jefes de la Ventisca toman el lugar de Onix y Snorlax.',
+        fr: 'Parties de Noël : les Pokémon vaincus laissent des cadeaux, les bonshommes de neige cachent des surprises et 10 Boss du Blizzard prennent la place d’Onix et de Snorlax.',
+        zh: '聖誕對局：被打倒的寶可夢會掉落禮物，雪人裡藏著驚喜，10 隻暴風雪頭目取代了 Onix 和 Snorlax。',
+      },
+      {
+        pt: 'Os presentes enchem o Saco do Delibird, que dá o Delibird jogável e até um shiny à sua escolha, e somam na Meta da comunidade: a cada etapa, a árvore cresce e todo mundo ganha um presente.',
+        en: 'Presents fill Delibird’s Sack, which brings a playable Delibird and even a shiny of your choice, and add to the Community goal: at each stage the tree grows and everyone gets a gift.',
+        es: 'Los regalos llenan el Saco de Delibird, que da a Delibird jugable y hasta un shiny a tu elección, y suman en la Meta de la comunidad: en cada etapa el árbol crece y todos reciben un regalo.',
+        fr: 'Les cadeaux remplissent le Sac de Delibird, qui offre Delibird jouable et même un chromatique au choix, et s’ajoutent à l’Objectif commun : à chaque étape, le sapin grandit et tout le monde reçoit un cadeau.',
+        zh: '禮物會裝進 Delibird的禮物袋，可以換到可遊玩的 Delibird，甚至一隻任選的異色寶可夢；也會計入社群目標：每達成一個階段，聖誕樹就長大一些，所有人都能收到一份禮物。',
+      },
+      {
+        pt: '8 famílias novas: Delibird, Stantler (com Wyrdeer), Vanillite, Eiscue e Chingling, do Saco do Delibird e do Ovo de Natal, e Cubchoo, Cetoddle e Bergmite, no Safári de Natal.',
+        en: '8 new families: Delibird, Stantler (with Wyrdeer), Vanillite, Eiscue and Chingling, from Delibird’s Sack and the Christmas Egg, and Cubchoo, Cetoddle and Bergmite, in the Christmas Safari.',
+        es: '8 familias nuevas: Delibird, Stantler (con Wyrdeer), Vanillite, Eiscue y Chingling, del Saco de Delibird y del Huevo de Navidad, y Cubchoo, Cetoddle y Bergmite, en el Safari de Navidad.',
+        fr: '8 nouvelles familles : Delibird, Stantler (avec Wyrdeer), Vanillite, Eiscue et Chingling, du Sac de Delibird et de l’Œuf de Noël, et Cubchoo, Cetoddle et Bergmite, au Safari de Noël.',
+        zh: '8 個新家族：Delibird、Stantler（與 Wyrdeer）、Vanillite、Eiscue 和 Chingling 來自 Delibird的禮物袋和聖誕蛋，Cubchoo、Cetoddle 和 Bergmite 則在聖誕狩獵中登場。',
+      },
+      {
+        pt: 'E mais: três mini games de Natal no Poké Realm, a Coleção de Natal na Boutique, com skins para Pikachu, Gengar e Snorlax, e o Snom de companheiro para quem apoia o jogo.',
+        en: 'And more: three Christmas mini games in the Poké Realm, the Christmas Collection at the Boutique, with skins for Pikachu, Gengar and Snorlax, and Snom as a companion for supporters.',
+        es: 'Y más: tres minijuegos de Navidad en el Poké Realm, la Colección de Navidad en la Boutique, con skins para Pikachu, Gengar y Snorlax, y Snom de compañero para quienes apoyan el juego.',
+        fr: 'Et aussi : trois mini-jeux de Noël dans le Poké Realm, la Collection de Noël à la Boutique, avec des skins pour Pikachu, Gengar et Snorlax, et Snom en compagnon pour celles et ceux qui soutiennent le jeu.',
+        zh: '還有：Poké Realm 的三款聖誕小遊戲、精品服飾店的聖誕系列與 Pikachu、Gengar、Snorlax 的皮膚，以及送給贊助者的同伴 Snom。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'O jogo vestido de Natal', en: 'The game dressed for Christmas', es: 'El juego vestido de Navidad', fr: 'Le jeu aux couleurs de Noël', zh: '遊戲換上聖誕裝' },
+        notes: [
+          {
+            pt: 'De 12/12 a 28/12 (horário de Brasília), o prado do lobby está nevando: a neve começa pelas bordas e avança um pouco a cada dia. A tela de título ganhou gorro, neve e guirlanda no logo, e a praça do Kecleon, o Dojo e o Estádio estão com neve no telhado e luzes de Natal. A decoração de inverno fica até 04/01.',
+            en: 'From December 12 to 28 (Brasília time), it’s snowing on the lobby’s meadow: the snow starts at the edges and spreads a little more every day. The title screen’s logo got a hat, snow and a wreath, and the Kecleon plaza, the Dojo and the Stadium have snow on their roofs and Christmas lights. The winter decoration stays until January 4.',
+            es: 'Del 12/12 al 28/12 (hora de Brasilia), nieva en la pradera del lobby: la nieve empieza por los bordes y avanza un poco cada día. La pantalla de título tiene gorro, nieve y corona en el logo, y la plaza de Kecleon, el Dojo y el Estadio tienen nieve en el techo y luces de Navidad. La decoración de invierno se queda hasta el 04/01.',
+            fr: 'Du 12/12 au 28/12 (heure de Brasília), il neige sur la prairie du lobby : la neige commence par les bords et avance un peu chaque jour. Le logo de l’écran-titre porte un bonnet, de la neige et une couronne, et la place de Kecleon, le Dojo et le Stade ont de la neige sur le toit et des guirlandes de Noël. Le décor d’hiver reste jusqu’au 04/01.',
+            zh: '12 月 12 日至 28 日（巴西利亞時間），大廳的草原下起雪來：雪從邊緣開始，每天多蓋一些。標題畫面的標誌戴上了聖誕帽、積雪和花環，Kecleon 廣場、道場和競技場的屋頂有積雪，還掛上了聖誕燈飾。冬季佈置會保留到 1 月 4 日。',
+          },
+          {
+            pt: 'Uma árvore de Natal cresce ao lado do seu Pokémon no lobby conforme a comunidade avança na meta do evento, e os Pokémon que passeiam por lá deixam pegadas na neve.',
+            en: 'A Christmas tree grows beside your Pokémon in the lobby as the community moves along the event’s goal, and the Pokémon wandering there leave footprints in the snow.',
+            es: 'Un árbol de Navidad crece junto a tu Pokémon en el lobby a medida que la comunidad avanza en la meta del evento, y los Pokémon que pasean por ahí dejan huellas en la nieve.',
+            fr: 'Un sapin de Noël pousse près de ton Pokémon dans le lobby à mesure que la communauté avance vers l’objectif de l’événement, et les Pokémon qui s’y promènent laissent des traces dans la neige.',
+            zh: '隨著社群朝活動目標前進，大廳裡你的寶可夢身旁會長出一棵聖誕樹，在那裡散步的寶可夢也會在雪地上留下腳印。',
+          },
+          {
+            pt: 'Lugar novo no lobby: a Parada do trenó, ao norte de casa. O Delibird espera ali com o trenó para levar você ao Chalé do Delibird.',
+            en: 'A new place in the lobby: the Sleigh Stop, north of home. Delibird waits there with its sleigh to take you to Delibird’s Chalet.',
+            es: 'Lugar nuevo en el lobby: la Parada del trineo, al norte de casa. Delibird espera ahí con el trineo para llevarte al Chalet de Delibird.',
+            fr: 'Nouveau lieu dans le lobby : l’Arrêt du traîneau, au nord de la maison. Delibird y attend avec son traîneau pour t’emmener au Chalet de Delibird.',
+            zh: '大廳的新地點：雪橇站，在家的北邊。Delibird 會帶著雪橇在那裡等你，載你去 Delibird 的小木屋。',
+          },
+          {
+            pt: 'O lobby toca música de Natal, de dia as faixas alegres e à noite as calmas, com sete canções de Natal em arranjos no estilo do jogo: Noite Feliz, Jingle Bells, Deck the Halls, We Wish You a Merry Christmas, O Tannenbaum, Joy to the World e Carol of the Bells. O chalé, a praça do Realm, as partidas e os mini games de Natal têm temas próprios. No Rádio, o grupo Natal fica aberto durante o evento, e cada faixa que você ouvir continua com você depois.',
+            en: 'The lobby plays Christmas music, the cheerful tracks by day and the calm ones at night, with seven carols arranged in the game’s own style: Silent Night, Jingle Bells, Deck the Halls, We Wish You a Merry Christmas, O Tannenbaum, Joy to the World and Carol of the Bells. The chalet, the Realm’s plaza, Christmas runs and the Christmas mini games have themes of their own. On the Radio, the Christmas group is open during the event, and every track you hear stays with you afterwards.',
+            es: 'El lobby toca música de Navidad, de día las pistas alegres y de noche las tranquilas, con siete villancicos arreglados al estilo del juego: Noche de Paz, Jingle Bells, Deck the Halls, We Wish You a Merry Christmas, O Tannenbaum, Joy to the World y Carol of the Bells. El chalet, la plaza del Realm, las partidas y los minijuegos de Navidad tienen temas propios. En la Radio, el grupo Navidad está abierto durante el evento, y cada pista que escuches se queda contigo después.',
+            fr: 'Le lobby joue de la musique de Noël, les morceaux joyeux le jour et les plus calmes le soir, avec sept chants de Noël arrangés dans le style du jeu : Douce nuit, Jingle Bells, Deck the Halls, We Wish You a Merry Christmas, O Tannenbaum, Joy to the World et Carol of the Bells. Le chalet, la place du Realm, les parties et les mini-jeux de Noël ont leurs propres thèmes. À la Radio, le groupe Noël est ouvert pendant l’événement, et chaque morceau que tu écoutes reste à toi ensuite.',
+            zh: '大廳會播放聖誕音樂，白天是歡樂的曲子，晚上是寧靜的曲子，其中七首聖誕歌曲以遊戲的風格重新編曲：平安夜、Jingle Bells、Deck the Halls、We Wish You a Merry Christmas、O Tannenbaum、Joy to the World 和 Carol of the Bells。小木屋、Realm 廣場、聖誕對局和聖誕小遊戲都有自己的主題曲。收音機的聖誕分類在活動期間全部開放，你聽過的每一首之後都會留著。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Chalé do Delibird e Presente do dia', en: 'Delibird’s Chalet and the daily present', es: 'Chalet de Delibird y Regalo del día', fr: 'Chalet de Delibird et Cadeau du jour', zh: 'Delibird 的小木屋與每日禮物' },
+        notes: [
+          {
+            pt: 'O Chalé do Delibird abriu na praça do Poké Realm, ao lado do Café. No lobby, o cartão Natal, o presente ao lado do seu Pokémon e a Parada do trenó levam direto para dentro dele.',
+            en: 'Delibird’s Chalet has opened on the Poké Realm’s plaza, next to the Café. In the lobby, the Christmas card, the present beside your Pokémon and the Sleigh Stop all lead straight inside.',
+            es: 'El Chalet de Delibird abrió en la plaza del Poké Realm, al lado del Café. En el lobby, la tarjeta Navidad, el regalo junto a tu Pokémon y la Parada del trineo llevan directo adentro.',
+            fr: 'Le Chalet de Delibird a ouvert sur la place du Poké Realm, à côté du Café. Dans le lobby, la carte Noël, le cadeau près de ton Pokémon et l’Arrêt du traîneau y mènent tout droit.',
+            zh: 'Delibird 的小木屋在 Poké Realm 的廣場開張了，就在咖啡館旁邊。在大廳，聖誕節卡片、你寶可夢身旁的禮物和雪橇站都能直接帶你進去。',
+          },
+          {
+            pt: 'São 14 presentes embrulhados: abra um por dia, o que você quiser. Cada caixa guarda a mesma coisa para todo mundo, então vale contar aos amigos o que tinha na sua. Um presente dourado fica guardado para o dia 25.',
+            en: 'There are 14 wrapped presents: open one a day, whichever you like. Each box holds the same thing for everyone, so it’s worth telling your friends what was in yours. A golden present is kept for the 25th.',
+            es: 'Son 14 regalos envueltos: abre uno por día, el que quieras. Cada caja guarda lo mismo para todos, así que vale la pena contarles a tus amigos qué había en la tuya. Un regalo dorado queda guardado para el día 25.',
+            fr: 'Il y a 14 cadeaux emballés : ouvres-en un par jour, celui que tu veux. Chaque boîte contient la même chose pour tout le monde, alors n’hésite pas à dire à tes amis ce qu’il y avait dans la tienne. Un cadeau doré attend le 25.',
+            zh: '共有 14 份包好的禮物：每天拆一份，想拆哪份都行。每個盒子裡的東西對所有人都一樣，所以不妨告訴朋友你的盒子裡有什麼。還有一份金色禮物要等到 25 日。',
+          },
+          {
+            pt: 'Perdeu um dia? O chalé fica aberto até 04/01, e os presentes que faltarem continuam abrindo, um por dia.',
+            en: 'Missed a day? The chalet stays open until January 4, and the presents you still have left keep opening, one a day.',
+            es: '¿Te perdiste un día? El chalet sigue abierto hasta el 04/01, y los regalos que te falten se siguen abriendo, uno por día.',
+            fr: 'Tu as raté un jour ? Le chalet reste ouvert jusqu’au 04/01, et les cadeaux qu’il te reste continuent de s’ouvrir, un par jour.',
+            zh: '錯過了一天？小木屋會開到 1 月 4 日，還沒拆的禮物可以繼續拆，每天一份。',
+          },
+          {
+            pt: 'O chalé tem segredos: experimente mexer no que encontrar por lá. Ainda não tem conta? Espie o chalé pela janela, no lobby, e crie a sua para abrir o primeiro presente.',
+            en: 'The chalet has secrets: try poking at what you find in there. No account yet? Peek at the chalet through its window, from the lobby, and create one to open your first present.',
+            es: 'El chalet tiene secretos: prueba a tocar lo que encuentres por ahí. ¿Todavía no tienes cuenta? Espía el chalet por la ventana, desde el lobby, y crea la tuya para abrir el primer regalo.',
+            fr: 'Le chalet a ses secrets : essaie de toucher à ce que tu y trouves. Pas encore de compte ? Jette un œil au chalet par la fenêtre, depuis le lobby, et crées-en un pour ouvrir ton premier cadeau.',
+            zh: '小木屋裡藏著秘密：試著摸摸看你在裡面找到的東西。還沒有帳號？在大廳從窗戶偷看小木屋，然後建立帳號來拆第一份禮物。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Partidas de Natal', en: 'Christmas runs', es: 'Partidas de Navidad', fr: 'Parties de Noël', zh: '聖誕對局' },
+        notes: [
+          {
+            pt: 'De 12/12 a 28/12, toda partida é uma partida de Natal, no solo, no co-op e no Desafio do dia: o mapa amanhece nevado, parte dos lagos congela e um Pokémon de inverno entra em cada fase da horda. Cada dia do evento tem o seu Surto do dia de inverno.',
+            en: 'From December 12 to 28, every run is a Christmas run, solo, in co-op and in the Daily Challenge: the map wakes up under snow, some of the lakes freeze over and a winter Pokémon joins each stage of the horde. Each event day has its own winter Outbreak of the day.',
+            es: 'Del 12/12 al 28/12, cada partida es una partida de Navidad, en solitario, en co-op y en el Desafío del día: el mapa amanece nevado, parte de los lagos se congela y un Pokémon de invierno se une a cada fase de la horda. Cada día del evento tiene su Brote del día de invierno.',
+            fr: 'Du 12/12 au 28/12, chaque partie est une partie de Noël, en solo, en coop et au Défi du jour : la carte se réveille sous la neige, une partie des lacs gèle et un Pokémon d’hiver rejoint chaque phase de la horde. Chaque jour de l’événement a son Foyer du jour d’hiver.',
+            zh: '12 月 12 日至 28 日，每一場對局都是聖誕對局，單人、合作模式和每日挑戰都一樣：地圖蓋上了雪，一部分湖泊結冰，每個階段的群體都多了一隻冬季寶可夢。活動的每一天都有當天的冬季大量出現。',
+          },
+          {
+            pt: 'Pokémon derrotados largam presentes, a moeda do evento: os do tipo Gelo bem mais vezes, e shinies, Alfas e chefes sempre deixam vários. No co-op, o saco de presentes é do time e é dividido entre todos.',
+            en: 'Fainted Pokémon leave presents, the event’s currency: Ice types far more often, and shinies, Alphas and bosses always leave several. In co-op, the sack of presents is the team’s and is split between everyone.',
+            es: 'Los Pokémon derrotados sueltan regalos, la moneda del evento: los de tipo Hielo mucho más seguido, y los shinies, los Alfas y los jefes siempre dejan varios. En co-op, el saco de regalos es del equipo y se reparte entre todos.',
+            fr: 'Les Pokémon vaincus laissent des cadeaux, la monnaie de l’événement : ceux de type Glace bien plus souvent, et les chromatiques, les Alphas et les boss en laissent toujours plusieurs. En coop, le sac de cadeaux est celui de l’équipe et se partage entre tous.',
+            zh: '被打倒的寶可夢會掉落禮物，也就是活動的貨幣：冰屬性的掉得多很多，異色、頭領和頭目一定會留下好幾個。在合作模式中，禮物袋屬於全隊，由所有人平分。',
+          },
+          {
+            pt: 'Bonecos de neve apareceram entre os quebráveis: derrube um para ganhar presentes, ou levar uma travessura. E, de vez em quando, a neve engrossa e vem a Nevasca de presentes: por alguns segundos, eles caem do céu.',
+            en: 'Snowmen now stand among the breakables: knock one down for presents, or for a prank. And now and then the snow picks up and a Present flurry blows in: for a few seconds, presents fall from the sky.',
+            es: 'Aparecieron muñecos de nieve entre los objetos rompibles: derriba uno para ganar regalos, o llevarte una travesura. Y de vez en cuando la nieve arrecia y llega la Ventisca de regalos: durante unos segundos, caen del cielo.',
+            fr: 'Des bonshommes de neige se dressent parmi les objets à casser : renverses-en un pour des cadeaux, ou pour une farce. Et de temps en temps, la neige redouble et la Tempête de cadeaux arrive : pendant quelques secondes, ils tombent du ciel.',
+            zh: '可破壞的物件裡多了雪人：推倒一個就能拿到禮物，或者碰上惡作劇。偶爾雪會越下越大，颳起禮物暴風雪：有幾秒鐘，禮物會從天而降。',
+          },
+          {
+            pt: 'Coisas novas para achar no mapa: a Oficina do Delibird, com um caixote cheio de presentes; o Pinheiro de luzes, que acende para dar um bônus ao time; o Delibird viajante, que troca 20 presentes por uma Poké Ball; e duas missões de campo de Natal, as Chaminés e o Trenó atolado.',
+            en: 'New things to find on the map: Delibird’s Workshop, with a crate full of presents; the Pine of lights, which lights up to give the team a boost; the traveling Delibird, which trades 20 presents for a Poké Ball; and two Christmas field missions, the Chimneys and the Stuck sled.',
+            es: 'Cosas nuevas para encontrar en el mapa: el Taller de Delibird, con un cajón lleno de regalos; el Pino de luces, que se enciende para dar un bono al equipo; el Delibird viajero, que cambia 20 regalos por una Poké Ball; y dos misiones de campo de Navidad, las Chimeneas y el Trineo atascado.',
+            fr: 'Du nouveau à trouver sur la carte : l’Atelier de Delibird, avec une caisse pleine de cadeaux ; le Sapin de lumières, qui s’allume pour donner un bonus à l’équipe ; le Delibird voyageur, qui échange 20 cadeaux contre une Poké Ball ; et deux missions de terrain de Noël, les Cheminées et le Traîneau embourbé.',
+            zh: '地圖上有新東西可以找：Delibird 的工坊，裡面有一整箱禮物；燈飾松樹，點亮後全隊都能得到加成；旅行中的 Delibird，可以用 20 個禮物換一顆 Poké Ball；還有兩個聖誕野外任務：煙囪和陷在雪裡的雪橇。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Chefes da Nevasca e Caça da Nevasca', en: 'Blizzard Bosses and the Blizzard Hunt', es: 'Jefes de la Ventisca y Caza de la Ventisca', fr: 'Boss du Blizzard et Chasse du Blizzard', zh: '暴風雪頭目與暴風雪狩獵' },
+        notes: [
+          {
+            pt: 'Nas partidas de Natal, o Onix (2:30) e o Snorlax (5:00) dão lugar a chefes de inverno, sorteados a cada partida, cada um com os seus golpes: Beartic, Froslass, Jynx, Glalie e Cetitan às 2:30; Abomasnow, Mamoswine, Avalugg, Walrein e Baxcalibur às 5:00. Os lendários continuam onde estavam.',
+            en: 'In Christmas runs, Onix (2:30) and Snorlax (5:00) give way to winter bosses, drawn each run, each with its own moves: Beartic, Froslass, Jynx, Glalie and Cetitan at 2:30; Abomasnow, Mamoswine, Avalugg, Walrein and Baxcalibur at 5:00. The legendaries keep their slots.',
+            es: 'En las partidas de Navidad, Onix (2:30) y Snorlax (5:00) dejan su lugar a jefes de invierno, sorteados en cada partida, cada uno con sus propios golpes: Beartic, Froslass, Jynx, Glalie y Cetitan a las 2:30; Abomasnow, Mamoswine, Avalugg, Walrein y Baxcalibur a las 5:00. Los legendarios siguen en su lugar.',
+            fr: 'Dans les parties de Noël, Onix (2:30) et Snorlax (5:00) cèdent la place à des boss d’hiver, tirés au sort à chaque partie, chacun avec ses propres attaques : Beartic, Froslass, Jynx, Glalie et Cetitan à 2:30 ; Abomasnow, Mamoswine, Avalugg, Walrein et Baxcalibur à 5:00. Les légendaires gardent leur place.',
+            zh: '在聖誕對局中，Onix（2:30）和 Snorlax（5:00）會換成冬季頭目，每場對局抽選，各有自己的招式：2:30 是 Beartic、Froslass、Jynx、Glalie 和 Cetitan；5:00 是 Abomasnow、Mamoswine、Avalugg、Walrein 和 Baxcalibur。傳說寶可夢仍在原本的位置。',
+          },
+          {
+            pt: 'Caça da Nevasca: a primeira vitória sobre cada chefe de inverno vale 30 presentes, e vencer os dez dá o título Caçador da Nevasca e a moldura Nevasca. Vale no co-op também.',
+            en: 'Blizzard Hunt: your first win over each winter boss is worth 30 presents, and beating all ten brings the Blizzard Hunter title and the Blizzard frame. It counts in co-op too.',
+            es: 'Caza de la Ventisca: la primera victoria sobre cada jefe de invierno vale 30 regalos, y vencer a los diez da el título Cazador de la Ventisca y el marco Ventisca. Cuenta también en co-op.',
+            fr: 'Chasse du Blizzard : ta première victoire sur chaque boss d’hiver vaut 30 cadeaux, et les battre tous les dix donne le titre Chasseur du Blizzard et le cadre Blizzard. Ça compte aussi en coop.',
+            zh: '暴風雪狩獵：第一次打倒每隻冬季頭目可以得到 30 個禮物，十隻全部打倒就能獲得「暴風雪獵人」稱號和暴風雪相框。合作模式也算。',
+          },
+          {
+            pt: 'Em algumas partidas, o Delibird Noel aparece com o saco cheio: presente verde cura, presente escuro é bomba. Quem vence leva 50 presentes.',
+            en: 'In some runs, Santa Delibird shows up with a full sack: green presents heal, dark ones are bombs. Beat it and you take 50 presents.',
+            es: 'En algunas partidas, Delibird Noel aparece con el saco lleno: el regalo verde cura, el oscuro es una bomba. Quien lo vence se lleva 50 regalos.',
+            fr: 'Dans certaines parties, Père Noël Cadoizo arrive avec sa hotte pleine : le cadeau vert soigne, le sombre est une bombe. Qui le bat repart avec 50 cadeaux.',
+            zh: '在某些對局中，聖誕信使鳥會揹著滿滿的袋子出現：綠色禮物會回復，深色禮物是炸彈。打倒牠就能拿到 50 個禮物。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Presentes: Saco do Delibird, Meta da comunidade e barraca', en: 'Presents: Delibird’s Sack, the Community goal and the stall', es: 'Regalos: Saco de Delibird, Meta de la comunidad y puesto', fr: 'Cadeaux : Sac de Delibird, Objectif commun et stand', zh: '禮物：Delibird的禮物袋、社群目標與攤位' },
+        notes: [
+          {
+            pt: 'Saco do Delibird: todo presente que você ganha no evento conta para uma escada de prêmios, e gastar não tira progresso. Nela estão o Gorro de duende, dois Ovos de Natal, o título Ajudante do Delibird, o Delibird jogável aos 1.500 presentes e, aos 10.000, um shiny à sua escolha.',
+            en: 'Delibird’s Sack: every present you earn during the event counts toward a ladder of prizes, and spending takes none of it back. On it are the Elf Hat, two Christmas Eggs, the Delibird’s Helper title, a playable Delibird at 1,500 presents and, at 10,000, a shiny of your choice.',
+            es: 'Saco de Delibird: cada regalo que ganas en el evento cuenta para una escalera de premios, y gastar no quita progreso. En ella están el Gorro de duende, dos Huevos de Navidad, el título Ayudante de Delibird, Delibird jugable a los 1.500 regalos y, a los 10.000, un shiny a tu elección.',
+            fr: 'Sac de Delibird : chaque cadeau gagné pendant l’événement compte pour une échelle de récompenses, et en dépenser ne retire rien. On y trouve le bonnet de lutin, deux Œufs de Noël, le titre Lutin de Delibird, Delibird jouable à 1 500 cadeaux et, à 10 000, un chromatique au choix.',
+            zh: 'Delibird的禮物袋：你在活動中得到的每個禮物都會計入一道獎勵階梯，花掉也不會倒扣進度。上面有小精靈帽、兩顆聖誕蛋、「Delibird 的小幫手」稱號、1,500 個禮物時的可遊玩 Delibird，以及 10,000 個禮物時的一隻任選異色寶可夢。',
+          },
+          {
+            pt: 'Meta da comunidade: os presentes de todo mundo somam (até 30.000 por conta), e cada uma das 5 etapas faz a árvore de Natal crescer e dá um presente para todos: um Ovo raro, a moldura Natalina, três Lures, o Delibird shiny e, no fim, um presente surpresa.',
+            en: 'Community goal: everyone’s presents add up (up to 30,000 per account), and each of its 5 stages grows the Christmas tree and brings everyone a gift: a Rare Egg, the Christmas frame, three Lures, a shiny Delibird and, at the end, a surprise gift.',
+            es: 'Meta de la comunidad: los regalos de todos se suman (hasta 30.000 por cuenta), y cada una de las 5 etapas hace crecer el árbol de Navidad y da un regalo para todos: un Huevo Raro, el marco Navideño, tres Lures, Delibird shiny y, al final, un regalo sorpresa.',
+            fr: 'Objectif commun : les cadeaux de tout le monde s’additionnent (jusqu’à 30 000 par compte), et chacune des 5 étapes fait grandir le sapin de Noël et offre un cadeau à tous : un Œuf rare, le cadre de Noël, trois Lures, Delibird chromatique et, à la fin, un cadeau surprise.',
+            zh: '社群目標：所有人的禮物會加在一起（每個帳號最多計入 30,000 個），5 個階段每達成一個，聖誕樹就會長大，所有人也都能收到一份禮物：稀有蛋、聖誕相框、三個 Lure、異色 Delibird，最後還有一份驚喜禮物。',
+          },
+          {
+            pt: 'Barraca do Delibird, na praça do Kecleon: o Ovo de Natal por ₽ 6.000 ou por 500 presentes, a Incubadora Rápida por 300 presentes, itens da Mochila (Lure, Rare Candy e Lucky Egg) e móveis de Natal para a sua base secreta. A barraca fica até 04/01.',
+            en: 'Delibird’s stall, on the Kecleon plaza: the Christmas Egg for ₽ 6,000 or 500 presents, the Quick Incubator for 300 presents, Bag items (Lure, Rare Candy and Lucky Egg) and Christmas furniture for your secret base. The stall stays until January 4.',
+            es: 'Puesto de Delibird, en la plaza de Kecleon: el Huevo de Navidad por ₽ 6.000 o por 500 regalos, la Incubadora Rápida por 300 regalos, objetos de la Mochila (Lure, Rare Candy y Lucky Egg) y muebles de Navidad para tu base secreta. El puesto se queda hasta el 04/01.',
+            fr: 'Stand de Delibird, sur la place de Kecleon : l’Œuf de Noël pour ₽ 6 000 ou 500 cadeaux, l’Incubateur Rapide pour 300 cadeaux, des objets du Sac (Lure, Rare Candy et Lucky Egg) et des meubles de Noël pour ta base secrète. Le stand reste jusqu’au 04/01.',
+            zh: 'Delibird 的攤位，在 Kecleon 廣場：聖誕蛋售價 ₽ 6,000 或 500 個禮物，快速孵蛋器 300 個禮物，還有背包道具（Lure、Rare Candy 和 Lucky Egg）和佈置秘密基地用的聖誕家具。攤位會擺到 1 月 4 日。',
+          },
+          {
+            pt: 'Na Loja do Kecleon, todo dia do evento: o Presente do Kecleon, grátis, com 20 presentes, e a Meia de Natal, com 40 presentes e um item da Mochila por ₽ 2.500. E há Missões de Natal, duas por dia e uma maior em cada metade do evento, que pagam presentes.',
+            en: 'At the Kecleon Shop, every day of the event: Kecleon’s Present, free, with 20 presents, and the Christmas Stocking, with 40 presents and a Bag item for ₽ 2,500. And there are Christmas Missions, two a day and a bigger one in each half of the event, that pay presents.',
+            es: 'En la Tienda Kecleon, cada día del evento: el Regalo de Kecleon, gratis, con 20 regalos, y el Calcetín de Navidad, con 40 regalos y un objeto de la Mochila por ₽ 2.500. Y hay Misiones de Navidad, dos por día y una más grande en cada mitad del evento, que pagan regalos.',
+            fr: 'À la Boutique Kecleon, chaque jour de l’événement : le Cadeau de Kecleon, gratuit, avec 20 cadeaux, et la Chaussette de Noël, avec 40 cadeaux et un objet du Sac pour ₽ 2 500. Et il y a des Missions de Noël, deux par jour et une plus grande dans chaque moitié de l’événement, qui paient en cadeaux.',
+            zh: '在 Kecleon 商店，活動期間每天都有：免費的 Kecleon 的禮物，內含 20 個禮物；還有聖誕襪，內含 40 個禮物和一個背包道具，售價 ₽ 2,500。另外還有聖誕任務，每天兩個，活動前後半段各有一個大任務，獎勵都是禮物。',
+          },
+        ],
+      },
+      {
+        title: { pt: '8 famílias novas', en: '8 new families', es: '8 familias nuevas', fr: '8 nouvelles familles', zh: '8 個新家族' },
+        notes: [
+          {
+            pt: 'Delibird joga presentes-surpresa: pequenos, médios, enormes, e alguns que curam quem pega. O saco enche com nocautes e se esvazia numa chuva de presentes. Ele vem do Saco do Delibird, e o shiny, da Meta da comunidade.',
+            en: 'Delibird throws surprise presents: small, medium, huge, and some that heal whoever picks them up. Its sack fills with KOs and empties in a rain of presents. It comes from Delibird’s Sack, and its shiny from the Community goal.',
+            es: 'Delibird lanza regalos sorpresa: pequeños, medianos, enormes, y algunos que curan a quien los recoge. El saco se llena con KOs y se vacía en una lluvia de regalos. Viene del Saco de Delibird, y el shiny, de la Meta de la comunidad.',
+            fr: 'Delibird lance des cadeaux surprises : petits, moyens, énormes, et certains qui soignent qui les ramasse. Son sac se remplit avec les K.O. et se vide en une pluie de cadeaux. Il vient du Sac de Delibird, et son chromatique de l’Objectif commun.',
+            zh: 'Delibird 會丟出驚喜禮物：小的、中的、超大的，有些還能回復撿到的人。牠的袋子會隨著擊倒數裝滿，然後一口氣灑出禮物雨。牠來自 Delibird的禮物袋，異色則來自社群目標。',
+          },
+          {
+            pt: 'Stantler investe atrás de um escudo psíquico e evolui do jeito de Hisui: com nocautes de Psyshield Bash (ou no Nv 20). O Wyrdeer puxa um rastro de luz que põe os inimigos para dormir. Vanillite, Vanillish e Vanilluxe juntam o frio dos inimigos em volta e soltam uma geada que congela, e as duas cabeças do Vanilluxe lançam todo golpe em par.',
+            en: 'Stantler charges behind a psychic shield and evolves the Hisui way: with Psyshield Bash KOs (or at Lv 20). Wyrdeer trails a path of light that puts foes to sleep. Vanillite, Vanillish and Vanilluxe gather cold from the foes around them and let it go in a frost that freezes, and Vanilluxe’s two heads cast every move in pairs.',
+            es: 'Stantler embiste detrás de un escudo psíquico y evoluciona al estilo de Hisui: con KOs de Psyshield Bash (o en el Nv 20). Wyrdeer deja una estela de luz que duerme a los enemigos. Vanillite, Vanillish y Vanilluxe juntan el frío de los enemigos cercanos y lo sueltan en una helada que congela, y las dos cabezas de Vanilluxe lanzan cada movimiento en pareja.',
+            fr: 'Stantler charge derrière un bouclier psychique et évolue à la façon de Hisui : avec des K.O. de Psyshield Bash (ou au Nv 20). Wyrdeer laisse une traînée de lumière qui endort les ennemis. Vanillite, Vanillish et Vanilluxe accumulent le froid des ennemis alentour et le relâchent en un givre qui gèle, et les deux têtes de Vanilluxe lancent chaque capacité en double.',
+            zh: 'Stantler 會躲在精神護盾後衝撞，並用洗翠的方式進化：靠 Psyshield Bash 的擊倒數（或到 Lv 20）。Wyrdeer 會拖出一道讓敵人睡著的光之軌跡。Vanillite、Vanillish 和 Vanilluxe 會吸收周圍敵人的寒氣，再放出能冰凍敵人的霜；Vanilluxe 的兩顆頭會讓每個招式都成對施放。',
+          },
+          {
+            pt: 'A Ice Face do Eiscue leva um golpe por ele e estilhaça; sem o bloco, ele corre mais até o gelo voltar, mais rápido na neve. Chingling e Chimecho deixam sinos pelo chão: sinos próximos ressoam entre si e batem mais forte, e todos respondem ao Uproar.',
+            en: 'Eiscue’s Ice Face takes a hit for it and shatters; without the block, it runs faster until the ice grows back, sooner in the snow. Chingling and Chimecho leave bells on the ground: bells near each other resonate and toll harder, and all of them answer Uproar.',
+            es: 'La Ice Face de Eiscue recibe un golpe por él y se hace añicos; sin el bloque, corre más hasta que el hielo vuelve, más rápido en la nieve. Chingling y Chimecho dejan campanas por el suelo: las campanas cercanas resuenan entre sí y pegan más fuerte, y todas responden a Uproar.',
+            fr: 'L’Ice Face d’Eiscue encaisse un coup à sa place et vole en éclats ; sans le bloc, il court plus vite jusqu’à ce que la glace revienne, plus tôt sous la neige. Chingling et Chimecho laissent des clochettes au sol : les clochettes proches résonnent entre elles et frappent plus fort, et toutes répondent à Uproar.',
+            zh: 'Eiscue 的 Ice Face 會替牠擋下一擊然後碎裂；沒了冰塊時牠跑得更快，直到冰重新長回來，下雪時長得更快。Chingling 和 Chimecho 會在地上留下鈴鐺：靠近的鈴鐺會互相共鳴、敲得更重，而且全部都會回應 Uproar。',
+          },
+          {
+            pt: 'O nariz do Cubchoo acumula gelo até o espirro que congela quem está na frente, e o Beartic deixa um caminho de gelo e patina por ele. Cetoddle rola uma bola de neve enquanto anda: quanto maior, mais forte o próximo Ice Spinner. Bergmite e Avalugg ganham placas de gelo que servem de armadura, se soltam e viram muralhas contra a horda.',
+            en: 'Cubchoo’s nose builds up ice until the sneeze that freezes whoever is in front, and Beartic lays an ice path and skates along it. Cetoddle rolls a snowball as it walks: the bigger it is, the harder the next Ice Spinner hits. Bergmite and Avalugg grow ice plates that work as armor, break off and turn into walls against the horde.',
+            es: 'La nariz de Cubchoo acumula hielo hasta el estornudo que congela a quien esté delante, y Beartic deja un camino de hielo y patina por él. Cetoddle hace rodar una bola de nieve mientras camina: cuanto más grande, más fuerte el próximo Ice Spinner. Bergmite y Avalugg ganan placas de hielo que sirven de armadura, se sueltan y se vuelven murallas contra la horda.',
+            fr: 'Le nez de Cubchoo accumule de la glace jusqu’à l’éternuement qui gèle qui se trouve devant, et Beartic trace un chemin de glace et y patine. Cetoddle roule une boule de neige en marchant : plus elle est grosse, plus le prochain Ice Spinner frappe fort. Bergmite et Avalugg se couvrent de plaques de glace qui servent d’armure, se détachent et deviennent des murailles contre la horde.',
+            zh: 'Cubchoo 的鼻子會累積冰，直到打出一個冰凍前方敵人的噴嚏；Beartic 會鋪出一條冰道並在上面滑行。Cetoddle 邊走邊滾雪球：雪球越大，下一次 Ice Spinner 就越強。Bergmite 和 Avalugg 會長出當作護甲的冰板，冰板脫落後會變成擋住群體的冰牆。',
+          },
+          {
+            pt: 'Stantler, Vanillite, Eiscue e Chingling só saem do Ovo de Natal, com a mesma chance cada: ele vem da Barraca do Delibird, do Saco do Delibird e do chalé, e some depois do evento, até o Natal que vem. O que você chocar é seu para sempre.',
+            en: 'Stantler, Vanillite, Eiscue and Chingling only hatch from the Christmas Egg, each as likely as the others: it comes from Delibird’s stall, Delibird’s Sack and the chalet, and it’s gone after the event, until next Christmas. Whatever you hatch is yours for good.',
+            es: 'Stantler, Vanillite, Eiscue y Chingling solo salen del Huevo de Navidad, con la misma probabilidad cada uno: viene del Puesto de Delibird, del Saco de Delibird y del chalet, y desaparece después del evento, hasta la próxima Navidad. Lo que eclosiones es tuyo para siempre.',
+            fr: 'Stantler, Vanillite, Eiscue et Chingling n’éclosent que de l’Œuf de Noël, chacun avec la même chance : il vient du Stand de Delibird, du Sac de Delibird et du chalet, et il disparaît après l’événement, jusqu’au prochain Noël. Ce que tu fais éclore est à toi pour de bon.',
+            zh: 'Stantler、Vanillite、Eiscue 和 Chingling 只會從聖誕蛋孵出，機率相同：聖誕蛋來自 Delibird 的攤位、Delibird的禮物袋和小木屋，活動結束後就會消失，直到明年聖誕節。孵出來的寶可夢永遠是你的。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Safári de Natal', en: 'Christmas Safari', es: 'Safari de Navidad', fr: 'Safari de Noël', zh: '聖誕狩獵' },
+        notes: [
+          {
+            pt: 'De 12/12 a 04/01, Cubchoo, Cetoddle e Bergmite visitam todos os habitats da Zona Safári: procure o floco de neve no mural. A Zona está coberta de neve, que aumenta a cada dia do evento.',
+            en: 'From December 12 to January 4, Cubchoo, Cetoddle and Bergmite visit every habitat of the Safari Zone: look for the snowflake on the board. The Zone is covered in snow, deeper each day of the event.',
+            es: 'Del 12/12 al 04/01, Cubchoo, Cetoddle y Bergmite visitan todos los hábitats de la Zona Safari: busca el copo de nieve en el mural. La Zona está cubierta de nieve, que aumenta cada día del evento.',
+            fr: 'Du 12/12 au 04/01, Cubchoo, Cetoddle et Bergmite visitent tous les habitats du Parc Safari : cherche le flocon de neige sur le panneau. Le Parc est sous la neige, plus épaisse chaque jour de l’événement.',
+            zh: '12 月 12 日至 1 月 4 日，Cubchoo、Cetoddle 和 Bergmite 會造訪狩獵地帶的所有棲息地：找找公告欄上的雪花標記。狩獵地帶蓋上了雪，活動期間一天比一天厚。',
+          },
+          {
+            pt: 'Depois do Natal, as três famílias ficam morando na Baía Gelada: não são exclusivas do evento.',
+            en: 'After Christmas, the three families stay on in the Frozen Cove: they aren’t exclusive to the event.',
+            es: 'Después de la Navidad, las tres familias se quedan a vivir en la Bahía Helada: no son exclusivas del evento.',
+            fr: 'Après Noël, les trois familles restent vivre dans la Crique Gelée : elles ne sont pas exclusives à l’événement.',
+            zh: '聖誕節過後，這三個家族會留在冰封海灣定居：牠們不是活動限定。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Poké Realm de Natal', en: 'A Christmas Poké Realm', es: 'Poké Realm de Navidad', fr: 'Le Poké Realm de Noël', zh: '聖誕 Poké Realm' },
+        notes: [
+          {
+            pt: 'O Poké Realm virou uma cidade de Natal: neve nas ruas e nos telhados, luzes entre os postes, bonecos de neve, o píer congelado e o trenó do Delibird estacionado na praça.',
+            en: 'The Poké Realm has turned into a Christmas town: snow on the streets and the roofs, lights strung between the lamp posts, snowmen, a frozen pier and Delibird’s sleigh parked on the plaza.',
+            es: 'El Poké Realm se volvió una ciudad de Navidad: nieve en las calles y en los techos, luces entre los faroles, muñecos de nieve, el muelle congelado y el trineo de Delibird estacionado en la plaza.',
+            fr: 'Le Poké Realm est devenu une ville de Noël : de la neige dans les rues et sur les toits, des guirlandes entre les lampadaires, des bonshommes de neige, la jetée gelée et le traîneau de Delibird garé sur la place.',
+            zh: 'Poké Realm 變成了聖誕小鎮：街道和屋頂積了雪，路燈之間掛著燈飾，到處有雪人，碼頭結了冰，Delibird 的雪橇就停在廣場上。',
+          },
+          {
+            pt: 'A fonte da praça deu lugar à árvore de Natal da comunidade: ela cresce a cada etapa da meta e ganha um enfeite novo por dia. Chegue perto para ver em que etapa a meta está.',
+            en: 'The plaza’s fountain made way for the community’s Christmas tree: it grows with each stage of the goal and gets a new ornament every day. Walk up to it to see which stage the goal is at.',
+            es: 'La fuente de la plaza dio lugar al árbol de Navidad de la comunidad: crece con cada etapa de la meta y gana un adorno nuevo por día. Acércate para ver en qué etapa está la meta.',
+            fr: 'La fontaine de la place a laissé sa place au sapin de Noël de la communauté : il grandit à chaque étape de l’objectif et reçoit une nouvelle décoration chaque jour. Approche-toi pour voir où en est l’objectif.',
+            zh: '廣場的噴水池換成了社群聖誕樹：目標每達成一個階段它就長大一些，每天還會多一個新裝飾。走近就能看到目標進行到哪個階段。',
+          },
+          {
+            pt: 'Hora do Realm nova: a Nevasca, ao meio-dia e às 20h (horário de Brasília), no Bosque das Bases, paga em dobro os mini games de Natal. Há também Estampas de Natal no Livro de Estampas, algumas escondidas, e Recados do dia com tarefas de Natal.',
+            en: 'A new Realm Hour: the Blizzard, at noon and at 8 p.m. (Brasília time), at the Secret Base Grove, doubles the pay of the Christmas mini games. There are Christmas Stamps in the Stamp Book too, some of them hidden, and daily Errands with Christmas tasks.',
+            es: 'Hora del Realm nueva: la Ventisca, al mediodía y a las 20 h (hora de Brasilia), en el Bosque de Bases, paga el doble en los minijuegos de Navidad. También hay Estampas de Navidad en el Libro de Estampas, algunas escondidas, y Recados del día con tareas de Navidad.',
+            fr: 'Nouvelle Heure du Realm : le Blizzard, à midi et à 20 h (heure de Brasília), au Bosquet des bases, double les gains des mini-jeux de Noël. Il y a aussi des Timbres de Noël dans le Livre de Timbres, dont certains cachés, et des Courses du jour avec des tâches de Noël.',
+            zh: '新的 Realm 時刻：暴風雪，在巴西利亞時間中午和晚上 8 點於秘密基地樹林舉行，聖誕小遊戲的獎勵加倍。郵票冊裡也多了聖誕郵票，其中有幾張是隱藏的，每天的跑腿任務也加入了聖誕任務。',
+          },
+          {
+            pt: 'Na Carpintaria do Bibarel, a coleção Natal: árvore, boneco de neve, tapete, meias, guirlanda, luzes e lareira de Natal, só durante o evento. E na Máquina de Pelúcias, as pelúcias do Delibird, do Stantler e do Snom de gorro, de 14/12 a 03/01.',
+            en: 'At Bibarel’s Carpentry, the Christmas collection: a Christmas tree, snowman, rug, stockings, wreath, lights and fireplace, only during the event. And in the Plush Claw Machine, the Delibird, Stantler and hat-wearing Snom plushes, from December 14 to January 3.',
+            es: 'En la Carpintería de Bibarel, la colección Navidad: árbol, muñeco de nieve, alfombra, calcetines, corona, luces y chimenea de Navidad, solo durante el evento. Y en la Máquina de Peluches, los peluches de Delibird, Stantler y Snom con gorro, del 14/12 al 03/01.',
+            fr: 'À la Menuiserie de Bibarel, la collection Noël : sapin, bonhomme de neige, tapis, chaussettes, couronne, guirlandes et cheminée de Noël, seulement pendant l’événement. Et dans la Machine à Peluches, les peluches de Delibird, de Stantler et de Snom en bonnet, du 14/12 au 03/01.',
+            zh: '在 Bibarel 的木工坊，聖誕節系列登場：聖誕樹、雪人、地毯、聖誕襪、花環、燈飾和壁爐，只在活動期間販售。玩偶夾娃娃機裡則有 Delibird、Stantler 和戴著聖誕帽的 Snom 玩偶，12 月 14 日至 1 月 3 日。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Mini games de Natal', en: 'Christmas mini games', es: 'Minijuegos de Navidad', fr: 'Mini-jeux de Noël', zh: '聖誕小遊戲' },
+        notes: [
+          {
+            pt: 'No Bosque das Bases do Poké Realm, a Barraca de Inverno traz dois mini games. Gelo Liso é um quebra-cabeça de gelo novo por dia, o mesmo para todo mundo: saia no mínimo de movimentos para levar a medalha de ouro. Na Entrega Expressa, você voa com o Delibird e solta os presentes nas chaminés: entregas seguidas valem combo, e a chaminé dourada vale o triplo.',
+            en: 'At the Poké Realm’s Secret Base Grove, the Winter Stall brings two mini games. Slippery Ice is a new ice puzzle every day, the same for everyone: get out in the fewest moves for the gold medal. In Express Delivery, you fly with Delibird and drop presents down the chimneys: deliveries in a row build a combo, and a golden chimney is worth triple.',
+            es: 'En el Bosque de Bases del Poké Realm, el Puesto de Invierno trae dos minijuegos. Hielo Liso es un rompecabezas de hielo nuevo cada día, el mismo para todos: sal con el mínimo de movimientos para llevarte la medalla de oro. En Entrega Exprés, vuelas con Delibird y sueltas los regalos en las chimeneas: las entregas seguidas valen combo, y la chimenea dorada vale el triple.',
+            fr: 'Au Bosquet des bases du Poké Realm, le Stand d’Hiver apporte deux mini-jeux. Glace Vive est un nouveau casse-tête de glace chaque jour, le même pour tout le monde : sors en un minimum de coups pour décrocher la médaille d’or. Dans Livraison Express, tu voles avec Delibird et lâches les cadeaux dans les cheminées : les livraisons à la suite font un combo, et la cheminée dorée vaut le triple.',
+            zh: '在 Poké Realm 的秘密基地樹林，冬季攤位帶來兩款小遊戲。滑冰迷宮每天一道新的冰上謎題，所有人都一樣：用最少步數滑到出口就能拿金牌。在特快配送中，你和 Delibird 一起飛，把禮物投進煙囪：連續送達會累積連擊，金色煙囪值三倍。',
+          },
+          {
+            pt: 'No café, a Guerra de Neve: sente numa mesa redonda com até 3 amigos (os bots completam a mesa), faça bolas de neve, atire e abaixe na hora certa. O último de pé vence.',
+            en: 'At the café, the Snowball Fight: sit at a round table with up to 3 friends (bots fill the other seats), make snowballs, throw and duck at the right time. The last one standing wins.',
+            es: 'En el café, la Guerra de Nieve: siéntate en una mesa redonda con hasta 3 amigos (los bots completan la mesa), haz bolas de nieve, lanza y agáchate en el momento justo. Gana el último en pie.',
+            fr: 'Au café, la Bataille de neige : assieds-toi à une table ronde avec jusqu’à 3 amis (des bots complètent la table), fais des boules de neige, lance et baisse-toi au bon moment. Le dernier debout gagne.',
+            zh: '在咖啡館，雪球大戰登場：和最多 3 位朋友坐上圓桌（空位由機器人補上），做雪球、丟雪球，並在對的時機蹲下閃避。站到最後的人獲勝。',
+          },
+          {
+            pt: 'Os três pagam ₽ e presentes de Natal, têm Placar e dão troféus para a sua base secreta.',
+            en: 'All three pay ₽ and Christmas presents, have a Leaderboard and give trophies for your secret base.',
+            es: 'Los tres pagan ₽ y regalos de Navidad, tienen Marcador y dan trofeos para tu base secreta.',
+            fr: 'Tous les trois paient en ₽ et en cadeaux de Noël, ont leur Classement et donnent des trophées pour ta base secrète.',
+            zh: '三款都會給 ₽ 和聖誕禮物，都有排行榜，也都有可以放在秘密基地的獎盃。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Coleção de Natal e skins', en: 'Christmas Collection and skins', es: 'Colección de Navidad y skins', fr: 'Collection de Noël et skins', zh: '聖誕系列與皮膚' },
+        notes: [
+          {
+            pt: 'A Boutique da Leavanny ganhou a Coleção de Natal: galhadas de rena, estrela de árvore, balão floco de neve, rastros de bengalas doces, de presentes e de luzes, efeitos de Arena, o emote Sino, a placa natalina e títulos novos. A coleção fica na loja até 04/01 e só volta no Natal que vem; o que você comprar ou ganhar é seu para sempre.',
+            en: 'Leavanny’s Boutique got the Christmas Collection: reindeer antlers, a tree star, a snowflake balloon, candy cane, present and Christmas light trails, Arena effects, the Bell emote, a Christmas plate and new titles. The collection is in the shop until January 4 and only comes back next Christmas; whatever you buy or earn is yours for good.',
+            es: 'La Boutique de Leavanny recibió la Colección de Navidad: astas de reno, estrella de árbol, globo copo de nieve, estelas de bastones de caramelo, de regalos y de luces, efectos de Arena, el emote Campana, la placa navideña y títulos nuevos. La colección está en la tienda hasta el 04/01 y solo vuelve la próxima Navidad; lo que compres o ganes es tuyo para siempre.',
+            fr: 'La Boutique de Leavanny accueille la Collection de Noël : bois de renne, étoile de sapin, ballon flocon de neige, traînées de sucres d’orge, de cadeaux et de guirlandes, effets d’Arène, l’emote Cloche, une plaque de Noël et de nouveaux titres. La collection reste en boutique jusqu’au 04/01 et ne revient qu’au prochain Noël ; ce que tu achètes ou gagnes est à toi pour de bon.',
+            zh: 'Leavanny 的精品服飾店推出聖誕系列：馴鹿角、聖誕樹星星、雪花氣球、拐杖糖、禮物和聖誕燈飾三種軌跡、競技場特效、鈴鐺表情、聖誕名牌和新稱號。這個系列會在店裡賣到 1 月 4 日，明年聖誕節才會再回來；你買到或拿到的永遠是你的。',
+          },
+          {
+            pt: 'Três skins de Natal, por 750 gemas cada, e o shiny também veste: Pikachu de Natal (Pichu, Pikachu e Raichu), Gengar Duende (Gastly, Haunter e Gengar) e Snorlax Noel (Munchlax e Snorlax). Uma compra veste a linha inteira.',
+            en: 'Three Christmas skins, 750 gems each, and the shiny wears them too: Christmas Pikachu (Pichu, Pikachu and Raichu), Elf Gengar (Gastly, Haunter and Gengar) and Santa Snorlax (Munchlax and Snorlax). One purchase dresses the whole line.',
+            es: 'Tres skins de Navidad, por 750 gemas cada una, y el shiny también las viste: Pikachu de Navidad (Pichu, Pikachu y Raichu), Gengar Duende (Gastly, Haunter y Gengar) y Snorlax Noel (Munchlax y Snorlax). Una compra viste a toda la línea.',
+            fr: 'Trois skins de Noël, à 750 gemmes chacun, que le chromatique porte aussi : Pikachu de Noël (Pichu, Pikachu et Raichu), Gengar Lutin (Gastly, Haunter et Gengar) et Snorlax Père Noël (Munchlax et Snorlax). Un seul achat habille toute la lignée.',
+            zh: '三款聖誕皮膚，每款 750 寶石，異色也能穿：Pikachu 聖誕（Pichu、Pikachu 和 Raichu）、Gengar 聖誕小精靈（Gastly、Haunter 和 Gengar）和 Snorlax 聖誕老人（Munchlax 和 Snorlax）。買一次就能讓整條進化線都穿上。',
+          },
+          {
+            pt: 'Pacote de Natal: as três skins, o Gorro de Papai Noel e as Luzes de Natal juntos por 2.100 gemas. Você paga só pelo que ainda não tem.',
+            en: 'Christmas Pack: the three skins, the Santa Hat and the Christmas Lights together for 2,100 gems. You only pay for what you don’t have yet.',
+            es: 'Paquete de Navidad: las tres skins, el Gorro navideño y las Luces de Navidad juntos por 2.100 gemas. Solo pagas por lo que todavía no tienes.',
+            fr: 'Pack de Noël : les trois skins, le Bonnet de Noël et la Guirlande de Noël ensemble pour 2 100 gemmes. Tu ne paies que ce que tu n’as pas encore.',
+            zh: '聖誕禮包：三款皮膚、聖誕帽和聖誕燈串一起只要 2,100 寶石。你只需要為還沒有的部分付費。',
+          },
+          {
+            pt: 'Parte da coleção não se vende: vem dos presentes do dia, do Saco do Delibird, da Meta da comunidade e da Caça da Nevasca. A Boutique mostra de onde vem cada peça.',
+            en: 'Part of the collection isn’t for sale: it comes from the daily presents, Delibird’s Sack, the Community goal and the Blizzard Hunt. The Boutique shows where each piece comes from.',
+            es: 'Parte de la colección no se vende: viene de los regalos del día, del Saco de Delibird, de la Meta de la comunidad y de la Caza de la Ventisca. La Boutique muestra de dónde viene cada pieza.',
+            fr: 'Une partie de la collection n’est pas en vente : elle vient des cadeaux du jour, du Sac de Delibird, de l’Objectif commun et de la Chasse du Blizzard. La Boutique indique d’où vient chaque pièce.',
+            zh: '系列中有一部分不販售：它們來自每日禮物、Delibird的禮物袋、社群目標和暴風雪狩獵。精品服飾店會標出每一件的來源。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Apoiadores', en: 'Supporters', es: 'Patrocinadores', fr: 'Soutiens', zh: '贊助者' },
+        notes: [
+          {
+            pt: 'Quem apoia o jogo pelo Patreon, e quem já tinha doado antes do evento, ganha o Snom como companheiro: ele deixa brilhos de neve por onde passa, e apoiadores Gold e Diamond podem levá-lo shiny. O Snom chega pela caixa de presentes, até 04/01.',
+            en: 'Anyone who supports the game on Patreon, and anyone who had already donated before the event, gets Snom as a companion: it leaves sparkles of snow wherever it walks, and Gold and Diamond supporters can take it along shiny. Snom arrives through the gift box, until January 4.',
+            es: 'Quien apoya el juego por Patreon, y quien ya había donado antes del evento, gana a Snom como compañero: deja brillos de nieve por donde pasa, y los patrocinadores Gold y Diamond pueden llevarlo shiny. Snom llega por la caja de regalos, hasta el 04/01.',
+            fr: 'Celles et ceux qui soutiennent le jeu sur Patreon, et qui avaient déjà fait un don avant l’événement, reçoivent Snom comme compagnon : il laisse des éclats de neige sur son passage, et les soutiens Gold et Diamond peuvent l’emmener en chromatique. Snom arrive par la boîte à cadeaux, jusqu’au 04/01.',
+            zh: '在 Patreon 贊助遊戲的人，以及活動開始前就已經捐款的人，都能獲得同伴 Snom：牠走過的地方會留下雪花亮光，Gold 和 Diamond 贊助者還能帶上異色的 Snom。Snom 會送到禮物盒，直到 1 月 4 日。',
+          },
+          {
+            pt: 'Quem apoia até 28/12 ganha também o selo de floco de neve ao lado do nome, para sempre. Durante o evento, a linha desses apoiadores no ranking fica coberta de neve.',
+            en: 'Support by December 28 and you also get the snowflake seal beside your name, for good. During the event, these supporters’ line on the ranking is covered in snow.',
+            es: 'Quien apoye hasta el 28/12 gana también el sello de copo de nieve junto a su nombre, para siempre. Durante el evento, la línea de estos patrocinadores en el ranking queda cubierta de nieve.',
+            fr: 'En soutenant le jeu avant le 28/12, tu reçois aussi le sceau flocon de neige à côté de ton nom, pour de bon. Pendant l’événement, la ligne de ces soutiens au classement est couverte de neige.',
+            zh: '在 12 月 28 日前贊助的人，名字旁邊還會永久多一枚雪花徽章。活動期間，這些贊助者在排行榜上的那一列會蓋上一層雪。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-03',
     title: { pt: 'O Natal chega em 12/12', en: 'Christmas arrives on December 12', es: 'La Navidad llega el 12/12', fr: 'Noël arrive le 12/12', zh: '聖誕節將在 12 月 12 日到來' },
     highlights: [
@@ -6281,3 +6833,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
 ]
+
+/**
+ * The updates out by `day` (a `YYYY-MM-DD` key), newest first: one dated after it waits for its day,
+ * so an update can ship ahead of what it tells (an event that opens by itself at midnight). Whoever
+ * shows the changelog asks with its own day: the lobby's Novidades the Brasília day on the device, the
+ * site's page and sitemap the day of the build.
+ */
+export const updatesBy = (day: string, updates: readonly ChangelogUpdate[] = CHANGELOG): readonly ChangelogUpdate[] => updates.filter((u) => u.date <= day)
