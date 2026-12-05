@@ -771,6 +771,7 @@ export const pt = {
     ponytaPink: 'Ponyta Rosa',
     dragoniteCourier: 'Dragonite Entregador',
     snorlaxSanta: 'Snorlax Noel',
+    sudowoodoTree: 'Sudowoodo Árvore de Natal',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

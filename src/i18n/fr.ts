@@ -594,6 +594,7 @@ export const fr: Messages = {
     ponytaPink: 'Ponyta Rose',
     dragoniteCourier: 'Dragonite Facteur',
     snorlaxSanta: 'Snorlax Père Noël',
+    sudowoodoTree: 'Sudowoodo Sapin de Noël',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',

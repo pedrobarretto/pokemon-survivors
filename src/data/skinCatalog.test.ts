@@ -48,5 +48,9 @@ describe('the skins catalog', () => {
     expect(cosmeticPrice('gengarElf')).toBe(750)
     expect(onSale('gengarElf', '2026-12-11')).toBe(false)
     expect(onSale('gengarElf', CHRISTMAS.from)).toBe(true)
+    // The tree skin is sold like them, outside the Pacote de Natal.
+    expect(cosmeticPrice('sudowoodoTree')).toBe(750)
+    expect(onSale('sudowoodoTree', '2026-12-11')).toBe(false)
+    expect(onSale('sudowoodoTree', CHRISTMAS.from)).toBe(true)
   })
 })
