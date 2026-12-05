@@ -463,5 +463,8 @@ export const WEAR_FITS: Partial<Record<FitKey, SpeciesFit>> = {
   // The event's hurt frames (QA, 12-05): where the head leaves the seat the walk measured.
   234: { rig: { 'E:Hurt': { seat: [1, -5], eyes: 'none' } } }, // Stantler: hurt in profile, it throws its head back (its eye shut, the rig's on an antler) and the seat stayed down on its neck
   646: { rig: { 'S:Hurt': { seat: [2, -5], eyes: 'none' }, 'E:Hurt': { seat: [12, 6], eyes: 'none' } } }, // Kyurem: hurt, it rears and throws its head back: facing us its face is out of sight and the seat stayed on its neck; in profile the seat stayed in the air where its head was
+  // Natal 2026's Bonsly line (data/winterFamiliesD.ts), `fit-check` 12-05: looked at in every direction.
+  438: { rig: { all: { seat: [0, -7] }, NE: { seat: [0, 2] } }, no: ['back'] }, // Bonsly: its head is its whole body, so the seat fell among the green sprouts on top and a hat sank into them: it perches on the sprouts; and a ball of a body has no back to tie a balloon to
+  185: { rig: { E: { seat: [0, -2] } } }, // Sudowoodo: in profile its eye is a dot of the outline's black at the top of the trunk, which the rig can't tell, and the brim came down onto it
   991: { rig: { 'S:Hurt': { seat: [0, -4] } } }, // Iron Bundle: hurt, facing us, its head lifts and the seat stayed down on its face, under the eyes the rig keeps clear
 }

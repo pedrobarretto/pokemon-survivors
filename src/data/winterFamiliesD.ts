@@ -29,7 +29,7 @@ export const SUDOWOODO_EGG = 'christmas' satisfies EggTier
 export const WINTER_FAMILIES_D = {
   bonsly: {
     name: 'Bonsly', color: '#b07840', egg: SUDOWOODO_EGG, stats: { maxHp: 20, armor: 1, speed: -2 }, signature: 'rockThrow',
-    learnset: [['rockThrow', 'flail', 'rockTomb', 'lowKick', 'suckerPunch'], ['woodHammer', 'hammerArm', 'stealthRock', 'rollout', 'icePunch']],
+    learnset: [['rockThrow', 'flail', 'rockTomb', 'lowKick', 'suckerPunch'], ['woodHammer', 'hammerArm', 'stealthRock', 'rollout', 'earthquake']],
     line: line2(['Bonsly', 438, ['rock']], ['Sudowoodo', 185, ['rock']], { maxHp: 50, might: 0.22, armor: 1 }),
   },
 } as const satisfies Record<string, HatchlingDef>
