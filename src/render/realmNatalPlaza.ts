@@ -87,7 +87,7 @@ const beatOf = (time: number) => Math.floor(time * 2.2)
 const WIRE = '#174428'
 
 /** A string between two points in the air: its wire and resting bulbs baked on a sprite at (`left`, `top`), and where each bulb hangs (world px). */
-type Strung = { art: Canvas; left: number; top: number; bulbs: readonly Point[]; seed: number; y: number }
+type Strung = { art: Canvas; left: number; top: number; bulbs: readonly Point[]; seed: number; y: number; steady: Canvas | null }
 
 /** Strings a string from `a` to `b`, hanging `sag` px in its middle (negative: it arches up), a bulb every `every` px. */
 const string = (a: Point, b: Point, sag: number, y: number, seed: number, every = 8): Strung => {
@@ -109,7 +109,7 @@ const string = (a: Point, b: Point, sag: number, y: number, seed: number, every 
     g.fillStyle = BULBS[(i + seed) % BULBS.length]!.rest
     g.fillRect(p.x - left - 1, p.y - top + 1, 2, 3)
   }
-  return { art, left, top, bulbs, seed, y }
+  return { art, left, top, bulbs, seed, y, steady: null }
 }
 
 /** Draws a string: its sprite, then the bulbs lit this beat (by day a few glint). */
@@ -117,13 +117,27 @@ const drawString = (ctx: Ctx, s: Strung, camX: number, camY: number, time: numbe
   const x = s.left - camX
   const y = s.top - camY
   if (off(x, y, s.art.width, s.art.height)) return
-  ctx.drawImage(s.art, x, y)
   const on = lit()
-  if (!on && detail.lean) return
+  if (detail.lean) {
+    // A lean frame blits: the string as it rests by day, every bulb lit and steady by night.
+    if (on && !s.steady) {
+      s.steady = createCanvas(s.art.width, s.art.height)
+      const g = context2d(s.steady)
+      g.drawImage(s.art, 0, 0)
+      for (const [i, p] of s.bulbs.entries()) {
+        g.fillStyle = BULBS[(i + s.seed) % BULBS.length]!.lit
+        g.fillRect(p.x - s.left - 1, p.y - s.top + 1, 2, 3)
+        g.fillStyle = '#ffffff'
+        g.fillRect(p.x - s.left - 1, p.y - s.top + 1, 1, 1)
+      }
+    }
+    return void ctx.drawImage(on && s.steady ? s.steady : s.art, x, y)
+  }
+  ctx.drawImage(s.art, x, y)
   const beat = beatOf(time)
   for (const [i, p] of s.bulbs.entries()) {
     const k = i + s.seed
-    if (on ? !detail.lean && (k + beat) % 3 === 0 : (k * 5 + beat) % 9 !== 0) continue
+    if (on ? (k + beat) % 3 === 0 : (k * 5 + beat) % 9 !== 0) continue
     ctx.fillStyle = BULBS[k % BULBS.length]!.lit
     ctx.fillRect(p.x - camX - 1, p.y - camY + 1, 2, 3)
     if (on) {

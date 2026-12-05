@@ -90,6 +90,8 @@ describe("Natal's village on the plaza", () => {
   it('leaves a trainer every place it went: a body 24 px wide still walks from the spawn to all it reached before', () => {
     const narrow = { before: reachable(bare, 0), after: reachable(dressed, 0) }
     const wide = { before: reachable(bare, 12), after: reachable(dressed, 12) }
+    // Most places were reached that wide before (the doors between two tables weren't): the check below isn't an empty one.
+    expect(places.filter((p) => wide.before(p.at, p.within + 12)).length).toBeGreaterThanOrEqual(places.length - 2)
     for (const p of places) {
       expect(narrow.after(p.at, p.within), p.name).toBe(true)
       if (wide.before(p.at, p.within + 12)) expect(wide.after(p.at, p.within + 12), `${p.name}, 24 px wide`).toBe(true)
