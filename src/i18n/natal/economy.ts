@@ -363,7 +363,8 @@ export const economyWords = natalWords(pt, {
       mine: (n) => `Vous avez déjà ajouté *${n}* cadeaux à l’objectif.`,
       mineCapped: (cap) => `Vous avez atteint le plafond : *${cap}* de vos cadeaux comptent pour l’objectif. Votre sac continue de tous les compter.`,
       guest: 'Sans compte, vos cadeaux ne sont pas additionnés. *Connectez-vous* pour aider le sapin à grandir.',
-      shinyOf: (name) => `${name} chromatique`,
+      // A soft hyphen: in the goal's narrow column the word breaks there, not mid-syllable.
+      shinyOf: (name) => `${name} chroma\u00ADtique`,
       tree: (stage, of) => `Sapin de la communauté : étape ${stage} sur ${of}`,
     },
     sack: {

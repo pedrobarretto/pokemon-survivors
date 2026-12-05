@@ -105,7 +105,7 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 4px 12px;
   font-size: 19px;
   line-height: 1;
   color: #f4f8ff;
@@ -131,9 +131,28 @@
   color: #bfe0f8;
 }
 
+/* A side of the balance: one block, never broken inside. */
+.natal-eco-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* The dot between the two sides takes no room of its own (it sits in the gap); one a line, it's hidden in place, so the wrap it follows never changes with it. */
 .natal-eco-balance i {
+  flex: none;
+  width: 0;
+  margin-inline: -4px;
+  display: grid;
+  place-items: center;
+  overflow: visible;
   font-style: normal;
   opacity: 0.6;
+}
+
+.natal-eco-balance.stacked i {
+  visibility: hidden;
 }
 
 .natal-eco-dialog .tabs {

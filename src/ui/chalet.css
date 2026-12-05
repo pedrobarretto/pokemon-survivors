@@ -141,17 +141,28 @@
   top: calc(max(8px, var(--safe-t)) + 118px);
 }
 
-/* A phone held upright: the top is the bars' (the city, the Hora do Realm), so the strip sits over the buttons at the bottom, on the dark under the room. */
+/*
+ * A phone held upright: the room fills the screen between the bars at the top
+ * (the city, the Hora do Realm) and the buttons at the bottom, so the block
+ * splits in two: the strip over the buttons, on the dark under the room, and
+ * the doors up under the bars, over the back wall. Stacked at the bottom they
+ * covered the floor by the door, where a trainer walks in.
+ */
 @media (max-width: 720px) and (orientation: portrait) {
   .chalet-bar,
   .realm:has(.realm-party:not(.hidden)) .chalet-bar {
-    top: auto;
+    top: calc(max(8px, var(--safe-t)) + 74px);
     left: 8px;
     right: 8px;
     bottom: calc(max(10px, var(--safe-b)) + 66px);
-    /* The doors over the strip, both in the middle. */
     flex-direction: column-reverse;
+    justify-content: space-between;
     align-items: center;
+  }
+
+  /* The Hora do Realm's banner stands under the city's bar: the doors step down under it. */
+  .realm:has(.realm-hour:not(.hidden)) .chalet-bar {
+    top: calc(max(8px, var(--safe-t)) + 130px);
   }
 
   .chalet-doors {

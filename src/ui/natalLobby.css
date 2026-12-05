@@ -79,6 +79,20 @@
   pointer-events: none;
 }
 
+/*
+ * Chinese on JOGAR: Cubic 11 fills the whole em where Jersey fills half of it, so its glyphs reach the button's top,
+ * where the snow lies. The snow sits a little higher there and the label reads a step smaller in the same line box.
+ */
+:lang(zh) .natal-lobby .lobby-play::before {
+  top: calc((var(--natal-cap-lap) - var(--natal-cap-h)) * var(--natal-px) - 3px);
+}
+
+:lang(zh) .natal-lobby .lobby-play .arc-outline {
+  display: block;
+  font-size: 0.9em;
+  line-height: calc(1em / 0.9);
+}
+
 /* ---------- The event's card: a bow on its corner, the community tree's stage in pips, a dot when a present waits ---------- */
 
 .lobby-day.natal.natal-open::after {

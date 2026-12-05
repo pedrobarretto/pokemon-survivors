@@ -447,7 +447,7 @@ export const WEAR_FITS: Partial<Record<FitKey, SpeciesFit>> = {
   // Natal 2026's families (data/winterFamiliesA.ts), `fit-check` 12-04: off where a quarter or more of the checks failed in a direction.
   // Delibird's hats stay on in profile: the check counts the tufts of its brow as its face, and by eye the hats sit right over them.
   582: { no: ['head:E'] }, // Vanillite: turned, its head is no taller than a hat's brim, which came down on its eye
-  584: { no: ['head:SE'] }, // Vanilluxe: turned a little, one hat lies across both heads and down on their faces
+  584: { rig: { 'E:Hurt': { seat: [-4, 4] } }, no: ['head:SE'] }, // Vanilluxe: turned a little, one hat lies across both heads and down on their faces; hurt in profile it tips back, and the seat stayed in the air where the heads were
   875: { no: ['head:SE'] }, // Eiscue: turned a little, the brim comes down the Ice Face's front, over its eyes
   899: { no: ['head:E'] }, // Wyrdeer: turned, the hat lands among its antlers and over its face
   // The hats' fitting review (WAV-58): where the seat spanned the whole body or sat on the face.
@@ -460,4 +460,8 @@ export const WEAR_FITS: Partial<Record<FitKey, SpeciesFit>> = {
   713: { no: ['head:E'] }, // Avalugg: turned, its flat-topped head has no eye the rig can find, and the hat sat on its face
   613: { rig: { E: { seat: [-2, -3] } } }, // Cubchoo: turned, the brim reached its eye
   974: { rig: { E: { seat: [-2, -2] } } }, // Cetoddle: turned, it is all head, and the brim came down onto its eye
+  // The event's hurt frames (QA, 12-05): where the head leaves the seat the walk measured.
+  234: { rig: { 'E:Hurt': { seat: [1, -5], eyes: 'none' } } }, // Stantler: hurt in profile, it throws its head back (its eye shut, the rig's on an antler) and the seat stayed down on its neck
+  646: { rig: { 'S:Hurt': { seat: [2, -5], eyes: 'none' }, 'E:Hurt': { seat: [12, 6], eyes: 'none' } } }, // Kyurem: hurt, it rears and throws its head back: facing us its face is out of sight and the seat stayed on its neck; in profile the seat stayed in the air where its head was
+  991: { rig: { 'S:Hurt': { seat: [0, -4] } } }, // Iron Bundle: hurt, facing us, its head lifts and the seat stayed down on its face, under the eyes the rig keeps clear
 }

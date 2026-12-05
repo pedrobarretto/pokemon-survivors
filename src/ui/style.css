@@ -6943,6 +6943,17 @@ button {
     width: 14px;
     height: 14px;
   }
+  /* An event's coin beside the ₽ (candies, presents): the head tightens and the title reads smaller on a narrow phone, so a long shop name (French) keeps whole. */
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) {
+    gap: 6px;
+  }
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) .shop-wallet {
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) .shop-title {
+    font-size: clamp(16px, calc(13.33 * var(--vw) - 32px), 20px);
+  }
   .shop-tabs {
     flex-wrap: nowrap;
     gap: 4px;
@@ -7024,6 +7035,30 @@ button {
   .shop-desc-text {
     max-height: 6.3em;
     font-size: 17px;
+  }
+  /* A seasonal stall's shelf (its coin shows in the head): its cards say more (what an egg hatches, the coin left to spend), so the text takes the panel's whole width, under the art, the name and the button, and reads without scrolling. */
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc {
+    grid-template-areas:
+      'icon title buttons'
+      'text text text';
+    row-gap: 6px;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-body {
+    display: contents;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-icon {
+    grid-area: icon;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-title {
+    grid-area: title;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-buttons {
+    grid-area: buttons;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-text {
+    grid-area: text;
+    max-height: 7.35em;
+    margin: 0;
   }
   .btn.shop-buy,
   .btn.shop-wish {
@@ -28703,6 +28738,17 @@ span.arena-hub-face {
   cursor: pointer;
 }
 
+/* The way out keeps its one line whatever the room's name asks for (in Chinese it broke between its two characters): the name is what shortens. */
+.realm-leave {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Cubic 11's wide glyphs: the way out gives the room's name a few pixels back on a phone. */
+:lang(zh) .realm-leave {
+  padding-inline: 9px;
+}
+
 .realm-title {
   position: relative;
   display: flex;
@@ -28737,6 +28783,7 @@ span.arena-hub-face {
 }
 
 .realm-where {
+  max-width: 100%;
   font-family: var(--title);
   font-size: 20px;
   white-space: nowrap;
@@ -30822,7 +30869,8 @@ span.arena-hub-face {
 /* Under the top bar where they don't fit side by side. */
 @media (max-width: 720px) {
   .realm-hour {
-    top: calc(max(8px, var(--safe-t)) + 52px);
+    /* Under the city's bar, whose two lines (the room, who's here) stand 69 px tall. */
+    top: calc(max(8px, var(--safe-t)) + 74px);
     left: max(8px, var(--safe-l));
     right: max(8px, var(--safe-r));
     max-width: none;
@@ -34917,8 +34965,16 @@ span.arena-hub-face {
 }
 
 /* An upright phone's Hoje cards are narrow: the line already says the share, so the badge gives its room to the name. */
-.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct {
+.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct,
+.lobby-day.campaign.tight .lobby-badge.campaign-pct {
   display: none;
+}
+
+/* Its title and its countdown are longer than a day card's two words: on the phone's row the card grows with them, up to the row's widest. */
+.lobby-narrow .lobby-day.campaign {
+  width: auto;
+  min-width: clamp(184px, 48 * var(--vw), 240px);
+  max-width: 240px;
 }
 
 .campaign-face {

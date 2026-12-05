@@ -772,6 +772,7 @@ export const zh: Messages = {
     },
     promo: {
       names: { blackFriday: '黑色星期五', christmas: '聖誕節' },
+      cards: { blackFriday: '黑色星期五', christmas: '聖誕寶石' },
       tag: (pct: string, name: string) => `${name} +${pct}%`,
       banner: (name: string, pct: string) => `${name}：所有寶石包多送 ${pct}%`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${name}加贈 ${extra}`,

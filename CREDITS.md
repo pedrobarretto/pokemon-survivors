@@ -1996,7 +1996,6 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 | 531 | Audino (shiny) | [Caitemis](https://caitemis-art.tumblr.com/), [Emmuffin](https://twitter.com/Ernmuffin) | baronessfaron |
 | 710 | Pumpkaboo | baronessfaron | baronessfaron, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 710 | Pumpkaboo (shiny) | Emboarger | ◥θ┴θ◤, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
-| 991 | Iron_Bundle | JFain | baronessfaron, ShyStarryRain, [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |
 | 1024 | Terapagos | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) | [Emmuffin](https://twitter.com/Ernmuffin), [Cloudy](https://twitter.com/cloudyskys17695) |
 | 1024 | Terapagos (shiny) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social) | [Emmuffin](https://twitter.com/Ernmuffin) |
 | 1024 | Terapagos (Terastal) | [G〜](https://bsky.app/profile/justtr4sh.pmd.social), JFain | [Emmuffin](https://twitter.com/Ernmuffin), [G〜](https://bsky.app/profile/justtr4sh.pmd.social) |

@@ -149,7 +149,7 @@ const fr: typeof pt = {
   furniture: { snowFightTrophy: 'Bonhomme de neige d’or', snowFightPennant: 'Fanion Intouchable' },
   round: (n) => `Manche ${n}`,
   choose: 'Que fais-tu ?',
-  make: { label: 'Faire une boule', note: '+1 boule', off: 'Bras chargés' },
+  make: { label: 'Façonner', note: '+1 boule', off: 'Bras chargés' },
   throwIt: { label: 'Lancer', note: 'Coûte 1 boule', off: 'Pas de boule' },
   duck: { label: 'Se baisser', note: 'Esquive tout', off: 'Essoufflé' },
   whom: 'Sur qui lancer ?',

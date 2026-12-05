@@ -62,18 +62,21 @@ export const presentWallet = () => {
   return { el, update }
 }
 
-/** Both sides of the balance, spelled out: what's left to spend and what was earned over the event. */
+/**
+ * Both sides of the balance, spelled out: what's left to spend and what was
+ * earned over the event. Two blocks that never break inside: side by side
+ * with a dot between them, or one a line (`stacked`, the dot gone) where a
+ * language's words don't fit a phone's width.
+ */
 const balanceLine = () => {
   const w = economyWords()
   const { left, earned } = presentsBalance()
-  return h(
-    'p',
-    { class: 'natal-eco-balance', 'aria-label': w.balance.aria(formatNumber(left), formatNumber(earned)) },
-    h('img', { src: presentIconUrl(), alt: '' }),
-    rich(w.balance.left(formatNumber(left)), { class: 'natal-eco-left' }),
-    h('i', { 'aria-hidden': 'true' }, '·'),
-    rich(w.balance.earned(formatNumber(earned)), { class: 'natal-eco-earned' }),
-  )
+  const spend = h('span', { class: 'natal-eco-side' }, h('img', { src: presentIconUrl(), alt: '' }), rich(w.balance.left(formatNumber(left)), { class: 'natal-eco-left' }))
+  const got = rich(w.balance.earned(formatNumber(earned)), { class: 'natal-eco-earned natal-eco-side' })
+  const el = h('p', { class: 'natal-eco-balance', 'aria-label': w.balance.aria(formatNumber(left), formatNumber(earned)) }, spend, h('i', { 'aria-hidden': 'true' }, '·'), got)
+  // The dot only shows between two blocks on one line (it keeps its place either way, so it never changes the wrap it follows).
+  new ResizeObserver(() => el.classList.toggle('stacked', got.offsetTop > spend.offsetTop + 2)).observe(el)
+  return el
 }
 
 /* ---------------- The lobby's card ---------------- */
