@@ -301,5 +301,5 @@ export const dropValeSnow = () => {
 export const drawArenaSnowfall = (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => {
   const depth = arenaSnow.depth
   if (depth <= 0) return
-  drawSnow(ctx, w, h, t, (0.3 + 0.2 * depth) * safeShare(detail.safe))
+  drawSnow(ctx, w, h, t, (0.4 + 0.25 * depth) * safeShare(detail.safe))
 }
