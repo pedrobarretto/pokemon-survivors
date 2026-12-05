@@ -65,6 +65,8 @@ export const SKINS = {
   pikachuXmas: { slot: 'skin', rarity: 'epic', price: 750, line: 'pichu', dexes: [172, 25, 26], season: 'christmas', ...XMAS_SALE },
   /** An elf's green hat with a bell, a collar and cuffs or boots, down to Gastly. */
   gengarElf: { slot: 'skin', rarity: 'epic', price: 750, line: 'gastly', dexes: [92, 93, 94], season: 'christmas', ...XMAS_SALE },
+  /** The Christmas tree the Realm's grove made of Sudowoodo: a star on its head, tinsel and lights down its trunk, a bauble under each green hand; a star, baubles and a string of lights for Bonsly, the sapling. Outside the Pacote de Natal. */
+  sudowoodoTree: { slot: 'skin', rarity: 'epic', price: 750, line: 'bonsly', dexes: [438, 185], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

@@ -73,6 +73,7 @@ import { drawMegaBAir, drawMegaBAttack, drawMegaBPending, megaBPlayerLook } from
 import { drawWinterBAir, drawWinterBAttack, drawWinterBGround, drawWinterBPending, winterBPlayerLook } from './winterKitBFx'
 import { drawWinterAAir, drawWinterAAttack, drawWinterAGround, drawWinterAPending } from './winterKitAFx'
 import { drawWinterCAir, drawWinterCAttack, drawWinterCGround } from './winterKitCFx'
+import { drawWinterDAir, drawWinterDAttack, drawWinterDGround, drawWinterDPending, winterDPosed } from './winterKitDFx'
 import { drawGallopAir, drawGallopAttack, gallopLift } from './gallopFx'
 import { drawPurifiedMark, drawShadowAura } from './shadowAura'
 import { drawEgg2Attack, drawEgg2Ground } from './eggMove2Fx'
@@ -325,6 +326,7 @@ const drawAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
       drawMegaBAttack(ctx, a, t)
       drawWinterAAttack(ctx, a, t)
       drawWinterCAttack(ctx, a, t, g)
+      drawWinterDAttack(ctx, a, t)
       drawEgg2Attack(ctx, a, t)
       drawSignatureAttack(ctx, a, t)
       drawTypeEvolvedAttack(ctx, a, t)
@@ -695,7 +697,7 @@ const drawPlayer = (ctx: Ctx, g: Game, calm: boolean) => {
   const flash = Math.max(mega.flash, calm ? 0 : p.hurt > 0.2 ? 0.7 : charging || swapped ? 0.6 : 0)
   // Asleep (Dark Void): the player wears its violet.
   const tint = calm && p.hurt > 0.2 ? HURT_TINT : isAsleep(p) ? SLEEP_TINT : undefined
-  // Burrowed or out of sight (Dig): a faint ghost of the player.
+  // Burrowed or out of sight (Dig): a faint ghost of the player. Sudowoodo posing as a tree is in plain sight (`winterDPosed`).
   // Moves can lift the sprite (Body Slam's leap, Heavy Slam's hop, Fly) or hide it under the mound (Dig).
   const egg = flying ?? eggPlayerLook(g) ?? egg3PlayerLook(g) ?? kitBPlayerLook(g) ?? kitMAPlayerLook(g) ?? megaBPlayerLook(g) ?? winterBPlayerLook(g)
   // Invulnerable after a hit: blinking, or a steady see-through when calm.
@@ -703,7 +705,7 @@ const drawPlayer = (ctx: Ctx, g: Game, calm: boolean) => {
   const fresh = p.tera.active > TERA.duration - TERA.iframes
   const faded = !fresh && (calm ? p.iframes > 0 && localPlayer(g).special.active <= 0 : blink)
   // Versus: in tall grass, the viewer's team draws see-through (`grassAlpha`); a Ghost type slipping through a tree or a rock (`phasingNow`) too.
-  const alpha = (egg ? egg.alpha : p.hidden ? 0.3 : faded && mega.flash === 0 ? (calm ? 0.65 : 0.45) : phasingNow(g, p) ? 0.55 : 1) * grassAlpha(g, viewer, p)
+  const alpha = (egg ? egg.alpha : p.hidden && !winterDPosed(g) ? 0.3 : faded && mega.flash === 0 ? (calm ? 0.65 : 0.45) : phasingNow(g, p) ? 0.55 : 1) * grassAlpha(g, viewer, p)
   // Bounce's hops lift the sprite as it is, worn look and all (`gallopLift`).
   const feet = p.y - (egg?.lift ?? gallopLift(g, p))
   // Arena: an emote plays its own sheet, facing the camera (`render/arenaFx.ts`).
@@ -1031,6 +1033,7 @@ const drawPlayerGround = (ctx: Ctx, g: Game, camX: number, camY: number, t: numb
   drawScKitGround(ctx, g, t)
   drawWinterAGround(ctx, g, t)
   drawWinterCGround(ctx, g, t)
+  drawWinterDGround(ctx, g, t)
   drawTeraGround(ctx, g, camX, camY, t, own)
 }
 
@@ -1051,6 +1054,7 @@ const drawPlayerAir = (ctx: Ctx, g: Game, t: number) => {
   drawMegaBAir(ctx, g, t)
   drawWinterAAir(ctx, g, t)
   drawWinterCAir(ctx, g, t)
+  drawWinterDAir(ctx, g, t)
   drawSignaturePlayer(ctx, g, t)
   drawTmPlayer(ctx, g, t)
   drawShopTm2Player(ctx, g, t, g.player.y - playerSprites(g).bodyH)
@@ -1314,6 +1318,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
       drawMegaBPending(into, v, t, visible)
       drawWinterBPending(into, v, visible)
       drawWinterAPending(into, v, t, visible)
+      drawWinterDPending(into, v, visible)
       drawTmAir(into, v, t, visible)
       drawShopTmAir(into, v, t, visible)
       drawShopTm2Air(into, v, t, visible)

@@ -47,8 +47,8 @@ export const EGG_TIERS = {
   /**
    * The Ovo de Natal: only Delibird's stall sells it, on Natal's days (`STALLS`
    * in `data/visitors.ts`; the Saco do Delibird gives a couple too), and only
-   * its four winter families come out (Stantler, Vanillite, Eiscue and
-   * Chingling), at `even` odds, as the stall shows.
+   * its five winter families come out (Stantler, Vanillite, Eiscue,
+   * Chingling and Bonsly), at `even` odds, as the stall shows.
    */
   christmas: { steps: 3000, refund: 1500, even: true },
   /** The Fossil Egg: Old Amber dug up in the Underground, and only Aerodactyl, the amber's own fossil, comes out. */

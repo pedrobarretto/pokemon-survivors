@@ -96,6 +96,7 @@ import type { MegaKitB } from './megaKitBRules'
 import type { WinterKitB } from './winterKitBRules'
 import type { WinterKitA } from './winterKitARules'
 import type { WinterKitC } from './winterKitCRules'
+import type { WinterKitD } from './winterKitDRules'
 import type { RocketKit } from './rocketKitRules'
 import type { ShadowVariant } from './shadow'
 import type { MythicalHunt } from './mythicalHunt'
@@ -295,6 +296,8 @@ export type Player = {
   kitWA?: WinterKitA
   /** Natal 2026's Iron Bundle (`winterKitCRules.ts`): its Quark Drive's running state. Absent for everyone else. */
   kitWC?: WinterKitC
+  /** Natal 2026's Bonsly line (`winterKitDRules.ts`): its Fake Tears and tree pose's running state. Absent for everyone else. */
+  kitWD?: WinterKitD
   /** A Shadow or Purified Pokémon (`shadow.ts`), decided as the run starts. Absent for the plain one, so its state hashes as before. */
   variant?: ShadowVariant
 }
@@ -492,6 +495,8 @@ export type Visual =
   | 'waPresent' | 'waGift' | 'waBash' | 'waTrail' | 'waMirror' | 'waFrost' | 'waHeadbutt' | 'waShatter' | 'waShard'
   /** Natal 2026's Iron Bundle (`winterKitCMoves.ts`, `winterKitCSystem.ts`), drawn by `render/winterKitCFx.ts`; `wcKick` carries it and never hits. */
   | 'wcJet' | 'wcKick' | 'wcIgnite'
+  /** Natal 2026's Bonsly line (`winterKitDMoves.ts`, `winterKitDSystem.ts`), drawn by `render/winterKitDFx.ts`. */
+  | 'wdRock' | 'wdTears' | 'wdWhack'
   /** The regional forms' moves (`regionalMoves.ts`), drawn by `render/regionalFx.ts`. */
   | 'metalClaw' | 'shellSlam' | 'shellShot' | 'obstructGuard' | 'obstructX' | 'leekJoust' | 'chloroblast' | 'barb' | 'toxicGlob' | 'toxicPool' | 'bullCharge' | 'bitterMalice'
   /** The Rocket Game Corner's prize families, drawn by `render/rocketKitFx.ts`. */

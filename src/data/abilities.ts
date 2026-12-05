@@ -18,6 +18,7 @@ import { GA_BRANCHES_HOOK_ABILITIES, GA_FAMILIES_HOOK_ABILITIES } from './gaFami
 import { WINTER_FAMILIES_B_ABILITIES } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_ABILITIES } from './winterFamiliesA'
 import { WINTER_FAMILIES_C_ABILITIES } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_ABILITIES } from './winterFamiliesD'
 import type { PokeType } from './types'
 
 /**
@@ -240,6 +241,7 @@ export const ABILITIES = {
   speedBoost: { name: 'Speed Boost', effects: [{ kind: 'timer', every: 20, max: 10, stats: { speed: 3 } }] },
   competitive: { name: 'Competitive', effects: [{ kind: 'onHurt', seconds: 4, max: 1, stats: { might: 0.25 } }] },
   steadfast: { name: 'Steadfast', effects: [{ kind: 'onHurt', seconds: 3, max: 1, stats: { speed: 14 } }] },
+  rattled: { name: 'Rattled', effects: [{ kind: 'onHurt', seconds: 3, max: 1, stats: { speed: 18 } }] },
   /** The Swords of Justice's and Keldeo's: every hit taken steels their might for a while, up to three times. */
   justified: { name: 'Justified', effects: [{ kind: 'onHurt', seconds: 5, max: 3, stats: { might: 0.08 } }] },
   weakArmor: { name: 'Weak Armor', effects: [{ kind: 'onHurt', seconds: 3, max: 1, stats: { speed: 12, cooldown: -0.1, damageTaken: 0.05 } }] },
@@ -501,6 +503,7 @@ export const FAMILY_ABILITIES = {
   ...WINTER_FAMILIES_B_ABILITIES,
   ...WINTER_FAMILIES_A_ABILITIES,
   ...WINTER_FAMILIES_C_ABILITIES,
+  ...WINTER_FAMILIES_D_ABILITIES,
 } as const satisfies Record<PlayableId, AbilitySet>
 
 /** The abilities of a branch picked at the family's first evolution (`data/branches.ts`). */

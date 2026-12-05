@@ -21,6 +21,7 @@ import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
 import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -588,6 +589,7 @@ export const en: Messages = {
     rioluSuit: 'Suited Riolu',
     scorbunnySuit: 'Suited Scorbunny',
     pikachuXmas: 'Christmas Pikachu',
+    sudowoodoTree: 'Christmas Tree Sudowoodo',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',
@@ -2722,6 +2724,7 @@ export const en: Messages = {
     speedBoost: 'Every 20 s, speed +3, up to +30.',
     competitive: 'When hit, moves +25% for 4 s.',
     steadfast: 'When hit, speed +14 for 3 s.',
+    rattled: 'When hit, speed +18 for 3 s.',
     weakArmor: 'When hit, speed +12 and cooldowns −10% for 3 s, but you take 5% more damage meanwhile.',
     contrary: 'Every hit you take gives +2% damage for the rest of the run, up to +30%.',
     moody: 'Every 15 s, a strong random boost: damage, speed, area, cooldown or defense.',
@@ -3361,6 +3364,7 @@ export const en: Messages = {
     ...WINTER_FAMILIES_B_WORDS.en.moves,
     ...WINTER_FAMILIES_A_WORDS.en.moves,
     ...WINTER_FAMILIES_C_WORDS.en.moves,
+    ...WINTER_FAMILIES_D_WORDS.en.moves,
     ...GA_FAMILIES_A_WORDS.en.moves,
     ...GA_FOSSILS_WORDS.en.moves,
     ...ROCKET_FAMILY_WORDS.en.moves,
@@ -5852,6 +5856,7 @@ export const en: Messages = {
     ...WINTER_FAMILIES_B_WORDS.en.blurbs,
     ...WINTER_FAMILIES_A_WORDS.en.blurbs,
     ...WINTER_FAMILIES_C_WORDS.en.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.en.blurbs,
     ...GA_FAMILIES_A_WORDS.en.blurbs,
     ...GA_FOSSILS_WORDS.en.blurbs,
     ...ROCKET_FAMILY_WORDS.en.blurbs,

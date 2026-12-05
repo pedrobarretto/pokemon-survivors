@@ -21,6 +21,7 @@ import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
 import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
 import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
 import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -594,6 +595,7 @@ export const es: Messages = {
     ponytaPink: 'Ponyta Rosa',
     dragoniteCourier: 'Dragonite Repartidor',
     snorlaxSanta: 'Snorlax Noel',
+    sudowoodoTree: 'Sudowoodo Árbol de Navidad',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',
@@ -2724,6 +2726,7 @@ export const es: Messages = {
     speedBoost: 'Cada 20 s, velocidad +3, hasta +30.',
     competitive: 'Al recibir un golpe, movimientos +25% durante 4 s.',
     steadfast: 'Al recibir un golpe, velocidad +14 durante 3 s.',
+    rattled: 'Al recibir un golpe, velocidad +18 durante 3 s.',
     weakArmor: 'Al recibir un golpe, velocidad +12 y recargas −10% durante 3 s, pero recibes 5% más de daño mientras tanto.',
     contrary: 'Cada golpe que recibes da +2% de daño hasta el final de la partida, hasta +30%.',
     moody: 'Cada 15 s, un bono fuerte y al azar: daño, velocidad, área, recarga o defensa.',
@@ -3363,6 +3366,7 @@ export const es: Messages = {
     ...WINTER_FAMILIES_B_WORDS.es.moves,
     ...WINTER_FAMILIES_A_WORDS.es.moves,
     ...WINTER_FAMILIES_C_WORDS.es.moves,
+    ...WINTER_FAMILIES_D_WORDS.es.moves,
     ...GA_FAMILIES_A_WORDS.es.moves,
     ...GA_FOSSILS_WORDS.es.moves,
     ...ROCKET_FAMILY_WORDS.es.moves,
@@ -5854,6 +5858,7 @@ export const es: Messages = {
     ...WINTER_FAMILIES_B_WORDS.es.blurbs,
     ...WINTER_FAMILIES_A_WORDS.es.blurbs,
     ...WINTER_FAMILIES_C_WORDS.es.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.es.blurbs,
     ...GA_FAMILIES_A_WORDS.es.blurbs,
     ...GA_FOSSILS_WORDS.es.blurbs,
     ...ROCKET_FAMILY_WORDS.es.blurbs,

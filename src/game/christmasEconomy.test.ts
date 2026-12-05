@@ -227,9 +227,9 @@ describe('Delibird’s stall', () => {
 })
 
 describe('the Ovo de Natal', () => {
-  it('hatches Stantler, Vanillite, Eiscue and Chingling, which nothing else brings', () => {
+  it('hatches Stantler, Vanillite, Eiscue, Chingling and Bonsly, which nothing else brings', () => {
     const families = HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === 'christmas')
-    expect([...families].sort()).toEqual(['chingling', 'eiscue', 'stantler', 'vanillite'])
+    expect([...families].sort()).toEqual(['bonsly', 'chingling', 'eiscue', 'stantler', 'vanillite'])
     expect(hatchPool('christmas', {}).map(([id]) => id).sort()).toEqual([...families].sort())
     for (const id of [...families, 'delibird'] as const) expect(isExclusiveFamily(id)).toBe(true)
     // The Safári de Natal's three aren't the egg's.
@@ -237,7 +237,7 @@ describe('the Ovo de Natal', () => {
   })
 
   it('is sure to bring a new family after a drought, like any egg', () => {
-    const owned = { stantler: { shiny: false }, vanillite: { shiny: false }, eiscue: { shiny: false } }
+    const owned = { stantler: { shiny: false }, vanillite: { shiny: false }, eiscue: { shiny: false }, bonsly: { shiny: false } }
     expect(hatchPool('christmas', owned, { christmas: EGGS.pity }).map(([id]) => id)).toEqual(['chingling'])
     const save: Save = { ...EMPTY_SAVE, hatched: owned, eggPity: { christmas: EGGS.pity }, eggs: [{ tier: 'christmas', steps: 3000 }] }
     expect(hatchEgg(save, 0, createRng(7))?.hatch).toMatchObject({ id: 'chingling', guaranteed: true })

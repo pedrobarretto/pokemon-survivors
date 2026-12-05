@@ -876,6 +876,21 @@ const SFX = {
     noise(0.3, 0.08, 0.3)
     tone(1760, 2093, 0.22, 'triangle', 0.06, 0.34)
   },
+  /** Bonsly's Fake Tears (`game/winterKitDSystem.ts`): three wobbling sobs, each falling, the last one trailing off. */
+  fakeTears: () => {
+    ;[0, 0.13, 0.26].forEach((d, i) => {
+      tone(1175 - i * 60, 830 - i * 60, 0.1, 'triangle', 0.07, d)
+      tone(1245 - i * 60, 880 - i * 60, 0.1, 'sine', 0.03, d + 0.01)
+    })
+    tone(784, 523, 0.22, 'triangle', 0.05, 0.4)
+  },
+  /** Sudowoodo breaks its tree pose (`game/winterKitDSystem.ts`): a rustle of leaves, then a hard wooden crack with a low thump under it. */
+  treeWhack: () => {
+    noise(0.07, 0.05)
+    tone(520, 180, 0.07, 'square', 0.09, 0.05)
+    tone(150, 60, 0.16, 'triangle', 0.1, 0.05)
+    noise(0.1, 0.07, 0.06)
+  },
   /** Ancient Power raised every stat. */
   ancientBoost: () => {
     noise(0.25, 0.08)
