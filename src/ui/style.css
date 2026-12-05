@@ -6943,6 +6943,17 @@ button {
     width: 14px;
     height: 14px;
   }
+  /* An event's coin beside the ₽ (candies, presents): the head tightens and the title reads smaller on a narrow phone, so a long shop name (French) keeps whole. */
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) {
+    gap: 6px;
+  }
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) .shop-wallet {
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) .shop-title {
+    font-size: clamp(16px, calc(13.33 * var(--vw) - 32px), 20px);
+  }
   .shop-tabs {
     flex-wrap: nowrap;
     gap: 4px;
