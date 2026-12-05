@@ -2,10 +2,10 @@ import { track } from '../analytics'
 import { effectIn } from '../data/arenaEffects'
 import { lookIn, parseLook, type Look } from '../data/cosmetics'
 import { PLAYABLE } from '../data/hatchlings'
-import { BASE_GRID, BASE_ROOM, CORNER_STAIRS, LANDING, REALM_ROOMS, isTownRoomId, type Door, type Point, type Rect, type Spot, type SpotKind, type TownRoomId } from '../data/realmMap'
+import { BASE_GRID, BASE_ROOM, CORNER_STAIRS, LANDING, REALM_ROOMS, isTownRoomId, openDoors, roomOpen, type Door, type Point, type Rect, type Spot, type SpotKind, type TownRoomId } from '../data/realmMap'
 import type { BaseExterior, BaseLayout } from '../data/secretBases'
 import { footprint } from '../data/furniture'
-import { FURNITURE_GAMES, hasBoard, isMinigameId, isTableGame, MINIGAME_IDS, MINIGAMES, type MinigameId, type TableGameId } from '../data/minigames'
+import { FURNITURE_GAMES, gameOpen, hasBoard, isMinigameId, isTableGame, MINIGAME_IDS, MINIGAMES, type MinigameId, type TableGameId } from '../data/minigames'
 import { baseTableId, type TableView } from '../net/realmTables'
 import { localTable } from '../realm/games/localTable'
 import { openGameBoard } from '../realm/games/board'
@@ -73,6 +73,11 @@ import { REALM_EVENTS, type RealmHour } from '../data/realmEvents'
 import { hourNotice } from '../realm/hours'
 import { routeToward } from '../realm/route'
 import { drawHourGround, drawHourOverhead } from '../render/realmHours'
+import { drawNatalSiteGround, NATAL_SITE, natalSitePieces } from '../render/natalSite'
+import { drawNatalGround, drawNatalOverhead, natalPieces } from '../render/realmNatal'
+import { CHALET_LOT, chaletEggSpot, type ChaletEggId } from '../data/chaletRoom'
+import { chaletOutsidePieces, drawChaletOutsideGround } from '../render/chaletOutside'
+import { chaletArrived, chaletHud, chaletSpotLabel, isChaletKind, useChaletSpot } from './chaletRoom'
 import { realmHourBar } from './realmHour'
 import { STAMPS, isStampId, type StampId } from '../data/realmStamps'
 import { STAMP_FX_SECONDS, drawStampFx, type StampFx } from '../render/stampFx'
@@ -80,7 +85,11 @@ import { stampArtReady, stampCanvas } from '../render/stampArt'
 import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
-import { loadSave, today, updateSave } from './save'
+import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterUp, treeLabelAt } from './realmNatal'
+import { openBlizzardHunt } from './natalBosses'
+import { natalEconomyScreen, type NatalEconomyTab } from './natalEconomy'
+import { openStall, stallGround, stallGroundIn, stallLabel, stallLabelAt, stallPiecesIn, stallSpots } from './natalStall'
+import { loadSave, natalToday, today, updateSave } from './save'
 import { holdsPass, readPoster } from '../game/hideoutPass'
 import { STAIRS_OPENING, drawCornerStairs } from '../render/cornerStairs'
 import { brasiliaDay } from '../game/day'
@@ -131,6 +140,10 @@ export type RealmDeps = {
   joinRoom: (mode: PartyMode, code: string) => void
   /** Down the Game Corner's stairs (the client already left): the partner select, for the run whose map opens the Hideout's hatch. */
   hideout: () => void
+  /** On the way to Natal's chalet with every city full (the client already left): the chalet's window, in the lobby. */
+  chaletFull?: () => void
+  /** Out to the lobby's gift box (the client already left), from Natal's Presentes de Natal sheet when a prize waits there. */
+  gifts?: () => void
 }
 
 /**
@@ -225,11 +238,36 @@ const trailBy = (kind: SpotKind) => {
 /** The Game Corner with the stairs to the Hideout open (`CORNER_STAIRS`): the trainer walks round the hole. */
 const STAIRS_GROUND: Ground = { ...REALM_ROOMS.gameCorner, solid: [...REALM_ROOMS.gameCorner.solid, { kind: 'rect', ...CORNER_STAIRS.hole }] }
 
-/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open. */
-const groundOf = (room: RoomKey, base: BaseView | null, stairs = false): Ground =>
-  room === 'gameCorner' && stairs ? STAIRS_GROUND : isTownRoomId(room) ? REALM_ROOMS[room] : { w: BASE_ROOM.w, h: BASE_ROOM.h, solid: base ? baseSolids(base.layout) : [] }
+/** What stands on the plaza's lot west of the café: Natal's construction site while the lobby counts down, the chalet while it's open, nothing otherwise. */
+type Lot = 'site' | 'chalet' | null
 
-const doorsOf = (room: RoomKey): readonly Door[] => (isTownRoomId(room) ? REALM_ROOMS[room].doors : [{ at: BASE_EXIT, to: 'trail', spawn: trailBy('myBase') }])
+/** The plaza's grounds with something on the lot, by lot and winter: built once each, so the walker reads the same object every frame. */
+const lotGrounds = new Map<string, Ground>()
+
+/** The plaza with `lot` standing on it (`render/natalSite.ts`, `render/chaletOutside.ts`): the trainer walks round it, and in at the chalet's door; `winter`: with Natal's decoration too. */
+const plazaWith = (lot: 'site' | 'chalet', winter: boolean): Ground => {
+  const key = `${lot}:${winter}`
+  let ground = lotGrounds.get(key)
+  if (!ground) {
+    const plaza: Ground = natalGround('plaza', winter) ?? REALM_ROOMS.plaza
+    ground = { ...plaza, solid: [...plaza.solid, ...(lot === 'site' ? NATAL_SITE.solids : CHALET_LOT.solids)] }
+    lotGrounds.set(key, ground)
+  }
+  return ground
+}
+
+/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open; `lot`: what stands on the plaza's lot; `winter`: Natal's decoration stands in the town (`natalGround`). */
+const groundOf = (room: RoomKey, base: BaseView | null, stairs = false, lot: Lot = null, winter = false): Ground =>
+  room === 'gameCorner' && stairs
+    ? STAIRS_GROUND
+    : room === 'plaza' && lot
+      ? plazaWith(lot, winter)
+      : isTownRoomId(room)
+        ? (natalGround(room, winter) ?? REALM_ROOMS[room])
+        : { w: BASE_ROOM.w, h: BASE_ROOM.h, solid: base ? baseSolids(base.layout) : [] }
+
+/** A room's doors on `day` (a Brasília day: a room outside its days, `ROOM_DAYS`, has no door to it). */
+const doorsOf = (room: RoomKey, day: string): readonly Door[] => (isTownRoomId(room) ? openDoors(room, day) : [{ at: BASE_EXIT, to: 'trail', spawn: trailBy('myBase') }])
 
 /**
  * A base's game spots: every piece of its layout that plays mini games
@@ -248,26 +286,37 @@ export const gameSpots = (layout: BaseLayout): Spot[] =>
 /** The Game Corner's spots with the stairs open: the room's, then the stairs' own. */
 const STAIRS_SPOTS: readonly Spot[] = [...REALM_ROOMS.gameCorner.spots, CORNER_STAIRS.spot]
 
-/** A room's spots: a town room's (`stairs`: the Game Corner's way down is open), or the game spots of a base (once its layout loaded). */
+/** Whether Natal's winter stood in the town as the Realm last opened: its tree's spot and its decoration's ground are decided then, never around a trainer already walking. */
+let natalWinter = false
+
+/** A room's spots: a town room's (`stairs`: the Game Corner's way down is open; the plaza's with Natal's tree while its winter is up), or the game spots of a base (once its layout loaded). */
 const spotsOf = (room: RoomKey, base: BaseView | null = null, stairs = false): readonly Spot[] =>
-  room === 'gameCorner' && stairs ? STAIRS_SPOTS : isTownRoomId(room) ? REALM_ROOMS[room].spots : base ? gameSpots(base.layout) : []
+  room === 'gameCorner' && stairs ? STAIRS_SPOTS : room === 'plaza' && natalWinter ? NATAL_PLAZA_SPOTS : isTownRoomId(room) ? (stallSpots(room) ?? REALM_ROOMS[room].spots) : base ? gameSpots(base.layout) : []
 
 const inRect = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h
 
 /** What a spot's label says: a cabinet with one game is named after it, everything else by its kind. */
 const spotLabel = (s: Spot) => {
-  const game = s.kind === 'cabinet' && s.games?.length === 1 ? s.games[0] : undefined
-  return game !== undefined && isMinigameId(game) ? t().minigames.games[game].name : t().realm.spots[s.kind]
+  const kind = s.kind
+  if (isChaletKind(kind)) return chaletSpotLabel(s)
+  // Natal's winter stall opens more than one game: it's named for itself.
+  const stall = stallLabel(s)
+  if (stall !== null) return stall
+  const game = kind === 'cabinet' && s.games?.length === 1 ? s.games[0] : undefined
+  return game !== undefined && isMinigameId(game) ? t().minigames.games[game].name : t().realm.spots[kind]
 }
 
-/** The games whose Placar a spot opens: a game spot's (a fishing spot fishes), every arcade game at the arcade's prizes counter. */
-const spotBoards = (s: Spot): MinigameId[] =>
+/** The mini games a spot plays on `day` (a Brasília day): its `games`, less the ones outside their days (`gameOpen`: Natal's games). */
+const spotGames = (s: Spot, day: string): MinigameId[] => (s.games ?? []).filter(isMinigameId).filter((g) => gameOpen(g, day))
+
+/** The games whose Placar a spot opens on `day`: a game spot's (a fishing spot fishes), every arcade game at the arcade's prizes counter. */
+const spotBoards = (s: Spot, day: string): MinigameId[] =>
   s.kind === 'fishing'
     ? ['fishing']
     : s.kind === 'prizes'
-      ? MINIGAME_IDS.filter((g) => MINIGAMES[g].where === 'arcade' && hasBoard(g))
+      ? MINIGAME_IDS.filter((g) => MINIGAMES[g].where === 'arcade' && hasBoard(g) && gameOpen(g, day))
       : s.kind === 'cabinet' || s.kind === 'gameTable'
-        ? (s.games ?? []).filter(isMinigameId).filter(hasBoard)
+        ? spotGames(s, day).filter(hasBoard)
         : []
 
 /** South of this row (world px) a trainer at an arcade game is at the claw machines by the west wall, not a cabinet on the back wall. */
@@ -289,7 +338,7 @@ const sideBySide = (a: Spot, b: Spot) => a.kind === b.kind && Math.hypot(a.at.x 
  * (the room it leads to, an arrow toward the edge it's on), anchored a little
  * inside the room so an edge door's label shows.
  */
-const labelsOf = (room: RoomKey, stairs = false): Label[] => {
+const labelsOf = (room: RoomKey, day: string, stairs = false): Label[] => {
   const m = t().realm
   const { w, h: hgt } = isTownRoomId(room) ? REALM_ROOMS[room] : BASE_ROOM
   // Cabinets side by side playing the same game share one label, between them; a group of spots, one over the member nearest the trainer.
@@ -298,6 +347,8 @@ const labelsOf = (room: RoomKey, stairs = false): Label[] => {
       ? spotsOf(room).filter((o) => o.group === s.group)
       : spotsOf(room).filter((o) => o.kind === 'cabinet' && s.kind === 'cabinet' && String(o.games) === String(s.games) && Math.abs(o.at.y - s.at.y) < 8 && Math.abs(o.at.x - s.at.x) <= 48)
   const spots = spotsOf(room, null, stairs)
+    // The chalet's boxes and secrets say what they are only up close (their prompt): of its spots, Delibird alone wears a label.
+    .filter((s) => s.kind !== 'present' && s.kind !== 'chaletEgg')
     .filter((s, i, all) => s.kind !== 'bench' && (s.kind !== 'cabinet' || shared(s)[0] === s) && (s.kind === 'cabinet' || !all.slice(0, i).some((o) => sideBySide(o, s))))
     .map((s) => {
       const row = shared(s)
@@ -305,7 +356,7 @@ const labelsOf = (room: RoomKey, stairs = false): Label[] => {
       const at = row.length > 1 ? { x: row.reduce((sum, o) => sum + o.at.x, 0) / row.length, y: s.at.y } : s.at
       return { text: spotLabel(s), at, spot: s }
     })
-  const doors = doorsOf(room).map((d) => {
+  const doors = doorsOf(room, day).map((d) => {
     const name = m.rooms[d.to]
     const cx = d.at.x + d.at.w / 2
     const cy = d.at.y + d.at.h / 2
@@ -358,13 +409,23 @@ type AutoEntry = { counts: Partial<Record<CityId, number>> | null; tried: Set<Ci
  * hooks), or the first city with room. The list of cities is for changing
  * city, and for when the way in has nowhere to land.
  */
-export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city: CityId | null): RealmScreen => {
+export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city: CityId | null, landing: TownRoomId = LANDING): RealmScreen => {
   markRealmSeen()
   setRealmRoom(LANDING)
   const m = () => t().realm
   const { client } = deps
   const el = h('div', { class: 'screen realm' })
   root.append(el)
+  // Natal's construction site (`render/natalSite.ts`), decided as the Realm opens: its solid never turns up around a trainer already walking the plaza.
+  const natal = natalToday()
+  const lot: Lot = natal === 'teaser' ? 'site' : natal === 'open' || natal === 'grace' ? 'chalet' : null
+  natalWinter = realmWinterUp()
+  // Natal's winter stall on the trail (`ui/natalStall.ts`), decided as the Realm opens too.
+  openStall()
+  /** The Brasília day the town's doors are read on (the rooms that only exist on some days, `ROOM_DAYS`), as the Realm opens. */
+  const townDay = brasiliaDay(today())
+  /** Where the way in lands: the room asked for, if it exists today. */
+  const landIn0: TownRoomId = roomOpen(landing, townDay) ? landing : LANDING
 
   let disposed = false
   let auto: AutoEntry | null = null
@@ -477,7 +538,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
   /** The next city to try (`firstOpenCity`), or the list once all are full. */
   const landIn = (entry: AutoEntry) => {
     const id = firstOpenCity(entry.counts, entry.tried)
-    if (id) showTown(id, LANDING, entry)
+    if (id) showTown(id, landIn0, entry)
+    // Nowhere to land on the way to the chalet: the shell opens its window instead, where the day's present still opens.
+    else if (landIn0 === 'chalet' && deps.chaletFull) leaveTo(deps.chaletFull)
     else showPicker(m().refusals.full)
   }
 
@@ -566,11 +629,18 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     const stampNotes = h('div', { class: 'realm-stamped' })
     const leaveButton = h('button', { class: 'realm-leave box', type: 'button', onclick: () => (playSfx('select'), leave()) }, `← ${m().leave}`)
     const hourBar = realmHourBar((to) => walkToHour(to))
+    // Natal's chalet: the player's presents, in sight while inside it (`ui/chaletRoom.ts`).
+    // Natal's sheets over the town (`ui/natalEconomy.ts`, `ui/natalBosses.ts`): the chalet's sack and the community tree open the first, the chalet's strip the hunt.
+    const natalSheet = (tab: NatalEconomyTab) => openSub((r) => natalEconomyScreen(r, input, { ...(deps.gifts ? { gifts: () => (closeSub(), leaveTo(deps.gifts!)) } : {}), close: closeSub }, tab))
+    const huntSheet = () => openSub((r) => openBlizzardHunt(r, input, closeSub))
+    const presents = chaletHud({ sack: () => natalSheet('sack'), hunt: huntSheet })
+    const chaletHost = { root, input, openSub, closeSub, clock: () => clock, secret: (id: ChaletEggId) => client.send({ t: 'use', piece: { spot: chaletEggSpot(id) } }), sack: () => natalSheet('sack') }
     el.replaceChildren(
       signs,
       layer,
       h('div', { class: 'realm-top' }, leaveButton, h('button', { class: 'realm-title box', type: 'button', title: m().cities.switch, 'aria-label': m().cities.switch, onclick: () => (playSfx('select'), openSub((r) => citySheet(r, city))) }, where, count), decorate),
       hourBar.el,
+      presents.el,
       status,
       partyBar,
       usePrompt,
@@ -741,7 +811,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     /** The room's labels made again (on arrival, and as the stairs open). */
     function relabel() {
       if (room === null) return
-      labels = labelsOf(room, stairs !== null).map((l) => ({ ...l, el: h('div', { class: 'realm-sign' }, l.text) }))
+      labels = labelsOf(room, townDay, stairs !== null).map((l) => ({ ...l, el: h('div', { class: 'realm-sign' }, l.text) }))
       signs.replaceChildren(...labels.map((l) => l.el))
     }
 
@@ -771,6 +841,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       relabel()
       // The first time in the grove, its host comes over to explain what a secret base is.
       if (key === 'trail' && !groveSeen()) later(() => !disposed && room === 'trail' && !sub && hostTalk(true))
+      if (key === 'chalet') chaletArrived(chaletHost, () => !disposed && room === 'chalet' && !sub)
+      presents.sync(key === 'chalet')
       where.textContent = `${REALM_CITIES[city].name} · ${owner ? m().base(owner) : isTownRoomId(key) ? m().rooms[key] : key}`
       route = []
       syncHour()
@@ -1194,6 +1266,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
           return readTheposter()
         case 'hideoutStairs':
           return goDownstairs()
+        case 'natalTree':
+          return openSub((r) => openNatalTree(r, input, { close: closeSub, goal: () => natalSheet('goal') }))
         case 'pool':
           return void toast(root, m().pool, 2600, 'realmSpot')
         case 'bench':
@@ -1203,6 +1277,11 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         case 'gameTable':
         case 'cabinet':
           return playAt(spot)
+        case 'present':
+        case 'chaletEgg':
+        case 'chaletHost':
+        case 'chaletSack':
+          return useChaletSpot(spot, chaletHost)
       }
     }
 
@@ -1214,7 +1293,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     function playAt(spot: Spot) {
       const id = spot.id
       const live = id ? tables.get(id) : undefined
-      const games = spot.kind === 'fishing' ? ['fishing' as const] : live && isMinigameId(live.game) ? [live.game] : (spot.games ?? []).filter(isMinigameId)
+      const games = spot.kind === 'fishing' ? ['fishing' as const] : live && isMinigameId(live.game) ? [live.game] : spotGames(spot, townDay)
       if (games.length === 0) return
       // A fishing spot stands the trainer at the edge, facing the water, so the room sees them fish there.
       if (spot.kind === 'fishing') {
@@ -1252,7 +1331,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
      * arcade's prizes counter every arcade game's. Nothing for other spots.
      */
     function boardAt(spot: Spot | null) {
-      const games = spot ? spotBoards(spot) : []
+      const games = spot ? spotBoards(spot, townDay) : []
       if (games.length === 0) return
       playSfx('select')
       openSub((r) => openGameBoard(r, games, { close: closeSub, ...(spot?.kind === 'prizes' ? { note: m().prizes } : {}) }))
@@ -1402,7 +1481,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (st.kind === 'connecting' || st.kind === 'retrying') status.textContent = st.kind === 'connecting' ? m().status.connecting : m().status.retrying
       if (st.kind === 'refused' && status.childElementCount === 0) refused(st.why)
       const seated = st.kind === 'open' && room !== null
-      const ground = room ? groundOf(room, base, stairs !== null) : REALM_ROOMS[LANDING]
+      const ground = room ? stallGround(room, groundOf(room, base, stairs !== null, lot, natalWinter)) : REALM_ROOMS[LANDING]
       const scale = deps.scale()
 
       if (seated && room && !sub) {
@@ -1439,7 +1518,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         } else if (pending && walker.target === null) pending = null
         const sent = still || now - perching < PERCH_WAIT_MS ? null : report(walker, now)
         if (sent) client.send({ t: 'move', ...sent })
-        const door = going ? null : doorsOf(room).find((d) => inRect(d.at, walker.x, walker.y))
+        const door = going ? null : doorsOf(room, townDay).find((d) => inRect(d.at, walker.x, walker.y))
         if (door) go(door.to, door.spawn)
       }
 
@@ -1453,7 +1532,12 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (!room) return
       const town = isTownRoomId(room) ? room : null
       setRealmRoom(town ?? 'base')
+      natalFrame(town, seated ? walker : null, hour?.kind ?? null, clock)
       if (town) drawTownGround(ctx, town, cam.x, cam.y, w, hgt, clock, exterior)
+      if (town) drawNatalGround(ctx, town, cam.x, cam.y, clock)
+      if (town === 'plaza' && lot === 'site') drawNatalSiteGround(ctx, cam.x, cam.y, clock)
+      if (town === 'plaza' && lot === 'chalet') drawChaletOutsideGround(ctx, cam.x, cam.y, clock)
+      if (town) stallGroundIn(ctx, town, cam.x, cam.y, clock)
       if (town === 'gameCorner' && stairs !== null) drawCornerStairs(ctx, cam.x, cam.y, clock - stairs, clock)
       else if (base) drawBaseRoom(ctx, base, cam.x, cam.y, clock)
       const hourHere = hour && town === REALM_EVENTS[hour.kind].room ? hour : null
@@ -1489,6 +1573,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       trailFx.draw(ctx, cam.x, cam.y, clock)
       const pieces = [
         ...(town ? townPieces(town, exterior) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
+        ...(town === 'plaza' && lot ? (lot === 'site' ? natalSitePieces() : chaletOutsidePieces()) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
+        ...(town ? natalPieces(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
+        ...(town ? stallPiecesIn(town) : []).map((p) => ({ y: p.y, draw: () => p.draw(ctx, cam.x, cam.y, clock) })),
         ...views.map((v) => ({ y: v.sortY ?? v.y, draw: () => drawTrainer(ctx, v, cam.x, cam.y, clock) })),
         ...[...trainers.values()].filter((tr) => tr.av.act === 'arcade').map((tr) => ({ y: tr.y - 0.5, draw: () => drawScreenGlow(ctx, tr, cam.x, cam.y, clock) })),
       ]
@@ -1496,6 +1583,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       for (const p of pieces) p.draw()
       if (town) drawTownOverhead(ctx, town, cam.x, cam.y, w, hgt, clock)
       if (hourHere) drawHourOverhead(ctx, hourHere, cam.x, cam.y, w, hgt, clock)
+      if (town) drawNatalOverhead(ctx, town, cam.x, cam.y, w, hgt, clock)
       // A base's tables in use wear a bubble (a town room's say so in their labels).
       if (!town)
         for (const spot of spots) {
@@ -1532,7 +1620,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       /** A label (`el`) over `at`, as a transform: floating over the piece it names, kept below the top bar and inside the screen's sides. */
       /** Where a label over `at` stands on screen (CSS px: its bottom middle, and its half width). */
       const place = (at: Point, el: HTMLElement) => {
-        const y = town ? labelTop(town, at, exterior) : at.y - 30
+        const y = town ? ((town === 'plaza' && natalWinter ? treeLabelAt(at) : null) ?? stallLabelAt(town, at) ?? labelTop(town, at, exterior)) : at.y - 30
         const half = el.offsetWidth / 2 + 4
         const x = Math.min(Math.max(Math.round(((at.x - cam.x) * scale) / zoom), half), (w * scale) / zoom - half)
         return { x: Math.round(x), y: Math.max(LABEL_FLOOR, Math.round(((y - cam.y) * scale) / zoom)), half, h: el.offsetHeight }
@@ -1543,9 +1631,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       const claim = (p: ReturnType<typeof place>) => placed.push({ l: p.x - p.half, r: p.x + p.half, t: p.y - p.h, b: p.y })
       // One prompt for a spot, a usable piece or the seat the trainer is on; the spot's games add their Placar beside it.
       usePrompt.classList.toggle('hidden', (!near && !nearPiece && !onSeat) || sub !== null)
-      boardButton.classList.toggle('hidden', !near || near.kind === 'prizes' || spotBoards(near).length === 0)
+      boardButton.classList.toggle('hidden', !near || near.kind === 'prizes' || spotBoards(near, townDay).length === 0)
       if (near) {
-        boardButton.classList.toggle('hidden', near.kind === 'prizes' || spotBoards(near).length === 0)
+        boardButton.classList.toggle('hidden', near.kind === 'prizes' || spotBoards(near, townDay).length === 0)
         const tb = near.kind === 'gameTable' && near.id ? tables.get(near.id) : undefined
         const label = tb && !tb.seats.includes(null) ? t().minigames.tables.watch : spotLabel(near)
         if (useLabel.textContent !== label) useLabel.textContent = label
@@ -1607,6 +1695,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     devGo = (to) => (heading = to)
     const dispose = () => {
       devGo = null
+      presents.dispose()
       clearInterval(hourTick)
       setRealmJukebox(null)
       offMessages()
@@ -1632,7 +1721,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     sub = null
   }
 
-  if (city) showTown(city)
+  if (city) showTown(city, landIn0)
   else void findCity()
 
   return {

@@ -213,6 +213,62 @@ const DEX_LENS: BallArt = [
   { 1: '#200c10', 3: '#f0f0f8', 4: '#2878d8', 5: '#78c8f8', 6: '#ffffff' },
 ]
 
+/** A Christmas bauble, for the Christmas frame's corners: red glass under a gold cap, a gold stripe round it (1 outline, 2 red, 3 its shade, 4 the shine, 5 gold). */
+const BAUBLE: BallArt = [
+  ['...5...', '..151..', '.12221.', '1242221', '1422221', '1555551', '1222331', '.12331.', '..111..'],
+  { 1: '#3a0810', 2: '#e02838', 3: '#a01428', 4: '#ffd0c8', 5: '#f8d030' },
+]
+
+/** The Christmas frame's seal: a decorated tree under its star, a present on each side (1 outline, 2 the tree, 3 its shade, 4 the star and ribbons, 5 red, 6 blue, 7 the trunk, 8 snow and shine). */
+const XMAS_TREE: BallArt = [
+  [
+    '.............4.............',
+    '............444............',
+    '.............4.............',
+    '............121............',
+    '...........12821...........',
+    '..........1225221..........',
+    '...........12231...........',
+    '..........1282231..........',
+    '.........122226231.........',
+    '..........1522331..........',
+    '..4.4....122823331....4.4..',
+    '.11411..12622253331..11411.',
+    '1554551.11117711111.1664661',
+    '1444441....1771.....1444441',
+    '1554551....1111.....1664661',
+  ],
+  { 1: '#0c2014', 2: '#2c9c48', 3: '#1a6a30', 4: '#f8d030', 5: '#e02838', 6: '#3878e0', 7: '#7a4a20', 8: '#f8f8f8' },
+]
+
+/** A snowflake on a navy tile, for the Blizzard frame's corners (1 the tile, 2 the flake, 3 its core). */
+const FLAKE: BallArt = [
+  ['.1111111.', '111121111', '112121211', '111222111', '122232221', '111222111', '112121211', '111121111', '.1111111.'],
+  { 1: '#12305c', 2: '#ffffff', 3: '#a8d8f8' },
+]
+
+/** The Blizzard frame's seal: a great snowflake between two small ones, the wind's streaks under them (2 the flakes, 3 their ice, 4 the wind). */
+const BLIZZARD: BallArt = [
+  [
+    '.............2.............',
+    '..........2..2..2..........',
+    '...........2.2.2...........',
+    '.........2..222..2.........',
+    '..2.......2.232.2.......2..',
+    '2.2.2....22233322....2.2.2.',
+    '.232...2222332332222...232.',
+    '2.2.2....22233322....2.2.2.',
+    '..2.......2.232.2.......2..',
+    '.........2..222..2.........',
+    '...........2.2.2...........',
+    '..........2..2..2..........',
+    '.............2.............',
+    '..444444.............444444',
+    '.....4444444...4444444.....',
+  ],
+  { 2: '#ffffff', 3: '#a8d8f8', 4: '#78b8f0' },
+]
+
 export const CARD_FRAMES = {
   /** The game's own dialog box: dark line, paper, blue. */
   classic: { edge: '#283040', light: '#f8f8f8', main: '#6878a8', shade: '#101830', accent: '#ffcb05' },
@@ -252,10 +308,14 @@ export const CARD_FRAMES = {
   rocket: { edge: '#080808', light: '#f8d030', main: '#202024', shade: '#000000', accent: '#e02828', ball: ROCKET_TOKEN },
   /** The Concurso de Insetos's podium (`CONTEST_GIFTS`): a wide meadow-green band between straw lines, amber rivets, an amber beetle in each corner and the beetle in flight for its seal. */
   bugContest: { edge: '#142008', light: '#f4e8a0', main: '#5c9c2c', shade: '#203c10', accent: '#f0a820', band: 3, studs: '#f0a820', inner: ['#0c1404'], ball: BEETLE, crest: BEETLE_WINGS },
+  /** Natal 2026's community goal (`data/christmasLooks.ts`): a wide fir-green band strung with gold lights, a red line inside it, a bauble in each corner and the decorated tree for its seal. */
+  christmas: { edge: '#0c2014', light: '#fff4c8', main: '#1f8a3c', shade: '#c82030', accent: '#f8d030', band: 3, studs: '#f8d030', inner: ['#0c2014'], ball: BAUBLE, crest: XMAS_TREE },
+  /** Natal 2026's blizzard hunt: a wide band of deep ice dotted with snow, a snowflake in each corner and a great one for its seal. */
+  blizzard: { edge: '#0a1830', light: '#d8f0ff', main: '#2a62b8', shade: '#78b8f0', accent: '#ffffff', band: 3, studs: '#ffffff', inner: ['#0a1830'], ball: FLAKE, crest: BLIZZARD },
 } as const satisfies Record<FrameId, CardFrame>
 
-/** A card's backdrop: sky bands top to bottom (dithered where they meet) and how many stars (fireflies, crystals, snow…). */
-export type CardBackground = { sky: readonly string[]; stars: number; starColors: readonly string[] }
+/** A card's backdrop: sky bands top to bottom (dithered where they meet) and how many stars (fireflies, crystals, snow…); `gusts` drives that many streaks of wind-blown snow across it. */
+export type CardBackground = { sky: readonly string[]; stars: number; starColors: readonly string[]; gusts?: { count: number; colors: readonly string[] } }
 
 /** Night skies: the classic one and each biome at dusk, all dark enough for the card's white text. */
 export const CARD_BACKGROUNDS = {
@@ -273,6 +333,10 @@ export const CARD_BACKGROUNDS = {
   friendship: { sky: ['#140818', '#220c26', '#341232', '#481a3a', '#5c2440'], stars: 100, starColors: ['#f8a0c8', '#f8e098', '#ffffff', '#e05888'] },
   /** An Era 1 board's #1 (`game/era1.ts`): a throne room's dusk, royal purple into ruby, thick with gold stars. */
   era1Champion: { sky: ['#0a0614', '#140a24', '#200e30', '#30143a', '#461c40'], stars: 130, starColors: ['#f8d030', '#fff4b0', '#ffffff', '#e02848'] },
+  /** Natal 2026, from a day's present: a snowy night over the lights of a town, thick with flakes and a few lights of gold, red and green among them. */
+  christmasSnow: { sky: ['#081226', '#0e1e3e', '#162c50', '#263a5c', '#463a54'], stars: 170, starColors: ['#ffffff', '#ffffff', '#e0f0ff', '#ffffff', '#f8d868', '#ffffff', '#f07070', '#70d890'] },
+  /** Natal 2026's blizzard hunt, its second lap (all ten winter bosses in Nightmare runs): Nightmare's violet night with a blizzard driving across it, the Blizzard frame's pair. */
+  blizzardNight: { sky: ['#0a0618', '#140a2e', '#1e1046', '#2a1a5c', '#38286e'], stars: 210, starColors: ['#ffffff', '#ffffff', '#d8f0ff', '#c8a8f8', '#ffffff', '#a8d8f8'], gusts: { count: 130, colors: ['#ffffff', '#d8f0ff', '#a890e8', '#7868c8'] } },
 } as const satisfies Record<BackgroundId, CardBackground>
 
 /** What a card wears. */
@@ -459,6 +523,28 @@ export const PC_WALLPAPERS = {
       '1111111111111111',
     ],
     palette: { 1: '#8a6a48', 2: '#6e5238', 3: '#2c4c88', 4: '#68b8f8', 5: '#ffffff', 6: '#3a2c20', 7: '#e03838' },
+  },
+  /** Natal 2026, from a day's present: a little tree under its star and a wrapped present on wrapping-paper red, snow between them. */
+  christmas: {
+    tile: [
+      '1111111111111111',
+      '1111411111111211',
+      '1114441111111111',
+      '1111411111111111',
+      '1113331111111111',
+      '1133633111151111',
+      '1113331111111111',
+      '1133333111111111',
+      '1336333311111111',
+      '1111711111147411',
+      '1111711111144411',
+      '1211111111555551',
+      '1111111111445441',
+      '1111151111555551',
+      '1111111111555551',
+      '1111111111111111',
+    ],
+    palette: { 1: '#8c1c2c', 2: '#a83040', 3: '#2c9c48', 4: '#f8d030', 5: '#f4f4f8', 6: '#e86070', 7: '#5a3418' },
   },
 } as const satisfies Record<WallpaperId, Wallpaper>
 

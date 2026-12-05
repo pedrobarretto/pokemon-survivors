@@ -184,10 +184,13 @@ export const appearance = (a: Appearance, m: SiteMessages) => {
       return m.pokedex.trio(clock(a.at), m.trios.names[a.trio])
     case 'night':
       return m.pokedex.night(clock(a.at), a.chance * 100)
+    case 'winter':
+      // Natal 2026's bosses have no card of their own, and the site's copy doesn't tell of the event's bosses yet: no line.
+      return ''
     case 'rift':
       return m.pokedex.rift(clock(a.from))
     case 'eventRift':
-      return m.pokedex.eventRift(clock(a.from))
+      return a.event === 'christmas' ? m.pokedex.eventRiftChristmas(clock(a.from)) : m.pokedex.eventRift(clock(a.from))
     case 'raid':
       return a.stellar ? m.pokedex.stellarRaid(clock(a.from)) : m.pokedex.raid(clock(a.from))
     case 'wormhole':
@@ -315,7 +318,7 @@ export const patternText = (p: BossPattern, m: SiteMessages) => {
 
 /** How a legend is captured for the Legend mode, its numbers from `data/legends.ts`. */
 export const captureText = (unlock: LegendUnlock, m: SiteMessages) =>
-  unlock.event ? m.pokedex.captureEvent(unlock.wins) : unlock.last ? m.pokedex.captureLast(REGULAR_LEGENDS.length - 1) : m.pokedex.capture(unlock.wins, AWAKEN_AT)
+  unlock.event === 'christmas' ? m.pokedex.captureEventChristmas(unlock.wins) : unlock.event ? m.pokedex.captureEvent(unlock.wins) : unlock.last ? m.pokedex.captureLast(REGULAR_LEGENDS.length - 1) : m.pokedex.capture(unlock.wins, AWAKEN_AT)
 
 /** A legendary's card: how it's captured for the Legend mode, its innate and the move it opens with (`data/legends.ts`). */
 const legendSection = (id: LegendId, m: SiteMessages, locale: Locale) => {

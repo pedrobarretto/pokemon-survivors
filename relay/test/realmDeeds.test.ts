@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { DEED_COOLDOWN_MS } from '../../src/data/realmStamps'
+import { CHALET_EGGS, chaletEggSpot, type ChaletEggId } from '../../src/data/chaletRoom'
+import { REALM_ROOMS, type Spot } from '../../src/data/realmMap'
+import { DEED_COOLDOWN_MS, isDeed } from '../../src/data/realmStamps'
 import { REALM_PROTOCOL, type RealmClientMessage, type RealmIdentity, type RealmServerMessage } from '../../src/net/realm'
 import { DEEDS_EVERY_MS, DEEDS_MAX } from '../../src/net/realmRelay'
 import { connect, createRealm, deedsAnswered, disconnect, hello, identified, message, tick, visited, type RealmEffect, type RealmState } from '../src/realm'
@@ -128,6 +130,93 @@ describe('what the relay sees trainers do', () => {
     expect(first).toEqual(expect.arrayContaining([`u1:event:${kind}`, 'u1:event']))
     expect(first.some((d) => d.startsWith('u2:event'))).toBe(false)
     expect(flush(state, start + 5 * 60_000).filter((d) => d.includes('event'))).toEqual([])
+  })
+
+  it('notes Natal\'s deeds only while the town\'s winter is up: the tree, a carol, the sleigh, Snom, each room and the Nevasca', () => {
+    // 2026-12-20 16:00 UTC, an event day with no Hora do Realm running.
+    const day = Date.UTC(2026, 11, 20, 16)
+    const state = createRealm('sa', day)
+    const a = join(state, 'a', 'u1', 'plaza', day)
+    const b = join(state, 'b', 'u2', 'trail', day)
+    const t = trainer(state, a)
+    t.x = 320
+    t.y = 334
+    act(state, 'a', { t: 'emote', emote: 'music' }, day + 3100)
+    trainer(state, b).x = 36
+    trainer(state, b).y = 322
+    const first = flush(state, day + DEEDS_EVERY_MS)
+    expect(first).toEqual(expect.arrayContaining(['u1:natal:room:plaza', 'u1:natal:tree', 'u1:natal:carol', 'u2:natal:room:trail', 'u2:natal:snom']))
+    expect(first).not.toContain('u1:natal:eve')
+    expect(first).not.toContain('u1:natal:sleigh')
+    // Standing there goes on counting nothing for a while; walking over to the sleigh does.
+    t.x = 566
+    t.y = 200
+    expect(flush(state, day + DEED_COOLDOWN_MS + DEEDS_EVERY_MS).filter((d) => d.startsWith('u1:natal'))).toEqual(['u1:natal:sleigh'])
+
+    // The day before the Christmas Night (22 to 25/12) the tree's own deed is all there is.
+    const before = Date.UTC(2026, 11, 21, 23)
+    const early = createRealm('sa', before)
+    const z = join(early, 'z', 'u9', 'plaza', before)
+    trainer(early, z).x = 320
+    trainer(early, z).y = 334
+    const waiting = flush(early, before + 3000)
+    expect(waiting).toContain('u9:natal:tree')
+    expect(waiting).not.toContain('u9:natal:eve')
+
+    // The Christmas Night's first day, by the tree; and the Nevasca on the trail (23:00 UTC), its own deed and never the year's count of hours.
+    const eve = Date.UTC(2026, 11, 22, 23)
+    const night = createRealm('sa', eve)
+    const c = join(night, 'c', 'u3', 'plaza', eve)
+    join(night, 'd', 'u4', 'trail', eve)
+    trainer(night, c).x = 320
+    trainer(night, c).y = 334
+    const deeds = flush(night, eve + 3000)
+    expect(deeds).toEqual(expect.arrayContaining(['u3:natal:tree', 'u3:natal:eve', 'u4:event:blizzard']))
+    expect(deeds).not.toContain('u4:event')
+    expect(deeds).not.toContain('u3:event:blizzard')
+
+    // Outside the event the same steps are what they were.
+    const after = Date.UTC(2027, 0, 10, 16)
+    const plain = createRealm('sa', after)
+    const e = join(plain, 'e', 'u5', 'plaza', after)
+    trainer(plain, e).x = 320
+    trainer(plain, e).y = 334
+    act(plain, 'e', { t: 'emote', emote: 'music' }, after + 3100)
+    expect(flush(plain, after + DEEDS_EVERY_MS).sort()).toEqual(['u5:emote:music', 'u5:room:plaza'])
+  })
+
+  it("notes the chalet on landing and each of its secrets used from its spot, never from across the room or a spot that isn't one", () => {
+    const day = Date.UTC(2026, 11, 20, 16)
+    const state = createRealm('sa', day)
+    const a = join(state, 'a', 'u1', 'chalet', day)
+    const t = trainer(state, a)
+    const spots: readonly Spot[] = REALM_ROOMS.chalet.spots
+    const egg = (id: ChaletEggId) => spots[chaletEggSpot(id)]!
+    // From the door, the radio is out of reach; the day's first box and the sack are spots with no deed.
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('radio') } }, day + 100)
+    act(state, 'a', { t: 'use', piece: { spot: spots.findIndex((s) => s.kind === 'present') } }, day + 200)
+    act(state, 'a', { t: 'use', piece: { spot: spots.findIndex((s) => s.kind === 'chaletSack') } }, day + 300)
+    act(state, 'a', { t: 'use', piece: { spot: 999 } }, day + 400)
+    expect(flush(state, day + DEEDS_EVERY_MS).sort()).toEqual(['u1:natal:room:chalet'])
+    // Standing by it, the use counts; again within the cooldown, it doesn't.
+    t.x = egg('radio').at.x
+    t.y = egg('radio').at.y
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('radio') } }, day + 4000)
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('radio') } }, day + 4500)
+    t.x = egg('snorlax').at.x + 4
+    t.y = egg('snorlax').at.y
+    act(state, 'a', { t: 'use', piece: { spot: chaletEggSpot('snorlax') } }, day + 5000)
+    expect(flush(state, day + 2 * DEEDS_EVERY_MS).sort()).toEqual(['u1:natal:egg:radio', 'u1:natal:egg:snorlax'])
+    expect(CHALET_EGGS.every((id) => isDeed(`natal:egg:${id}`))).toBe(true)
+
+    // The same index in another room is another spot: nothing.
+    const b = join(state, 'b', 'u2', 'plaza', day + 7000)
+    const plaza: readonly Spot[] = REALM_ROOMS.plaza.spots
+    const at = plaza[Math.min(chaletEggSpot('radio'), plaza.length - 1)]!.at
+    trainer(state, b).x = at.x
+    trainer(state, b).y = at.y
+    act(state, 'b', { t: 'use', piece: { spot: Math.min(chaletEggSpot('radio'), plaza.length - 1) } }, day + 7100)
+    expect(flush(state, day + 3 * DEEDS_EVERY_MS).filter((d) => d.includes('egg'))).toEqual([])
   })
 
   it('counts a table game played out, and nothing for one forfeited', () => {

@@ -6,6 +6,7 @@ import { mapOf } from '../game/versusRules'
 import type { Game, Player } from '../game/types'
 import { localPlayer } from '../game/players'
 import { CLUMPS, valeArt, valeArtMirrored, type Clump, type ClumpFrame } from './arenaArt'
+import { snowyVale } from './valeSnow'
 
 /**
  * The Arena's tall grass on screen, draw-only (`game/versusGrass.ts` hides
@@ -121,7 +122,11 @@ const spotsFor = (map: MapId) => {
   return s
 }
 
-const clumpArt = (s: Spot, frame: ClumpFrame, theme: MapTheme) => (s.flip ? valeArtMirrored(`grass-${s.clump}${frame}`, theme) : valeArt(`grass-${s.clump}${frame}`, theme))
+/** A clump's frame, dusted with Natal's snow on its days (`snowyVale`); null while it loads. */
+const clumpArt = (s: Spot, frame: ClumpFrame, theme: MapTheme) => {
+  const art = s.flip ? valeArtMirrored(`grass-${s.clump}${frame}`, theme) : valeArt(`grass-${s.clump}${frame}`, theme)
+  return art && snowyVale(art, 'clump')
+}
 
 const clumpsReady = new Set<MapTheme>()
 /** Whether every clump's frames of `theme` have loaded (until then the code's blades stand in). */

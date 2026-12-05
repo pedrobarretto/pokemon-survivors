@@ -387,7 +387,8 @@ export const drawHourGround = (ctx: CanvasRenderingContext2D, hour: RealmHour, c
     drawFlood(ctx, tideReach(hour, v.now, time), v)
     drawShoals(ctx, v)
   } else if (hour.kind === 'storm') drawArcadeParty(ctx, v)
-  else drawCafeGround(ctx, v)
+  else if (hour.kind === 'tables') drawCafeGround(ctx, v)
+  // Natal's Nevasca is drawn with the town's winter (`render/realmNatal.ts`).
 }
 
 /** The hour's part over everyone in its room; call it after the room's overhead. */

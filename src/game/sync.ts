@@ -4,6 +4,7 @@ import { mergeAttempts } from './attempt'
 import { mergeClaimedGifts } from './gifts'
 import { CLEARABLE, mergeClears, type Clears } from './clears'
 import { mergeHalloween } from './halloween'
+import { mergeChristmas } from './christmasSave'
 import { mergeCaptures } from './capture'
 import { LEGEND_IDS } from '../data/legends'
 import { mergeMythicalPity } from './mythicalHunt'
@@ -80,6 +81,7 @@ const worth = (s: Save) => s.wallet + totalSpent(s.ranks) + shopInvested(s.shop.
  * - Clears: a union, each Pokémon at the harder difficulty of the two.
  * - The Noite das Bruxas candy jar: the fuller one (its rewards are gifts, kept above) and the larger
  *   spending at Duskull's stall; its Caça aos Fantasmas: a union.
+ * - Natal 2026: the larger count of presents earned and the larger spending; the winter bosses hunted, on each lap of the hunt: a union (`mergeChristmas`).
  * - Legend captures: each legend's win count at the larger side (a shiny
  *   captured is a `shinyStarters` key, a union like the rest).
  * - The TM case: TMs owned and TMs runs taught are unions; the armed picks
@@ -129,6 +131,7 @@ export const mergeSaves = (base: Save, incoming: Save): Save => {
     branches: { ...base.branches, ...incoming.branches },
     clears: mergeClears(base.clears, incoming.clears),
     halloween: mergeHalloween(base.halloween, incoming.halloween),
+    christmas: mergeChristmas(base.christmas, incoming.christmas),
     legends: mergeCaptures(base.legends, incoming.legends),
     roamers: mergeRoamers(base.roamers, incoming.roamers, { a: base.legends, b: incoming.legends }),
     rush: mergeRushBest(base.rush, incoming.rush),

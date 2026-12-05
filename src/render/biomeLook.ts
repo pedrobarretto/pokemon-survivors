@@ -1,5 +1,6 @@
 import { BIOME_MAP, type BiomeId } from '../data/biomes'
 import { biomeOf, sampleBiome } from '../game/biomeMap'
+import { snowDepth } from '../game/christmas'
 import type { Game } from '../game/types'
 import type { GroundMap } from './world'
 
@@ -9,12 +10,18 @@ import type { GroundMap } from './world'
  * terrain and ground stay built.
  */
 
-let ground: { seed: number; map: GroundMap } | null = null
+let ground: { seed: number; snow: number; map: GroundMap } | null = null
 
-/** The run's ground: its biome map, borders dithered `BIOME_MAP.blend` px each side. */
+/** How deep the snow lies on a run's ground (`snowDepth`, 0..1): a Christmas run's, by the day it was dealt for; none in any other run. */
+export const runSnow = (g: Game) => (g.christmas ? snowDepth(g.christmas.day) : 0)
+
+/** The run's ground: its biome map, borders dithered `BIOME_MAP.blend` px each side, under a Christmas run's snow (`runSnow`). */
 export const groundMapOf = (g: Game): GroundMap => {
   const seed = g.terrain.seed
-  if (ground?.seed !== seed) ground = { seed, map: { key: `run:${seed}`, at: (x, y) => sampleBiome(seed, x, y), blend: BIOME_MAP.blend } }
+  const snow = runSnow(g)
+  if (ground?.seed !== seed || ground.snow !== snow) {
+    ground = { seed, snow, map: { key: snow > 0 ? `run:${seed}:snow${Math.round(snow * 100)}` : `run:${seed}`, at: (x, y) => sampleBiome(seed, x, y), blend: BIOME_MAP.blend, ...(snow > 0 && { snow }) } }
+  }
   return ground.map
 }
 

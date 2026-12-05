@@ -2,6 +2,7 @@ import type { TableGameId } from '../../data/minigames'
 import { tableGame, type TableGame } from '../../net/realmTables'
 import { fourInRowRules } from './fourInRow.rules'
 import { ludoRules } from './ludo.rules'
+import { snowFightRules } from './snowFight.rules'
 import { typeDuelRules } from './typeDuel.rules'
 import { unownRules } from './unown.rules'
 
@@ -16,4 +17,5 @@ export const TABLE_GAMES: Record<TableGameId, TableGame> = {
   typeDuel: tableGame(typeDuelRules),
   ludo: tableGame(ludoRules),
   unown: tableGame(unownRules),
+  snowFight: tableGame(snowFightRules),
 }

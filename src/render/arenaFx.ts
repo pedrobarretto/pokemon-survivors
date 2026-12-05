@@ -53,6 +53,23 @@ const COIN = ['.111.', '12221', '12321', '12221', '.111.']
 const BALLOON = ['.111.', '11121', '11111', '11111', '.111.', '..1..', '..2..', '.2...', '..2..']
 const ZEE = ['1111', '..1.', '.1..', '1111']
 const GHOST = ['..11111..', '.1222221.', '122222221', '123223221', '122222221', '122222221', '122222221', '121212121', '1.1.1.1.1']
+const CANE = ['..1122.', '.11..22', '.22..11', '.....22', '.....11', '.....22', '.....11', '.....22', '.....11']
+const MINT = ['.222.', '21212', '22122', '21212', '.222.']
+const GIFT = ['.3.3.', '11311', '22322', '22322', '22322']
+const PRESENT = ['..3.3..', '...3...', '1113111', '2223222', '2223222', '2223222', '4443444']
+const BELL = ['...1...', '..141..', '.14221.', '.12221.', '.12221.', '1222221']
+
+/** Natal 2026's colors, for what bursts and blinks: red, gold, green, ice and white. */
+const YULE = ['#f04848', '#f8d030', '#58d868', '#58c8f8', '#ffffff'] as const
+/** A Christmas light's colors, lit and dark, in the order they hang on the string. */
+const BULBS = [['#f04848', '#7a2028'], ['#f8d030', '#806818'], ['#58d868', '#1f6a30'], ['#58c8f8', '#205878'], ['#f080c0', '#783060']] as const
+/** A wrapped present's paper (lid, side, shade) and ribbon. */
+const WRAPS = [
+  { 1: '#f06868', 2: '#d83038', 4: '#a01c28', 3: '#f8d030' },
+  { 1: '#ffe880', 2: '#f0c030', 4: '#c08820', 3: '#e02838' },
+  { 1: '#78b8f8', 2: '#3878e0', 4: '#2050a8', 3: '#ffffff' },
+  { 1: '#ffffff', 2: '#e0e4f0', 4: '#a8b0c8', 3: '#e02838' },
+] as const
 
 const ART = {
   heart: lazy(() => sprite(HEART, { 1: '#e83878', 2: '#ffc0d8' })),
@@ -66,6 +83,105 @@ const ART = {
   balloons: lazy(() => ['#e83838', '#3878e8', '#f8c830', '#48b848', '#e860b0'].map((c) => sprite(BALLOON, { 1: c, 2: '#f8f8f8' }))),
   zee: lazy(() => sprite(ZEE, { 1: '#e8f0ff' })),
   ghost: lazy(() => sprite(GHOST, { 1: '#584878', 2: '#e8e0f8', 3: '#282040' })),
+  /** A candy cane, its hook to either side. */
+  canes: lazy(() => [sprite(CANE, { 1: '#e02838', 2: '#ffffff' }), sprite(CANE.map((r) => [...r].reverse().join('')), { 1: '#e02838', 2: '#ffffff' })]),
+  mint: lazy(() => sprite(MINT, { 1: '#e02838', 2: '#ffffff' })),
+  gifts: lazy(() => WRAPS.map((w) => sprite(GIFT, w))),
+  presents: lazy(() => WRAPS.map((w) => sprite(PRESENT, w))),
+  /** A bell swinging: its clapper to the left, then to the right. */
+  bells: lazy(() => [[...BELL, '..3....'], [...BELL, '....3..']].map((rows) => sprite(rows, { 1: '#a87010', 2: '#f8d030', 3: '#7a4a10', 4: '#fff4b0' }))),
+  /** A wrapped box big enough to hold a Pokémon, in two pieces so it can open: the `lid` with its bow and the `body`. */
+  giftBox: lazy(() => {
+    const [paper, light, shade, ribbon, shine, line] = ['#d83038', '#f06868', '#a01c28', '#f0c030', '#fff4b0', '#40101c']
+    const piece = (w: number, h: number, paint: (ctx: Ctx) => void) => {
+      const c = createCanvas(w, h)
+      paint(context2d(c))
+      return c
+    }
+    const body = piece(23, 17, (ctx) => {
+      ctx.fillStyle = line
+      ctx.fillRect(0, 0, 23, 17)
+      ctx.fillStyle = paper
+      ctx.fillRect(1, 0, 21, 16)
+      ctx.fillStyle = shade
+      ctx.fillRect(1, 0, 21, 2)
+      ctx.fillRect(1, 14, 21, 2)
+      ctx.fillRect(18, 0, 4, 16)
+      ctx.fillStyle = ribbon
+      ctx.fillRect(9, 0, 5, 16)
+      ctx.fillStyle = shine
+      ctx.fillRect(10, 0, 1, 16)
+    })
+    const lid = piece(25, 12, (ctx) => {
+      // The bow: two loops and its knot.
+      ctx.fillStyle = line
+      ctx.fillRect(5, 0, 7, 6)
+      ctx.fillRect(13, 0, 7, 6)
+      ctx.fillStyle = ribbon
+      ctx.fillRect(6, 1, 5, 4)
+      ctx.fillRect(14, 1, 5, 4)
+      ctx.fillStyle = line
+      ctx.fillRect(7, 2, 2, 2)
+      ctx.fillRect(16, 2, 2, 2)
+      ctx.fillStyle = shine
+      ctx.fillRect(6, 1, 2, 1)
+      ctx.fillRect(14, 1, 2, 1)
+      ctx.fillStyle = line
+      ctx.fillRect(10, 2, 5, 4)
+      ctx.fillStyle = ribbon
+      ctx.fillRect(11, 3, 3, 3)
+      // The lid itself, wider than the box.
+      ctx.fillStyle = line
+      ctx.fillRect(0, 5, 25, 7)
+      ctx.fillStyle = light
+      ctx.fillRect(1, 6, 23, 2)
+      ctx.fillStyle = paper
+      ctx.fillRect(1, 8, 23, 3)
+      ctx.fillStyle = shade
+      ctx.fillRect(20, 6, 4, 5)
+      ctx.fillStyle = ribbon
+      ctx.fillRect(10, 6, 5, 5)
+      ctx.fillStyle = shine
+      ctx.fillRect(11, 6, 1, 5)
+    })
+    return { lid, body }
+  }),
+  /** A brick chimney under its cap of snow, 21×30: it rises out of the ground and sinks back (`chimney`). */
+  chimney: lazy(() => {
+    const c = createCanvas(21, 30)
+    const ctx = context2d(c)
+    const [line, brick, light, shade, mortar] = ['#2c1010', '#b04a34', '#d06c4c', '#7c3024', '#5c2018']
+    // The stack: courses of bricks, every other one shifted half a brick.
+    ctx.fillStyle = line
+    ctx.fillRect(2, 8, 17, 22)
+    ctx.fillStyle = brick
+    ctx.fillRect(3, 8, 15, 22)
+    ctx.fillStyle = mortar
+    for (let y = 11; y < 30; y += 4) ctx.fillRect(3, y, 15, 1)
+    for (let row = 0, y = 8; y < 30; y += 4, row++) for (let x = row % 2 === 0 ? 7 : 4; x < 18; x += 6) ctx.fillRect(x, y, 1, 3)
+    ctx.fillStyle = light
+    ctx.fillRect(3, 8, 1, 22)
+    ctx.fillStyle = shade
+    ctx.fillRect(15, 8, 3, 22)
+    // Its rim, and the snow lying on it with a drip or two.
+    ctx.fillStyle = line
+    ctx.fillRect(0, 3, 21, 6)
+    ctx.fillStyle = '#8c5444'
+    ctx.fillRect(1, 5, 19, 3)
+    ctx.fillStyle = '#6a3a30'
+    ctx.fillRect(16, 5, 4, 3)
+    ctx.fillStyle = line
+    ctx.fillRect(1, 0, 19, 4)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(2, 1, 17, 3)
+    ctx.fillRect(1, 2, 19, 3)
+    ctx.fillRect(4, 5, 2, 2)
+    ctx.fillRect(12, 5, 1, 1)
+    ctx.fillStyle = '#c8dcf4'
+    ctx.fillRect(14, 3, 6, 2)
+    ctx.fillRect(4, 6, 2, 1)
+    return c
+  }),
   /** A Poké Ball, 13 px, painted in halves so it can open: `top` and `bottom`. */
   ball: lazy(() => {
     const r = 6
@@ -115,7 +231,7 @@ const CONFETTI = ['#e83838', '#f8d830', '#48c048', '#3888f0', '#e860b0', '#fffff
 /* ---------------- The particle pool ---------------- */
 
 /** Every particle the effects leave, by its drawing. */
-const KINDS = ['spark', 'petal', 'bubble', 'ember', 'snow', 'heart', 'star', 'rainbow', 'confetti', 'coin', 'leaf', 'smoke', 'note', 'zee', 'balloon', 'drop', 'glint'] as const
+const KINDS = ['spark', 'petal', 'bubble', 'ember', 'snow', 'heart', 'star', 'rainbow', 'confetti', 'coin', 'leaf', 'smoke', 'note', 'zee', 'balloon', 'drop', 'glint', 'cane', 'mint', 'gift', 'bulb', 'wire', 'present', 'streamer', 'gust', 'bell'] as const
 type PKind = (typeof KINDS)[number]
 const KIND = Object.fromEntries(KINDS.map((k, i) => [k, i])) as Record<PKind, number>
 
@@ -138,6 +254,16 @@ const MOTION: Record<PKind, { fall: number; keep: number }> = {
   balloon: { fall: -26, keep: 0.6 },
   drop: { fall: 200, keep: 0.7 },
   glint: { fall: 20, keep: 0.12 },
+  cane: { fall: 26, keep: 0.3 },
+  mint: { fall: 26, keep: 0.3 },
+  // A present lands where it's dropped and hops there (drawn, `drawParticle`); a light and its wire lie where they fell.
+  gift: { fall: 0, keep: 0.02 },
+  bulb: { fall: 0, keep: 0.02 },
+  wire: { fall: 0, keep: 0.02 },
+  present: { fall: 210, keep: 0.6 },
+  streamer: { fall: 60, keep: 0.2 },
+  gust: { fall: 8, keep: 0.8 },
+  bell: { fall: -12, keep: 0.4 },
 }
 
 const MAX_PARTICLES = 384
@@ -373,6 +499,70 @@ const drawParticle = (ctx: Ctx, i: number, t: number) => {
       ctx.fillStyle = '#d8f0ff'
       ctx.fillRect(x, y, 1, 1)
       break
+    case 'cane':
+      // It tumbles: its hook to one side, then the other.
+      blitCentered(ctx, ART.canes()[Math.floor(P.age[i]! * 5 + seed * 2) % 2]!, x + Math.round(sway), y)
+      break
+    case 'mint':
+      blitCentered(ctx, ART.mint(), x + Math.round(sway), y)
+      break
+    case 'gift': {
+      // Dropped, it hops twice on the spot, lower each time, then sits.
+      const hop = Math.round(Math.abs(Math.sin(P.age[i]! * 9)) * 6 * Math.max(0, 1 - k * 2.2))
+      blitCentered(ctx, pick(ART.gifts(), seed), x, y - 2 - hop)
+      break
+    }
+    case 'bulb': {
+      // A light on the string: every other one lit, turn about, twice a second; a lit one glows a pixel around.
+      const n = Math.floor(seed * 100)
+      const [lit, dark] = BULBS[n % BULBS.length]!
+      const on = (Math.floor(t * 2) + n) % 2 === 0
+      ctx.fillStyle = '#1c5a2c'
+      ctx.fillRect(x, y - 2, 1, 1)
+      if (on) {
+        const alpha = ctx.globalAlpha
+        ctx.globalAlpha = alpha * 0.4
+        ctx.fillStyle = lit
+        ctx.fillRect(x - 2, y, 5, 1)
+        ctx.fillRect(x, y - 2, 1, 5)
+        ctx.globalAlpha = alpha
+      }
+      ctx.fillStyle = on ? lit : dark
+      ctx.fillRect(x - 1, y - 1, 3, 2)
+      ctx.fillRect(x, y + 1, 1, 1)
+      if (on) {
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(x - 1, y - 1, 1, 1)
+      }
+      break
+    }
+    case 'wire':
+      ctx.fillStyle = '#1c5a2c'
+      ctx.fillRect(x, y - 2, 2, 1)
+      break
+    case 'present':
+      blitCentered(ctx, pick(ART.presents(), seed), x, y)
+      break
+    case 'streamer': {
+      // A curl of ribbon, twisting as it falls.
+      ctx.fillStyle = pick(YULE, seed)
+      const flip = Math.floor(P.age[i]! * 10 + seed * 4) % 2
+      ctx.fillRect(x + flip, y, 1, 1)
+      ctx.fillRect(x + 1 - flip, y + 1, 1, 1)
+      ctx.fillRect(x + flip, y + 2, 1, 1)
+      break
+    }
+    case 'gust':
+      // Snow on the wind: a flake now and then among the streaks.
+      if (seed > 0.8) blitCentered(ctx, ART.flake(), x, y)
+      else {
+        ctx.fillStyle = seed > 0.4 ? '#ffffff' : '#d8f0ff'
+        ctx.fillRect(x, y, seed > 0.2 ? 3 : 2, 1)
+      }
+      break
+    case 'bell':
+      blitCentered(ctx, ART.bells()[Math.floor(P.age[i]! * 6) % 2]!, x + Math.round(sway * 2), y)
+      break
   }
 }
 
@@ -381,7 +571,8 @@ const drawParticle = (ctx: Ctx, i: number, t: number) => {
 /** A one-shot effect playing at (x, y) for `life` seconds; `team` colors the ones that wear it. */
 type Burst = { kind: BurstKind; x: number; y: number; age: number; life: number; seed: number; team: number; on: boolean }
 
-const BURST_LIFE: Record<BurstKind, number> = {
+/** How long each one-shot effect plays, in seconds. */
+export const BURST_LIFE: Record<BurstKind, number> = {
   beam: 1.1,
   leaves: 1.2,
   splash: 1,
@@ -397,6 +588,11 @@ const BURST_LIFE: Record<BurstKind, number> = {
   balloons: 2.6,
   hearts: 1.6,
   rainbow: 2.4,
+  giftBox: 1.7,
+  chimney: 2.2,
+  gifts: 1.6,
+  blizzard: 2.4,
+  yuleFireworks: 2.8,
 }
 
 /** The particles a burst throws as it starts. */
@@ -447,6 +643,20 @@ const BURST_PARTICLES: Record<BurstKind, (x: number, y: number) => void> = {
     ringOut('star', 10, x, y - 20, 50, 1.6, 10)
     for (let i = 0; i < 16; i++) emit('glint', x - 30 + i * 4, y - 6, rnd(10), -30 - Math.random() * 30, 1.4)
   },
+  // The box, the chimney and the fireworks are drawn as they play (`drawBurstAir`): what they throw comes mid-way, not as they start.
+  giftBox: () => {},
+  chimney: () => {},
+  gifts: (x, y) => {
+    for (let i = 0; i < 12; i++) emit('present', x + rnd(10), y - 8, rnd(150), -110 - Math.random() * 90, 1.1 + Math.random() * 0.4)
+    for (let i = 0; i < 16; i++) emit('streamer', x + rnd(14), y - 8, rnd(120), -70 - Math.random() * 80, 1.2 + Math.random() * 0.4)
+    ringOut('star', 6, x, y - 8, 60, 0.9, 16)
+  },
+  blizzard: (x, y) => {
+    // Snow on a gust from the left: thrown from farther and farther back, so it keeps coming.
+    for (let i = 0; i < 40; i++) emit('gust', x - 20 - Math.random() * 90, y - 40 + Math.random() * 46, 120 + Math.random() * 90, 6 + Math.random() * 22, 1.1 + Math.random() * 1.1)
+    for (let i = 0; i < 8; i++) emit('snow', x + rnd(60), y - 30 - Math.random() * 20, 20 + Math.random() * 20, 10, 1.6 + Math.random() * 0.6)
+  },
+  yuleFireworks: () => {},
 }
 
 const startBurst = (kind: BurstKind, x: number, y: number, team: number) => {
@@ -513,12 +723,96 @@ const drawBurstGround = (ctx: Ctx, b: Burst) => {
     case 'confetti':
     case 'coins':
     case 'hearts':
+    case 'yuleFireworks':
       blitRing(ctx, 10 + k * 16, 1, TEAM_COLORS[b.team] ?? '#ffffff', x, y)
+      break
+    case 'giftBox':
+      // A gold ring as the box bursts open.
+      if (k > GIFT_BOX.open) {
+        const open = (k - GIFT_BOX.open) / (1 - GIFT_BOX.open)
+        ctx.globalAlpha = 1 - open
+        blitRing(ctx, 8 + open * 20, 1, '#f8d030', x, y)
+      }
+      break
+    case 'gifts':
+      blitRing(ctx, 6 + k * 24, 2, '#f04848', x, y)
+      blitRing(ctx, 2 + k * 18, 1, '#58d868', x, y)
+      break
+    case 'blizzard':
+      // Frost spreading over the goal.
+      blitRing(ctx, 8 + k * 24, 2, '#ffffff', x, y)
+      if (k > 0.2) blitRing(ctx, (k - 0.2) * 26, 1, '#a8d8f8', x, y)
       break
     default:
       break
   }
   ctx.globalAlpha = 1
+}
+
+/** When the gift box's parts play, in shares of its life: it lands by `land`, shakes until `open`, then bursts open. */
+const GIFT_BOX = { land: 0.2, open: 0.46 } as const
+
+/** When the chimney's parts play, in shares of its life: risen by `up`, the fall down it ends at `in`, soot until `soot`, sunk by the end. */
+const CHIMNEY = { up: 0.14, in: 0.4, soot: 0.62 } as const
+
+/** The Christmas fireworks' shells: when each bursts (a share of the effect's life), where from the goal, its color, and the last one's shape. */
+const SHELLS = [
+  { at: 0.06, dx: -22, dy: -44, color: '#f04848', core: '#ffd0c8' },
+  { at: 0.3, dx: 24, dy: -52, color: '#f8d030', core: '#ffffff' },
+  { at: 0.54, dx: 0, dy: -60, color: '#58d868', core: '#f8d030' },
+] as const
+
+/** The last shell opens into a fir tree: its sparks' places, in units of the shell's reach, top to bottom (the star first). */
+const TREE_SPARKS: readonly (readonly [number, number])[] = [
+  [0, -1],
+  [-0.2, -0.62], [0.2, -0.62],
+  [-0.42, -0.22], [0, -0.3], [0.42, -0.22],
+  [-0.64, 0.2], [-0.22, 0.14], [0.22, 0.14], [0.64, 0.2],
+  [-0.86, 0.62], [-0.44, 0.56], [0, 0.5], [0.44, 0.56], [0.86, 0.62],
+  [0, 0.86],
+]
+
+/** A shell of the Christmas fireworks `k` of the effect's life in: its streak up, then its sparks spreading and falling as they fade. */
+const drawShell = (ctx: Ctx, shell: (typeof SHELLS)[number], tree: boolean, x: number, y: number, k: number, seed: number) => {
+  const rise = 0.07
+  const since = k - shell.at
+  if (since < -rise || since > 0.42) return
+  const sx = x + shell.dx
+  const sy = y + shell.dy
+  if (since < 0) {
+    // The streak up from the goal.
+    const up = 1 + since / rise
+    ctx.globalAlpha = 1
+    ctx.fillStyle = shell.core
+    ctx.fillRect(Math.round(x + shell.dx * up), Math.round(y - 6 + (shell.dy + 6) * up), 1, 4)
+    return
+  }
+  const p = since / 0.42
+  const reach = (tree ? 26 : 24) * (1 - (1 - p) * (1 - p) * (1 - p))
+  const sag = p * p * 9
+  ctx.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : 1
+  if (tree) {
+    TREE_SPARKS.forEach(([tx, ty], i) => {
+      const px = Math.round(sx + tx * reach)
+      const py = Math.round(sy + ty * reach + sag)
+      // Its star on top in gold, its trunk under it, lights among the green.
+      if (i === 0) plus(ctx, px, py, '#f8d030', '#ffffff')
+      else plus(ctx, px, py, i === TREE_SPARKS.length - 1 ? '#c07838' : i % 4 === 1 ? '#f04848' : shell.color, i % 4 === 1 ? '#ffd0c8' : '#d8ffd0')
+    })
+    return
+  }
+  const sparks = detail.lean ? 9 : 18
+  for (let i = 0; i < sparks; i++) {
+    const a = (i / sparks) * TAU + hash2(seed, i, 7) * 0.3
+    const far = reach * (i % 2 === 0 ? 1 : 0.62)
+    const px = Math.round(sx + Math.cos(a) * far)
+    const py = Math.round(sy + Math.sin(a) * far + sag)
+    if (p < 0.5) plus(ctx, px, py, shell.color, shell.core)
+    else {
+      ctx.fillStyle = Math.floor(p * 20 + i) % 2 === 0 ? shell.color : shell.core
+      ctx.fillRect(px, py, 1, 1)
+    }
+  }
 }
 
 /** The part of a burst in the air, over the Pokémon. */
@@ -597,6 +891,114 @@ const drawBurstAir = (ctx: Ctx, b: Burst, t: number) => {
       ctx.drawImage(arch, 0, 0, w, arch.height, x - (arch.width >> 1), y - 34, w, arch.height)
       break
     }
+    case 'giftBox': {
+      // A wrapped box drops over the Pokémon, shakes, and bursts open: the lid flies off, the box falls away and ribbons fly.
+      const { lid, body } = ART.giftBox()
+      const fall = Math.min(1, k / GIFT_BOX.land)
+      const drop = Math.round((1 - fall * fall) * 54)
+      const squash = k > GIFT_BOX.land && k < GIFT_BOX.land + 0.06 ? 2 : 0
+      const shake = k > GIFT_BOX.land + 0.06 && k < GIFT_BOX.open ? (Math.floor(t * 24) % 2 === 0 ? -1 : 1) : 0
+      const open = k > GIFT_BOX.open ? (k - GIFT_BOX.open) / (1 - GIFT_BOX.open) : 0
+      const base = y + 3 - drop
+      if (open < 0.5) {
+        // The box sinks flat as it opens.
+        const h = Math.max(1, Math.round((body.height - squash) * (1 - open * 2)))
+        ctx.globalAlpha = 1 - open * 2
+        ctx.drawImage(body, 0, 0, body.width, body.height, x - 11 + shake, base - h, body.width, h)
+      }
+      if (open < 1) {
+        const up = 1 - (1 - open) * (1 - open)
+        ctx.globalAlpha = open > 0.5 ? (1 - open) * 2 : 1
+        ctx.drawImage(lid, x - 12 + shake + Math.round(up * 14), base - body.height + squash - 9 - Math.round(up * 40))
+      }
+      if (open > 0) {
+        const ribbons = detail.lean ? 8 : 16
+        ctx.globalAlpha = open > 0.6 ? (1 - open) / 0.4 : 1
+        for (let i = 0; i < ribbons; i++) {
+          const a = (i / ribbons) * TAU + hash2(b.seed, i, 3)
+          const far = (16 + hash2(b.seed, i, 5) * 18) * (1 - (1 - open) * (1 - open))
+          const px = Math.round(x + Math.cos(a) * far)
+          const py = Math.round(y - 10 + Math.sin(a) * far * 0.7 - open * 14 + open * open * 26)
+          ctx.fillStyle = YULE[i % YULE.length]!
+          const flip = Math.floor(t * 12 + i) % 2
+          ctx.fillRect(px, py, flip ? 2 : 1, flip ? 1 : 2)
+        }
+        if (open < 0.25) {
+          // The flash as it opens.
+          ctx.globalAlpha = 1 - open * 4
+          ctx.fillStyle = '#ffffff'
+          const r = Math.round(4 + open * 60)
+          ctx.fillRect(x - r, y - 10, r * 2, 2)
+          ctx.fillRect(x - 1, y - 9 - r, 2, r * 2)
+        }
+      }
+      break
+    }
+    case 'chimney': {
+      // A chimney rises where the Pokémon lands, something drops down it in a streak of light, soot puffs out of
+      // its top and it sinks back, leaving the Pokémon where it stood.
+      const stack = ART.chimney()
+      const up = k < CHIMNEY.up ? k / CHIMNEY.up : k > CHIMNEY.soot ? Math.max(0, 1 - (k - CHIMNEY.soot) / (1 - CHIMNEY.soot - 0.08)) : 1
+      const shown = Math.round(stack.height * up)
+      const shake = k > CHIMNEY.in && k < CHIMNEY.in + 0.08 ? (Math.floor(t * 24) % 2 === 0 ? -1 : 1) : 0
+      const topY = y + 3 - shown
+      ctx.globalAlpha = 1
+      if (shown > 0) ctx.drawImage(stack, 0, 0, stack.width, shown, x - 10 + shake, topY, stack.width, shown)
+      if (k > CHIMNEY.up && k < CHIMNEY.in) {
+        // The way down: a streak of gold from the sky into the chimney's mouth.
+        const p = (k - CHIMNEY.up) / (CHIMNEY.in - CHIMNEY.up)
+        const head = y - 110 + (110 - stack.height + 4) * p * p
+        ctx.fillStyle = '#fff4b0'
+        ctx.fillRect(x - 1, Math.round(head) - 12, 2, 12)
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(x - 1, Math.round(head) - 3, 2, 4)
+        for (let i = 0; i < 4; i++) plus(ctx, x + Math.round((hash2(b.seed, i, Math.floor(t * 14)) - 0.5) * 10), Math.round(head) - 6 - i * 7, '#f8d030', '#ffffff')
+      }
+      if (k > CHIMNEY.in) {
+        // Soot, then snow shaken off the rim.
+        const p = Math.min(1, (k - CHIMNEY.in) / 0.4)
+        const puffs = detail.lean ? 3 : 6
+        for (let i = 0; i < puffs; i++) {
+          const a = hash2(b.seed, i, 11) * TAU
+          const r = 2 + Math.round(p * 4)
+          ctx.globalAlpha = (1 - p) * 0.85
+          blitEllipse(ctx, r, r - 1, i % 2 === 0 ? '#585060' : '#787080', Math.round(x + Math.cos(a) * p * 12), Math.round(y - stack.height + 2 - p * 18 - hash2(b.seed, i, 13) * 8))
+        }
+        ctx.globalAlpha = 1 - p
+        ctx.fillStyle = '#ffffff'
+        for (let i = 0; i < 8; i++) ctx.fillRect(Math.round(x - 12 + hash2(b.seed, i, 17) * 24), Math.round(y - stack.height + 4 + p * (16 + hash2(b.seed, i, 19) * 18)), 1, 1)
+      }
+      break
+    }
+    case 'gifts':
+      // The flash the presents fly out of.
+      if (k < 0.2) {
+        ctx.globalAlpha = 1 - k / 0.2
+        ctx.fillStyle = '#ffffff'
+        const r = Math.round(3 + k * 50)
+        ctx.fillRect(x - r, y - 9, r * 2, 2)
+        ctx.fillRect(x - 1, y - 8 - r, 2, r * 2)
+      }
+      break
+    case 'blizzard': {
+      // The wind itself: streaks sweeping across, one after another.
+      const gusts = detail.lean ? 2 : 4
+      for (let j = 0; j < gusts; j++) {
+        const p = k * 1.7 - j * 0.24
+        if (p <= 0 || p >= 1) continue
+        const head = x - 56 + p * 112
+        for (let i = 0; i < 16; i++) {
+          const px = head - i * 2
+          ctx.globalAlpha = (1 - i / 16) * (p > 0.8 ? (1 - p) / 0.2 : 1) * 0.9
+          ctx.fillStyle = i < 4 ? '#ffffff' : '#c8e4fc'
+          ctx.fillRect(Math.round(px), Math.round(y - 8 - j * 10 + Math.sin(px * 0.07 + j * 2) * 5), 2, 1)
+        }
+      }
+      break
+    }
+    case 'yuleFireworks':
+      SHELLS.forEach((shell, i) => drawShell(ctx, shell, i === SHELLS.length - 1, x, y, k, b.seed + i))
+      break
     default:
       break
   }
@@ -607,7 +1009,7 @@ const drawBurstAir = (ctx: Ctx, b: Burst, t: number) => {
 
 /**
  * Seconds between two of a trail's particles while its Pokémon walks (more
- * drawing lean, `stepTrail`), and how they leave; `gap`: px walked between two
+ * drawing lean, `stepTrail`), and how they leave (`n`: how many it has thrown); `gap`: px walked between two
  * instead (a ribbon that must stay whole at any speed).
  */
 const TRAILS: Record<TrailKind, { every: number; gap?: number; emit: (x: number, y: number, owner: number, n: number) => void }> = {
@@ -634,6 +1036,18 @@ const TRAILS: Record<TrailKind, { every: number; gap?: number; emit: (x: number,
     emit: (x, y, o, n) => (n % 3 === 0 ? emit('star', x + rnd(14), y - 2 - Math.random() * 12, 0, -5, 1, o, 0) : emit('glint', x + rnd(12), y - 1 - Math.random() * 8, 0, -8, 0.6, o, 0, 0.6 + Math.random() * 0.25)),
   },
   rainbow: { every: 0.02, gap: 2, emit: (x, y, o) => emit('rainbow', x, y - 2, 0, 0, 0.6, o, 0) },
+  // Canes and peppermints, turn about, tossed up behind it.
+  candy: { every: 0.075, emit: (x, y, o, n) => emit(n % 3 === 0 ? 'mint' : 'cane', x + rnd(12), y - 4 - Math.random() * 6, rnd(16), -22, 1.1, o, 0) },
+  // Presents dropped behind it, each hopping where it lands, with a glint now and then.
+  gift: {
+    every: 0.13,
+    emit: (x, y, o, n) => {
+      emit('gift', x + rnd(12), y - 1 + rnd(4), 0, 0, 1.3, o, 0)
+      if (n % 2 === 0) emit('glint', x + rnd(12), y - 6 - Math.random() * 6, 0, -10, 0.6, o, 0, 0.2 + Math.random() * 0.1)
+    },
+  },
+  // A string of lights laid behind it: a light every 6 px walked, the wire between them (the seed tells each light its place on the string).
+  lights: { every: 0.03, gap: 3, emit: (x, y, o, n) => (n % 2 === 0 ? emit('bulb', x, y - 1, 0, 0, 1.5, o, 0, ((n / 2) % 100) / 100 + 0.005) : emit('wire', x, y - 1, 0, 0, 1.5, o, 0)) },
 }
 
 const rnd = (spread: number) => (Math.random() - 0.5) * spread
@@ -659,7 +1073,7 @@ const stepTrail = (s: TrailState, kind: TrailKind | undefined, x: number, y: num
     if (!s.on) Object.assign(s, { x, y, on: true })
     const d = Math.hypot(x - s.x, y - s.y)
     const n = Math.min(8, Math.floor(d / (rule.gap * sparse)))
-    for (let i = 1; i <= n; i++) rule.emit(s.x + ((x - s.x) * i) / n, s.y + ((y - s.y) * i) / n, owner, i)
+    for (let i = 1; i <= n; i++) rule.emit(s.x + ((x - s.x) * i) / n, s.y + ((y - s.y) * i) / n, owner, ++s.n)
     if (n > 0 || d > 40) Object.assign(s, { x, y })
   } else if ((s.wait -= dt) <= 0) {
     s.wait = rule.every * sparse
@@ -691,6 +1105,15 @@ const FLOURISHES: Record<Flourish, { every: number; emit: (x: number, head: numb
         emit('glint', fx, fy, Math.cos(a) * 64, Math.sin(a) * 64, 0.8, o, 1, seed)
       }
       emit('star', fx, fy, 0, 0, 0.5, o, 1, seed)
+    },
+  },
+  // A bell rings over its head, and the sound rings out in glints of gold.
+  bells: {
+    every: 0.42,
+    emit: (x, head, o, n) => {
+      const bx = x + (n % 2 === 0 ? -9 : 9)
+      emit('bell', bx, head - 4, rnd(6), -8, 1.2, o)
+      for (let i = 0; i < 3; i++) emit('glint', bx + rnd(10), head - 2 + rnd(6), rnd(40), -10 + rnd(20), 0.5, o, 1, 0.2 + Math.random() * 0.1)
     },
   },
 }
@@ -992,6 +1415,7 @@ const POSE_ART: Record<Flourish, () => readonly HTMLCanvasElement[]> = {
   aura: () => ART.stars(),
   notes: () => ART.notes(),
   fireworks: () => [...ART.stars(), ...ART.hearts()],
+  bells: () => ART.bells(),
 }
 
 /**

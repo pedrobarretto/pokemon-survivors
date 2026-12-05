@@ -24,6 +24,9 @@ import { REGIONAL_ICONS } from './regionalArt'
 import { ROCKET_KIT_ICONS } from './rocketKitArt'
 import { GA_KIT_MA_ICONS } from './gaKitMAArt'
 import { MEGA_KIT_B_ICONS } from './megaKitBArt'
+import { WINTER_KIT_B_ICONS } from './winterKitBArt'
+import { WINTER_KIT_A_ICONS } from './winterKitAArt'
+import { WINTER_KIT_C_ICONS } from './winterKitCArt'
 import { GALLOP_ICONS } from './gallopArt'
 import { EGG_MOVE_2_ICONS } from './eggMove2Art'
 import { SIGNATURE_ICONS } from './signatureArt'
@@ -43,6 +46,7 @@ import { LEGENDARY_ICONS_4 } from './legendaryFx4'
 import { SC_KIT_ICONS } from './scKitArt'
 import { LEGENDARY_ICONS_5 } from './legendaryFx5'
 import { LEGENDARY_ICONS_6 } from './legendaryFx6'
+import { LEGENDARY_ICONS_7 } from './legendaryFx7'
 import * as TE from './typeEvolvedArt'
 
 /**
@@ -389,6 +393,27 @@ const KECLEON_EGG = [
   '..11111111..',
 ]
 /**
+ * The Ovo de Natal: the shell wrapped like a present, a golden ribbon tied
+ * round it both ways with its knot in the middle. 1 shade, 2 paper, 3 shine,
+ * 5 ribbon, 6 the knot's light, 9 the ribbon's shade.
+ */
+const CHRISTMAS_EGG = [
+  '....2552....',
+  '...225522...',
+  '..23255222..',
+  '..32255222..',
+  '.2222552222.',
+  '.2226556221.',
+  '.5566666559.',
+  '555566665559',
+  '222265562221',
+  '222225522221',
+  '222225522221',
+  '122225522211',
+  '.1222552211.',
+  '..11159111..',
+]
+/**
  * The Ovos de Viagem: the egg's shell in its region's colors, a luggage strap
  * buckled round its waist and the region's stamp on top (Alola's hibiscus,
  * Galar's crown, Hisui's red seal with Mt. Coronet, Paldea's sun). 1 shade, 2 shell, 3 shine,
@@ -434,6 +459,8 @@ const EGG_PALETTES = {
   kecleon: { 1: '#2c6a30', 2: '#68c058', 3: '#c8f0a8', 4: '#d83838' },
   /** The loyalty card's Kecleon Egg, sure to hatch shiny: a golden zigzag on a deeper green shell. */
   kecleonShiny: { 1: '#1c4a20', 2: '#3c8a3c', 3: '#a8e890', 4: '#f8d030' },
+  /** The Ovo de Natal (`CHRISTMAS_EGG`): the present's red paper and its golden ribbon. */
+  christmas: { 1: '#8a1c24', 2: '#d83838', 3: '#ff9a8a', 5: '#f8d048', 6: '#fff0a0', 9: '#b88818' },
   /** The Fossil Egg: old amber with a dark fossil's spots. */
   fossil: { 1: '#a86820', 2: '#e8a838', 3: '#f8d888', 4: '#583818' },
   found: { 1: '#c8b890', 2: '#f8f0d8', 3: '#ffffff', 4: '#c8b890' },
@@ -446,10 +473,10 @@ const EGG_PALETTES = {
   paldea: { 1: '#583080', 2: '#9868c8', 3: '#d8c0f0', 4: '#d83830', 9: '#781810', 5: '#f8e070', 6: '#f8a020', 7: '#f8e070' },
 } as const satisfies Record<EggTier, Palette>
 
-const CRACK_COLORS = { common: '#584830', rare: '#584830', ultra: '#f8f0c0', friend: '#803048', haunted: '#78f0a8', kecleon: '#1c4020', kecleonShiny: '#1c4020', fossil: '#583818', found: '#584830', dig: '#4a3420', alola: '#7a3018', galar: '#481028', hisui: '#405068', paldea: '#2c1048' } as const satisfies Record<EggTier, string>
+const CRACK_COLORS = { common: '#584830', rare: '#584830', ultra: '#f8f0c0', friend: '#803048', haunted: '#78f0a8', kecleon: '#1c4020', kecleonShiny: '#1c4020', christmas: '#50101c', fossil: '#583818', found: '#584830', dig: '#4a3420', alola: '#7a3018', galar: '#481028', hisui: '#405068', paldea: '#2c1048' } as const satisfies Record<EggTier, string>
 
 /** The eggs drawn from their own rows instead of `EGG`'s spots. */
-const EGG_ROWS: Partial<Record<EggTier, readonly string[]>> = { kecleon: KECLEON_EGG, kecleonShiny: KECLEON_EGG, ...TRAVEL_EGGS }
+const EGG_ROWS: Partial<Record<EggTier, readonly string[]>> = { kecleon: KECLEON_EGG, kecleonShiny: KECLEON_EGG, christmas: CHRISTMAS_EGG, ...TRAVEL_EGGS }
 
 /** Memoized sprite per key (one per tier and crack stage). */
 const eggCache = canvasCache<string, PixelSprite>()
@@ -727,6 +754,7 @@ const MOVE_ICON_ART: Record<MoveId, () => PixelSprite> = {
   ...LEGENDARY_ICONS_4,
   ...LEGENDARY_ICONS_5,
   ...LEGENDARY_ICONS_6,
+  ...LEGENDARY_ICONS_7,
   ember: () => FX.ember()[0]!,
   fireSpin: () => FX.flame()[0]!,
   waterGun: () => FX.water(),
@@ -806,6 +834,9 @@ const MOVE_ICON_ART: Record<MoveId, () => PixelSprite> = {
   ...ROCKET_KIT_ICONS,
   ...GA_KIT_MA_ICONS,
   ...MEGA_KIT_B_ICONS,
+  ...WINTER_KIT_B_ICONS,
+  ...WINTER_KIT_A_ICONS,
+  ...WINTER_KIT_C_ICONS,
   ...GALLOP_ICONS,
   ...FOSSIL_KIT_ICONS,
   ...SC_KIT_ICONS,

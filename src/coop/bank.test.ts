@@ -5,12 +5,13 @@ import { bank, bankDelta, bankKey, loadBanked, NOTHING_BANKED, type Store } from
 
 const summary = { kills: 10 } as unknown as RunSummary
 
-const payout = (coins: number, steps: number, eggs: number, bonus = 50): CoopPayout => ({
+const payout = (coins: number, steps: number, eggs: number, bonus = 50, presents = 0): CoopPayout => ({
   coins,
   bonus,
   steps,
   eggs: Array.from({ length: eggs }, (_, i) => ({ tier: 'common' as const, steps: steps - i * 10 })),
   summary,
+  presents,
 })
 
 const memoryStore = (): Store & { data: Map<string, string> } => {

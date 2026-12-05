@@ -1,4 +1,6 @@
+import type { DayKey } from '../game/day'
 import type { BiomeId } from './biomes'
+import { CHRISTMAS } from './christmas'
 import type { EnemyId } from './enemies'
 import type { ThemeId } from './music'
 import { ULTRA_BEASTS } from './ultraBeasts'
@@ -16,14 +18,19 @@ import { ULTRA_BEASTS } from './ultraBeasts'
  *   even while it plays something else); the lock names the biome.
  * - `legend`: once any of `ids` is in the Pokédex (seen or caught), or heard.
  * - `heard`: only by hearing it once (a Realm room's or a mini game's own theme, say).
+ * - `season`: an event's track. Open to everyone from `from` to `to` (Brasília
+ *   days, both included) and kept by whoever heard it then, in the game or on
+ *   the radio; on any other day a track never heard isn't listed at all, so
+ *   its name stays unsaid until `from`.
  */
 export type RadioUnlock =
   | { readonly kind: 'open' }
   | { readonly kind: 'biome'; readonly biome: BiomeId }
   | { readonly kind: 'legend'; readonly ids: readonly EnemyId[] }
   | { readonly kind: 'heard' }
+  | { readonly kind: 'season'; readonly from: DayKey; readonly to: DayKey }
 
-export const RADIO_GROUPS = ['menus', 'realm', 'biomes', 'bosses', 'legends'] as const
+export const RADIO_GROUPS = ['menus', 'realm', 'biomes', 'bosses', 'legends', 'christmas'] as const
 
 export type RadioGroup = (typeof RADIO_GROUPS)[number]
 
@@ -32,6 +39,9 @@ export type RadioTrack = { readonly theme: ThemeId; readonly group: RadioGroup; 
 const open = { kind: 'open' } as const
 const biome = (id: BiomeId) => ({ kind: 'biome', biome: id }) as const
 const legend = (...ids: readonly EnemyId[]) => ({ kind: 'legend', ids }) as const
+/** Natal 2026's tracks: from the opening through the grace. The second week's stay unlisted until it opens. */
+const natal = { kind: 'season', from: CHRISTMAS.from, to: CHRISTMAS.grace } as const
+const natalSecondWeek = { kind: 'season', from: CHRISTMAS.phases.secondWeek, to: CHRISTMAS.grace } as const
 
 export const RADIO_TRACKS = [
   { theme: 'menu', group: 'menus', unlock: open },
@@ -77,6 +87,17 @@ export const RADIO_TRACKS = [
   { theme: 'dialga', group: 'legends', unlock: legend('dialga') },
   { theme: 'palkia', group: 'legends', unlock: legend('palkia') },
   { theme: 'ultraSpace', group: 'legends', unlock: legend(...ULTRA_BEASTS) },
+  { theme: 'lobbyChristmas', group: 'christmas', unlock: natal },
+  { theme: 'lobbyChristmasNight', group: 'christmas', unlock: natal },
+  { theme: 'chalet', group: 'christmas', unlock: natal },
+  { theme: 'realmChristmas', group: 'christmas', unlock: natal },
+  { theme: 'natalGames', group: 'christmas', unlock: natal },
+  { theme: 'christmasRun', group: 'christmas', unlock: natal },
+  { theme: 'carolJoy', group: 'christmas', unlock: natal },
+  { theme: 'carolWish', group: 'christmas', unlock: natal },
+  { theme: 'carolTree', group: 'christmas', unlock: natal },
+  { theme: 'carolBells', group: 'christmas', unlock: natal },
+  { theme: 'kyurem', group: 'christmas', unlock: natalSecondWeek },
 ] as const satisfies readonly RadioTrack[]
 
 /** One of the catalog's lines. */

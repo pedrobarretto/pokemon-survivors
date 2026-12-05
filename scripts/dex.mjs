@@ -48,6 +48,8 @@ export const GA_MEGA_FAMILIES_A = [115, 127, 227, 529, 530, 780]
  * Flabébé (the Eternal Flower Floette, `REGIONAL`, and Florges, its branch) and Skrelp.
  */
 export const MEGA_FAMILIES_B = [307, 308, 322, 323, 427, 428, 669, 10061, 671, 690, 691]
+/** Natal 2026's first batch of families (src/data/winterFamiliesA.ts), whole lines: Delibird, Stantler and Wyrdeer, Vanillite's and Eiscue (its Noice Face in `FORMS`). */
+export const WINTER_FAMILIES_A = [225, 234, 899, 582, 583, 584, 875]
 /**
  * The regional forms (src/data/regionalFamilies.ts): the Ovo de Viagem's families by region, whole lines, and the
  * regional evolutions of lines already playable (branches). Regional forms go by PokeAPI's id (`REGIONAL`).
@@ -64,6 +66,10 @@ export const REGIONAL_LINES = [
  * `FORMS`), Minior (its Core colors, `FORMS`), Tyrogue and its three branches, Plusle and Minun.
  */
 export const GA_FAMILIES_HOOK = [664, 665, 666, 774, 236, 106, 107, 237, 311, 312]
+/** Natal 2026's second batch of families (src/data/winterFamiliesB.ts), whole lines: Chingling, Cubchoo, Cetoddle and Bergmite's. */
+export const WINTER_FAMILIES_B = [433, 358, 613, 614, 974, 975, 712, 713]
+/** Natal 2026's Christmas Night family (src/data/winterFamiliesC.ts): Iron Bundle, the community goal's last prize. */
+export const WINTER_FAMILIES_C = [991]
 /** Families that hatch from eggs (src/data/hatchlings.ts), whole lines. Some also roam the horde. */
 export const HATCHLINGS = [
   172, 25, 26, 66, 67, 68, 133, 197, 175, 176, 468, 363, 364, 365, 396, 397, 398, 406, 315, 407, 744, 745, 736, 737, 738, // common
@@ -97,6 +103,9 @@ export const HATCHLINGS = [
   // The Safári and Game Corner wave's families (src/data/scFamilies.ts): the Celadon prizes, both Nidoran lines and Cleffa's, and Phione
   29, 30, 31, 32, 33, 34, 173, 35, 36, 489,
   ...GA_FAMILIES_HOOK,
+  ...WINTER_FAMILIES_B,
+  ...WINTER_FAMILIES_A,
+  ...WINTER_FAMILIES_C,
 ]
 export const HORDE = Object.values(roster).map((s) => s.dex)
 /** Horde species with a behavior trait (`src/data/enemies.ts`), plus Nidoqueen's summons. */
@@ -107,8 +116,8 @@ export const BOSSES = [95, 143, 144, 145, 146, 243, 244, 245, 377, 378, 379, 150
 export const CRITTERS = [52, 175]
 /** Rift legendaries (src/data/rifts.ts), which can also roll shiny. */
 export const RIFT_LEGENDS = [249, 250, 382, 383, 384, 483, 380, 381, 386]
-/** The Noite das Bruxas' event rift (src/data/rifts.ts): Darkrai, which can roll shiny. */
-export const EVENT_LEGENDS = [491]
+/** The event rifts (src/data/rifts.ts), which can roll shiny: the Noite das Bruxas' Darkrai and Natal's Kyurem (its base form only). */
+export const EVENT_LEGENDS = [491, 646]
 /** Cresselia, whose Lunar Wing breaks Darkrai's nightmare at its capture (a cameo, never fought). */
 export const CAMEOS = [488]
 /** The Festival das Lanternas' last prize (`FESTIVAL_LEGENDS` in src/data/legends.ts): Cresselia, playable in Legend mode, shiny through a shiny pick. */
@@ -127,6 +136,12 @@ export const COMPANIONS = [710]
  * wave bosses, they never roll shiny (the ones the horde has come with its shinies).
  */
 export const HALLOWEEN_BOSSES = [778, 354, 302, 426, 429, 229, 94, 609, 711, 709, 430, 477]
+/**
+ * Natal 2026's bosses that no other list brings (src/data/winterBosses.ts): Iron Bundle, the Christmas Night's guest.
+ * The ten winter bosses and Delibird Noel are species the horde or a family already has. Like the wave bosses, it never
+ * rolls shiny (its playable family, WAV-266, lists the species on its own for that).
+ */
+export const CHRISTMAS_BOSSES = [991]
 /** The lobby's shopkeepers (render/plaza.ts): Kecleon (and its purple brother, recolored from the same sheets), Leavanny, the Boutique's tailor, and Bibarel, the carpentry's carpenter. */
 export const SHOPKEEPERS = [352, 542, 400]
 /**
@@ -167,7 +182,7 @@ export const SAFARI_LEGENDS = [490]
 export const MYTHICAL_LEGENDS = [719, 807, 1017]
 /** The Ruínas da Decisão's Regis (Regieleki, Regidrago) and the Forces of Nature (Tornadus, Thundurus, Landorus, Enamorus), src/data/forces.ts. */
 export const RUINS_FORCES = [894, 895, 641, 642, 645, 905]
-export const DEX = [...new Set([...STARTERS, ...HATCHLINGS, ...ROCKET_FAMILIES, ...ROCKET_CAST, ...HORDE, ...TRAITS, ...BOSSES, ...CRITTERS, ...RIFT_LEGENDS, ...EVENT_LEGENDS, ...CAMEOS, ...FESTIVAL_LEGENDS, ...REAPER, ...PLACE_BOSSES, ...HIDDEN_DWELLERS, ...COMPANIONS, ...HALLOWEEN_BOSSES, ...SHOPKEEPERS, ...TERA_LEGENDS, ...ULTRA_BEASTS, ...LEGEND_PATHS, ...QUEST_LEGENDS, ...CAFE_CARDS, ...SAFARI_LEGENDS, ...MYTHICAL_LEGENDS, ...RUINS_FORCES])]
+export const DEX = [...new Set([...STARTERS, ...HATCHLINGS, ...ROCKET_FAMILIES, ...ROCKET_CAST, ...HORDE, ...TRAITS, ...BOSSES, ...CRITTERS, ...RIFT_LEGENDS, ...EVENT_LEGENDS, ...CAMEOS, ...FESTIVAL_LEGENDS, ...REAPER, ...PLACE_BOSSES, ...HIDDEN_DWELLERS, ...COMPANIONS, ...HALLOWEEN_BOSSES, ...CHRISTMAS_BOSSES, ...SHOPKEEPERS, ...TERA_LEGENDS, ...ULTRA_BEASTS, ...LEGEND_PATHS, ...QUEST_LEGENDS, ...CAFE_CARDS, ...SAFARI_LEGENDS, ...MYTHICAL_LEGENDS, ...RUINS_FORCES])]
 /**
  * The Arena's emotes (`emote` in src/data/arenaEffects.ts, `EMOTE_ANIMS` there too): extra SpriteCollab
  * animations, only for the species the Arena plays (the starters' lines) and only their front row
@@ -212,6 +227,7 @@ export const FORMS = {
   778: { busted: '0001' }, // Mimikyu's broken Disguise
   877: { hangry: '0001' }, // Morpeko's Hunger Switch
   964: { hero: '0001' }, // Palafin's Hero Forme
+  875: { noice: '0001' }, // Eiscue's Noice Face (src/data/winterFamiliesA.ts): the Ice Face shattered
   // Mega Evolutions (src/data/megas.ts). Only these Megas have sprites on SpriteCollab so far; the
   // others wear their final stage's sprite until theirs land there (then add the form id here).
   6: { megaX: '0001' },

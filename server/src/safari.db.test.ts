@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { HATCHLING_IDS, type HatchlingId } from '../../src/data/hatchlings'
-import { CONTEST_POOL, HABITAT_REWARDS, SAFARI_HABITAT_IDS, SAFARI_ONLY, dexRewardKey, habitatResidents } from '../../src/data/safari'
+import { CONTEST_POOL, HABITAT_REWARDS, SAFARI_HABITAT_IDS, SAFARI_ONLY, dexRewardKey, habitatResidents, markLacking, poolAt } from '../../src/data/safari'
 import { addDays, brasiliaDay, weekStart } from '../../src/game/day'
 import type { SafariSession } from '../../src/net/realmApi'
-import { SAFARI, habitatOfWeek } from '../../src/realm/games/safari.rules'
+import { SAFARI, habitatOfWeek, shareOf } from '../../src/realm/games/safari.rules'
 import type { Sql } from './db'
 import { applyDeeds } from './realmDeeds'
 import { safariStore } from './safari'
@@ -250,7 +250,7 @@ describe.skipIf(!url)('Zona Safári (Postgres)', () => {
   })
 
   it('fills the habitat’s Pokédex, and a full one sends its egg and rewards once', async () => {
-    const residents = habitatResidents(habitat).map((e) => e.family)
+    const residents = habitatResidents(habitat, brasiliaDay(now())).map((e) => e.family)
     const { session } = await started()
     const [first] = await hiding(session.id)
     const rest = residents.filter((f) => f !== first!.family)
@@ -285,6 +285,48 @@ describe.skipIf(!url)('Zona Safári (Postgres)', () => {
     // A second read sends nothing more.
     await safari.state('u_ash')
     expect((await sql<{ n: number }[]>`select count(*)::int as n from gifts where user_id = 'u_ash'`)[0]!.n).toBe(1 + HABITAT_REWARDS.cove.length)
+  })
+
+  it('brings Natal’s winter visitors by its own day: every habitat holds them, and a catch counts only in the cove’s Pokédex', async () => {
+    // The event's four weeks bring each habitat once.
+    const days = ['2026-12-12', '2026-12-15', '2026-12-22', '2026-12-29']
+    for (const at of ['meadow', 'cove'] as const) {
+      await sql`truncate safari_sessions, safari_dex, gifts`
+      const day = days.find((d) => habitatOfWeek(weekStart(d), SAFARI_HABITAT_IDS) === at)!
+      const natal = safariStore(sql, { closed: async () => false, earn: async () => {}, now: () => new Date(`${day}T15:00:00Z`), dice })
+      expect((await natal.state('u_ash'))!.day).toBe(day)
+      // The roll that lands on Cubchoo, at the shares the board shows for this pool (Squirtle's Water weighed in).
+      const shares = shareOf(markLacking(poolAt(at, 'day', weekStart(day), day), () => true), ['water'])
+      const i = shares.findIndex((e) => e.family === 'cubchoo')
+      expect(shares[i]).toMatchObject({ rarity: 'common' })
+      rolls = [shares.slice(0, i).reduce((sum, e) => sum + e.share, 0) + shares[i]!.share / 2]
+      after = 0.5
+      const got = await natal.start('u_ash', body())
+      if (!got.ok) throw new Error(got.error)
+      expect(got.session.day).toBe(day)
+      expect((await hiding(got.session.id))[0]!.family).toBe('cubchoo')
+      const met = await natal.act('u_ash', got.session.id, 0, { kind: 'grass' })
+      after = 0
+      const caught = await natal.act('u_ash', got.session.id, 1, { kind: 'ball' })
+      if (!met.ok || !caught.ok) throw new Error('refused')
+      expect(caught.acted.turn).toMatchObject({ kind: 'ball', family: 'cubchoo', caught: true })
+      expect(caught.acted.gift?.content).toEqual({ kind: 'family', family: 'cubchoo' })
+      expect((await natal.state('u_ash'))!.dex[at]).toEqual(at === 'cove' ? ['cubchoo'] : [])
+    }
+  })
+
+  it('keeps the winter families out before Natal opens, and in the cove alone after its grace', async () => {
+    const all = Object.fromEntries(HATCHLING_IDS.filter((id) => id !== 'bergmite' && id !== 'phione').map((id) => [id, { shiny: false }]))
+    await sql`insert into safari_progress (user_id, dry) values ('u_ash', ${SAFARI.guarantee})`
+    await setSave({ hatched: all })
+    // Before the opening Bergmite isn't the Safari's to give: nothing is left for the guarantee.
+    expect((await safari.state('u_ash'))!.sure).toBe(false)
+    const later = safariStore(sql, { closed: async () => false, earn: async () => {}, now: () => new Date('2027-02-10T15:00:00Z'), dice })
+    expect((await later.state('u_ash'))!.sure).toBe(true)
+    const got = await later.start('u_ash', body())
+    if (!got.ok) throw new Error(got.error)
+    // At home it's an exclusive: the guarantee brings it whatever the week's habitat.
+    expect((await hiding(got.session.id))[0]).toEqual({ family: 'bergmite', sure: true })
   })
 
   it('brings Phione only to an account that owns Manaphy', async () => {

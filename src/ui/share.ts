@@ -19,7 +19,8 @@ import type { RankOutcome } from '../ranking'
 import { titleMark, type CardStyle } from '../render/cosmetics'
 import { sparkleIcon } from '../render/art'
 import { gameUrl } from '../ranking'
-import { gameDex, pokedex } from '../site/pokedex'
+import { pokedex } from '../site/pokedex'
+import { todayDex } from './dexToday'
 import { t } from '../i18n'
 import { h, later } from './dom'
 import { boxSpecies, caughtShinies } from './pcBox'
@@ -124,7 +125,7 @@ export const runShare = (g: Game, _dexBase: Pokedex, place: Promise<ChallengePla
 
 /** What a Trainer Card counts, from a save: the Pokédex (caught and seen of every species), the shinies caught and the medals per tier. */
 export const trainerTotals = (save: Save) => {
-  const species = gameDex()
+  const species = todayDex()
   return {
     species,
     counts: dexCounts(save.dex, species.map((e) => e.dex)),

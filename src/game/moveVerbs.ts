@@ -33,6 +33,10 @@ type Cast = (g: Game, s: CastStats, owned: OwnedMove) => void
 export type MoveSound =
   | 'explosion' | 'solarCharge' | 'solarBeam' | 'focusReady' | 'focusPunch' | 'futureSight' | 'bone' | 'stealthRock'
   | 'uTurn' | 'dragonTail' | 'sheerCold' | 'roost' | 'brine' | 'electroBall' | 'suckerPunch'
+  /** Delibird's sack emptying (`winterKitASystem.ts`). */
+  | 'jingle'
+  /** Iron Bundle's Quark Drive igniting (`winterKitCSystem.ts`). */
+  | 'quarkDrive'
 
 const sound = (g: Game, s: MoveSound) => g.events.push({ kind: 'moveSound', sound: s })
 

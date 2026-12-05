@@ -191,7 +191,7 @@ const oval = (x: number, y: number, rx: number, ry: number): Shape => ({ kind: '
  * hung with pennants, its swirl warm) and the Arena's on the east (slate, a
  * blue swirl, the trophy on top), a matching pair on round daises, two
  * blossoming flower beds and benches on the south, the café on the north (its door is the café's; its own tables, chalkboard and plants
- * stand out front) with the town's board beside it, and
+ * stand out front), the town's board on the north-west (the lot between them is left free: Natal's chalet goes up there, `render/natalSite.ts`), and
  * dirt paths out west (the trail) and east (the pier), where the curb opens.
  */
 const PLAZA: RoomLayout = {
@@ -205,7 +205,7 @@ const PLAZA: RoomLayout = {
   ],
   props: [
     { art: 'cafe', x: 333, y: 124 },
-    { art: 'board', x: 196, y: 112 },
+    { art: 'board', x: 104, y: 114 },
     { art: 'gameCorner', x: 470, y: 122 },
     { art: 'portalCoop', x: 150, y: 236 },
     { art: 'portalArena', x: 490, y: 236 },
@@ -222,7 +222,6 @@ const PLAZA: RoomLayout = {
     { art: 'signpost', x: 612, y: 236, flip: true },
     { art: 'tree2', x: 40, y: 104 },
     { art: 'tree0', x: 92, y: 64 },
-    { art: 'bush', x: 128, y: 120 },
     { art: 'tree1', x: 600, y: 104 },
     { art: 'tree0', x: 560, y: 58 },
     { art: 'tree1', x: 44, y: 400 },
@@ -463,4 +462,7 @@ const GAME_CORNER: RoomLayout = {
   ],
 }
 
-export const TOWN_LAYOUT = { plaza: PLAZA, pier: PIER, cafe: CAFE, trail: TRAIL, arcade: ARCADE, gameCorner: GAME_CORNER } as const satisfies Record<TownRoomId, RoomLayout>
+/** Natal 2026's Chalé do Delibird paints itself (`render/chaletArt.ts`, from `CHALET_FLOOR`): nothing of it is laid out here. */
+const CHALET: RoomLayout = { indoor: true, ground: [], props: [] }
+
+export const TOWN_LAYOUT = { plaza: PLAZA, pier: PIER, cafe: CAFE, trail: TRAIL, arcade: ARCADE, gameCorner: GAME_CORNER, chalet: CHALET } as const satisfies Record<TownRoomId, RoomLayout>

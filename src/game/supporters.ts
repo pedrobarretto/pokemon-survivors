@@ -1,5 +1,5 @@
 import { TITLE_IDS, type TitleId } from '../data/achievements'
-import { isSpecialCompanion, SPECIAL_COMPANION_IDS, SPECIAL_COMPANIONS, type SpecialCompanionId } from '../data/companions'
+import { isSpecialCompanion, SPECIAL_COMPANION_IDS, SPECIAL_COMPANIONS, type CompanionSparkles, type SpecialCompanionId } from '../data/companions'
 import { PLAYABLE, type PlayableId } from '../data/hatchlings'
 import { isLegend } from '../data/legends'
 import { isCaptured } from './capture'
@@ -151,13 +151,21 @@ export type CompanionId = PlayableId | SpecialCompanionId
 /** A Pokémon that walks after the player in runs, only drawn (it never touches the simulation). */
 export type Companion = { id: CompanionId; shiny: boolean }
 
+/** The playable family (or legend) `id` is, or null for a companion only a gift brings (Pumpkaboo). Snom is both. */
+const familyOf = (id: CompanionId): PlayableId | null => (isPlayable(id) ? id : null)
+
+/** Whether the save got `id` as a gift-only companion (`save.companions`). */
+export const giftedCompanion = (save: Save, id: CompanionId) => isSpecialCompanion(id) && save.companions.includes(id)
+
 /**
  * Whether an account of `tier` may take `id` along shiny: a playable family
- * (or a captured legend) the save owns shiny, or a gift-only one shiny for
- * its tier (`SPECIAL_COMPANIONS`, Gold and up).
+ * (or a captured legend) the save owns shiny, or a gift-only one the save
+ * got, shiny for its tier (`SPECIAL_COMPANIONS`, Gold and up).
  */
 export const walksShiny = (save: Save, id: CompanionId, tier: SupporterTier | null) => {
-  if (!isSpecialCompanion(id)) return ownsShiny(save, id)
+  const family = familyOf(id)
+  if (family && ownsShiny(save, family)) return true
+  if (!isSpecialCompanion(id) || !giftedCompanion(save, id)) return false
   const def: { shiny?: 'gold' } = SPECIAL_COMPANIONS[id]
   return def.shiny === 'gold' && atLeast(tier, 'gold')
 }
@@ -171,16 +179,21 @@ export const walksShiny = (save: Save, id: CompanionId, tier: SupporterTier | nu
  */
 export const canWalkWith = (save: Save, c: Companion, tier: SupporterTier | null) => {
   if (tier === null) return false
-  const owned = isSpecialCompanion(c.id)
-    ? save.companions.includes(c.id)
-    : isLegend(c.id)
-      ? tier === 'diamond' && isCaptured(save.legends, c.id)
-      : isUnlocked(save.hatched, c.id)
+  const family = familyOf(c.id)
+  const owned =
+    giftedCompanion(save, c.id) || (family !== null && (isLegend(family) ? tier === 'diamond' && isCaptured(save.legends, family) : isUnlocked(save.hatched, family)))
   return owned && (!c.shiny || walksShiny(save, c.id, tier))
 }
 
-/** The name and dex a companion walks as (a playable family's first stage, or the gift-only one's), and the sparkles it leaves. */
-export const companionForm = (id: CompanionId): { name: string; dex: number; sparkles?: 'candy' } => (isSpecialCompanion(id) ? SPECIAL_COMPANIONS[id] : PLAYABLE[id].line[0])
+/** The name and dex a companion walks as (a playable family's first stage, or the gift-only one's). */
+export const companionForm = (id: CompanionId): { name: string; dex: number } => (isSpecialCompanion(id) ? SPECIAL_COMPANIONS[id] : PLAYABLE[id].line[0])
+
+/** The sparkles the save's companion `id` leaves as it walks: a gift-only one's, only once the gift landed. */
+export const companionSparkles = (save: Save, id: CompanionId): CompanionSparkles | null => {
+  if (!isSpecialCompanion(id) || !giftedCompanion(save, id)) return null
+  const def: { sparkles?: CompanionSparkles } = SPECIAL_COMPANIONS[id]
+  return def.sparkles ?? null
+}
 
 /** The save's gift-only companions: known ids, once each. */
 export const parseCompanions = (v: unknown): SpecialCompanionId[] => (Array.isArray(v) ? SPECIAL_COMPANION_IDS.filter((id) => v.includes(id)) : [])
@@ -204,7 +217,8 @@ export type DonationStatus = { paid: boolean; handle: string | null; code: strin
  * or is older than it) and the tier of the linked Patreon's active pledge
  * (`pledge`, null without one: what brings gems each month, `GEM_PATREON`)
  * and when its last paid charge landed (`charged`, null for none): gems come
- * with each monthly charge, on the patron's own billing day.
+ * with each monthly charge, on the patron's own billing day. `snow`: they
+ * earned Natal 2026's snowflake seal (`game/christmasSupport.ts`).
  */
 export type SupporterStatus = {
   tier: SupporterTier | null
@@ -216,6 +230,7 @@ export type SupporterStatus = {
   patreon: boolean | null
   pledge: SupporterTier | null
   charged: string | null
+  snow: boolean
 }
 
 /**
@@ -264,6 +279,7 @@ export const parseSupporterStatus = (v: unknown): SupporterStatus | null =>
         patreon: typeof v.patreon === 'boolean' ? v.patreon : null,
         pledge: parseTier(v.pledge),
         charged: isoOrNull(v.charged),
+        snow: v.snow === true,
       }
     : null
 

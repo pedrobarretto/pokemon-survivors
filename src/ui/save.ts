@@ -6,10 +6,11 @@ import type { TitleId } from '../data/achievements'
 import type { EnemyId } from '../data/enemies'
 import { mergeAttempts, parseAttempt, type Attempt } from '../game/attempt'
 import { dailyChallenge } from '../game/challenge'
-import { brasiliaDay } from '../game/day'
+import { brasiliaDay, type DayKey } from '../game/day'
 import { vitrineOf } from '../game/shop'
 import { outbreakAt } from '../game/outbreak'
 import { isHalloweenDay } from '../game/halloween'
+import { christmasAt, christmasStanding, type ChristmasStanding } from '../game/christmas'
 import { depositEggs, type Egg } from '../game/eggs'
 import { walkShadows } from '../game/shadow'
 import { parseSave, recordHatch, recordRun, type Save } from '../game/meta'
@@ -75,12 +76,16 @@ let clockOffset = 0
 /** `halloweenToday`'s answer and the minute it was worked out for. */
 let haunted = { minute: -1, on: false }
 
+/** `natalToday`'s answer and the minute it was worked out for. */
+let natal: { minute: number; standing: ChristmasStanding } = { minute: -1, standing: 'before' }
+
 /** The date missions are drawn for: the local clock, unless the dev console moved it. */
 export const today = () => new Date(Date.now() + clockOffset)
 
 export const setToday = (date: Date | null) => {
   clockOffset = date ? date.getTime() - Date.now() : 0
   haunted = { minute: -1, on: false }
+  natal = { minute: -1, standing: 'before' }
 }
 
 /** Dev-only outbreak held instead of the day's (`ps.outbreak`). */
@@ -119,6 +124,27 @@ export const halloweenToday = (dealt: boolean | null = null) => {
   const minute = Math.floor(now.getTime() / 60_000)
   if (haunted.minute !== minute) haunted = { minute, on: isHalloweenDay(brasiliaDay(now)) }
   return haunted.on
+}
+
+/**
+ * The Christmas run a run starting now plays (`christmasAt`): today's Brasília
+ * day on an event day of the missions' clock, else null. A ranked run passes
+ * what the API dealt with its ticket (`dealt`: the day, or false outside the
+ * event), which a wrong device clock can't move, unless the dev console moved
+ * the clock (`ps.natal`).
+ */
+export const christmasRunToday = (dealt: DayKey | false | null = null): DayKey | null => (dealt !== null && clockOffset === 0 ? dealt || null : christmasAt(today()))
+
+/**
+ * Where today (Brasília, on the missions' clock) stands to Natal 2026
+ * (`game/christmas.ts`): the lobby's countdown, the event, its grace. Asked
+ * every frame (the meadow's snow), so it's worked out once a minute.
+ */
+export const natalToday = () => {
+  const now = today()
+  const minute = Math.floor(now.getTime() / 60_000)
+  if (natal.minute !== minute) natal = { minute, standing: christmasStanding(brasiliaDay(now)) }
+  return natal.standing
 }
 
 /** Today's Desafio do dia (Brasília day, on the missions' clock). */

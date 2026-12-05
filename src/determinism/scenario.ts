@@ -7,12 +7,15 @@ import { SEASON_ONE_KITS } from '../data/seasonOneKits'
 import { GA_FAMILIES_B } from '../data/gaFamiliesB'
 import { GA_FOSSILS } from '../data/gaFossils'
 import { MEGA_FAMILIES_B } from '../data/megaFamiliesB'
+import { WINTER_FAMILIES_B } from '../data/winterFamiliesB'
 import { GA_FAMILIES_A } from '../data/gaFamiliesA'
 import { GA_MEGA_FAMILIES_A } from '../data/gaMegaFamiliesA'
 import { REGIONAL_FAMILIES } from '../data/regionalFamilies'
 import { ROCKET_FAMILIES } from '../data/rocketFamilies'
 import { SC_FAMILIES } from '../data/scFamilies'
 import { GA_FAMILIES_HOOK } from '../data/gaFamiliesHook'
+import { WINTER_FAMILIES_A } from '../data/winterFamiliesA'
+import { WINTER_FAMILIES_C } from '../data/winterFamiliesC'
 import { continueEndless } from '../game/endlessSystem'
 import { banishOffer, chooseOffer, rerollOffers, skipLevelUp, step } from '../game/game'
 import { UPGRADE_IDS, UPGRADES, type Ranks } from '../game/meta'
@@ -42,7 +45,7 @@ export type Scenario = {
   starter: PlayableId
   difficulty: Difficulty
   maxRanks: boolean
-} & Partial<Pick<ReplayStart, 'halloween' | 'bag' | 'tms' | 'evo' | 'caps' | 'wild' | 'ruins'>>
+} & Partial<Pick<ReplayStart, 'halloween' | 'christmas' | 'bag' | 'tms' | 'evo' | 'caps' | 'wild' | 'ruins'>>
 
 const FULL_RANKS = Object.fromEntries(UPGRADE_IDS.map((id) => [id, UPGRADES[id].maxRank])) as Ranks
 const NO_RANKS_SET = Object.fromEntries(UPGRADE_IDS.map((id) => [id, 0])) as Ranks
@@ -56,6 +59,7 @@ export const scenarioStart = (s: Scenario): ReplayStart => ({
   luckyEgg: true,
   outbreak: null,
   halloween: s.halloween ?? false,
+  ...(s.christmas ? { christmas: s.christmas } : {}),
   bag: s.bag ?? ['lure', 'incense'],
   ...(s.tms ? { tms: s.tms } : {}),
   ...(s.evo ? { evo: s.evo } : {}),
@@ -175,7 +179,7 @@ export const tickScenario = (d: Driver) => {
  * stay out so the draw keeps its picks; each
  * event legend plays in the harness's own runs (`harness.ts`).
  */
-const PLAYS: readonly PlayableId[] = [...PLAYABLE_IDS.filter((id) => !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in REGIONAL_FAMILIES) && !(id in ROCKET_FAMILIES) && !(id in GA_FOSSILS) && !(id in GA_MEGA_FAMILIES_A) && !(id in MEGA_FAMILIES_B) && !(id in SC_FAMILIES) && !(id in GA_FAMILIES_HOOK)), ...REGULAR_LEGENDS]
+const PLAYS: readonly PlayableId[] = [...PLAYABLE_IDS.filter((id) => !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in REGIONAL_FAMILIES) && !(id in ROCKET_FAMILIES) && !(id in GA_FOSSILS) && !(id in GA_MEGA_FAMILIES_A) && !(id in MEGA_FAMILIES_B) && !(id in SC_FAMILIES) && !(id in GA_FAMILIES_HOOK) && !(id in WINTER_FAMILIES_B) && !(id in WINTER_FAMILIES_A) && !(id in WINTER_FAMILIES_C)), ...REGULAR_LEGENDS]
 
 /** What a save brings along, by turns: nothing but the usual Lure and Incense, a full Bag, armed shop TMs and Bottle Caps, evolution items, an Everstone. */
 const SAVES: ReadonlyArray<Partial<Scenario>> = [
