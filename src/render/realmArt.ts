@@ -793,10 +793,11 @@ const resolve = (p: Prop, exterior: BaseExterior): { art: TownArt; x: number } =
 
 /**
  * Where each of a room's standing pieces draws now, as `townPieces` puts it:
- * its art (the winter's twin while that's up), the image's top-left (world px),
- * whether it's mirrored, and its feet (`mid`, `foot`). For layers that read a piece's own pixels: the
- * night's lit windows (`render/realmNatalNight.ts`). `townArtCount` tells such
- * a layer when the answer may have changed.
+ * its art (the winter's twin while that's up), the image's top-left (world
+ * px), whether it's mirrored, and its feet (`mid`, `foot`). For layers that
+ * read a piece's own pixels: the night's lit windows
+ * (`render/realmNatalNight.ts`). `townArtCount` tells such a layer when the
+ * answer may have changed.
  */
 export const townArtPlaced = (room: TownRoomId, exterior: BaseExterior = 'cave') =>
   TOWN_LAYOUT[room].props.flatMap((p) => {
