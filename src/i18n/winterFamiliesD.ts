@@ -102,7 +102,7 @@ const pt = wordsOf(
   {
     blurbs: {
       bonsly:
-        'Parado, o Bonsly cai no choro (Fake Tears) e os inimigos em volta levam mais dano. O Sudowoodo finge que é árvore: parado, ninguém o acha nem o machuca, e ao se mexer ele acerta todos em volta, mais forte quanto mais tempo ficou na pose.',
+        'Parado, o Bonsly solta Fake Tears e os inimigos perto levam mais dano. O Sudowoodo finge que é árvore: parado, ninguém o acha nem o fere; ao se mexer, golpeia todos em volta.',
     },
     moves: {
       rockThrow: 'Arremessa pedras para o alto, que caem nos inimigos mais próximos e acertam quem está em volta.',
@@ -130,7 +130,7 @@ const en = wordsOf(
   {
     blurbs: {
       bonsly:
-        'Standing still, Bonsly bursts into Fake Tears and the foes around take more damage. Sudowoodo pretends to be a tree: standing still, nobody finds it or hurts it, and the moment it moves it whacks everyone around, harder the longer it held the pose.',
+        'Standing still, Bonsly cries Fake Tears and foes nearby take more damage. Sudowoodo pretends to be a tree: still, nobody finds or hurts it; when it moves, it whacks everyone around.',
     },
     moves: {
       rockThrow: 'Lobs rocks high into the air that land on the nearest foes and hit whoever stands around.',
@@ -158,7 +158,7 @@ const es = wordsOf(
   {
     blurbs: {
       bonsly:
-        'Quieto, Bonsly rompe a llorar (Fake Tears) y los enemigos cercanos reciben más daño. Sudowoodo finge ser un árbol: quieto, nadie lo encuentra ni lo hiere, y al moverse golpea a todos los de alrededor, más fuerte cuanto más tiempo mantuvo la pose.',
+        'Quieto, Bonsly llora Fake Tears y los enemigos cercanos reciben más daño. Sudowoodo finge ser un árbol: quieto, nadie lo encuentra ni lo hiere; al moverse, golpea a todos alrededor.',
     },
     moves: {
       rockThrow: 'Lanza rocas a lo alto, que caen sobre los enemigos más cercanos y golpean a quien esté alrededor.',
@@ -186,7 +186,7 @@ const fr = wordsOf(
   {
     blurbs: {
       bonsly:
-        'Immobile, Bonsly fond en larmes (Fake Tears) et les ennemis autour subissent plus de dégâts. Sudowoodo fait semblant d’être un arbre : immobile, personne ne le trouve ni ne le blesse, et dès qu’il bouge il frappe tout le monde autour, plus fort s’il a tenu la pose longtemps.',
+        'Immobile, Bonsly verse des Fake Tears et les ennemis proches subissent plus de dégâts. Sudowoodo fait l’arbre : immobile, personne ne le trouve ni ne le blesse ; dès qu’il bouge, il frappe tout autour.',
     },
     moves: {
       rockThrow: 'Lance des rochers en l’air, qui retombent sur les ennemis les plus proches et frappent ceux qui se trouvent autour.',
@@ -213,7 +213,8 @@ const zh = wordsOf(
   },
   {
     blurbs: {
-      bonsly: '站著不動時，Bonsly會假哭（Fake Tears），周圍的敵人受到的傷害增加。Sudowoodo會假裝成樹：站著不動時，敵人找不到牠也傷不了牠；一動起來就痛擊周圍所有敵人，擺姿勢越久打得越重。',
+      bonsly:
+        '站著不動時，Bonsly會假哭（Fake Tears），附近的敵人受到更多傷害。Sudowoodo會假裝成樹：不動時敵人找不到也傷不了牠，一動就痛擊周圍的敵人。',
     },
     moves: {
       rockThrow: '把岩石高高拋起，砸向最近的敵人，並波及周圍的敵人。',
