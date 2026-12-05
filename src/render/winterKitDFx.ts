@@ -83,20 +83,23 @@ const drawTears = (ctx: Ctx, a: Attack, t: number) => {
   const k = clamp01(a.age / a.ttl)
   const fade = fadeOut(a, 0.25)
   const y = a.y + 6
-  ctx.globalAlpha = fade * 0.22 * (1 - k)
+  ctx.globalAlpha = fade * 0.26 * (1 - k)
   blitEllipse(ctx, Math.round(r), Math.round(r * SQUASH), '#b8e8ff', a.x, y)
-  ctx.globalAlpha = fade * 0.9
-  dashedRing(ctx, a.x, y, r, a.id + Math.floor(t * 14), ['#ffffff', '#58b8f8'], 0.7, SQUASH)
-  ctx.globalAlpha = fade * 0.6
-  dashedRing(ctx, a.x, y, Math.max(1, r - 4), a.id + 2 + Math.floor(t * 14), ['#b8e8ff', '#2870c8'], 0.5, SQUASH)
+  // The sob spreading: a deep edge ahead of a white crest, so it reads on grass and on snow.
+  ctx.globalAlpha = fade * 0.8
+  dashedRing(ctx, a.x, y, r + 1, a.id + 4, ['#2870c8', '#58b8f8'], 1, SQUASH)
+  ctx.globalAlpha = fade
+  dashedRing(ctx, a.x, y, r, a.id + Math.floor(t * 14), ['#ffffff', '#e0f6ff'], 1, SQUASH)
+  ctx.globalAlpha = fade * 0.7
+  dashedRing(ctx, a.x, y, Math.max(1, r - 3), a.id + 2 + Math.floor(t * 14), ['#b8e8ff', '#58b8f8'], 0.6, SQUASH)
   ctx.globalAlpha = fade
   // The fountains: drops leaving the eyes one after another, up and out to each side.
   const drops = detail.lean ? 4 : 8
   for (const side of [-1, 1] as const) {
     for (let i = 0; i < drops; i++) {
       const q = (a.age * 2.6 + i / drops) % 1
-      const x = a.x + side * (3 + q * 17)
-      const top = a.y - 8 - Math.sin(q * Math.PI) * 13 + q * 14
+      const x = a.x + side * (4 + q * 16)
+      const top = a.y - 3 - Math.sin(q * Math.PI) * 12 + q * 10
       if (i % 3 === 0) blitCentered(ctx, WINTER_D_FX.tear(), x, top)
       else blitCentered(ctx, WINTER_D_FX.drop(), x, top)
     }
@@ -203,10 +206,14 @@ export const drawWinterDGround = (ctx: Ctx, g: Game, t: number) => {
   const charge = poseCharge(kit.posed)
   const full = surpriseFull(kit.posed)
   const r = WINTER_KIT_D.pose.r * p.stats.area
-  ctx.globalAlpha = 0.1 + 0.14 * charge
-  blitEllipse(ctx, Math.round(r * charge), Math.round(r * charge * SQUASH), full ? '#fff0a0' : '#a8e870', p.x, p.y)
-  ctx.globalAlpha = full ? 0.8 : 0.45
-  dashedRing(ctx, p.x, p.y, r, Math.floor(t * (full ? 12 : 5)), full ? ['#ffffff', '#ffe070'] : ['#a8e870', '#58b838'], full ? 0.7 : 0.4, SQUASH)
+  // The wind-up: a pale pool growing out to the reach.
+  ctx.globalAlpha = 0.16 + 0.12 * charge
+  blitEllipse(ctx, Math.round(r * (0.25 + 0.75 * charge)), Math.round(r * (0.25 + 0.75 * charge) * SQUASH), full ? '#fff0a0' : '#f4ffd8', p.x, p.y)
+  // The reach itself: a dark edge under a bright dashed ring, so it reads on grass, sand and snow alike.
+  ctx.globalAlpha = 0.45
+  dashedRing(ctx, p.x, p.y + 1, r, Math.floor(t * (full ? 12 : 5)), ['#143a18'], full ? 0.8 : 0.5, SQUASH)
+  ctx.globalAlpha = full ? 0.95 : 0.75
+  dashedRing(ctx, p.x, p.y, r, Math.floor(t * (full ? 12 : 5)), full ? ['#ffffff', '#ffe070'] : ['#ffffff', '#d8f0a8'], full ? 0.8 : 0.5, SQUASH)
   ctx.globalAlpha = 1
 }
 
