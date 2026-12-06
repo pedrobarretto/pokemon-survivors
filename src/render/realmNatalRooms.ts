@@ -816,9 +816,14 @@ const CORNER_LIGHTS: readonly RoomLight[] = [
 
 const LIGHTS: Record<Indoors, () => readonly RoomLight[]> = { cafe: cafeLights, arcade: arcadeLights, gameCorner: gameCornerLights }
 
-/** The night's tint indoors (multiplied): the lamps are low, so what's lit stands out. Lighter than the town's outdoors. */
-const DUSK = '#aaa4d6'
-const EVE = '#a09ad0'
+/**
+ * The night's tint indoors (multiplied): the lamps are low, so what's lit stands out. Warm, never the lilac of the
+ * town's night outdoors: a room at night is lit by its fire, candles and bulbs. Amber by the café's hearth, a rosier
+ * amber at the Game Corner (gold and crimson, its machines still purple) and a near-neutral dark at the arcade, whose
+ * navy carpet and neon a real amber turns to mud. One tone a room, the device's night and the Christmas Night alike;
+ * about as light as each other, and lighter than the town's outdoors.
+ */
+const DUSK: Record<Indoors, string> = { cafe: '#cc9a6c', arcade: '#c8aeae', gameCorner: '#d4a288' }
 
 /** The device's night inside a room: the room dims and each of its lights adds its pool back. */
 const drawNightfall = (ctx: Ctx, room: Indoors, camX: number, camY: number) => {
@@ -828,7 +833,7 @@ const drawNightfall = (ctx: Ctx, room: Indoors, camX: number, camY: number) => {
   ctx.rect(-camX, -camY, w, h)
   ctx.clip()
   ctx.globalCompositeOperation = 'multiply'
-  ctx.fillStyle = realmWinter.eve ? EVE : DUSK
+  ctx.fillStyle = DUSK[room]
   ctx.fillRect(-camX, -camY, w, h)
   ctx.globalCompositeOperation = 'lighter'
   for (const l of LIGHTS[room]()) ctx.drawImage(pool(l.r, l.color), Math.round(l.x - l.r - camX), Math.round(l.y - l.r - camY))
