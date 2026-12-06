@@ -1512,7 +1512,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         // Walking on its own toward a room (the Hora's banner, `ps.realm('room', …)`), corner after corner, door after door.
         if (heading && (heading === room || !isTownRoomId(room))) heading = null
         if (heading && !going && walker.target === null && isTownRoomId(room)) {
-          if (route.length === 0) route = routeToward(room, heading, walker)
+          if (route.length === 0) route = routeToward(room, heading, walker, ground)
           walker.target = route.shift() ?? null
           if (walker.target === null) heading = null
         }
