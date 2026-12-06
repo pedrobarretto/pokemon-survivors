@@ -30,7 +30,13 @@ export const XMAS_PLUSH_IDS = Object.keys(XMAS_PLUSHES) as XmasPlush[]
 
 export const isXmasPlush = (v: unknown): v is XmasPlush => typeof v === 'string' && Object.hasOwn(XMAS_PLUSHES, v)
 
-/** Natal's own families (`game/eventFamilies.ts` shows them on its days only): none has a plush of the year's, so the machine's weeks are what they were. */
+/**
+ * Natal's own families (`game/eventFamilies.ts` shows them on its days only)
+ * and Bonsly's line, which came with it to the Rare Egg and stays: none has a
+ * plush of the year's. `weeklyPrizes` shuffles the whole pool, so one more
+ * family would change every week's plushes, the running week's too (with the
+ * misses players already have on each): the machine's weeks are what they were.
+ */
 const EVENT_ONLY: readonly string[] = [...WINTER_FAMILY_A_IDS, ...WINTER_FAMILY_B_IDS, ...WINTER_FAMILY_D_IDS]
 
 type EventFamily = (typeof WINTER_FAMILY_A_IDS)[number] | (typeof WINTER_FAMILY_B_IDS)[number] | (typeof WINTER_FAMILY_D_IDS)[number]

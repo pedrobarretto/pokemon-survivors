@@ -5,7 +5,9 @@ import { isRiftLegend } from '../data/rifts'
 import { GRAVEYARD } from '../data/places'
 import { MYTHICALS } from '../data/waves'
 import { INCUBATOR } from '../data/shop'
+import type { DayKey } from './day'
 import { markHatch } from './dex'
+import { familyOut } from './eventFamilies'
 import { wholeNumber } from './parse'
 import { REAPER } from './endless'
 import type { Save } from './meta'
@@ -47,8 +49,8 @@ export const EGG_TIERS = {
   /**
    * The Ovo de Natal: only Delibird's stall sells it, on Natal's days (`STALLS`
    * in `data/visitors.ts`; the Saco do Delibird gives a couple too), and only
-   * its five winter families come out (Stantler, Vanillite, Eiscue,
-   * Chingling and Bonsly), at `even` odds, as the stall shows.
+   * its four winter families come out (Stantler, Vanillite, Eiscue and
+   * Chingling), at `even` odds, as the stall shows.
    */
   christmas: { steps: 3000, refund: 1500, even: true },
   /** The Fossil Egg: Old Amber dug up in the Underground, and only Aerodactyl, the amber's own fossil, comes out. */
@@ -214,35 +216,49 @@ export const poolOf = (tier: EggTier): EggTier => {
   return isTier(rule.families) ? rule.families : tier
 }
 
+/**
+ * The families an egg of `tier` holds on `day` (its `families`' when it
+ * borrows them). A family that comes out on a later day isn't in its egg yet
+ * (`familyOut`: Bonsly's line joined the Rare Egg as Natal 2026 opened); with
+ * no day, every family of the egg, as on any day since. An egg whose every
+ * family is still to come (an event's own, which nothing lays before it)
+ * holds them all, so a hatch never finds it empty.
+ */
+const familiesOf = (tier: EggTier, day?: DayKey) => {
+  const all = HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === poolOf(tier))
+  const out = day === undefined ? all : all.filter((id) => familyOut(id, day))
+  return out.length > 0 ? out : all
+}
+
 /** Whether an egg of `tier` could still bring a family this save hasn't hatched. */
-const hasNew = (tier: EggTier, hatched: Hatched) => HATCHLING_IDS.some((id) => HATCHLINGS[id].egg === poolOf(tier) && !hatched[id])
+const hasNew = (tier: EggTier, hatched: Hatched, day?: DayKey) => familiesOf(tier, day).some((id) => !hatched[id])
 
 /** Whether the next egg of `tier` is sure to bring a new family: the last `EGGS.pity` of its pool brought none, and one is left to bring. */
-export const guaranteedNew = (tier: EggTier, hatched: Hatched, pity: EggPity) => (pity[poolOf(tier)] ?? 0) >= EGGS.pity && hasNew(tier, hatched)
+export const guaranteedNew = (tier: EggTier, hatched: Hatched, pity: EggPity, day?: DayKey) => (pity[poolOf(tier)] ?? 0) >= EGGS.pity && hasNew(tier, hatched, day)
 
 /**
- * Who can come out of an egg of `tier` (its `families`' when it borrows them),
- * weighted towards families not hatched yet (all alike for an `even` tier).
- * Only the new ones once the egg pity guarantees one (`guaranteedNew`).
+ * Who can come out of an egg of `tier` on `day` (`familiesOf`), weighted
+ * towards families not hatched yet (all alike for an `even` tier). Only the
+ * new ones once the egg pity guarantees one (`guaranteedNew`).
  */
-export const hatchPool = (tier: EggTier, hatched: Hatched, pity: EggPity = {}) => {
+export const hatchPool = (tier: EggTier, hatched: Hatched, pity: EggPity = {}, day?: DayKey) => {
   const rule: EggTierRule = EGG_TIERS[tier]
-  const pool = HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === poolOf(tier)).map((id) => [id, hatched[id] || rule.even ? 1 : EGGS.newWeight] as const)
-  return guaranteedNew(tier, hatched, pity) ? pool.filter(([id]) => !hatched[id]) : pool
+  const pool = familiesOf(tier, day).map((id) => [id, hatched[id] || rule.even ? 1 : EGGS.newWeight] as const)
+  return guaranteedNew(tier, hatched, pity, day) ? pool.filter(([id]) => !hatched[id]) : pool
 }
 
 /** The egg pity the incubator shows: each pool with a drought going and a new family left to bring, with its count. */
-export const pityShown = (save: Pick<Save, 'hatched' | 'eggPity'>) =>
+export const pityShown = (save: Pick<Save, 'hatched' | 'eggPity'>, day?: DayKey) =>
   EGG_TIER_IDS.flatMap((tier) => {
     const n = save.eggPity[tier] ?? 0
-    return n > 0 && hasNew(tier, save.hatched) ? [[tier, n] as const] : []
+    return n > 0 && hasNew(tier, save.hatched, day) ? [[tier, n] as const] : []
   })
 
 /** The egg pity after an egg of `tier` hatched: back to 0 on a new family, one more otherwise (while its pool has a new one to give). */
-const afterHatch = (pity: EggPity, tier: EggTier, hatched: Hatched, isNew: boolean): EggPity => {
+const afterHatch = (pity: EggPity, tier: EggTier, hatched: Hatched, isNew: boolean, day?: DayKey): EggPity => {
   const pool = poolOf(tier)
   if (isNew) return { ...pity, [pool]: 0 }
-  return hasNew(tier, hatched) ? { ...pity, [pool]: Math.min(EGGS.pity, (pity[pool] ?? 0) + 1) } : pity
+  return hasNew(tier, hatched, day) ? { ...pity, [pool]: Math.min(EGGS.pity, (pity[pool] ?? 0) + 1) } : pity
 }
 
 /** Whether an egg of `tier` always hatches shiny (the loyalty card's Kecleon Egg). */
@@ -252,8 +268,8 @@ export const hatchesShiny = (tier: EggTier) => {
 }
 
 /** Each family's share of an egg of `tier` for this save (what the shop shows): the weights of `hatchPool`, summing to 1. */
-export const hatchOdds = (tier: EggTier, hatched: Hatched, pity: EggPity = {}) => {
-  const pool = hatchPool(tier, hatched, pity)
+export const hatchOdds = (tier: EggTier, hatched: Hatched, pity: EggPity = {}, day?: DayKey) => {
+  const pool = hatchPool(tier, hatched, pity, day)
   const total = pool.reduce((sum, [, w]) => sum + w, 0)
   return pool.map(([id, w]) => [id, w / total] as const)
 }
@@ -263,13 +279,15 @@ export const hatchOdds = (tier: EggTier, hatched: Hatched, pity: EggPity = {}) =
  * owned in normal colors, unlocks it; anything else is a duplicate worth its
  * tier's ₽. Either way the Pokédex catches what came out (`markHatch`), and
  * the egg pity counts it (a shiny of an owned family isn't new). The slot it
- * frees takes the first egg waiting in line. Null when there is no ready egg there.
+ * frees takes the first egg waiting in line. `day` is the Brasília day it
+ * hatches on, the shell's: a family not out yet can't come (`familiesOf`).
+ * Null when there is no ready egg there.
  */
-export const hatchEgg = (save: Save, index: number, rng: Rng): { save: Save; hatch: Hatch } | null => {
+export const hatchEgg = (save: Save, index: number, rng: Rng, day?: DayKey): { save: Save; hatch: Hatch } | null => {
   const egg = save.eggs[index]
   if (!egg || !isReady(egg)) return null
-  const guaranteed = guaranteedNew(egg.tier, save.hatched, save.eggPity)
-  const id = weightedPick(rng, hatchPool(egg.tier, save.hatched, save.eggPity))
+  const guaranteed = guaranteedNew(egg.tier, save.hatched, save.eggPity, day)
+  const id = weightedPick(rng, hatchPool(egg.tier, save.hatched, save.eggPity, day))
   const shiny = chance(rng, EGGS.shinyOdds) || hatchesShiny(egg.tier)
   const owned = save.hatched[id]
   const duplicate = owned !== undefined && (owned.shiny || !shiny)
@@ -279,7 +297,7 @@ export const hatchEgg = (save: Save, index: number, rng: Rng): { save: Save; hat
       ...save,
       ...settleEggs(save.eggs.filter((_, i) => i !== index), save.eggQueue, incubatorSlots(save)),
       hatched: duplicate ? save.hatched : { ...save.hatched, [id]: { shiny } },
-      eggPity: afterHatch(save.eggPity, egg.tier, save.hatched, owned === undefined),
+      eggPity: afterHatch(save.eggPity, egg.tier, save.hatched, owned === undefined, day),
       wallet: save.wallet + refund,
       dex: markHatch(save.dex, HATCHLINGS[id].line.map((stage) => stage.dex), shiny),
     },

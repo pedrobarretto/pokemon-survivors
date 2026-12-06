@@ -190,7 +190,7 @@ const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: Play
     const ticket = pendingPicks(loadSave())[0]
     const id = picked
     if (!ticket || !id) return
-    const next = pickShiny(loadSave(), ticket.id, id)
+    const next = pickShiny(loadSave(), ticket.id, id, brasiliaDay(today()))
     if (!next) return
     updateSave(() => next)
     void syncSave()
@@ -202,7 +202,7 @@ const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: Play
 
   const draw = (initial = 0) => {
     const save = loadSave()
-    const choices = shinyChoices(save)
+    const choices = shinyChoices(save, brasiliaDay(today()))
     const section = (ids: PlayableId[]) =>
       ids.map((id) => {
         const el = cellButton({ id, shiny: true }, isHatchling(id) && !save.hatched[id] ? h('img', { class: 'pick-egg', src: eggIcon(HATCHLINGS[id].egg), alt: '' }) : null)

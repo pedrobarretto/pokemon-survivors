@@ -67,6 +67,8 @@ describe('dailyChallenge on a test drive day', () => {
   /**
    * Pinned from before the test drive (2026-12-05): `[day, Pokémon, difficulty, seed, outbreak]`.
    * Every day outside the event is the challenge it was; a day already played must never change.
+   * The days after the event (from `SUDOWOODO_CHALLENGE_DAY`, none played yet) were pinned again on
+   * 2026-12-06 with the pool Bonsly's line joined: only their Pokémon moved.
    */
   const BEFORE = [
     ['2025-12-20', 'slakoth', 'normal', 1406669248, 'clefairy'],
@@ -80,16 +82,16 @@ describe('dailyChallenge on a test drive day', () => {
     ['2026-12-09', 'rookidee', 'normal', 2069424, 'mimeJr'],
     ['2026-12-10', 'toxel', 'hard', 52255186, 'gible'],
     ['2026-12-11', 'mudkip', 'hard', 69032805, 'deino'],
-    ['2026-12-29', 'oshawott', 'normal', 68885710, 'petilil'],
-    ['2026-12-30', 'rowlet', 'hard', 1998061632, 'ekans'],
-    ['2026-12-31', 'sandile', 'normal', 2014839251, 'eevee'],
-    ['2027-01-01', 'sobble', 'normal', 4045740271, 'goomy'],
-    ['2027-01-04', 'rookidee', 'hard', 3961852176, 'shellder'],
-    ['2027-01-05', 'ponyta', 'hard', 3978629795, 'munna'],
-    ['2027-01-18', 'scyther', 'normal', 4263996413, 'yamask'],
-    ['2027-03-03', 'gible', 'hard', 2733361207, 'doduo'],
-    ['2027-12-12', 'croagunk', 'hard', 1128968427, 'abra'],
-    ['2027-12-25', 'shroomish', 'hard', 3360538849, 'carvanha'],
+    ['2026-12-29', 'trapinch', 'normal', 68885710, 'petilil'],
+    ['2026-12-30', 'honedge', 'hard', 1998061632, 'ekans'],
+    ['2026-12-31', 'vulpix', 'normal', 2014839251, 'eevee'],
+    ['2027-01-01', 'snover', 'normal', 4045740271, 'goomy'],
+    ['2027-01-04', 'kabuto', 'hard', 3961852176, 'shellder'],
+    ['2027-01-05', 'charmander', 'hard', 3978629795, 'munna'],
+    ['2027-01-18', 'dreepy', 'normal', 4263996413, 'yamask'],
+    ['2027-03-03', 'bulbasaur', 'hard', 2733361207, 'doduo'],
+    ['2027-12-12', 'bounsweet', 'hard', 1128968427, 'abra'],
+    ['2027-12-25', 'magikarp', 'hard', 3360538849, 'carvanha'],
   ] as const
 
   /** The event's days as they were drawn before it: only the Pokémon changes (`[day, difficulty, seed, outbreak]`). */

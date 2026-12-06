@@ -6,11 +6,11 @@ import { WINTER_KIT_D_UPGRADES } from '../game/winterKitDUpgrades'
 /**
  * The words of Natal 2026's Bonsly line (`data/winterFamiliesD.ts`), a table
  * per language (`pt` is the reference). Each language's file spreads its
- * `blurbs` and `moves` in; the partner select's locked card reads `where`
- * (`ui/research.ts`): the Ovo de Natal, like Stantler's (a provisional call,
- * `SUDOWOODO_EGG`). The move's level-up lines are built from its steps'
- * numbers (`game/winterKitDUpgrades.ts`), so the five languages stay in step
- * with the data.
+ * `blurbs` and `moves` in. The family has no `where` of its own: the partner
+ * select's locked card says its egg's line, as for any regular egg's family
+ * (`SUDOWOODO_EGG`, the Rare Egg). The move's level-up lines are built from
+ * its steps' numbers (`game/winterKitDUpgrades.ts`), so the five languages
+ * stay in step with the data.
  */
 
 type MoveId = keyof typeof WINTER_KIT_D_UPGRADES
@@ -76,8 +76,6 @@ const IDS = Object.keys(WINTER_KIT_D_UPGRADES) as MoveId[]
 type Words = {
   blurbs: Record<FamilyId, string>
   moves: Record<MoveId, string>
-  /** The partner select's locked card: where the family comes from. */
-  where: Record<FamilyId, string>
 }
 
 const wordsOf = (v: Vocab, w: Words) => ({
@@ -107,9 +105,6 @@ const pt = wordsOf(
     moves: {
       rockThrow: 'Arremessa pedras para o alto, que caem nos inimigos mais próximos e acertam quem está em volta.',
     },
-    where: {
-      bonsly: 'Só sai do *Ovo de Natal*, que o Delibird vende na praça durante o evento de Natal.',
-    },
   },
 )
 
@@ -134,9 +129,6 @@ const en = wordsOf(
     },
     moves: {
       rockThrow: 'Lobs rocks high into the air that land on the nearest foes and hit whoever stands around.',
-    },
-    where: {
-      bonsly: 'Only hatches from the *Christmas Egg*, which Delibird sells at the plaza during the Christmas event.',
     },
   },
 )
@@ -163,9 +155,6 @@ const es = wordsOf(
     moves: {
       rockThrow: 'Lanza rocas a lo alto, que caen sobre los enemigos más cercanos y golpean a quien esté alrededor.',
     },
-    where: {
-      bonsly: 'Solo sale del *Huevo de Navidad*, que Delibird vende en la plaza durante el evento de Navidad.',
-    },
   },
 )
 
@@ -191,9 +180,6 @@ const fr = wordsOf(
     moves: {
       rockThrow: 'Lance des rochers en l’air, qui retombent sur les ennemis les plus proches et frappent ceux qui se trouvent autour.',
     },
-    where: {
-      bonsly: 'N’éclot que de l’*Œuf de Noël*, que Delibird vend sur la place pendant l’événement de Noël.',
-    },
   },
 )
 
@@ -218,9 +204,6 @@ const zh = wordsOf(
     },
     moves: {
       rockThrow: '把岩石高高拋起，砸向最近的敵人，並波及周圍的敵人。',
-    },
-    where: {
-      bonsly: '只會從*聖誕蛋*孵出，由 Delibird 在聖誕活動期間於廣場販售。',
     },
   },
 )

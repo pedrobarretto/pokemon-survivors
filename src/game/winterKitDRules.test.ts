@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HATCHLINGS, isExclusiveFamily, PLAYABLE_IDS } from '../data/hatchlings'
+import { isPlushFamily, PLUSH_POOL } from '../data/plushes'
 import { SUDOWOODO_EGG } from '../data/winterFamiliesD'
 import { ENEMIES } from '../data/enemies'
 import { createGame, step, type StepInput } from './game'
@@ -39,10 +40,14 @@ describe('Bonsly’s line', () => {
     expect(createGame('charmander', VIEW, 1).player.kitWD).toBeUndefined()
   })
 
-  it('comes from one egg alone, out of the Desafio do dia and the shiny tickets', () => {
+  it('is a Rare Egg family like any other, but for the plush machine', () => {
+    expect(SUDOWOODO_EGG).toBe('rare')
     expect(HATCHLINGS.bonsly.egg).toBe(SUDOWOODO_EGG)
-    expect(isExclusiveFamily('bonsly')).toBe(true)
+    expect(isExclusiveFamily('bonsly')).toBe(false)
     expect(PLAYABLE_IDS).toContain('bonsly')
+    // The machine shuffles its whole pool each week: one more family would change the weeks already drawn.
+    expect(isPlushFamily('bonsly')).toBe(false)
+    expect((PLUSH_POOL as readonly string[]).includes('bonsly')).toBe(false)
     // Its two species still roam the horde as wild Pokémon.
     expect(ENEMIES.bonsly.dex).toBe(HATCHLINGS.bonsly.line[0].dex)
     expect(ENEMIES.sudowoodo.dex).toBe(HATCHLINGS.bonsly.line[1].dex)

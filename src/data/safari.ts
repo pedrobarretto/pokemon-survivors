@@ -7,6 +7,7 @@ import type { LegendId } from './legends'
 import { legendWant } from '../game/legendHunt'
 import { CHRISTMAS } from './christmas'
 import { isWinterDay } from '../game/christmas'
+import { familyOut } from '../game/eventFamilies'
 import type { DayKey } from '../game/day'
 
 /**
@@ -102,9 +103,14 @@ export const winterStay = (day: DayKey): WinterStay => (day < CHRISTMAS.from ? '
 /** The winter families visiting every habitat on `day`: all three on the event's days, none otherwise. */
 export const winterVisitors = (day: DayKey): readonly HatchlingId[] => (winterStay(day) === 'visiting' ? WINTER_VISITORS : [])
 
-/** Whether a family lives in the Safari on `day` for an account with `open` gated families. */
+/**
+ * Whether a family lives in the Safari on `day` for an account with `open`
+ * gated families. A family that comes out on a later day isn't there yet
+ * (`familyOut`: the winter visitors, and Bonsly's line, a Rare Egg family
+ * since Natal 2026 opened).
+ */
 const allowed = (id: HatchlingId, open: ReadonlySet<HatchlingId>, day: DayKey) =>
-  (SAFARI_GATED[id] === undefined || open.has(id)) && (!isWinterVisitor(id) || winterStay(day) !== 'away')
+  (SAFARI_GATED[id] === undefined || open.has(id)) && (!isWinterVisitor(id) || winterStay(day) !== 'away') && familyOut(id, day)
 
 const typesOf = (id: HatchlingId): readonly string[] => HATCHLINGS[id].line[0].types
 
@@ -139,7 +145,7 @@ export const habitatListed = (habitat: SafariHabitat, day: DayKey): readonly Hat
 /** A habitat's own residents, at any time of day: its types' families and its Safari-only ones (`poolAt` keeps who's about at one). */
 const residentPool = (habitat: SafariHabitat, day: DayKey, open: ReadonlySet<HatchlingId>): SafariEntry<HatchlingId>[] => {
   const { types } = SAFARI_HABITATS[habitat]
-  return [...REGULAR.filter((id) => typesOf(id).some((type) => (types as readonly string[]).includes(type))), ...habitatOnly(habitat, day, open)].map((id) => safariEntry(id, day))
+  return [...REGULAR.filter((id) => familyOut(id, day) && typesOf(id).some((type) => (types as readonly string[]).includes(type))), ...habitatOnly(habitat, day, open)].map((id) => safariEntry(id, day))
 }
 
 /**
