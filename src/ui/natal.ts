@@ -1,5 +1,6 @@
 import { assetUrl } from '../assets'
 import { CHRISTMAS } from '../data/christmas'
+import { natalVideo } from '../data/christmasVideo'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { context2d } from '../engine/pixelart'
@@ -11,6 +12,7 @@ import { teaserWords } from '../i18n/natal/teaser'
 import { chaletIcon, drawSnow, flakeIcon, presentIcon, presentSprite, type Wrap } from '../render/natalArt'
 import { drawPokemon, loadedSprites, loadSpecies, portraitUrl } from '../render/sprites'
 import { h, later } from './dom'
+import { channelLink, followFocus, openTheater, videoCover } from './natalVideo'
 import { natalToday, today } from './save'
 import { hint, menu, type Screen } from './screens'
 import './natal.css'
@@ -118,9 +120,10 @@ const dayMark = () => {
 }
 
 /**
- * The preview sheet the card and the present open: the picture, the days
- * left and three hints of what's coming, with no spoilers. From the opening
- * day on it only says the event is open and until when.
+ * The preview sheet the card and the present open: the event's video
+ * (`natalVideo`: its cover, and the channel's button) or, with none, the
+ * picture; the days left and three hints of what's coming, with no spoilers.
+ * From the opening day on it only says the event is open and until when.
  */
 export const natalScreen = (root: HTMLElement, input: Input, close: () => void): Screen => {
   const w = teaserWords()
@@ -129,6 +132,12 @@ export const natalScreen = (root: HTMLElement, input: Input, close: () => void):
   const title = days === null ? w.sheet.openTitle : w.sheet.title
   const ok = h('button', { class: 'btn confirm', type: 'button' }, w.sheet.close)
   const x = h('button', { class: 'natal-close', type: 'button', 'aria-label': w.sheet.close, title: w.sheet.close }, '×')
+  const lead = days === null ? w.sheet.openLead(from, formatDay(CHRISTMAS.to)) : w.sheet.lead(from)
+  const video = natalVideo(natalToday())
+  const watch = days === null ? w.video.trailer : w.video.teaser
+  const mark = days === null ? null : dayMark()
+  const cover = video && videoCover(watch, mark)
+  const channel = video && channelLink()
   const hero = h('canvas', { class: 'natal-hero-art', width: HERO.w, height: HERO.h, 'aria-hidden': 'true' })
   const hintRow = (icon: string, text: string) => h('li', {}, h('img', { src: icon, alt: '' }), h('span', {}, text))
   const el = h(
@@ -141,23 +150,25 @@ export const natalScreen = (root: HTMLElement, input: Input, close: () => void):
       h(
         'div',
         { class: 'natal-body' },
-        h('div', { class: 'natal-hero' }, hero, days === null ? null : h('span', { class: 'natal-mark', 'aria-hidden': 'true' }, dayMark())),
+        cover?.el ?? h('div', { class: 'natal-hero' }, hero, days === null ? null : h('span', { class: 'natal-mark', 'aria-hidden': 'true' }, dayMark())),
         h(
           'div',
           { class: 'natal-words' },
           h('div', { class: 'dialog-title natal-title' }, title),
           days === null ? null : h('p', { class: 'natal-count' }, w.countdownFull(days)),
-          h('p', { class: 'natal-lead' }, days === null ? w.sheet.openLead(from, formatDay(CHRISTMAS.to)) : w.sheet.lead(from)),
+          h('p', { class: 'natal-lead' }, lead),
           days === null ? null : h('ul', { class: 'natal-hints' }, hintRow(flakeIcon(), w.sheet.snow), hintRow(chaletIcon(), w.sheet.chalet), hintRow(presentIcon(), w.sheet.presents)),
         ),
       ),
-      h('div', { class: 'buttons' }, ok),
+      h('div', { class: 'buttons' }, channel?.el, ok),
       hint(t().account.hintKeys, t().account.hintTouch),
     ),
   )
   const chalet = days === null ? null : new Image()
-  if (chalet) chalet.src = assetUrl('realm/natal-site.png')
-  void loadSpecies(DELIBIRD).catch(() => {})
+  if (!cover) {
+    if (chalet) chalet.src = assetUrl('realm/natal-site.png')
+    void loadSpecies(DELIBIRD).catch(() => {})
+  }
   const ctx = context2d(hero)
   let closed = false
   const leave = () => {
@@ -167,15 +178,35 @@ export const natalScreen = (root: HTMLElement, input: Input, close: () => void):
     later(close)
   }
   x.addEventListener('click', leave)
-  const nav = menu(input, [ok], leave)
+  let theater: ReturnType<typeof openTheater> | null = null
+  const play = () => {
+    if (!video || theater) return
+    playSfx('select')
+    const onClose = () => {
+      theater = null
+      playSfx('select')
+      cover?.button.focus({ preventScroll: true })
+    }
+    theater = openTheater(root, input, { video, label: watch, caption: days === null ? lead : w.countdownFull(days), mark, from: cover?.el, onClose })
+  }
+  const rows: { el: HTMLElement; run: () => void }[] = [...(cover && channel ? [{ el: cover.button, run: play }, channel] : []), { el: ok, run: leave }]
+  const buttons = rows.map((r) => r.el)
+  const nav = menu(input, buttons, (i) => rows[i]!.run())
+  followFocus(buttons, nav.focus)
   const offKeys = input.onKey((key) => (key === 'Escape' || key === 'Backspace') && leave())
   function dispose() {
     closed = true
+    theater?.dispose()
     nav.off()
     offKeys()
     el.remove()
   }
   root.append(el)
-  paintHero(ctx, chalet, 0)
-  return { el, dispose, tick: (time) => paintHero(ctx, chalet, time) }
+  const tick = (time: number) => {
+    if (theater) theater.tick(time)
+    else if (cover) cover.tick(time)
+    else paintHero(ctx, chalet, time)
+  }
+  tick(0)
+  return { el, dispose, tick }
 }
