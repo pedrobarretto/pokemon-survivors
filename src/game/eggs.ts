@@ -220,9 +220,15 @@ export const poolOf = (tier: EggTier): EggTier => {
  * The families an egg of `tier` holds on `day` (its `families`' when it
  * borrows them). A family that comes out on a later day isn't in its egg yet
  * (`familyOut`: Bonsly's line joined the Rare Egg as Natal 2026 opened); with
- * no day, every family of the egg, as on any day since.
+ * no day, every family of the egg, as on any day since. An egg whose every
+ * family is still to come (an event's own, which nothing lays before it)
+ * holds them all, so a hatch never finds it empty.
  */
-const familiesOf = (tier: EggTier, day?: DayKey) => HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === poolOf(tier) && (day === undefined || familyOut(id, day)))
+const familiesOf = (tier: EggTier, day?: DayKey) => {
+  const all = HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === poolOf(tier))
+  const out = day === undefined ? all : all.filter((id) => familyOut(id, day))
+  return out.length > 0 ? out : all
+}
 
 /** Whether an egg of `tier` could still bring a family this save hasn't hatched. */
 const hasNew = (tier: EggTier, hatched: Hatched, day?: DayKey) => familiesOf(tier, day).some((id) => !hatched[id])

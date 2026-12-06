@@ -196,8 +196,9 @@ describe('hatching', () => {
       // With no day, every family of the egg.
       expect(ids(hatchPool('rare', {}))).toEqual(rare)
       expect(hatchOdds('rare', {}, {}, before).reduce((sum, [, share]) => sum + share, 0)).toBeCloseTo(1, 9)
-      // Every other egg is the same on any day.
-      for (const tier of ['common', 'ultra', 'haunted', 'kecleon', 'friend'] as const) expect(hatchPool(tier, {}, {}, before)).toEqual(hatchPool(tier, {}))
+      // Every other egg is the same on any day, an event's own before its opening too: nothing lays one then, and it never hatches empty.
+      for (const tier of ['common', 'ultra', 'haunted', 'kecleon', 'friend', 'christmas'] as const) expect(hatchPool(tier, {}, {}, before)).toEqual(hatchPool(tier, {}))
+      expect(hatchEgg(withEggs([ready('christmas')]), 0, createRng(1), before)?.hatch.tier).toBe('christmas')
     })
 
     it('never hatches before its day, even as the only family left and with the pity full', () => {
