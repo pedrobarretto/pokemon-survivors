@@ -256,6 +256,7 @@ import { natalMissionChips, natalMissionToast, noteNatalMissions } from './ui/na
 import { natalEconomyScreen } from './ui/natalEconomy'
 import { loanedLog, onLoan, testDriveInvite, type TestDriveDoors } from './ui/testDrive'
 import { devPresentGoal, startPresentGoal } from './presentGoal'
+import { natalScreen } from './ui/natal'
 import { natalVideoPlaying } from './ui/natalVideo'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
@@ -939,6 +940,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
       natal: (focus, from) => openNatal(ui, input, () => showTitle({ focus }), from),
       sleigh: (close, from) => openNatal(ui, input, close, from),
+      natalTrailer: (focus) => natalScreen(ui, input, () => showTitle({ focus })),
       // Natal's Saco do Delibird and Meta da comunidade (its Hoje card), over the title; its stall button goes to Delibird's shelf at the plaza.
       natalSack: (focus) => natalEconomyScreen(ui, input, { gifts: showGifts, ...(stallSelling() === 'christmas' ? { stall: () => showTitle({ shop: 'shop', shelf: 'stall' }) } : {}), close: () => showTitle({ focus }) }),
       halloween: (focus) =>

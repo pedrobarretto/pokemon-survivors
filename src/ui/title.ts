@@ -51,6 +51,7 @@ import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './hallowee
 import { markSleighSeen, natalBySleigh, natalDress, natalIntroRoom, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
 import { decorWords } from '../i18n/natal/decor'
 import { fillSackCard, natalSackCard, natalSackCardShows } from './natalEconomy'
+import { natalTrailerCard, natalTrailerShows } from './natal'
 import { testDriveLine } from './testDrive'
 import { presentSprite } from '../render/natalArt'
 import { contentLine } from './gifts'
@@ -91,6 +92,7 @@ export type LobbyFocus =
   | 'halloween'
   | 'natal'
   | 'natalSack'
+  | 'natalTrailer'
   | 'campaign'
   | 'festival'
   | 'outbreak'
@@ -172,6 +174,8 @@ export type TitleActions = {
   halloween: (focus: LobbyFocus) => Screen
   /** Opens Natal's presents sheet (the Saco do Delibird's Hoje card: the sack's ladder and the Meta da comunidade) over the title, like `settings`. */
   natalSack: (focus: LobbyFocus) => Screen
+  /** Natal open: its sheet with the trailer (the trailer's Hoje card) over the title, like `settings`. */
+  natalTrailer: (focus: LobbyFocus) => Screen
   /** Natal's countdown: opens its way in (`openNatal` in `ui/natalLobby.ts`: the Hoje card's, the present's beside the cast) over the title, like `settings`. */
   natal: (focus: LobbyFocus, from: NatalFrom) => Screen
   /** Natal open: its way in (`openNatal`) over the Parada do trenó once the camera got there; `close` goes home, like `festival`. */
@@ -966,6 +970,7 @@ export const titleScreen = (
     survey: () => openOver(waitingSurvey() === 'design' ? actions.designSurvey : actions.survey),
     halloween: () => openOver(actions.halloween),
     natalSack: () => openOver(actions.natalSack),
+    natalTrailer: () => openOver(actions.natalTrailer),
     // Natal open: by sleigh, from the stop north of home. Its countdown opens on the spot.
     natal: () => (natalBySleigh() ? visitShop('sleigh') : openOver((focus) => actions.natal(focus, natalFrom))),
     campaign: () => {
@@ -1211,6 +1216,8 @@ export const titleScreen = (
       ...(natalLobbyShows() ? [pressable(natalWay(natalLobbyCard(), 'card'), 'natal')] : []),
       // Natal's presents (the Saco do Delibird's progress, what's left to spend): right after it, so an upright phone shows both.
       ...(natalSackCardShows() ? [pressable((sackCard = natalSackCard()), 'natalSack')] : []),
+      // Natal's trailer, from the opening day on once it's out.
+      ...(natalTrailerShows() ? [pressable(natalTrailerCard(), 'natalTrailer')] : []),
       ...(ultraBadge ? [ultra()] : []),
       ...(halloweenCardShows() ? [pressable((candyCard = halloweenCard()), 'halloween')] : []),
       pressable(giftsCard(), 'gifts'),
