@@ -17,14 +17,27 @@ import { line2, type HatchlingDef } from './playableLines'
  *   can't hold still half as long, and winds up twice as fast.
  * - Rock Throw, the signature: rocks lobbed at the nearest foes.
  *
- * Where the family comes from is `SUDOWOODO_EGG` alone: the Ovo de Natal's,
- * with Stantler, Vanillite, Eiscue and Chingling (a provisional call: change
- * that one line, the `where` words and the test that lists the egg's four).
- * Like them it stays out of the Desafio do dia's pool, the shiny tickets and
- * the determinism scenarios. Its two species keep roaming the horde as wild
- * Pokémon (`ENEMIES.bonsly`, `ENEMIES.sudowoodo`), like Stantler and Delibird.
+ * Where the family comes from is `SUDOWOODO_EGG`: the Rare Egg's, like the
+ * other two-stage lines with a baby (Elekid, Magby, Happiny). Sudowoodo is no
+ * winter Pokémon: the family came with Natal 2026 and stays for good, a
+ * regular egg family from the event's opening on (`EVENT_FAMILIES` in
+ * `game/eventFamilies.ts`: before that day no egg hatches it, no shiny ticket
+ * picks it and the Safári doesn't hold it). What is the event's is its skin
+ * (`sudowoodoTree`). It stays out of the determinism scenarios and of the
+ * Máquina de Pelúcias' pool, whose draws keep their old picks, and joins the
+ * Desafio do dia's pool late (`SUDOWOODO_CHALLENGE_DAY`). Its two species
+ * keep roaming the horde as wild Pokémon (`ENEMIES.bonsly`,
+ * `ENEMIES.sudowoodo`), like Stantler and Delibird.
  */
-export const SUDOWOODO_EGG = 'christmas' satisfies EggTier
+export const SUDOWOODO_EGG = 'rare' satisfies EggTier
+
+/**
+ * The first Desafio do dia that can draw the family: the day after Natal 2026
+ * ends (`CHRISTMAS.to`, held by `challenge.test.ts`). The pool's size picks
+ * each day's Pokémon, so until then the pool is the one without it
+ * (`poolOf` in `game/challenge.ts`) and no day already dealt changes.
+ */
+export const SUDOWOODO_CHALLENGE_DAY = '2026-12-29'
 
 export const WINTER_FAMILIES_D = {
   bonsly: {

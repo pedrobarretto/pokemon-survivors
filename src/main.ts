@@ -1338,7 +1338,8 @@ const showIncubator = (back: () => void, play: PlayHatched = playSolo) => {
  * and plays its scene, then `then`. What it completed toasts once the scene is over.
  */
 const hatchAt = (index: number, then: () => void, play: PlayHatched = playSolo) => {
-  const result = hatchEgg(loadSave(), index, createRng(Date.now()))
+  // The day keeps a family that isn't out yet in its egg (`familyOut`).
+  const result = hatchEgg(loadSave(), index, createRng(Date.now()), brasiliaDay(today()))
   if (!result) return then()
   const record = saveHatch(result.save, result.hatch.shiny)
   void syncSave()

@@ -30,7 +30,7 @@ const slotView = (egg: Egg | undefined, save: Save) => {
     'button',
     { class: ['egg-slot', ready && 'ready', egg.quick && !ready && 'quick'].filter(Boolean).join(' ') },
     egg.quick && !ready && h('i', { class: 'egg-quick' }, m.quick.badge),
-    guaranteedNew(egg.tier, save.hatched, save.eggPity) && h('i', { class: 'egg-new' }, t().new),
+    guaranteedNew(egg.tier, save.hatched, save.eggPity, brasiliaDay(today())) && h('i', { class: 'egg-new' }, t().new),
     h('img', { class: 'egg-art', src: eggIcon(egg.tier), alt: '' }),
     h('b', {}, m.tiers[egg.tier]),
     h('span', { class: 'egg-bar' }, h('i', { style: `width:${Math.round(progress * 100)}%` })),
@@ -91,7 +91,7 @@ export const incubator = (root: HTMLElement, input: Input, actions: { onHatch: (
   const back = h('button', { class: 'btn' }, m.back)
   const collection = HATCHLING_IDS.filter((id) => save.hatched[id]).length
   const note = h('p', { class: 'incubator-note' }, h('b', {}, m.collection(collection, HATCHLING_IDS.filter((id) => familyShown(id, save.hatched[id] !== undefined, brasiliaDay(today()))).length)), ' · ', m.quick.owned(quickCount(save.incubator)), ' · ', m.sources)
-  const pity = [m.pity.rule(EGGS.pity), ...pityShown(save).map(([tier, n]) => m.pity.count(m.tiers[tier], n, EGGS.pity))].join(' · ')
+  const pity = [m.pity.rule(EGGS.pity), ...pityShown(save, brasiliaDay(today())).map(([tier, n]) => m.pity.count(m.tiers[tier], n, EGGS.pity))].join(' · ')
   const close = () => later(actions.onClose)
   const first = save.eggs.findIndex(isReady)
   let confirm: Screen | null = null

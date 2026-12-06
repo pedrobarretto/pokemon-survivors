@@ -3,6 +3,7 @@ import { createRng } from '../engine/rng'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE } from '../data/hatchlings'
 import type { EvolutionStage } from '../data/starters'
 import { POKE_TYPES } from '../data/types'
+import { CHRISTMAS } from '../data/christmas'
 import { MYTHICALS } from '../data/waves'
 import manifest from '../data/sprites.generated.json'
 import { regionOf } from '../site/pokedex'
@@ -22,9 +23,11 @@ import {
   parseEggPity,
   parseEggs,
   parseHatched,
+  pityShown,
   rollEgg,
   type Egg,
 } from './eggs'
+import { previousDay } from './day'
 import { dexStatus } from './dex'
 import { starterStats } from './leveling'
 import { EMPTY_SAVE, parseSave, type Save } from './meta'
@@ -176,6 +179,48 @@ describe('hatching', () => {
       // The Kecleon Egg's shiny twin counts in the Kecleon pool.
       const kecleon = HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === 'kecleon')
       expect(guaranteedNew('kecleonShiny', Object.fromEntries(kecleon.slice(1).map((id) => [id, { shiny: false }])), { kecleon: EGGS.pity })).toBe(true)
+    })
+  })
+
+  describe('a family that joins an egg on a later day (Bonsly’s line, the Rare Egg’s since Natal 2026 opened)', () => {
+    const before = previousDay(CHRISTMAS.from)
+    const rare = HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === 'rare')
+    const allBut = Object.fromEntries(rare.filter((id) => id !== 'bonsly').map((id) => [id, { shiny: false }]))
+    const ids = (pool: ReturnType<typeof hatchPool>) => pool.map(([id]) => id)
+
+    it('is in no egg before its day, and in its own from then on', () => {
+      expect(rare).toContain('bonsly')
+      expect(ids(hatchPool('rare', {}, {}, before))).toEqual(rare.filter((id) => id !== 'bonsly'))
+      expect(ids(hatchPool('rare', {}, {}, CHRISTMAS.from))).toEqual(rare)
+      expect(ids(hatchPool('rare', {}, {}, '2027-06-01'))).toEqual(rare)
+      // With no day, every family of the egg.
+      expect(ids(hatchPool('rare', {}))).toEqual(rare)
+      expect(hatchOdds('rare', {}, {}, before).reduce((sum, [, share]) => sum + share, 0)).toBeCloseTo(1, 9)
+      // Every other egg is the same on any day.
+      for (const tier of ['common', 'ultra', 'haunted', 'kecleon', 'friend'] as const) expect(hatchPool(tier, {}, {}, before)).toEqual(hatchPool(tier, {}))
+    })
+
+    it('never hatches before its day, even as the only family left and with the pity full', () => {
+      const pity = { rare: EGGS.pity }
+      expect(guaranteedNew('rare', allBut, pity, before)).toBe(false)
+      expect(pityShown({ hatched: allBut, eggPity: { rare: 3 } }, before)).toEqual([])
+      for (let seed = 0; seed < 200; seed++) {
+        const { save, hatch } = hatchEgg(withEggs([ready('rare')], { hatched: allBut, eggPity: pity }), 0, createRng(seed), before)!
+        expect(hatch.id).not.toBe('bonsly')
+        expect(hatch.guaranteed).toBe(false)
+        expect(save.eggPity.rare).toBe(EGGS.pity)
+      }
+      for (let seed = 0; seed < 200; seed++) expect(hatchEgg(withEggs([ready('rare')]), 0, createRng(seed), before)!.hatch.id).not.toBe('bonsly')
+    })
+
+    it('hatches like any family of its egg from its day on', () => {
+      const pity = { rare: EGGS.pity }
+      expect(guaranteedNew('rare', allBut, pity, CHRISTMAS.from)).toBe(true)
+      expect(pityShown({ hatched: allBut, eggPity: { rare: 3 } }, CHRISTMAS.from)).toEqual([['rare', 3]])
+      expect(hatchPool('rare', allBut, pity, CHRISTMAS.from)).toEqual([['bonsly', EGGS.newWeight]])
+      expect(hatchEgg(withEggs([ready('rare')], { hatched: allBut, eggPity: pity }), 0, createRng(1), CHRISTMAS.from)!.hatch).toMatchObject({ id: 'bonsly', duplicate: false, guaranteed: true })
+      const seen = new Set(Array.from({ length: 400 }, (_, seed) => hatchEgg(withEggs([ready('rare')]), 0, createRng(seed), CHRISTMAS.from)!.hatch.id))
+      expect(seen.has('bonsly')).toBe(true)
     })
   })
 

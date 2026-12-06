@@ -7,6 +7,7 @@ import { SEASON_ONE_KITS } from '../data/seasonOneKits'
 import { GA_FAMILIES_B } from '../data/gaFamiliesB'
 import { MEGA_FAMILIES_B } from '../data/megaFamiliesB'
 import { GA_FAMILIES_A } from '../data/gaFamiliesA'
+import { SUDOWOODO_CHALLENGE_DAY, WINTER_FAMILIES_D } from '../data/winterFamiliesD'
 import { brasiliaDay, dayNumber, msSinceDayStart, previousDay, type DayKey } from './day'
 import type { Difficulty } from './difficulty'
 import { NO_RANKS, UPGRADE_IDS } from './meta'
@@ -65,13 +66,21 @@ const drawable = (id: PlayableId) => !isExclusiveFamily(id) || KEPT_IN.includes(
  * Egg's; they also joined after the draw began: leaving them out keeps every
  * day's Pokémon where it was).
  */
-const OLD_POOL = PLAYABLE_IDS.filter((id) => drawable(id) && !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in MEGA_FAMILIES_B))
+const OLD_POOL = PLAYABLE_IDS.filter((id) => drawable(id) && !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in MEGA_FAMILIES_B) && !(id in WINTER_FAMILIES_D))
 
 /** The pool from Temporada 1 on, with its new egg families. */
-const SEASON_POOL = PLAYABLE_IDS.filter(drawable)
+const SEASON_POOL = PLAYABLE_IDS.filter((id) => drawable(id) && !(id in WINTER_FAMILIES_D))
 
-/** Who a day draws from: days before `SEASON_ONE.challengeDay` keep the old pool, so their Pokémon stay where they were. */
-const poolOf = (day: DayKey) => (day < SEASON_ONE.challengeDay ? OLD_POOL : SEASON_POOL)
+/**
+ * The pool from `SUDOWOODO_CHALLENGE_DAY` on, with Bonsly's line: a Rare Egg
+ * family since Natal 2026 opened, drawn only from the day after the event
+ * ends, so no day up to then changes its Pokémon (the event's own days play
+ * the test drive anyway).
+ */
+const WINTER_POOL = PLAYABLE_IDS.filter(drawable)
+
+/** Who a day draws from: days before `SEASON_ONE.challengeDay` keep the old pool and days before `SUDOWOODO_CHALLENGE_DAY` the season's, so their Pokémon stay where they were. */
+const poolOf = (day: DayKey) => (day < SEASON_ONE.challengeDay ? OLD_POOL : day < SUDOWOODO_CHALLENGE_DAY ? SEASON_POOL : WINTER_POOL)
 
 /** A seeded shuffle of the pool: one cycle of days gives each one its day. */
 const cycleOrder = (cycle: number, pool: readonly PlayableId[]) => {

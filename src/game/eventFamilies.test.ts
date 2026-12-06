@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHRISTMAS } from '../data/christmas'
 import { previousDay } from './day'
-import { familyRanked, familySecret, familyShown, secretFamilyDex } from './eventFamilies'
+import { familyOut, familyRanked, familySecret, familyShown, secretFamilyDex } from './eventFamilies'
 
 describe('event families', () => {
   const before = previousDay(CHRISTMAS.from)
@@ -38,9 +38,31 @@ describe('event families', () => {
     expect(familySecret('gible', before)).toBe(false)
   })
 
+  it('show a family that came with the event and stayed locked from the opening on, for good', () => {
+    // The Safári de Natal's three (the cove's) and Bonsly's line (the Rare Egg's).
+    for (const id of ['cubchoo', 'cetoddle', 'bergmite', 'bonsly'] as const) {
+      expect(familyShown(id, false, before)).toBe(false)
+      expect(familyShown(id, false, CHRISTMAS.from)).toBe(true)
+      expect(familyShown(id, false, CHRISTMAS.grace)).toBe(true)
+      expect(familyShown(id, false, after)).toBe(true)
+      expect(familyShown(id, true, before)).toBe(true)
+    }
+  })
+
   it('never hide any other family', () => {
     expect(familyShown('gible', false, before)).toBe(true)
     expect(familyRanked('gible', before)).toBe(true)
+    expect(familyOut('gible', before)).toBe(true)
+  })
+
+  it('bring an event family out on its opening day, never before', () => {
+    for (const id of ['bonsly', 'stantler', 'cubchoo'] as const) {
+      expect(familyOut(id, before)).toBe(false)
+      expect(familyOut(id, CHRISTMAS.from)).toBe(true)
+      expect(familyOut(id, after)).toBe(true)
+    }
+    expect(familyOut('ironBundle', CHRISTMAS.from)).toBe(false)
+    expect(familyOut('ironBundle', CHRISTMAS.phases.night.from)).toBe(true)
   })
 
   it('rank an event family from its opening on', () => {

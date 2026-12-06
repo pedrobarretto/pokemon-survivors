@@ -178,8 +178,8 @@ describe("Natal's winter visitors", () => {
         expect(new Set(dex).size).toBe(dex.length)
       }
     }
-    // The other habitats' Pokédex is what it was before the event.
-    for (const habitat of SAFARI_HABITAT_IDS.filter((h) => h !== 'cove')) expect(habitatResidents(habitat, EVENT)).toEqual(habitatResidents(habitat, BEFORE))
+    // The other habitats' Pokédex is what it was before the event (but for Bonsly's line, a Rare Egg family that came to the ridge with it).
+    for (const habitat of SAFARI_HABITAT_IDS.filter((h) => h !== 'cove')) expect(habitatResidents(habitat, EVENT).filter((e) => e.family !== 'bonsly')).toEqual(habitatResidents(habitat, BEFORE))
   })
 
   it('leave a cove completed before them completed, and ask a cove still open for the three', () => {
@@ -229,5 +229,35 @@ describe("Natal's winter visitors", () => {
       expect(familyShown(id, false, LATER)).toBe(true)
     }
     expect(familyShown('chingling', false, LATER)).toBe(false)
+  })
+})
+
+describe('a regular egg family that came later (Bonsly’s line, the Rare Egg’s since Natal 2026 opened)', () => {
+  const BEFORE = addDays(CHRISTMAS.from, -1)
+  const AFTER = addDays(CHRISTMAS.grace, 30)
+  const families = (pool: readonly { family: HatchlingId }[]) => pool.map((e) => e.family)
+
+  it('is nowhere in the Safari before its day', () => {
+    for (const habitat of SAFARI_HABITAT_IDS) {
+      for (const part of ['dawn', 'day', 'dusk', 'night'] as const) expect(families(poolAt(habitat, part, weekStart(BEFORE), BEFORE))).not.toContain('bonsly')
+      expect(families(habitatResidents(habitat, BEFORE))).not.toContain('bonsly')
+    }
+    expect(families(lackingFamilies({}, [], BEFORE))).not.toContain('bonsly')
+  })
+
+  it('lives in the ridge from its day on, as rare as its egg, for good', () => {
+    for (const day of [CHRISTMAS.from, CHRISTMAS.grace, AFTER]) {
+      expect(poolAt('ridge', 'day', weekStart(day), day).find((e) => e.family === 'bonsly')?.rarity).toBe('rare')
+      expect(families(habitatResidents('ridge', day))).toContain('bonsly')
+      expect(families(lackingFamilies({}, [], day))).toContain('bonsly')
+      for (const habitat of SAFARI_HABITAT_IDS.filter((h) => h !== 'ridge')) expect(families(habitatResidents(habitat, day))).not.toContain('bonsly')
+    }
+  })
+
+  it('leaves a ridge Pokédex whose gift went out completed', () => {
+    const ridge = families(habitatResidents('ridge', BEFORE))
+    expect(habitatDexDone('ridge', ridge, BEFORE)).toBe(true)
+    expect(habitatDexDone('ridge', ridge, CHRISTMAS.from)).toBe(false)
+    expect(habitatDone('ridge', ridge, ['ridge'], CHRISTMAS.from)).toBe(true)
   })
 })
