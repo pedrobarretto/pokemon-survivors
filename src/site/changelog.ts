@@ -24,7 +24,7 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
-    date: '2026-12-03',
+    date: '2026-12-08',
     title: { pt: 'O Natal chega em 12/12', en: 'Christmas arrives on December 12', es: 'La Navidad llega el 12/12', fr: 'Noël arrive le 12/12', zh: '聖誕節將在 12 月 12 日到來' },
     highlights: [
       {
@@ -33,6 +33,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         es: '¡La Navidad llega el 12/12! Desde el 8/12, el lobby hace la cuenta regresiva con Delibird.',
         fr: 'Noël arrive le 12/12 ! Dès le 8/12, le lobby fait le compte à rebours avec Delibird.',
         zh: '聖誕節將在 12 月 12 日到來！從 12 月 8 日起，大廳會和 Delibird 一起倒數。',
+      },
+      {
+        pt: 'O teaser do Natal já está no jogo: toque no card "Natal" ou no presente para assistir.',
+        en: 'The Christmas teaser is in the game: tap the "Christmas" card or the present to watch it.',
+        es: 'El teaser de Navidad ya está en el juego: toca la tarjeta "Navidad" o el regalo para verlo.',
+        fr: 'Le teaser de Noël est dans le jeu : touchez la carte « Noël » ou le cadeau pour le voir.',
+        zh: '聖誕節前導影片已在遊戲中上線：點「聖誕節」卡片或禮物即可觀看。',
       },
       {
         pt: 'Na contagem, a primeira neve cai no lobby e um presente espera ao lado do seu Pokémon, para abrir em 12/12.',
@@ -59,6 +66,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Del 8/12 al 11/12, la tarjeta "Navidad" en Hoy muestra cuántos días faltan. Tócala, o toca el regalo junto a tu Pokémon, para ver un adelanto de lo que viene.',
             fr: 'Du 8/12 au 11/12, la carte « Noël » dans Aujourd’hui indique le nombre de jours restants. Touchez-la, ou le cadeau près de votre Pokémon, pour un aperçu de ce qui arrive.',
             zh: '12 月 8 日至 11 日，「今日」裡的「聖誕節」卡片會顯示還剩幾天。點它，或點你寶可夢身旁的禮物，就能搶先看看即將到來的內容。',
+          },
+          {
+            pt: 'A prévia traz o vídeo do teaser, que só carrega quando você toca nele, e um botão para o nosso canal no YouTube.',
+            en: 'The preview has the teaser video, which only loads when you tap it, and a button to our YouTube channel.',
+            es: 'El adelanto incluye el video del teaser, que solo carga cuando lo tocas, y un botón a nuestro canal de YouTube.',
+            fr: 'L’aperçu contient la vidéo du teaser, qui ne se charge que si vous la touchez, et un bouton vers notre chaîne YouTube.',
+            zh: '搶先看裡有前導影片（點了才會載入），還有前往我們 YouTube 頻道的按鈕。',
           },
           {
             pt: 'O evento abre em 12/12 e vai até 28/12.',
