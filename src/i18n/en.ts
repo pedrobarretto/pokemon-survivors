@@ -590,6 +590,7 @@ export const en: Messages = {
     scorbunnySuit: 'Suited Scorbunny',
     pikachuXmas: 'Christmas Pikachu',
     sudowoodoTree: 'Christmas Tree Sudowoodo',
+    piplupKnit: 'Beanie Piplup',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',

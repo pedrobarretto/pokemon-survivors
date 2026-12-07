@@ -596,6 +596,7 @@ export const es: Messages = {
     dragoniteCourier: 'Dragonite Repartidor',
     snorlaxSanta: 'Snorlax Noel',
     sudowoodoTree: 'Sudowoodo Árbol de Navidad',
+    piplupKnit: 'Piplup con Gorro',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',
