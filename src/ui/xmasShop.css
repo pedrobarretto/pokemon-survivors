@@ -1,11 +1,15 @@
 /* Natal 2026's collection in the Boutique's Loja (ui/xmasShop.ts): fir green, ribbon red and gold, a string of lights along its top. */
 
-.xmas-collection {
+.xmas-collection,
+.xmas-pack {
   --xmas-fir: #123a26;
   --xmas-fir-2: #1c5236;
   --xmas-red: #c8283a;
   --xmas-gold: #f8d868;
   --xmas-snow: #f4f8ff;
+}
+
+.xmas-collection {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -236,16 +240,162 @@
   color: #a8182c;
 }
 
-/* A phone: the pack's button under its text. */
-@media (max-width: 420px) {
-  .gem-bundle.xmas-pack {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
+/* In the Boutique's sheet (a tablet's side panel is narrower than a phone's): the faces in a row over the text, its button under it; beside it where there's room. */
+.gem-bundle.xmas-pack {
+  grid-template-columns: minmax(0, 1fr);
+}
 
-  .gem-bundle.xmas-pack > .btn,
-  .gem-bundle.xmas-pack > .gem-bundle-done {
-    grid-column: 1 / -1;
-    justify-self: stretch;
+.gem-bundle.xmas-pack .xmas-pack-art {
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+}
+
+.gem-bundle.xmas-pack > .btn,
+.gem-bundle.xmas-pack > .gem-bundle-done {
+  grid-column: auto;
+  justify-self: stretch;
+}
+
+@container shop (min-width: 420px) {
+  .gem-bundle.xmas-pack {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 42%);
+  }
+}
+
+.xmas-pack .gem-short {
+  flex-wrap: wrap;
+  line-height: 1.1;
+}
+
+/* The Christmas skins: a row of cards walking the skin on its stages, at whole pixels. */
+.xmas-skins {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.xmas-strip .xmas-skin {
+  flex: 0 0 142px;
+  scroll-snap-align: start;
+}
+
+.xmas-skins .xmas-strip {
+  display: flex;
+  margin: 0 -10px;
+  padding: 4px 10px 6px;
+  overflow-x: auto;
+  scroll-padding-left: 10px;
+}
+
+.xmas-skin-canvas {
+  width: 120px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+
+.xmas-all {
+  flex: none;
+  min-height: 44px;
+  margin: -8px 0;
+  padding: 0 4px;
+  font-family: var(--title);
+  font-size: 18px;
+  color: var(--xmas-gold);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- The Skins page's Natal group (ui/skinShop.ts) ---------- */
+
+.gem-filter.gem-natal {
+  padding-left: 8px;
+  color: #123a26;
+  background: #d8ecd4;
+}
+
+.gem-filter.gem-natal.on {
+  color: #fff;
+  background: #1c5236;
+  border-color: #f8d868;
+}
+
+.gem-filter .gem-natal-icon,
+.gem-filter.on .gem-natal-icon {
+  width: 18px;
+  height: 18px;
+  filter: none;
+}
+
+.gem-natal-note {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.1;
+  color: var(--dk-ink-2, #505870);
+}
+
+.gem-natal-note b {
+  font-weight: 400;
+  color: color-mix(in srgb, #a8182c var(--dk-lift, 100%), #fff);
+}
+
+.gem-skin-lacks,
+.gem-info .gem-skin-lacks {
+  color: color-mix(in srgb, #a86010 var(--dk-lift, 100%), #fff);
+}
+
+/* Chips, note, stage and cards one under the other at any width: the stage sticks over the cards as they scroll, so the skin and its button stay in sight. */
+.boutique-body .gem-skins.natal .gem-catalog-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.boutique-body .gem-skins.natal .gem-try {
+  position: sticky;
+  top: -2px;
+  z-index: 2;
+  margin: 0 -2px;
+  padding: 2px 2px 6px;
+  background: var(--dk-surface-1, #fffdf5);
+  border-bottom: 3px solid #f8d868;
+}
+
+.gem-skins.natal .gem-item {
+  scroll-margin: calc(var(--try-h, 0px) + 10px) 0 10px;
+}
+
+/* A short sheet (a phone's): the card already says what the skin dresses. */
+@container shop (max-height: 600px) {
+  .gem-skins.natal .gem-info > small:not(.gem-skin-lacks) {
+    display: none;
+  }
+}
+
+/* A phone on its side: straight to the cards. */
+@media (max-height: 500px) {
+  .gem-skins.natal .gem-natal-pitch {
+    display: none;
+  }
+  .boutique-body .gem-skins.natal .gem-catalog-main {
+    gap: 4px;
+    margin-top: 2px;
+  }
+}
+
+/* A computer's sheet has the room: the stage at twice the size. */
+@container shop (min-width: 500px) and (min-height: 640px) {
+  .boutique-body .gem-skins.natal .gem-try .gem-stage-canvas {
+    width: 192px;
+    height: 176px;
+  }
+}
+
+/* An upright phone: the sheet up to Leavanny's box, instead of 72% of the screen. */
+@media (max-width: 759px) and (orientation: portrait) {
+  :root:has(.boutique-layer.xmas) {
+    --shop-sheet-h: calc(100 * var(--dvh) - var(--safe-t) - 124px);
   }
 }
 

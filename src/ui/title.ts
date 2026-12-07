@@ -30,7 +30,7 @@ import type { VisitorShelf } from './shop'
 import { dialogue, type Dialogue } from './dialogue'
 import { carpenterSpeaker, judgeSpeaker, senseiSpeaker, tailorSpeaker } from './visitors'
 import { boutiqueSeen, type BoutiqueTab } from './boutiqueSeen'
-import { gemChip, promoLobbyLine } from './gemBits'
+import { gemChip, promoLobbyLine, xmasLobbyLine } from './gemBits'
 import { gemIconUrl } from '../render/gemArt'
 import { inviterName } from '../ranking'
 import { ROUTES, SOCIAL_IDS, SOCIALS, type SocialId } from '../site/routes'
@@ -1135,8 +1135,8 @@ export const titleScreen = (
         entries: [
           ...(festivalCardShows() ? [entry('festival', sparkleIcon(), t().festival.card)] : []),
           entry('mart', shopIcon(), m.shopName, m.shopLine),
-          // A gem promotion's tag and time left while it runs.
-          entry('boutique', assetUrl('shop/boutique.png'), m.boutiqueName, promoLobbyLine() ?? m.boutiqueLine),
+          // A gem promotion's tag and time left while it runs; Natal's skins on their days.
+          entry('boutique', assetUrl('shop/boutique.png'), m.boutiqueName, promoLobbyLine() ?? xmasLobbyLine() ?? m.boutiqueLine),
           entry('carpentry', assetUrl('shop/carpentry.png'), m.carpentryName, m.carpentryLine),
           hallEntry(),
           patreonEntry(),
@@ -1237,8 +1237,8 @@ export const titleScreen = (
       'div',
       { class: 'arc-card lobby-shops', 'data-tour': 'plaza' },
       shopRow('mart', assetUrl(`shop/shop-lv${save.shop.level}.png`), m.shopName, m.shopLine),
-      // A gem promotion's tag and time left while it runs.
-      shopRow('boutique', assetUrl('shop/boutique.png'), m.boutiqueName, promoLobbyLine() ?? m.boutiqueLine),
+      // A gem promotion's tag and time left while it runs; Natal's skins on their days.
+      shopRow('boutique', assetUrl('shop/boutique.png'), m.boutiqueName, promoLobbyLine() ?? xmasLobbyLine() ?? m.boutiqueLine),
       shopRow('carpentry', assetUrl('shop/carpentry.png'), m.carpentryName, m.carpentryLine),
     )
     const hall = navigable(hallStrip(openHall), 'hall')

@@ -85,6 +85,8 @@ export const SKINS = {
   growlitheReindeer: { slot: 'skin', rarity: 'epic', price: 750, line: 'growlithe', dexes: [58, 59], season: 'christmas', ...XMAS_SALE },
   /** The tree from its ornaments up to the angel on top: Togepi's shell a red bauble with a gold rim and gold and green triangles; the same bauble for Togetic's body, under golden wings; for Togekiss, opened into a red cloak over its back and wings, edged in gold. The heads stay the sprite's own, so the shiny still tells. Outside the Pacote de Natal. */
   togepiAngel: { slot: 'skin', rarity: 'epic', price: 750, line: 'togepi', dexes: [175, 176, 468], season: 'christmas', ...XMAS_SALE },
+  /** The deliverer on its own sleigh: red with gold trim and curled gold runners, a sack of presents at the back. The sleigh is a `prop` round Delibird's untouched frames, so the wearables stay off it. Outside the Pacote de Natal. */
+  delibirdSleigh: { slot: 'skin', rarity: 'epic', price: 750, line: 'delibird', dexes: [225], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
