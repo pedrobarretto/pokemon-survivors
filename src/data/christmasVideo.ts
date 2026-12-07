@@ -9,7 +9,7 @@ import type { ChristmasStanding } from '../game/christmas'
  */
 export const NATAL_VIDEO = {
   teaserYoutubeId: '_uajgkS3QzM',
-  trailerYoutubeId: '14ty_VnKWj0',
+  trailerYoutubeId: '1TWw9HO9L88',
   /** When the trailer goes public on YouTube: 12/12, 10:00 in Brasília (the `Z` is UTC, Brasília + 3 h). */
   trailerLiveAt: '2026-12-12T13:00:00Z',
   /** The teaser's files: the same cut lying down and upright. */
