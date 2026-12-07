@@ -603,6 +603,7 @@ export const zh: Messages = {
     piplupMantle: 'Piplup 帝王',
     mareepLights: 'Mareep 聖誕燈串',
     growlitheReindeer: 'Growlithe 馴鹿',
+    togepiAngel: 'Togepi 聖誕天使',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',

@@ -604,6 +604,7 @@ export const es: Messages = {
     piplupMantle: 'Piplup Emperador',
     mareepLights: 'Mareep Luces de Navidad',
     growlitheReindeer: 'Growlithe Reno',
+    togepiAngel: 'Togepi Ángel de Navidad',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',

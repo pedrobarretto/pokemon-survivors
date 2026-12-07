@@ -83,6 +83,8 @@ export const SKINS = {
   mareepLights: { slot: 'skin', rarity: 'epic', price: 750, line: 'mareep', dexes: [179, 180, 181], season: 'christmas', ...XMAS_SALE },
   /** The sleigh's reindeer dog: a red harness with gold jingle bells, a green collar with a bigger bell and Rudolph's red nose; Arcanine adds a red saddle blanket with gold trim and a reindeer's antlers (Growlithe, the pup, has none). Outside the Pacote de Natal. */
   growlitheReindeer: { slot: 'skin', rarity: 'epic', price: 750, line: 'growlithe', dexes: [58, 59], season: 'christmas', ...XMAS_SALE },
+  /** The tree from its ornaments up to the angel on top: Togepi's shell a red bauble with a gold rim and gold and green triangles; the same bauble for Togetic's body, under golden wings; golden wings, a wide red sash with a gold hem and gold crest tips for Togekiss. Whole surfaces, never thin lines, and the heads stay the sprite's own, so the shiny still tells. Outside the Pacote de Natal. */
+  togepiAngel: { slot: 'skin', rarity: 'epic', price: 750, line: 'togepi', dexes: [175, 176, 468], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

@@ -603,6 +603,7 @@ export const fr: Messages = {
     piplupMantle: 'Piplup Empereur',
     mareepLights: 'Mareep Guirlande Lumineuse',
     growlitheReindeer: 'Growlithe Renne',
+    togepiAngel: 'Togepi Ange de Noël',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',
