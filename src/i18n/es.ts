@@ -598,6 +598,7 @@ export const es: Messages = {
     sudowoodoTree: 'Sudowoodo Árbol de Navidad',
     cyndaquilGingerbread: 'Cyndaquil Galleta de Jengibre',
     mudkipScarf: 'Mudkip con Bufanda',
+    squirtleGift: 'Squirtle Regalo',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',

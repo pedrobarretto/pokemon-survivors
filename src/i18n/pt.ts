@@ -774,6 +774,7 @@ export const pt = {
     sudowoodoTree: 'Sudowoodo Árvore de Natal',
     cyndaquilGingerbread: 'Cyndaquil Biscoito de Gengibre',
     mudkipScarf: 'Mudkip de Cachecol',
+    squirtleGift: 'Squirtle Presente',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

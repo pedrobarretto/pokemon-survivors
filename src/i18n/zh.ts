@@ -597,6 +597,7 @@ export const zh: Messages = {
     sudowoodoTree: 'Sudowoodo 聖誕樹',
     cyndaquilGingerbread: 'Cyndaquil 薑餅',
     mudkipScarf: 'Mudkip 圍巾',
+    squirtleGift: 'Squirtle 禮物',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',

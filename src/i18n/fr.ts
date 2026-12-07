@@ -597,6 +597,7 @@ export const fr: Messages = {
     sudowoodoTree: 'Sudowoodo Sapin de Noël',
     cyndaquilGingerbread: "Cyndaquil Pain d'Épices",
     mudkipScarf: "Mudkip à l'Écharpe",
+    squirtleGift: 'Squirtle Cadeau',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',

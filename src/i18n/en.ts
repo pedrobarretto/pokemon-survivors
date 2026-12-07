@@ -592,6 +592,7 @@ export const en: Messages = {
     sudowoodoTree: 'Christmas Tree Sudowoodo',
     cyndaquilGingerbread: 'Gingerbread Cyndaquil',
     mudkipScarf: 'Scarf Mudkip',
+    squirtleGift: 'Gift-Wrapped Squirtle',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',
