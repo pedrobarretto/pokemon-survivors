@@ -67,6 +67,8 @@ export const SKINS = {
   gengarElf: { slot: 'skin', rarity: 'epic', price: 750, line: 'gastly', dexes: [92, 93, 94], season: 'christmas', ...XMAS_SALE },
   /** The Christmas tree the Realm's grove made of Sudowoodo: a star on its head, tinsel and lights down its trunk, a bauble under each green hand; a star, baubles and a string of lights for Bonsly, the sapling. Outside the Pacote de Natal. */
   sudowoodoTree: { slot: 'skin', rarity: 'epic', price: 750, line: 'bonsly', dexes: [438, 185], season: 'christmas', ...XMAS_SALE },
+  /** The sleigh's reindeer dog: a red harness with gold jingle bells, a green collar with a bigger bell and Rudolph's red nose; Arcanine adds a red saddle blanket with gold trim and a reindeer's antlers (Growlithe, the pup, has none). Outside the Pacote de Natal. */
+  growlitheReindeer: { slot: 'skin', rarity: 'epic', price: 750, line: 'growlithe', dexes: [58, 59], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
