@@ -776,6 +776,7 @@ export const pt = {
     mudkipScarf: 'Mudkip de Cachecol',
     squirtleGift: 'Squirtle Presente',
     charmanderKnit: 'Charmander de Tricô',
+    totodileNutcracker: 'Totodile Quebra-Nozes',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

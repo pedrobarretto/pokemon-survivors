@@ -600,6 +600,7 @@ export const es: Messages = {
     mudkipScarf: 'Mudkip con Bufanda',
     squirtleGift: 'Squirtle Regalo',
     charmanderKnit: 'Charmander de Punto',
+    totodileNutcracker: 'Totodile Cascanueces',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',

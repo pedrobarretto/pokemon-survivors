@@ -75,6 +75,8 @@ export const SKINS = {
   squirtleGift: { slot: 'skin', rarity: 'epic', price: 750, line: 'squirtle', dexes: [7, 8, 9], season: 'christmas', ...XMAS_SALE },
   /** Winter knitwear: a green wool beanie with a cream cuff and pompom and a red-and-green striped scarf, on all three stages; Charizard's beanie sits over its horns. Outside the Pacote de Natal. */
   charmanderKnit: { slot: 'skin', rarity: 'epic', price: 750, line: 'charmander', dexes: [4, 5, 6], season: 'christmas', ...XMAS_SALE },
+  /** A nutcracker soldier: a black shako with a gold band, a red jacket with gold buttons, white cuffs and hem; Croconaw's and Feraligatr's crest is the shako's plume. */
+  totodileNutcracker: { slot: 'skin', rarity: 'epic', price: 750, line: 'totodile', dexes: [158, 159, 160], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

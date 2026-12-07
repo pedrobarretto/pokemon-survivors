@@ -599,6 +599,7 @@ export const fr: Messages = {
     mudkipScarf: "Mudkip à l'Écharpe",
     squirtleGift: 'Squirtle Cadeau',
     charmanderKnit: 'Charmander en Tricot',
+    totodileNutcracker: 'Totodile Casse-Noisette',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',
