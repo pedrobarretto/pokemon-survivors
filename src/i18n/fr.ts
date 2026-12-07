@@ -604,6 +604,7 @@ export const fr: Messages = {
     mareepLights: 'Mareep Guirlande Lumineuse',
     growlitheReindeer: 'Growlithe Renne',
     togepiAngel: 'Togepi Ange de Noël',
+    delibirdSleigh: 'Delibird en Traîneau',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',
