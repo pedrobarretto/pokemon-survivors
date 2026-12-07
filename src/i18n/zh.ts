@@ -595,6 +595,7 @@ export const zh: Messages = {
     dragoniteCourier: 'Dragonite 郵差',
     snorlaxSanta: 'Snorlax 聖誕老人',
     sudowoodoTree: 'Sudowoodo 聖誕樹',
+    mudkipScarf: 'Mudkip 圍巾',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',
