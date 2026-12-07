@@ -601,6 +601,7 @@ export const fr: Messages = {
     charmanderKnit: 'Charmander en Tricot',
     totodileNutcracker: 'Totodile Casse-Noisette',
     piplupMantle: 'Piplup Empereur',
+    mareepLights: 'Mareep Guirlande Lumineuse',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',

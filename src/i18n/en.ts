@@ -596,6 +596,7 @@ export const en: Messages = {
     charmanderKnit: 'Knitwear Charmander',
     totodileNutcracker: 'Nutcracker Totodile',
     piplupMantle: 'Emperor Piplup',
+    mareepLights: 'Fairy Lights Mareep',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',

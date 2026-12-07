@@ -79,6 +79,8 @@ export const SKINS = {
   totodileNutcracker: { slot: 'skin', rarity: 'epic', price: 750, line: 'totodile', dexes: [158, 159, 160], season: 'christmas', ...XMAS_SALE },
   /** A penguin dressed for the snow: a red knitted beanie with a pompom and a white snowflake band, and a matching scarf knotted at the nape; Prinplup's and Empoleon's crests stand in front of the beanie. Outside the Pacote de Natal. */
   piplupMantle: { slot: 'skin', rarity: 'epic', price: 750, line: 'piplup', dexes: [393, 394, 395], season: 'christmas', ...XMAS_SALE },
+  /** Mareep, Flaaffy, Ampharos: a string of Christmas lights wound on, the tail's orb a gold bauble. */
+  mareepLights: { slot: 'skin', rarity: 'epic', price: 750, line: 'mareep', dexes: [179, 180, 181], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

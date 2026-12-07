@@ -602,6 +602,7 @@ export const es: Messages = {
     charmanderKnit: 'Charmander de Punto',
     totodileNutcracker: 'Totodile Cascanueces',
     piplupMantle: 'Piplup Emperador',
+    mareepLights: 'Mareep Luces de Navidad',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',
