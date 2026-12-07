@@ -51,7 +51,7 @@ import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './hallowee
 import { markSleighSeen, natalBySleigh, natalDress, natalIntroRoom, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
 import { decorWords } from '../i18n/natal/decor'
 import { fillSackCard, natalSackCard, natalSackCardShows } from './natalEconomy'
-import { natalTrailerCard, natalTrailerShows } from './natal'
+import { natalVideoCard, natalVideoCardShows } from './natal'
 import { testDriveLine } from './testDrive'
 import { presentSprite } from '../render/natalArt'
 import { contentLine } from './gifts'
@@ -1216,8 +1216,8 @@ export const titleScreen = (
       ...(natalLobbyShows() ? [pressable(natalWay(natalLobbyCard(), 'card'), 'natal')] : []),
       // Natal's presents (the Saco do Delibird's progress, what's left to spend): right after it, so an upright phone shows both.
       ...(natalSackCardShows() ? [pressable((sackCard = natalSackCard()), 'natalSack')] : []),
-      // Natal's trailer, from the opening day on once it's out.
-      ...(natalTrailerShows() ? [pressable(natalTrailerCard(), 'natalTrailer')] : []),
+      // Natal's video on the open event: the trailer, or the teaser until it's out.
+      ...(natalVideoCardShows() ? [pressable(natalVideoCard(), 'natalTrailer')] : []),
       ...(ultraBadge ? [ultra()] : []),
       ...(halloweenCardShows() ? [pressable((candyCard = halloweenCard()), 'halloween')] : []),
       pressable(giftsCard(), 'gifts'),

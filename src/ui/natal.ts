@@ -57,17 +57,21 @@ export const natalCard = () => {
   return el
 }
 
-/** Whether the lobby shows the trailer's card: with the event open, once the trailer has its id (`NATAL_VIDEO`). */
-export const natalTrailerShows = () => natalToday() === 'open' && natalVideo('open') !== null
+/** The event's video now, on the missions' clock (`NATAL_VIDEO`). */
+const videoNow = () => natalVideo(natalToday(), today())
 
-/** The trailer's Hoje card, which opens the sheet with its cover: the open event's own card goes to the chalet. */
-export const natalTrailerCard = () => {
+/** Whether the lobby shows the video's card: with the event open, and a video to show. */
+export const natalVideoCardShows = () => natalToday() === 'open' && videoNow() !== null
+
+/** The video's Hoje card (the trailer, or the teaser until it's out), which opens the sheet with its cover: the open event's own card goes to the chalet. */
+export const natalVideoCard = () => {
   const w = teaserWords()
+  const piece = videoNow()?.piece ?? 'trailer'
   return h(
     'button',
-    { class: 'arc-card lobby-day natal natal-trailer', type: 'button', 'aria-label': w.video.trailer },
+    { class: 'arc-card lobby-day natal natal-trailer', type: 'button', 'aria-label': w.video[piece] },
     h('span', { class: 'lobby-day-icon' }, h('img', { class: 'lobby-natal-bauble', src: baubleUrl(), alt: '' })),
-    h('span', { class: 'lobby-day-text' }, h('b', {}, w.video.card), h('small', {}, w.sheet.openTitle)),
+    h('span', { class: 'lobby-day-text' }, h('b', {}, w.video.cards[piece]), h('small', {}, w.sheet.openTitle)),
   )
 }
 
@@ -148,8 +152,8 @@ export const natalScreen = (root: HTMLElement, input: Input, close: () => void):
   const ok = h('button', { class: 'btn confirm', type: 'button' }, w.sheet.close)
   const x = h('button', { class: 'natal-close', type: 'button', 'aria-label': w.sheet.close, title: w.sheet.close }, '×')
   const lead = days === null ? w.sheet.openLead(from, formatDay(CHRISTMAS.to)) : w.sheet.lead(from)
-  const video = natalVideo(natalToday())
-  const watch = days === null ? w.video.trailer : w.video.teaser
+  const video = videoNow()
+  const watch = w.video[video?.piece ?? 'teaser']
   const mark = days === null ? null : dayMark()
   const cover = video && videoCover(watch, mark)
   const channel = video && channelLink()
