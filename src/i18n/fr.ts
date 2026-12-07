@@ -598,6 +598,7 @@ export const fr: Messages = {
     cyndaquilGingerbread: "Cyndaquil Pain d'Épices",
     mudkipScarf: "Mudkip à l'Écharpe",
     squirtleGift: 'Squirtle Cadeau',
+    charmanderKnit: 'Charmander en Tricot',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',

@@ -775,6 +775,7 @@ export const pt = {
     cyndaquilGingerbread: 'Cyndaquil Biscoito de Gengibre',
     mudkipScarf: 'Mudkip de Cachecol',
     squirtleGift: 'Squirtle Presente',
+    charmanderKnit: 'Charmander de Tricô',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

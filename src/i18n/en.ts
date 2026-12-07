@@ -593,6 +593,7 @@ export const en: Messages = {
     cyndaquilGingerbread: 'Gingerbread Cyndaquil',
     mudkipScarf: 'Scarf Mudkip',
     squirtleGift: 'Gift-Wrapped Squirtle',
+    charmanderKnit: 'Knitwear Charmander',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',

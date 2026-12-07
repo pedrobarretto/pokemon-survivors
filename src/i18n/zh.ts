@@ -598,6 +598,7 @@ export const zh: Messages = {
     cyndaquilGingerbread: 'Cyndaquil 薑餅',
     mudkipScarf: 'Mudkip 圍巾',
     squirtleGift: 'Squirtle 禮物',
+    charmanderKnit: 'Charmander 針織',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',

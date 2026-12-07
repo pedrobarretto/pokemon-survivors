@@ -73,6 +73,8 @@ export const SKINS = {
   mudkipScarf: { slot: 'skin', rarity: 'epic', price: 750, line: 'mudkip', dexes: [258, 259, 260], season: 'christmas', ...XMAS_SALE },
   /** The shell wrapped as a present: red paper, a gold ribbon crossing it and a bow on the back, belly included; the body stays. */
   squirtleGift: { slot: 'skin', rarity: 'epic', price: 750, line: 'squirtle', dexes: [7, 8, 9], season: 'christmas', ...XMAS_SALE },
+  /** Winter knitwear: a green wool beanie with a cream cuff and pompom and a red-and-green striped scarf, on all three stages; Charizard's beanie sits over its horns. Outside the Pacote de Natal. */
+  charmanderKnit: { slot: 'skin', rarity: 'epic', price: 750, line: 'charmander', dexes: [4, 5, 6], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
