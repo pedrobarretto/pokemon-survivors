@@ -15,7 +15,7 @@ export type LookBundle = { items: readonly CosmeticId[]; price: number; from: st
 export const LOOK_BUNDLES = {
   /**
    * Natal 2026's Pacote de Natal, on sale with the collection: the Santa hat,
-   * the Christmas lights and the event's three sold skins (`gengarElf`,
+   * the Christmas lights and three of the event's sold skins (`gengarElf`,
    * `snorlaxSanta`, `pikachuXmas`), about 30% under its items' own 3,050.
    * The Dragonite Entregador skin is the chalet's golden present, never sold.
    */
