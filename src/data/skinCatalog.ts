@@ -77,13 +77,13 @@ export const SKINS = {
   charmanderKnit: { slot: 'skin', rarity: 'epic', price: 750, line: 'charmander', dexes: [4, 5, 6], season: 'christmas', ...XMAS_SALE },
   /** A nutcracker soldier: a black shako with a gold band, a red jacket with gold buttons, white cuffs and hem; Croconaw's and Feraligatr's crest is the shako's plume. */
   totodileNutcracker: { slot: 'skin', rarity: 'epic', price: 750, line: 'totodile', dexes: [158, 159, 160], season: 'christmas', ...XMAS_SALE },
-  /** A penguin dressed for the snow: a red knitted beanie with a pompom and a white snowflake band, and a matching scarf knotted at the nape; Prinplup's and Empoleon's crests stand in front of the beanie. Outside the Pacote de Natal. */
+  /** Royalty in Santa's red: an open mantle with a white fur collar and hem and a gold bell at the throat, longer at each stage, Empoleon's down to its feet; the heads stay bare, the crest for a crown. Outside the Pacote de Natal. */
   piplupMantle: { slot: 'skin', rarity: 'epic', price: 750, line: 'piplup', dexes: [393, 394, 395], season: 'christmas', ...XMAS_SALE },
-  /** Mareep, Flaaffy, Ampharos: a string of Christmas lights wound on, the tail's orb a gold bauble. */
+  /** A string of Christmas lights wound on, blinking as it moves, the tail's orb a gold bauble; Ampharos wears a red bow and, on its tail, the tree's star. Outside the Pacote de Natal. */
   mareepLights: { slot: 'skin', rarity: 'epic', price: 750, line: 'mareep', dexes: [179, 180, 181], season: 'christmas', ...XMAS_SALE },
   /** The sleigh's reindeer dog: a red harness with gold jingle bells, a green collar with a bigger bell and Rudolph's red nose; Arcanine adds a red saddle blanket with gold trim and a reindeer's antlers (Growlithe, the pup, has none). Outside the Pacote de Natal. */
   growlitheReindeer: { slot: 'skin', rarity: 'epic', price: 750, line: 'growlithe', dexes: [58, 59], season: 'christmas', ...XMAS_SALE },
-  /** The tree from its ornaments up to the angel on top: Togepi's shell a red bauble with a gold rim and gold and green triangles; the same bauble for Togetic's body, under golden wings; golden wings, a wide red sash with a gold hem and gold crest tips for Togekiss. Whole surfaces, never thin lines, and the heads stay the sprite's own, so the shiny still tells. Outside the Pacote de Natal. */
+  /** The tree from its ornaments up to the angel on top: Togepi's shell a red bauble with a gold rim and gold and green triangles; the same bauble for Togetic's body, under golden wings; for Togekiss, opened into a red cloak over its back and wings, edged in gold. The heads stay the sprite's own, so the shiny still tells. Outside the Pacote de Natal. */
   togepiAngel: { slot: 'skin', rarity: 'epic', price: 750, line: 'togepi', dexes: [175, 176, 468], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
