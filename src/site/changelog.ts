@@ -251,11 +251,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '9 個新家族：Delibird、Stantler（與 Wyrdeer）、Vanillite、Eiscue 和 Chingling 來自 Delibird的禮物袋和聖誕蛋，Bonsly（與 Sudowoodo）來自稀有蛋，Cubchoo、Cetoddle 和 Bergmite 則在聖誕狩獵中登場。',
       },
       {
-        pt: 'Poké Realm de Natal: pista de patinação no píer, vila de Natal na praça e três mini games. E mais: a Coleção de Natal na Boutique, com skins para Pikachu, Gengar, Snorlax e Sudowoodo, e o Snom de companheiro para quem apoia o jogo.',
-        en: 'A Christmas Poké Realm: a skating rink on the pier, a Christmas village on the plaza and three mini games. And more: the Christmas Collection at the Boutique, with skins for Pikachu, Gengar, Snorlax and Sudowoodo, and Snom as a companion for supporters.',
-        es: 'Poké Realm de Navidad: pista de patinaje en el muelle, villa navideña en la plaza y tres minijuegos. Y más: la Colección de Navidad en la Boutique, con skins para Pikachu, Gengar, Snorlax y Sudowoodo, y Snom de compañero para quienes apoyan el juego.',
-        fr: 'Le Poké Realm de Noël : une patinoire sur la jetée, un village de Noël sur la place et trois mini-jeux. Et aussi : la Collection de Noël à la Boutique, avec des skins pour Pikachu, Gengar, Snorlax et Sudowoodo, et Snom en compagnon pour qui soutient le jeu.',
-        zh: '聖誕 Poké Realm：碼頭有溜冰場，廣場有聖誕村，還有三款小遊戲。還有：精品服飾店的聖誕系列與 Pikachu、Gengar、Snorlax、Sudowoodo 的皮膚，以及送給贊助者的同伴 Snom。',
+        pt: 'Poké Realm de Natal: pista de patinação no píer, vila de Natal na praça e três mini games. E mais: a Coleção de Natal na Boutique, com 14 skins, como Squirtle Presente, Charmander de Tricô e Snorlax Noel, e o Snom de companheiro para quem apoia o jogo.',
+        en: 'A Christmas Poké Realm: a skating rink on the pier, a Christmas village on the plaza and three mini games. And more: the Christmas Collection at the Boutique, with 14 skins like Gift-Wrapped Squirtle, Knitwear Charmander and Santa Snorlax, and Snom as a companion for supporters.',
+        es: 'Poké Realm de Navidad: pista de patinaje en el muelle, villa navideña en la plaza y tres minijuegos. Y más: la Colección de Navidad en la Boutique, con 14 skins, como Squirtle Regalo, Charmander de Punto y Snorlax Noel, y Snom de compañero para quienes apoyan el juego.',
+        fr: 'Le Poké Realm de Noël : une patinoire sur la jetée, un village de Noël sur la place et trois mini-jeux. Et aussi : la Collection de Noël à la Boutique, avec 14 skins comme Squirtle Cadeau, Charmander en Tricot et Snorlax Père Noël, et Snom en compagnon pour qui soutient le jeu.',
+        zh: '聖誕 Poké Realm：碼頭有溜冰場，廣場有聖誕村，還有三款小遊戲。還有：精品服飾店的聖誕系列與 14 款皮膚（例如 Squirtle 禮物、Charmander 針織和 Snorlax 聖誕老人），以及送給贊助者的同伴 Snom。',
       },
     ],
     changes: [
@@ -602,11 +602,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             zh: 'Leavanny 的精品服飾店推出聖誕系列：馴鹿角、聖誕樹星星、雪花氣球、拐杖糖、禮物和聖誕燈飾三種軌跡、競技場特效、鈴鐺表情、聖誕名牌和新稱號。這個系列會在店裡賣到 1 月 4 日，明年聖誕節才會再回來；你買到或拿到的永遠是你的。',
           },
           {
-            pt: 'Quatro skins de Natal, por 750 gemas cada, e o shiny também veste: Pikachu de Natal (Pichu, Pikachu e Raichu), Gengar Duende (Gastly, Haunter e Gengar), Snorlax Noel (Munchlax e Snorlax) e Sudowoodo Árvore de Natal (Bonsly e Sudowoodo). Uma compra veste a linha inteira.',
-            en: 'Four Christmas skins, 750 gems each, and the shiny wears them too: Christmas Pikachu (Pichu, Pikachu and Raichu), Elf Gengar (Gastly, Haunter and Gengar), Santa Snorlax (Munchlax and Snorlax) and Christmas Tree Sudowoodo (Bonsly and Sudowoodo). One purchase dresses the whole line.',
-            es: 'Cuatro skins de Navidad, por 750 gemas cada una, y el shiny también las viste: Pikachu de Navidad (Pichu, Pikachu y Raichu), Gengar Duende (Gastly, Haunter y Gengar), Snorlax Noel (Munchlax y Snorlax) y Sudowoodo Árbol de Navidad (Bonsly y Sudowoodo). Una compra viste a toda la línea.',
-            fr: 'Quatre skins de Noël, à 750 gemmes chacun, que le chromatique porte aussi : Pikachu de Noël (Pichu, Pikachu et Raichu), Gengar Lutin (Gastly, Haunter et Gengar), Snorlax Père Noël (Munchlax et Snorlax) et Sudowoodo Sapin de Noël (Bonsly et Sudowoodo). Un seul achat habille toute la lignée.',
-            zh: '四款聖誕皮膚，每款 750 寶石，異色也能穿：Pikachu 聖誕（Pichu、Pikachu 和 Raichu）、Gengar 聖誕小精靈（Gastly、Haunter 和 Gengar）、Snorlax 聖誕老人（Munchlax 和 Snorlax）和 Sudowoodo 聖誕樹（Bonsly 和 Sudowoodo）。買一次就能讓整條進化線都穿上。',
+            pt: 'Catorze skins de Natal, por 750 gemas cada, e o shiny também veste: Pikachu de Natal, Gengar Duende, Snorlax Noel, Sudowoodo Árvore de Natal, Cyndaquil Biscoito de Gengibre, Mudkip de Cachecol, Squirtle Presente, Charmander de Tricô, Totodile Quebra-Nozes, Piplup Imperador, Mareep Pisca-pisca, Growlithe Rena, Togepi Anjo de Natal e Delibird no Trenó. Uma compra veste a linha inteira.',
+            en: 'Fourteen Christmas skins, 750 gems each, and the shiny wears them too: Christmas Pikachu, Elf Gengar, Santa Snorlax, Christmas Tree Sudowoodo, Gingerbread Cyndaquil, Scarf Mudkip, Gift-Wrapped Squirtle, Knitwear Charmander, Nutcracker Totodile, Emperor Piplup, Fairy Lights Mareep, Reindeer Growlithe, Christmas Angel Togepi and Sleigh Delibird. One purchase dresses the whole line.',
+            es: 'Catorce skins de Navidad, por 750 gemas cada una, y el shiny también las viste: Pikachu de Navidad, Gengar Duende, Snorlax Noel, Sudowoodo Árbol de Navidad, Cyndaquil Galleta de Jengibre, Mudkip con Bufanda, Squirtle Regalo, Charmander de Punto, Totodile Cascanueces, Piplup Emperador, Mareep Luces de Navidad, Growlithe Reno, Togepi Ángel de Navidad y Delibird en Trineo. Una compra viste a toda la línea.',
+            fr: 'Quatorze skins de Noël, à 750 gemmes chacun, que le chromatique porte aussi : Pikachu de Noël, Gengar Lutin, Snorlax Père Noël, Sudowoodo Sapin de Noël, Cyndaquil Pain d’Épices, Mudkip à l’Écharpe, Squirtle Cadeau, Charmander en Tricot, Totodile Casse-Noisette, Piplup Empereur, Mareep Guirlande Lumineuse, Growlithe Renne, Togepi Ange de Noël et Delibird en Traîneau. Un seul achat habille toute la lignée.',
+            zh: '十四款聖誕皮膚，每款 750 寶石，異色也能穿：Pikachu 聖誕、Gengar 聖誕小精靈、Snorlax 聖誕老人、Sudowoodo 聖誕樹、Cyndaquil 薑餅、Mudkip 圍巾、Squirtle 禮物、Charmander 針織、Totodile 胡桃鉗、Piplup 帝王、Mareep 聖誕燈串、Growlithe 馴鹿、Togepi 聖誕天使和 Delibird 雪橇。買一次就能讓整條進化線都穿上。',
           },
           {
             pt: 'Pacote de Natal: as skins do Pikachu, do Gengar e do Snorlax, o Gorro de Papai Noel e as Luzes de Natal juntos por 2.100 gemas. Você paga só pelo que ainda não tem.',
