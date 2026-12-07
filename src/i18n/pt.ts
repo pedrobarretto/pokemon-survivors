@@ -777,6 +777,7 @@ export const pt = {
     squirtleGift: 'Squirtle Presente',
     charmanderKnit: 'Charmander de Tricô',
     totodileNutcracker: 'Totodile Quebra-Nozes',
+    piplupMantle: 'Piplup Imperador',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

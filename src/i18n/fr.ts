@@ -600,6 +600,7 @@ export const fr: Messages = {
     squirtleGift: 'Squirtle Cadeau',
     charmanderKnit: 'Charmander en Tricot',
     totodileNutcracker: 'Totodile Casse-Noisette',
+    piplupMantle: 'Piplup Empereur',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',

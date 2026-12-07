@@ -600,6 +600,7 @@ export const zh: Messages = {
     squirtleGift: 'Squirtle 禮物',
     charmanderKnit: 'Charmander 針織',
     totodileNutcracker: 'Totodile 胡桃鉗',
+    piplupMantle: 'Piplup 帝王',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',
