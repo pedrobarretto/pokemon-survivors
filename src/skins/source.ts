@@ -38,10 +38,11 @@ export type VariantSource = {
  * A rigid object the sprite sits in: per direction, a layer behind the frame
  * and one in front, the same for every frame and anim, centered on the frame's
  * center. `pad` (x, y) widens every frame by that much on each side, so the
- * sprite stays where the game anchors it. A direction without a row borrows its
- * mirror's (`MIRROR_ROW`).
+ * sprite stays where the game anchors it, and `lift` raises sprite and object
+ * together, so what hangs below the feet (runners) rests on the ground, clear
+ * of the HP bar. A direction without a row borrows its mirror's (`MIRROR_ROW`).
  */
-export type PropSource = { pad: [number, number]; rows: { row: number; back: string[]; front: string[] }[] }
+export type PropSource = { pad: [number, number]; lift?: number; rows: { row: number; back: string[]; front: string[] }[] }
 
 export type SkinSource = { id: string; variants: Record<string, VariantSource> }
 
@@ -277,10 +278,10 @@ export const bakedRgba = (frames: BakedFrame[][], fw: number, fh: number, c: Col
 /** A baked anim with its frame size: the species' own, or padded for a `prop`. */
 export type SizedAnim = { fw: number; fh: number; frames: BakedFrame[][] }
 
-/** `layer` over `out`, both centered on the same point. */
-const stamp = (out: Grid, layer: Grid) => {
+/** `layer` over `out`, centered on it but for `lift` px up. */
+const stamp = (out: Grid, layer: Grid, lift: number) => {
   const ox = (out.w - layer.w) >> 1
-  const oy = (out.h - layer.h) >> 1
+  const oy = ((out.h - layer.h) >> 1) - lift
   for (let y = 0; y < layer.h; y++) {
     for (let x = 0; x < layer.w; x++) {
       const v = layer.px[y * layer.w + x]!
@@ -299,6 +300,7 @@ const stamp = (out: Grid, layer: Grid) => {
  */
 export const withProp = (baked: Baked, sheets: Record<SkinAnim, SheetGrids>, variant: VariantSource, c: Colors): Record<SkinAnim, SizedAnim> => {
   const prop = variant.prop
+  const lift = prop?.lift ?? 0
   const out = {} as Record<SkinAnim, SizedAnim>
   const layers = new Map<number, { back: Grid; front: Grid }>()
   for (const r of prop?.rows ?? []) layers.set(r.row, { back: gridFromText(r.back, variant.palette, c), front: gridFromText(r.front, variant.palette, c) })
@@ -323,9 +325,9 @@ export const withProp = (baked: Baked, sheets: Record<SkinAnim, SheetGrids>, var
         const layer = layerOf(row)
         return frames.map((f) => {
           const grid = emptyGrid(w, h)
-          if (layer) stamp(grid, layer.back)
-          stamp(grid, f.grid)
-          if (layer) stamp(grid, layer.front)
+          if (layer) stamp(grid, layer.back, lift)
+          stamp(grid, f.grid, lift)
+          if (layer) stamp(grid, layer.front, lift)
           return { ...f, grid }
         })
       }),

@@ -70,7 +70,7 @@ export const formatSkin = (source) => {
   const grid = (g, pad) => `[\n${g.map((l) => `${pad}  ${JSON.stringify(l)}`).join(',\n')}\n${pad}]`
   const frame = (f, pad) => `${pad}{ "anim": ${JSON.stringify(f.anim)}, "row": ${f.row}, "frame": ${f.frame}, "grid": ${grid(f.grid, pad)} }`
   const layers = (r) => `        { "row": ${r.row}, "back": ${grid(r.back, '        ')}, "front": ${grid(r.front, '        ')} }`
-  const prop = (p) => `      "prop": { "pad": ${JSON.stringify(p.pad)}, "rows": [\n${p.rows.map(layers).join(',\n')}\n      ] },\n`
+  const prop = (p) => `      "prop": { "pad": ${JSON.stringify(p.pad)}, ${p.lift ? `"lift": ${p.lift}, ` : ''}"rows": [\n${p.rows.map(layers).join(',\n')}\n      ] },\n`
   const variant = ([key, v]) =>
     `    ${JSON.stringify(key)}: {\n      "palette": ${JSON.stringify(v.palette)},\n${v.recolor ? `      "recolor": ${JSON.stringify(v.recolor)},\n` : ''}${v.prop ? prop(v.prop) : ''}      "keys": [\n${v.keys.map((k) => frame(k, '        ')).join(',\n')}\n      ],\n      "fixes": [\n${v.fixes.map((k) => frame(k, '        ')).join(',\n')}\n      ]\n    }`
   return `{\n  "id": ${JSON.stringify(source.id)},\n  "variants": {\n${Object.entries(source.variants).map(variant).join(',\n')}\n  }\n}\n`

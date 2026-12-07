@@ -31,6 +31,11 @@ describe('withProp', () => {
     expect(text(out.Walk.frames[1]![0]!.grid)).toEqual(['....', '.oo.', '.oo.', '....'])
   })
 
+  it('lifts the frame and its layers together', () => {
+    const out = withProp(baked, sheets, { ...variant, prop: { ...variant.prop!, lift: 1 } }, c)
+    expect(text(out.Walk.frames[0]![0]!.grid)).toEqual(['.oo.', '.of.', '...f', '....'])
+  })
+
   it('keeps a variant without a prop as it was', () => {
     const out = withProp(baked, sheets, { ...variant, prop: undefined }, c)
     expect(out.Hurt.fw).toBe(4)
