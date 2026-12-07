@@ -599,6 +599,7 @@ export const en: Messages = {
     mareepLights: 'Fairy Lights Mareep',
     growlitheReindeer: 'Reindeer Growlithe',
     togepiAngel: 'Christmas Angel Togepi',
+    delibirdSleigh: 'Sleigh Delibird',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',

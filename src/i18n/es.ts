@@ -605,6 +605,7 @@ export const es: Messages = {
     mareepLights: 'Mareep Luces de Navidad',
     growlitheReindeer: 'Growlithe Reno',
     togepiAngel: 'Togepi Ángel de Navidad',
+    delibirdSleigh: 'Delibird en Trineo',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',

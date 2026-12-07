@@ -781,6 +781,7 @@ export const pt = {
     mareepLights: 'Mareep Pisca-pisca',
     growlitheReindeer: 'Growlithe Rena',
     togepiAngel: 'Togepi Anjo de Natal',
+    delibirdSleigh: 'Delibird no Trenó',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

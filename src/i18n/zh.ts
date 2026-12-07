@@ -604,6 +604,7 @@ export const zh: Messages = {
     mareepLights: 'Mareep 聖誕燈串',
     growlitheReindeer: 'Growlithe 馴鹿',
     togepiAngel: 'Togepi 聖誕天使',
+    delibirdSleigh: 'Delibird 雪橇',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',
