@@ -285,7 +285,7 @@ export const gemStore = (sql: Sql) => {
       }),
 
     /**
-     * Buys skin bundle `id` (`SKIN_BUNDLES`): the items the account lacks,
+     * Buys bundle `id` (`SKIN_BUNDLES`, `LOOK_BUNDLES`): the items the account lacks,
      * for what they cost it now (`bundlePrice`), in one transaction behind
      * the account's row lock, as `buy` does. The debit's ref names the items
      * it brings, so a double click lands once (the second finds them owned).
@@ -324,7 +324,7 @@ export const gemStore = (sql: Sql) => {
      * (`counting`; dollar packs from before 2026-11-20 don't). Behind the account's row lock, so two
      * checkouts at once take turns. The refusal, or null once it's open.
      */
-    open: (o: GemOrder): Promise<GemCheckoutRefusal | null> =>
+    open: (o: GemOrder): Promise<Exclude<GemCheckoutRefusal, 'market'> | null> =>
       sql.begin(async (tx) => {
         await tx`insert into users (id) values (${o.userId}) on conflict (id) do nothing`
         await tx`select id from users where id = ${o.userId} for update`
@@ -333,7 +333,7 @@ export const gemStore = (sql: Sql) => {
           select coalesce(sum(amount), 0)::int as cents from gem_purchases
           where user_id = ${o.userId} and currency = 'brl' and (created_at at time zone ${DAY_TIME_ZONE})::date = ${today} and ${counting(tx, false)}`
         const taken = oncePack(o.pack) && (await takenPacks(tx, o.userId)).includes(o.pack)
-        const refusal = checkoutRefusal(o.pack, o.market, spent?.cents ?? 0, taken)
+        const refusal = checkoutRefusal(o.pack, o.amount, spent?.cents ?? 0, taken)
         if (refusal) return refusal
         await tx`
           insert into gem_purchases (ref, user_id, pack, gems, provider, currency, amount)
@@ -348,7 +348,8 @@ export const gemStore = (sql: Sql) => {
 
     /**
      * A payment webhook's word on a pack (`GemEvent`): paid credits the pack
-     * (`pack:<ref>`) when it charged exactly the pack's price, else holds it
+     * (`pack:<ref>`) when it charged exactly the price its row stored as the
+     * checkout opened (whatever the table, the day or a promotion say by then), else holds it
      * (`state` `mismatch`, logged, for support); a refund takes back its share
      * of the gems (`refundedGems`, all of them for `all`), a dispute the whole
      * pack, each counting what earlier ones took; a dispute won gives back

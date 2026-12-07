@@ -14,7 +14,7 @@ import { isGemMarket, isGemPackId, packGemsOn, packPrice, type GemMarket } from 
 import { isPollOptionOf, type PollKind } from '../../src/data/supporters'
 import { brasiliaDay, isDayKey } from '../../src/game/day'
 import { parseDonationAmount } from '../../src/game/festival'
-import { bundleOnSale, isFree, onSale, type GemBuyResponse } from '../../src/game/gems'
+import { bundleOnSale, isFree, marketAllowed, onSale, type GemBuyResponse } from '../../src/game/gems'
 import { isBundleId } from '../../src/data/lookBundles'
 import { isDifficulty } from '../../src/game/difficulty'
 import { christmasAt } from '../../src/game/christmas'
@@ -72,7 +72,7 @@ import { rateLimiter } from './rateLimit'
 import { rulesVerdict } from './rulesGrace'
 import type { SupporterStore } from './supporters'
 import { SUGGESTION_ID, type SuggestionStore } from './suggestions'
-import { requestIp } from './clientIp'
+import { requestCountry, requestIp } from './clientIp'
 import { abacateDonation, abacateGems, patreonCharge, patreonMember, stripeDonation, stripeGems, verifyAbacate, verifyPatreon, verifyStandard, verifyStripe } from './webhooks'
 
 export type AppDeps = {
@@ -290,7 +290,7 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   `market`'s price (`br` Brazil's, `intl` everyone else's, which Stripe shows in the buyer's currency); a page from before
  *   2026-11-20 sends `{ method, currency }` instead (`brl` or Pix as `br`). Paid, it comes back to the game with
  *   `?gems=<ref>`; given up, with `?gems=<ref>&cancel=<pack>`; the webhook credits the pack. 400 invalid, 409 refused
- *   (`once`, `cap`), 429 past the checkout limit, 503 without the Stripe key.
+ *   (`once`, `cap`, `market`: Brazil's price from another country, `marketAllowed`), 429 past the checkout limit, 503 without the Stripe key.
  * - `POST /gems/buy` (auth) `{ id }`: buys a cosmetic. `{ balance, owned, locked }`; 402 `{ error: 'gems' }` short (or negative),
  *   409 owned already (a free one too), 404 unknown or not on sale. The debit and the ownership land together, once.
  * - `POST /gems/bundle` (auth) `{ id }`: buys a skin bundle (`SKIN_BUNDLES`): the skins the account lacks, for what they cost
@@ -671,14 +671,18 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     if (!pack || !market) return c.json({ error: 'expected { pack, market }' }, 400)
     const locale = isRecord(body) ? checkoutLocale(body.locale) : null
     if (!gemCheckout) return c.json({ error: 'checkout is off' }, 503)
+    // Brazil's price is Brazil's: from another country the game offers that one's instead.
+    if (!marketAllowed(market, requestCountry((name) => c.req.header(name)))) return c.json({ error: 'market' }, 409)
     if (!gems.takeCheckout(c.var.userId)) return c.json({ error: 'too many checkouts' }, 429)
     const origin = c.req.header('Origin')
     const base = origin && allowedOrigin(origin) ? origin : SITE
     const ref = crypto.randomUUID()
-    // The pack's gems as the Loja shows them today (a promotion's included): stored now, so a checkout paid after the window still brings them.
-    const packGems = packGemsOn(pack, brasiliaDay(new Date()))
+    // The pack's gems (a promotion's included) and price as the Loja shows them today: stored now, so a checkout paid after either changed still lands, at what it showed.
+    const day = brasiliaDay(new Date())
+    const packGems = packGemsOn(pack, day)
+    const amount = packPrice(pack, market, day)
     // A once pack bought already, or past the day's limit: 409 with why (`GemCheckoutRefusal`), before any payment opens.
-    const refused = await gems.open({ ref, userId: c.var.userId, pack, gems: packGems, provider: 'stripe', market, amount: packPrice(pack, market) })
+    const refused = await gems.open({ ref, userId: c.var.userId, pack, gems: packGems, provider: 'stripe', market, amount })
     if (refused) return c.json({ error: refused }, 409)
     const opened = await gemCheckout({
       ref,
@@ -686,6 +690,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
       pack,
       gems: packGems,
       market,
+      amount,
       locale: locale ?? (market === 'br' ? 'pt' : 'en'),
       successUrl: `${base}/?gems=${ref}`,
       // Given up (Stripe's back link): the Boutique's "Não deu certo?" sheet, which offers the same pack again.

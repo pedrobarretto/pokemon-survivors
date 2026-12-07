@@ -2,7 +2,7 @@ import { rarityOf, wearing } from '../arena/gemShop'
 import { xmasShown, xmasSkins } from '../arena/xmasCollection'
 import { XMAS_SALE, XMAS_STYLES, xmasFeatured, xmasOrigin, xmasSurprise, type XmasLookId } from '../data/christmasLooks'
 import { cosmeticPrice, type CosmeticId, type Look } from '../data/cosmetics'
-import { bundleDef, type LookBundleId } from '../data/lookBundles'
+import { bundleDef, LOOK_BUNDLE_IDS, type LookBundleId } from '../data/lookBundles'
 import { PLAYABLE } from '../data/hatchlings'
 import { isSkinId, lineOf, SKINS, type SkinId, type SkinLine } from '../data/skinCatalog'
 import { playSfx } from '../engine/audio'
@@ -29,7 +29,7 @@ import './xmasShop.css'
  * grace; any other day the Loja is what it was): a featured section over
  * the Vitrine do dia with the Christmas skins (`xmasSkins`: a tap opens one
  * on the Skins page, `ui/skinShop.ts`, whose Natal group holds them all), the
- * Pacote de Natal (`xmasPack`, on the Skins page too), every look of the collection
+ * packs (`xmasPacks`: the Coleção Completa and the Pacote de Natal, on the Skins page too), every look of the collection
  * (`XMAS_LOOKS`: a tap chooses it in the Loja's preview, where it's tried
  * on, bought or worn) and the Trainer Card's styles. A piece that isn't
  * sold wears where it comes from instead of a price (`XMAS_ORIGIN`), and
@@ -61,11 +61,11 @@ export type XmasShopContext = {
   short: (price: number) => (string | Node)[] | null
 }
 
-/** What the pack's card needs: the Skins page holds it too. */
+/** What the packs' cards need: the Skins page holds them too. */
 export type XmasPackContext = Pick<XmasShopContext, 'day' | 'status' | 'signedIn' | 'signIn' | 'iconUrl' | 'spend' | 'say' | 'buying' | 'short'>
 
-/** The collection's pack. */
-const PACK: LookBundleId = 'christmasPack'
+/** The pack the pair puts forward. */
+const STAR: LookBundleId = 'christmasCollection'
 
 /** A string of lights, 16×5: the section's top edge (repeated). */
 const garland = lazy(() =>
@@ -102,26 +102,28 @@ export const lacksText = (id: SkinId) => (hasLine(lineOf(id)) ? null : xmasLookW
 /** The collection's last day in the shop, as a line. */
 export const xmasUntil = () => xmasLookWords().collection.until(formatDay(XMAS_SALE.to))
 
-/** The Pacote de Natal: its items' faces, what it costs this account now against buying them one by one, and its button; null off its days. */
-export const xmasPack = (o: XmasPackContext): HTMLElement | null => {
-  const day = o.day()
+/** A pack: the faces of what it brings (what the account owns faded), what it costs it now against buying them one by one, and its button. `star`: the one the pair puts forward. */
+const packCard = (o: XmasPackContext, id: LookBundleId, star: boolean) => {
   const m = t().gems
   const w = xmasLookWords()
+  const words = w.packs[id]
   const owned = ownedSet(o.status())
-  if (!bundleOnSale(PACK, day)) return null
-  const def = bundleDef(PACK)
-  const price = bundlePrice(PACK, owned)
-  const missing = bundleMissing(PACK, owned)
+  const { items, price: full } = bundleDef(id)
+  const skins = items.filter(isSkinId)
+  const rest = items.filter((i) => !isSkinId(i))
+  const price = bundlePrice(id, owned)
+  const missing = bundleMissing(id, owned)
   const singles = missing.reduce((n, i) => n + (cosmeticPrice(i) ?? 0), 0)
-  const art = (id: CosmeticId) => h('img', { class: isSkinId(id) ? 'face' : '', src: isSkinId(id) ? portraitUrl(SKINS[id].dexes[0]!) : o.iconUrl(id), alt: '', title: itemName(id) })
+  const art = (i: CosmeticId) =>
+    h('img', { class: `${isSkinId(i) ? 'face' : ''}${price !== null && owned.has(i) ? ' had' : ''}`, src: isSkinId(i) ? portraitUrl(SKINS[i].dexes.at(-1)!) : o.iconUrl(i), alt: '', title: itemName(i) })
   const buy = () => {
     if (price === null) return
-    o.spend(w.pack.confirm(missing.length, formatNumber(price)), price, async () => {
-      const res = await buyBundle(PACK)
-      if (res.ok) return (playSfx('buy'), o.say(w.pack.bought))
+    o.spend(words.confirm(missing.length, formatNumber(price)), price, async () => {
+      const res = await buyBundle(id)
+      if (res.ok) return (playSfx('buy'), o.say(words.bought))
       playSfx('denied')
       if (res.why === 'gems') void fetchGems()
-      o.say(res.why === 'owned' ? w.pack.bought : { gems: m.shop.short(formatNumber(Math.max(1, price - (o.status()?.balance ?? 0)))), unsold: m.shop.unsold, busy: m.shop.busy, banned: m.shop.banned, offline: m.shop.offline }[res.why], res.why !== 'owned')
+      o.say(res.why === 'owned' ? words.bought : { gems: m.shop.short(formatNumber(Math.max(1, price - (o.status()?.balance ?? 0)))), unsold: m.shop.unsold, busy: m.shop.busy, banned: m.shop.banned, offline: m.shop.offline }[res.why], res.why !== 'owned')
     })
   }
   const button = () => {
@@ -133,22 +135,25 @@ export const xmasPack = (o: XmasPackContext): HTMLElement | null => {
   }
   return h(
     'div',
-    { class: `gem-bundle xmas-pack${price === null ? ' done' : ''}` },
-    h('span', { class: 'xmas-pack-art' }, ...def.items.map(art)),
-    h(
-      'div',
-      { class: 'gem-bundle-text' },
-      h('b', {}, w.pack.name),
-      h('small', {}, def.items.map(itemName).join(' + ')),
-      ...(price !== null
-        ? [
-            h('span', { class: 'gem-bundle-price' }, price < def.price ? h('s', {}, formatNumber(def.price)) : null, gemAmount(price)),
-            h('small', { class: 'gem-bundle-save' }, price < def.price ? w.pack.less(formatNumber(def.price - price)) : w.pack.saves(formatNumber(singles - price))),
-          ]
-        : [h('small', {}, w.pack.note(def.items.length))]),
-    ),
+    { class: `xmas-pack${star ? ' star' : ''}${price === null ? ' done' : ''}` },
+    price !== null ? h('em', { class: 'xmas-pack-off' }, w.pack.off(Math.round((1 - price / singles) * 100))) : null,
+    h('b', { class: 'xmas-pack-name' }, words.name),
+    h('span', { class: 'xmas-pack-art' }, ...skins.map(art), ...rest.map(art)),
+    h('small', { class: 'xmas-pack-contents' }, [w.pack.skins(skins.length), ...rest.map(itemName)].join(' + ')),
+    ...(price !== null
+      ? [
+          h('span', { class: 'xmas-pack-price' }, h('s', {}, formatNumber(singles)), gemAmount(price)),
+          h('small', { class: 'xmas-pack-save' }, price < full ? w.pack.less(formatNumber(full - price)) : w.pack.saves(formatNumber(singles - price))),
+        ]
+      : []),
     button(),
   )
+}
+
+/** The collection's two packs side by side, the Coleção Completa (every skin) put forward; null off their days. */
+export const xmasPacks = (o: XmasPackContext): HTMLElement | null => {
+  const packs = LOOK_BUNDLE_IDS.filter((id) => bundleOnSale(id, o.day()))
+  return packs.length === 0 ? null : h('div', { class: 'xmas-packs' }, ...packs.map((id) => packCard(o, id, id === STAR)))
 }
 
 /** The Boutique's Christmas section, or null on a day the collection isn't featured. */
@@ -248,7 +253,7 @@ export const xmasCollection = (o: XmasShopContext): HTMLElement | null => {
       h('span', { class: 'xmas-head-text' }, h('b', {}, w.collection.title), h('small', {}, xmasUntil())),
     ),
     skinsRow(),
-    xmasPack(o),
+    xmasPacks(o),
     h(
       'div',
       { class: 'xmas-head' },

@@ -315,6 +315,7 @@ import { arenaGuideDue, forgetArenaGuide, markArenaGuideSeen } from './ui/arenaG
 import { replayOf } from './game/arenaGuideSeen'
 import { arenaFormat, arenaPick, isArenaHubTab, isVersusEvent, keepArenaPick, preseason, stagePreseason, type ArenaHubTab } from './ui/arenaBits'
 import { equippedLook, fakeGems, fetchGems, gemsFaked, gemsSignedIn, holdPromoDay, knownGems, livePromo, onGems, promoDay, stageCheckout, stageGems, stageRefusal, stageRunGems, takeCheckoutReturn, type CheckoutReturn } from './gems'
+import { CHECKOUT_REFUSALS } from './game/gems'
 import { runGemsLine } from './ui/gemBits'
 import { GEM_PLAY, isGemPackId, promoOf } from './data/gems'
 import { arenaSignedIn, awaitRpChange, fakeArena, keepArenaMatch, postPractice, type RpChange } from './arenaApi'
@@ -6136,7 +6137,7 @@ const devGems = (cmd?: string, arg?: string | number | null) => {
   } else if (cmd === 'cancel') {
     if (!gemsFaked()) fakeGems(true)
     showBoutique('shop', undefined, { ref: 'dev-cancel', cancel: isGemPackId(arg) ? arg : 'bag' })
-  } else if (cmd === 'refuse') stageRefusal(arg === 'cap' || arg === 'once' ? arg : null)
+  } else if (cmd === 'refuse') stageRefusal(CHECKOUT_REFUSALS.find((r) => r === arg) ?? null)
   else if (cmd === 'shop' || cmd === 'skins' || cmd === 'locker') showBoutique(cmd)
   else if (cmd === 'fetch') void fetchGems().then((s) => console.info('gems', s))
   else if (cmd === 'promo') {
