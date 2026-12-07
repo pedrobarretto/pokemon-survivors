@@ -27464,6 +27464,10 @@ span.arena-hub-face {
   .boutique-body .gem-items {
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   }
+  /* A skin's card walks up to three Pokémon: two across on a phone, three on the wide sheet. */
+  .boutique-body .gem-skin-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
   .boutique-body .gem-locker-top {
     grid-template-columns: 1fr;
   }
@@ -27484,6 +27488,39 @@ span.arena-hub-face {
   }
   .boutique-body .gem-slots {
     grid-template-columns: 1fr;
+  }
+}
+
+/* A long title over the little stage wraps inside it. */
+.gem-stage-title .arena-seat-title {
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+/* Fingers: the sheet's tabs, chips and switches at a thumb's size. */
+@media (pointer: coarse) {
+  .boutique-sheet .btn.shop-back,
+  .boutique-sheet .gem-chip,
+  .boutique-sheet .shop-tab,
+  .boutique-sheet .gem-filter {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .boutique-sheet .gem-currency .shell-seg-option {
+    min-height: 44px;
+  }
+  .boutique-sheet .gem-receipts summary {
+    padding-block: 12px;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 500px) {
+  .boutique-sheet .btn.shop-back,
+  .boutique-sheet .gem-chip,
+  .boutique-sheet .shop-tab,
+  .boutique-sheet .gem-currency .shell-seg-option {
+    min-height: 40px;
   }
 }
 

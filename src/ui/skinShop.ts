@@ -2,16 +2,18 @@ import { equip, rarityOf, shownOn, skinsOf, stageName, takeOff, wearing } from '
 import { cosmeticPrice, type Look } from '../data/cosmetics'
 import { bundleOf, lineOf, SKIN_BUNDLE_IDS, SKIN_LAUNCH, SKIN_LINES, SKINS, type SkinBundleId, type SkinId, type SkinLine } from '../data/skinCatalog'
 import { playSfx } from '../engine/audio'
-import { context2d } from '../engine/pixelart'
 import { brasiliaDay, type DayKey } from '../game/day'
 import { bundleLastDay, bundleMissing, bundleOnSale, bundlePrice } from '../game/gems'
 import { buyBundle, buyCosmetic, fetchGems, gemsEnabled, gemsFaked, gemsSignedIn, knownGems, onGems, ownedSet, saveLook } from '../gems'
 import { formatNumber, t } from '../i18n'
-import { drawPokemon, fitSprites, portraitUrl, skinSprites } from '../render/sprites'
+import { xmasLookWords } from '../i18n/natal/cosmetics'
+import { portraitUrl } from '../render/sprites'
 import { h, later } from './dom'
-import { dressedBy, gemAmount, isLocked, itemName, lockedNote, lockIcon, lookStage, present, RARITY_COLORS, signInCard, tag, type GemTab, type GemTabsContext } from './gemShop'
+import { dressedBy, gemAmount, iconUrl, isLocked, itemName, lockedNote, lockIcon, lookStage, packOffer, present, RARITY_COLORS, signInCard, tag, type GemTab, type GemTabsContext } from './gemShop'
 import { today } from './save'
 import { confirmDialog, type Screen } from './screens'
+import { coversText, drawSkinCard, SKIN_CARD } from './skinCard'
+import { lacksText, xmasPack, xmasPresent, xmasSkinsShown, xmasUntil } from './xmasShop'
 
 /**
  * The Boutique's Skins page (`ui/boutique.ts`): the skins (`data/skinCatalog.ts`)
@@ -23,20 +25,16 @@ import { confirmDialog, type Screen } from './screens'
  * seasonal line shows its Coleção das Estações beside its seasons, and while
  * they last the seasons' launch offers lead the page, each at what it costs
  * this account now (`bundlePrice`). Before `SKIN_LAUNCH` everything shows,
- * tagged with the day it goes on sale.
+ * tagged with the day it goes on sale. While Natal's collection is featured
+ * (`xmasFeatured`) the page opens on every Christmas skin together, a chip of
+ * its own before the lines', with the Pacote de Natal under them; there the
+ * stage shows once a skin is chosen, and stays in view over the cards. A
+ * price out of reach offers the pack that covers it (`packOffer`), as the
+ * Loja does.
  */
-
-/** The cards' preview: px, drawn at 2× by CSS. */
-const CARD = { w: 120, h: 56 } as const
 
 /** A day as the buyer's language writes it, short (`19/11`). */
 const dayText = (day: DayKey) => new Date(`${day}T12:00:00Z`).toLocaleDateString(tag(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
-
-/** What a skin dresses, as the card says it: its stages' names. */
-const coversText = (id: SkinId) => {
-  const names = SKINS[id].dexes.map((dex) => stageName(lineOf(id), dex))
-  return t().gems.skinShop.covers(new Intl.ListFormat(tag(), { type: 'conjunction' }).format(names))
-}
 
 const bundleName = (id: SkinBundleId) => {
   const m = t().gems.skinShop
@@ -48,22 +46,14 @@ const bundleName = (id: SkinBundleId) => {
 /** The line's bundle (its Coleção das Estações), if it has one. */
 const lineBundle = (line: SkinLine) => SKIN_BUNDLE_IDS.find((id) => bundleOf(id).line === line) ?? null
 
-/** Draws a card's skin walking on each stage it covers, side by side, each shrunk to its cell. */
-const drawCard = (canvas: HTMLCanvasElement, id: SkinId, seconds: number, shiny: boolean) => {
-  const ctx = context2d(canvas)
-  ctx.clearRect(0, 0, canvas.width, canvas.height)
-  const dexes = SKINS[id].dexes
-  const cell = CARD.w / dexes.length
-  dexes.forEach((dex, i) => {
-    const s = skinSprites(id, dex, shiny)
-    if (!s) return
-    const fit = fitSprites(s, Math.min(cell - 4, (s.bodyW * (CARD.h - 10)) / s.bodyH))
-    drawPokemon(ctx, fit, 'Walk', 0, seconds + i * 0.21, Math.round(cell * (i + 0.5)), CARD.h - 5)
-  })
-}
+/** What the line picker's chips show: a line's skins, or (while they're featured) every Christmas skin together. */
+type Group = SkinLine | 'christmas'
 
-/** The Skins page; `item`: a skin to open on, chosen on its line (the partner select's way in), else the wearer's line. */
-export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTab => {
+/** The Skins page as the Boutique holds it: `show` opens it on a skin (chosen among the Christmas ones when it's one of them, else on its line), or on its first group. */
+export type SkinsTab = GemTab & { show: (id: SkinId | null) => void }
+
+/** The Skins page; `item`: a skin to open on, chosen on its line (the partner select's way in), else the Christmas skins while they're featured, else the wearer's line. */
+export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): SkinsTab => {
   let status = knownGems()
   let shiny = false
   let chosen: SkinId | null = item
@@ -80,8 +70,14 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
   const onSaleNow = (id: SkinId) => shownOn(id, day(), new Set()) && cosmeticPrice(id) !== null
   // A line shows when it has a skin the shop shows (a gift's only to its owner).
   const shownLines = () => SKIN_LINES.filter((l) => skinsOf(l).some((id) => shownOn(id, day(), owned()) || day() < SKIN_LAUNCH))
+  const christmas = () => xmasSkinsShown(day(), owned())
   // The line the previews' wearer belongs to, else the first.
-  let line: SkinLine = item ? lineOf(item) : shownLines().find((l) => skinsOf(l).some((id) => (SKINS[id].dexes as readonly number[]).includes(ctx.wearer().dex))) ?? shownLines()[0]!
+  const wearerLine = (): SkinLine => shownLines().find((l) => skinsOf(l).some((id) => (SKINS[id].dexes as readonly number[]).includes(ctx.wearer().dex))) ?? shownLines()[0]!
+  const firstGroup = (): Group => (christmas().length > 0 ? 'christmas' : wearerLine())
+  let line: Group = item ? lineOf(item) : firstGroup()
+  /** The chosen skin's card comes into view at the next paint. */
+  let reveal = false
+  const offer = packOffer(ctx, () => status)
 
   // The stage dresses the wearer when the chosen skin covers it, else the skin's last stage.
   const stage = lookStage(() => dressedBy(ctx.wearer(), chosen), worn, () => chosen, '', () => shiny)
@@ -92,14 +88,10 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
     paint()
   }
 
-  const short = (price: number) => {
-    playSfx('denied')
-    say(t().gems.shop.short(formatNumber(price - (status?.balance ?? 0))), true)
-  }
-
-  /** Asks before spending, then `buy`s; its answer as the Loja says it. */
+  /** Asks before spending, then `buy`s; short of gems (the balance moved since the button showed), the pack that covers them instead. */
   const confirm = (text: string, price: number, buy: () => Promise<void>) => {
-    if ((status?.balance ?? 0) < price) return short(price)
+    const short = offer.shortOf(price)
+    if (short) return offer.open(short.pack)
     playSfx('select')
     later(() => {
       dialog = confirmDialog(
@@ -179,7 +171,9 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
     }
     const price = cosmeticPrice(id)
     if (!onSaleNow(id) || price === null) return h('button', { class: 'btn gem-act', type: 'button', disabled: true }, day() < SKIN_LAUNCH ? t().gems.skinShop.soon(dayText(SKIN_LAUNCH)) : m.unsold)
-    return h('button', { class: 'btn confirm gem-act', type: 'button', disabled: buying, onclick: () => buySkin(id) }, m.buy, ' ', gemAmount(price))
+    // Out of reach: the button opens the pack that covers it, as in the Loja.
+    const short = offer.label(price)
+    return h('button', { class: `btn confirm gem-act${short ? ' gem-short' : ''}`, type: 'button', disabled: buying, onclick: () => buySkin(id) }, ...(short ?? [m.buy, ' ', gemAmount(price)]))
   }
 
   const info = () => {
@@ -192,7 +186,8 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
       h('b', { class: 'gem-info-name' }, itemName(id)),
       h('small', { class: 'gem-info-kind' }, `${m.rarities[rarityOf(id)]} · ${m.slots.skin}`),
       h('small', {}, coversText(id)),
-      h('small', {}, m.skinShop.forms),
+      lacksText(id) && line === 'christmas' ? h('small', { class: 'gem-skin-lacks' }, lacksText(id)) : null,
+      line === 'christmas' ? null : h('small', {}, m.skinShop.forms),
       act(id),
       owned().has(id) && isLocked(status, id) ? lockedNote() : null,
     )
@@ -203,7 +198,7 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
     const mine = owned().has(id)
     const on = wearing(worn(), id)
     const price = cosmeticPrice(id)
-    const canvas = h('canvas', { class: 'gem-skin-canvas', width: CARD.w, height: CARD.h })
+    const canvas = h('canvas', { class: 'gem-skin-canvas', width: SKIN_CARD.w, height: SKIN_CARD.h })
     cards.set(canvas, id)
     const locked = mine && isLocked(status, id)
     const tagText = locked ? [lockIcon(), m.lockedTag] : on ? m.equipped : mine ? m.owned : !onSaleNow(id) ? t().gems.skinShop.soon(dayText(SKIN_LAUNCH)) : price === null ? m.unsold : gemAmount(price)
@@ -218,12 +213,14 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
           playSfx('move')
           chosen = chosen === id ? null : id
           note = null
+          reveal = line === 'christmas' && chosen !== null
           paint()
         },
       },
       h('span', { class: 'gem-skin-art' }, canvas),
       h('b', { class: 'gem-item-name' }, itemName(id)),
       h('small', { class: 'gem-skin-covers' }, coversText(id)),
+      !mine && line === 'christmas' && lacksText(id) ? h('small', { class: 'gem-skin-covers gem-skin-lacks' }, lacksText(id)) : null,
       h('small', { class: 'gem-item-tag' }, ...(Array.isArray(tagText) ? tagText : [tagText])),
     )
   }
@@ -244,7 +241,8 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
         return signIn ? h('button', { class: 'btn confirm small', type: 'button', onclick: () => (playSfx('select'), later(signIn)) }, t().gems.shop.signIn.button) : null
       }
       if (!bundleOnSale(id, day())) return h('button', { class: 'btn small', type: 'button', disabled: true }, m.soon(dayText(SKIN_LAUNCH)))
-      return h('button', { class: 'btn confirm small', type: 'button', disabled: buying, onclick: () => buyPack(id) }, t().gems.shop.buy)
+      const short = offer.label(price)
+      return h('button', { class: `btn confirm small${short ? ' gem-short' : ''}`, type: 'button', disabled: buying, onclick: () => buyPack(id) }, ...(short ?? [t().gems.shop.buy]))
     }
     return h(
       'div',
@@ -268,58 +266,86 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
 
   const draw = (ms: number) => {
     raf = el.isConnected ? requestAnimationFrame(draw) : 0
-    for (const [canvas, id] of cards) if (canvas.isConnected) drawCard(canvas, id, ms / 1000, shiny)
+    for (const [canvas, id] of cards) drawSkinCard(canvas, id, ms / 1000, shiny)
   }
 
   const paint = () => {
     const m = t().gems
     const now = day()
     cards.clear()
-    const lineSkins = skinsOf(line).filter((id) => shownOn(id, now, owned()) || now < SKIN_LAUNCH)
+    const xmasIds = christmas()
+    // The collection left the shop while the page was open.
+    if (line === 'christmas' && xmasIds.length === 0) line = wearerLine()
+    const group = line
+    const natal = group === 'christmas'
+    const lineSkins = natal ? xmasIds : skinsOf(group).filter((id) => shownOn(id, now, owned()) || now < SKIN_LAUNCH)
     const offers = SKIN_BUNDLE_IDS.filter((id) => bundleOf(id).days !== undefined && bundleOnSale(id, now) && bundlePrice(id, owned()) !== null)
-    const bundle = lineBundle(line)
+    const bundle = natal ? null : lineBundle(group)
     const seg = (value: boolean) =>
       h(
         'button',
         { class: `shell-seg-option${shiny === value ? ' on' : ''}`, type: 'button', 'aria-pressed': String(shiny === value), onclick: () => shiny !== value && (playSfx('move'), (shiny = value), paint()) },
         value ? m.skinShop.shiny : m.skinShop.normal,
       )
+    const pick = (g: Group) => line !== g && (playSfx('move'), (line = g), (chosen = null), (note = null), paint())
+    const natalChip = () =>
+      h(
+        'button',
+        { class: `gem-filter gem-line gem-natal${natal ? ' on' : ''}`, type: 'button', 'aria-pressed': String(natal), onclick: () => pick('christmas') },
+        h('img', { class: 'gem-natal-icon', src: xmasPresent(), alt: '' }),
+        m.skinShop.seasons.christmas,
+      )
     const lineChip = (l: SkinLine) => {
       const first = skinsOf(l)[0]!
       const dex = SKINS[first].dexes[0]!
       return h(
         'button',
-        { class: `gem-filter gem-line${line === l ? ' on' : ''}`, type: 'button', 'aria-pressed': String(line === l), onclick: () => line !== l && (playSfx('move'), (line = l), (chosen = null), (note = null), paint()) },
+        { class: `gem-filter gem-line${line === l ? ' on' : ''}`, type: 'button', 'aria-pressed': String(line === l), onclick: () => pick(l) },
         h('img', { class: 'gem-line-face', src: portraitUrl(dex), alt: '' }),
         stageName(l, dex),
         skinsOf(l).some((id) => wearing(worn(), id)) ? h('em', { class: 'gem-line-on', 'aria-hidden': 'true' }, '●') : null,
       )
     }
     const scroll = el.parentElement?.scrollTop ?? 0
+    const chips = el.querySelector('.gem-lines')?.scrollLeft ?? 0
+    const tryEl = h('div', { class: 'gem-try' }, stage.el, info(), note ? h('p', { class: `gem-note${note.bad ? ' bad' : ''}`, role: 'status' }, note.text) : null)
+    const filters = h('div', { class: 'gem-filters gem-lines' }, ...present(xmasIds.length > 0 ? natalChip() : null), ...shownLines().map(lineChip))
+    const guest = signedIn() ? null : signInCard(ctx)
+    el.classList.toggle('natal', natal)
     el.replaceChildren(
       ...present(
-        signedIn() ? null : signInCard(ctx),
+        natal ? null : guest,
         offers.length > 0 ? h('section', { class: 'gem-offers' }, h('span', { class: 'field-label' }, m.skinShop.offers), h('div', { class: 'gem-bundles' }, ...offers.map(bundleCard))) : null,
         h(
           'section',
           { class: 'gem-catalog' },
-          h('div', { class: 'gem-section-head' }, h('span', { class: 'field-label' }, m.skinShop.lines), h('div', { class: 'shell-seg gem-currency', role: 'group' }, seg(false), seg(true))),
+          h('div', { class: 'gem-section-head' }, h('span', { class: 'field-label' }, natal ? xmasLookWords().skins.title : m.skinShop.lines), h('div', { class: 'shell-seg gem-currency', role: 'group' }, seg(false), seg(true))),
           h(
             'div',
             { class: 'gem-catalog-main' },
-            h('div', { class: 'gem-try' }, stage.el, info(), note ? h('p', { class: `gem-note${note.bad ? ' bad' : ''}`, role: 'status' }, note.text) : null),
+            // The Christmas skins are many: the stage comes in once one is chosen, between the chips and the cards, and stays over them.
+            ...(natal ? [filters, h('p', { class: 'gem-natal-note' }, h('b', {}, xmasUntil()), h('span', { class: 'gem-natal-pitch' }, ' ', m.skinShop.pitch)), ...(chosen || note ? [tryEl] : [])] : [tryEl]),
             h(
               'div',
               { class: 'gem-browse' },
-              h('div', { class: 'gem-filters gem-lines' }, ...shownLines().map(lineChip)),
+              ...(natal ? [] : [filters]),
               h('div', { class: 'gem-items gem-skin-grid' }, ...lineSkins.map(card)),
-              bundle ? h('div', { class: 'gem-bundles' }, bundleCard(bundle)) : null,
+              ...present(bundle ? h('div', { class: 'gem-bundles' }, bundleCard(bundle)) : null),
+              ...(natal ? present(h('small', { class: 'gem-info-hint' }, m.skinShop.forms), xmasPack({ day, status: () => status, signedIn, signIn: ctx.signIn, iconUrl, spend: confirm, say, buying: () => buying, short: offer.label })) : []),
             ),
           ),
         ),
+        natal ? guest : null,
       ),
     )
     if (el.parentElement) el.parentElement.scrollTop = scroll
+    filters.scrollLeft = chips
+    // The chosen card stays in view under the stage that just came in over it.
+    if (reveal) {
+      reveal = false
+      el.style.setProperty('--try-h', `${tryEl.offsetHeight}px`)
+      el.querySelector('.gem-item.chosen')?.scrollIntoView({ block: 'nearest' })
+    }
     stage.start()
     if (raf === 0) raf = requestAnimationFrame(draw)
   }
@@ -331,11 +357,17 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): GemTa
 
   return {
     el,
+    show: (id) => {
+      line = id === null ? firstGroup() : christmas().includes(id) ? 'christmas' : lineOf(id)
+      chosen = id
+      note = null
+      reveal = id !== null
+    },
     dispose: () => (off(), stage.dispose(), cancelAnimationFrame(raf), dialog?.dispose()),
     enter: () => {
       paint()
       if (signedIn()) void fetchGems()
     },
-    busy: () => dialog !== null,
+    busy: () => dialog !== null || offer.busy(),
   }
 }
