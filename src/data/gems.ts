@@ -13,7 +13,7 @@
  *   (Packs bought through AbacatePay's Pix before 2026-11-20 still get their
  *   refunds and disputes from its webhooks.)
  * - `GEM_PATREON`: a member's first paid Patreon charge each Brasília month,
- *   by that pledge's active tier, worth what the pack of the same price gives.
+ *   by that pledge's active tier, worth more than the packs of the same price.
  * - `GEM_PLAY`: play the API saw on its own (a run's report, a relay's): the
  *   day's first long run, five such days in a week, and Arena matches, each
  *   with its own limit. Never from the device's word (missions, a save).
@@ -24,18 +24,23 @@
  * (centavos): `brl` in Brazil, `intl` everywhere else. `usd` is the dollar
  * price `intl` was set from (`GEM_FX.brlPerUsd`, rounded to ,90), a
  * reference never charged. `once`: an account buys it once ever (the shop
- * shows it until then).
+ * shows it until then). Read a price through `packPrice`, which knows the day.
  */
 export type GemPack = { gems: number; bonus: number; brl: number; intl: number; usd: number; once?: true }
 
-/** The packs, in the shop's order. Prices and gems match the cosmetics' (`RARITY_PRICE`): the Bolsa buys one epic, the Baú one legendary. */
+/**
+ * The packs, in the shop's order, at the prices from `GEM_PRICES_FROM` on.
+ * Gems match the cosmetics' prices (`RARITY_PRICE`): the Bolsa buys one epic,
+ * the Baú one legendary. The Tesouro costs barely more than the Baú before it
+ * on purpose.
+ */
 export const GEM_PACKS = {
-  welcome: { gems: 400, bonus: 0, brl: 990, intl: 1190, usd: 199, once: true },
-  pouch: { gems: 200, bonus: 0, brl: 990, intl: 1190, usd: 199 },
-  bag: { gems: 500, bonus: 50, brl: 2490, intl: 2990, usd: 499 },
-  chest: { gems: 1000, bonus: 200, brl: 4990, intl: 5890, usd: 999 },
-  hoard: { gems: 2000, bonus: 600, brl: 9990, intl: 11790, usd: 1999 },
-  vault: { gems: 5000, bonus: 2000, brl: 24990, intl: 29490, usd: 4999 },
+  welcome: { gems: 400, bonus: 0, brl: 490, intl: 1190, usd: 199, once: true },
+  pouch: { gems: 200, bonus: 0, brl: 490, intl: 1190, usd: 199 },
+  bag: { gems: 500, bonus: 50, brl: 1490, intl: 2990, usd: 499 },
+  chest: { gems: 1000, bonus: 200, brl: 2790, intl: 4090, usd: 699 },
+  hoard: { gems: 2000, bonus: 600, brl: 2990, intl: 4690, usd: 799 },
+  vault: { gems: 5000, bonus: 2000, brl: 6990, intl: 11790, usd: 1999 },
 } as const satisfies Record<string, GemPack>
 
 export type GemPackId = keyof typeof GEM_PACKS
@@ -68,7 +73,7 @@ export type GemPromo = { id: string; name: GemPromoName; from: string; to: strin
 export const GEM_PROMOS = [
   { id: 'blackFriday2026', name: 'blackFriday', from: '2026-11-27', to: '2026-11-30', extra: 50 },
   // Natal 2026's second week through Christmas Day (`CHRISTMAS.phases` in `data/christmas.ts`).
-  { id: 'christmas2026', name: 'christmas', from: '2026-12-19', to: '2026-12-25', extra: 30 },
+  { id: 'christmas2026', name: 'christmas', from: '2026-12-19', to: '2026-12-25', extra: 40 },
 ] as const satisfies readonly GemPromo[]
 
 /** The promotion running on Brasília `day` (`YYYY-MM-DD`), or null. */
@@ -94,12 +99,30 @@ export type GemMarket = 'br' | 'intl'
 
 export const isGemMarket = (v: unknown): v is GemMarket => v === 'br' || v === 'intl'
 
-/** What pack `id` costs in `market`, in centavos. */
-export const packPrice = (id: GemPackId, market: GemMarket) => GEM_PACKS[id][market === 'br' ? 'brl' : 'intl']
+/** The Brasília day `GEM_PACKS`' prices start: Natal 2026's opening (`CHRISTMAS.from`), as its looks go on sale. */
+export const GEM_PRICES_FROM = '2026-12-12'
+
+/** What each pack costs before `GEM_PRICES_FROM` (the gems are the same). */
+const PRICES_BEFORE: Record<GemPackId, Pick<GemPack, 'brl' | 'intl'>> = {
+  welcome: { brl: 990, intl: 1190 },
+  pouch: { brl: 990, intl: 1190 },
+  bag: { brl: 2490, intl: 2990 },
+  chest: { brl: 4990, intl: 5890 },
+  hoard: { brl: 9990, intl: 11790 },
+  vault: { brl: 24990, intl: 29490 },
+}
+
+/**
+ * What pack `id` costs in `market` on Brasília `day` (`YYYY-MM-DD`), in
+ * centavos. The API decides by its own clock as a checkout opens and stores
+ * it (`gem_purchases.amount`), which is what the payment is held to, however
+ * late it comes; the shop shows it by the device's.
+ */
+export const packPrice = (id: GemPackId, market: GemMarket, day: string) => (day < GEM_PRICES_FROM ? PRICES_BEFORE : GEM_PACKS)[id][market === 'br' ? 'brl' : 'intl']
 
 /**
  * The checkout's brakes, per account: `daily` centavos of packs a Brasília
- * day (paid ones and pending ones count; enough for the Cofre abroad), and
+ * day (paid ones and pending ones count), and
  * `holdMinutes`, how long an unpaid checkout counts as pending: its Stripe
  * session's life (31 min, `stripe.ts`) plus a Pix's, once the buyer asked
  * for one at its end (30 min, `PIX_SECONDS`), so an unpaid one stops
@@ -140,10 +163,12 @@ export type ShownCurrency = keyof typeof GEM_FX.perUsd
 
 /**
  * Gems each paid Patreon charge brings, by the pledge's active tier
- * (`game/supporters.ts`): what the pack of the same price gives (US$ 5 the
- * Bolsa, US$ 10 the Baú, US$ 20 the Tesouro, `PATREON_TIERS`).
+ * (`game/supporters.ts`): a pack two sizes up from the dollar reference's (US$ 5
+ * the Baú's, US$ 10 the Tesouro's, US$ 20 the Cofre's, `PATREON_TIERS`).
+ * Changing them, see `PATREON_TOP_UP` (`server/src/patreonTopUp.ts`): who was
+ * credited the old amounts that month is only topped up by hand.
  */
-export const GEM_PATREON = { supporter: 550, gold: 1200, diamond: 2600 } as const
+export const GEM_PATREON = { supporter: 1200, gold: 2600, diamond: 7000 } as const
 
 /**
  * Gems from playing, from what the API recorded itself (never the device's

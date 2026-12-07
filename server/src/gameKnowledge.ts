@@ -13,7 +13,7 @@ import { MEGAS, type MegaId } from '../../src/data/megas'
 import { EVO_ITEMS } from '../../src/data/shop'
 import { MOVES, type MoveDef, type MoveId } from '../../src/game/moves'
 import { en } from '../../src/i18n/en'
-import { CHANGELOG } from '../../src/site/changelog'
+import { updatesBy } from '../../src/site/changelog'
 
 /**
  * What the staff bot knows about the game (`staffAgent.ts`): the public
@@ -142,7 +142,7 @@ export const gameLookup = (query: string): string[] => {
 /** `public/llms.txt`, where it sits beside the API's bundle (`/app/llms.txt` in the image) or in the repository. */
 const LLMS_PATHS = [new URL('../llms.txt', import.meta.url), new URL('../../public/llms.txt', import.meta.url)]
 
-/** The newest updates the knowledge pack carries. */
+/** The newest updates out (`updatesBy`: one dated ahead stays a secret) the knowledge pack carries. */
 const UPDATES = 3
 
 /** The overview and the newest highlights, as the system prompt carries them. Read once: call it at boot. */
@@ -155,6 +155,6 @@ export const loadKnowledge = () => {
     }
   })[0]
   if (!overview) console.warn('discord: no llms.txt, so the staff bot knows only the data lookups')
-  const news = CHANGELOG.slice(0, UPDATES).map((u) => `${u.date}, ${u.title.en}:\n${u.highlights.map((h) => `- ${h.en}`).join('\n')}`)
+  const news = updatesBy(brasiliaDay(new Date())).slice(0, UPDATES).map((u) => `${u.date}, ${u.title.en}:\n${u.highlights.map((h) => `- ${h.en}`).join('\n')}`)
   return [overview ?? '', `Newest updates:\n${news.join('\n\n')}`].join('\n\n')
 }

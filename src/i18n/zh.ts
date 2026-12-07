@@ -722,6 +722,8 @@ export const zh: Messages = {
       /** The checkout turned down (`GemCheckoutRefusal`): a once pack taken, the day's limit (`GEM_CHECKOUT.daily`, as a price). */
       once: '這個帳號已經領過新手禮包。',
       cap: (limit: string) => `為了安全，每個帳號每天最多購買 ${limit} 的寶石，未完成的付款會保留約一小時。請明天再試（以巴西利亞時間午夜換日）。`,
+      /** Brazil's price asked for from another country (`market`): the sheet shows the other list's now. */
+      market: '這個價格只適用於巴西。現在顯示的是其他地區的價格，可以直接繼續付款。人在巴西但開著 VPN？請關閉 VPN，在商店選「巴西」再試一次。',
       cancel: '取消',
       opening: '正在開啟付款頁面…',
       failed: '無法開啟付款頁面，請再試一次。',

@@ -38,18 +38,17 @@ describe('the skins catalog', () => {
     expect(cosmeticPrice('phantumpWinter')).toBe(400)
     expect(cosmeticPrice('ponytaPink')).toBeNull()
     expect(cosmeticPrice('dragoniteCourier')).toBeNull()
-    expect(cosmeticPrice('snorlaxSanta')).toBe(750)
     expect(SKIN_BUNDLES.bulbasaurSeasons.items).toEqual(['bulbasaurSakura', 'bulbasaurAutumn', 'bulbasaurWinter'])
     expect(SKIN_BUNDLES.shroomishSeasons.price).toBe(900)
     expect(SKIN_BUNDLES.winterLaunch.items).toHaveLength(9)
   })
 
   it("sells Natal 2026's skins from the event's opening, never before", () => {
-    expect(cosmeticPrice('gengarElf')).toBe(750)
+    expect(cosmeticPrice('gengarElf')).toBe(400)
     expect(onSale('gengarElf', '2026-12-11')).toBe(false)
     expect(onSale('gengarElf', CHRISTMAS.from)).toBe(true)
     // The tree skin is sold like them, outside the Pacote de Natal.
-    expect(cosmeticPrice('sudowoodoTree')).toBe(750)
+    expect(cosmeticPrice('sudowoodoTree')).toBe(400)
     expect(onSale('sudowoodoTree', '2026-12-11')).toBe(false)
     expect(onSale('sudowoodoTree', CHRISTMAS.from)).toBe(true)
   })

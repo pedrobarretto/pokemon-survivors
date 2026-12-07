@@ -58,35 +58,35 @@ export const SKINS = {
   rayquazaCelestial: { ...at, rarity: 'epic', line: 'rayquaza', dexes: [384] },
   groudonObsidian: { ...at, rarity: 'epic', line: 'groudon', dexes: [383] },
 
-  /* ---------- Natal 2026: on sale with the Christmas collection (`XMAS_SALE`), back next Christmas ---------- */
+  /* ---------- Natal 2026: on sale with the Christmas collection (`XMAS_SALE`) at 400 each, all of them in the Coleção Completa, back next Christmas ---------- */
   /** Santa's hat, open red coat with white fur trim and the belt for Snorlax; the hat and a little jacket for Munchlax. */
-  snorlaxSanta: { slot: 'skin', rarity: 'epic', price: 750, line: 'munchlax', dexes: [446, 143], season: 'christmas', ...XMAS_SALE },
+  snorlaxSanta: { slot: 'skin', rarity: 'epic', price: 400, line: 'munchlax', dexes: [446, 143], season: 'christmas', ...XMAS_SALE },
   /** A Santa hat between the ears and a green Christmas sweater, down to Pichu. */
-  pikachuXmas: { slot: 'skin', rarity: 'epic', price: 750, line: 'pichu', dexes: [172, 25, 26], season: 'christmas', ...XMAS_SALE },
+  pikachuXmas: { slot: 'skin', rarity: 'epic', price: 400, line: 'pichu', dexes: [172, 25, 26], season: 'christmas', ...XMAS_SALE },
   /** An elf's green hat with a bell, a collar and cuffs or boots, down to Gastly. */
-  gengarElf: { slot: 'skin', rarity: 'epic', price: 750, line: 'gastly', dexes: [92, 93, 94], season: 'christmas', ...XMAS_SALE },
+  gengarElf: { slot: 'skin', rarity: 'epic', price: 400, line: 'gastly', dexes: [92, 93, 94], season: 'christmas', ...XMAS_SALE },
   /** The Christmas tree the Realm's grove made of Sudowoodo: a star on its head, tinsel and lights down its trunk, a bauble under each green hand; a star, baubles and a string of lights for Bonsly, the sapling. Outside the Pacote de Natal. */
-  sudowoodoTree: { slot: 'skin', rarity: 'epic', price: 750, line: 'bonsly', dexes: [438, 185], season: 'christmas', ...XMAS_SALE },
+  sudowoodoTree: { slot: 'skin', rarity: 'epic', price: 400, line: 'bonsly', dexes: [438, 185], season: 'christmas', ...XMAS_SALE },
   /** A gingerbread cookie: the back baked brown, the belly a lighter biscuit, white icing piped along the back and at the paws, red and green candy buttons down the belly. The flames stay fire. Outside the Pacote de Natal. */
-  cyndaquilGingerbread: { slot: 'skin', rarity: 'epic', price: 750, line: 'cyndaquil', dexes: [155, 156, 157], season: 'christmas', ...XMAS_SALE },
+  cyndaquilGingerbread: { slot: 'skin', rarity: 'epic', price: 400, line: 'cyndaquil', dexes: [155, 156, 157], season: 'christmas', ...XMAS_SALE },
   /** Bundled up for the snow: a thick red scarf with a white fringe, its knot at the nape, and white earmuffs over the cheek gills on a red band that passes the head fin, on all three stages. Outside the Pacote de Natal. */
-  mudkipScarf: { slot: 'skin', rarity: 'epic', price: 750, line: 'mudkip', dexes: [258, 259, 260], season: 'christmas', ...XMAS_SALE },
+  mudkipScarf: { slot: 'skin', rarity: 'epic', price: 400, line: 'mudkip', dexes: [258, 259, 260], season: 'christmas', ...XMAS_SALE },
   /** The shell wrapped as a present: red paper, a gold ribbon crossing it and a bow on the back, belly included; the body stays. */
-  squirtleGift: { slot: 'skin', rarity: 'epic', price: 750, line: 'squirtle', dexes: [7, 8, 9], season: 'christmas', ...XMAS_SALE },
+  squirtleGift: { slot: 'skin', rarity: 'epic', price: 400, line: 'squirtle', dexes: [7, 8, 9], season: 'christmas', ...XMAS_SALE },
   /** Winter knitwear: a green wool beanie with a cream cuff and pompom and a red-and-green striped scarf, on all three stages; Charizard's beanie sits over its horns. Outside the Pacote de Natal. */
-  charmanderKnit: { slot: 'skin', rarity: 'epic', price: 750, line: 'charmander', dexes: [4, 5, 6], season: 'christmas', ...XMAS_SALE },
+  charmanderKnit: { slot: 'skin', rarity: 'epic', price: 400, line: 'charmander', dexes: [4, 5, 6], season: 'christmas', ...XMAS_SALE },
   /** A nutcracker soldier: a black shako with a gold band, a red jacket with gold buttons, white cuffs and hem; Croconaw's and Feraligatr's crest is the shako's plume. */
-  totodileNutcracker: { slot: 'skin', rarity: 'epic', price: 750, line: 'totodile', dexes: [158, 159, 160], season: 'christmas', ...XMAS_SALE },
+  totodileNutcracker: { slot: 'skin', rarity: 'epic', price: 400, line: 'totodile', dexes: [158, 159, 160], season: 'christmas', ...XMAS_SALE },
   /** Royalty in Santa's red: an open mantle with a white fur collar and hem and a gold bell at the throat, longer at each stage, Empoleon's down to its feet; the heads stay bare, the crest for a crown. Outside the Pacote de Natal. */
-  piplupMantle: { slot: 'skin', rarity: 'epic', price: 750, line: 'piplup', dexes: [393, 394, 395], season: 'christmas', ...XMAS_SALE },
+  piplupMantle: { slot: 'skin', rarity: 'epic', price: 400, line: 'piplup', dexes: [393, 394, 395], season: 'christmas', ...XMAS_SALE },
   /** A string of Christmas lights wound on, blinking as it moves, the tail's orb a gold bauble; Ampharos wears a red bow and, on its tail, the tree's star. Outside the Pacote de Natal. */
-  mareepLights: { slot: 'skin', rarity: 'epic', price: 750, line: 'mareep', dexes: [179, 180, 181], season: 'christmas', ...XMAS_SALE },
+  mareepLights: { slot: 'skin', rarity: 'epic', price: 400, line: 'mareep', dexes: [179, 180, 181], season: 'christmas', ...XMAS_SALE },
   /** The sleigh's reindeer dog: a red harness with gold jingle bells, a green collar with a bigger bell and Rudolph's red nose; Arcanine adds a red saddle blanket with gold trim and a reindeer's antlers (Growlithe, the pup, has none). Outside the Pacote de Natal. */
-  growlitheReindeer: { slot: 'skin', rarity: 'epic', price: 750, line: 'growlithe', dexes: [58, 59], season: 'christmas', ...XMAS_SALE },
+  growlitheReindeer: { slot: 'skin', rarity: 'epic', price: 400, line: 'growlithe', dexes: [58, 59], season: 'christmas', ...XMAS_SALE },
   /** The tree from its ornaments up to the angel on top: Togepi's shell a red bauble with a gold rim and gold and green triangles; the same bauble for Togetic's body, under golden wings; for Togekiss, opened into a red cloak over its back and wings, edged in gold. The heads stay the sprite's own, so the shiny still tells. Outside the Pacote de Natal. */
-  togepiAngel: { slot: 'skin', rarity: 'epic', price: 750, line: 'togepi', dexes: [175, 176, 468], season: 'christmas', ...XMAS_SALE },
+  togepiAngel: { slot: 'skin', rarity: 'epic', price: 400, line: 'togepi', dexes: [175, 176, 468], season: 'christmas', ...XMAS_SALE },
   /** The deliverer on its own sleigh: red with gold trim and curled gold runners, a sack of presents at the back. The sleigh is a `prop` round Delibird's untouched frames, so the wearables stay off it. Outside the Pacote de Natal. */
-  delibirdSleigh: { slot: 'skin', rarity: 'epic', price: 750, line: 'delibird', dexes: [225], season: 'christmas', ...XMAS_SALE },
+  delibirdSleigh: { slot: 'skin', rarity: 'epic', price: 400, line: 'delibird', dexes: [225], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

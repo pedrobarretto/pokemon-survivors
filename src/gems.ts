@@ -6,7 +6,7 @@ import { COSMETICS, COSMETIC_IDS, COSMETIC_SLOTS, cosmeticPrice, isCosmeticId, p
 import { isGemPackId, oncePack, packGems, packGemsOn, promoOf, type GemMarket, type GemPackId, type GemPromo } from './data/gems'
 import { brasiliaDay, dayNumber, msToNextDay, type DayKey } from './game/day'
 import { today } from './ui/save'
-import { bundleMissing, bundlePrice, isGemPurchaseStatus, isGemReason, type GemBuyResponse, type GemCheckoutRefusal, type GemCheckoutRequest, type GemLedgerEntry, type GemPurchaseResponse, type GemsStatus, type RunGems } from './game/gems'
+import { bundleMissing, bundlePrice, CHECKOUT_REFUSALS, isGemPurchaseStatus, isGemReason, type GemBuyResponse, type GemCheckoutRefusal, type GemCheckoutRequest, type GemLedgerEntry, type GemPurchaseResponse, type GemsStatus, type RunGems } from './game/gems'
 import { locale } from './i18n'
 import { isRecord } from './game/parse'
 import { setLocalLook } from './render/looks'
@@ -139,7 +139,7 @@ export const holdPromoDay = (day: DayKey | null) => {
   notify()
 }
 
-/** The Brasília day the shop's promotions follow (the missions' clock, `today`, or the held one). The API decides by its own clock as a checkout opens. */
+/** The Brasília day the shop's prices (`packPrice`) and promotions follow (the missions' clock, `today`, or the held one). The API decides by its own clock as a checkout opens. */
 export const promoDay = (): DayKey => promoDayHeld ?? brasiliaDay(today())
 
 /** The promotion on show now, or null. */
@@ -315,7 +315,7 @@ export type CheckoutFrom = 'pack' | 'short' | 'vitrine' | 'retry'
 /**
  * `POST /gems/checkout`: opens a pack's Stripe Checkout at `market`'s price
  * (in the game's language) and says where to send the player, or why the API
- * turned it down (409: `once`, `cap`). A `once` pack refused is marked taken,
+ * turned it down (409: `once`, `cap`, `market`). A `once` pack refused is marked taken,
  * so the shop stops offering it. `shown` (the currency the shop guessed the
  * price in) and `from` only go to analytics. Faking, the checkout "comes
  * back" at once in the page (`?gems=dev-<pack>`).
@@ -330,7 +330,8 @@ export const openCheckout = async (pack: GemPackId, market: GemMarket, shown: st
   }
   const body: GemCheckoutRequest = { pack, market, locale: locale() }
   const res = await apiCall('/gems/checkout', { method: 'POST', body, auth: true })
-  const refused = res.status === 409 && isRecord(res.body) && (res.body.error === 'once' || res.body.error === 'cap') ? res.body.error : null
+  const error = res.status === 409 && isRecord(res.body) ? res.body.error : null
+  const refused = CHECKOUT_REFUSALS.find((r) => r === error) ?? null
   if (refused) {
     void fetchGems()
     return { ok: false, why: refused }

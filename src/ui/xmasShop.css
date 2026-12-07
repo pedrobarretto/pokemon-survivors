@@ -1,7 +1,7 @@
 /* Natal 2026's collection in the Boutique's Loja (ui/xmasShop.ts): fir green, ribbon red and gold, a string of lights along its top. */
 
 .xmas-collection,
-.xmas-pack {
+.xmas-packs {
   --xmas-fir: #123a26;
   --xmas-fir-2: #1c5236;
   --xmas-red: #c8283a;
@@ -204,21 +204,94 @@
   color: #2f9a40;
 }
 
-/* The pack: the shop's bundle card in ribbon red and gold. */
-.gem-bundle.xmas-pack {
-  border-color: var(--xmas-red);
-  background: linear-gradient(135deg, rgba(248, 216, 104, 0.4), var(--dk-surface-0, #fff) 55%);
+/* Where an event's present comes from, in the buy button's place (the Loja's info). */
+.gem-how {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.1;
+  color: #a8182c;
+}
+
+/* The packs, side by side at any width: the Pacote de Natal on white, the Coleção Completa wrapped in ribbon red and gold, the wider one. */
+.xmas-packs {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.xmas-pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 8px 8px;
+  text-align: center;
+  color: var(--dk-ink, #303040);
+  background: var(--dk-surface-0, #fff);
+  border: 3px solid var(--xmas-red);
+  border-radius: 10px;
+}
+
+.xmas-pack.star {
+  color: #fff;
+  background: linear-gradient(180deg, #c8283a, #8c1424);
+  border-color: var(--xmas-gold);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  --mode: #e0a020;
+}
+
+.xmas-pack.done {
+  opacity: 0.75;
+}
+
+/* The percent off: a gold tag pinned on the card's top corner. */
+.xmas-pack-off {
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  padding: 2px 8px;
+  font-family: var(--title);
+  font-size: 18px;
+  font-style: normal;
+  line-height: 1;
+  color: #fff;
+  background: #2f9a40;
+  border: 2px solid #fff;
+  border-radius: 99px;
+}
+
+.xmas-pack.star .xmas-pack-off {
+  color: #5a0c18;
+  background: var(--xmas-gold);
+}
+
+.xmas-pack-name {
+  font-family: var(--title);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.xmas-pack.star .xmas-pack-name {
+  font-size: 24px;
+  color: var(--xmas-gold);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 .xmas-pack-art {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
 }
 
 .xmas-pack-art img {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   padding: 2px;
   image-rendering: pixelated;
   background: var(--xmas-fir-2);
@@ -231,40 +304,73 @@
   border-radius: 99px;
 }
 
-/* Where an event's present comes from, in the buy button's place (the Loja's info). */
-.gem-how {
-  margin: 0;
+.xmas-pack-art img.had {
+  opacity: 0.4;
+}
+
+.xmas-pack small {
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.05;
+}
+
+.xmas-pack-contents {
+  color: var(--dk-ink-2, #505870);
+}
+
+.xmas-pack.star .xmas-pack-contents {
+  color: #ffe4e0;
+}
+
+.xmas-pack-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 8px;
+  margin-top: auto;
+}
+
+.xmas-pack-price s {
   font-family: var(--body);
   font-size: 17px;
-  line-height: 1.1;
-  color: #a8182c;
+  color: var(--dk-ink-2, #505870);
 }
 
-/* In the Boutique's sheet (a tablet's side panel is narrower than a phone's): the faces in a row over the text, its button under it; beside it where there's room. */
-.gem-bundle.xmas-pack {
-  grid-template-columns: minmax(0, 1fr);
+.xmas-pack.star .xmas-pack-price s {
+  color: #ffc8c0;
 }
 
-.gem-bundle.xmas-pack .xmas-pack-art {
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
+.xmas-pack .xmas-pack-save {
+  color: #2f9a40;
 }
 
-.gem-bundle.xmas-pack > .btn,
-.gem-bundle.xmas-pack > .gem-bundle-done {
-  grid-column: auto;
-  justify-self: stretch;
+.xmas-pack.star .xmas-pack-save,
+.xmas-pack.star .gem-bundle-done {
+  color: var(--xmas-gold);
 }
 
-@container shop (min-width: 420px) {
-  .gem-bundle.xmas-pack {
-    grid-template-columns: minmax(0, 1fr) minmax(120px, 42%);
-  }
+.xmas-pack > .btn {
+  align-self: stretch;
+  min-height: 44px;
+  padding-inline: 6px;
 }
 
 .xmas-pack .gem-short {
   flex-wrap: wrap;
   line-height: 1.1;
+}
+
+/* A phone on its side: only what sells it. */
+@media (max-height: 500px) {
+  .xmas-pack {
+    gap: 4px;
+    padding-top: 16px;
+  }
+  .xmas-pack-art,
+  .xmas-pack .xmas-pack-save {
+    display: none;
+  }
 }
 
 /* The Christmas skins: a row of cards walking the skin on its stages, at whole pixels. */

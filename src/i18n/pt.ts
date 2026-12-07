@@ -908,6 +908,8 @@ export const pt = {
       /** The checkout turned down (`GemCheckoutRefusal`): a once pack taken, the day's limit (`GEM_CHECKOUT.daily`, as a price). */
       once: 'Esta conta já pegou o pacote de boas-vindas.',
       cap: (limit: string) => `Por segurança, cada conta compra até ${limit} em gemas por dia, e um pagamento em aberto conta por cerca de uma hora. Tente de novo amanhã (o dia vira à meia-noite de Brasília).`,
+      /** Brazil's price asked for from another country (`market`): the sheet shows the other list's now. */
+      market: 'Este preço é só para quem compra do Brasil. Mostramos o preço de fora: é só continuar. Está no Brasil com VPN? Desligue, escolha Brasil na Loja e tente de novo.',
       cancel: 'Cancelar',
       opening: 'Abrindo o pagamento…',
       failed: 'Não deu para abrir o pagamento. Tente de novo.',

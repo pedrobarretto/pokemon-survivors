@@ -14,12 +14,35 @@ export type LookBundle = { items: readonly CosmeticId[]; price: number; from: st
 
 export const LOOK_BUNDLES = {
   /**
-   * Natal 2026's Pacote de Natal, on sale with the collection: the Santa hat,
-   * the Christmas lights and three of the event's sold skins (`gengarElf`,
-   * `snorlaxSanta`, `pikachuXmas`), about 30% under its items' own 3,050.
-   * The Dragonite Entregador skin is the chalet's golden present, never sold.
+   * Natal 2026's Coleção Completa, on sale with the collection: every one of
+   * the event's sold skins, the Santa hat and the Christmas lights, 59% under
+   * their own 6,400. The Dragonite Entregador skin is the chalet's golden
+   * present, never sold.
    */
-  christmasPack: { items: ['santaHat', 'lightsTrail', 'gengarElf', 'snorlaxSanta', 'pikachuXmas'], price: 2100, ...XMAS_SALE },
+  christmasCollection: {
+    items: [
+      'pikachuXmas',
+      'gengarElf',
+      'snorlaxSanta',
+      'sudowoodoTree',
+      'squirtleGift',
+      'charmanderKnit',
+      'cyndaquilGingerbread',
+      'totodileNutcracker',
+      'mudkipScarf',
+      'piplupMantle',
+      'mareepLights',
+      'growlitheReindeer',
+      'togepiAngel',
+      'delibirdSleigh',
+      'santaHat',
+      'lightsTrail',
+    ],
+    price: 2600,
+    ...XMAS_SALE,
+  },
+  /** Natal 2026's Pacote de Natal, the small one: the hat, the lights and three of the skins, 40% under their own 2,000. */
+  christmasPack: { items: ['santaHat', 'lightsTrail', 'gengarElf', 'snorlaxSanta', 'pikachuXmas'], price: 1200, ...XMAS_SALE },
 } as const satisfies Record<string, LookBundle>
 
 export type LookBundleId = keyof typeof LOOK_BUNDLES

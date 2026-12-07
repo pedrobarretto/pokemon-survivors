@@ -148,7 +148,7 @@ export const supporterStore = (sql: Sql, hooks: { onTierChange?: (userId: string
      * adds nothing records nothing. Its gems (`GEM_PATREON` by the pledge's
      * tier) go to the linked account under the month's ref (`patreonGemsRef`:
      * a later charge that month brings none), or wait on the row
-     * (`donations.gems`) until the patron links. A yearly pledge's charge
+     * (`donations.gems`, with that tier in `gems_tier`) until the patron links. A yearly pledge's charge
      * brings one month's gems. The charge when this recorded it (`Revenue`), else null.
      */
     patreonCharge: (c: PatreonCharge): Promise<Revenue | null> =>
@@ -163,8 +163,8 @@ export const supporterStore = (sql: Sql, hooks: { onTierChange?: (userId: string
         const [user] = await tx<{ id: string }[]>`select id from users where patreon_id = ${c.patron}`
         const gems = c.tier ? GEM_PATREON[c.tier] : null
         await tx`
-          insert into donations (provider, ref, patreon_id, user_id, amount, currency, points, paid_at, credited_at, gems)
-          values ('patreon', ${c.ref}, ${c.patron}, ${user?.id ?? null}, ${amount}, ${c.currency}, ${donationPoints(amount, c.currency)}, now(), ${user ? new Date() : null}, ${gems})
+          insert into donations (provider, ref, patreon_id, user_id, amount, currency, points, paid_at, credited_at, gems, gems_tier)
+          values ('patreon', ${c.ref}, ${c.patron}, ${user?.id ?? null}, ${amount}, ${c.currency}, ${donationPoints(amount, c.currency)}, now(), ${user ? new Date() : null}, ${gems}, ${c.tier})
           on conflict (ref) do nothing`
         const ref = patreonGemsRef(c.ref)
         if (user && gems && ref) await moveGems(tx, user.id, gems, 'patreon', ref)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clientIp, isCloudflare, requestIp } from './clientIp'
+import { clientIp, isCloudflare, requestCountry, requestIp } from './clientIp'
 
 const headers = (h: Record<string, string>) => (name: string) =>
   Object.entries(h).find(([k]) => k.toLowerCase() === name.toLowerCase())?.[1]
@@ -51,5 +51,18 @@ describe('requestIp', () => {
   it('reads the three headers', () => {
     expect(requestIp(headers({ 'x-real-ip': '104.16.0.1', 'cf-connecting-ip': '2001:db8::7' }))).toBe('2001:db8::7')
     expect(requestIp(headers({ 'x-real-ip': '198.51.100.3', 'cf-connecting-ip': '2001:db8::7' }))).toBe('198.51.100.3')
+  })
+})
+
+describe('requestCountry', () => {
+  it("believes Cloudflare's country, and only Cloudflare's", () => {
+    expect(requestCountry(headers({ 'x-real-ip': '104.16.0.1', 'cf-ipcountry': 'BR' }))).toBe('BR')
+    expect(requestCountry(headers({ 'x-forwarded-for': '203.0.113.7, 172.64.0.9', 'cf-ipcountry': 'pt' }))).toBe('PT')
+    expect(requestCountry(headers({ 'x-real-ip': '198.51.100.3', 'cf-ipcountry': 'PT' }))).toBeNull()
+  })
+
+  it("doesn't know where an unknown address, Tor or a request without it comes from", () => {
+    for (const country of ['XX', 'T1', '', 'Brazil']) expect(requestCountry(headers({ 'x-real-ip': '104.16.0.1', 'cf-ipcountry': country }))).toBeNull()
+    expect(requestCountry(headers({ 'x-real-ip': '104.16.0.1' }))).toBeNull()
   })
 })

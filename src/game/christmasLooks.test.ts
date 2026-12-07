@@ -6,6 +6,7 @@ import { XMAS_LOOKS, XMAS_ORIGIN, XMAS_SALE, XMAS_STYLES, xmasFeatured, xmasOrig
 import { COSMETIC_IDS, cosmeticPrice, type CosmeticId } from '../data/cosmetics'
 import { GEM_PROMOS, packGems, packGemsOn, promoOf } from '../data/gems'
 import { LOOK_BUNDLES, bundleDef } from '../data/lookBundles'
+import { SKIN_IDS, SKINS, type SkinDef } from '../data/skinCatalog'
 import { STYLE_SHELF } from '../data/style'
 import { EMPTY_SAVE } from './meta'
 import { bundleMissing, bundleOnSale, bundlePrice, giftedLooks, onSale } from './gems'
@@ -59,13 +60,13 @@ describe("Natal's collection in the shop", () => {
 })
 
 describe("Natal's gem promotion", () => {
-  it('adds 30% to the paid packs from the second week through Christmas Day', () => {
+  it('adds 40% to the paid packs from the second week through Christmas Day', () => {
     const promo = promoOf('2026-12-22')
-    expect(promo).toMatchObject({ id: 'christmas2026', from: CHRISTMAS.phases.secondWeek, to: CHRISTMAS.phases.night.to, extra: 30 })
+    expect(promo).toMatchObject({ id: 'christmas2026', from: CHRISTMAS.phases.secondWeek, to: CHRISTMAS.phases.night.to, extra: 40 })
     expect(promoOf('2026-12-18')).toBeNull()
     expect(promoOf('2026-12-26')).toBeNull()
-    expect(packGemsOn('pouch', '2026-12-19')).toBe(260)
-    expect(packGemsOn('vault', '2026-12-25')).toBe(9100)
+    expect(packGemsOn('pouch', '2026-12-19')).toBe(280)
+    expect(packGemsOn('vault', '2026-12-25')).toBe(9800)
     expect(packGemsOn('pouch', '2026-12-26')).toBe(packGems('pouch'))
     // The welcome pack sits it out, as in every promotion that doesn't name it.
     expect(packGemsOn('welcome', '2026-12-24')).toBe(packGems('welcome'))
@@ -74,6 +75,28 @@ describe("Natal's gem promotion", () => {
   it('never overlaps another promotion', () => {
     const sorted = [...GEM_PROMOS].sort((a, b) => a.from.localeCompare(b.from))
     sorted.forEach((p, i) => i > 0 && expect(sorted[i - 1]!.to < p.from).toBe(true))
+  })
+})
+
+describe('the Coleção Completa', () => {
+  const id = 'christmasCollection'
+  const items: readonly CosmeticId[] = LOOK_BUNDLES[id].items
+
+  it('holds every sold Christmas skin, the hat and the lights, for 2,600 of their 6,400', () => {
+    const sold = SKIN_IDS.filter((s) => (SKINS[s] as SkinDef).season === 'christmas' && cosmeticPrice(s) !== null)
+    expect(sold).toHaveLength(14)
+    expect(new Set(items)).toEqual(new Set([...sold, 'santaHat', 'lightsTrail']))
+    for (const s of sold) expect(cosmeticPrice(s)).toBe(400)
+    expect(items.reduce((n, i) => n + (cosmeticPrice(i) ?? 0), 0)).toBe(6400)
+    expect(bundlePrice(id, new Set())).toBe(2600)
+    expect([bundleOnSale(id, before), bundleOnSale(id, XMAS_SALE.from), bundleOnSale(id, XMAS_SALE.to), bundleOnSale(id, after)]).toEqual([false, true, true, false])
+  })
+
+  it('costs less for who already has a skin, or the Pacote de Natal', () => {
+    expect(bundlePrice(id, new Set(['squirtleGift']))).toBe(2440)
+    expect(bundlePrice(id, new Set(LOOK_BUNDLES.christmasPack.items))).toBe(1790)
+    // And the other way round: whoever has it all has the small one too.
+    expect(bundlePrice('christmasPack', new Set(items))).toBeNull()
   })
 })
 

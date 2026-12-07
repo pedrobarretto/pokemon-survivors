@@ -3,7 +3,7 @@ import { brasiliaDay, previousDay } from '../../src/game/day'
 import { outbreakOf } from '../../src/game/outbreak'
 import { isRecord } from '../../src/game/parse'
 import type { Suggestion } from '../../src/game/suggestions'
-import { CHANGELOG } from '../../src/site/changelog'
+import { updatesBy } from '../../src/site/changelog'
 import type { Sql } from './db'
 import type { BugReports } from './bugReports'
 import { commandOf, STAFF_COMMANDS } from './discordCommands'
@@ -323,9 +323,9 @@ export const startDiscord = (
     const ownerId = isRecord(guildInfo) ? str(guildInfo.owner_id) : null
     let botId: string | null = null
 
-    // Patch notes: what the changelog gained since the last boot.
+    // Patch notes: what the changelog gained since the last boot, but what's dated ahead (an event's entry waits for its day).
     if (patchNotes) {
-      const plan = patchPlan(CHANGELOG, new Set(await store.taken('patch:')))
+      const plan = patchPlan(updatesBy(brasiliaDay(new Date())), new Set(await store.taken('patch:')))
       await store.claimAll(plan.skip.map((u) => `patch:${u.date}`))
       for (const update of plan.post) await post(`patch:${update.date}`, patchNotes, patchMessage(update, role(NAMES.patchPing)))
       const refreshId = plan.refresh && (await store.messageOf(`patch:${plan.refresh.date}`))

@@ -1,4 +1,4 @@
-import { GEM_CHECKOUT, GEM_PLAY, oncePack, packPrice, type GemMarket, type GemPackId } from '../data/gems'
+import { GEM_CHECKOUT, GEM_PLAY, oncePack, type GemMarket, type GemPackId } from '../data/gems'
 import { COSMETICS, COSMETIC_SLOTS, cosmeticPrice, isCosmeticId, parseLook, withSkins, type Look, type CosmeticBase, type CosmeticId } from '../data/cosmetics'
 import { bundleDef, type BundleId } from '../data/lookBundles'
 import type { DayKey } from './day'
@@ -46,29 +46,40 @@ export type GemCheckoutRequest = { pack: GemPackId; market: GemMarket; locale?: 
 /**
  * Why `POST /gems/checkout` turns a pack down before any payment opens:
  * `once`, a one-per-account pack the account bought (or is paying for); `cap`,
- * past the day's limit (`GEM_CHECKOUT.daily`). Both answer 409 with this as
+ * past the day's limit (`GEM_CHECKOUT.daily`); `market`, Brazil's price asked
+ * for from another country (`marketAllowed`). All answer 409 with this as
  * `error`.
  */
-export type GemCheckoutRefusal = 'once' | 'cap'
+export const CHECKOUT_REFUSALS = ['once', 'cap', 'market'] as const
+
+export type GemCheckoutRefusal = (typeof CHECKOUT_REFUSALS)[number]
 
 /**
- * Whether an account may open a checkout of `pack` at `market`'s price, given
+ * Whether an account may open a checkout of `pack` at `amount` centavos, given
  * `spentToday` (centavos in its packs paid or pending this Brasília day) and
  * whether it holds the pack already (`taken`, for a `once` pack). Null when
  * it may.
  */
-export const checkoutRefusal = (pack: GemPackId, market: GemMarket, spentToday: number, taken: boolean): GemCheckoutRefusal | null => {
+export const checkoutRefusal = (pack: GemPackId, amount: number, spentToday: number, taken: boolean): 'once' | 'cap' | null => {
   if (oncePack(pack) && taken) return 'once'
-  return spentToday + packPrice(pack, market) > GEM_CHECKOUT.daily ? 'cap' : null
+  return spentToday + amount > GEM_CHECKOUT.daily ? 'cap' : null
 }
+
+/**
+ * Whether a buyer in `country` (two letters, as the API read it; null when it
+ * can't tell) may pay `market`'s price: Brazil's only from Brazil, or from
+ * nowhere it can name, so a country it can't read never stops a sale. The
+ * other list is anyone's.
+ */
+export const marketAllowed = (market: GemMarket, country: string | null) => market !== 'br' || country === null || country === 'BR'
 
 /** `POST /gems/buy`'s answer (`locked` as in `GemsStatus`: a buy leaves the balance at 0 or more, so none). */
 export type GemBuyResponse = { balance: number; owned: readonly CosmeticId[]; locked: readonly CosmeticId[] }
 
 /**
  * A pack's row on the API (`gem_purchases.state`): `open` until paid; `paid`
- * credited; `mismatch` paid a different amount or currency than the pack's
- * price, so held for support, never credited; `refunded` or `disputed` taken
+ * credited; `mismatch` paid a different amount or currency than its own row's
+ * (the price stored as its checkout opened, never today's table), so held for support, never credited; `refunded` or `disputed` taken
  * back (a won dispute makes it `paid` again).
  */
 export type PurchaseState = 'open' | 'paid' | 'mismatch' | 'refunded' | 'disputed'

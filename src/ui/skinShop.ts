@@ -8,12 +8,13 @@ import { buyBundle, buyCosmetic, fetchGems, gemsEnabled, gemsFaked, gemsSignedIn
 import { formatNumber, t } from '../i18n'
 import { xmasLookWords } from '../i18n/natal/cosmetics'
 import { portraitUrl } from '../render/sprites'
+import { loadWearables } from '../render/wearables'
 import { h, later } from './dom'
 import { dressedBy, gemAmount, iconUrl, isLocked, itemName, lockedNote, lockIcon, lookStage, packOffer, present, RARITY_COLORS, signInCard, tag, type GemTab, type GemTabsContext } from './gemShop'
 import { today } from './save'
 import { confirmDialog, type Screen } from './screens'
 import { coversText, drawSkinCard, SKIN_CARD } from './skinCard'
-import { lacksText, xmasPack, xmasPresent, xmasSkinsShown, xmasUntil } from './xmasShop'
+import { lacksText, xmasPacks, xmasPresent, xmasSkinsShown, xmasUntil } from './xmasShop'
 
 /**
  * The Boutique's Skins page (`ui/boutique.ts`): the skins (`data/skinCatalog.ts`)
@@ -27,7 +28,7 @@ import { lacksText, xmasPack, xmasPresent, xmasSkinsShown, xmasUntil } from './x
  * this account now (`bundlePrice`). Before `SKIN_LAUNCH` everything shows,
  * tagged with the day it goes on sale. While Natal's collection is featured
  * (`xmasFeatured`) the page opens on every Christmas skin together, a chip of
- * its own before the lines', with the Pacote de Natal under them; there the
+ * its own before the lines', with the collection's packs over them; there the
  * stage shows once a skin is chosen, and stays in view over the cards. A
  * price out of reach offers the pack that covers it (`packOffer`), as the
  * Loja does.
@@ -328,10 +329,10 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): Skins
             h(
               'div',
               { class: 'gem-browse' },
-              ...(natal ? [] : [filters]),
+              ...(natal ? present(xmasPacks({ day, status: () => status, signedIn, signIn: ctx.signIn, iconUrl, spend: confirm, say, buying: () => buying, short: offer.label })) : [filters]),
               h('div', { class: 'gem-items gem-skin-grid' }, ...lineSkins.map(card)),
               ...present(bundle ? h('div', { class: 'gem-bundles' }, bundleCard(bundle)) : null),
-              ...(natal ? present(h('small', { class: 'gem-info-hint' }, m.skinShop.forms), xmasPack({ day, status: () => status, signedIn, signIn: ctx.signIn, iconUrl, spend: confirm, say, buying: () => buying, short: offer.label })) : []),
+              ...(natal ? [h('small', { class: 'gem-info-hint' }, m.skinShop.forms)] : []),
             ),
           ),
         ),
@@ -366,6 +367,8 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): Skins
     dispose: () => (off(), stage.dispose(), cancelAnimationFrame(raf), dialog?.dispose()),
     enter: () => {
       paint()
+      // The packs draw the hat itself once the wearables' engine is in.
+      if (christmas().length > 0) void loadWearables().then(() => el.isConnected && paint(), () => undefined)
       if (signedIn()) void fetchGems()
     },
     busy: () => dialog !== null || offer.busy(),

@@ -267,8 +267,8 @@ const sheet = (root: HTMLElement, input: Input, cls: string, closable: () => boo
 /** How the shop shows a buyer's prices: which price list (`market`) and the currency it guesses prices abroad in (`shown`). */
 type Prices = { market: GemMarket; shown: ShownCurrency }
 
-/** Pack `id`'s price as the shop shows it (`packPriceText`). */
-const packPriceOf = (id: GemPackId, p: Prices) => packPriceText(id, p.market, p.shown, tag())
+/** Pack `id`'s price as the shop shows it today (`packPriceText`). */
+const packPriceOf = (id: GemPackId, p: Prices) => packPriceText(id, p.market, p.shown, tag(), promoDay())
 
 /** The currency `gems_checkout` says the price showed in. */
 const shownIn = (p: Prices) => (p.market === 'br' ? 'brl' : p.shown)
@@ -279,8 +279,9 @@ const shownIn = (p: Prices) => (p.market === 'br' ? 'brl' : p.shown)
  * checkout shows the final one), the box the buyer ticks for their age (18,
  * or a parent's or guardian's leave), which the pay button needs, and the
  * ways Stripe Checkout takes; the button opens the checkout and leaves for
- * it, or says why the API turned it down. Faking (`ps.gems('fake')`), the
- * checkout comes back at once: `returned`, with its ref.
+ * it, or says why the API turned it down: Brazil's price asked for from
+ * another country turns `prices` to the other list, there to be paid. Faking
+ * (`ps.gems('fake')`), the checkout comes back at once: `returned`, with its ref.
  */
 const checkoutSheet = (root: HTMLElement, input: Input, pack: GemPackId, prices: Prices, from: CheckoutFrom, returned: (ref: string) => void, onClose: () => void) => {
   const m = t().gems
@@ -312,11 +313,27 @@ const checkoutSheet = (root: HTMLElement, input: Input, pack: GemPackId, prices:
       busy = false
       playSfx('denied')
       status.classList.remove('blink')
-      status.textContent = { busy: m.shop.busy, banned: m.shop.banned, offline: m.checkout.failed, once: m.checkout.once, cap: m.checkout.cap(cap()) }[res.why]
+      if (res.why === 'market') {
+        abroad = true
+        prices.market = 'intl'
+        paintPrice()
+      }
+      status.textContent = { busy: m.shop.busy, banned: m.shop.banned, offline: m.checkout.failed, once: m.checkout.once, cap: m.checkout.cap(cap()), market: m.checkout.market }[res.why]
+      status.scrollIntoView({ block: 'nearest' })
       ready()
     })
   }
   const go = h('button', { class: 'btn confirm gem-pay', type: 'button', disabled: true, onclick: pay }, m.checkout.go)
+  const price = h('b', { class: 'gem-sheet-price' })
+  const approx = h('small', { class: 'gem-sheet-approx' }, m.checkout.approx)
+  const ways = h('small', { class: 'gem-pay-ways' })
+  /** The price and what goes with its list: again when the API says the buyer isn't in Brazil. */
+  const paintPrice = () => {
+    price.textContent = packPriceOf(pack, prices)
+    approx.hidden = prices.market === 'br'
+    ways.textContent = m.checkout.ways[prices.market]
+  }
+  paintPrice()
   s.box.append(
     ...present(
       h('div', { class: 'dialog-title gem-sheet-title' }, h('img', { class: 'gem-icon big', src: gemIconUrl(), alt: '' }), h('span', {}, m.packs[pack])),
@@ -326,11 +343,11 @@ const checkoutSheet = (root: HTMLElement, input: Input, pack: GemPackId, prices:
       promo && extra > 0
         ? h('small', { class: 'gem-sheet-promo' }, promoTag(), ' ', m.promo.split(formatNumber(packGems(pack)), formatNumber(extra), m.promo.names[promo.name]), ' · ', promoLeftText())
         : null,
-      h('b', { class: 'gem-sheet-price' }, packPriceOf(pack, prices)),
-      prices.market === 'intl' ? h('small', { class: 'gem-sheet-approx' }, m.checkout.approx) : null,
+      price,
+      approx,
       h('label', { class: 'gem-age' }, age, h('span', {}, m.checkout.age)),
       h('span', { class: 'field-label' }, m.checkout.pay),
-      h('small', { class: 'gem-pay-ways' }, m.checkout.ways[prices.market]),
+      ways,
       h('div', { class: 'gem-pay-list' }, go),
       status,
       h('button', { class: 'btn small gem-sheet-cancel', type: 'button', onclick: () => !busy && (playSfx('select'), s.close()) }, m.checkout.cancel),
@@ -445,9 +462,12 @@ const keepMarket = (market: GemMarket) => {
 /** The device's place for prices: its time zone and its languages. */
 const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
+/** The API said this buyer isn't in Brazil (a checkout's `market` refusal): this page shows the other list until they pick Brazil's again. */
+let abroad = false
+
 /** The prices this device shows: the buyer's own pick of list, else the one its place suggests. */
 const buyerPrices = (): Prices => ({
-  market: savedMarket() ?? marketFor(tag(), deviceZone()),
+  market: abroad ? 'intl' : (savedMarket() ?? marketFor(tag(), deviceZone())),
   shown: shownCurrency(typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language], deviceZone()),
 })
 
@@ -481,7 +501,7 @@ export const packOffer = (ctx: GemTabsContext, status: () => GemsStatus | null) 
   }
 }
 
-/** "Faltam 450 · Punhado R$ 9,90": the gems missing and the pack that covers them. */
+/** "Faltam 150 · Punhado R$ 4,90": the gems missing and the pack that covers them. */
 const shortLabel = (short: { missing: number; pack: GemPackId }, prices: Prices) => [
   t().gems.shop.shortPack(formatNumber(short.missing), t().gems.packs[short.pack]),
   ' ',
@@ -546,7 +566,11 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     if (!signedIn()) return ctx.signIn?.()
     playSfx('select')
     modal = true
-    checkoutSheet(ctx.root, ctx.input, pack, prices, from, (ref) => openReturn({ ref, cancel: null }), () => (modal = false))
+    checkoutSheet(ctx.root, ctx.input, pack, prices, from, (ref) => openReturn({ ref, cancel: null }), () => {
+      modal = false
+      // A checkout turned down for where the buyer is changed the price list.
+      if (el.isConnected) paint()
+    })
   }
 
   const openReturn = (back: CheckoutReturn) => {
@@ -783,7 +807,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     const welcome = shownPacks(status?.taken ?? []).includes('welcome')
     // "2× the Punhado's gems", counted on the day (a promotion grows the Punhado): only a whole multiple is worth saying.
     const ratio = packGemsOn('welcome', promoDay()) / packGemsOn('pouch', promoDay())
-    const times = packPrice('welcome', prices.market) === packPrice('pouch', prices.market) && ratio > 1 && Number.isInteger(ratio) ? ratio : null
+    const times = packPrice('welcome', prices.market, promoDay()) === packPrice('pouch', prices.market, promoDay()) && ratio > 1 && Number.isInteger(ratio) ? ratio : null
     return h(
       'section',
       { class: `gem-vitrine${welcome ? ' with-pack' : ''}` },
@@ -863,7 +887,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
           class: `shell-seg-option${prices.market === market ? ' on' : ''}`,
           type: 'button',
           'aria-pressed': String(prices.market === market),
-          onclick: () => prices.market !== market && (playSfx('move'), (prices.market = market), keepMarket(market), paint()),
+          onclick: () => prices.market !== market && (playSfx('move'), (prices.market = market), (abroad = false), keepMarket(market), paint()),
         },
         market === 'br' ? m.shop.marketBr : m.shop.marketIntl,
       )

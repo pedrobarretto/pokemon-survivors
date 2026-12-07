@@ -722,6 +722,8 @@ export const en: Messages = {
       /** The checkout turned down (`GemCheckoutRefusal`): a once pack taken, the day's limit (`GEM_CHECKOUT.daily`, as a price). */
       once: 'This account already got the Welcome Pack.',
       cap: (limit: string) => `To keep things safe, each account buys up to ${limit} of gems a day, and an open payment counts for about an hour. Try again tomorrow (the day turns at midnight, Brasília time).`,
+      /** Brazil's price asked for from another country (`market`): the sheet shows the other list's now. */
+      market: "That price is only for buyers in Brazil. Here's the price everywhere else: just go on. In Brazil on a VPN? Turn it off, pick Brazil in the Shop and try again.",
       cancel: 'Cancel',
       opening: 'Opening checkout…',
       failed: 'Couldn’t open checkout. Try again.',

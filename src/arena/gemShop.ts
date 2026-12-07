@@ -1,7 +1,7 @@
 import { COSMETICS, COSMETIC_IDS, COSMETIC_SLOTS, cosmeticPrice, showsIn, slotOf, withSkins, type Look, type CosmeticId, type CosmeticSlot, type Rarity } from '../data/cosmetics'
 import { PLAYABLE } from '../data/hatchlings'
 import { isSkinId, lineOf, SKIN_IDS, SKIN_LINES, SKINS, type SkinId, type SkinLine } from '../data/skinCatalog'
-import { GEM_FX, GEM_PACK_IDS, oncePack, packGems, packGemsOn, packPrice, type GemMarket, type GemPackId, type ShownCurrency } from '../data/gems'
+import { GEM_FX, GEM_PACK_IDS, oncePack, packGemsOn, packPrice, type GemMarket, type GemPackId, type ShownCurrency } from '../data/gems'
 import { createRng, pick, seedFrom } from '../engine/rng'
 import type { DayKey } from '../game/day'
 import { inSeason, onSale } from '../game/gems'
@@ -102,15 +102,15 @@ export const shownPacks = (taken: readonly GemPackId[]): GemPackId[] => GEM_PACK
  * The pack that covers `missing` gems for the least money in `market` among
  * the ones offered (`shownPacks`): the welcome pack while it's there, else
  * the smallest that's enough; the biggest when none is. `day`: the Brasília
- * day the packs are counted on (`packGemsOn`: a promotion's gems count too).
+ * day the packs are priced and counted on (`packPrice`, `packGemsOn`: a promotion's gems count too).
  */
-export const packFor = (missing: number, taken: readonly GemPackId[], market: GemMarket, day: DayKey | null = null): GemPackId => {
-  const gems = (id: GemPackId) => (day ? packGemsOn(id, day) : packGems(id))
-  const packs = shownPacks(taken).sort((a, b) => packPrice(a, market) - packPrice(b, market) || gems(b) - gems(a))
+export const packFor = (missing: number, taken: readonly GemPackId[], market: GemMarket, day: DayKey): GemPackId => {
+  const gems = (id: GemPackId) => packGemsOn(id, day)
+  const packs = shownPacks(taken).sort((a, b) => packPrice(a, market, day) - packPrice(b, market, day) || gems(b) - gems(a))
   return packs.find((id) => gems(id) >= missing) ?? packs.reduce((a, b) => (gems(b) > gems(a) ? b : a))
 }
 
-/** A price in cents of `currency` as the buyer's language writes it (`R$ 24,90`, `$4.99`). */
+/** A price in cents of `currency` as the buyer's language writes it (`R$ 14,90`, `$4.99`). */
 export const priceText = (cents: number, currency: string, tag: string) => new Intl.NumberFormat(tag, { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100)
 
 /** What `centavos` of reais come to in `currency` by the shop's table (`GEM_FX`), in whole units of it. */
@@ -123,9 +123,9 @@ export const approxText = (centavos: number, currency: ShownCurrency, tag: strin
   return `≈ ${new Intl.NumberFormat(tag, { style: 'currency', currency: currency.toUpperCase(), minimumFractionDigits: digits, maximumFractionDigits: digits }).format(approxPrice(centavos, currency))}`
 }
 
-/** What pack `id` costs as the shop shows it: exactly in reais in Brazil (`R$ 9,90`), a guess in `currency` elsewhere (`≈ US$ 2,02`). */
-export const packPriceText = (id: GemPackId, market: GemMarket, currency: ShownCurrency, tag: string) =>
-  market === 'br' ? priceText(packPrice(id, 'br'), 'brl', tag) : approxText(packPrice(id, 'intl'), currency, tag)
+/** What pack `id` costs on Brasília `day` as the shop shows it: exactly in reais in Brazil (`R$ 4,90`), a guess in `currency` elsewhere (`≈ US$ 2,02`). */
+export const packPriceText = (id: GemPackId, market: GemMarket, currency: ShownCurrency, tag: string, day: DayKey) =>
+  market === 'br' ? priceText(packPrice(id, 'br', day), 'brl', tag) : approxText(packPrice(id, 'intl', day), currency, tag)
 
 /** Rarities from the plainest up, the order the shop lists them in. */
 export const RARITIES = ['common', 'rare', 'epic', 'legendary'] as const satisfies readonly Rarity[]

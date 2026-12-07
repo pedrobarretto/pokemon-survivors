@@ -1,10 +1,11 @@
 import type { XmasOrigin } from '../../data/christmasLooks'
+import type { LookBundleId } from '../../data/lookBundles'
 import { natalWords } from './words'
 
 /**
  * The words of Natal 2026's looks (`data/christmasLooks.ts`): the Boutique's
  * featured collection (`ui/xmasShop.ts`), where each piece that isn't sold
- * comes from, the Pacote de Natal, and the gift box's line for a look that
+ * comes from, its two packs (`LOOK_BUNDLES`), and the gift box's line for a look that
  * comes as a present (`cosmetic` gifts, `ui/gifts.ts`). The pieces' own names
  * live with their kind's (`wearables`, `arenaEffects`, `mart.styles`).
  * Dates come in already written for the language. `*…*` is the gift box's bold.
@@ -38,12 +39,17 @@ const pt = {
       nightmare: 'Não se vende: é de quem vencer os dez chefes da Caça da Nevasca no Pesadelo.',
     } satisfies Record<XmasOrigin, string>,
   },
+  packs: {
+    christmasCollection: { name: 'Coleção Completa', confirm: (n: number, price: string) => `Comprar a Coleção Completa (${n} ${n === 1 ? 'visual' : 'visuais'}) por ${price} gemas?`, bought: 'A Coleção Completa é sua! Já está tudo no seu Visual.' },
+    christmasPack: { name: 'Pacote de Natal', confirm: (n: number, price: string) => `Comprar o Pacote de Natal (${n} ${n === 1 ? 'visual' : 'visuais'}) por ${price} gemas?`, bought: 'O Pacote de Natal é seu! Já está tudo no seu Visual.' },
+  } satisfies Record<LookBundleId, unknown>,
   pack: {
-    name: 'Pacote de Natal',
-    note: (n: number) => `${n} visuais de Natal juntos, por menos`,
-    confirm: (n: number, price: string) => `Comprar o Pacote de Natal (${n} ${n === 1 ? 'visual' : 'visuais'}) por ${price} gemas?`,
-    bought: 'O Pacote de Natal é seu! Já está tudo no seu Visual.',
+    /** How many skins a pack brings; its other looks go by name after it. */
+    skins: (n: number) => `${n} skins`,
+    /** Against its looks bought one by one: the gems saved, and the badge's percent off. */
     saves: (n: string) => `Economize ${n}`,
+    off: (pct: number) => `−${pct}%`,
+    /** What the looks the account already owns took off the pack's price. */
     less: (n: string) => `−${n} pelo que você já tem`,
     complete: 'Completo',
   },
@@ -83,12 +89,14 @@ export const xmasLookWords = natalWords(pt, {
         nightmare: 'Not for sale: it goes to whoever beats all ten bosses of the Blizzard Hunt on Nightmare.',
       },
     },
+    packs: {
+      christmasCollection: { name: 'Complete Collection', confirm: (n, price) => `Buy the Complete Collection (${n} ${n === 1 ? 'look' : 'looks'}) for ${price} gems?`, bought: 'The Complete Collection is yours! It’s all in your Looks.' },
+      christmasPack: { name: 'Christmas Pack', confirm: (n, price) => `Buy the Christmas Pack (${n} ${n === 1 ? 'look' : 'looks'}) for ${price} gems?`, bought: 'The Christmas Pack is yours! It’s all in your Looks.' },
+    },
     pack: {
-      name: 'Christmas Pack',
-      note: (n) => `${n} Christmas looks together, for less`,
-      confirm: (n, price) => `Buy the Christmas Pack (${n} ${n === 1 ? 'look' : 'looks'}) for ${price} gems?`,
-      bought: 'The Christmas Pack is yours! It’s all in your Looks.',
+      skins: (n) => `${n} skins`,
       saves: (n) => `Save ${n}`,
+      off: (pct) => `−${pct}%`,
       less: (n) => `−${n} for what you already own`,
       complete: 'Complete',
     },
@@ -122,12 +130,14 @@ export const xmasLookWords = natalWords(pt, {
         nightmare: 'No se vende: es de quien venza a los diez jefes de la Caza de la Ventisca en Pesadilla.',
       },
     },
+    packs: {
+      christmasCollection: { name: 'Colección completa', confirm: (n, price) => `¿Comprar la Colección completa (${n} ${n === 1 ? 'look' : 'looks'}) por ${price} gemas?`, bought: '¡La Colección completa es tuya! Ya está todo en tu Visual.' },
+      christmasPack: { name: 'Paquete de Navidad', confirm: (n, price) => `¿Comprar el Paquete de Navidad (${n} ${n === 1 ? 'look' : 'looks'}) por ${price} gemas?`, bought: '¡El Paquete de Navidad es tuyo! Ya está todo en tu Visual.' },
+    },
     pack: {
-      name: 'Paquete de Navidad',
-      note: (n) => `${n} looks de Navidad juntos, por menos`,
-      confirm: (n, price) => `¿Comprar el Paquete de Navidad (${n} ${n === 1 ? 'look' : 'looks'}) por ${price} gemas?`,
-      bought: '¡El Paquete de Navidad es tuyo! Ya está todo en tu Visual.',
+      skins: (n) => `${n} skins`,
       saves: (n) => `Ahorra ${n}`,
+      off: (pct) => `−${pct}%`,
       less: (n) => `−${n} por lo que ya tienes`,
       complete: 'Completo',
     },
@@ -161,12 +171,14 @@ export const xmasLookWords = natalWords(pt, {
         nightmare: 'Pas en vente : il revient à qui bat les dix boss de la Chasse du Blizzard en Cauchemar.',
       },
     },
+    packs: {
+      christmasCollection: { name: 'Collection complète', confirm: (n, price) => `Acheter la Collection complète (${n} ${n === 1 ? 'look' : 'looks'}) pour ${price} gemmes ?`, bought: 'La Collection complète est à toi ! Tout est dans ton Look.' },
+      christmasPack: { name: 'Pack de Noël', confirm: (n, price) => `Acheter le Pack de Noël (${n} ${n === 1 ? 'look' : 'looks'}) pour ${price} gemmes ?`, bought: 'Le Pack de Noël est à toi ! Tout est dans ton Look.' },
+    },
     pack: {
-      name: 'Pack de Noël',
-      note: (n) => `${n} looks de Noël réunis, pour moins cher`,
-      confirm: (n, price) => `Acheter le Pack de Noël (${n} ${n === 1 ? 'look' : 'looks'}) pour ${price} gemmes ?`,
-      bought: 'Le Pack de Noël est à toi ! Tout est dans ton Look.',
+      skins: (n) => `${n} skins`,
       saves: (n) => `Économise ${n}`,
+      off: (pct) => `−${pct} %`,
       less: (n) => `−${n} pour ce que tu as déjà`,
       complete: 'Complet',
     },
@@ -200,12 +212,14 @@ export const xmasLookWords = natalWords(pt, {
         nightmare: '不販售：送給在惡夢難度打倒暴風雪狩獵十隻頭目的人。',
       },
     },
+    packs: {
+      christmasCollection: { name: '完整收藏', confirm: (n, price) => `要用 ${price} 寶石購買完整收藏（${n} 個造型）嗎？`, bought: '完整收藏是你的了！全都放進你的造型裡了。' },
+      christmasPack: { name: '聖誕禮包', confirm: (n, price) => `要用 ${price} 寶石購買聖誕禮包（${n} 個造型）嗎？`, bought: '聖誕禮包是你的了！全都放進你的造型裡了。' },
+    },
     pack: {
-      name: '聖誕禮包',
-      note: (n) => `${n} 個聖誕造型一起買更划算`,
-      confirm: (n, price) => `要用 ${price} 寶石購買聖誕禮包（${n} 個造型）嗎？`,
-      bought: '聖誕禮包是你的了！全都放進你的造型裡了。',
+      skins: (n) => `${n} 款皮膚`,
       saves: (n) => `省下 ${n}`,
+      off: (pct) => `−${pct}%`,
       less: (n) => `已擁有的部分 −${n}`,
       complete: '已收齊',
     },
