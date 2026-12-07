@@ -67,6 +67,8 @@ export const SKINS = {
   gengarElf: { slot: 'skin', rarity: 'epic', price: 750, line: 'gastly', dexes: [92, 93, 94], season: 'christmas', ...XMAS_SALE },
   /** The Christmas tree the Realm's grove made of Sudowoodo: a star on its head, tinsel and lights down its trunk, a bauble under each green hand; a star, baubles and a string of lights for Bonsly, the sapling. Outside the Pacote de Natal. */
   sudowoodoTree: { slot: 'skin', rarity: 'epic', price: 750, line: 'bonsly', dexes: [438, 185], season: 'christmas', ...XMAS_SALE },
+  /** The tree from its ornaments up to the angel on top: Togepi's shell a red bauble with a gold rim and gold and green triangles; the same bauble for Togetic's body, under golden wings; golden wings, a wide red sash with a gold hem and gold crest tips for Togekiss. Whole surfaces, never thin lines, and the heads stay the sprite's own, so the shiny still tells. Outside the Pacote de Natal. */
+  togepiAngel: { slot: 'skin', rarity: 'epic', price: 750, line: 'togepi', dexes: [175, 176, 468], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

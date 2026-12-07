@@ -772,6 +772,7 @@ export const pt = {
     dragoniteCourier: 'Dragonite Entregador',
     snorlaxSanta: 'Snorlax Noel',
     sudowoodoTree: 'Sudowoodo Árvore de Natal',
+    togepiAngel: 'Togepi Anjo de Natal',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',
