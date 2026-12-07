@@ -597,6 +597,7 @@ export const es: Messages = {
     snorlaxSanta: 'Snorlax Noel',
     sudowoodoTree: 'Sudowoodo Árbol de Navidad',
     cyndaquilGingerbread: 'Cyndaquil Galleta de Jengibre',
+    mudkipScarf: 'Mudkip con Bufanda',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur de Otoño',
     bulbasaurWinter: 'Bulbasaur de Invierno',

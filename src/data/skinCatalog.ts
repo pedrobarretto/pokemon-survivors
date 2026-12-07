@@ -69,6 +69,8 @@ export const SKINS = {
   sudowoodoTree: { slot: 'skin', rarity: 'epic', price: 750, line: 'bonsly', dexes: [438, 185], season: 'christmas', ...XMAS_SALE },
   /** A gingerbread cookie: the back baked brown, the belly a lighter biscuit, white icing piped along the back and at the paws, red and green candy buttons down the belly. The flames stay fire. Outside the Pacote de Natal. */
   cyndaquilGingerbread: { slot: 'skin', rarity: 'epic', price: 750, line: 'cyndaquil', dexes: [155, 156, 157], season: 'christmas', ...XMAS_SALE },
+  /** Bundled up for the snow: a thick red scarf with a white fringe, its knot at the nape, and white earmuffs over the cheek gills on a red band that passes the head fin, on all three stages. Outside the Pacote de Natal. */
+  mudkipScarf: { slot: 'skin', rarity: 'epic', price: 750, line: 'mudkip', dexes: [258, 259, 260], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },

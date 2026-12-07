@@ -596,6 +596,7 @@ export const fr: Messages = {
     snorlaxSanta: 'Snorlax Père Noël',
     sudowoodoTree: 'Sudowoodo Sapin de Noël',
     cyndaquilGingerbread: "Cyndaquil Pain d'Épices",
+    mudkipScarf: "Mudkip à l'Écharpe",
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',

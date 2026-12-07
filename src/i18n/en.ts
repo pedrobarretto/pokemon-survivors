@@ -591,6 +591,7 @@ export const en: Messages = {
     pikachuXmas: 'Christmas Pikachu',
     sudowoodoTree: 'Christmas Tree Sudowoodo',
     cyndaquilGingerbread: 'Gingerbread Cyndaquil',
+    mudkipScarf: 'Scarf Mudkip',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',

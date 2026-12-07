@@ -773,6 +773,7 @@ export const pt = {
     snorlaxSanta: 'Snorlax Noel',
     sudowoodoTree: 'Sudowoodo Árvore de Natal',
     cyndaquilGingerbread: 'Cyndaquil Biscoito de Gengibre',
+    mudkipScarf: 'Mudkip de Cachecol',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',
