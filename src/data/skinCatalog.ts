@@ -68,7 +68,7 @@ export const SKINS = {
   /** The Christmas tree the Realm's grove made of Sudowoodo: a star on its head, tinsel and lights down its trunk, a bauble under each green hand; a star, baubles and a string of lights for Bonsly, the sapling. Outside the Pacote de Natal. */
   sudowoodoTree: { slot: 'skin', rarity: 'epic', price: 750, line: 'bonsly', dexes: [438, 185], season: 'christmas', ...XMAS_SALE },
   /** A penguin dressed for the snow: a red knitted beanie with a pompom and a white snowflake band, and a matching scarf knotted at the nape; Prinplup's and Empoleon's crests stand in front of the beanie. Outside the Pacote de Natal. */
-  piplupKnit: { slot: 'skin', rarity: 'epic', price: 750, line: 'piplup', dexes: [393, 394, 395], season: 'christmas', ...XMAS_SALE },
+  piplupMantle: { slot: 'skin', rarity: 'epic', price: 750, line: 'piplup', dexes: [393, 394, 395], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
