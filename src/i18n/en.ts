@@ -597,6 +597,7 @@ export const en: Messages = {
     totodileNutcracker: 'Nutcracker Totodile',
     piplupMantle: 'Emperor Piplup',
     mareepLights: 'Fairy Lights Mareep',
+    growlitheReindeer: 'Reindeer Growlithe',
     rayquazaCelestial: 'Celestial Rayquaza',
     groudonObsidian: 'Obsidian Groudon',
     ponytaPink: 'Pink Ponyta',

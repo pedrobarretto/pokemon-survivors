@@ -602,6 +602,7 @@ export const fr: Messages = {
     totodileNutcracker: 'Totodile Casse-Noisette',
     piplupMantle: 'Piplup Empereur',
     mareepLights: 'Mareep Guirlande Lumineuse',
+    growlitheReindeer: 'Growlithe Renne',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',

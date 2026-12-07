@@ -779,6 +779,7 @@ export const pt = {
     totodileNutcracker: 'Totodile Quebra-Nozes',
     piplupMantle: 'Piplup Imperador',
     mareepLights: 'Mareep Pisca-pisca',
+    growlitheReindeer: 'Growlithe Rena',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',

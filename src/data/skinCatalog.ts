@@ -81,6 +81,8 @@ export const SKINS = {
   piplupMantle: { slot: 'skin', rarity: 'epic', price: 750, line: 'piplup', dexes: [393, 394, 395], season: 'christmas', ...XMAS_SALE },
   /** Mareep, Flaaffy, Ampharos: a string of Christmas lights wound on, the tail's orb a gold bauble. */
   mareepLights: { slot: 'skin', rarity: 'epic', price: 750, line: 'mareep', dexes: [179, 180, 181], season: 'christmas', ...XMAS_SALE },
+  /** The sleigh's reindeer dog: a red harness with gold jingle bells, a green collar with a bigger bell and Rudolph's red nose; Arcanine adds a red saddle blanket with gold trim and a reindeer's antlers (Growlithe, the pup, has none). Outside the Pacote de Natal. */
+  growlitheReindeer: { slot: 'skin', rarity: 'epic', price: 750, line: 'growlithe', dexes: [58, 59], season: 'christmas', ...XMAS_SALE },
 
   /* ---------- Gifts: never sold (`price: null`), granted by hand (`cosmetics_owned`, source `gift`) ---------- */
   ponytaPink: { slot: 'skin', rarity: 'legendary', price: null, line: 'ponyta', dexes: [77, 78] },
