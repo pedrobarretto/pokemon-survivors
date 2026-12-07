@@ -49,8 +49,10 @@ export const bakeSkin = async (S, source) => {
     const dir = join(OUT, source.id, String(v.dex), v.form ?? '')
     const write = async (b, to) => {
       await mkdir(to, { recursive: true })
+      // A prop (a sleigh) goes round each frame last, so the sheets come out at its padded size.
+      const sized = S.withProp(b, sheets, variant, colors)
       for (const anim of S.SKIN_ANIMS) {
-        const img = S.bakedRgba(b[anim], sheets[anim].fw, sheets[anim].fh, colors)
+        const img = S.bakedRgba(sized[anim].frames, sized[anim].fw, sized[anim].fh, colors)
         await writeFile(join(to, `${anim}.png`), writePng(img.w, img.h, img.rgba))
       }
     }
@@ -67,7 +69,9 @@ export const bakeSkin = async (S, source) => {
 export const formatSkin = (source) => {
   const grid = (g, pad) => `[\n${g.map((l) => `${pad}  ${JSON.stringify(l)}`).join(',\n')}\n${pad}]`
   const frame = (f, pad) => `${pad}{ "anim": ${JSON.stringify(f.anim)}, "row": ${f.row}, "frame": ${f.frame}, "grid": ${grid(f.grid, pad)} }`
+  const layers = (r) => `        { "row": ${r.row}, "back": ${grid(r.back, '        ')}, "front": ${grid(r.front, '        ')} }`
+  const prop = (p) => `      "prop": { "pad": ${JSON.stringify(p.pad)}, "rows": [\n${p.rows.map(layers).join(',\n')}\n      ] },\n`
   const variant = ([key, v]) =>
-    `    ${JSON.stringify(key)}: {\n      "palette": ${JSON.stringify(v.palette)},\n${v.recolor ? `      "recolor": ${JSON.stringify(v.recolor)},\n` : ''}      "keys": [\n${v.keys.map((k) => frame(k, '        ')).join(',\n')}\n      ],\n      "fixes": [\n${v.fixes.map((k) => frame(k, '        ')).join(',\n')}\n      ]\n    }`
+    `    ${JSON.stringify(key)}: {\n      "palette": ${JSON.stringify(v.palette)},\n${v.recolor ? `      "recolor": ${JSON.stringify(v.recolor)},\n` : ''}${v.prop ? prop(v.prop) : ''}      "keys": [\n${v.keys.map((k) => frame(k, '        ')).join(',\n')}\n      ],\n      "fixes": [\n${v.fixes.map((k) => frame(k, '        ')).join(',\n')}\n      ]\n    }`
   return `{\n  "id": ${JSON.stringify(source.id)},\n  "variants": {\n${Object.entries(source.variants).map(variant).join(',\n')}\n  }\n}\n`
 }

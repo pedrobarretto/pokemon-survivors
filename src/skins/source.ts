@@ -30,7 +30,18 @@ export type VariantSource = {
   recolor?: Record<string, string>
   keys: KeySource[]
   fixes: FixSource[]
+  /** An object of the skin's own around the sprite (a sleigh), see `PropSource`. */
+  prop?: PropSource
 }
+
+/**
+ * A rigid object the sprite sits in: per direction, a layer behind the frame
+ * and one in front, the same for every frame and anim, centered on the frame's
+ * center. `pad` (x, y) widens every frame by that much on each side, so the
+ * sprite stays where the game anchors it. A direction without a row borrows its
+ * mirror's (`MIRROR_ROW`).
+ */
+export type PropSource = { pad: [number, number]; rows: { row: number; back: string[]; front: string[] }[] }
 
 export type SkinSource = { id: string; variants: Record<string, VariantSource> }
 
@@ -261,4 +272,64 @@ export const bakedRgba = (frames: BakedFrame[][], fw: number, fh: number, c: Col
     }),
   )
   return { w, h: fh * 8, rgba }
+}
+
+/** A baked anim with its frame size: the species' own, or padded for a `prop`. */
+export type SizedAnim = { fw: number; fh: number; frames: BakedFrame[][] }
+
+/** `layer` over `out`, both centered on the same point. */
+const stamp = (out: Grid, layer: Grid) => {
+  const ox = (out.w - layer.w) >> 1
+  const oy = (out.h - layer.h) >> 1
+  for (let y = 0; y < layer.h; y++) {
+    for (let x = 0; x < layer.w; x++) {
+      const v = layer.px[y * layer.w + x]!
+      const tx = x + ox
+      const ty = y + oy
+      if (v && tx >= 0 && ty >= 0 && tx < out.w && ty < out.h) out.px[ty * out.w + tx] = v
+    }
+  }
+}
+
+/**
+ * A bake with the variant's `prop` around every frame: each frame padded, then
+ * the prop's back layer, the frame, and its front layer, all centered. The last
+ * step of a bake (after `shinyBaked`, so the shiny rides the same prop); a
+ * variant without one comes back at the sheets' own size.
+ */
+export const withProp = (baked: Baked, sheets: Record<SkinAnim, SheetGrids>, variant: VariantSource, c: Colors): Record<SkinAnim, SizedAnim> => {
+  const prop = variant.prop
+  const out = {} as Record<SkinAnim, SizedAnim>
+  const layers = new Map<number, { back: Grid; front: Grid }>()
+  for (const r of prop?.rows ?? []) layers.set(r.row, { back: gridFromText(r.back, variant.palette, c), front: gridFromText(r.front, variant.palette, c) })
+  const layerOf = (row: number) => {
+    const own = layers.get(row)
+    if (own) return own
+    const across = layers.get(MIRROR_ROW[row] ?? -1)
+    return across && { back: mirrorGrid(across.back), front: mirrorGrid(across.front) }
+  }
+  for (const anim of SKIN_ANIMS) {
+    const { fw, fh } = sheets[anim]
+    if (!prop) {
+      out[anim] = { fw, fh, frames: baked[anim] }
+      continue
+    }
+    const w = fw + prop.pad[0] * 2
+    const h = fh + prop.pad[1] * 2
+    out[anim] = {
+      fw: w,
+      fh: h,
+      frames: baked[anim].map((frames, row) => {
+        const layer = layerOf(row)
+        return frames.map((f) => {
+          const grid = emptyGrid(w, h)
+          if (layer) stamp(grid, layer.back)
+          stamp(grid, f.grid)
+          if (layer) stamp(grid, layer.front)
+          return { ...f, grid }
+        })
+      }),
+    }
+  }
+  return out
 }
