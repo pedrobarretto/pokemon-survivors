@@ -1,9 +1,11 @@
 import { lookNudge } from '../arena/gemShop'
+import { XMAS_SALE, xmasFeatured } from '../data/christmasLooks'
 import type { CosmeticId } from '../data/cosmetics'
 import { playSfx } from '../engine/audio'
 import type { GemsStatus, RunGems } from '../game/gems'
 import { fetchGems, gemsEnabled, gemsFaked, gemsSignedIn, knownGems, livePromo, onGems, ownedSet, promoDay, promoLeft } from '../gems'
-import { formatNumber, t } from '../i18n'
+import { formatDay, formatNumber, t } from '../i18n'
+import { xmasLookWords } from '../i18n/natal/cosmetics'
 import { gemIconUrl } from '../render/gemArt'
 import { h, later } from './dom'
 
@@ -45,6 +47,9 @@ export const promoLobbyLine = () => {
   const { days, hours } = promoLeft(promo)
   return `${m.tag(formatNumber(promo.extra), m.names[promo.name])} · ${m.short(days, hours)}`
 }
+
+/** The lobby's line for the Boutique while Natal's skins are on sale ("Skins de Natal até 04/01"), or null. */
+export const xmasLobbyLine = () => (xmasFeatured(promoDay()) ? xmasLookWords().skins.lobby(formatDay(XMAS_SALE.to)) : null)
 
 /* ---------------- The free gems' nudge ---------------- */
 

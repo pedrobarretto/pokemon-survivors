@@ -47,6 +47,17 @@ const pt = {
     less: (n: string) => `−${n} pelo que você já tem`,
     complete: 'Completo',
   },
+  skins: {
+    /** The Christmas skins' heading (the Loja's row, the Skins page's group), and the row's button to all of them. */
+    title: 'Skins de Natal',
+    all: (n: number) => `Ver as ${n}`,
+    /** The heading over the collection's other looks. */
+    looks: 'Chapéus e efeitos',
+    /** A skin whose Pokémon the player doesn't have yet. */
+    lacks: (name: string) => `Você ainda não tem ${name}`,
+    /** The lobby's line under the Boutique, while they're on sale. */
+    lobby: (date: string) => `Skins de Natal até ${date}`,
+  },
 }
 
 export const xmasLookWords = natalWords(pt, {
@@ -81,6 +92,13 @@ export const xmasLookWords = natalWords(pt, {
       less: (n) => `−${n} for what you already own`,
       complete: 'Complete',
     },
+    skins: {
+      title: 'Christmas skins',
+      all: (n) => `See all ${n}`,
+      looks: 'Hats and effects',
+      lacks: (name) => `You don’t have ${name} yet`,
+      lobby: (date) => `Christmas skins until ${date}`,
+    },
   },
   es: {
     gift: {
@@ -112,6 +130,13 @@ export const xmasLookWords = natalWords(pt, {
       saves: (n) => `Ahorra ${n}`,
       less: (n) => `−${n} por lo que ya tienes`,
       complete: 'Completo',
+    },
+    skins: {
+      title: 'Skins de Navidad',
+      all: (n) => `Ver las ${n}`,
+      looks: 'Sombreros y efectos',
+      lacks: (name) => `Todavía no tienes a ${name}`,
+      lobby: (date) => `Skins de Navidad hasta el ${date}`,
     },
   },
   fr: {
@@ -145,6 +170,13 @@ export const xmasLookWords = natalWords(pt, {
       less: (n) => `−${n} pour ce que tu as déjà`,
       complete: 'Complet',
     },
+    skins: {
+      title: 'Skins de Noël',
+      all: (n) => `Voir les ${n}`,
+      looks: 'Chapeaux et effets',
+      lacks: (name) => `Tu n’as pas encore ${name}`,
+      lobby: (date) => `Skins de Noël jusqu’au ${date}`,
+    },
   },
   zh: {
     gift: {
@@ -176,6 +208,13 @@ export const xmasLookWords = natalWords(pt, {
       saves: (n) => `省下 ${n}`,
       less: (n) => `已擁有的部分 −${n}`,
       complete: '已收齊',
+    },
+    skins: {
+      title: '聖誕皮膚',
+      all: (n) => `查看全部 ${n} 款`,
+      looks: '帽子與特效',
+      lacks: (name) => `你還沒有 ${name}`,
+      lobby: (date) => `聖誕皮膚販售到 ${date}`,
     },
   },
 })

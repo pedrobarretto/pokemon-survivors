@@ -10,11 +10,13 @@ import { dialogue } from './dialogue'
 import { h, later } from './dom'
 import { markGemsLooked } from './gemBits'
 import { gemChip, lockerTab, pickWearer, shopTab, type GemTab, type GemTabsContext, type Wearer } from './gemShop'
-import { skinsTab } from './skinShop'
-import { loadSave } from './save'
+import { skinsTab, type SkinsTab } from './skinShop'
+import { loadSave, today } from './save'
 import { hint, type Screen } from './screens'
 import { tailorSpeaker } from './visitors'
-import { isSkinId } from '../data/skinCatalog'
+import { isSkinId, type SkinId } from '../data/skinCatalog'
+import { xmasFeatured } from '../data/christmasLooks'
+import { brasiliaDay } from '../game/day'
 import type { CosmeticId } from '../data/cosmetics'
 import { BOUTIQUE_TABS, markBoutiqueSeen, type BoutiqueTab } from './boutiqueSeen'
 
@@ -53,7 +55,8 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
   markBoutiqueSeen()
   // The lobby's gem chip stops glowing until the balance grows again (`markGemsLooked`).
   markGemsLooked()
-  const el = h('div', { class: 'shop-layer boutique-layer' })
+  // While Natal's collection is featured, an upright phone's sheet takes the plaza's room (style.css).
+  const el = h('div', { class: `shop-layer boutique-layer${xmasFeatured(brasiliaDay(today())) ? ' xmas' : ''}` })
   root.append(el)
   const talk = dialogue(root, input, { speaker: tailorSpeaker(), lines: [{ text: gemsSignedIn() ? m.browse : m.guest, emotion: 'Happy' }], onDone: () => {}, className: 'shop-talk', passive: true })
 
@@ -78,10 +81,12 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
       opts.keepPick(id)
     },
     goTab: (id) => switchTab(id),
+    skins: (id) => goSkins(id),
   }
   // Each page is made the first time it shows and kept (with its preview) across tab switches.
-  const pages: Partial<Record<BoutiqueTab, GemTab>> = {}
-  const page = (id: BoutiqueTab) => (pages[id] ??= id === 'shop' ? shopTab(ctx, opts.checkout, isSkinId(opts.item) ? null : opts.item) : id === 'skins' ? skinsTab(ctx, isSkinId(opts.item) ? opts.item : null) : lockerTab(ctx))
+  const pages: { shop?: GemTab; skins?: SkinsTab; locker?: GemTab } = {}
+  const skins = () => (pages.skins ??= skinsTab(ctx, isSkinId(opts.item) ? opts.item : null))
+  const page = (id: BoutiqueTab): GemTab => (id === 'skins' ? skins() : (pages[id] ??= id === 'shop' ? shopTab(ctx, opts.checkout, isSkinId(opts.item) ? null : opts.item) : lockerTab(ctx)))
   const busy = () => BOUTIQUE_TABS.some((id) => pages[id]?.busy() === true)
 
   const icons = { shop: gemIconUrl(), skins: slotIconUrl('skin'), locker: slotIconUrl('head') } as const satisfies Record<BoutiqueTab, string>
@@ -124,6 +129,13 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
     tab = id
     body.scrollTop = 0
     paint()
+  }
+
+  /** Skins, on a skin or (null) on its first group: the Loja's Christmas skins lead here. */
+  function goSkins(id: SkinId | null) {
+    if (closed || busy()) return
+    skins().show(id)
+    switchTab('skins')
   }
 
   function leave() {
