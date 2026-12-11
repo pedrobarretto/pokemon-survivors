@@ -7,13 +7,20 @@ import { realmBookPt } from '../i18n/realmStamps/pt'
 import { realmBookZh } from '../i18n/realmStamps/zh'
 import { drawErrands } from '../realm/errands'
 import { SHEET_ORDER } from '../render/stampArt'
-import { stampLook } from './realmBook'
+import { bookPages, stampLook } from './realmBook'
 
 describe('the Livro de Estampas', () => {
   it('keeps a hidden stamp a "?" until it is earned, and a plain one a silhouette', () => {
     expect(stampLook('wetFeet', new Set())).toBe('hidden')
     expect(stampLook('wetFeet', new Set(['wetFeet']))).toBe('earned')
     expect(stampLook('firstSteps', new Set())).toBe('locked')
+  })
+
+  it('shows Natal\'s page while its town is dressed, and after it only to who holds one of its stamps', () => {
+    expect(bookPages(new Set(), false)).not.toContain('natal')
+    expect(bookPages(new Set(), true)).toContain('natal')
+    expect(bookPages(new Set(['natalTree']), false)).toContain('natal')
+    expect(bookPages(new Set(['firstSteps']), false)).not.toContain('natal')
   })
 
   it('has one icon for every stamp and reward', () => {

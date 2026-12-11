@@ -81,7 +81,7 @@ const worth = (s: Save) => s.wallet + totalSpent(s.ranks) + shopInvested(s.shop.
  * - Clears: a union, each Pokémon at the harder difficulty of the two.
  * - The Noite das Bruxas candy jar: the fuller one (its rewards are gifts, kept above) and the larger
  *   spending at Duskull's stall; its Caça aos Fantasmas: a union.
- * - Natal 2026: the larger count of presents earned and the larger spending; the winter bosses hunted: a union (`mergeChristmas`).
+ * - Natal 2026: the larger count of presents earned and the larger spending; the winter bosses hunted, on each lap of the hunt: a union (`mergeChristmas`).
  * - Legend captures: each legend's win count at the larger side (a shiny
  *   captured is a `shinyStarters` key, a union like the rest).
  * - The TM case: TMs owned and TMs runs taught are unions; the armed picks

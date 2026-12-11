@@ -24,8 +24,9 @@ describe('marketFor', () => {
   })
 
   it('shows reais exactly in Brazil and a rounded guess elsewhere', () => {
-    expect(packPriceText('pouch', 'br', 'usd', 'pt-BR')).toBe('R$\u00a09,90')
-    expect(packPriceText('pouch', 'intl', 'usd', 'en-US')).toBe('≈ $2.02')
+    expect(packPriceText('pouch', 'br', 'usd', 'pt-BR', '2026-12-11')).toBe('R$\u00a09,90')
+    expect(packPriceText('pouch', 'br', 'usd', 'pt-BR', '2026-12-12')).toBe('R$\u00a04,90')
+    expect(packPriceText('pouch', 'intl', 'usd', 'en-US', '2026-12-12')).toBe('≈ $2.02')
     expect(approxText(2990, 'twd', 'en-US')).toBe('≈ NT$157')
   })
 
@@ -96,10 +97,11 @@ describe('dailyPicks', () => {
 
 describe('packFor', () => {
   it('points at the cheapest pack that covers the gems missing', () => {
-    expect(packFor(300, [], 'br')).toBe('welcome')
-    expect(packFor(150, ['welcome'], 'intl')).toBe('pouch')
-    expect(packFor(450, ['welcome'], 'br')).toBe('bag')
-    expect(packFor(99_999, ['welcome'], 'intl')).toBe('vault')
+    expect(packFor(300, [], 'br', '2026-12-12')).toBe('welcome')
+    expect(packFor(150, ['welcome'], 'intl', '2026-12-12')).toBe('pouch')
+    expect(packFor(450, ['welcome'], 'br', '2026-12-12')).toBe('bag')
+    expect(packFor(2600, ['welcome'], 'br', '2026-12-12')).toBe('hoard')
+    expect(packFor(99_999, ['welcome'], 'intl', '2026-12-12')).toBe('vault')
     // Black Friday's half on top: the Punhado's 300 cover what took the Bolsa.
     expect(packFor(300, ['welcome'], 'br', '2026-11-28')).toBe('pouch')
   })

@@ -1,7 +1,7 @@
 import type { TransactionSql } from 'postgres'
 import { isCosmeticId, type Look, type CosmeticId } from '../../src/data/cosmetics'
 import { GEM_CHECKOUT, GEM_PACK_IDS, GEM_PLAY, oncePack, type GemMarket, type GemPackId } from '../../src/data/gems'
-import type { SkinBundleId } from '../../src/data/skinCatalog'
+import type { BundleId } from '../../src/data/lookBundles'
 import {
   bundleMissing,
   bundlePrice,
@@ -109,6 +109,17 @@ const takenPacks = async (q: Q, userId: string): Promise<GemPackId[]> => {
 export const vouchedLooks = async (q: Q, userIds: readonly string[]): Promise<Map<string, Look>> => {
   const rows = userIds.length > 0 ? await statusRows(q, userIds) : []
   return new Map(rows.map((r) => [r.id, toStatus(r).look] as const))
+}
+
+/**
+ * Grants `userId` cosmetic `id` as a gift (one never sold, like an event's
+ * skin, or a prize): owned from then on, no gems moved, never locked by a
+ * refund. Once: whether this call is the one that granted it. The account's
+ * row must exist.
+ */
+export const grantCosmetic = async (q: Q, userId: string, id: CosmeticId) => {
+  const rows = await q`insert into cosmetics_owned (user_id, cosmetic, source) values (${userId}, ${id}, 'gift') on conflict do nothing returning 1`
+  return rows.length > 0
 }
 
 /** One Arena seat that played its match out, for its play gems. */
@@ -274,13 +285,13 @@ export const gemStore = (sql: Sql) => {
       }),
 
     /**
-     * Buys skin bundle `id` (`SKIN_BUNDLES`): the items the account lacks,
+     * Buys bundle `id` (`SKIN_BUNDLES`, `LOOK_BUNDLES`): the items the account lacks,
      * for what they cost it now (`bundlePrice`), in one transaction behind
      * the account's row lock, as `buy` does. The debit's ref names the items
      * it brings, so a double click lands once (the second finds them owned).
      * `owned` once it holds them all, `gems` when the balance is short.
      */
-    buyBundle: (userId: string, id: SkinBundleId): Promise<BuyOutcome> =>
+    buyBundle: (userId: string, id: BundleId): Promise<BuyOutcome> =>
       sql.begin(async (tx) => {
         await tx`insert into users (id) values (${userId}) on conflict (id) do nothing`
         const [u] = await tx<{ gems: number }[]>`select gems from users where id = ${userId} for update`
@@ -313,7 +324,7 @@ export const gemStore = (sql: Sql) => {
      * (`counting`; dollar packs from before 2026-11-20 don't). Behind the account's row lock, so two
      * checkouts at once take turns. The refusal, or null once it's open.
      */
-    open: (o: GemOrder): Promise<GemCheckoutRefusal | null> =>
+    open: (o: GemOrder): Promise<Exclude<GemCheckoutRefusal, 'market'> | null> =>
       sql.begin(async (tx) => {
         await tx`insert into users (id) values (${o.userId}) on conflict (id) do nothing`
         await tx`select id from users where id = ${o.userId} for update`
@@ -322,7 +333,7 @@ export const gemStore = (sql: Sql) => {
           select coalesce(sum(amount), 0)::int as cents from gem_purchases
           where user_id = ${o.userId} and currency = 'brl' and (created_at at time zone ${DAY_TIME_ZONE})::date = ${today} and ${counting(tx, false)}`
         const taken = oncePack(o.pack) && (await takenPacks(tx, o.userId)).includes(o.pack)
-        const refusal = checkoutRefusal(o.pack, o.market, spent?.cents ?? 0, taken)
+        const refusal = checkoutRefusal(o.pack, o.amount, spent?.cents ?? 0, taken)
         if (refusal) return refusal
         await tx`
           insert into gem_purchases (ref, user_id, pack, gems, provider, currency, amount)
@@ -337,7 +348,8 @@ export const gemStore = (sql: Sql) => {
 
     /**
      * A payment webhook's word on a pack (`GemEvent`): paid credits the pack
-     * (`pack:<ref>`) when it charged exactly the pack's price, else holds it
+     * (`pack:<ref>`) when it charged exactly the price its row stored as the
+     * checkout opened (whatever the table, the day or a promotion say by then), else holds it
      * (`state` `mismatch`, logged, for support); a refund takes back its share
      * of the gems (`refundedGems`, all of them for `all`), a dispute the whole
      * pack, each counting what earlier ones took; a dispute won gives back

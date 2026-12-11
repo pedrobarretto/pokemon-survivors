@@ -8,7 +8,8 @@ import { LEGEND_IDS } from '../data/legends'
 import { pollOptions, SUPPORTER, type PollKind, type PollOption } from '../data/supporters'
 import { pendingPicks, pickShiny, shinyChoices } from '../game/shinyPicks'
 import { canWalkWith, companionForm, hallOf, isSupporter, mayVote, parseCode, pollToVote, SUPPORTER_TIERS, supporterCount, voteIn, walksShiny, type Companion, type CompanionId, type SupporterStatus, type SupporterTier, type Wall, type WallEntry } from '../game/supporters'
-import { isSpecialCompanion, SPECIAL_COMPANION_IDS } from '../data/companions'
+import { SPECIAL_COMPANION_IDS } from '../data/companions'
+import { isPlayable } from '../game/ranking'
 import { brasiliaDay } from '../game/day'
 import { pumpkinOfferOpen } from '../game/halloween'
 import { formatDay, formatNumber, LOCALES, locale, t } from '../i18n'
@@ -22,6 +23,9 @@ import { supportPageUrl } from './supportLink'
 import { fetchPoll, fetchSupporterStatus, fetchWall, knownOg, knownStatus, knownTier, linkPatreon, redeemCode, setSupporterPublic, unlinkPatreon, vote } from '../supporters'
 import { h, later, rich } from './dom'
 import { hatchScene } from './incubator'
+import { supportWords } from '../i18n/natal/apoiadores'
+import { snowSealIcon } from '../render/natalSupportArt'
+import { knownSnow, snomOffer, snowSeal } from './natalSupport'
 import { ogBadge, profileEditor, profileScreen, supporterBadgeIcon } from './profile'
 import { loadSave, today, updateSave } from './save'
 import { hint, menu, type Screen } from './screens'
@@ -186,7 +190,7 @@ const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: Play
     const ticket = pendingPicks(loadSave())[0]
     const id = picked
     if (!ticket || !id) return
-    const next = pickShiny(loadSave(), ticket.id, id)
+    const next = pickShiny(loadSave(), ticket.id, id, brasiliaDay(today()))
     if (!next) return
     updateSave(() => next)
     void syncSave()
@@ -198,7 +202,7 @@ const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: Play
 
   const draw = (initial = 0) => {
     const save = loadSave()
-    const choices = shinyChoices(save)
+    const choices = shinyChoices(save, brasiliaDay(today()))
     const section = (ids: PlayableId[]) =>
       ids.map((id) => {
         const el = cellButton({ id, shiny: true }, isHatchling(id) && !save.hatched[id] ? h('img', { class: 'pick-egg', src: eggIcon(HATCHLINGS[id].egg), alt: '' }) : null)
@@ -218,7 +222,7 @@ const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: Play
       ],
       footer,
       pick: (c) => {
-        picked = c.id && !isSpecialCompanion(c.id) ? c.id : null
+        picked = c.id && isPlayable(c.id) ? c.id : null
         // Back on the confirm button, so Enter twice picks.
         draw(choices.length)
       },
@@ -258,7 +262,7 @@ const companionPicker = (root: HTMLElement, input: Input, tier: SupporterTier | 
       el.classList.toggle('picked', id === picked)
       return { cell: { id, shiny: false }, el }
     }
-    const regular = [null, ...[...SPECIAL_COMPANION_IDS, ...PLAYABLE_IDS].filter(walks)].map(cellOf)
+    const regular = [null, ...[...SPECIAL_COMPANION_IDS.filter((id) => !isPlayable(id)), ...PLAYABLE_IDS].filter(walks)].map(cellOf)
     const legends = LEGEND_IDS.filter(walks).map(cellOf)
     const cells = [...regular, ...legends]
     const canShiny = companionShiny(save, picked, tier)
@@ -444,7 +448,7 @@ const codeScreen = (root: HTMLElement, input: Input, redeemed: () => void, back:
 /** The final stage of a supporter's Pokémon (like the Trainer chip), shiny only if it has a shiny sprite; null for an API from before the Hall. */
 export const hallFace = (p: Companion | null) => {
   if (!p) return null
-  if (isSpecialCompanion(p.id)) {
+  if (!isPlayable(p.id)) {
     const dex = companionForm(p.id).dex
     return { dex, shiny: p.shiny && hasShiny(dex) }
   }
@@ -681,6 +685,7 @@ export const supportersScreen = (root: HTMLElement, input: Input, actions: Suppo
     const pending = pendingPicks(save).length
     const toVote = pollToVote(status ?? knownStatus())
     const code = () => openSub((back) => codeScreen(root, input, loadStatus, back))
+    const offer = snomOffer()
     const tiles: Tile[] = tier
       ? [
           ...(pending > 0 ? [{ icon: sparkleIcon(), label: m.perks.shiny, title: m.pick(pending), run: picker, glow: true }] : []),
@@ -701,6 +706,7 @@ export const supportersScreen = (root: HTMLElement, input: Input, actions: Suppo
           },
         ]
       : [
+          ...(offer ? [{ icon: snowSealIcon(), label: supportWords().perk, title: supportWords().perkTitle(offer.seal, offer.until) }] : []),
           ...(pumpkinOfferOpen(brasiliaDay(today())) ? [{ icon: pumpkinHeartIcon('supporter'), label: t().halloween.perk, title: t().halloween.perkTitle(formatDay(HALLOWEEN.to)) }] : []),
           { icon: supporterIcon('gold'), label: m.perks.title },
           { icon: medalIcon('gold'), label: m.perks.frame },
@@ -829,6 +835,7 @@ export const supportersScreen = (root: HTMLElement, input: Input, actions: Suppo
         { class: `shell-chip hall-you ${tier}`, title: m.you(tier) },
         h('img', { src: supporterBadgeIcon(tier, status?.since), alt: '' }),
         (status ? status.og : knownOg()) && ogBadge('og'),
+        (status ? status.snow : knownSnow()) && snowSeal('og'),
         h('span', {}, m.you(tier)),
       )
     el.replaceChildren(topBar({ left: backButton(close), title: m.title, right: [you] }), shellBody(...body.sections), call.el)

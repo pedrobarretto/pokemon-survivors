@@ -19,6 +19,7 @@ import { isDuo, readyDuos } from '../game/duoRules'
 import { consumableIcon } from '../render/props'
 import { weatherIcon } from '../render/weather'
 import { treatIcon } from '../render/halloweenArt'
+import { presentCounter } from './natalRun'
 import { MELTAN } from '../data/legendPaths'
 import { nutIcon } from './pathRun'
 import { loadSave } from './save'
@@ -45,6 +46,7 @@ import { createStickLock } from './stickLock'
 import { createSpecialControls } from './specialButton'
 import { localPlayer } from '../game/players'
 import { createMinimap } from './minimap'
+import { winterBossTitle } from './natalBosses'
 
 const hpClass = (ratio: number) => (ratio > 0.5 ? 'hp-high' : ratio > 0.2 ? 'hp-mid' : 'hp-low')
 
@@ -78,6 +80,8 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
   const candies = h('span')
   // Noite das Bruxas: the candies of a haunted run, beside the ₽.
   const candyCounter = h('div', { class: 'kills treats hidden' }, h('img', { src: treatIcon(), alt: t().halloween.candies }), candies)
+  // Natal 2026: the presents of a Christmas run, beside the ₽ too.
+  const presents = presentCounter()
   // Meltan's run: its Hex Nuts so far (the save's as the run began, plus the run's), toward Melmetal.
   const nuts = h('span')
   const nutCounter = h('div', { class: 'kills treats hidden' }, h('img', { src: nutIcon(), alt: '' }), nuts)
@@ -139,6 +143,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
           h('div', { class: 'kills' }, h('img', { src: pokeballIcon(), alt: '' }), kills),
           h('div', { class: 'kills coins' }, h('img', { src: coinIcon(0), alt: '' }), coins),
           candyCounter,
+          presents.el,
           nutCounter,
         ),
         pause,
@@ -248,6 +253,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
       candyCounter.classList.remove('hidden')
       setText(candies, String(g.candies))
     }
+    presents.update(g)
     const meltan = g.coop === null && g.player.legend?.id === 'meltan'
     nutCounter.classList.toggle('hidden', !meltan)
     if (meltan) {
@@ -351,7 +357,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
       pairFills[0].dataset.kind = b.kind
       pairFills[1].dataset.kind = mate.kind
     } else if (b) {
-      setText(bossName, isClone(g, b) ? t().legend.clone(ENEMIES[b.kind].name) : ENEMIES[b.kind].name)
+      setText(bossName, isClone(g, b) ? t().legend.clone(ENEMIES[b.kind].name) : (winterBossTitle(b.kind) ?? ENEMIES[b.kind].name))
       setStyle(bossFill, 'width', `${((b.hp / b.maxHp) * 100).toFixed(1)}%`)
     }
     const raid = b && g.raid.arena?.bossId === b.id ? g.raid.arena : null

@@ -18,6 +18,10 @@ import { SEASON_ONE_KITS_WORDS } from './seasonOne/kits'
 import { GA_FAMILIES_B_WORDS } from './gaFamiliesB'
 import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
+import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
+import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -25,12 +29,16 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
+import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -575,13 +583,28 @@ export const zh: Messages = {
     squirtleNinja: 'Squirtle 忍者',
     torchicGi: 'Torchic 空手道服',
     gengarSuit: 'Gengar 西裝',
+    gengarElf: 'Gengar 聖誕小精靈',
     froakieDart: 'Froakie 箭毒蛙',
     froakieSuit: 'Froakie 西裝',
     rioluSuit: 'Riolu 西裝',
     scorbunnySuit: 'Scorbunny 西裝',
+    pikachuXmas: 'Pikachu 聖誕',
     rayquazaCelestial: 'Rayquaza 天穹',
     groudonObsidian: 'Groudon 黑曜石',
     ponytaPink: 'Ponyta 粉紅',
+    dragoniteCourier: 'Dragonite 郵差',
+    snorlaxSanta: 'Snorlax 聖誕老人',
+    sudowoodoTree: 'Sudowoodo 聖誕樹',
+    cyndaquilGingerbread: 'Cyndaquil 薑餅',
+    mudkipScarf: 'Mudkip 圍巾',
+    squirtleGift: 'Squirtle 禮物',
+    charmanderKnit: 'Charmander 針織',
+    totodileNutcracker: 'Totodile 胡桃鉗',
+    piplupMantle: 'Piplup 帝王',
+    mareepLights: 'Mareep 聖誕燈串',
+    growlitheReindeer: 'Growlithe 馴鹿',
+    togepiAngel: 'Togepi 聖誕天使',
+    delibirdSleigh: 'Delibird 雪橇',
     bulbasaurSakura: 'Bulbasaur 櫻花',
     bulbasaurAutumn: 'Bulbasaur 秋季',
     bulbasaurWinter: 'Bulbasaur 冬季',
@@ -628,8 +651,12 @@ export const zh: Messages = {
     crown: '王冠',
     halo: '光環',
     balloon: '氣球',
+    antlers: '馴鹿角',
+    treeStar: '樹頂星星',
+    elfHat: '小精靈帽',
+    snowBalloon: '雪花氣球',
   },
-  arenaEffects: { sparkTrail: '火花軌跡', petalTrail: '花瓣軌跡', bubbleTrail: '泡泡軌跡', emberTrail: '火星軌跡', snowTrail: '雪花軌跡', heartTrail: '愛心軌跡', starTrail: '星塵軌跡', rainbowTrail: '彩虹軌跡', spawnBeam: '光之柱', spawnLeaves: '落葉旋風', spawnSplash: '水花登場', spawnThunder: '雷霆降臨', spawnPokeball: '精靈球登場', koStars: '暈眩星星', koPuff: '煙塵', koGhost: '小幽靈', koLightning: '最後一擊', koSupernova: '超新星', goalConfetti: '彩紙', goalCoins: '聚寶功', goalBalloons: '氣球', goalHearts: '愛心爆發', goalRainbow: '凱旋彩虹', cheerEmote: '歡呼', spinEmote: '旋轉', napEmote: '打盹', powerEmote: '集氣', danceEmote: '跳舞', victoryEmote: '勝利姿勢', rookieTitle: '新秀', teamTitle: '團隊精神', goalTitle: '得分高手', wallTitle: '鐵壁', jungleTitle: '叢林殺手', unstoppableTitle: '勢不可擋', legendTitle: '競技場傳說', plateSteel: '鋼鐵名牌', plateLeaf: '綠葉名牌', plateWave: '海浪名牌', plateFlame: '火焰名牌', plateGold: '黃金名牌', plateMaster: '大師球名牌' },
+  arenaEffects: { sparkTrail: '火花軌跡', petalTrail: '花瓣軌跡', bubbleTrail: '泡泡軌跡', emberTrail: '火星軌跡', snowTrail: '雪花軌跡', heartTrail: '愛心軌跡', starTrail: '星塵軌跡', rainbowTrail: '彩虹軌跡', spawnBeam: '光之柱', spawnLeaves: '落葉旋風', spawnSplash: '水花登場', spawnThunder: '雷霆降臨', spawnPokeball: '精靈球登場', koStars: '暈眩星星', koPuff: '煙塵', koGhost: '小幽靈', koLightning: '最後一擊', koSupernova: '超新星', goalConfetti: '彩紙', goalCoins: '聚寶功', goalBalloons: '氣球', goalHearts: '愛心爆發', goalRainbow: '凱旋彩虹', cheerEmote: '歡呼', spinEmote: '旋轉', napEmote: '打盹', powerEmote: '集氣', danceEmote: '跳舞', victoryEmote: '勝利姿勢', rookieTitle: '新秀', teamTitle: '團隊精神', goalTitle: '得分高手', wallTitle: '鐵壁', jungleTitle: '叢林殺手', unstoppableTitle: '勢不可擋', legendTitle: '競技場傳說', plateSteel: '鋼鐵名牌', plateLeaf: '綠葉名牌', plateWave: '海浪名牌', plateFlame: '火焰名牌', plateGold: '黃金名牌', plateMaster: '大師球名牌', candyTrail: '拐杖糖軌跡', giftTrail: '禮物軌跡', lightsTrail: '聖誕燈串', spawnGift: '禮物盒登場', spawnChimney: '煙囪降臨', koGifts: '禮物爆發', goalBlizzard: '暴風雪', goalFireworks: '聖誕煙火', bellEmote: '鈴鐺', spiritTitle: '聖誕精神', santaTitle: '聖誕老公公', helperTitle: 'Delibird 的小幫手', blizzardTitle: '暴風雪獵人', blizzardTerrorTitle: '暴風雪的惡夢', plateXmas: '聖誕名牌' },
   arenaFx: { emote: '表情', emoteWait: '請稍候再做下一個表情。' },
   gems: {
     chip: (n: string) => `${n} 顆寶石`,
@@ -695,6 +722,8 @@ export const zh: Messages = {
       /** The checkout turned down (`GemCheckoutRefusal`): a once pack taken, the day's limit (`GEM_CHECKOUT.daily`, as a price). */
       once: '這個帳號已經領過新手禮包。',
       cap: (limit: string) => `為了安全，每個帳號每天最多購買 ${limit} 的寶石，未完成的付款會保留約一小時。請明天再試（以巴西利亞時間午夜換日）。`,
+      /** Brazil's price asked for from another country (`market`): the sheet shows the other list's now. */
+      market: '這個價格只適用於巴西。現在顯示的是其他地區的價格，可以直接繼續付款。人在巴西但開著 VPN？請關閉 VPN，在商店選「巴西」再試一次。',
       cancel: '取消',
       opening: '正在開啟付款頁面…',
       failed: '無法開啟付款頁面，請再試一次。',
@@ -737,7 +766,7 @@ export const zh: Messages = {
       confirmBundle: (name: string, n: number, price: string) => `要用 ${price} 寶石購買「${name}」（${n} 款皮膚）嗎？`,
       boughtBundle: (name: string) => `「${name}」到手了！在每條進化線選擇要穿的皮膚吧。`,
       soon: (day: string) => `${day} 開賣`,
-      seasons: { sakura: '櫻花', autumn: '秋季', winter: '冬季' },
+      seasons: { sakura: '櫻花', autumn: '秋季', winter: '冬季', christmas: '聖誕' },
       locker: '皮膚',
       lockerNote: '每條進化線一款皮膚：會套用到它適用的所有階段。',
     },
@@ -756,7 +785,8 @@ export const zh: Messages = {
       see: (name: string) => `${name}：到服飾店看看`,
     },
     promo: {
-      names: { blackFriday: '黑色星期五' },
+      names: { blackFriday: '黑色星期五', christmas: '聖誕節' },
+      cards: { blackFriday: '黑色星期五', christmas: '聖誕寶石' },
       tag: (pct: string, name: string) => `${name} +${pct}%`,
       banner: (name: string, pct: string) => `${name}：所有寶石包多送 ${pct}%`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${name}加贈 ${extra}`,
@@ -808,7 +838,7 @@ export const zh: Messages = {
       offline: '目前無法載入城市。你仍然可以進入。',
       back: '返回',
     },
-    rooms: { plaza: '廣場', pier: '碼頭', cafe: '咖啡館', trail: '秘密基地樹林', arcade: '遊樂場', gameCorner: ROCKET_WORDS.zh.corner.name },
+    rooms: { plaza: '廣場', pier: '碼頭', cafe: '咖啡館', trail: '秘密基地樹林', arcade: '遊樂場', gameCorner: ROCKET_WORDS.zh.corner.name, chalet: CHALET_WORDS.zh.name },
     base: (handle: string) => `@${handle} 的基地`,
     status: {
       connecting: '連線中…',
@@ -880,6 +910,11 @@ export const zh: Messages = {
       rocketPrizes: ROCKET_WORDS.zh.corner.spots.prizes,
       poster: ROCKET_WORDS.zh.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.zh.corner.spots.stairs,
+      natalTree: '聖誕樹',
+      present: CHALET_WORDS.zh.spots.open,
+      chaletEgg: CHALET_WORDS.zh.name,
+      chaletHost: CHALET_WORDS.zh.spots.host,
+      chaletSack: 'Delibird的禮物袋',
     },
     use: '使用',
     pieces: {
@@ -910,8 +945,8 @@ export const zh: Messages = {
     prizes: '在遊戲機刷新紀錄，贏得獎盃來布置你的秘密基地！',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: '大滿潮', storm: '樹果雨', tables: '桌遊之夜' },
-      perks: { tide: '釣魚雙倍、稀有魚變多', storm: '街機雙倍', tables: '桌遊雙倍' },
+      names: { tide: '大滿潮', storm: '樹果雨', tables: '桌遊之夜', blizzard: '暴風雪' },
+      perks: { tide: '釣魚雙倍、稀有魚變多', storm: '街機雙倍', tables: '桌遊雙倍', blizzard: '聖誕小遊戲雙倍' },
       go: '前往',
       starts: (c: string) => `${c} 後`,
       ends: (c: string) => `剩 ${c}`,
@@ -1723,9 +1758,9 @@ export const zh: Messages = {
       wallpaper: '電腦箱的桌布。',
     },
     styles: {
-      frame: { classic: '經典', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: '大使', supporter: '贊助者', pumpkin: '南瓜', spectral: '幽靈', regular: '常客', kecleon: '黃金Kecleon', meowth: 'Meowth', lantern: '燈籠', creator: '創作者', grotto: '隱藏洞穴', stampFrame: '印章冊', era1: '第一紀元', era1Champion: '第一紀元王冠', bugContest: '捕蟲大會', rocket: ROCKET_WORDS.zh.frame, nationalDex: '全國圖鑑' },
-      background: { night: '星空', meadow: '1號道路', forest: '常青森林', cave: '月見山', snow: '白銀山', tower: '紫苑鎮寶可夢塔', supporter: '黃金天空', halloween: '女巫之夜', friendship: '友情', era1Champion: '第一紀元王座' },
-      wallpaper: { classic: '經典', forest: '樹葉', cave: '碎石', snow: '雪花', tower: '小幽靈', supporter: '金色星星', haunted: '鬼屋', secretBase: '秘密基地' },
+      frame: { classic: '經典', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: '大使', supporter: '贊助者', pumpkin: '南瓜', spectral: '幽靈', regular: '常客', kecleon: '黃金Kecleon', meowth: 'Meowth', lantern: '燈籠', creator: '創作者', grotto: '隱藏洞穴', stampFrame: '印章冊', era1: '第一紀元', era1Champion: '第一紀元王冠', bugContest: '捕蟲大會', rocket: ROCKET_WORDS.zh.frame, nationalDex: '全國圖鑑', christmas: '聖誕', blizzard: '暴風雪' },
+      background: { night: '星空', meadow: '1號道路', forest: '常青森林', cave: '月見山', snow: '白銀山', tower: '紫苑鎮寶可夢塔', supporter: '黃金天空', halloween: '女巫之夜', friendship: '友情', era1Champion: '第一紀元王座', christmasSnow: '聖誕飄雪', blizzardNight: '暴風雪之夜' },
+      wallpaper: { classic: '經典', forest: '樹葉', cave: '碎石', snow: '雪花', tower: '小幽靈', supporter: '金色星星', haunted: '鬼屋', secretBase: '秘密基地', christmas: '聖誕' },
     },
   },
 
@@ -1869,7 +1904,7 @@ export const zh: Messages = {
       duplicate: (coins) => `重複時：${coins}。`,
       stock: '只在女巫之夜販售（明年再見）。孵化器放得下多少就能買多少。',
       candies: (n) => `你有${n}顆糖果可以花：糖果罐仍會把每一顆算進獎勵。`,
-      blocks: { closed: '已關閉', full: '孵化器已滿', poor: '₽不足' },
+      blocks: { closed: '已關閉', full: '孵化器已滿', soldOut: '今日已售完', poor: '₽不足' },
     },
     loyalty: {
       intro: (n) => `集點卡：${n}個印章 · 每天來訪可得一個`,
@@ -2699,6 +2734,7 @@ export const zh: Messages = {
     speedBoost: '每20秒速度+3，最多+30。',
     competitive: '受到攻擊時，招式+25%，持續4秒。',
     steadfast: '受到攻擊時，速度+14，持續3秒。',
+    rattled: '受到攻擊時，速度+18，持續3秒。',
     weakArmor: '受到攻擊時，速度+12、冷卻−10%，持續3秒，但期間受到的傷害增加5%。',
     contrary: '每受到一次攻擊，本局剩餘時間傷害+2%，最多+30%。',
     moody: '每15秒隨機獲得一種強力提升：傷害、速度、範圍、冷卻或防禦。',
@@ -2758,7 +2794,7 @@ export const zh: Messages = {
     },
   },
   eggs: {
-    tiers: { common: '普通蛋', rare: '稀有蛋', ultra: '超稀有蛋', friend: '友情蛋', haunted: '鬧鬼蛋', kecleon: 'Kecleon蛋', kecleonShiny: '異色Kecleon蛋', fossil: '化石蛋', found: '邂逅', dig: '礦坑挖掘化石', ...REGIONAL_WORDS.zh.tiers },
+    tiers: { common: '普通蛋', rare: '稀有蛋', ultra: '超稀有蛋', friend: '友情蛋', haunted: '鬧鬼蛋', kecleon: 'Kecleon蛋', kecleonShiny: '異色Kecleon蛋', christmas: '聖誕蛋', fossil: '化石蛋', found: '邂逅', dig: '礦坑挖掘化石', ...REGIONAL_WORDS.zh.tiers },
     found: (egg) => `你找到了一顆*${egg}*！已放進孵化器。`,
     foundFull: (egg, coins) => `你找到了一顆*${egg}*！孵化器和等候隊列都滿了，所以會變成*${coins}*。`,
     foundQueued: (egg) => `你找到了一顆*${egg}*！孵化器已滿，所以它會排隊等候。`,
@@ -2962,6 +2998,7 @@ export const zh: Messages = {
         phases: ['Darkrai 施放*Dark Void*！閃開黑球，否則你會睡著。', '*惡夢*籠罩一切！只有真正的 Darkrai 會受到攻擊。'],
         cues: { lunarWing: '*Cresselia* 劃過天空，用*Lunar Wing*打破了惡夢！' },
       },
+      kyurem: KYUREM_WORDS.zh.domain,
     },
     pairName: (a: string, b: string) => `${a} & ${b}`,
     pairDown: (down: string, survivor: string) => `*${down}*倒下了！*${survivor}*憤怒了：在牠治好夥伴之前擊倒牠！`,
@@ -3333,6 +3370,10 @@ export const zh: Messages = {
     ...SEASON_ONE_KITS_WORDS.zh.moves,
     ...GA_FAMILIES_B_WORDS.zh.moves,
     ...MEGA_FAMILIES_B_WORDS.zh.moves,
+    ...WINTER_FAMILIES_B_WORDS.zh.moves,
+    ...WINTER_FAMILIES_A_WORDS.zh.moves,
+    ...WINTER_FAMILIES_C_WORDS.zh.moves,
+    ...WINTER_FAMILIES_D_WORDS.zh.moves,
     ...GA_FAMILIES_A_WORDS.zh.moves,
     ...GA_FOSSILS_WORDS.zh.moves,
     ...ROCKET_FAMILY_WORDS.zh.moves,
@@ -3345,6 +3386,7 @@ export const zh: Messages = {
     ...QUEST_WORDS.zh.moves,
     ...MYTHICAL_WORDS.zh.moves,
     ...REGIS_FORCES_WORDS.zh.moves,
+    ...KYUREM_WORDS.zh.moves,
     leechSeed: {
       description: '向最近的敵人拋出種子。種子會隨時間吸取HP，並以其一半回復你（每秒最多回復最大HP的10%）；敵人倒下時，種子會跳到附近的兩個敵人身上。',
       upgrades: [
@@ -5819,6 +5861,10 @@ export const zh: Messages = {
     ...SEASON_ONE_KITS_WORDS.zh.blurbs,
     ...GA_FAMILIES_B_WORDS.zh.blurbs,
     ...MEGA_FAMILIES_B_WORDS.zh.blurbs,
+    ...WINTER_FAMILIES_B_WORDS.zh.blurbs,
+    ...WINTER_FAMILIES_A_WORDS.zh.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.zh.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.zh.blurbs,
     ...GA_FAMILIES_A_WORDS.zh.blurbs,
     ...GA_FOSSILS_WORDS.zh.blurbs,
     ...ROCKET_FAMILY_WORDS.zh.blurbs,
@@ -5944,6 +5990,7 @@ export const zh: Messages = {
     deoxys: '太空病毒。必殺技能切換形態。',
     arceus: '神。屬性隨每個區域而改變。',
     darkrai: '惡夢。讓敵群沉睡，並在夢中傷害它們。',
+    kyurem: KYUREM_WORDS.zh.blurbs.kyurem,
     cresselia: '新月。會飛回的月刃與治癒的滿月。',
     terapagos: TERA_WORDS.zh.blurb,
   },
@@ -6191,6 +6238,7 @@ export const zh: Messages = {
   furniture: {
     names: {
       ...CAFE_TABLES_WORDS.zh.furniture,
+      ...SNOW_FIGHT_WORDS.zh.furniture,
       woodChair: '木椅',
       stool: '小圓凳',
       woodTable: '木桌',
@@ -6366,6 +6414,7 @@ export const zh: Messages = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: '樹果籃',
       goldenMallet: '黃金木槌',
+      ...NATAL_GAME_NAMES.zh.trophies,
       stampDesk: '印章書桌',
       stampCabinet: '印章櫃',
       goldenStampPress: '黃金印章機',
@@ -6373,13 +6422,21 @@ export const zh: Messages = {
       fishingRodRack: '釣竿架',
       goldenMagikarpPlaque: '黃金 Magikarp 獎牌',
       shinyGyaradosTrophy: '異色 Gyarados 獎盃',
+      xmasTree: '聖誕樹',
+      xmasSnowman: '雪人',
+      xmasRug: '聖誕地毯',
+      xmasStockings: '聖誕襪',
+      xmasWreath: '聖誕花環',
+      xmasLights: '聖誕燈串',
+      xmasFireplace: '聖誕壁爐',
+      xmasGifts: '禮物堆',
     },
     doll: (legend) => `${legend}玩偶`,
     plush: SEASON_ONE_CLAW_WORDS.zh.plush,
     dig: SEASON_ONE_DIG_WORDS.zh.pieces,
     kinds: { floor: '家具', rug: '地毯', top: '擺飾', wall: '牆面', wallpaper: '壁紙', flooring: '地板' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: '經典', cozy: '溫馨', elegant: '典雅', modern: '現代', pop: '繽紛', garden: '花園', aqua: '水族', arcade: '遊樂場', kitchen: '廚房', trainer: '訓練家', center: '寶可夢中心', gallery: '畫廊', trophies: '獎盃' },
+    sets: { christmas: '聖誕節', classic: '經典', cozy: '溫馨', elegant: '典雅', modern: '現代', pop: '繽紛', garden: '花園', aqua: '水族', arcade: '遊樂場', kitchen: '廚房', trainer: '訓練家', center: '寶可夢中心', gallery: '畫廊', trophies: '獎盃' },
   },
 
   bases: {
@@ -6485,6 +6542,7 @@ export const zh: Messages = {
     dollNote: '捕捉到這隻傳說寶可夢時，玩偶就會送到。非賣品！',
     paintingNote: '捕捉到畫中的傳說寶可夢時，這幅畫就會送到。非賣品！',
     blurbs: {
+      christmas: '聖誕樹、壁爐和掛起來的襪子：讓基地準備好過聖誕。只在活動期間販售！',
       classic: '好木頭和紅磚：永不退流行的基本款。',
       cozy: '壁爐、抱枕和柔和的燈光，讓人想睡。',
       elegant: '大理石、水晶與金飾，打造華麗基地。',
@@ -6716,6 +6774,7 @@ export const zh: Messages = {
     cafe: CAFE_TABLES_WORDS.zh,
     games: {
       ...CAFE_TABLES_WORDS.zh.games,
+      snowFight: SNOW_FIGHT_WORDS.zh.game,
       fishing: { name: '碼頭釣魚', blurb: '拋出釣線，釣起上鉤的寶可夢。' },
       berryCatch: { name: '樹果雨', blurb: '接住樹果，躲開 Voltorb。' },
       whackDiglett: { name: '敲敲 Diglett', blurb: '趁 Diglett 躲起來前敲下去。' },
@@ -6726,8 +6785,9 @@ export const zh: Messages = {
       dig: SEASON_ONE_DIG_WORDS.zh.game,
       slots: { name: ROCKET_WORDS.zh.slots.name, blurb: ROCKET_WORDS.zh.slots.blurb },
       sweep: { name: ROCKET_WORDS.zh.sweep.name, blurb: ROCKET_WORDS.zh.sweep.blurb },
+      ...NATAL_GAME_NAMES.zh.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.zh.feats, fishing: { feebas: '我釣到了 Feebas！', shinyGyarados: '我釣到了異色 Gyarados！！', wishiwashi: '我釣到了 Wishiwashi！', bigHaul: '一輪釣到 300 分！' }, berryCatch: { flawless: '樹果雨零失誤！', goldRush: '一局接到三顆金色樹果！', combo50: '樹果 50 連擊！' }, whackDiglett: { combo30: '30 連敲！', dugtrio: '一局敲中 5 隻 Dugtrio！' }, fourInRow: {}, typeDuel: { perfectDuel: '完美對決,一回合都沒輸!' }, claw: SEASON_ONE_CLAW_WORDS.zh.feats, safari: SEASON_ONE_SAFARI_WORDS.zh.feats, dig: SEASON_ONE_DIG_WORDS.zh.feats, slots: ROCKET_WORDS.zh.feats.slots, sweep: ROCKET_WORDS.zh.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.zh.feats, snowFight: SNOW_FIGHT_WORDS.zh.feats, fishing: { feebas: '我釣到了 Feebas！', shinyGyarados: '我釣到了異色 Gyarados！！', wishiwashi: '我釣到了 Wishiwashi！', bigHaul: '一輪釣到 300 分！' }, berryCatch: { flawless: '樹果雨零失誤！', goldRush: '一局接到三顆金色樹果！', combo50: '樹果 50 連擊！' }, whackDiglett: { combo30: '30 連敲！', dugtrio: '一局敲中 5 隻 Dugtrio！' }, fourInRow: {}, typeDuel: { perfectDuel: '完美對決,一回合都沒輸!' }, claw: SEASON_ONE_CLAW_WORDS.zh.feats, safari: SEASON_ONE_SAFARI_WORDS.zh.feats, dig: SEASON_ONE_DIG_WORDS.zh.feats, slots: ROCKET_WORDS.zh.feats.slots, sweep: ROCKET_WORDS.zh.feats.sweep, ...NATAL_GAME_NAMES.zh.feats },
     duel: {
       pick: '選一張牌',
       play: '出牌',

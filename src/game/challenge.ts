@@ -7,10 +7,13 @@ import { SEASON_ONE_KITS } from '../data/seasonOneKits'
 import { GA_FAMILIES_B } from '../data/gaFamiliesB'
 import { MEGA_FAMILIES_B } from '../data/megaFamiliesB'
 import { GA_FAMILIES_A } from '../data/gaFamiliesA'
+import { SUDOWOODO_CHALLENGE_DAY, WINTER_FAMILIES_D } from '../data/winterFamiliesD'
 import { brasiliaDay, dayNumber, msSinceDayStart, previousDay, type DayKey } from './day'
 import type { Difficulty } from './difficulty'
 import { NO_RANKS, UPGRADE_IDS } from './meta'
 import { isHalloweenDay } from './halloween'
+import { isChristmasDay } from './christmas'
+import { testDriveOf } from './christmasChallenge'
 import { outbreakOf } from './outbreak'
 import type { ReplayStart } from './replay'
 
@@ -21,7 +24,9 @@ import type { ReplayStart } from './replay'
  * included: a taste of it; the exclusive eggs' families aside) and the difficulty. The Poké Mart's upgrades, the
  * Bag's consumables, the armed TMs, evolution items and Bottle Caps, the Shiny Charm and the first run's lucky egg are
  * off, so the board is clean; the day's outbreak stays on (it's the day's
- * too), and so does the Noite das Bruxas on its days. Only the first finished run of each player counts on the challenge
+ * too), and so does the Noite das Bruxas on its days. On Natal 2026's days the Pokémon is the day's test drive instead
+ * (`testDriveOf`: one of the event's families, which the pool never draws), everything else drawn as on any day.
+ * Only the first finished run of each player counts on the challenge
  * board (the API decides, `server/src/ranking.ts`); the rest are practice.
  * The shell plays it like any run, so replays and their check are the same.
  * Pure; shared with the API.
@@ -41,7 +46,7 @@ export const CHALLENGE = {
   settleMs: 3 * 3_600_000,
 } as const
 
-export type Challenge = { day: DayKey; seed: number; starter: PlayableId; difficulty: Difficulty; outbreak: EnemyId; halloween: boolean }
+export type Challenge = { day: DayKey; seed: number; starter: PlayableId; difficulty: Difficulty; outbreak: EnemyId; halloween: boolean; christmas: DayKey | null }
 
 /**
  * Families that became exclusive after their pool's draw began: they stay
@@ -61,13 +66,21 @@ const drawable = (id: PlayableId) => !isExclusiveFamily(id) || KEPT_IN.includes(
  * Egg's; they also joined after the draw began: leaving them out keeps every
  * day's Pokémon where it was).
  */
-const OLD_POOL = PLAYABLE_IDS.filter((id) => drawable(id) && !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in MEGA_FAMILIES_B))
+const OLD_POOL = PLAYABLE_IDS.filter((id) => drawable(id) && !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in MEGA_FAMILIES_B) && !(id in WINTER_FAMILIES_D))
 
 /** The pool from Temporada 1 on, with its new egg families. */
-const SEASON_POOL = PLAYABLE_IDS.filter(drawable)
+const SEASON_POOL = PLAYABLE_IDS.filter((id) => drawable(id) && !(id in WINTER_FAMILIES_D))
 
-/** Who a day draws from: days before `SEASON_ONE.challengeDay` keep the old pool, so their Pokémon stay where they were. */
-const poolOf = (day: DayKey) => (day < SEASON_ONE.challengeDay ? OLD_POOL : SEASON_POOL)
+/**
+ * The pool from `SUDOWOODO_CHALLENGE_DAY` on, with Bonsly's line: a Rare Egg
+ * family since Natal 2026 opened, drawn only from the day after the event
+ * ends, so no day up to then changes its Pokémon (the event's own days play
+ * the test drive anyway).
+ */
+const WINTER_POOL = PLAYABLE_IDS.filter(drawable)
+
+/** Who a day draws from: days before `SEASON_ONE.challengeDay` keep the old pool and days before `SUDOWOODO_CHALLENGE_DAY` the season's, so their Pokémon stay where they were. */
+const poolOf = (day: DayKey) => (day < SEASON_ONE.challengeDay ? OLD_POOL : day < SUDOWOODO_CHALLENGE_DAY ? SEASON_POOL : WINTER_POOL)
 
 /** A seeded shuffle of the pool: one cycle of days gives each one its day. */
 const cycleOrder = (cycle: number, pool: readonly PlayableId[]) => {
@@ -80,7 +93,11 @@ const cycleOrder = (cycle: number, pool: readonly PlayableId[]) => {
   return order
 }
 
-/** The challenge of a Brasília day. The Pokémon walk through seeded cycles, so none repeats within one; no Nightmare after `CHALLENGE.nightmareUntil`. */
+/**
+ * The challenge of a Brasília day. The Pokémon walk through seeded cycles, so none repeats within one; no Nightmare after `CHALLENGE.nightmareUntil`.
+ * A test drive day (`testDriveOf`) plays its family in the cycle's place: the cycle has an rng of its own, so the day's
+ * seed, difficulty and outbreak are what they'd be without it.
+ */
 export const dailyChallenge = (day: DayKey): Challenge => {
   const n = dayNumber(day)
   const pool = poolOf(day)
@@ -90,10 +107,12 @@ export const dailyChallenge = (day: DayKey): Challenge => {
   return {
     day,
     seed: seedFrom(`challenge-seed:${day}`),
-    starter: cycleOrder(Math.floor(n / size), pool)[((n % size) + size) % size]!,
+    starter: testDriveOf(day)?.family ?? cycleOrder(Math.floor(n / size), pool)[((n % size) + size) % size]!,
     difficulty: drawn === 'nightmare' && day > CHALLENGE.nightmareUntil ? 'hard' : drawn,
     outbreak: outbreakOf(day),
     halloween: isHalloweenDay(day),
+    // On one of Natal 2026's days the challenge is a Christmas run like every other (`game/christmasRun.ts`).
+    christmas: isChristmasDay(day) ? day : null,
   }
 }
 
@@ -107,15 +126,16 @@ export const challengeStart = (c: Challenge, view: { w: number; h: number }, shi
   luckyEgg: false,
   outbreak: c.outbreak,
   halloween: c.halloween,
+  ...(c.christmas ? { christmas: c.christmas } : {}),
   bag: [],
   view: { w: view.w, h: view.h },
 })
 
-export type ChallengeProblem = 'seed' | 'starter' | 'difficulty' | 'ranks' | 'items' | 'outbreak' | 'halloween'
+export type ChallengeProblem = 'seed' | 'starter' | 'difficulty' | 'ranks' | 'items' | 'outbreak' | 'halloween' | 'christmas'
 
 /**
  * Why a run's start isn't `day`'s challenge, or null when it is: the same
- * seed, Pokémon, difficulty, outbreak and haunting, no upgrade nor Bottle
+ * seed, Pokémon, difficulty, outbreak, haunting and Christmas run, no upgrade nor Bottle
  * Cap, no Bag item, armed TM, evolution item nor lucky egg. The shiny colors are free (they don't touch the run).
  */
 export const challengeProblem = (start: ReplayStart, day: DayKey): ChallengeProblem | null => {
@@ -126,6 +146,7 @@ export const challengeProblem = (start: ReplayStart, day: DayKey): ChallengeProb
   if (UPGRADE_IDS.some((id) => start.ranks[id] !== 0) || (start.caps ?? 0) > 0) return 'ranks'
   if (start.bag.length > 0 || (start.tms?.length ?? 0) > 0 || (start.evo?.length ?? 0) > 0 || start.luckyEgg) return 'items'
   if (start.halloween !== c.halloween) return 'halloween'
+  if ((start.christmas ?? null) !== c.christmas) return 'christmas'
   return start.outbreak === c.outbreak ? null : 'outbreak'
 }
 

@@ -1,0 +1,119 @@
+import type { Point, Shape, TownRoomId } from '../data/realmMap'
+import type { NatalPic } from './natalMeadow'
+import type { Host } from './realmLayout'
+import { PIER_NATAL } from './realmNatalPierLayout'
+import { GROVE_ROOM } from './realmNatalGroveLayout'
+import { ARCADE_NATAL, CAFE_NATAL, CORNER_NATAL } from './realmNatalRoomsLayout'
+import { VILLAGE_SOLIDS } from './realmNatalPlazaLayout'
+
+/**
+ * Where Natal 2026's decoration stands in the Poké Realm's town, room by
+ * room, as plain data (`render/realmNatal.ts` draws it; a test holds it to
+ * the rooms' geometry, `realmNatalLayout.test.ts`). World px, like
+ * `render/realmLayout.ts`. Client art only: nothing here is in `REALM_ROOMS`
+ * nor `TOWN_LAYOUT`, so the relays never hear of it, and the screen adds
+ * `solids` to its walker's own ground while the winter is up.
+ *
+ * Everything stands off the roads, the doors, the spots and the benches: on
+ * the grass at a room's edges, on a wall, or where a piece already stood.
+ * The chalet's lot on the plaza (`NATAL_SITE`, `render/natalSite.ts`) and its
+ * forecourt are the chalet's, and the trail keeps a lot free for the event's
+ * mini games' stall (`STALL_LOT`).
+ */
+
+/** A picture of the lobby's winter standing on its feet (a snowman, a pine), or the parked sleigh with its two Stantler. */
+export type NatalProp = { pic: NatalPic; x: number; y: number } | { pic: 'team'; x: number; y: number }
+
+/**
+ * A string of lights between two points (where it ties, world px), sagging
+ * `sag` px; `y` is where it sorts among the walkers (the posts' feet). `tree`:
+ * a string of the maypole, from a lamp post to the community tree, hung once
+ * the giant has its lights.
+ */
+export type Strand = { from: Point; to: Point | 'tree'; sag: number; y: number }
+
+/** Indoors, on the back wall: a garland of pine and bulbs along `y` from `x0` to `x1`, and wreaths. */
+export type WallDress = { garlands: readonly { x0: number; x1: number; y: number }[]; wreaths: readonly Point[]; windows: readonly number[] }
+
+export type NatalRoom = { props: readonly NatalProp[]; figures: readonly (Host & { buried?: true })[]; strands: readonly Strand[]; solids: readonly Shape[]; wall?: WallDress }
+
+const oval = (x: number, y: number, rx: number, ry: number): Shape => ({ kind: 'oval', x, y, rx, ry })
+const rect = (x: number, y: number, w: number, h: number): Shape => ({ kind: 'rect', x, y, w, h })
+/** What a snowman or a pine standing with its feet at (x, y) keeps walkers off. */
+const foot = (x: number, y: number) => oval(x, y - 3, 8, 4)
+
+/** How far above a lamp post's feet (px) a string ties to it. */
+const LAMP_TOP = 40
+
+/** Delibird minding the community tree, by the basin's east side. */
+export const TREE_GUARD = { dex: 225, x: 366, y: 330, facing: 7 } as const satisfies Host
+
+/** The plaza's four lamps round the basin, north pair then south. */
+const LAMPS = [
+  { x: 246, y: 262 },
+  { x: 394, y: 262 },
+  { x: 270, y: 372 },
+  { x: 370, y: 372 },
+] as const
+
+/**
+ * The lot the trail keeps free for the event's mini games' stall (its own
+ * front builds it): the lawn south-east of the clearing, between the
+ * carpentry and the corner's trees, reached from the carpentry's path and
+ * from the bench. Nothing of the decoration stands in it.
+ */
+export const STALL_LOT = { x: 386, y: 344, w: 100, h: 92 } as const
+
+export const NATAL_LAYOUT = {
+  /**
+   * The plaza: the tree in the basin with Delibird on guard, a string of
+   * lights between the north lamps (behind the tree) and, once the giant is
+   * lit, the maypole's four strings from the lamps to it; the sleigh with its
+   * two Stantler parked east of the Game Corner and a snowman by the road to
+   * the trail. The rest of it is the Christmas village
+   * (`render/realmNatalPlazaLayout.ts`, drawn by `render/realmNatalPlaza.ts`):
+   * its market, lights, presents, sculptures and choir.
+   */
+  plaza: {
+    props: [
+      { pic: 'snowman', x: 22, y: 306 },
+      { pic: 'team', x: 548, y: 182 },
+    ],
+    figures: [TREE_GUARD],
+    strands: [
+      { from: { x: LAMPS[0].x, y: LAMPS[0].y - LAMP_TOP }, to: { x: LAMPS[1].x, y: LAMPS[1].y - LAMP_TOP }, sag: 9, y: LAMPS[0].y - 1 },
+      ...LAMPS.map((l): Strand => ({ from: { x: l.x, y: l.y - LAMP_TOP }, to: 'tree', sag: 7, y: l.y - 1 })),
+    ],
+    solids: [oval(TREE_GUARD.x, TREE_GUARD.y - 2, 6, 3), foot(22, 306), rect(534, 170, 82, 12), ...VILLAGE_SOLIDS],
+  },
+  /** The pier: the lagoon is a skating rink, with its hut, its poles and strings of lights, and Christmas on the beach round it (`render/realmNatalPierLayout.ts`). */
+  pier: PIER_NATAL,
+  /** The café: a garland along the back wall, a wreath each side of the shelf and snow on the window sills (its potted plants are little Christmas trees, `render/realmNatalArt.ts`); the rest of its Christmas is `CAFE_NATAL` (`render/realmNatalRoomsLayout.ts`), whose Growlithe warms up by the hearth. */
+  cafe: {
+    props: [],
+    figures: [CAFE_NATAL.pet],
+    strands: [],
+    solids: CAFE_NATAL.solids,
+    wall: { garlands: [{ x0: 8, x1: 392, y: 3 }], wreaths: [{ x: 114, y: 27 }, { x: 286, y: 27 }], windows: [60, 340] },
+  },
+  /** The trail is the Christmas grove (`render/realmNatalGroveLayout.ts`): lanterns, lit pines, a campfire, an igloo, the toy workshop, and Snom half buried by the mine (who finds it earns a hidden Estampa, `NATAL_SNOM`). */
+  trail: GROVE_ROOM,
+  /** The arcade: a garland along the neon wall and a wreath between its signs; the rest of its party is `ARCADE_NATAL`. */
+  arcade: {
+    props: [],
+    figures: [],
+    strands: [],
+    solids: ARCADE_NATAL.solids,
+    wall: { garlands: [{ x0: 8, x1: 392, y: 3 }], wreaths: [{ x: 190, y: 30 }], windows: [] },
+  },
+  /** The Game Corner: Team Rocket's own Christmas, all of it `CORNER_NATAL` (its wall wears gold tinsel instead of the town's pine), a Murkrow on watch by the loot. */
+  gameCorner: {
+    props: [],
+    figures: [CORNER_NATAL.guard],
+    strands: [],
+    solids: CORNER_NATAL.solids,
+    wall: { garlands: [], wreaths: [], windows: [] },
+  },
+  /** The Chalé do Delibird dresses itself (`render/chaletArt.ts`): nothing of the town's winter stands in it. */
+  chalet: { props: [], figures: [], strands: [], solids: [] },
+} as const satisfies Record<TownRoomId, NatalRoom>

@@ -6,11 +6,11 @@ import type { TitleId } from '../data/achievements'
 import type { EnemyId } from '../data/enemies'
 import { mergeAttempts, parseAttempt, type Attempt } from '../game/attempt'
 import { dailyChallenge } from '../game/challenge'
-import { brasiliaDay } from '../game/day'
+import { brasiliaDay, type DayKey } from '../game/day'
 import { vitrineOf } from '../game/shop'
 import { outbreakAt } from '../game/outbreak'
 import { isHalloweenDay } from '../game/halloween'
-import { christmasStanding, type ChristmasStanding } from '../game/christmas'
+import { christmasAt, christmasStanding, type ChristmasStanding } from '../game/christmas'
 import { depositEggs, type Egg } from '../game/eggs'
 import { walkShadows } from '../game/shadow'
 import { parseSave, recordHatch, recordRun, type Save } from '../game/meta'
@@ -125,6 +125,15 @@ export const halloweenToday = (dealt: boolean | null = null) => {
   if (haunted.minute !== minute) haunted = { minute, on: isHalloweenDay(brasiliaDay(now)) }
   return haunted.on
 }
+
+/**
+ * The Christmas run a run starting now plays (`christmasAt`): today's Brasília
+ * day on an event day of the missions' clock, else null. A ranked run passes
+ * what the API dealt with its ticket (`dealt`: the day, or false outside the
+ * event), which a wrong device clock can't move, unless the dev console moved
+ * the clock (`ps.natal`).
+ */
+export const christmasRunToday = (dealt: DayKey | false | null = null): DayKey | null => (dealt !== null && clockOffset === 0 ? dealt || null : christmasAt(today()))
 
 /**
  * Where today (Brasília, on the missions' clock) stands to Natal 2026

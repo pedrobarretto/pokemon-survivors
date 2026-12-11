@@ -1,6 +1,7 @@
 import { context2d, createCanvas, onCanvasReset, type PixelSprite } from '../engine/pixelart'
 import { PICKUPS } from './art'
 import { logoJack } from './halloweenArt'
+import { logoGarland, logoHat, snowOnLetters } from './natalDecorArt'
 
 /**
  * The "POKéMON SURVIVORS" logo as pixel art: the game font rasterized at its
@@ -78,8 +79,15 @@ const lettering = (mask: PixelSprite, fill: PixelSprite, outline: string, thickn
   return canvas
 }
 
-/** Builds the logo; `haunted` (the Noite das Bruxas) paints SURVIVORS pumpkin orange on witch purple, between two jack-o'-lanterns. */
-const build = (haunted: boolean) => {
+/** The logo's looks: the game's, the Noite das Bruxas' and Natal's. */
+export type LogoLook = 'plain' | 'haunted' | 'natal'
+
+/**
+ * Builds the logo; `haunted` (the Noite das Bruxas) paints SURVIVORS pumpkin orange on witch purple, between two
+ * jack-o'-lanterns; `natal` lays snow on POKéMON, hangs a Santa hat on its P and a garland of lights under it all.
+ */
+const build = (look: LogoLook) => {
+  const haunted = look === 'haunted'
   const topMask = textMask('POKéMON', 16, 0)
   const top = lettering(topMask, banded(topMask, [['#fff070', 0.2], ['#ffcb05', 0.55], ['#f0a000', 0.25]]), haunted ? '#5a2088' : '#2a5aa8', 2, 3)
   const bottomMask = textMask('SURVIVORS', 8, 2)
@@ -98,18 +106,33 @@ const build = (haunted: boolean) => {
   ctx.drawImage(ball, rowX, ballY)
   ctx.drawImage(bottom, rowX + ball.width + gap, rowY)
   ctx.drawImage(ball, rowX + bottomRow - ball.width, ballY)
+  return look === 'natal' ? wintry(canvas, topMask, Math.floor((canvas.width - top.width) / 2) + 2) : canvas
+}
+
+/** Natal's logo from the plain one: snow on POKéMON's letters (`maskX`: where its mask starts), the hat on the P and the garland below. */
+const wintry = (logo: HTMLCanvasElement, topMask: PixelSprite, maskX: number) => {
+  const hat = logoHat()
+  const garland = logoGarland(logo.width - 8)
+  // Room above for the hat's tip and the snow, below for the garland.
+  const lift = 9
+  const canvas = createCanvas(logo.width + 4, logo.height + lift + garland.height + 1)
+  const ctx = context2d(canvas)
+  ctx.drawImage(logo, 2, lift)
+  snowOnLetters(ctx, topMask, maskX + 2, lift + 2)
+  ctx.drawImage(hat, maskX - 3, 0)
+  ctx.drawImage(garland, 6, lift + logo.height - 1)
   return canvas
 }
 
-const logos = new Map<boolean, Promise<HTMLCanvasElement>>()
+const logos = new Map<LogoLook, Promise<HTMLCanvasElement>>()
 onCanvasReset(() => logos.clear(), undefined, 'lobby')
 
-/** The logo sprite (`haunted`: the Noite das Bruxas one), built once the game font has loaded. */
-export const titleLogo = (haunted = false) => {
-  let logo = logos.get(haunted)
+/** The logo sprite in a look (the Noite das Bruxas', Natal's), built once the game font has loaded. */
+export const titleLogo = (look: LogoLook = 'plain') => {
+  let logo = logos.get(look)
   if (!logo) {
-    const make = () => build(haunted)
-    logos.set(haunted, (logo = document.fonts.load(`16px ${FONT}`).then(make, make)))
+    const make = () => build(look)
+    logos.set(look, (logo = document.fonts.load(`16px ${FONT}`).then(make, make)))
   }
   return logo
 }

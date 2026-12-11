@@ -58,7 +58,14 @@ export const fetchSupporterStatus = async (): Promise<SupporterStatus | null> =>
 /** Dev: stands the device at `tier` (an OG for `og`) as if the API said so (`ps.supporter`); Gold and Diamond as a linked Patreon's pledge, as they come now. */
 export const stageSupporterStatus = (tier: SupporterTier, og = false) => {
   const pledge = tier === 'supporter' ? null : tier
-  storeStatus({ tier, since: new Date().toISOString(), public: true, og, vote: null, diamondVote: null, patreon: pledge !== null, pledge, charged: pledge ? new Date().toISOString() : null })
+  storeStatus({ tier, since: new Date().toISOString(), public: true, og, vote: null, diamondVote: null, patreon: pledge !== null, pledge, charged: pledge ? new Date().toISOString() : null, snow: knownStatus()?.snow ?? false })
+}
+
+/** Dev: stands the device as wearing Natal 2026's snowflake seal, or not (`ps.snow`), on the standing it already knows. False without one. */
+export const stageSnow = (snow: boolean) => {
+  const status = knownStatus()
+  if (status) storeStatus({ ...status, snow })
+  return status !== null
 }
 
 let asked: string | null = null

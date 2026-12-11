@@ -74,7 +74,7 @@ const soloStep = (e: BoardEntry, me: boolean, cut: number) =>
     e.rank === 1 && h('img', { class: 'era-crown', src: frameArtUrl(ERA1_MARKS.champion), alt: '' }),
     h('span', { class: 'era-mon' }, h('img', { src: runPortrait(e), alt: runForm(e).name, title: runForm(e).name })),
     h('span', { class: 'era-medal' }, String(e.rank)),
-    h('b', { class: 'era-who' }, h('span', {}, e.name), ...supporterBadges(e.supporter, e.supporterSince, e.og)),
+    h('b', { class: 'era-who' }, h('span', {}, e.name), ...supporterBadges(e.supporter, e.supporterSince, e.og, e.snow)),
     h('small', { class: 'era-handle' }, `@${e.handle}`),
     h('span', { class: 'era-time' }, hallTime(e.time)),
     e.rank <= cut && tag(e.rank === 1 ? 'champion' : 'hall'),
@@ -87,7 +87,7 @@ const soloRow = (e: BoardEntry, me: boolean, cut: number) =>
     { class: `era-row${me ? ' me' : ''}${e.rank <= cut ? ' earned' : ''}`, type: 'button' },
     h('span', { class: 'era-pos' }, String(e.rank)),
     h('img', { src: runPortrait(e), alt: runForm(e).name, title: runForm(e).name }),
-    h('span', { class: 'era-row-who' }, h('b', {}, h('span', {}, e.name), ...supporterBadges(e.supporter, e.supporterSince, e.og)), h('small', {}, `@${e.handle}`)),
+    h('span', { class: 'era-row-who' }, h('b', {}, h('span', {}, e.name), ...supporterBadges(e.supporter, e.supporterSince, e.og, e.snow)), h('small', {}, `@${e.handle}`)),
     e.rank <= cut ? tag('hall') : h('span', { class: 'era-slot' }),
     h('span', { class: 'era-time' }, hallTime(e.time)),
   )

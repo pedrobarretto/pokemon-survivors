@@ -3,7 +3,11 @@ import { assetUrl } from '../../assets'
 import { HATCHLINGS, PLAYABLE, type HatchlingId } from '../../data/hatchlings'
 import { isRegion } from '../../data/regionalForms'
 import { regionOfWeek } from '../../game/travel'
-import { CONTEST_POOL, HABITAT_REWARDS, SAFARI_GATED, SAFARI_HABITAT_IDS, SAFARI_HABITATS, habitatDone, habitatPool, habitatResidents, markLacking, poolAt, safariEntry, safariForm, whenAbout, type SafariHabitat } from '../../data/safari'
+import { CONTEST_POOL, HABITAT_REWARDS, SAFARI_GATED, SAFARI_HABITAT_IDS, habitatDone, habitatListed, habitatOnly, habitatPool, habitatResidents, markLacking, poolAt, safariEntry, safariForm, whenAbout, winterVisitors, type SafariHabitat } from '../../data/safari'
+import { CHRISTMAS } from '../../data/christmas'
+import { snowDepth } from '../../game/christmas'
+import { brasiliaDay } from '../../game/day'
+import { safariNatalWords } from '../../i18n/natal/safari'
 import type { GiftContent } from '../../game/gifts'
 import { eggIcon, medalIcon, sparkleIcon } from '../../render/art'
 import { manaphyEggIcon } from '../../render/manaphyEggArt'
@@ -14,7 +18,7 @@ import type { SafariActed, SafariSession, SafariState } from '../../net/realmApi
 import { closeIcon } from '../../render/art'
 import { loadSpecies, portraitUrl, walkSheet } from '../../render/sprites'
 import { h, rich } from '../../ui/dom'
-import { loadSave } from '../../ui/save'
+import { loadSave, today } from '../../ui/save'
 import { setRealmGame } from '../../realmMusic'
 import { isFailure } from '../api'
 import { withRetries } from '../safariRetry'
@@ -23,10 +27,11 @@ import { openGameBoard } from './board'
 import { image, partnerDex } from './arcadeKit'
 import type { GameInput, GameRun, SoloCtx, SoloGame } from './frame'
 import { CONTEST, SAFARI, bestCatch, sessionPrice, shareOf, type SafariAction, type SafariDaypart, type SafariMode, type SafariMood, type SafariRarity } from './safari.rules'
-import { ICONS, THEMES, drawGrassWipe, silhouetteUrl } from './safariArt'
+import { ICONS, THEMES, drawGrassWipe, silhouetteUrl, type SafariTheme } from './safariArt'
 import { bandPx, battleUi, createBattle, layoutBattle, type Battle, type BattleHost } from './safariBattle'
 import { createField, type Field } from './safariField'
 import { GUIDE_CHAPTERS, guideFrame, guideSeen, markGuideSeen, type GuideChapter } from './safariGuide'
+import { snowMark, snowyTheme } from './safariSnow'
 import { buildWorld } from './safariWorld'
 
 /**
@@ -45,6 +50,12 @@ import { buildWorld } from './safariWorld'
  * four tabs: the Safari-only families (every habitat's, this week's first,
  * which the player lacks and what each habitat's Pokédex gives), who's about
  * now, each habitat's Pokédex and the contest.
+ *
+ * Natal 2026 (`winterStay` in `data/safari.ts`): on its days the winter
+ * families visit every habitat, and the board gives them a section of their
+ * own under a snowflake. Who's about is the API's day's (`view.day`, the
+ * session's once one is open), so the shares are the ones it rolls by; the
+ * snow on the preserve (`safariSnow.ts`) is this device's day's, looks only.
  *
  * Touch: a floating stick anywhere on the map (a light push sneaks), the sneak
  * toggle, buttons in battle. Keys: arrows or WASD walk, Shift sneaks; 1 to 5
@@ -142,6 +153,13 @@ const start = (ctx: SoloCtx): GameRun => {
   let dexHabitat: SafariHabitat = 'meadow'
   /** The time of day the map is lit for: the open session's, else this device's hour. */
   let daypart: SafariDaypart = localDaypart()
+  /** How deep Natal's snow lies on the preserve today (the missions' clock; 0 outside the winter), and each habitat's colors under it. */
+  const snow = snowDepth(brasiliaDay(today()))
+  const themes = new Map<SafariHabitat, SafariTheme>()
+  const themeOf = (at: SafariHabitat) => themes.get(at) ?? (themes.set(at, snowyTheme(THEMES[at], snow)), themes.get(at)!)
+  /** The API's day: today's for the board's Pokédex and exclusives, the open session's for who its grass holds. */
+  const dayNow = () => view?.day ?? ''
+  const poolDay = () => session?.day ?? dayNow()
 
   const go = (next: Phase) => {
     phase = next
@@ -346,11 +364,11 @@ const start = (ctx: SoloCtx): GameRun => {
     field?.release()
     habitat = at
     const def = SAFARI_MAPS[at]
-    const theme = THEMES[at]
+    const theme = themeOf(at)
     // A few of the week's residents, picked from the map's seed so a week looks the same.
-    const pool = habitatPool(at, session?.week ?? view?.week ?? '')
+    const pool = habitatPool(at, session?.week ?? view?.week ?? '', poolDay())
     const residents = [0, 1, 2, 3].map((i) => safariForm(pool[(def.seed * (i + 2) * 7) % pool.length]!.family).dex)
-    field = createField({ habitat: at, world: buildWorld(def), theme, dex, shiny: ctx.shiny, mapSeed: def.seed, residents, daypart })
+    field = createField({ habitat: at, world: buildWorld(def), theme, dex, shiny: ctx.shiny, mapSeed: def.seed, residents, daypart, snow })
     field.setSneak(sneakOn)
     for (const piece of ['kiosk', 'board']) image(`safari/${piece}`)
     image('realm/safari-gate')
@@ -358,10 +376,7 @@ const start = (ctx: SoloCtx): GameRun => {
   }
 
   /** A habitat's Safari-only families this account meets there (Phione once Manaphy is its own). */
-  const exclusivesOf = (at: SafariHabitat) => {
-    const open = savedOpen()
-    return (SAFARI_HABITATS[at].only as readonly HatchlingId[]).filter((id) => SAFARI_GATED[id] === undefined || open.has(id))
-  }
+  const exclusivesOf = (at: SafariHabitat) => habitatOnly(at, dayNow(), savedOpen())
 
   /** The Safari-only families of a habitat the save still lacks. */
   const lackingHere = (at: SafariHabitat) => exclusivesOf(at).filter(lacks)
@@ -380,7 +395,8 @@ const start = (ctx: SoloCtx): GameRun => {
     go('lobby')
     showWalkHud(false)
     readBtn.classList.add('hidden')
-    const missing = lackingHere(at)
+    // Natal's visitors are every habitat's while they're about: the ones still lacking are named with its own.
+    const missing = [...lackingHere(at), ...winterVisitors(dayNow()).filter(lacks)]
     const small = [
       missing.length > 0 ? w.only.lacking(missing.length, missing.map((id) => safariForm(id).name).join(', ')) : w.only.allHere,
       view.sure ? w.sureNow : w.sureIn(Math.max(0, SAFARI.guarantee - view.dry)),
@@ -461,17 +477,27 @@ const start = (ctx: SoloCtx): GameRun => {
   }
 
   /** A resident's tile: its portrait (a silhouette while `hidden`), its name and the line under it. */
-  const note = (family: HatchlingId, line: string | false, opts: { fresh?: boolean; hidden?: boolean; when?: string } = {}) => {
+  const note = (family: HatchlingId, line: string | false, opts: { fresh?: boolean; hidden?: boolean; when?: string; natal?: boolean } = {}) => {
     const form = safariForm(family)
     const w = m()
     return h(
       'li',
-      { class: `sz-note${opts.fresh ? ' sz-note-new' : ''}${opts.hidden ? ' sz-note-unknown' : ''}`, title: opts.fresh ? w.fresh : undefined },
+      { class: `sz-note${opts.fresh ? ' sz-note-new' : ''}${opts.hidden ? ' sz-note-unknown' : ''}${opts.natal ? ' sz-note-natal' : ''}`, title: opts.fresh ? w.fresh : undefined },
+      opts.natal ? h('i', { class: 'sz-note-flake' }, h('img', { src: snowMark(), alt: '', width: 14, height: 14 })) : false,
       opts.hidden ? silhouette(form.dex) : h('img', { src: portraitUrl(form.dex), alt: '', width: 40, height: 40, loading: 'lazy' }),
       h('b', {}, opts.hidden ? w.dex.unknown : form.name),
       line ? h('span', {}, line) : h('span', { class: 'sz-note-when' }, opts.when ?? ''),
       opts.fresh ? h('em', { class: 'arc-tag new' }, w.fresh) : false,
     )
+  }
+
+  /** Natal's mark: the snowflake beside the winter visitors' heading. */
+  const flake = () => h('img', { class: 'sz-flake', src: snowMark(), alt: '', width: 14, height: 14 })
+
+  /** Until when the winter families visit every habitat, and where they stay after: the grace's last day in the reader's own format. */
+  const natalNote = () => {
+    const until = new Intl.DateTimeFormat(LOCALES[locale()].tag, { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).format(new Date(`${CHRISTMAS.grace}T12:00:00Z`))
+    return safariNatalWords().note(until, m().habitats.cove.name)
   }
 
   /** Who's about now: the shares of this hour's pool by rarity (the contest's bugs during an entry). */
@@ -481,13 +507,16 @@ const start = (ctx: SoloCtx): GameRun => {
     const partner = view!.partner
     const partnerTypes = partner ? PLAYABLE[partner].line[0].types : []
     const week = session?.week ?? view!.week
-    const pool = session?.mode === 'contest' ? [...CONTEST_POOL] : markLacking(poolAt(at, daypart, week, savedOpen()), lacks)
+    const pool = session?.mode === 'contest' ? [...CONTEST_POOL] : markLacking(poolAt(at, daypart, week, poolDay(), savedOpen()), lacks)
     const all = shareOf(pool, partnerTypes).sort((a, b) => b.share - a.share)
-    // The week's trip's visitors (`game/travel.ts`) get a section of their own, the region's name on it.
+    // The week's trip's visitors (`game/travel.ts`) get a section of their own, the region's name on it; Natal's winter visitors theirs, first, under a snowflake.
     const visiting = (family: (typeof all)[number]['family']) => isRegion(HATCHLINGS[family].egg)
-    const rows = all.filter((r) => !visiting(r.family))
+    const guests = session?.mode === 'contest' ? [] : winterVisitors(poolDay())
+    const rows = all.filter((r) => !visiting(r.family) && !guests.includes(r.family))
     const trip = all.filter((r) => visiting(r.family))
-    const tiers = [
+    const winter = all.filter((r) => guests.includes(r.family))
+    const tiers: { title: string; rows: typeof all; natal?: boolean }[] = [
+      { title: safariNatalWords().visitors, rows: winter, natal: true },
       ...RARITIES.map((rarity) => ({ title: w.tiers[rarity], rows: rows.filter((r) => r.rarity === rarity) })),
       { title: t().travel.safari(t().travel.regions[regionOfWeek(week)]), rows: trip },
     ].filter((tier) => tier.rows.length > 0)
@@ -499,9 +528,10 @@ const start = (ctx: SoloCtx): GameRun => {
         ...tiers.map((tier) =>
           h(
             'section',
-            {},
-            h('h4', {}, tier.title),
-            h('ul', {}, ...tier.rows.map((entry) => note(entry.family, `${(entry.share * 100).toFixed(1)}%`, { fresh: lacks(entry.family) }))),
+            { class: tier.natal ? 'sz-natal' : '' },
+            h('h4', {}, tier.natal ? flake() : false, tier.title),
+            tier.natal ? h('small', { class: 'sz-natal-note' }, natalNote()) : false,
+            h('ul', {}, ...tier.rows.map((entry) => note(entry.family, `${(entry.share * 100).toFixed(1)}%`, { fresh: lacks(entry.family), natal: tier.natal }))),
           ),
         ),
       ),
@@ -512,19 +542,20 @@ const start = (ctx: SoloCtx): GameRun => {
   const dexTab = () => {
     const w = m()
     const caught = view!.dex[dexHabitat]
-    const residents = habitatResidents(dexHabitat)
-    const done = habitatDone(dexHabitat, caught, view!.done)
+    const residents = habitatResidents(dexHabitat, dayNow())
+    const done = habitatDone(dexHabitat, caught, view!.done, dayNow())
+    const guests = winterVisitors(dayNow())
     return [
       h(
         'nav',
         { class: 'sz-dex-places', role: 'tablist' },
         ...SAFARI_HABITAT_IDS.map((hb) => {
-          const n = view!.dex[hb].filter((f) => habitatResidents(hb).some((e) => e.family === f)).length
+          const n = view!.dex[hb].filter((f) => habitatResidents(hb, dayNow()).some((e) => e.family === f)).length
           return h(
             'button',
             { type: 'button', role: 'tab', class: hb === dexHabitat ? 'sz-on' : '', 'aria-selected': String(hb === dexHabitat), onclick: () => ((dexHabitat = hb), renderBoard()) },
             h('span', {}, w.habitats[hb].name),
-            h('small', {}, habitatDone(hb, view!.dex[hb], view!.done) ? `✓ ${w.dex.progress(n, habitatResidents(hb).length)}` : w.dex.progress(n, habitatResidents(hb).length)),
+            h('small', {}, habitatDone(hb, view!.dex[hb], view!.done, dayNow()) ? `✓ ${w.dex.progress(n, habitatResidents(hb, dayNow()).length)}` : w.dex.progress(n, habitatResidents(hb, dayNow()).length)),
           )
         }),
       ),
@@ -539,7 +570,7 @@ const start = (ctx: SoloCtx): GameRun => {
           ...residents.map((e) => {
             const has = caught.includes(e.family)
             const when = whenAbout(e.family)
-            return note(e.family, false, { hidden: !has, when: w.dex.when[when] })
+            return note(e.family, false, { hidden: !has, when: w.dex.when[when], natal: guests.includes(e.family) })
           }),
         ),
       ),
@@ -571,17 +602,27 @@ const start = (ctx: SoloCtx): GameRun => {
     const now = SAFARI_HABITAT_IDS.indexOf(session?.habitat ?? view!.habitat)
     const order = SAFARI_HABITAT_IDS.map((_, i) => ({ at: SAFARI_HABITAT_IDS[(now + i) % SAFARI_HABITAT_IDS.length]!, i }))
     const open = savedOpen()
+    const guests = winterVisitors(dayNow())
     return [
       h('small', {}, w.only.intro),
       h(
         'div',
         { class: 'sz-notes sz-only' },
+        // Natal's visitors, about in every habitat until the grace ends: first, under their snowflake.
+        guests.length > 0 &&
+          h(
+            'section',
+            { class: 'sz-natal sz-only-now' },
+            h('h4', {}, flake(), safariNatalWords().visitors, h('em', { class: 'sz-only-count' }, w.only.have(guests.filter((id) => !lacks(id)).length, guests.length))),
+            h('small', { class: 'sz-natal-note' }, natalNote()),
+            h('ul', {}, ...guests.map((id) => note(id, lacks(id) ? w.only.missing : `✓ ${w.only.owned}`, { fresh: lacks(id), natal: true }))),
+          ),
         ...order.map(({ at, i }) => {
-          const all = SAFARI_HABITATS[at].only as readonly HatchlingId[]
+          const all = habitatListed(at, dayNow())
           const met = exclusivesOf(at)
           const have = met.filter((id) => !lacks(id)).length
           const when = i === 0 ? w.only.thisWeek : w.only.inWeeks(i)
-          const done = habitatDone(at, view!.dex[at], view!.done)
+          const done = habitatDone(at, view!.dex[at], view!.done, dayNow())
           return h(
             'section',
             { class: i === 0 ? 'sz-only-now' : '' },
@@ -707,7 +748,7 @@ const start = (ctx: SoloCtx): GameRun => {
   const setPanels = (family: HatchlingId, shiny: boolean) => {
     const w = m()
     const e = session?.encounter
-    const level = e?.level ?? wildLevelNow ?? SAFARI.levelBase[safariEntry(family).rarity]
+    const level = e?.level ?? wildLevelNow ?? SAFARI.levelBase[safariEntry(family, poolDay()).rarity]
     wildLevelNow = level
     const row = (...cells: (HTMLElement | string | false)[]) => h('div', { class: 'sz-panel-row' }, ...cells)
     const pips = Array.from({ length: SAFARI.maxCalm }, (_, i) => h('i', { class: i < wildCalm ? 'sz-pip sz-pip-on' : 'sz-pip' }))
@@ -778,7 +819,7 @@ const start = (ctx: SoloCtx): GameRun => {
     setPanels(family, shiny)
     hintLeft = 0
     battle?.release()
-    battle = createBattle({ habitat, theme: THEMES[habitat], daypart, family, shiny, session, partnerDex: dex, partnerShiny: ctx.shiny, host: battleHost(family, shiny), resumed })
+    battle = createBattle({ habitat, theme: themeOf(habitat), daypart, snow, family, shiny, session, partnerDex: dex, partnerShiny: ctx.shiny, host: battleHost(family, shiny), resumed })
     go('battle')
     showBand(true)
     showWalkHud(false)
@@ -997,7 +1038,7 @@ const start = (ctx: SoloCtx): GameRun => {
     const W = g.canvas.width
     const H = g.canvas.height
     place(W, H)
-    const theme = THEMES[habitat]
+    const theme = themeOf(habitat)
     if (phase === 'battle') battle?.draw(g, layoutBattle(W, H, canvasK))
     else if ((phase === 'trouble' || phase === 'load') && battle) {
       // A message (or a retry on its way) over a battle: the battle stays, dimmed.

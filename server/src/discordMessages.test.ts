@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ChangelogUpdate } from '../../src/site/changelog'
-import { greetMessage, hasWords, introDecision, patchMessage, patchPlan, podiumMessage, reviewDecision, reviewMessage } from './discordMessages'
+import { dailyChallenge } from '../../src/game/challenge'
+import { challengeMessage, greetMessage, hasWords, introDecision, patchMessage, patchPlan, podiumMessage, reviewDecision, reviewMessage } from './discordMessages'
 
 const update = (date: string): ChangelogUpdate => {
   const text = { pt: date, en: date, es: date }
@@ -66,6 +67,20 @@ describe('the podium', () => {
     expect(text).toContain('🥈 **\\*Misty\\*** (@misty) · 10:00')
     expect(text).toContain('12 trainers took part')
     expect(podiumMessage('2026-10-18', [], 0, null)).toBeNull()
+  })
+})
+
+describe('the day’s challenge', () => {
+  const lines = (day: string) => challengeMessage(dailyChallenge(day), null).embeds?.[0]?.description?.split('\n') ?? []
+
+  it('says a Natal test drive is one, and nothing of it on any other day', () => {
+    expect(lines('2026-12-13')).toEqual([
+      '**Stantler** on **Normal**, with the Spheal outbreak.',
+      '🎁 Christmas test drive: everyone plays it today, whether they have it or not.',
+      'Same map for everyone and one official try. Post your time here!',
+    ])
+    expect(lines('2026-12-11')).toEqual(['**Mudkip** on **Hard**, with the Deino outbreak.', 'Same map for everyone and one official try. Post your time here!'])
+    expect(lines('2026-12-29')).toHaveLength(2)
   })
 })
 

@@ -1,6 +1,6 @@
 import { COOP } from '../data/coop'
 import { HATCHLING_IDS } from '../data/hatchlings'
-import { LEGEND_IDS } from '../data/legends'
+import { siteLegends } from './pokedex'
 import { STARTER_IDS } from '../data/starters'
 import { RUN_LENGTH } from '../data/waves'
 import { MAX_MOVES } from '../game/leveling'
@@ -35,7 +35,7 @@ export const OURS = {
   /** Every playable family past the starters: from eggs, the Safari Zone, encounters and prizes. */
   eggs: HATCHLING_IDS.length,
   /** Every playable legend: legendaries, mythicals and Ultra Beasts. */
-  legends: LEGEND_IDS.length,
+  legends: siteLegends().length,
   players: COOP.maxPlayers,
   moves: MAX_MOVES,
   minutes: RUN_LENGTH / 60,

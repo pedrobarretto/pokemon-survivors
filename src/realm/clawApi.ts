@@ -1,6 +1,6 @@
 import { spendFromSave } from '../account'
 import { apiCall } from '../api'
-import { PLUSH_POOL, isPlushFamily, plushPiece, type PlushFamily } from '../data/plushes'
+import { clawPrizes, isPlushFamily, plushPiece, type PlushFamily } from '../data/plushes'
 import { brasiliaDay, weekStart } from '../game/day'
 import { isRecord } from '../game/parse'
 import type { ClawDropped, ClawInserted, ClawPlay, ClawState } from '../net/realmApi'
@@ -20,7 +20,7 @@ const fake: FakeClaw = { used: 0, misses: new Map(), open: null, plays: 0 }
 
 const thisWeek = () => weekStart(brasiliaDay(new Date()))
 
-const prizesOf = (week: string) => weeklyPrizes(week, PLUSH_POOL)
+const prizesOf = (week: string) => clawPrizes(week, weeklyPrizes)
 
 const fakeMisses = (prizes: readonly PlushFamily[]) => prizes.map((f) => fake.misses.get(f) ?? 0)
 

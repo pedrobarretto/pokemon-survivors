@@ -22,6 +22,8 @@ const SOLO: Record<SoloGameId, () => Promise<SoloGame>> = {
   dig: () => import('./dig').then((m) => m.dig),
   slots: () => import('./slots').then((m) => m.slots),
   sweep: () => import('./sweep').then((m) => m.sweep),
+  iceSlide: () => import('./iceSlide').then((m) => m.iceSlide),
+  delivery: () => import('./delivery').then((m) => m.delivery),
 }
 
 const TABLES: Record<TableGameId, () => Promise<TableUi>> = {
@@ -29,6 +31,7 @@ const TABLES: Record<TableGameId, () => Promise<TableUi>> = {
   typeDuel: () => import('./typeDuel').then((m) => m.typeDuel),
   ludo: () => import('./ludo').then((m) => m.ludo),
   unown: () => import('./unown').then((m) => m.unown),
+  snowFight: () => import('./snowFight').then((m) => m.snowFight),
 }
 
 /**

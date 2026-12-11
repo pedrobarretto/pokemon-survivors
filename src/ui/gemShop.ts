@@ -6,7 +6,7 @@ import { GEM_CHECKOUT, GEM_PACK_IDS, GEM_PACKS, GEM_PLAY, isGemMarket, oncePack,
 import { effectIn } from '../data/arenaEffects'
 import { VERSUS, VERSUS_PICKS, type VersusPick } from '../data/versus'
 import { isWearableId } from '../data/wearables'
-import { isSkinId, lineOf, SKINS } from '../data/skinCatalog'
+import { isSkinId, lineOf, SKINS, type SkinId } from '../data/skinCatalog'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import type { Dir8 } from '../engine/math'
@@ -18,6 +18,7 @@ import { formatNumber, locale, LOCALES, t } from '../i18n'
 import { createFxPreview } from '../render/arenaFx'
 import { drawPlateBar, drawPlateTag } from '../render/arenaPlates'
 import { gemIconUrl, lockIconUrl, slotIconUrl } from '../render/gemArt'
+import { xmasIconUrl } from '../render/xmasIcons'
 import { drawPokemon, loadSpecies, portraitUrl, skinSprites, sprites, type Dex, type SpeciesSprites } from '../render/sprites'
 import { versusTag } from '../render/team'
 import { TEAM_COLORS, TEAM_LIGHT } from '../render/vale'
@@ -31,6 +32,7 @@ import { celebrate } from './confetti'
 import { confirmDialog, type Screen } from './screens'
 import { leaveTo } from '../handoff'
 import { patreonCard } from './patreonCard'
+import { xmasCollection, xmasHow } from './xmasShop'
 
 /**
  * The gem shop's two pages, which Leavanny's Boutique on the plaza holds
@@ -45,7 +47,7 @@ import { patreonCard } from './patreonCard'
  * `?gems=`, the Loja opens on the return sheet, which waits for the gems
  * (`awaitCheckout`), or, given up (`&cancel=`), on "Não deu certo?", which
  * offers the pack again. An item the balance can't reach offers the pack
- * that covers it (`packFor`) on its own button. Guests
+ * that covers it (`packFor`) on its own button. On Natal's days its collection leads the Loja (`ui/xmasShop.ts`). Guests
  * browse and try things on; anything that needs the account leads to sign
  * in. The API lives in `gems.ts`, the rules in `arena/gemShop.ts`.
  */
@@ -86,11 +88,11 @@ const fits = (id: CosmeticId, dex: Dex) => !isWearableId(id) || fitsWearer(dex, 
 const icons = new Map<CosmeticId, string>()
 
 /** A card's art: the wearable itself, or its slot's icon (another effect, or a wearable while the engine loads). */
-const iconUrl = (id: CosmeticId) => {
+export const iconUrl = (id: CosmeticId) => {
   const made = icons.get(id)
   if (made) return made
   const icon = isWearableId(id) ? wearableIcon(id) : null
-  if (!icon) return slotIconUrl(slotOf(id))
+  if (!icon) return xmasIconUrl(id) ?? slotIconUrl(slotOf(id))
   const url = icon.toDataURL()
   icons.set(id, url)
   return url
@@ -265,8 +267,8 @@ const sheet = (root: HTMLElement, input: Input, cls: string, closable: () => boo
 /** How the shop shows a buyer's prices: which price list (`market`) and the currency it guesses prices abroad in (`shown`). */
 type Prices = { market: GemMarket; shown: ShownCurrency }
 
-/** Pack `id`'s price as the shop shows it (`packPriceText`). */
-const packPriceOf = (id: GemPackId, p: Prices) => packPriceText(id, p.market, p.shown, tag())
+/** Pack `id`'s price as the shop shows it today (`packPriceText`). */
+const packPriceOf = (id: GemPackId, p: Prices) => packPriceText(id, p.market, p.shown, tag(), promoDay())
 
 /** The currency `gems_checkout` says the price showed in. */
 const shownIn = (p: Prices) => (p.market === 'br' ? 'brl' : p.shown)
@@ -277,8 +279,9 @@ const shownIn = (p: Prices) => (p.market === 'br' ? 'brl' : p.shown)
  * checkout shows the final one), the box the buyer ticks for their age (18,
  * or a parent's or guardian's leave), which the pay button needs, and the
  * ways Stripe Checkout takes; the button opens the checkout and leaves for
- * it, or says why the API turned it down. Faking (`ps.gems('fake')`), the
- * checkout comes back at once: `returned`, with its ref.
+ * it, or says why the API turned it down: Brazil's price asked for from
+ * another country turns `prices` to the other list, there to be paid. Faking
+ * (`ps.gems('fake')`), the checkout comes back at once: `returned`, with its ref.
  */
 const checkoutSheet = (root: HTMLElement, input: Input, pack: GemPackId, prices: Prices, from: CheckoutFrom, returned: (ref: string) => void, onClose: () => void) => {
   const m = t().gems
@@ -310,11 +313,27 @@ const checkoutSheet = (root: HTMLElement, input: Input, pack: GemPackId, prices:
       busy = false
       playSfx('denied')
       status.classList.remove('blink')
-      status.textContent = { busy: m.shop.busy, banned: m.shop.banned, offline: m.checkout.failed, once: m.checkout.once, cap: m.checkout.cap(cap()) }[res.why]
+      if (res.why === 'market') {
+        abroad = true
+        prices.market = 'intl'
+        paintPrice()
+      }
+      status.textContent = { busy: m.shop.busy, banned: m.shop.banned, offline: m.checkout.failed, once: m.checkout.once, cap: m.checkout.cap(cap()), market: m.checkout.market }[res.why]
+      status.scrollIntoView({ block: 'nearest' })
       ready()
     })
   }
   const go = h('button', { class: 'btn confirm gem-pay', type: 'button', disabled: true, onclick: pay }, m.checkout.go)
+  const price = h('b', { class: 'gem-sheet-price' })
+  const approx = h('small', { class: 'gem-sheet-approx' }, m.checkout.approx)
+  const ways = h('small', { class: 'gem-pay-ways' })
+  /** The price and what goes with its list: again when the API says the buyer isn't in Brazil. */
+  const paintPrice = () => {
+    price.textContent = packPriceOf(pack, prices)
+    approx.hidden = prices.market === 'br'
+    ways.textContent = m.checkout.ways[prices.market]
+  }
+  paintPrice()
   s.box.append(
     ...present(
       h('div', { class: 'dialog-title gem-sheet-title' }, h('img', { class: 'gem-icon big', src: gemIconUrl(), alt: '' }), h('span', {}, m.packs[pack])),
@@ -324,11 +343,11 @@ const checkoutSheet = (root: HTMLElement, input: Input, pack: GemPackId, prices:
       promo && extra > 0
         ? h('small', { class: 'gem-sheet-promo' }, promoTag(), ' ', m.promo.split(formatNumber(packGems(pack)), formatNumber(extra), m.promo.names[promo.name]), ' · ', promoLeftText())
         : null,
-      h('b', { class: 'gem-sheet-price' }, packPriceOf(pack, prices)),
-      prices.market === 'intl' ? h('small', { class: 'gem-sheet-approx' }, m.checkout.approx) : null,
+      price,
+      approx,
       h('label', { class: 'gem-age' }, age, h('span', {}, m.checkout.age)),
       h('span', { class: 'field-label' }, m.checkout.pay),
-      h('small', { class: 'gem-pay-ways' }, m.checkout.ways[prices.market]),
+      ways,
       h('div', { class: 'gem-pay-list' }, go),
       status,
       h('button', { class: 'btn small gem-sheet-cancel', type: 'button', onclick: () => !busy && (playSfx('select'), s.close()) }, m.checkout.cancel),
@@ -397,7 +416,7 @@ const returnSheet = (root: HTMLElement, input: Input, ref: string, onClose: () =
  * Arena hub): where sheets go, the way to sign in (null: a build without
  * accounts), who wears the looks in the previews, the roster Pokémon Visual
  * shows picked (null: none, the wearer is someone else) and how a pick
- * changes it, and the way to the other tab.
+ * changes it, and the way to the other tabs.
  */
 export type GemTabsContext = {
   root: HTMLElement
@@ -407,6 +426,8 @@ export type GemTabsContext = {
   pick: () => VersusPick | null
   setPick: (id: VersusPick) => void
   goTab: (tab: GemTabId) => void
+  /** The way to the Skins page, on a skin or (null) as it opens; only the Boutique has one. */
+  skins?: (id: SkinId | null) => void
 }
 
 /** The gem shop's pages: Loja and Visual. */
@@ -441,6 +462,52 @@ const keepMarket = (market: GemMarket) => {
 /** The device's place for prices: its time zone and its languages. */
 const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
+/** The API said this buyer isn't in Brazil (a checkout's `market` refusal): this page shows the other list until they pick Brazil's again. */
+let abroad = false
+
+/** The prices this device shows: the buyer's own pick of list, else the one its place suggests. */
+const buyerPrices = (): Prices => ({
+  market: abroad ? 'intl' : (savedMarket() ?? marketFor(tag(), deviceZone())),
+  shown: shownCurrency(typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language], deviceZone()),
+})
+
+/**
+ * What the Skins page (`ui/skinShop.ts`) does with a price the balance can't
+ * reach, as the Loja does it: how many gems are `missing` and the pack that
+ * covers them (`packFor`), on a button that opens that pack's checkout sheet.
+ */
+export const packOffer = (ctx: GemTabsContext, status: () => GemsStatus | null) => {
+  let modal = false
+  const closed = () => (modal = false)
+  const shortOf = (price: number) => {
+    const missing = price - (status()?.balance ?? 0)
+    return missing > 0 ? { missing, pack: packFor(missing, status()?.taken ?? [], buyerPrices().market, promoDay()) } : null
+  }
+  const open = (pack: GemPackId) => {
+    lobbyPress('gemPack')
+    playSfx('select')
+    modal = true
+    checkoutSheet(ctx.root, ctx.input, pack, buyerPrices(), 'short', (ref) => ((modal = true), returnSheet(ctx.root, ctx.input, ref, closed)), closed)
+  }
+  return {
+    shortOf,
+    open,
+    /** A button's words when `price` is out of reach: the gems missing, the pack and what it costs; null within reach. */
+    label: (price: number) => {
+      const short = shortOf(price)
+      return short && shortLabel(short, buyerPrices())
+    },
+    busy: () => modal,
+  }
+}
+
+/** "Faltam 150 · Punhado R$ 4,90": the gems missing and the pack that covers them. */
+const shortLabel = (short: { missing: number; pack: GemPackId }, prices: Prices) => [
+  t().gems.shop.shortPack(formatNumber(short.missing), t().gems.packs[short.pack]),
+  ' ',
+  h('span', { class: 'gem-vitrine-pack-price' }, packPriceOf(short.pack, prices)),
+]
+
 export const signInCard = (ctx: GemTabsContext) => {
   const m = t().gems.shop
   if (!ctx.signIn) return h('p', { class: 'arena-hub-note' }, m.unavailable)
@@ -465,10 +532,7 @@ const when = (ms: number) => new Date(ms).toLocaleString(tag(), { day: '2-digit'
  */
 export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, item: CosmeticId | null = null): GemTab => {
   let status = knownGems()
-  const prices: Prices = {
-    market: savedMarket() ?? marketFor(tag(), deviceZone()),
-    shown: shownCurrency(typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language], deviceZone()),
-  }
+  const prices = buyerPrices()
   /** The catalog's filter: a slot, every slot that shows in every mode (null), or the Arena-only section. */
   let filter: CosmeticSlot | 'arena' | null = item && arenaOnly(item) ? 'arena' : null
   let chosen: CosmeticId | null = item
@@ -502,7 +566,11 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     if (!signedIn()) return ctx.signIn?.()
     playSfx('select')
     modal = true
-    checkoutSheet(ctx.root, ctx.input, pack, prices, from, (ref) => openReturn({ ref, cancel: null }), () => (modal = false))
+    checkoutSheet(ctx.root, ctx.input, pack, prices, from, (ref) => openReturn({ ref, cancel: null }), () => {
+      modal = false
+      // A checkout turned down for where the buyer is changed the price list.
+      if (el.isConnected) paint()
+    })
   }
 
   const openReturn = (back: CheckoutReturn) => {
@@ -560,6 +628,60 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     })
   }
 
+  /** Asks before spending `price` gems (`text`), then runs `run`; short of them, the pack that covers the rest instead. */
+  const spend = (text: string, price: number, run: () => Promise<void>) => {
+    const short = shortOf(price)
+    if (short) return openPack(short.pack, 'short')
+    playSfx('select')
+    later(() => {
+      dialog = confirmDialog(
+        ctx.root,
+        ctx.input,
+        text,
+        (yes) => {
+          dialog?.dispose()
+          dialog = null
+          if (!yes) return
+          buying = true
+          paint()
+          void run().finally(() => {
+            buying = false
+            paint()
+          })
+        },
+        { class: 'shop-confirm gem-confirm', yes: t().gems.shop.buy },
+      )
+    })
+  }
+
+  /** Natal's collection over the Vitrine, on its days (`ui/xmasShop.ts`); null any other day. */
+  const xmas = () =>
+    xmasCollection({
+      day: () => brasiliaDay(today()),
+      status: () => status,
+      signedIn,
+      signIn: ctx.signIn,
+      worn,
+      chosen: () => chosen,
+      choose: (id) => {
+        chosen = id
+        filter = arenaOnly(id) ? 'arena' : null
+        note = null
+        reveal = true
+        paint()
+      },
+      iconUrl,
+      rarityColor: (id) => RARITY_COLORS[rarityOf(id)],
+      skins: ctx.skins ?? null,
+      short: (price) => {
+        const short = shortOf(price)
+        return short && shortLabel(short, prices)
+      },
+      spend,
+      say,
+      buying: () => buying,
+    })
+
   /** The chosen item's button: sign in, buy it, wear it or take it off. */
   const act = (id: CosmeticId) => {
     const m = t().gems.shop
@@ -578,16 +700,15 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
         on ? m.unequip : m.equip,
       )
     }
-    if (price === null) return h('button', { class: 'btn gem-act', type: 'button', disabled: true }, m.unsold)
+    // Not sold: where it comes from, when it's an event's present (`xmasHow`).
+    if (price === null) return xmasHow(id) ? h('p', { class: 'gem-how', role: 'note' }, xmasHow(id)) : h('button', { class: 'btn gem-act', type: 'button', disabled: true }, m.unsold)
     // Out of reach: the button buys the pack that covers it (the Vitrine's `packFor`).
     const short = shortOf(price)
     if (short)
       return h(
         'button',
         { class: 'btn confirm gem-act gem-short', type: 'button', onclick: () => openPack(short.pack, 'short') },
-        m.shortPack(formatNumber(short.missing), t().gems.packs[short.pack]),
-        ' ',
-        h('span', { class: 'gem-vitrine-pack-price' }, packPriceOf(short.pack, prices)),
+        ...shortLabel(short, prices),
       )
     return h('button', { class: 'btn confirm gem-act', type: 'button', disabled: buying, onclick: () => buy(id) }, m.buy, ' ', gemAmount(price))
   }
@@ -686,7 +807,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     const welcome = shownPacks(status?.taken ?? []).includes('welcome')
     // "2× the Punhado's gems", counted on the day (a promotion grows the Punhado): only a whole multiple is worth saying.
     const ratio = packGemsOn('welcome', promoDay()) / packGemsOn('pouch', promoDay())
-    const times = packPrice('welcome', prices.market) === packPrice('pouch', prices.market) && ratio > 1 && Number.isInteger(ratio) ? ratio : null
+    const times = packPrice('welcome', prices.market, promoDay()) === packPrice('pouch', prices.market, promoDay()) && ratio > 1 && Number.isInteger(ratio) ? ratio : null
     return h(
       'section',
       { class: `gem-vitrine${welcome ? ' with-pack' : ''}` },
@@ -747,7 +868,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     const promo = livePromo()
     if (!promo) return null
     const m = t().gems.promo
-    return h('p', { class: 'gem-promo-banner', role: 'note' }, h('b', {}, m.banner(m.names[promo.name], formatNumber(promo.extra))), h('small', {}, promoLeftText()))
+    return h('p', { class: `gem-promo-banner promo-${promo.name}`, role: 'note' }, h('b', {}, m.banner(m.names[promo.name], formatNumber(promo.extra))), h('small', {}, promoLeftText()))
   }
 
   const paint = () => {
@@ -766,7 +887,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
           class: `shell-seg-option${prices.market === market ? ' on' : ''}`,
           type: 'button',
           'aria-pressed': String(prices.market === market),
-          onclick: () => prices.market !== market && (playSfx('move'), (prices.market = market), keepMarket(market), paint()),
+          onclick: () => prices.market !== market && (playSfx('move'), (prices.market = market), (abroad = false), keepMarket(market), paint()),
         },
         market === 'br' ? m.shop.marketBr : m.shop.marketIntl,
       )
@@ -811,6 +932,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
     const scroll = el.parentElement?.scrollTop ?? 0
     el.replaceChildren(
       ...present(
+        xmas(),
         vitrine(),
         signedIn()
           ? h('div', { class: 'gem-balance' }, h('small', {}, m.shop.balance), gemAmount(status?.balance ?? 0, 'big'), h('small', { class: 'gem-balance-note' }, m.shop.onlyLooks))

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { GEM_CHECKOUT, GEM_FX, GEM_PACKS, GEM_PATREON, GEM_PLAY, GEM_PROMOS, packGems, packGemsOn, promoOf } from '../data/gems'
+import { CHRISTMAS } from '../data/christmas'
+import { GEM_CHECKOUT, GEM_FX, GEM_PACK_IDS, GEM_PACKS, GEM_PATREON, GEM_PLAY, GEM_PRICES_FROM, GEM_PROMOS, packGems, packGemsOn, packPrice, promoOf } from '../data/gems'
 import { addDays } from './day'
 import { PATREON_TIERS } from '../data/supporters'
-import { bundleLastDay, bundleOnSale, bundlePrice, checkoutRefusal, lockedCosmetics, playGems, refundedGems, runEarnsGems, wearableLook, type OwnedCosmetic } from './gems'
+import { bundleLastDay, bundleOnSale, bundlePrice, checkoutRefusal, lockedCosmetics, marketAllowed, playGems, refundedGems, runEarnsGems, wearableLook, type OwnedCosmetic } from './gems'
 
 describe('playGems', () => {
   it('gives the match and the win until the daily cap', () => {
@@ -21,15 +22,47 @@ describe('playGems', () => {
 })
 
 describe('checkoutRefusal', () => {
-  it('sells a once pack once and stops at the day’s limit in each currency', () => {
-    expect(checkoutRefusal('welcome', 'br', 0, false)).toBeNull()
-    expect(checkoutRefusal('welcome', 'br', 0, true)).toBe('once')
-    expect(checkoutRefusal('pouch', 'br', 0, true)).toBeNull()
-    expect(checkoutRefusal('vault', 'br', 0, false)).toBeNull()
-    expect(checkoutRefusal('vault', 'intl', 0, false)).toBeNull()
-    expect(checkoutRefusal('pouch', 'intl', GEM_CHECKOUT.daily - GEM_PACKS.pouch.intl, false)).toBeNull()
-    expect(checkoutRefusal('pouch', 'intl', GEM_CHECKOUT.daily - GEM_PACKS.pouch.intl + 1, false)).toBe('cap')
-    expect(checkoutRefusal('pouch', 'br', GEM_CHECKOUT.daily - GEM_PACKS.pouch.brl + 1, false)).toBe('cap')
+  it('sells a once pack once and stops at the day’s limit', () => {
+    expect(checkoutRefusal('welcome', 490, 0, false)).toBeNull()
+    expect(checkoutRefusal('welcome', 490, 0, true)).toBe('once')
+    expect(checkoutRefusal('pouch', 490, 0, true)).toBeNull()
+    expect(checkoutRefusal('pouch', 490, GEM_CHECKOUT.daily - 490, false)).toBeNull()
+    expect(checkoutRefusal('pouch', 490, GEM_CHECKOUT.daily - 489, false)).toBe('cap')
+    // Any pack fits a day's limit, at either day's price.
+    for (const id of GEM_PACK_IDS) for (const day of ['2026-12-11', '2026-12-12']) expect(checkoutRefusal(id, packPrice(id, 'intl', day), 0, false)).toBeNull()
+  })
+})
+
+describe('marketAllowed', () => {
+  it("keeps Brazil's price to Brazil, and stops nobody whose country it can't read", () => {
+    expect(marketAllowed('br', 'BR')).toBe(true)
+    expect(marketAllowed('br', 'PT')).toBe(false)
+    expect(marketAllowed('br', null)).toBe(true)
+    expect(marketAllowed('intl', 'PT')).toBe(true)
+    expect(marketAllowed('intl', 'BR')).toBe(true)
+  })
+})
+
+describe('packPrice', () => {
+  it("turns to the new prices at Natal's opening, the gems the same", () => {
+    expect(GEM_PRICES_FROM).toBe(CHRISTMAS.from)
+    const list = (day: string) => GEM_PACK_IDS.map((id) => [id, packGemsOn(id, day), packPrice(id, 'br', day), packPrice(id, 'intl', day)])
+    expect(list('2026-12-11')).toEqual([
+      ['welcome', 400, 990, 1190],
+      ['pouch', 200, 990, 1190],
+      ['bag', 550, 2490, 2990],
+      ['chest', 1200, 4990, 5890],
+      ['hoard', 2600, 9990, 11790],
+      ['vault', 7000, 24990, 29490],
+    ])
+    expect(list('2026-12-12')).toEqual([
+      ['welcome', 400, 490, 1190],
+      ['pouch', 200, 490, 1190],
+      ['bag', 550, 1490, 2990],
+      ['chest', 1200, 2790, 4090],
+      ['hoard', 2600, 2990, 4690],
+      ['vault', 7000, 6990, 11790],
+    ])
   })
 })
 
@@ -44,12 +77,10 @@ describe('GEM_PACKS', () => {
 })
 
 describe('Patreon gems', () => {
-  it('match the pack of the same price', () => {
+  it('beat or match any pack of the same price or less', () => {
     for (const tier of ['supporter', 'gold', 'diamond'] as const) {
-      const pack = Object.values(GEM_PACKS).find((p) => p.usd === PATREON_TIERS[tier] - 1)
-      expect(pack && pack.gems + pack.bonus).toBe(GEM_PATREON[tier])
+      for (const pack of Object.values(GEM_PACKS)) if (pack.usd <= PATREON_TIERS[tier]) expect(GEM_PATREON[tier]).toBeGreaterThanOrEqual(pack.gems + pack.bonus)
     }
-    expect(packGems('bag')).toBe(GEM_PATREON.supporter)
   })
 })
 

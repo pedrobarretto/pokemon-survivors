@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { GEM_PACKS, GEM_PATREON, GEM_PLAY, packGems } from '../../src/data/gems'
+import { GEM_PACKS, GEM_PATREON, GEM_PLAY, packGems, packGemsOn, packPrice } from '../../src/data/gems'
 import { seasonById, type ArenaResult } from '../../src/game/arenaRank'
 import { arenaStore, parseArenaReport } from './arena'
 import type { Sql } from './db'
-import { creditRun, gemStore, moveGems } from './gems'
+import { creditRun, gemStore, grantCosmetic, moveGems } from './gems'
+import { dueTopUps, payTopUps, topUpRef } from './patreonTopUp'
 import { supporterStore } from './supporters'
 import { ownTestDatabase } from './testDatabase'
+import { stripeGems } from './webhooks'
 
 /**
  * The gem ledger against a real Postgres: set `GEMS_TEST_DATABASE_URL` to a
@@ -93,6 +95,35 @@ describe.skipIf(!url)('gem ledger (Postgres)', () => {
     await gems.event({ kind: 'refund', provider: 'stripe', purchase: { payment: 'pi_test_1' }, share: { refunded: 99, amount: 99 }, key: 'refund:stripe:ch_1:99' })
     expect(await balance('u_a')).toBe(0)
     expect((await gems.purchase('u_a', REF))?.status).toBe('refunded')
+  })
+
+  /** A Stripe event about pack `ref`, as it reaches the webhook. */
+  const stripePaid = (type: string, ref: string, amount: number, status: 'paid' | 'unpaid') =>
+    stripeGems({ type, data: { object: { id: `cs_live_${ref.slice(-4)}`, payment_intent: `pi_late_${ref.slice(-4)}`, payment_status: status, amount_total: amount, currency: 'brl', metadata: { kind: 'gems', ref } } } })
+
+  it('credits a checkout opened before a price or a promotion changed and paid after it, at what it showed', async () => {
+    // Opened on 11/12 at the old price; its Pix (or a slower method) is paid once the table says another.
+    const was = packPrice('hoard', 'br', '2026-12-11')
+    expect(was).not.toBe(packPrice('hoard', 'br', '2026-12-12'))
+    await gems.open({ ref: REF, userId: 'u_a', pack: 'hoard', gems: packGemsOn('hoard', '2026-12-11'), provider: 'stripe', market: 'br', amount: was })
+    await sql`update gem_purchases set created_at = now() - interval '3 days'`
+    // A Pix completes the session unpaid first.
+    expect(stripePaid('checkout.session.completed', REF, was, 'unpaid')).toBeNull()
+    await gems.event(stripePaid('checkout.session.async_payment_succeeded', REF, was, 'paid')!)
+    expect(await balance('u_a')).toBe(2600)
+    // Opened on the promotion's last day, paid after it: its gems.
+    const promo = '8f14e45f-ceea-467f-a0e6-1b7a2c1c9a02'
+    const price = packPrice('hoard', 'br', '2026-12-25')
+    await gems.open({ ref: promo, userId: 'u_b', pack: 'hoard', gems: packGemsOn('hoard', '2026-12-25'), provider: 'stripe', market: 'br', amount: price })
+    await gems.event(stripePaid('checkout.session.async_payment_succeeded', promo, price, 'paid')!)
+    expect(await balance('u_b')).toBe(3640)
+  })
+
+  it("holds a payment of another day's price: only the row's own credits", async () => {
+    await gems.open({ ref: REF, userId: 'u_a', pack: 'hoard', gems: 2600, provider: 'stripe', market: 'br', amount: packPrice('hoard', 'br', '2026-12-11') })
+    await gems.event(stripePaid('checkout.session.completed', REF, packPrice('hoard', 'br', '2026-12-12'), 'paid')!)
+    expect(await balance('u_a')).toBe(0)
+    expect(await sql`select state from gem_purchases`).toEqual([{ state: 'mismatch' }])
   })
 
   it("keeps a deleted account's purchases and ledger", async () => {
@@ -190,6 +221,14 @@ describe.skipIf(!url)('gem ledger (Postgres)', () => {
     expect((await gems.status('u_a')).locked).toEqual([])
   })
 
+  it('grants a gift skin once, owned and wearable though never sold', async () => {
+    await sql`insert into users (id) values ('u_a')`
+    expect(await grantCosmetic(sql, 'u_a', 'dragoniteCourier')).toBe(true)
+    expect(await grantCosmetic(sql, 'u_a', 'dragoniteCourier')).toBe(false)
+    expect((await gems.status('u_a')).owned).toContain('dragoniteCourier')
+    expect(await gems.setLook('u_a', { skins: ['dragoniteCourier'] })).toEqual({ skins: ['dragoniteCourier'] })
+  })
+
   it('keeps only owned cosmetics in the stored look', async () => {
     await bought()
     await gems.buy('u_a', 'strawHat', 150)
@@ -262,7 +301,7 @@ describe.skipIf(!url)('gem ledger (Postgres)', () => {
   })
 
   it("stops checkouts past the day's limit, counting paid and pending packs but not refunded ones", async () => {
-    const vault = (ref: string) => gems.open({ ref, userId: 'u_a', pack: 'vault', gems: packGems('vault'), provider: 'stripe', market: 'br', amount: GEM_PACKS.vault.brl })
+    const vault = (ref: string) => gems.open({ ref, userId: 'u_a', pack: 'vault', gems: packGems('vault'), provider: 'stripe', market: 'br', amount: packPrice('vault', 'br', '2026-12-11') })
     expect(await vault(REF)).toBeNull()
     // Pending: a second one is past R$ 300.
     expect(await vault('8f14e45f-ceea-467f-a0e6-1b7a2c1c9a02')).toBe('cap')
@@ -284,6 +323,86 @@ describe.skipIf(!url)('gem ledger (Postgres)', () => {
     expect(await balance('u_a')).toBe(GEM_PATREON.gold)
     await supporters.patreonCharge({ ...charge, ref: 'patreon:m1:2026-12-01T12:00:00.000Z', lifetime: 2000 })
     expect(await balance('u_a')).toBe(2 * GEM_PATREON.gold)
+  })
+
+  describe('the December top-up', () => {
+    const at = (member: string, day: string) => ({ ref: `patreon:${member}:2026-12-${day}T12:00:00.000Z`, member, patron: `p-${member}`, lifetime: 1000, entitled: 1000, currency: 'usd' })
+
+    /** A December charge as the API recorded it before `GEM_PATREON` went up: the old gems, no tier kept; credited when `user` linked the patron. */
+    const oldCharge = async (member: string, got: number, user: string | null, day = '02') => {
+      const c = at(member, day)
+      await sql`
+        insert into donations (provider, ref, patreon_id, user_id, amount, currency, points, paid_at, gems)
+        values ('patreon', ${c.ref}, ${c.patron}, ${user}, 1000, 'usd', 0, now(), ${got})`
+      if (!user) return
+      await sql`insert into users (id, patreon_id) values (${user}, ${c.patron}) on conflict (id) do nothing`
+      await sql.begin((tx) => moveGems(tx, user, got, 'patreon', `patreon-gems:${member}:2026-12`))
+    }
+
+    it('pays each old tier its difference once, however many times and at once it runs', async () => {
+      await sql`insert into users (id) values ('u_s'), ('u_g'), ('u_d')`
+      await oldCharge('s', 550, 'u_s')
+      await oldCharge('g', 1200, 'u_g')
+      await oldCharge('d', 2600, 'u_d')
+      // Listing pays nothing.
+      expect((await dueTopUps(sql)).map((t) => [t.userId, t.tier, t.gems])).toEqual([['u_d', 'diamond', 4400], ['u_g', 'gold', 1400], ['u_s', 'supporter', 650]])
+      expect(await balance('u_s')).toBe(550)
+      const runs = await Promise.all([payTopUps(sql), payTopUps(sql)])
+      expect(runs.flat()).toHaveLength(3)
+      expect(await payTopUps(sql)).toEqual([])
+      expect([await balance('u_s'), await balance('u_g'), await balance('u_d')]).toEqual([GEM_PATREON.supporter, GEM_PATREON.gold, GEM_PATREON.diamond])
+      expect(await ledgerSum('u_g')).toBe(GEM_PATREON.gold)
+    })
+
+    it('leaves out who was credited at the new amounts, a credit landing beside it included', async () => {
+      const supporters = supporterStore(sql)
+      await sql`insert into users (id, patreon_id) values ('u_new', 'p-n'), ('u_s', 'p-s')`
+      await oldCharge('s', 550, 'u_s')
+      // 1,200 is Supporter's now and was Gold's: the charge's kept tier tells them apart.
+      await Promise.all([supporters.patreonCharge({ ...at('n', '13'), tier: 'supporter' }), payTopUps(sql)])
+      await payTopUps(sql)
+      expect(await balance('u_new')).toBe(1200)
+      expect(await balance('u_s')).toBe(1200)
+      // The old patron upgrades the same month: no second credit, no second top-up.
+      await supporters.patreonCharge({ ...at('s', '20'), lifetime: 5000, tier: 'gold' })
+      expect(await payTopUps(sql)).toEqual([])
+      expect(await balance('u_s')).toBe(1200)
+    })
+
+    it("pays a patron who only linked after it, at the next run, and no other month's", async () => {
+      const supporters = supporterStore(sql)
+      await sql`insert into users (id) values ('u_late'), ('u_nov')`
+      await oldCharge('l', 1200, null)
+      await sql`insert into donations (provider, ref, patreon_id, user_id, amount, currency, points, paid_at, gems) values ('patreon', 'patreon:v:2026-11-28T12:00:00.000Z', 'p-v', 'u_nov', 500, 'usd', 0, now(), 550)`
+      await sql.begin((tx) => moveGems(tx, 'u_nov', 550, 'patreon', 'patreon-gems:v:2026-11'))
+      expect(await payTopUps(sql)).toEqual([])
+      await supporters.linkPatreon('u_late', 'p-l')
+      expect(await balance('u_late')).toBe(1200)
+      expect((await payTopUps(sql)).map((t) => t.userId)).toEqual(['u_late'])
+      expect(await balance('u_late')).toBe(2600)
+      expect(await balance('u_nov')).toBe(550)
+      expect(await sql`select reason from gem_ledger where ref = ${topUpRef('u_late')}`).toEqual([{ reason: 'patreon' }])
+    })
+
+    it('waits for a hand: a fresh boot (the migrations, the jobs a store starts) pays nobody', async () => {
+      await sql`insert into users (id) values ('u_s')`
+      await oldCharge('s', 550, 'u_s')
+      const { migrate } = await import('./db')
+      await migrate(sql, new URL('../migrations/', import.meta.url))
+      await supporterStore(sql).ogGifts()
+      expect(await balance('u_s')).toBe(550)
+    })
+  })
+
+  it('sells the Coleção Completa at what the account lacks, once', async () => {
+    await sql`insert into users (id) values ('u_a')`
+    await sql.begin((tx) => moveGems(tx, 'u_a', 5000, 'grant', 'grant:test'))
+    await gems.buyBundle('u_a', 'christmasPack')
+    expect(await balance('u_a')).toBe(3800)
+    const [one, two] = await Promise.all([gems.buyBundle('u_a', 'christmasCollection'), gems.buyBundle('u_a', 'christmasCollection')])
+    expect([one.ok, two.ok].sort()).toEqual([false, true])
+    expect(await balance('u_a')).toBe(3800 - 1790)
+    expect((await gems.status('u_a')).owned).toHaveLength(16)
   })
 
   it('credits Patreon gems at most once a month, at its first charge’s tier', async () => {

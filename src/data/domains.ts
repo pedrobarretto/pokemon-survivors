@@ -17,6 +17,7 @@ import { DEOXYS_DOMAIN } from './domains/deoxys'
 import { DARKRAI_DOMAIN } from './domains/darkrai'
 import { ULTRA_DOMAINS } from './domains/ultra'
 import { PALKIA_DOMAIN } from './domains/palkia'
+import { KYUREM_DOMAIN } from './domains/kyurem'
 
 /**
  * EPIC RIFTS: a legendary's domain, as data.
@@ -62,8 +63,9 @@ import { PALKIA_DOMAIN } from './domains/palkia'
  *   shots still (`timeStop`), fly over the arena (`pass` steering), speed time
  *   up (`haste`) or come back from a fall (`rebirth`): see `data/bosses.ts`.
  * - Two legendaries at once: give the domain a `partner` (Latias's Latios).
- * - A rift only an event brings (Darkrai's, `EVENT_RIFTS` in `data/rifts.ts`)
- *   is a domain like any other; it just never comes in `pickLegend`'s draw.
+ * - A rift only an event brings (Darkrai's and Kyurem's, `EVENT_RIFTS` in
+ *   `data/rifts.ts`) is a domain like any other; it just never comes in
+ *   `pickLegend`'s draw.
  * - The Ultra Beasts' domains (`data/domains/ultra.ts`) share one Ultra Space
  *   plan; an Ultra Wormhole (`game/wormhole.ts`) brings them, not the rifts' draw.
  * - Mechanics the data can't say (Dialga's time skips in its crossing, the
@@ -79,9 +81,11 @@ export type LegendSky = 'downpour' | 'harshSun' | 'gale' | 'timeWarp' | 'storm' 
   | 'ultraSpace'
   /** Palkia's Folded Space: rose-violet folds drifting across the sky. */
   | 'foldedSpace'
+  /** Kyurem's old cold: the sky goes dark and a blizzard drives across the screen. */
+  | 'blizzard'
 
-/** How the threat behind the crossing looks (`render/domain.ts`); its rules are the same for every kind. `magma`: lava chasing up a collapsing tunnel; `crumble`: a floor falling away into the sky; `ultra`: an Ultra Wormhole closing behind; `fold`: space folding up behind the player, torn at its edge. */
-export type ThreatKind = 'tide' | 'collapse' | 'fire' | 'void' | 'magma' | 'crumble' | 'storm' | 'time' | 'mist' | 'ultra' | 'fold'
+/** How the threat behind the crossing looks (`render/domain.ts`); its rules are the same for every kind. `magma`: lava chasing up a collapsing tunnel; `crumble`: a floor falling away into the sky; `ultra`: an Ultra Wormhole closing behind; `fold`: space folding up behind the player, torn at its edge; `frost`: a freezing mist that ices over whatever it reaches. */
+export type ThreatKind = 'tide' | 'collapse' | 'fire' | 'void' | 'magma' | 'crumble' | 'storm' | 'time' | 'mist' | 'ultra' | 'fold' | 'frost'
 
 /**
  * How the legendary comes in: out of water (`rise`), down from the sky
@@ -250,6 +254,7 @@ export const DOMAINS: Partial<Record<RiftLegend, LegendDomain>> = {
   latias: LATIS_DOMAIN,
   deoxys: DEOXYS_DOMAIN,
   darkrai: DARKRAI_DOMAIN,
+  kyurem: KYUREM_DOMAIN,
   ...ULTRA_DOMAINS,
   palkia: PALKIA_DOMAIN,
 }

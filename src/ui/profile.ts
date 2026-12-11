@@ -12,11 +12,12 @@ import { ogIcon, pokeballIcon, ribbonIcon, supporterIcon } from '../render/art'
 import { pumpkinHeartIcon } from '../render/halloweenArt'
 import { portraitUrl } from '../render/sprites'
 import { fetchProfile, profileUrl, setFollow } from '../ranking'
-import { gameDex } from '../site/pokedex'
+import { todayDex } from './dexToday'
 import { LOCALES, locale, t } from '../i18n'
 import { h, later } from './dom'
 import { today } from './save'
 import { creatorLinks, creatorBadge } from './creatorTag'
+import { snowSeal } from './natalSupport'
 import { titleBadge } from './missions'
 import { reportDialog } from './report'
 import { sharePreview, trainerShare } from './share'
@@ -44,11 +45,16 @@ export const supporterBadgeIcon = (tier: SupporterTier, since?: string | null) =
 /** The OG Supporters' plate, beside the heart (`badgesOf`). */
 export const ogBadge = (cls = 'og-badge') => h('img', { class: cls, src: ogIcon(), alt: t().supporters.og.badge, title: t().supporters.og.badge })
 
-/** The supporter's badges by a name (the heart, then the OG plate for an OG), or none. `og` is missing from an older API. */
-export const supporterBadges = (tier: SupporterTier | null | undefined, since?: string | null, og?: boolean): HTMLElement[] => {
-  if (!tier) return []
+/**
+ * The supporter's badges by a name (the heart, then the OG plate for an OG),
+ * or none, and Natal 2026's snowflake seal last for whoever earned it
+ * (`snow`, kept even after a pledge ends). `og` and `snow` are missing from an older API.
+ */
+export const supporterBadges = (tier: SupporterTier | null | undefined, since?: string | null, og?: boolean, snow?: boolean): HTMLElement[] => {
+  const seal = snow === true ? [snowSeal()] : []
+  if (!tier) return seal
   const name = pumpkinSupporter(since, today()) ? t().halloween.supporterBadge(tier) : t().supporters.badge(tier)
-  return [h('img', { class: 'supporter-badge', src: supporterBadgeIcon(tier, since), alt: name, title: name }), ...(og === true ? [ogBadge()] : [])]
+  return [h('img', { class: 'supporter-badge', src: supporterBadgeIcon(tier, since), alt: name, title: name }), ...(og === true ? [ogBadge()] : []), ...seal]
 }
 
 type Action = { label: string; run: () => void }
@@ -159,7 +165,7 @@ export const profileScreen = (root: HTMLElement, input: Input, handle: string, o
 
   const show = (p: PublicProfile) => {
     const m = t().profile
-    const total = gameDex().length
+    const total = todayDex().length
     const signedIn = accountState().kind === 'signedIn'
     const follow: Action = {
       label: p.followed ? m.unfollow : m.follow,
@@ -185,7 +191,7 @@ export const profileScreen = (root: HTMLElement, input: Input, handle: string, o
           h(
             'div',
             { class: 'profile-id' },
-            h('b', { class: 'profile-name' }, p.name, ...supporterBadges(p.supporter, p.supporterSince, p.og), p.creator ? creatorBadge() : null),
+            h('b', { class: 'profile-name' }, p.name, ...supporterBadges(p.supporter, p.supporterSince, p.og, p.snow), p.creator ? creatorBadge() : null),
             h('span', { class: 'profile-handle' }, `@${p.handle}`),
             titleBadge(p.title),
             p.supporter && p.supporterSince ? h('small', { class: 'profile-supporter' }, t().supporters.profileSince(runDay(p.supporterSince, true))) : null,

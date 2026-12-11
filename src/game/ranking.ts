@@ -271,6 +271,8 @@ export type BoardEntry = ProfileName & {
   supporterSince?: string | null
   /** Whether they wear the OG plate beside it (`badgesOf`). Missing from an older API. */
   og?: boolean
+  /** Whether they wear Natal 2026's snowflake seal (`game/christmasSupport.ts`), shown like the badge. Missing from an older API. */
+  snow?: boolean
   /** The run's id, to report it (`game/reports.ts`). Missing from an older API. */
   run?: string
   /** The Bag items the run took (`ReplayStart.bag`), for their icons. Missing from an older API. */
@@ -338,6 +340,8 @@ export type PublicProfile = ProfileName & {
   supporterSince?: string | null
   /** Whether they wear the OG plate beside it (`badgesOf`, like `supporter`). Missing from an older API. */
   og?: boolean
+  /** Whether they wear Natal 2026's snowflake seal (`game/christmasSupport.ts`). Missing from an older API. */
+  snow?: boolean
   /** A verified content creator's approved channel links (`net/creatorTag.ts`), or null. Missing from an older API. */
   creator?: CreatorLink[] | null
   self: boolean

@@ -6943,6 +6943,17 @@ button {
     width: 14px;
     height: 14px;
   }
+  /* An event's coin beside the ₽ (candies, presents): the head tightens and the title reads smaller on a narrow phone, so a long shop name (French) keeps whole. */
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) {
+    gap: 6px;
+  }
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) .shop-wallet {
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  .shop-head:has(.shop-wallet.candies:not(.hidden), .shop-wallet.presents:not(.hidden)) .shop-title {
+    font-size: clamp(16px, calc(13.33 * var(--vw) - 32px), 20px);
+  }
   .shop-tabs {
     flex-wrap: nowrap;
     gap: 4px;
@@ -7024,6 +7035,30 @@ button {
   .shop-desc-text {
     max-height: 6.3em;
     font-size: 17px;
+  }
+  /* A seasonal stall's shelf (its coin shows in the head): its cards say more (what an egg hatches, the coin left to spend), so the text takes the panel's whole width, under the art, the name and the button, and reads without scrolling. */
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc {
+    grid-template-areas:
+      'icon title buttons'
+      'text text text';
+    row-gap: 6px;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-body {
+    display: contents;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-icon {
+    grid-area: icon;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-title {
+    grid-area: title;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-buttons {
+    grid-area: buttons;
+  }
+  .shop-sheet:has(.shop-head .shop-wallet.candies:not(.hidden), .shop-head .shop-wallet.presents:not(.hidden)) .shop-desc-text {
+    grid-area: text;
+    max-height: 7.35em;
+    margin: 0;
   }
   .btn.shop-buy,
   .btn.shop-wish {
@@ -27429,6 +27464,10 @@ span.arena-hub-face {
   .boutique-body .gem-items {
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   }
+  /* A skin's card walks up to three Pokémon: two across on a phone, three on the wide sheet. */
+  .boutique-body .gem-skin-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
   .boutique-body .gem-locker-top {
     grid-template-columns: 1fr;
   }
@@ -27449,6 +27488,39 @@ span.arena-hub-face {
   }
   .boutique-body .gem-slots {
     grid-template-columns: 1fr;
+  }
+}
+
+/* A long title over the little stage wraps inside it. */
+.gem-stage-title .arena-seat-title {
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+/* Fingers: the sheet's tabs, chips and switches at a thumb's size. */
+@media (pointer: coarse) {
+  .boutique-sheet .btn.shop-back,
+  .boutique-sheet .gem-chip,
+  .boutique-sheet .shop-tab,
+  .boutique-sheet .gem-filter {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .boutique-sheet .gem-currency .shell-seg-option {
+    min-height: 44px;
+  }
+  .boutique-sheet .gem-receipts summary {
+    padding-block: 12px;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 500px) {
+  .boutique-sheet .btn.shop-back,
+  .boutique-sheet .gem-chip,
+  .boutique-sheet .shop-tab,
+  .boutique-sheet .gem-currency .shell-seg-option {
+    min-height: 40px;
   }
 }
 
@@ -28703,6 +28775,17 @@ span.arena-hub-face {
   cursor: pointer;
 }
 
+/* The way out keeps its one line whatever the room's name asks for (in Chinese it broke between its two characters): the name is what shortens. */
+.realm-leave {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Cubic 11's wide glyphs: the way out gives the room's name a few pixels back on a phone. */
+:lang(zh) .realm-leave {
+  padding-inline: 9px;
+}
+
 .realm-title {
   position: relative;
   display: flex;
@@ -28737,6 +28820,7 @@ span.arena-hub-face {
 }
 
 .realm-where {
+  max-width: 100%;
   font-family: var(--title);
   font-size: 20px;
   white-space: nowrap;
@@ -30822,7 +30906,8 @@ span.arena-hub-face {
 /* Under the top bar where they don't fit side by side. */
 @media (max-width: 720px) {
   .realm-hour {
-    top: calc(max(8px, var(--safe-t)) + 52px);
+    /* Under the city's bar, whose two lines (the room, who's here) stand 69 px tall. */
+    top: calc(max(8px, var(--safe-t)) + 74px);
     left: max(8px, var(--safe-l));
     right: max(8px, var(--safe-r));
     max-width: none;
@@ -32130,6 +32215,59 @@ span.arena-hub-face {
 .sz-only section.sz-only-now {
   background: rgba(255, 216, 72, 0.18);
   box-shadow: inset 0 0 0 2px rgba(216, 168, 56, 0.6);
+}
+
+/* Natal's winter visitors on the board: a section of their own under a snowflake, each tile wearing one. */
+.sz-notes section.sz-natal {
+  padding: 6px;
+  background: rgba(96, 164, 232, 0.16);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px rgba(63, 143, 224, 0.5);
+}
+
+/* Two to a row on a phone too, inside the section's frame. */
+.sz-notes .sz-natal ul {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+
+.sz-notes .sz-natal h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #2f7fd6;
+}
+
+.sz-flake {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+
+.sz-natal-note {
+  margin: 0 2px 6px;
+  color: var(--kit-ink-2);
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.sz-note-flake {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: #2f7fd6;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--kit-tag);
+}
+
+.sz-note .sz-note-flake img {
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
 }
 
 /* What a habitat's Pokédex gives: small chips, an icon and its words, wrapping on a phone. */
@@ -34825,6 +34963,15 @@ span.arena-hub-face {
   --campaign-ink: #fff4d6;
 }
 
+/* Natal: fir green and gold. */
+.campaign-christmas {
+  --campaign-dark: #10301f;
+  --campaign-dark-2: #1c4a30;
+  --campaign-gold: #ffd75e;
+  --campaign-gold-2: #fff0b0;
+  --campaign-ink: #f4fff0;
+}
+
 /* The Hoje card: dark, gold-edged, the speaker's face winking now and then and a shine sweeping across. */
 .lobby-day.campaign {
   overflow: hidden;
@@ -34855,8 +35002,16 @@ span.arena-hub-face {
 }
 
 /* An upright phone's Hoje cards are narrow: the line already says the share, so the badge gives its room to the name. */
-.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct {
+.lobby-narrow .lobby-day.campaign .lobby-badge.campaign-pct,
+.lobby-day.campaign.tight .lobby-badge.campaign-pct {
   display: none;
+}
+
+/* Its title and its countdown are longer than a day card's two words: on the phone's row the card grows with them, up to the row's widest. */
+.lobby-narrow .lobby-day.campaign {
+  width: auto;
+  min-width: clamp(184px, 48 * var(--vw), 240px);
+  max-width: 240px;
 }
 
 .campaign-face {
@@ -35168,4 +35323,70 @@ span.arena-hub-face {
   .lobby-day.campaign .lobby-badge.campaign-pct {
     animation: none;
   }
+}
+
+/* Natal 2026: the supporters' snowflake seal (`ui/natalSupport.ts`), after the heart and the OG plate: 11 px of art at 1.5× or 2×, like the plate. */
+.snow-seal,
+.rank-row .snow-seal {
+  width: 16.5px;
+  height: 16.5px;
+  margin-left: 2px;
+  vertical-align: -3px;
+  image-rendering: pixelated;
+}
+
+.profile-name .snow-seal {
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+}
+
+/* A sealed supporter's line during the event (`snowRow`): frosted, with snow resting on top of it. */
+.rank-row.snow {
+  position: relative;
+  background: linear-gradient(100deg, rgba(150, 215, 255, 0.3), rgba(60, 110, 190, 0.34) 60%, rgba(40, 70, 150, 0.4));
+  box-shadow: 0 0 0 2px #9cd8ff, 0 0 10px 2px rgba(150, 215, 255, 0.45);
+}
+
+.rank-row.snow.selected {
+  box-shadow: 0 0 10px 2px rgba(150, 215, 255, 0.45);
+}
+
+.rank-row.snow .rank-who b {
+  color: #e4f6ff;
+  text-shadow: 0 0 6px rgba(140, 210, 255, 0.8);
+}
+
+.rank-row .rank-snowcap {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: -8px;
+  height: 12px;
+  /* The tile is a 32 px square with the 6 rows of snow in its middle (`toIconUrl`), drawn at 2×. */
+  background-repeat: repeat-x;
+  background-size: 64px 64px;
+  background-position: 0 -26px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.rank-list:has(.rank-row.snow) {
+  gap: 10px;
+  padding: 10px 8px 8px;
+}
+
+/* The Patreon card's and the lobby ask's Christmas line: Snom and the seal, for patrons. */
+.patreon-card-snow,
+.support-ask-snow {
+  color: color-mix(in srgb, #1f66b0 var(--dk-lift, 100%), #fff);
+}
+
+.patreon-card-snow img,
+.support-ask-snow img {
+  width: 16.5px;
+  height: 16.5px;
+  margin-right: 5px;
+  vertical-align: -3px;
+  image-rendering: pixelated;
 }

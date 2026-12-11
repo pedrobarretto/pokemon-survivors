@@ -1,3 +1,4 @@
+import { XMAS_SALE } from './christmasLooks'
 import type { CosmeticBase, CosmeticSlot } from './cosmetics'
 
 /**
@@ -21,7 +22,7 @@ import type { CosmeticBase, CosmeticSlot } from './cosmetics'
  */
 
 /** A trail's particles. */
-export type TrailKind = 'spark' | 'petal' | 'bubble' | 'ember' | 'snow' | 'heart' | 'star' | 'rainbow'
+export type TrailKind = 'spark' | 'petal' | 'bubble' | 'ember' | 'snow' | 'heart' | 'star' | 'rainbow' | 'candy' | 'gift' | 'lights'
 
 /** A one-shot effect of the spawn, KO and goal slots. */
 export type BurstKind =
@@ -40,16 +41,21 @@ export type BurstKind =
   | 'balloons'
   | 'hearts'
   | 'rainbow'
+  | 'giftBox'
+  | 'chimney'
+  | 'gifts'
+  | 'blizzard'
+  | 'yuleFireworks'
 
 /** The extra SpriteCollab animations an emote may play (front row only: `scripts/fetch-emotes.mjs`). */
 export const EMOTE_ANIMS = ['Hop', 'Rotate', 'Sleep', 'Charge', 'Pose'] as const
 export type EmoteAnim = (typeof EMOTE_ANIMS)[number]
 
 /** What an emote draws around the Pokémon while it plays. */
-export type Flourish = 'confetti' | 'sparkles' | 'zz' | 'aura' | 'notes' | 'fireworks'
+export type Flourish = 'confetti' | 'sparkles' | 'zz' | 'aura' | 'notes' | 'fireworks' | 'bells'
 
 /** A name plate's small mark, left of the name. */
-export type PlateEmblem = 'bolt' | 'leaf' | 'drop' | 'flame' | 'star' | 'master'
+export type PlateEmblem = 'bolt' | 'leaf' | 'drop' | 'flame' | 'star' | 'master' | 'tree'
 
 /** A name plate: its fill, its 1 px border, the light along its top and the emblem's colors. */
 export type PlateStyle = { fill: string; edge: string; light: string; emblem: PlateEmblem; ink: readonly [string, string] }
@@ -116,6 +122,26 @@ export const ARENA_EFFECTS = {
   plateFlame: { slot: 'plate', rarity: 'rare', plate: { fill: '#401810', edge: '#e85018', light: '#f8b030', emblem: 'flame', ink: ['#f07020', '#fff0a0'] } },
   plateGold: { slot: 'plate', rarity: 'epic', plate: { fill: '#403010', edge: '#e0b850', light: '#fff0a0', emblem: 'star', ink: ['#f8d030', '#ffffff'] } },
   plateMaster: { slot: 'plate', rarity: 'legendary', plate: { fill: '#281848', edge: '#a058e0', light: '#f070c0', emblem: 'master', ink: ['#7838c8', '#f8a8e0'] } },
+
+  /*
+   * Natal 2026 (`data/christmasLooks.ts`): sold only in its window. Not sold: the gift box (a day's present),
+   * Delibird's Helper (its sack), the Blizzard Hunter (the blizzard hunt) and the Blizzard's Terror (its second lap).
+   */
+  candyTrail: { slot: 'trail', rarity: 'rare', trail: 'candy', ...XMAS_SALE },
+  giftTrail: { slot: 'trail', rarity: 'rare', trail: 'gift', ...XMAS_SALE },
+  lightsTrail: { slot: 'trail', rarity: 'epic', trail: 'lights', ...XMAS_SALE },
+  spawnGift: { slot: 'spawn', rarity: 'epic', burst: 'giftBox', price: null, from: XMAS_SALE.from },
+  spawnChimney: { slot: 'spawn', rarity: 'legendary', burst: 'chimney', ...XMAS_SALE },
+  koGifts: { slot: 'ko', rarity: 'epic', burst: 'gifts', ...XMAS_SALE },
+  goalBlizzard: { slot: 'goal', rarity: 'rare', burst: 'blizzard', ...XMAS_SALE },
+  goalFireworks: { slot: 'goal', rarity: 'epic', burst: 'yuleFireworks', ...XMAS_SALE },
+  bellEmote: { slot: 'emote', rarity: 'rare', anims: ['Hop'], flourish: 'bells', ...XMAS_SALE },
+  spiritTitle: { slot: 'title', rarity: 'rare', ...XMAS_SALE },
+  santaTitle: { slot: 'title', rarity: 'epic', ...XMAS_SALE },
+  helperTitle: { slot: 'title', rarity: 'epic', price: null, from: XMAS_SALE.from },
+  blizzardTitle: { slot: 'title', rarity: 'legendary', price: null, from: XMAS_SALE.from },
+  blizzardTerrorTitle: { slot: 'title', rarity: 'legendary', price: null, from: XMAS_SALE.from },
+  plateXmas: { slot: 'plate', rarity: 'epic', plate: { fill: '#5c1420', edge: '#2c8c40', light: '#f8d868', emblem: 'tree', ink: ['#38a048', '#f8d030'] }, ...XMAS_SALE },
 } as const satisfies Record<string, ArenaEffectDef>
 
 export type ArenaEffectId = keyof typeof ARENA_EFFECTS

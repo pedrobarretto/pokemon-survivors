@@ -10,8 +10,12 @@ import { REGIONAL_FAMILIES } from './regionalFamilies'
 import { ROCKET_FAMILIES } from './rocketFamilies'
 import { GA_MEGA_FAMILIES_A } from './gaMegaFamiliesA'
 import { MEGA_FAMILIES_B } from './megaFamiliesB'
+import { WINTER_FAMILIES_B } from './winterFamiliesB'
 import { SC_FAMILIES } from './scFamilies'
 import { GA_FAMILIES_HOOK } from './gaFamiliesHook'
+import { WINTER_FAMILIES_A } from './winterFamiliesA'
+import { WINTER_FAMILIES_C } from './winterFamiliesC'
+import { WINTER_FAMILIES_D } from './winterFamiliesD'
 import { STARTER_IDS, STARTERS, type StarterId } from './starters'
 
 export const HATCHLINGS = {
@@ -730,6 +734,10 @@ export const HATCHLINGS = {
   ...MEGA_FAMILIES_B,
   ...SC_FAMILIES,
   ...GA_FAMILIES_HOOK,
+  ...WINTER_FAMILIES_B,
+  ...WINTER_FAMILIES_A,
+  ...WINTER_FAMILIES_C,
+  ...WINTER_FAMILIES_D,
 } as const satisfies Record<string, HatchlingDef>
 
 export type HatchlingId = keyof typeof HATCHLINGS
@@ -750,8 +758,8 @@ export const PLAYABLE_IDS: readonly (StarterId | HatchlingId)[] = [...STARTER_ID
 
 export const isHatchling = (id: PlayableId): id is HatchlingId => id in HATCHLINGS
 
-/** The eggs whose families come from nowhere else: the Haunted Egg (Duskull's stall), the Kecleon Egg (the Vitrine's fixed card), the Fossil Egg (the Underground's Old Amber), the Ovo de Viagem's regions (the Vitrine's travel card), the families found without one and the Escavação's fossils. */
-const EXCLUSIVE_EGGS: readonly EggTier[] = ['haunted', 'kecleon', 'fossil', 'alola', 'galar', 'hisui', 'paldea', 'found', 'dig']
+/** The eggs whose families come from nowhere else: the Haunted Egg (Duskull's stall), the Kecleon Egg (the Vitrine's fixed card), the Ovo de Natal (Delibird's stall), the Fossil Egg (the Underground's Old Amber), the Ovo de Viagem's regions (the Vitrine's travel card), the families found without one and the Escavação's fossils. */
+const EXCLUSIVE_EGGS: readonly EggTier[] = ['haunted', 'kecleon', 'christmas', 'fossil', 'alola', 'galar', 'hisui', 'paldea', 'found', 'dig']
 
 /**
  * A family only its own egg brings (the Haunted Egg's ghosts, the Kecleon

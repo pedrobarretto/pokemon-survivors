@@ -10,6 +10,7 @@ import { brasiliaDay } from '../game/day'
 import { formatDay, t } from '../i18n'
 import { teaserWords } from '../i18n/natal/teaser'
 import { chaletIcon, drawSnow, flakeIcon, presentIcon, presentSprite, type Wrap } from '../render/natalArt'
+import { baubleUrl } from '../render/natalTheater'
 import { drawPokemon, loadedSprites, loadSpecies, portraitUrl } from '../render/sprites'
 import { h, later } from './dom'
 import { channelLink, followFocus, openTheater, videoCover } from './natalVideo'
@@ -54,6 +55,24 @@ export const natalCard = () => {
   )
   el.setAttribute('aria-label', days === null ? `${w.name}: ${w.open}` : w.countdownFull(days))
   return el
+}
+
+/** The event's video now, on the missions' clock (`NATAL_VIDEO`). */
+const videoNow = () => natalVideo(natalToday(), today())
+
+/** Whether the lobby shows the video's card: with the event open, and a video to show. */
+export const natalVideoCardShows = () => natalToday() === 'open' && videoNow() !== null
+
+/** The video's Hoje card (the trailer, or the teaser until it's out), which opens the sheet with its cover: the open event's own card goes to the chalet. */
+export const natalVideoCard = () => {
+  const w = teaserWords()
+  const piece = videoNow()?.piece ?? 'trailer'
+  return h(
+    'button',
+    { class: 'arc-card lobby-day natal natal-trailer', type: 'button', 'aria-label': w.video[piece] },
+    h('span', { class: 'lobby-day-icon' }, h('img', { class: 'lobby-natal-bauble', src: baubleUrl(), alt: '' })),
+    h('span', { class: 'lobby-day-text' }, h('b', {}, w.video.cards[piece]), h('small', {}, w.sheet.openTitle)),
+  )
 }
 
 /** The present beside the lobby's Pokémon: a button over its art (drawn with the cast, `castPainter`) wearing its tag. */
@@ -133,8 +152,8 @@ export const natalScreen = (root: HTMLElement, input: Input, close: () => void):
   const ok = h('button', { class: 'btn confirm', type: 'button' }, w.sheet.close)
   const x = h('button', { class: 'natal-close', type: 'button', 'aria-label': w.sheet.close, title: w.sheet.close }, '×')
   const lead = days === null ? w.sheet.openLead(from, formatDay(CHRISTMAS.to)) : w.sheet.lead(from)
-  const video = natalVideo(natalToday())
-  const watch = days === null ? w.video.trailer : w.video.teaser
+  const video = videoNow()
+  const watch = w.video[video?.piece ?? 'teaser']
   const mark = days === null ? null : dayMark()
   const cover = video && videoCover(watch, mark)
   const channel = video && channelLink()
