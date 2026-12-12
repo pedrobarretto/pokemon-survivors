@@ -14,7 +14,8 @@ import type { Vec } from './engine/math'
 import { currentTheme, duckMusic, playTheme, type ThemeId } from './engine/music'
 import { devLobbyTheme, leaveLobby, lobbyTheme } from './lobbyMusic'
 import { advancePacer, pacer, resetPacer } from './engine/pacing'
-import { canvasLosses, canvasRestored, checkCanvases, context2d, drawThrew, dropLobbyArt, heldCanvases, heldCanvasesBy, onCanvasReset, readPixels, resetCanvases, sweepArt, wipeCanvases } from './engine/pixelart'
+import { budgetStats, CANVAS_BUDGETS, canvasBudget, canvasLosses, canvasRestored, canvasRoom, checkCanvases, compactDevice, context2d, drawThrew, dropLobbyArt, heldCanvases, heldCanvasesBy, holdCanvasBudget, onCanvasReset, readPixels, resetCanvases, setCanvasBudget, sweepArt, tickArt, wipeCanvases } from './engine/pixelart'
+import { isIos } from './ui/installOffer'
 import { frameStats, recentFrameMs, recordFrame, resetRunFrames, runFrames } from './engine/frameStats'
 import { fitView, pickViewport } from './engine/viewport'
 import { syncLaunchGap } from './ui/uiScale'
@@ -183,7 +184,7 @@ import { render, warmScenery } from './render/draw'
 import { createGovernor, detail, observeFrame, type SafeLevel } from './render/quality'
 import { loadSafeMode, noteCleanRun, noteCrash, safeModeLevel, safeModeOn, setSafeLevel, setSafeMode, takeSafeNotice, type SafeChoice } from './safeMode'
 import { drawJoystick } from './render/joystick'
-import { cryUrl, loadAll, loadSpecies, overlayStats, portraitUrl, preloadShinies, releaseSprites, spriteMemory, streamSprites, sweepSprites, type Dex, type Variant } from './render/sprites'
+import { blankSheets, cryUrl, loadAll, loadSpecies, overlayStats, portraitUrl, preloadShinies, releaseSprites, spriteMemory, streamSprites, sweepSprites, type Dex, type Variant } from './render/sprites'
 import { castNeeds, runSprites, type SpriteNeed } from './render/spriteNeeds'
 import { setMarkerInsets } from './render/mapEvents'
 import { frameRaid, setRaidRoom } from './render/teraFx'
@@ -480,6 +481,15 @@ setInterval(() => {
   if (ctx.isContextLost?.()) freshCanvas()
   else checkGameCanvas()
 }, 3000)
+
+// Phones and iPads hold the caches under the compact budget and draw their caches smaller (`canvasRoom.compact`); computers under the full one.
+const compact = compactDevice({ coarse: matchMedia('(pointer: coarse)').matches, ios: isIos(navigator.userAgent, navigator.maxTouchPoints), memoryGb: deviceMemory() })
+setCanvasBudget(compact ? CANVAS_BUDGETS.compact : CANVAS_BUDGETS.full, compact)
+/** Milliseconds between checks of the canvas budget (`holdCanvasBudget`); a burst of new canvases brings one forward. */
+const BUDGET_CHECK = 2000
+setInterval(() => {
+  if (!document.hidden) holdCanvasBudget()
+}, BUDGET_CHECK)
 
 /**
  * A held frame (paused, a level-up, any menu over a run) draws only when something asks for it,
@@ -4956,6 +4966,7 @@ let menuAcc = 0
  */
 const frame = (now: number) => {
   requestAnimationFrame(frame)
+  tickArt()
   const started = performance.now()
   recordFrame(frames, now - last, run?.game.phase === 'playing')
   detail.lean = drawsLean()
@@ -6206,7 +6217,8 @@ if (import.meta.env.DEV) {
       // Sheets loaded (their decoded MB now and at peak; `true` starts a new peak) and frame silhouettes cached right now (`render/sprites.ts`).
       sprites: (resetPeak = false) => ({ ...spriteMemory(resetPeak), overlays: overlayStats(), dressed: wearMemory(resetPeak) }),
       // The canvases each cache holds now (`heldCanvasesBy`), heaviest first, and their sum (`heldCanvases`, the crash report's numbers).
-      canvases: () => ({ total: heldCanvases(), by: heldCanvasesBy() }),
+      // The budget they're held under (`holdCanvasBudget`), the room the caches give themselves (`canvasRoom`), what the checks did and the canvases lost.
+      canvases: () => ({ total: heldCanvases(), by: heldCanvasesBy(), budget: canvasBudget(), room: { ...canvasRoom }, checks: { ...budgetStats }, losses: { ...canvasLosses } }),
       coop: devCoop,
       realm: devRealm,
       versus: devVersus,
@@ -6440,11 +6452,15 @@ if (import.meta.env.DEV) {
         else if (choice !== undefined) setSafeMode(choice === true ? 'on' : choice === false ? 'off' : choice)
         return { on: safeModeOn(), drawn: safeModeLevel(), ...loadSafeMode() }
       },
-      /** `ps.wipeCanvases()` blanks the caches' canvases and the screen as iOS does unannounced; the canvas watch redraws them within seconds. Returns its counts. */
-      wipeCanvases: () => {
+      /**
+       * `ps.wipeCanvases()` blanks the caches' canvases and the screen as iOS does unannounced; the canvas watch redraws them within seconds.
+       * `ps.wipeCanvases(true)` blanks the sprite sheets' bitmaps too, as an iPad's GPU process giving way does (`checkSheets` drops and reloads them). Returns its counts.
+       */
+      wipeCanvases: async (sheets = false) => {
+        const blanked = sheets ? await blankSheets() : 0
         wipeCanvases()
         ctx.clearRect(0, 0, canvas.width, canvas.height)
-        return { ...canvasLosses }
+        return { ...canvasLosses, blanked }
       },
       spawn: devSpawn,
       alpha: devAlpha,

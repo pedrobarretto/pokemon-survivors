@@ -674,6 +674,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Menos memória nas lutas pesadas', en: 'Less memory in heavy fights', es: 'Menos memoria en las peleas pesadas', fr: 'Moins de mémoire dans les combats chargés', zh: '激烈戰鬥時更省記憶體' },
+        notes: [
+          {
+            pt: 'Nas ondas de chefe com a tela cheia de ataques, o jogo agora tem um teto para a memória de desenho, menor no iPad e no celular, e solta primeiro o que não está na tela. Se o navegador apagar os desenhos, o seu Pokémon volta a aparecer sozinho em vez de ficar invisível.',
+            en: 'In boss waves with the screen full of attacks, the game now has a ceiling on its drawing memory, lower on iPads and phones, and lets go of what’s off screen first. If the browser wipes the drawings, your Pokémon shows up again on its own instead of staying invisible.',
+            es: 'En las oleadas de jefe con la pantalla llena de ataques, el juego ahora tiene un techo para la memoria de dibujo, más bajo en el iPad y el celular, y suelta primero lo que no está en pantalla. Si el navegador borra los dibujos, tu Pokémon vuelve a aparecer solo en vez de quedarse invisible.',
+            fr: 'Dans les vagues de boss où l’écran déborde d’attaques, le jeu a maintenant un plafond pour sa mémoire de dessin, plus bas sur iPad et sur mobile, et libère d’abord ce qui est hors de l’écran. Si le navigateur efface les dessins, ton Pokémon réapparaît tout seul au lieu de rester invisible.',
+            zh: '在滿畫面都是攻擊的頭目波次中，遊戲的繪圖記憶體現在有了上限，iPad 和手機上更低，並會先釋放畫面外的內容。如果瀏覽器清掉了畫面，你的寶可夢會自己重新出現，不會再隱形。',
+          },
+        ],
+      },
     ],
   },
   {
