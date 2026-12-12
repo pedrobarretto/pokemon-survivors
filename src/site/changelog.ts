@@ -260,6 +260,32 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
     changes: [
       {
+        title: { pt: 'Pequenas melhorias', en: 'Small improvements', es: 'Pequeñas mejoras', fr: 'Petites améliorations', zh: '小改進' },
+        notes: [
+          {
+            pt: 'O Exp. Share no chão agora aparece no minimapa e com uma seta na borda da tela, até alguém pegá-lo: fica fácil achá-lo no meio da confusão do fim da partida.',
+            en: 'An Exp. Share on the ground now shows on the minimap and with an arrow at the edge of the screen until someone takes it: easy to find in the late-run chaos.',
+            es: 'El Exp. Share en el suelo ahora aparece en el minimapa y con una flecha en el borde de la pantalla hasta que alguien lo recoja: es fácil encontrarlo en el caos del final de la partida.',
+            fr: 'Un Exp. Share au sol apparaît maintenant sur la mini-carte, avec une flèche au bord de l’écran, jusqu’à ce que quelqu’un le ramasse : facile à retrouver dans le chaos de fin de partie.',
+            zh: '掉在地上的 Exp. Share 現在會顯示在小地圖上，畫面邊緣也有箭頭指引，直到有人撿起為止：對局後段再混亂也找得到。',
+          },
+          {
+            pt: 'Companheiros shiny agora brilham como o seu Pokémon shiny. Não curtiu? Ajustes > Jogo > Brilho shiny desliga o brilho dos Pokémon dos jogadores e dos companheiros.',
+            en: 'Shiny companions now sparkle like your shiny Pokémon. Not a fan? Settings > Game > Shiny sparkle turns it off for the players’ Pokémon and companions.',
+            es: 'Los compañeros shiny ahora brillan como tu Pokémon shiny. ¿No te gusta? Ajustes > Juego > Brillo shiny apaga el brillo de los Pokémon de los jugadores y de los compañeros.',
+            fr: 'Les compagnons chromatiques scintillent maintenant comme ton Pokémon chromatique. Pas fan ? Réglages > Jeu > Éclat chromatique l’éteint pour les Pokémon des joueurs et les compagnons.',
+            zh: '異色的跟隨寶可夢現在會像你的異色寶可夢一樣閃閃發光。不喜歡？設定 > 遊戲 > 異色閃光可以關掉玩家寶可夢和跟隨寶可夢的閃光。',
+          },
+          {
+            pt: 'O botão Aleatório da escolha de parceiro agora também funciona no controle (Y, ou △), além do R no teclado e do toque.',
+            en: 'The partner select’s Random button now works on a gamepad too (Y, or △), besides R on the keyboard and a tap.',
+            es: 'El botón Aleatorio de la selección de compañero ahora también funciona con mando (Y, o △), además de la R del teclado y del toque.',
+            fr: 'Le bouton Hasard du choix du partenaire marche maintenant aussi à la manette (Y, ou △), en plus de R au clavier et du tactile.',
+            zh: '夥伴選擇畫面的「隨機」按鈕現在也能用手把操作（Y 或 △），鍵盤的 R 和觸控也照樣可用。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Um Ovo de Natal para todo mundo', en: 'A Christmas Egg for everyone', es: 'Un Huevo de Navidad para todos', fr: 'Un Œuf de Noël pour tout le monde', zh: '每個人都有一顆聖誕蛋' },
         notes: [
           {

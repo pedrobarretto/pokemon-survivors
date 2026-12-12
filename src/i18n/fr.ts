@@ -1352,6 +1352,7 @@ export const fr: Messages = {
       pause: 'Pause',
       confirm: 'Confirmer',
       back: 'Retour',
+      random: 'Partenaire : aléatoire',
       move1: 'Arène : Capacité 1',
       move2: 'Arène : Capacité 2',
       unite: 'Arène : Capacité Unite',

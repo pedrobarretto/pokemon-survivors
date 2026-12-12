@@ -32,6 +32,8 @@ export const ACTIONS = {
   pause: { key: 'KeyP', pad: 9, code: 'Escape', scope: 'both' },
   confirm: { key: 'Enter', pad: 0, code: 'Enter', scope: 'menu' },
   back: { key: 'Backspace', pad: 1, code: 'Backspace', scope: 'menu' },
+  /** The partner select's Aleatório (`ui/starterSelect.ts`): R, as Terastal in a run, and Y (△) on a pad, which menus left free. */
+  random: { key: 'KeyR', pad: 3, code: 'KeyR', scope: 'menu' },
   // The Arena's kit (Unite's Switch layout on a pad: R, ZR, ZL; the right stick's click switches targets, a flick too).
   move1: { key: 'KeyQ', pad: 5, code: 'KeyQ', scope: 'arena' },
   move2: { key: 'KeyE', pad: 7, code: 'KeyE', scope: 'arena' },
@@ -65,15 +67,18 @@ const overlap = (a: Scope, b: Scope) => a === 'both' || b === 'both' || a === b
 /** A run and an Arena match never meet: a match has no Mega, lunge or plain special. */
 const apart = (a: Scope, b: Scope) => (a === 'run' && b === 'arena') || (a === 'arena' && b === 'run')
 
+/** A menu's own action and a run's or a match's: one key may serve both (R: Aleatório in the partner select, Terastal in a run). */
+const menuAndPlay = (a: Scope, b: Scope) => (a === 'menu' && (b === 'run' || b === 'arena')) || (b === 'menu' && (a === 'run' || a === 'arena'))
+
 /**
  * Whether two actions can't share a key or button. A pad may share across
- * contexts that never meet (A: special and confirm); a key only between a
- * run's and the Arena's (E: Mega and Move 2).
+ * contexts that never meet (A: special and confirm); a key between a run's
+ * and the Arena's (E: Mega and Move 2), or a menu's and either (R: Aleatório and Terastal).
  */
 export const clashes = (device: Device, a: Action, b: Action) => {
   const sa = ACTIONS[a].scope
   const sb = ACTIONS[b].scope
-  return a !== b && (device === 'key' ? !apart(sa, sb) : overlap(sa, sb))
+  return a !== b && (device === 'key' ? !apart(sa, sb) && !menuAndPlay(sa, sb) : overlap(sa, sb))
 }
 
 /**
@@ -100,6 +105,9 @@ export const inScope = (a: Action, context: Context) => {
   return s === 'both' || s === context
 }
 
+/** A menu action whose default key is also the default of an action live in `context` (a run or a match). */
+const sharedWithPlay = (a: Action, context: Context) => context !== 'menu' && ACTIONS[a].scope === 'menu' && ACTION_IDS.some((b) => b !== a && inScope(b, context) && ACTIONS[b].key === ACTIONS[a].key)
+
 /**
  * What a keyboard key types for the game: the default key of the action
  * bound to it (the one live in `context` when two share it), nothing for a
@@ -107,8 +115,8 @@ export const inScope = (a: Action, context: Context) => {
  * (arrows, Esc, the screens' own shortcuts).
  */
 export const keyCode = (keys: Table<string>, code: string, context: Context = 'menu'): string | null => {
-  // A run's actions never type in a match, nor the Arena's in a run.
-  const bound = ACTION_IDS.find((a) => keys[a] === code && inScope(a, context)) ?? ACTION_IDS.find((a) => keys[a] === code && !apart(ACTIONS[a].scope, context))
+  // A run's actions never type in a match, nor the Arena's in a run; nor a menu's own on a key it shares by default with one live here (R: Aleatório, after Terastal moved off it).
+  const bound = ACTION_IDS.find((a) => keys[a] === code && inScope(a, context)) ?? ACTION_IDS.find((a) => keys[a] === code && !apart(ACTIONS[a].scope, context) && !sharedWithPlay(a, context))
   if (bound) return ACTIONS[bound].key
   return ACTION_IDS.some((a) => ACTIONS[a].key === code) ? null : code
 }

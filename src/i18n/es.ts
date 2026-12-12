@@ -1354,6 +1354,7 @@ export const es: Messages = {
       pause: 'Pausa',
       confirm: 'Confirmar',
       back: 'Volver',
+      random: 'Compañero: aleatorio',
       move1: 'Arena: Movimiento 1',
       move2: 'Arena: Movimiento 2',
       unite: 'Arena: Movimiento Unite',

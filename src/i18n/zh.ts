@@ -1352,6 +1352,7 @@ export const zh: Messages = {
       pause: '暫停',
       confirm: '確認',
       back: '返回',
+      random: '夥伴：隨機',
       move1: '競技場：招式 1',
       move2: '競技場：招式 2',
       unite: '競技場：Unite 招式',

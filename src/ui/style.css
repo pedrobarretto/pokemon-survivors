@@ -548,6 +548,21 @@ button {
   opacity: 0.45;
 }
 
+/* On a pad, its button (Y by default) in the keyboard hint's place. */
+.partner-random-pad {
+  font-family: var(--title);
+  font-size: 16px;
+  color: #fff;
+  background: #6878a8;
+  border-radius: 4px;
+  padding: 4px 5px 3px;
+}
+
+:root[data-input='pad'] .partner-random-pad {
+  display: inline-flex;
+  align-items: center;
+}
+
 .partner-pane,
 .partner-eggs {
   flex: 1 1 0;

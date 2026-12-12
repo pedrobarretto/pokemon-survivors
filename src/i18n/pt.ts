@@ -1592,6 +1592,7 @@ export const pt = {
       pause: 'Pausar',
       confirm: 'Confirmar',
       back: 'Voltar',
+      random: 'Parceiro: aleatório',
       move1: 'Arena: Golpe 1',
       move2: 'Arena: Golpe 2',
       unite: 'Arena: Golpe Unite',

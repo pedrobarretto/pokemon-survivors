@@ -1353,6 +1353,7 @@ export const en: Messages = {
       pause: 'Pause',
       confirm: 'Confirm',
       back: 'Back',
+      random: 'Partner: random',
       move1: 'Arena: Move 1',
       move2: 'Arena: Move 2',
       unite: 'Arena: Unite Move',

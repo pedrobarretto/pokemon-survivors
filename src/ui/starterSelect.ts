@@ -1,4 +1,7 @@
 import { blitCentered, context2d } from '../engine/pixelart'
+import { glyphText, padLabel } from './inputLabels'
+import { drawRandom, randomPool } from './partnerRandom'
+import { settings } from './settings'
 import { playCry, playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { HATCHLING_IDS, HATCHLINGS, isHatchling, isStarter, PLAYABLE, type HatchlingId, type PlayableId } from '../data/hatchlings'
@@ -487,12 +490,16 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     ),
   )
 
+  /** The pad's button for it (Y by default, `random` in the bindings), in the key hint's place while a pad is in use. */
+  const padRandom = settings().controls.pad.random
+  const randomPad = padRandom === null ? null : h('span', { class: 'pad-only partner-random-pad' }, ...glyphText(padLabel(padRandom)))
   const randomButton = h(
     'button',
     { class: 'partner-random', type: 'button', title: m.partner.randomHint, 'aria-label': m.partner.randomHint, onclick: () => pickRandom() },
     h('img', { src: dieIcon(), alt: '' }),
     h('span', { class: 'partner-random-label' }, m.partner.random),
     h('span', { class: 'key-hint' }, 'R'),
+    randomPad,
   )
 
   const roster = h(
@@ -828,7 +835,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     roster.classList.toggle('eggs', tab === 'eggs')
     roster.classList.toggle('legends', tab === 'legends')
     cells.forEach((c, id) => c.classList.toggle('selected', id === current()))
-    randomButton.disabled = randomPool().length === 0
+    randomButton.disabled = pool().length === 0
     renderHero()
     renderGo()
   }
@@ -853,17 +860,15 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     cryTimer = window.setTimeout(() => playCry(cryUrl(PLAYABLE[id].line[0].dex), 0.25), 260)
   }
 
-  /** The unlocked Pokémon of the shown tab, but the selected one: what Random draws from. */
-  const randomPool = (): readonly PlayableId[] => {
-    const shown: readonly PlayableId[] = tab === 'eggs' ? HATCHLING_IDS : tab === 'legends' ? legendIds : STARTER_IDS
-    return shown.filter((id) => id !== current() && unlocked(id))
-  }
+  /** The Pokémon of the shown tab this mode lets the player pick, but the selected one: what Random draws from (`ui/partnerRandom.ts`). */
+  const randomShown = (): readonly PlayableId[] => (tab === 'eggs' ? eggOrder : tab === 'legends' ? legendIds : STARTER_IDS)
+  const pool = () => randomPool(randomShown(), current(), unlocked)
 
   /** Random: selects one of the tab's unlocked Pokémon (never the one already selected); it doesn't start the run. */
   const pickRandom = () => {
-    const pool = randomPool()
-    if (pool.length === 0) return playSfx('denied')
-    select(pool[Math.floor(Math.random() * pool.length)]!)
+    const id = drawRandom(pool(), Math.random())
+    if (id === null) return playSfx('denied')
+    select(id)
   }
 
   const setTab = (next: Tab) => {
