@@ -216,11 +216,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     },
     highlights: [
       {
-        pt: 'O Natal chegou! De 12/12 a 28/12, o lobby, a praça, o Poké Realm, a Arena e as partidas estão cobertos de neve, que avança a cada dia, ao som de música de Natal.',
-        en: 'Christmas is here! From December 12 to 28, the lobby, the plaza, the Poké Realm, the Arena and your runs are under snow that spreads every day, to Christmas music.',
-        es: '¡Llegó la Navidad! Del 12/12 al 28/12, el lobby, la plaza, el Poké Realm, la Arena y las partidas están cubiertos de nieve, que avanza cada día, con música de Navidad.',
-        fr: 'Noël est là ! Du 12/12 au 28/12, le lobby, la place, le Poké Realm, l’Arène et les parties sont sous une neige qui avance chaque jour, sur des airs de Noël.',
-        zh: '聖誕節到了！12 月 12 日至 28 日，大廳、廣場、Poké Realm、競技場和對局都蓋上了雪，積雪一天比一天多，還有聖誕音樂。',
+        pt: 'O Natal chegou, algumas horas atrasado, e a culpa foi nossa: todo mundo ganha um Ovo de Natal na caixa de presentes, até 04/01. De 12/12 a 28/12, o lobby, a praça, o Poké Realm, a Arena e as partidas estão cobertos de neve, que avança a cada dia, ao som de música de Natal.',
+        en: 'Christmas is here, a few hours late, and that was our fault: everyone gets a Christmas Egg in the gift box, until January 4. From December 12 to 28, the lobby, the plaza, the Poké Realm, the Arena and your runs are under snow that spreads every day, to Christmas music.',
+        es: 'Llegó la Navidad, unas horas tarde, y fue culpa nuestra: todos reciben un Huevo de Navidad en la caja de regalos, hasta el 04/01. Del 12/12 al 28/12, el lobby, la plaza, el Poké Realm, la Arena y las partidas están cubiertos de nieve, que avanza cada día, con música de Navidad.',
+        fr: 'Noël est là, avec quelques heures de retard, et c’est de notre faute : tout le monde reçoit un Œuf de Noël dans la boîte à cadeaux, jusqu’au 04/01. Du 12/12 au 28/12, le lobby, la place, le Poké Realm, l’Arène et les parties sont sous une neige qui avance chaque jour, sur des airs de Noël.',
+        zh: '聖誕節到了，晚了幾個小時，這是我們的錯：每個人都能在禮物盒裡收到一顆聖誕蛋，領取期限到 1 月 4 日。12 月 12 日至 28 日，大廳、廣場、Poké Realm、競技場和對局都蓋上了雪，積雪一天比一天多，還有聖誕音樂。',
       },
       {
         pt: 'Chalé do Delibird, no Poké Realm: 14 presentes embrulhados, um por dia, e é você quem escolhe qual abrir. O trenó do lobby leva você até lá.',
@@ -259,6 +259,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
       },
     ],
     changes: [
+      {
+        title: { pt: 'Um Ovo de Natal para todo mundo', en: 'A Christmas Egg for everyone', es: 'Un Huevo de Navidad para todos', fr: 'Un Œuf de Noël pour tout le monde', zh: '每個人都有一顆聖誕蛋' },
+        notes: [
+          {
+            pt: 'O Natal chegou ao jogo algumas horas depois de 12/12 começar, e a culpa foi nossa. Como pedido de desculpas, todo jogador, com conta ou sem, ganha um Ovo de Natal na caixa de presentes do lobby, uma vez só. Dá para abrir até 04/01 (horário de Brasília); com a incubadora cheia, ele espera na caixa até abrir espaço.',
+            en: 'Christmas reached the game a few hours after December 12 began, and that was our fault. To say sorry, every player, with an account or without, gets a Christmas Egg in the lobby’s gift box, once. You can open it until January 4 (Brasília time); with the incubator full, it waits in the box until there’s room.',
+            es: 'La Navidad llegó al juego unas horas después de que empezara el 12/12, y fue culpa nuestra. Para pedir disculpas, cada jugador, con cuenta o sin ella, recibe un Huevo de Navidad en la caja de regalos del lobby, una sola vez. Se puede abrir hasta el 04/01 (hora de Brasilia); con la incubadora llena, espera en la caja hasta que haya espacio.',
+            fr: 'Noël est arrivé dans le jeu quelques heures après le début du 12/12, et c’est de notre faute. Pour nous excuser, chaque joueur, avec ou sans compte, reçoit un Œuf de Noël dans la boîte à cadeaux du lobby, une seule fois. Tu peux l’ouvrir jusqu’au 04/01 (heure de Brasília) ; si l’incubateur est plein, il attend dans la boîte qu’une place se libère.',
+            zh: '聖誕活動在 12 月 12 日開始幾個小時後才進入遊戲，這是我們的錯。為了表達歉意，每位玩家（不論有沒有帳號）都能在大廳的禮物盒裡收到一顆聖誕蛋，僅限一次。可以在 1 月 4 日（巴西利亞時間）前打開；如果孵化器滿了，它會在禮物盒裡等到有空位為止。',
+          },
+        ],
+      },
       {
         title: { pt: 'O jogo vestido de Natal', en: 'The game dressed for Christmas', es: 'El juego vestido de Navidad', fr: 'Le jeu aux couleurs de Noël', zh: '遊戲換上聖誕裝' },
         notes: [

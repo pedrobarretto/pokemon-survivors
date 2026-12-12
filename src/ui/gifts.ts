@@ -24,6 +24,7 @@ import { companionForm } from '../game/supporters'
 import { supportWords } from '../i18n/natal/apoiadores'
 import { bossWords } from '../i18n/natal/bosses'
 import { economyWords } from '../i18n/natal/economy'
+import { lateWords } from '../i18n/natal/late'
 import { formatDay, formatNumber, formatPokeDollars, formatPokeDollarsShort, t } from '../i18n'
 import { bagIcon, coinIcon, eggIcon, giftIcon, itemArt, medalIcon, ribbonIcon, sparkleIcon } from '../render/art'
 import { manaphyEggIcon } from '../render/manaphyEggArt'
@@ -126,6 +127,8 @@ export const reasonLine = (gift: Gift) => {
       return economyWords().gifts.goal(r.stage)
     case 'christmasSack':
       return economyWords().gifts.sack(formatNumber(r.presents))
+    case 'christmasLate':
+      return lateWords().gift
     case 'ghostHunt':
       return t().gifts.ghostHunt
     case 'blizzardHunt':

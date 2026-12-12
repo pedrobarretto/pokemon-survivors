@@ -8650,6 +8650,37 @@ button {
   flex-shrink: 0;
 }
 
+/* A short landscape phone: wider and tighter, so a long reason (Natal's apology) and the buttons fit without scrolling. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .gift-dialog {
+    width: min(560px, 94vw);
+    padding: 12px 16px;
+    gap: 6px;
+  }
+
+  .gift-why {
+    font-size: 16px;
+  }
+
+  .gift-note {
+    font-size: 19px;
+  }
+
+  .gift-big {
+    padding: 2px;
+  }
+
+  /* The box at 6× its pixels (8× elsewhere), still whole pixels. */
+  .gift-big img {
+    width: 72px;
+    height: 66px;
+  }
+
+  .gift-prize:not(.gift-legend) {
+    height: 80px;
+  }
+}
+
 /* ---------- Shell: top bar, body and action bar of the menus before a run (ui/shell.ts) ---------- */
 
 /* A column inside the safe areas: the bars are flex children, so nothing ever sits under them; only the body scrolls. */
