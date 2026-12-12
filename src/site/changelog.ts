@@ -686,6 +686,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Tri Attack sem travar', en: 'Tri Attack without the lag', es: 'Tri Attack sin trabarse', fr: 'Tri Attack sans ralentir', zh: 'Tri Attack 不再卡頓' },
+        notes: [
+          {
+            pt: 'Com o Tri Attack forte, o jogo travava no celular: cada quadro desenhava os feixes do zero. Agora eles saem de um desenho pronto, e o Hydro Pump também ficou mais leve. Os golpes continuam iguais.',
+            en: 'With a strong Tri Attack, the game lagged on phones: every frame drew its beams from scratch. Now they come from a ready drawing, and Hydro Pump got lighter too. The moves are the same as before.',
+            es: 'Con un Tri Attack fuerte, el juego se trababa en el celular: cada cuadro dibujaba los rayos desde cero. Ahora salen de un dibujo listo, y Hydro Pump también quedó más ligero. Los movimientos siguen iguales.',
+            fr: 'Avec un Tri Attack puissant, le jeu ramait sur mobile : chaque image redessinait ses rayons de zéro. Ils sortent maintenant d’un dessin tout prêt, et Hydro Pump est plus léger aussi. Les capacités restent les mêmes.',
+            zh: '當 Tri Attack 變強時，遊戲在手機上會卡頓：每一格畫面都要從頭畫一次光束。現在光束直接取自畫好的圖，Hydro Pump 也變得更輕快。招式本身完全沒變。',
+          },
+        ],
+      },
     ],
   },
   {
