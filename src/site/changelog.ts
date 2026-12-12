@@ -578,6 +578,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'TMs de clima', en: 'Weather TMs', es: 'MT de clima', fr: 'CT de météo', zh: '天氣招式學習器' },
+        notes: [
+          {
+            pt: 'Duas TMs novas na prateleira do Kecleon, exclusivas da loja como Rain Dance e Sunny Day: Sandstorm chama uma tempestade de areia e Snow chama a neve, por cima do clima da partida. Pedras ou granizo caem nos inimigos à sua volta, e o mundo ataca com Rock Slide ou granizo.',
+            en: 'Two new TMs on Kecleon’s shelf, shop exclusives like Rain Dance and Sunny Day: Sandstorm calls a sandstorm and Snow calls snow, over the run’s weather. Rocks or hail fall on the foes around you, and the world attacks with Rock Slide or hail.',
+            es: 'Dos MT nuevas en el estante de Kecleon, exclusivas de la tienda como Rain Dance y Sunny Day: Sandstorm llama una tormenta de arena y Snow llama la nieve, por encima del clima de la partida. Caen piedras o granizo sobre los enemigos a tu alrededor, y el mundo ataca con Rock Slide o granizo.',
+            fr: 'Deux nouvelles CT sur l’étagère de Kecleon, exclusives à la boutique comme Rain Dance et Sunny Day : Sandstorm appelle une tempête de sable et Snow appelle la neige, par-dessus la météo de la partie. Des rochers ou de la grêle tombent sur les ennemis autour de toi, et le monde attaque avec Rock Slide ou de la grêle.',
+            zh: 'Kecleon 的貨架上新增兩張商店限定的招式學習器，就像 Rain Dance 和 Sunny Day：Sandstorm 召喚沙暴，Snow 召喚下雪，蓋過本局的天氣。岩石或冰雹會落在你周圍的敵人身上，世界的攻擊也會變成 Rock Slide 或冰雹。',
+          },
+          {
+            pt: 'Thunder e Hurricane ficam mais fortes na chuva: 30% a mais de dano, e Wildbolt Storm, a evolução do Thunder, também.',
+            en: 'Thunder and Hurricane are stronger in the rain: 30% more damage, and so is Wildbolt Storm, Thunder’s evolution.',
+            es: 'Thunder y Hurricane son más fuertes con lluvia: 30% más de daño, y también Wildbolt Storm, la evolución de Thunder.',
+            fr: 'Thunder et Hurricane sont plus forts sous la pluie : 30% de dégâts en plus, tout comme Wildbolt Storm, l’évolution de Thunder.',
+            zh: 'Thunder 和 Hurricane 在下雨時更強：傷害+30%，Thunder 的進化招式 Wildbolt Storm 也一樣。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Mini games de Natal', en: 'Christmas mini games', es: 'Minijuegos de Navidad', fr: 'Mini-jeux de Noël', zh: '聖誕小遊戲' },
         notes: [
           {

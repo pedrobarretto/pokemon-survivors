@@ -3688,7 +3688,7 @@ export const fr: Messages = {
       ],
     },
     thunder: {
-      description: 'La foudre frappe des ennemis au hasard à l’écran. Peut paralyser.',
+      description: 'La foudre frappe des ennemis au hasard à l’écran. Peut paralyser. Sous la pluie, ses éclairs infligent 30% de dégâts en plus.',
       upgrades: [
         '+1 éclair',
         '+8 dégâts',
@@ -4519,7 +4519,7 @@ export const fr: Messages = {
       ],
     },
     wildboltStorm: {
-      description: 'Un nuage d’orage fait pleuvoir des éclairs sur tout l’écran, et chaque éclair se divise vers deux ennemis proches. Peut paralyser.',
+      description: 'Un nuage d’orage fait pleuvoir des éclairs sur tout l’écran, et chaque éclair se divise vers deux ennemis proches. Peut paralyser. Sous la pluie, ses éclairs infligent 30% de dégâts en plus.',
       upgrades: [
         '+2 éclairs',
         '+10 dégâts',
@@ -4537,7 +4537,7 @@ export const fr: Messages = {
       ],
     },
     hurricane: {
-      description: 'Des tornades tournent autour de toi, aspirant les ennemis proches et les projetant au loin.',
+      description: 'Des tornades tournent autour de toi, aspirant les ennemis proches et les projetant au loin. Sous la pluie, ses tornades infligent 30% de dégâts en plus.',
       upgrades: [
         '+5 dégâts',
         '+1 tornade',
@@ -5125,6 +5125,30 @@ export const fr: Messages = {
         '+3 dégâts',
         { fork: [{ name: 'Rayon solaire', desc: '+4 dégâts ; plus fort contre élites et boss' }, { name: 'Éclat', desc: '+40% de zone ; les ennemis vaincus éclatent' }] },
         '+1 rayon et +2 dégâts',
+      ],
+    },
+    sandstorm: {
+      description: 'Tu appelles une tempête de sable pendant 40s, par-dessus la météo de la partie, qui revient ensuite. Pendant ce temps, des rochers tombent sur les ennemis autour de toi, le sable use qui n’est pas de type Roche, Sol ou Acier (toi aussi) et les attaques du monde deviennent des Rock Slide.',
+      upgrades: [
+        '+2 dégâts',
+        'La tempête dure +5s',
+        { fork: [{ name: 'Longue tempête', desc: 'La tempête dure +15s et +1 rocher ; le coup saute vers les voisins' }, { name: 'Voile sable', desc: 'Le sable ne t’use pas ; les rochers te soignent d’une part des dégâts' }] },
+        'Recharge −8s',
+        '+3 dégâts',
+        { fork: [{ name: 'Pierre tranchante', desc: '+4 dégâts ; plus fort contre élites et boss' }, { name: 'Avalanche', desc: '+40% de zone ; les ennemis vaincus éclatent' }] },
+        '+1 rocher et +2 dégâts',
+      ],
+    },
+    snow: {
+      description: 'Tu appelles la neige pendant 40s, par-dessus la météo de la partie, qui revient ensuite. Pendant ce temps, la grêle tombe sur les ennemis autour de toi, le froid use qui n’est pas de type Glace (toi aussi) et les attaques du monde deviennent de la grêle.',
+      upgrades: [
+        '+2 dégâts',
+        'La neige dure +5s',
+        { fork: [{ name: 'Long hiver', desc: 'La neige dure +15s et +1 grêlon ; la grêle laisse au sol une glace qui blesse' }, { name: 'Corps gel', desc: 'La neige ne t’use pas ; la grêle peut geler et frappe plus fort les ennemis affectés' }] },
+        'Recharge −8s',
+        '+3 dégâts',
+        { fork: [{ name: 'Grosse grêle', desc: '+4 dégâts ; les ennemis vaincus éclatent' }, { name: 'Tempête de glace', desc: '+40% de zone ; plus fort contre élites et boss' }] },
+        '+1 grêlon et +2 dégâts',
       ],
     },
     swordsDance: {

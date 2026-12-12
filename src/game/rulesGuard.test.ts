@@ -149,6 +149,27 @@ const SCENARIOS = {
     },
   },
   /**
+   * Sandstorm's and Snow's called skies (`shopTmMoves2.ts`): one called
+   * over the other and both over the run's sky, their rocks and hail (Ice
+   * Body's freeze), their wear (Sand Veil spares the player) and the
+   * world's attacks in both.
+   */
+  skyTms: {
+    start: { ...START, starter: 'pichu' },
+    seconds: 25,
+    stage: (g) => {
+      g.time = 150
+      g.nextEvent = 99
+      g.player.revives = 2
+      gainXp(g, 1200)
+      g.player.moves.push(
+        { id: 'sandstorm', level: 5, cooldown: 0.2, path: withBranch(0, 4, 1) },
+        { id: 'snow', level: 4, cooldown: 12, path: withBranch(0, 4, 1) },
+      )
+      g.worldHazards.charge = 0.95
+    },
+  },
+  /**
    * Evolution items as keys (`evoGate.ts`): Scyther levelled past its
    * evolution with no item waits in its form, an Everstone's 15% stronger,
    * while a wave boss falls next to it and rolls its item drop; a Metal Coat
@@ -431,7 +452,8 @@ const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
     evoGate: '1487·53·24·4a84d98b',
     porygonGate: '2074·69·37·20b15cfb',
     sketch: '1210·20·4·d4ffa023',
-    legend: '1487·97·14·f773046a',
+    legend: '1487·102·14·d58dd82f',
+    skyTms: '1792·52·17·6dadd142',
     waveLegend: '1998·16·17·c7c9f3dd',
     cave: '2188·17·12·c8bd7e7e',
     hideout: '2633·73·16·cbca0c6f',
@@ -554,6 +576,8 @@ describe(`the simulation under RULES_VERSION ${RULES_VERSION}`, () => {
     expect(bag.live.events.some((e) => e.kind === 'maxRevive')).toBe(true)
     expect(shopTms2.live.weather.held).not.toBeNull()
     expect(shopTms2.live.player.moves.find((m) => m.id === 'swordsDance')?.stacks).toBeGreaterThan(1)
+    // The snow called first, the sand over it: the run's own sky (the sun) still waits for both.
+    expect([endings.skyTms.live.weather.id, endings.skyTms.live.weather.held?.id]).toEqual(['sand', 'sun'])
     expect([evoGate.live.player.stage, evoGate.live.player.evoFound.length, evoGate.live.player.evoHeld]).toEqual([1, 1, false])
     expect([porygonGate.live.player.stage, porygonGate.live.player.evoFound.slice().sort(), porygonGate.live.player.evoHeld]).toEqual([2, ['dubiousDisc', 'upgrade'], false])
     expect(sketch.live.player.moves.find((m) => m.id === 'sketch')?.sketch).toBeDefined()

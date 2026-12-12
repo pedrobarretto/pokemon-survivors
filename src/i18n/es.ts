@@ -3693,7 +3693,7 @@ export const es: Messages = {
       ],
     },
     thunder: {
-      description: 'Caen rayos sobre enemigos al azar en la pantalla. Pueden paralizar.',
+      description: 'Caen rayos sobre enemigos al azar en la pantalla. Pueden paralizar. Con lluvia, sus rayos hacen 30% más de daño.',
       upgrades: [
         '+1 rayo',
         '+8 de daño',
@@ -4524,7 +4524,7 @@ export const es: Messages = {
       ],
     },
     wildboltStorm: {
-      description: 'Una nube de tormenta descarga rayos por toda la pantalla, y cada rayo se ramifica hacia dos enemigos cercanos. Puede paralizar.',
+      description: 'Una nube de tormenta descarga rayos por toda la pantalla, y cada rayo se ramifica hacia dos enemigos cercanos. Puede paralizar. Con lluvia, sus rayos hacen 30% más de daño.',
       upgrades: [
         '+2 rayos',
         '+10 de daño',
@@ -4542,7 +4542,7 @@ export const es: Messages = {
       ],
     },
     hurricane: {
-      description: 'Tornados giran a tu alrededor, atrayendo a los enemigos cercanos y lanzándolos lejos.',
+      description: 'Tornados giran a tu alrededor, atrayendo a los enemigos cercanos y lanzándolos lejos. Con lluvia, sus tornados hacen 30% más de daño.',
       upgrades: [
         '+5 de daño',
         '+1 tornado',
@@ -5130,6 +5130,30 @@ export const es: Messages = {
         '+3 de daño',
         { fork: [{ name: 'Rayo solar', desc: '+4 de daño; más fuerte contra élites y jefes' }, { name: 'Destello', desc: '+40% de área; los que caen explotan' }] },
         '+1 rayo y +2 de daño',
+      ],
+    },
+    sandstorm: {
+      description: 'Llamas a una tormenta de arena por 40s, por encima del clima de la partida, que vuelve después. Mientras dura, caen piedras sobre los enemigos a tu alrededor, la arena desgasta a quien no es de Roca, Tierra o Acero (a ti también) y los ataques del mundo se vuelven Rock Slide.',
+      upgrades: [
+        '+2 de daño',
+        'La tormenta dura +5s',
+        { fork: [{ name: 'Tormenta larga', desc: 'La tormenta dura +15s y +1 piedra; el golpe salta a los vecinos' }, { name: 'Velo arena', desc: 'La arena no te desgasta; las piedras te curan con parte del daño' }] },
+        'Recarga 8s más rápida',
+        '+3 de daño',
+        { fork: [{ name: 'Piedra afilada', desc: '+4 de daño; más fuerte contra élites y jefes' }, { name: 'Avalancha', desc: '+40% de área; los que caen explotan' }] },
+        '+1 piedra y +2 de daño',
+      ],
+    },
+    snow: {
+      description: 'Llamas a la nieve por 40s, por encima del clima de la partida, que vuelve después. Mientras dura, cae granizo sobre los enemigos a tu alrededor, el frío desgasta a quien no es de Hielo (a ti también) y los ataques del mundo se vuelven granizo.',
+      upgrades: [
+        '+2 de daño',
+        'La nieve dura +5s',
+        { fork: [{ name: 'Invierno largo', desc: 'La nieve dura +15s y +1 piedra de granizo; el granizo deja en el suelo un hielo que hiere' }, { name: 'Gélido', desc: 'La nieve no te desgasta; el granizo puede congelar y pega más a quien tiene un estado' }] },
+        'Recarga 8s más rápida',
+        '+3 de daño',
+        { fork: [{ name: 'Granizo pesado', desc: '+4 de daño; los que caen explotan' }, { name: 'Tormenta de hielo', desc: '+40% de área; más fuerte contra élites y jefes' }] },
+        '+1 piedra de granizo y +2 de daño',
       ],
     },
     swordsDance: {

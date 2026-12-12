@@ -1,5 +1,6 @@
 import type { WeatherId } from './biomes'
 import type { PokeType } from './types'
+import type { DamageSource } from '../game/types'
 
 export type WeatherDef = {
   /** Damage multiplier by attacking type, for the player's moves and enemy attacks alike. */
@@ -34,3 +35,15 @@ export const WEATHER: Readonly<Record<WeatherId, WeatherDef>> = {
  * without ever finishing a run on its own.
  */
 export const WEATHER_CHIP = { every: 2.5, enemy: 0.04, boss: 0.005, player: 0.012, playerFloor: 0.3 } as const
+
+/**
+ * Moves the weather favors on their own, past their type's boost: Thunder
+ * and Hurricane, which never miss in the rain in the handheld games, hit
+ * ×1.3 in it here, Thunder's evolution (Wildbolt Storm) too. Gust, which
+ * evolves into Hurricane, and the specials of the same name don't. The
+ * player's moves only (`playerWeatherBoost`), cut like the type's boost by a
+ * legendary's domain.
+ */
+export const WEATHER_MOVES: Readonly<Partial<Record<WeatherId, Readonly<Partial<Record<DamageSource, number>>>>>> = {
+  rain: { thunder: 1.3, wildboltStorm: 1.3, hurricane: 1.3 },
+}

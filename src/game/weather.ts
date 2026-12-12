@@ -1,14 +1,16 @@
 import { range, weightedPick, type Rng } from '../engine/rng'
 import { BIOMES, FIRST_WEATHER, WEATHER_IDS, WEATHER_SPELL, type BiomeId, type WeatherId } from '../data/biomes'
 import type { PokeType } from '../data/types'
-import { WEATHER, WEATHER_CHIP } from '../data/weather'
+import { WEATHER, WEATHER_CHIP, WEATHER_MOVES } from '../data/weather'
 import { domainOf } from '../data/domains'
 import type { HazardVisual } from '../data/bosses'
 import { abilityImmune } from './abilities'
 import { playerForm } from './branch'
 import { killEnemy } from './combat'
+import { took } from './kitRules'
 import { burst, floatText } from './effects'
-import type { Game } from './types'
+import type { DamageSource, Game, OwnedMove } from './types'
+import type { MoveId } from './moves'
 import { roomOf } from './room'
 import { anchorPlayer } from './players'
 import * as dm from '../engine/dmath'
@@ -26,9 +28,13 @@ export const createWeather = (): WeatherState => ({ id: 'clear', prev: 'clear', 
 /** Damage multiplier the weather gives an attack of one type (1 when it doesn't care). */
 export const weatherBoost = (weather: WeatherId, type: PokeType) => WEATHER[weather].power?.[type] ?? 1
 
-/** The weather's edge on the player's attacks: whole, or the share a legendary's domain leaves it (`LegendDomain.weatherShare`). */
-export const playerWeatherBoost = (g: Game, type: PokeType) => {
-  const boost = weatherBoost(weatherHere(g), type)
+/** Damage multiplier the weather gives one move on its own (`WEATHER_MOVES`: Thunder and Hurricane in the rain), 1 for the rest. */
+export const weatherMoveBoost = (weather: WeatherId, move: DamageSource) => WEATHER_MOVES[weather]?.[move] ?? 1
+
+/** The weather's edge on the player's attacks (the type's and the move's own): whole, or the share a legendary's domain leaves it (`LegendDomain.weatherShare`). */
+export const playerWeatherBoost = (g: Game, type: PokeType, move: DamageSource) => {
+  const here = weatherHere(g)
+  const boost = weatherBoost(here, type) * weatherMoveBoost(here, move)
   const legend = g.rift.arena?.domain?.legend
   const share = (legend && domainOf(legend)?.weatherShare) ?? 1
   return 1 + (boost - 1) * share
@@ -143,10 +149,19 @@ export const callWeather = (g: Game, id: WeatherId, seconds: number) => {
   return true
 }
 
+/** The TM whose Lv 4 second branch spares its owner a weather's wear: Sandstorm's Sand Veil, Snow's Ice Body (`shopTmMoves2.ts`). */
+const SHELTERS: Partial<Record<WeatherId, MoveId>> = { sand: 'sandstorm', snow: 'snow' }
+
+/** Whether the player's moves spare them `weather`'s wear (`SHELTERS`), called or rolled. */
+export const shelteredFrom = (moves: readonly OwnedMove[], weather: WeatherId) => {
+  const id = SHELTERS[weather]
+  return id !== undefined && moves.some((m) => m.id === id && took(m, 4, 1))
+}
+
 /** The weather's wear on the acting player, unless they're immune; it never takes them under `WEATHER_CHIP.playerFloor`. */
 const chipPlayer = (g: Game, color: string) => {
   const p = g.player
-  if (!weatherChips(g.weather.id, playerForm(g).types) || abilityImmune(g, 'chip')) return
+  if (!weatherChips(g.weather.id, playerForm(g).types) || abilityImmune(g, 'chip') || shelteredFrom(p.moves, g.weather.id)) return
   const floor = p.stats.maxHp * WEATHER_CHIP.playerFloor
   const dmg = Math.min(dm.round(p.stats.maxHp * WEATHER_CHIP.player) || 1, Math.floor(p.hp - floor))
   if (dmg > 0) {
