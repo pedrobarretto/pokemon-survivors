@@ -1,92 +1,42 @@
-import { API_URL } from './account'
+import { createGoalFeed } from './communityFeed'
 import { HALLOWEEN } from './data/halloween'
 import { candyGoalAt, parseCandyGoal, setCommunityOpen, type CandyGoal } from './game/communityGoal'
 import { brasiliaDay } from './game/day'
-import { timeoutSignal } from './net/timeout'
 import { today } from './ui/save'
 
 /**
- * Meta da comunidade on the device (`game/communityGoal.ts`): asks the API
- * for the candies counted (`GET /candy-goal`) in the background, never
- * blocking play (guests too, it's public), from the night's first day until
- * the goal is reached. Once it is, Mega Darkrai opens and stays open on this
- * device (`STORAGE`), offline too. Dev builds can fake the count
- * (`ps.candyGoal`).
+ * The Noite das Bruxas' Meta da comunidade on the device
+ * (`game/communityGoal.ts`): asks the API for the candies counted
+ * (`GET /candy-goal`) in the background (`createGoalFeed`), from the night's
+ * first day until the goal is reached. Once it is, Mega Darkrai opens and
+ * stays open on this device (`ps:candyGoal`), offline too. Dev builds can
+ * fake the count (`ps.candyGoal`).
  */
 
-/** Asking again sooner than this (ms) reuses the last answer (the API caches its sum 2 min). */
-const REFRESH_MS = 120_000
-
-const TIMEOUT_MS = 12_000
-
-/** The last answer kept on the device, so the bar shows at once and a reached goal stays reached. */
-const STORAGE = 'ps:candyGoal'
-
-const stored = (): CandyGoal | null => {
-  try {
-    return parseCandyGoal(JSON.parse(localStorage.getItem(STORAGE) ?? 'null'))
-  } catch {
-    return null
-  }
-}
-
-let goal: CandyGoal | null = null
-let lastAsk = -Infinity
-let asking: Promise<CandyGoal | null> | null = null
 /** Dev override of the candies counted. */
 let fake: number | null = null
-const listeners = new Set<(goal: CandyGoal | null) => void>()
+
+const feed = createGoalFeed<CandyGoal>({
+  path: '/candy-goal',
+  storage: 'ps:candyGoal',
+  parse: parseCandyGoal,
+  // Anything to ask: the night begun, and the goal not reached yet.
+  worth: (kept) => brasiliaDay(today()) >= HALLOWEEN.from && kept?.reached !== true,
+  shown: (kept) => (fake !== null ? candyGoalAt(fake) : kept),
+  changed: (goal) => setCommunityOpen(goal?.reached === true),
+})
 
 /** The goal as it stands (the dev count replacing the API's), or null before any answer. */
-export const candyGoal = (): CandyGoal | null => (fake !== null ? candyGoalAt(fake) : goal)
+export const candyGoal = feed.get
 
 /** Calls `fn` whenever the goal's state changes. Returns the unsubscribe. */
-export const onCandyGoal = (fn: (goal: CandyGoal | null) => void) => {
-  listeners.add(fn)
-  return () => void listeners.delete(fn)
-}
+export const onCandyGoal = feed.on
 
-const changed = () => {
-  const now = candyGoal()
-  setCommunityOpen(now?.reached === true)
-  listeners.forEach((fn) => fn(now))
-}
-
-/** Whether there's anything to ask: an API, the night begun, and the goal not reached yet. */
-const worthAsking = () => Boolean(API_URL) && brasiliaDay(today()) >= HALLOWEEN.from && goal?.reached !== true
-
-/** Asks the API for the goal (`GET /candy-goal`), at most once per `REFRESH_MS` unless `force`. Never throws. */
-export const loadCandyGoal = (force = false): Promise<CandyGoal | null> => {
-  if (!worthAsking()) return Promise.resolve(candyGoal())
-  if (asking) return asking
-  if (!force && performance.now() - lastAsk < REFRESH_MS) return Promise.resolve(candyGoal())
-  lastAsk = performance.now()
-  asking = (async () => {
-    try {
-      const res = await fetch(`${API_URL}/candy-goal`, { signal: timeoutSignal(TIMEOUT_MS) })
-      const next = res.ok ? parseCandyGoal(await res.json()) : null
-      if (next) {
-        goal = next
-        localStorage.setItem(STORAGE, JSON.stringify(next))
-        changed()
-      }
-    } catch (err) {
-      console.warn('candy goal failed', err)
-    } finally {
-      asking = null
-    }
-    return candyGoal()
-  })()
-  return asking
-}
+/** Asks the API for the goal (`GET /candy-goal`), at most once per 2 min unless `force`. Never throws. */
+export const loadCandyGoal = feed.load
 
 /** Boot: the last answer kept on the device opens Mega Darkrai at once; the first ask goes out once the game has loaded, and coming back to the game asks again. */
-export const startCandyGoal = () => {
-  goal = stored()
-  setCommunityOpen(goal?.reached === true)
-  setTimeout(() => void loadCandyGoal(), 5000)
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void loadCandyGoal())
-}
+export const startCandyGoal = feed.start
 
 /**
  * Dev: `ps.candyGoal()` prints the goal, `ps.candyGoal(14_990_000)` fakes the
@@ -96,13 +46,10 @@ export const startCandyGoal = () => {
  */
 export const devCandyGoal = (arg?: number | null | 'fetch' | 'reset') => {
   if (arg === 'fetch') return loadCandyGoal(true)
-  if (arg === 'reset') {
-    localStorage.removeItem(STORAGE)
-    goal = null
-    changed()
-  } else if (arg !== undefined) {
+  if (arg === 'reset') feed.forget()
+  else if (arg !== undefined) {
     fake = arg
-    changed()
+    feed.notify()
   }
   return candyGoal()
 }

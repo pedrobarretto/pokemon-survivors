@@ -7,14 +7,17 @@
  * starts back at 4 (a quarter note).
  *
  * - Notes: `C5`, `F#4`, `Bb3` (C4 is middle C).
- * - Drums: `k` kick, `s` snare, `h` closed hat, `o` open hat.
+ * - Drums: `k` kick, `s` snare, `h` closed hat, `o` open hat, `j` sleigh bells.
  * - `r` is a rest, `-` ties onto the previous note (also across bars).
+ *
+ * A bar is 16 sixteenths unless the score says otherwise (`Score.bar`: 12 for
+ * a waltz or a carol in 3/4).
  */
 import * as dm from './dmath'
 
 export const STEPS_PER_BAR = 16
 
-export const DRUMS = ['k', 's', 'h', 'o'] as const
+export const DRUMS = ['k', 's', 'h', 'o', 'j'] as const
 export type Drum = (typeof DRUMS)[number]
 
 export type Note = { at: number; len: number; sym: string }
@@ -58,9 +61,18 @@ export type Voice = (typeof VOICES)[number]
 /** Pulse width of a square channel: 0.125 is thin and nasal, 0.5 is a hollow square. */
 export type Duty = 0.125 | 0.25 | 0.5
 
-/** One looping theme: lead and harmony are pulse channels, bass a triangle, drums noise. */
+/**
+ * One looping theme: lead and harmony are pulse channels, bass a triangle,
+ * drums noise. `bells` is an optional fifth voice, a struck bell that rings
+ * out on its own (a celesta, a music box). `bar`: sixteenths per bar, 16
+ * unless given (12 is 3/4).
+ */
 export type Score = {
   bpm: number
   duty: { lead: Duty; harmony: Duty }
-  tracks: Record<Voice, readonly string[]>
+  bar?: number
+  tracks: Record<Voice, readonly string[]> & { readonly bells?: readonly string[] }
 }
+
+/** Every track a score has, the bells last when it has them. */
+export const voicesOf = (score: Score): readonly (Voice | 'bells')[] => (score.tracks.bells ? [...VOICES, 'bells'] : VOICES)

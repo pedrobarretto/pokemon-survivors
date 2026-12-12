@@ -18,6 +18,8 @@ import { coinDrops } from './meta'
 import { modKill } from './mods'
 import { awardEgg, dropCoins, dropPickup, dropXp } from './pickups'
 import { bustDisguise, faintCandies, nightBossDown } from './halloween'
+import { faintPresents } from './christmasRun'
+import { winterBossDown } from './winterBosses'
 import { faintNuts } from './hexNuts'
 import { trialHit } from './towerTrial'
 import { applyStatus, breakOnHit, hitTakenMult, STATUS_RULES, type StatusKind } from './status'
@@ -43,6 +45,8 @@ import { lootSpot } from './terrain'
 import { knockOut, strikeAvatar, tickAvatar, wildDown } from './versusCombat'
 import { seasonKitBlocks, seasonKitHolds, seasonKitHurt, seasonKitKill } from './seasonOneKitSystem'
 import { kitBBlocks, kitBHurt, kitBKill } from './gaKitBSystem'
+import { winterKitBHurt } from './winterKitBSystem'
+import { winterKitABlocks, winterKitAKill } from './winterKitASystem'
 import { kitMAHit } from './gaKitMASystem'
 import { kitSCHurt, kitSCKill } from './scKitSystem'
 import { kitHHurt, kitHKill } from './gaHookSystem'
@@ -244,6 +248,7 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
   gaKitAKill(g, e)
   rocketKitKill(g, e)
   kitHKill(g)
+  winterKitAKill(g, source)
   const big = e.boss || e.shiny
   burst(g, e.x, e.y - e.radius, { colors: ['#ffffff', '#f8f8c8', '#c8d8f8'], count: big ? 60 : 8, speed: big ? 160 : 70, ttl: 0.45 })
   g.events.push({ kind: 'kill', boss: e.boss })
@@ -262,6 +267,7 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
   if (e.weight > 1) g.player.record.folded += e.weight - 1
   dropCoins(g, e.x, e.y, coinDrops(g.rng, e, g.endless !== null))
   faintCandies(g, e, odds)
+  faintPresents(g, e, odds)
   faintNuts(g, e)
   if (e.shiny) dropPickup(g, e.x + 6, e.y, 'pokeball')
   if (e.alpha) {
@@ -276,6 +282,7 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
       g.events.push({ kind: 'legendBeaten', legend: e.kind, shiny: e.shiny })
     }
     nightBossDown(g, e)
+    winterBossDown(g, e)
     // The loot lands where a player can walk to it, not over the water or the hole the boss flew over (`lootSpot`).
     const at = lootSpot(g, e.x, e.y)
     // A choice of two Tera Shards for each player (`tera.ts`); a raid pays its own type's (`teraRaid.ts`).
@@ -328,6 +335,7 @@ export const hurtPlayer = (
   if (g.coop !== null && !inPlay(p)) return
   if (p.guard) return guardHit(g, p.guard, from)
   if (seasonKitBlocks(g) || kitBBlocks(g)) return
+  if (winterKitABlocks(g)) return
   if (from && blinded(g, from)) return
   const taken = abilityTakes(g, amount, types, hit, from)
   if (taken === null) return
@@ -355,6 +363,7 @@ export const hurtPlayer = (
   kitSCHurt(g)
   gaKitAHurt(g)
   kitHHurt(g, from)
+  winterKitBHurt(g, from)
   // A small shove keeps the player from being body-blocked into a death spiral.
   if (from) {
     const away = dirTo(from.x, from.y, p.x, p.y)

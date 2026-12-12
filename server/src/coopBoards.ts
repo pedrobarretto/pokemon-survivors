@@ -27,7 +27,8 @@ import type { Fragment } from 'postgres'
 import type { Sql } from './db'
 import { creditRun } from './gems'
 import { runEarnsGems } from '../../src/game/gems'
-import { badgeOf, type SupporterRow } from './ranking'
+import { snowSeal } from './christmasSupport'
+import { badgeOf, sealOf, type SealRow, type SupporterRow } from './ranking'
 
 /**
  * The co-op boards (Duplas, Trios, Squads) and the Desafio co-op do dia's:
@@ -120,11 +121,11 @@ export type CoopBoardQuery = { mode: RunMode; size: TeamSize; difficulty: Diffic
 
 type RankedRow = { id: string; difficulty: Difficulty; survived: number; outcome: CoopOutcome; ended_at: Date; mine: boolean; rank: number; total: number }
 
-type MemberRow = SupporterRow & { run_id: string; starter: PlayableId; stage: number; branch: BranchId | null; shiny: boolean; handle: string; name: string | null }
+type MemberRow = SupporterRow & SealRow & { run_id: string; starter: PlayableId; stage: number; branch: BranchId | null; shiny: boolean; handle: string; name: string | null }
 
 const toMember = (r: MemberRow): CoopMember => {
   const { supporter, og } = badgeOf(r)
-  return { handle: r.handle, name: r.name ?? r.handle, starter: r.starter, stage: r.stage, branch: r.branch, shiny: r.shiny, supporter, og }
+  return { handle: r.handle, name: r.name ?? r.handle, starter: r.starter, stage: r.stage, branch: r.branch, shiny: r.shiny, supporter, og, snow: sealOf(r) }
 }
 
 export const coopBoardStore = (sql: Sql) => {
@@ -158,7 +159,7 @@ export const coopBoardStore = (sql: Sql) => {
     const ids = rows.map((r) => r.id)
     const members = ids.length
       ? await sql<MemberRow[]>`
-          select m.run_id, m.starter, m.stage, m.branch, m.shiny, u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since
+          select m.run_id, m.starter, m.stage, m.branch, m.shiny, u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since, ${snowSeal(sql)} as snow
           from coop_run_members m join users u on u.id = m.user_id
           where m.run_id = any(${ids}::uuid[])
           order by m.run_id, m.slot`

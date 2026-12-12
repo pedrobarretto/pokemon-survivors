@@ -1,4 +1,5 @@
 import { FURNITURE, FURNITURE_IDS, footprint, type FurnitureCounts, type FurnitureId } from '../data/furniture'
+import { soldOn } from '../data/furnitureDef'
 import { LEGEND_IDS, type LegendId } from '../data/legends'
 import { BASE_GRID, type Point } from '../data/realmMap'
 import { DOOR, checkLayout, walksInto, type BaseLayout, type Placed } from '../data/secretBases'
@@ -19,8 +20,8 @@ export const dollLegend = (id: FurnitureId): LegendId | null => {
   return LEGEND_IDS.find((l) => l === legend) ?? null
 }
 
-/** What Bibarel's carpentry has on its shelves on `day` (Brasília): every piece with a price, a dated one from its day on. */
-export const onSale = (day: DayKey): FurnitureId[] => FURNITURE_IDS.filter((id) => FURNITURE[id].price !== null && (FURNITURE[id].from ?? '') <= day)
+/** What Bibarel's carpentry has on its shelves on `day` (Brasília): every piece with a price, a dated one from its day on (through its last, for an event's). */
+export const onSale = (day: DayKey): FurnitureId[] => FURNITURE_IDS.filter((id) => FURNITURE[id].price !== null && soldOn(FURNITURE[id], day))
 
 /** How many of each piece a layout uses (its wallpaper and flooring included). */
 export const placedCounts = (layout: BaseLayout): Map<FurnitureId, number> => {

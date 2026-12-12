@@ -2,6 +2,7 @@ import { ENEMIES, type EnemyId } from '../../src/data/enemies'
 import { HATCHLINGS, PLAYABLE } from '../../src/data/hatchlings'
 import { formatTime } from '../../src/engine/math'
 import { dailyChallenge, type Challenge } from '../../src/game/challenge'
+import { testDriveOf } from '../../src/game/christmasChallenge'
 import type { DayKey } from '../../src/game/day'
 import { DISCORD_GIFT } from '../../src/game/gifts'
 import type { Difficulty } from '../../src/game/difficulty'
@@ -130,9 +131,10 @@ export const patchMessage = (update: ChangelogUpdate, roleId: string | null): Ou
 
 /* ---------------- Daily posts ---------------- */
 
-/** The day's Desafio do dia, posted when the day starts. */
+/** The day's Desafio do dia, posted when the day starts; on one of Natal 2026's days it says the Pokémon is a test drive (`testDriveOf`), since most players don't have it. */
 export const challengeMessage = (c: Challenge, roleId: string | null): OutgoingMessage => {
   const pokemon = PLAYABLE[c.starter]
+  const testDrive = testDriveOf(c.day) !== null
   return {
     ...ping(roleId, "today's Daily Challenge is live!"),
     embeds: [
@@ -141,6 +143,7 @@ export const challengeMessage = (c: Challenge, roleId: string | null): OutgoingM
         url: PLAY_URL,
         description: [
           `**${pokemon.name}** on **${DIFFICULTY_NAMES[c.difficulty]}**, with the ${ENEMIES[c.outbreak].name} outbreak.`,
+          ...(testDrive ? ['🎁 Christmas test drive: everyone plays it today, whether they have it or not.'] : []),
           'Same map for everyone and one official try. Post your time here!',
         ].join('\n'),
         color: GOLD,

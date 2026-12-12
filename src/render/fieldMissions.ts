@@ -9,6 +9,7 @@ import { drawPokemon, loadedSprites } from './sprites'
 import { dashedRing } from './strokes'
 import { HURT_TINT } from './flashes'
 import { localPlayer } from '../game/players'
+import { chimneyMark, drawChimneys, drawSled, sledMark } from './christmasMissions'
 
 /**
  * Field missions on the ground (the nest and its egg, the lost Poké Balls,
@@ -110,10 +111,12 @@ const drawEscort = (ctx: Ctx, g: Game, ev: MapEventOf<'escort'>, t: number, calm
 
 /** Draws a field mission's ground layer. `calm` (Flashes: reduced) tints a hurt Togepi instead of flashing it white. */
 export const drawFieldMission = (ctx: Ctx, g: Game, ev: MissionEvent, t: number, calm: boolean) => {
+  // A Christmas run shows two of them its own way (`render/christmasMissions.ts`): chimneys, and a stuck sled.
+  const natal = g.christmas !== null
   switch (ev.kind) {
     case 'defense': return drawDefense(ctx, g, ev, t)
-    case 'collect': return drawCollect(ctx, ev, t)
-    case 'escort': return drawEscort(ctx, g, ev, t, calm)
+    case 'collect': return natal ? drawChimneys(ctx, ev, t) : drawCollect(ctx, ev, t)
+    case 'escort': return natal ? drawSled(ctx, g, ev, t, calm) : drawEscort(ctx, g, ev, t, calm)
   }
 }
 
@@ -136,5 +139,6 @@ export const missionSpot = (g: Game, ev: MissionEvent): Vec => {
   return ev
 }
 
-/** Icon in a mission's arrow. */
-export const missionIcon = (kind: FieldMissionKind): PixelSprite => (kind === 'defense' ? ART().egg : kind === 'collect' ? PICKUPS.pokeball() : ART().heart)
+/** Icon in a mission's arrow; `natal`: as a Christmas run shows the collect and the escort (a chimney, a sled). */
+export const missionIcon = (kind: FieldMissionKind, natal = false): PixelSprite =>
+  kind === 'defense' ? ART().egg : kind === 'collect' ? (natal ? chimneyMark() : PICKUPS.pokeball()) : natal ? sledMark() : ART().heart

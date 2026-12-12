@@ -3,6 +3,7 @@ import { ENEMIES } from './enemies'
 import { PLAYABLE } from './hatchlings'
 import { FESTIVAL_LEGENDS } from './legends'
 import { PATH_FORMS } from './legendPaths'
+import { SECRET_ENEMIES } from './winterBosses'
 
 /** The Pokémon of the map event that flees with coins (`game/mapEvents.ts`), also listed in `scripts/dex.mjs` (CRITTERS). */
 export const MEOWTH_DEX = 52
@@ -21,5 +22,8 @@ export const OWNABLE_SPECIES: ReadonlySet<number> = new Set([
   ...Object.values(PATH_FORMS).flatMap((f): number[] => ('dex' in f ? [f.dex] : [])),
 ])
 
+/** The enemies the Pokédex lists: all but the secret ones (`SECRET_ENEMIES`: Natal 2026's Christmas Night guest, a surprise until it shows up). */
+export const LISTED_ENEMIES = (Object.keys(ENEMIES) as (keyof typeof ENEMIES)[]).filter((id) => !SECRET_ENEMIES.includes(id))
+
 /** Every species the save may hold, by national dex number: the ones the in-game Pokédex lists (`gameDex` in `site/pokedex.ts`). Gift-only companions aren't here. */
-export const GAME_SPECIES: ReadonlySet<number> = new Set([...OWNABLE_SPECIES, ...Object.values(ENEMIES).map((e) => e.dex), MEOWTH_DEX])
+export const GAME_SPECIES: ReadonlySet<number> = new Set([...OWNABLE_SPECIES, ...LISTED_ENEMIES.map((id) => ENEMIES[id].dex), MEOWTH_DEX])

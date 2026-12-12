@@ -19,6 +19,7 @@ import { timeoutSignal } from './net/timeout'
 import { TEAM_SIZE_KEYS, type CoopBoard, type CoopBoardEntry, type CoopChallengeBoard, type TeamSize } from './game/coopBoard'
 import { fakeCoopBoard, fakeCoopChallengeBoard } from './coopBoardFakes'
 import { fakeEra1Board, fakeEra1CoopBoard } from './era1Fakes'
+import { fakeSnowBoard } from './natalSupportFakes'
 
 /**
  * Ranked runs and the public side of accounts (boards, profiles, follows),
@@ -297,8 +298,8 @@ const heldFor = (t: Ticket) => Math.max(Date.now() - t.dealt.wall, performance.n
 /** What a ticket tells its run: its seed, plus its day (outbreak, haunting and the Ultra Beast of the week) while it holds. */
 const planOf = (t: Ticket): TicketPlan =>
   heldFor(t) < DAY_HOLD_MS
-    ? { seed: t.seed, outbreak: t.outbreak, halloween: t.halloween, ultra: t.ultra }
-    : { seed: t.seed, outbreak: null, halloween: null, ultra: null }
+    ? { seed: t.seed, outbreak: t.outbreak, halloween: t.halloween, ultra: t.ultra, christmas: t.christmas }
+    : { seed: t.seed, outbreak: null, halloween: null, ultra: null, christmas: null }
 
 /**
  * A ticket held longer than this is asked for again when the menus prefetch:
@@ -308,8 +309,11 @@ const planOf = (t: Ticket): TicketPlan =>
  */
 const FRESH_MS = 2 * 60 * 1000
 
-/** What a ticket in hand tells the next run: its seed, outbreak, haunting and Ultra Beast of the week (null: the game's own). */
-export type TicketPlan = { seed: number | null; outbreak: EnemyId | null; halloween: boolean | null; ultra: UltraBeast | null }
+/**
+ * What a ticket in hand tells the next run: its seed, outbreak, haunting and Ultra Beast of the week (null: the game's own),
+ * and Natal's Christmas run by the API's clock: its day, false outside the event, null from an API that doesn't say.
+ */
+export type TicketPlan = { seed: number | null; outbreak: EnemyId | null; halloween: boolean | null; ultra: UltraBeast | null; christmas: DayKey | false | null }
 
 type TicketKind = 'regular' | 'challenge'
 
@@ -344,9 +348,10 @@ const requestTicket = async (userId: string, day: DayKey | null): Promise<Ticket
   const outbreak = isOutbreakSpecies(body.outbreak) ? body.outbreak : null
   const halloween = typeof body.halloween === 'boolean' ? body.halloween : null
   const ultra = isUltraBeast(body.ultra) ? body.ultra : null
+  const christmas = isDayKey(body.christmas) ? body.christmas : body.christmas === false ? false : null
   // An API older than this answers no `rules`.
   if (typeof body.rules === 'number' && body.rules > RULES_VERSION) rulesBehind()
-  return { userId, day, token: body.token, seed, outbreak, halloween, ultra, dealt: { wall: Date.now(), mono: performance.now() } }
+  return { userId, day, token: body.token, seed, outbreak, halloween, ultra, christmas, dealt: { wall: Date.now(), mono: performance.now() } }
 }
 
 /** The first wait before asking again for a ticket that didn't come, doubled on each miss up to `ASK_RETRY_MAX_MS`. */
@@ -527,7 +532,7 @@ export const startRanked = async (challenge: DayKey | null = null, slow: (skip: 
   }
   stopAsking()
   const ticket = held[kind]
-  if (!fits(ticket, challenge)) return { seed: null, outbreak: null, halloween: null, ultra: null, ranked: unranked }
+  if (!fits(ticket, challenge)) return { seed: null, outbreak: null, halloween: null, ultra: null, christmas: null, ranked: unranked }
   held[kind] = null
   const { token } = ticket
   // 409: another tab or device got a newer token since, so this one can't report.
@@ -603,6 +608,7 @@ const knownProfile = (p: PublicProfile): PublicProfile => ({
 /** A board, or null when the API can't be reached. Friends boards need an account. */
 export const fetchBoard = async (f: BoardFilter): Promise<Board | null> => {
   if (era1Faked !== null && f.period === 'era1') return fakeEra1Board(f.mode, era1Faked)
+  if (snowFaked && f.period !== 'era1') return fakeSnowBoard(f.mode)
   const params = new URLSearchParams({ period: f.period, ...(f.mode === 'legend' ? { mode: f.mode } : {}), ...(f.starter ? { starter: f.starter } : {}), ...(f.friends ? { friends: '1' } : {}) })
   const { body } = await read(`/boards/${f.difficulty}?${params}`, await sessionToken())
   // Our own API: a quick look at the shape is enough, past the Pokémon the screens draw.
@@ -620,6 +626,13 @@ let era1Faked: number | null = null
 
 export const fakeEra1Boards = (field: number | null) => {
   era1Faked = field
+}
+
+/** Dev: the live boards answer a made-up one whose supporters wear Natal 2026's snowflake seal (`natalSupportFakes.ts`, `ps.snow('board')`). */
+let snowFaked = false
+
+export const fakeSnowBoards = (on: boolean) => {
+  snowFaked = on
 }
 
 /* ---------------- Co-op boards ---------------- */

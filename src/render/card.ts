@@ -319,7 +319,7 @@ const blit = (ctx: CanvasRenderingContext2D, sprite: PixelSprite, cx: number, cy
 
 type Size = { w: number; h: number }
 
-/** Sky in bands, dithered where they meet, with a deterministic sprinkle of stars. */
+/** Sky in bands, dithered where they meet, with a deterministic sprinkle of stars (and of wind streaks, for a sky with `gusts`). */
 const drawBackground = (ctx: CanvasRenderingContext2D, bg: CardBackground, { w, h }: Size = CARD) => {
   const band = Math.ceil(h / bg.sky.length)
   bg.sky.forEach((color, i) => rect(ctx, 0, i * band, w, band, color))
@@ -347,6 +347,16 @@ const drawBackground = (ctx: CanvasRenderingContext2D, bg: CardBackground, { w, 
       rect(ctx, x - 1, y, 3, 1, color)
       rect(ctx, x, y - 1, 1, 3, color)
     } else rect(ctx, x, y, 1, 1, color)
+  }
+  // A blizzard's wind: short streaks of snow driven down and to the right, a pixel lower every third one.
+  const gusts = bg.gusts
+  if (!gusts) return
+  for (let i = Math.round((gusts.count * w * h) / (CARD.w * CARD.h)); i > 0; i--) {
+    const x = Math.floor(rand() * w)
+    const y = Math.floor(rand() * h)
+    const color = gusts.colors[Math.floor(rand() * gusts.colors.length)]!
+    const length = 5 + Math.floor(rand() * 9)
+    for (let k = 0; k < length; k++) rect(ctx, x + k, y + Math.floor(k / 3), 1, 1, color)
   }
 }
 

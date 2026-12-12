@@ -6,7 +6,9 @@ import { nextCharge, SUPPORTER_TIERS, type SupporterTier } from '../game/support
 import { formatNumber, locale, LOCALES, t } from '../i18n'
 import { gemIconUrl } from '../render/gemArt'
 import { knownStatus, linkPatreon } from '../supporters'
+import { snowSealIcon } from '../render/natalSupportArt'
 import { h, later } from './dom'
+import { snomOfferLine } from './natalSupport'
 
 /** A tier's monthly price, whole dollars in the player's language (`US$ 5`). */
 const usd = (tier: SupporterTier) =>
@@ -68,6 +70,7 @@ export const patreonCard = (o: { signedIn: boolean; signIn: (() => void) | null;
       ),
       h('span', { class: 'patreon-card-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => openPatreon('manage') }, w.manage)),
     )
+  const snow = snomOfferLine()
   const link = () => {
     if (!o.signedIn) return o.signIn?.()
     playSfx('select')
@@ -80,6 +83,7 @@ export const patreonCard = (o: { signedIn: boolean; signIn: (() => void) | null;
     head,
     patreonTiers(),
     h('small', { class: 'patreon-card-perks' }, w.perks),
+    snow && h('small', { class: 'patreon-card-perks patreon-card-snow' }, h('img', { src: snowSealIcon(), alt: '' }), snow),
     h(
       'span',
       { class: 'patreon-card-actions' },

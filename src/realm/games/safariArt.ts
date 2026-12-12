@@ -19,6 +19,8 @@ export type SafariScene = {
   ground: readonly [string, string]
   platform: readonly [string, string]
   shape: 'hills' | 'trees' | 'mesas' | 'sea'
+  /** Natal's snow (`snowyScene`): how deep, 0 to 1. The far shape wears a white cap; absent, none. */
+  snow?: number
 }
 
 /** A habitat's colors. `ground` runs dark to light; `tall` is the blades', dark to tip. */
@@ -332,10 +334,19 @@ export const paintBackdrop = (w: number, h: number, scene: SafariScene) => {
   g.fillStyle = scene.sky[1]
   g.fillRect(0, skyBreak, w, horizon - skyBreak)
   g.fillStyle = scene.far
+  // Under snow the far shape's top is white: a pixel of it, two once it lies deep.
+  const cap = scene.snow ? (scene.snow > 0.6 ? 2 : 1) : 0
+  const capped = (x: number, rise: number) => {
+    if (cap === 0 || rise < 4) return
+    g.fillStyle = '#ffffff'
+    g.fillRect(x, horizon - rise, 1, cap)
+    g.fillStyle = scene.far
+  }
   if (scene.shape === 'hills') {
     for (let x = 0; x < w; x++) {
       const rise = Math.round(3 + Math.sin(x * 0.11 + 1) * 2 + Math.sin(x * 0.041) * 2)
       g.fillRect(x, horizon - rise, 1, rise)
+      capped(x, rise)
     }
   } else if (scene.shape === 'trees') {
     g.fillRect(0, horizon - 3, w, 3)
@@ -345,6 +356,14 @@ export const paintBackdrop = (w: number, h: number, scene: SafariScene) => {
       g.fillRect(x, horizon - tall, 2, tall)
       g.fillRect(x - 3, horizon - tall + 3, 4, 1)
       g.fillRect(x + 2, horizon - tall + 6, 3, 1)
+      if (cap > 0) {
+        // Snow along each branch and on the trunk's top.
+        g.fillStyle = '#ffffff'
+        g.fillRect(x, horizon - tall - 1, 2, 1)
+        g.fillRect(x - 3, horizon - tall + 2, 3, 1)
+        g.fillRect(x + 2, horizon - tall + 5, 3, 1)
+        g.fillStyle = scene.far
+      }
     }
   } else if (scene.shape === 'mesas') {
     // Blocky flat-topped steps, drawn left to right.
@@ -352,6 +371,7 @@ export const paintBackdrop = (w: number, h: number, scene: SafariScene) => {
     for (let x = 0; x < w; x++) {
       const rise = steps[Math.floor(x / 6) % steps.length]!
       g.fillRect(x, horizon - rise, 1, rise)
+      capped(x, rise)
     }
   } else {
     // The sea as one band, a few glints on it, the snow beginning below.

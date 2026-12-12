@@ -7,7 +7,7 @@ import { brasiliaDay, weekStart } from '../game/day'
 import { parseGift, type Gift } from '../game/gifts'
 import { isRecord } from '../game/parse'
 import type { SafariActed, SafariContest, SafariEncounterView, SafariSession, SafariStarted, SafariState, SafariWanderer } from '../net/realmApi'
-import { loadSave } from '../ui/save'
+import { loadSave, today } from '../ui/save'
 import { fakeBoardScore, fakeGameDeeds, isFailure, realmFaked, type Failure } from './api'
 import { safariDeeds } from './gameDeeds'
 import {
@@ -48,6 +48,7 @@ type FakeSafari = {
   dry: number
   run: SafariRun<HatchlingId> | null
   id: string
+  day: string
   week: string
   habitat: SafariHabitat
   daypart: SafariDaypart
@@ -71,7 +72,10 @@ type FakeSafari = {
   lose: 'once' | 'always' | null
 }
 
-const thisWeek = () => weekStart(brasiliaDay(new Date()))
+/** The faked Safari's day: Brasília's on the missions' clock, so `ps.natal(day)` stages Natal's winter visitors. */
+const fakeDay = () => brasiliaDay(today())
+
+const thisWeek = () => weekStart(fakeDay())
 
 const emptyDex = () => Object.fromEntries(SAFARI_HABITAT_IDS.map((h) => [h, [] as HatchlingId[]])) as Record<SafariHabitat, HatchlingId[]>
 
@@ -82,6 +86,7 @@ const fake: FakeSafari = {
   dry: 0,
   run: null,
   id: '',
+  day: '',
   week: '',
   habitat: SAFARI_HABITAT_IDS[0]!,
   daypart: 'day',
@@ -146,7 +151,7 @@ export const stageSafari = (opts: {
   if (opts.shiny !== undefined) fake.stagedShiny = opts.shiny
   if (opts.contest !== undefined) fake.stagedContest = opts.contest
   if (opts.dex) {
-    const all = habitatResidents(opts.dex.habitat).map((e) => e.family)
+    const all = habitatResidents(opts.dex.habitat, fakeDay()).map((e) => e.family)
     fake.dex[opts.dex.habitat] = opts.dex.fill === 'empty' ? [] : opts.dex.fill === 'all' ? all : opts.dex.fill === 'half' ? all.filter((_, i) => i % 3 !== 1) : all.slice(0, -1)
     if (opts.dex.fill !== 'all') fake.done = fake.done.filter((h) => h !== opts.dex?.habitat)
   }
@@ -157,7 +162,7 @@ export const stageSafari = (opts: {
 /** The habitat a fake session plays. */
 const fakeHabitat = (week: string): SafariHabitat => fake.stagedHabitat ?? habitatOfWeek(week, SAFARI_HABITAT_IDS)
 
-const fakeContestDay = () => fake.stagedContest ?? isContestDay(brasiliaDay(new Date()))
+const fakeContestDay = () => fake.stagedContest ?? isContestDay(fakeDay())
 
 const partnerTypes = (partner: PlayableId | null): readonly string[] => (partner ? PLAYABLE[partner].line[0].types : [])
 
@@ -172,7 +177,7 @@ export const savedOpen = () => {
   return openGated((legend) => isCaptured(legends, legend))
 }
 
-const fakeLacking = () => lackingFamilies(loadSave().hatched, [], savedOpen())
+const fakeLacking = () => lackingFamilies(loadSave().hatched, [], fakeDay(), savedOpen())
 
 const fakeView = (): SafariSession | null => {
   const run = fake.run
@@ -180,6 +185,7 @@ const fakeView = (): SafariSession | null => {
   const e = run.encounter
   return {
     id: fake.id,
+    day: fake.day,
     week: fake.week,
     habitat: fake.habitat,
     mode: run.mode,
@@ -235,6 +241,8 @@ const parseSession = (v: unknown): SafariSession | null => {
   const chain = isRecord(v.chain) && isHatchling(v.chain.family) && chainN !== null ? { family: v.chain.family, n: chainN } : null
   return {
     id: v.id,
+    // An API from before the winter visitors says no day: its pools held none, as the session's Monday says.
+    day: typeof v.day === 'string' ? v.day : v.week,
     week: v.week,
     habitat: v.habitat,
     mode: v.mode === 'contest' ? 'contest' : 'safari',
@@ -274,7 +282,7 @@ const parseState = (v: unknown): SafariState | null => {
   const open = v.open === null ? null : parseSession(v.open)
   if (used === null || dry === null || (v.open !== null && !open)) return null
   const done = Array.isArray(v.done) ? v.done.filter(isSafariHabitat) : []
-  return { week: v.week, habitat: v.habitat, used, dry, sure: v.sure, partner: isPlayable(v.partner) ? v.partner : null, open, contest: parseContest(v.contest), dex: parseDex(v.dex), done }
+  return { day: typeof v.day === 'string' ? v.day : v.week, week: v.week, habitat: v.habitat, used, dry, sure: v.sure, partner: isPlayable(v.partner) ? v.partner : null, open, contest: parseContest(v.contest), dex: parseDex(v.dex), done }
 }
 
 const parseStarted = (v: unknown): SafariStarted | null => {
@@ -333,6 +341,7 @@ export const fetchSafari = async (): Promise<SafariState | Failure> => {
   if (realmFaked()) {
     const week = fake.run ? fake.week : thisWeek()
     return {
+      day: fakeDay(),
       week,
       habitat: fake.run ? fake.habitat : fakeHabitat(week),
       used: fake.used,
@@ -372,11 +381,12 @@ export const startSafari = async (used: number, mode: SafariMode = 'safari'): Pr
       fake.turn = 0
       fake.log = []
       fake.id = `fake-${fake.plays}`
+      fake.day = fakeDay()
       fake.week = week
       fake.habitat = fakeHabitat(week)
       fake.daypart = localDaypart()
       const { hatched } = loadSave()
-      const pool = markLacking(sessionPool(mode, fake.habitat, fake.daypart, fake.week || thisWeek(), savedOpen()), (id) => hatched[id] === undefined)
+      const pool = markLacking(sessionPool(mode, fake.habitat, fake.daypart, fake.week || thisWeek(), fake.day, savedOpen()), (id) => hatched[id] === undefined)
       const queue = rollQueue(pool, partnerTypes(fakePartner()), Math.random, sure)
       fake.run = startRun(queue, pickVisible(queue, Math.random), mode)
     }
@@ -406,9 +416,9 @@ const breaksAndFlees = () => {
 const fakeDex = (family: HatchlingId) => {
   const habitat = fake.habitat
   const list = fake.dex[habitat]
-  if (!habitatResidents(habitat).some((e) => e.family === family) || list.includes(family)) return false
+  if (!habitatResidents(habitat, fakeDay()).some((e) => e.family === family) || list.includes(family)) return false
   list.push(family)
-  if (!habitatDone(habitat, list, fake.done) || fake.done.includes(habitat)) return true
+  if (!habitatDone(habitat, list, fake.done, fakeDay()) || fake.done.includes(habitat)) return true
   fake.done = [...fake.done, habitat]
   stageGifts(fakeRewards(habitat))
   return true
@@ -444,7 +454,7 @@ const fakeAct = (session: SafariSession, action: SafariAction): SafariActed | Fa
   // A staged encounter takes the place of the next one met (`ps.safari('meet', id)`).
   const staged = fake.stagedNext
   const slot = action.kind === 'grass' ? nextInGrass(run) : action.kind === 'stalk' ? action.slot : -1
-  const queued = slot >= 0 && staged ? { ...run, queue: run.queue.map((s, i) => (i === slot ? { ...s, family: staged, rarity: safariEntry(staged).rarity, level: SAFARI.levelBase[safariEntry(staged).rarity] + (s.level - SAFARI.levelBase[s.rarity]) } : s)) } : run
+  const queued = slot >= 0 && staged ? { ...run, queue: run.queue.map((s, i) => (i === slot ? { ...s, family: staged, rarity: safariEntry(staged, fake.day).rarity, level: SAFARI.levelBase[safariEntry(staged, fake.day).rarity] + (s.level - SAFARI.levelBase[s.rarity]) } : s)) } : run
   if (slot >= 0) fake.stagedNext = null
   const shinyRoll = fake.stagedShiny && slot >= 0 ? () => 0 : Math.random
   if (slot >= 0) fake.stagedShiny = false

@@ -262,7 +262,11 @@ export type RealmClientMessage =
   | { t: 'act'; act: BusyAct | null }
   /** Sits on seat `seat` of a piece within reach (`PieceRef`), if it's free. Any step stands the trainer up. */
   | { t: 'perch'; piece: PieceRef; seat: number }
-  /** Uses a base's piece within reach: a light goes on or off, a music piece plays its next track (the last one stops it). */
+  /**
+   * Uses a base's piece within reach: a light goes on or off, a music piece plays its next track (the last one stops it).
+   * A town room's spot (`{ spot }`) changes nothing in the room (the device plays it): the relay only notes the deed it
+   * may stand for, a secret of Natal's chalet (`noteNatalUse` in `relay/src/realmDeeds.ts`).
+   */
   | { t: 'use'; piece: PieceRef }
   /** A mini game's feat to tell the room about (`game`, `feat`: ids of `data/minigames.ts`, the relay drops unknown ones); the talk burst limit applies. */
   | { t: 'brag'; game: string; feat: string }

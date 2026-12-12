@@ -104,6 +104,7 @@ import { buildOf } from './game/builds'
 import { TRAINING } from './data/training'
 import { DOJO_DEX } from './render/dojo'
 import { STADIUM_DEX } from './render/stadium'
+import { WINTER_DEX } from './render/natalMeadow'
 import { trainingPanel } from './ui/training'
 import { formAt, playerForm } from './game/branch'
 import { unlockedAt } from './game/learnsets'
@@ -120,6 +121,9 @@ import { legendDevTools } from './game/legendDev'
 import { bankCapture, captureDevTools, showCapture } from './ui/capture'
 import { riftDevTools } from './game/riftDev'
 import { ultraDevTools } from './ui/ultraDev'
+import { natalRunDevTools } from './ui/natalRunDev'
+import { natalBossDevTools } from './ui/natalBossDev'
+import { openBlizzardHunt, winterBossArrives, winterBossEvent } from './ui/natalBosses'
 import { questDevTools } from './game/questDev'
 import { rushDevTools } from './game/rushDev'
 import { placeDevTools } from './game/placeDev'
@@ -130,6 +134,10 @@ import { MAP_ARCHETYPE_IDS, type MapArchetypeId } from './data/mapArchetypes'
 import { PLACES } from './data/places'
 import { kitDevTools } from './game/kitDev'
 import { gaKitADevTools } from './game/gaKitADev'
+import { winterKitBDevTools } from './game/winterKitBDev'
+import { winterKitADevTools } from './ui/winterKitADev'
+import { winterKitCDevTools } from './ui/winterKitCDev'
+import { winterKitDDevTools } from './ui/winterKitDDev'
 import { gaHookDevTools } from './gaHookDev'
 import { fighterNow } from './game/gaHookSystem'
 import { devicePattern } from './vivillonRegion'
@@ -165,8 +173,9 @@ import { gameSpecial } from './game/special'
 import { unlockShinyStarter } from './game/shinyStarters'
 import { playsShiny } from './game/shinyPicks'
 import { grantShadow, pickShadow, purifySteps, runVariant, type ShadowSave } from './game/shadow'
-import { canWalkWith, companionForm, OG_GIFT, SUPPORTER_TIERS, TIER_GIFTS, type CompanionId, type SupporterTier } from './game/supporters'
+import { canWalkWith, companionForm, companionSparkles, OG_GIFT, SUPPORTER_TIERS, TIER_GIFTS, type CompanionId, type SupporterTier } from './game/supporters'
 import { createCompanion, stepCompanion, type CompanionView } from './render/companion'
+import { devSnow } from './ui/natalSupport'
 import { MOVES } from './game/moves'
 import type { Game, GameEvent, Offer, Phase, Player } from './game/types'
 import { setWeather } from './game/weather'
@@ -199,7 +208,12 @@ import { ERA1_GIFTS, era1Gifts, type Era1Tier } from './game/era1'
 import { giftScreen } from './ui/gifts'
 import { arenaGate, askSignIn, coopGate, emailGate, installedGate, playGate, realmGate } from './ui/account'
 import { takeSignInPlace, type SignInPlace } from './signInPlace'
-import { TOWN_ROOMS, isTownRoomId } from './data/realmMap'
+import { LANDING, TOWN_ROOMS, isTownRoomId, type TownRoomId } from './data/realmMap'
+import { chaletStep } from './chalet'
+import { chaletWords } from './i18n/natal/chalet'
+import { chaletDev } from './ui/chaletDev'
+import { setChaletShell } from './ui/chaletWay'
+import { openChaletWindow } from './ui/chaletWindow'
 import { isLocalRealm, realmUrl } from './realmUrl'
 import { realmGame, realmJukebox, realmTheme } from './realmMusic'
 import { openTracks, radio, radioOver, radioSounding, unlockAllTracks } from './radio'
@@ -217,7 +231,7 @@ import { discordScreen } from './ui/discord'
 import { createHud, type Hud } from './ui/hud'
 import { openGameModes } from './ui/gameModes'
 import { loadLobbyMode, saveLobbyMode } from './ui/lobbyMode'
-import { bankEggs, challengeToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, natalToday, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
+import { bankEggs, challengeToday, christmasRunToday, depositPokeDollars, halloweenToday, loadAttempt, loadSave, outbreakToday, recordRunProgress, saveAttempt, saveHatch, setToday, today, ultraToday, updateSave, writeSave, type Settings } from './ui/save'
 import { challengeScreen, challengeShiny, type ChallengeSide } from './ui/challenge'
 import { manaphyEggScene } from './ui/manaphyEgg'
 import { hatchScene, incubator } from './ui/incubator'
@@ -226,12 +240,22 @@ import { medalChips, missionReport, missionsScreen, progressToast, titleBadge } 
 import { martDevTools } from './ui/martDev'
 import { CARAVAN, STALL_IDS, STALLS, TAILOR, type StallId } from './data/visitors'
 import { nextMilestone } from './game/loyalty'
-import { plazaVisitors, setDevCaravan, setDevStall } from './ui/visitors'
+import { plazaVisitors, setDevCaravan, setDevStall, stallSelling } from './ui/visitors'
 import { missionDevTools } from './ui/missionsDev'
 import { pcBoxScreen } from './ui/pcBox'
 import { newsScreen } from './ui/news'
 import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurveyDue, surveyScreen } from './ui/survey'
 import { halloweenScreen } from './ui/halloween'
+import { arenaSnowDev, dressArena } from './ui/natalArena'
+import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
+import { realmLifeDev } from './ui/realmLife'
+import { realmNatalDev } from './ui/realmNatal'
+import { rinkDev } from './ui/realmNatalPier'
+import { bankPresents, natalLandmark, natalMissionFeedback, natalRunEvent, natalRunExtras, natalRunStarted } from './ui/natalRun'
+import { natalMissionChips, natalMissionToast, noteNatalMissions } from './ui/natalMissions'
+import { natalEconomyScreen } from './ui/natalEconomy'
+import { loanedLog, onLoan, testDriveInvite, type TestDriveDoors } from './ui/testDrive'
+import { devPresentGoal, startPresentGoal } from './presentGoal'
 import { natalScreen } from './ui/natal'
 import { natalVideoPlaying } from './ui/natalVideo'
 import { pokedexScreen } from './ui/pokedex'
@@ -291,6 +315,7 @@ import { arenaGuideDue, forgetArenaGuide, markArenaGuideSeen } from './ui/arenaG
 import { replayOf } from './game/arenaGuideSeen'
 import { arenaFormat, arenaPick, isArenaHubTab, isVersusEvent, keepArenaPick, preseason, stagePreseason, type ArenaHubTab } from './ui/arenaBits'
 import { equippedLook, fakeGems, fetchGems, gemsFaked, gemsSignedIn, holdPromoDay, knownGems, livePromo, onGems, promoDay, stageCheckout, stageGems, stageRefusal, stageRunGems, takeCheckoutReturn, type CheckoutReturn } from './gems'
+import { CHECKOUT_REFUSALS } from './game/gems'
 import { runGemsLine } from './ui/gemBits'
 import { GEM_PLAY, isGemPackId, promoOf } from './data/gems'
 import { arenaSignedIn, awaitRpChange, fakeArena, keepArenaMatch, postPractice, type RpChange } from './arenaApi'
@@ -914,7 +939,11 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
       // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
-      natal: (focus) => natalScreen(ui, input, () => showTitle({ focus })),
+      natal: (focus, from) => openNatal(ui, input, () => showTitle({ focus }), from),
+      sleigh: (close, from) => openNatal(ui, input, close, from),
+      natalTrailer: (focus) => natalScreen(ui, input, () => showTitle({ focus })),
+      // Natal's Saco do Delibird and Meta da comunidade (its Hoje card), over the title; its stall button goes to Delibird's shelf at the plaza.
+      natalSack: (focus) => natalEconomyScreen(ui, input, { gifts: showGifts, ...(stallSelling() === 'christmas' ? { stall: () => showTitle({ shop: 'shop', shelf: 'stall' }) } : {}), close: () => showTitle({ focus }) }),
       halloween: (focus) =>
         halloweenScreen(ui, input, {
           gifts: showGifts,
@@ -1235,9 +1264,9 @@ const runCompanion = (at: Vec): CompanionView | null => {
   const save = loadSave()
   const c = save.companion
   if (!c || !canWalkWith(save, c, knownTier(save))) return null
-  const { dex, sparkles } = companionForm(c.id)
+  const { dex } = companionForm(c.id)
   void (c.shiny ? preloadShinies([dex]) : loadSpecies(dex)).catch(() => {})
-  return createCompanion(dex, c.shiny, at, sparkles ?? null)
+  return createCompanion(dex, c.shiny, at, companionSparkles(save, c.id))
 }
 
 /** The shop from the partner select's wallet: straight to the plaza, and back to the select. */
@@ -1313,7 +1342,8 @@ const showIncubator = (back: () => void, play: PlayHatched = playSolo) => {
  * and plays its scene, then `then`. What it completed toasts once the scene is over.
  */
 const hatchAt = (index: number, then: () => void, play: PlayHatched = playSolo) => {
-  const result = hatchEgg(loadSave(), index, createRng(Date.now()))
+  // The day keeps a family that isn't out yet in its egg (`familyOut`).
+  const result = hatchEgg(loadSave(), index, createRng(Date.now()), brasiliaDay(today()))
   if (!result) return then()
   const record = saveHatch(result.save, result.hatch.shiny)
   void syncSave()
@@ -1398,11 +1428,12 @@ const bankRun = (r: Run, withBonus: boolean) => {
   r.paid = Math.max(r.paid, total)
   if (g.candies > r.candies) updateSave((save) => addCandies(save, g.candies - r.candies))
   r.candies = Math.max(r.candies, g.candies)
+  bankPresents(g)
   r.nuts = bankNuts(ui, g, r.nuts)
   bankHatchery(r)
   bankRoamerHp(g)
-  // Merged into the stored Pokédex, which an account sync may have grown during the run.
-  updateSave((save) => ({ ...save, dex: mergeDex(save.dex, recordRun(r.dexBase, g.dexLog)) }))
+  // Merged into the stored Pokédex, which an account sync may have grown during the run (a family on loan is seen, never caught: `loanedLog`).
+  updateSave((save) => ({ ...save, dex: mergeDex(save.dex, recordRun(r.dexBase, loanedLog(r.challenge?.day ?? null, g.dexLog))) }))
 }
 
 /**
@@ -1423,6 +1454,7 @@ const recordProgress = (r: Run) => {
   r.convertedEggs.full.push(...record.converted.full)
   r.convertedEggs.cap.push(...record.converted.cap)
   r.rewardItems.push(...record.items)
+  noteNatalMissions(r.game, record.xmas)
   return record
 }
 
@@ -1483,6 +1515,7 @@ const reportRun = (r: Run, faint: Extract<GameEvent, { kind: 'gameover' }> | nul
     ...challengeKind(r.challenge),
     ...runPerf(),
     ...(g.halloween ? { candies: g.candies } : {}),
+    ...(g.christmas ? { presents: g.christmas.presents } : {}),
     rerolls,
     opened: takeOpened(),
     safeMode: detail.safe > 0,
@@ -1569,7 +1602,7 @@ const endRun = () => {
   // Only a quit run can complete something here: the results screen already showed the rest.
   // The toast waits for the next screen, so it lands on top of it.
   const record = recordProgress(run)
-  later(() => progressToast(ui, record))
+  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas)))
   void syncSave()
   run.overlay?.dispose()
   run.closeText?.()
@@ -1582,19 +1615,20 @@ const endRun = () => {
 
 const loadingScreen = () => h('div', { class: 'screen' }, h('p', { class: 'loading blink' }, t().loading))
 
-/** The next run's seed, the day's outbreak, whether it's haunted (Noite das Bruxas) and the wild cast (a legend's own, `legend`), drawn ahead so the menus can warm up its first stage. */
-type RunPlan = { seed: number; outbreak: EnemyId; halloween: boolean; legend: boolean; roster: Roster }
+/** The next run's seed, the day's outbreak, whether it's haunted (Noite das Bruxas), Natal's Christmas run (its day) and the wild cast (a legend's own, `legend`), drawn ahead so the menus can warm up its first stage. */
+type RunPlan = { seed: number; outbreak: EnemyId; halloween: boolean; legend: boolean; christmas: DayKey | null; roster: Roster }
 
 /** A Desafio do dia run, as `startRun` takes it: the challenge, and whether the screen called it official. */
 type ChallengeRun = { challenge: Challenge; official: boolean }
 
-/** A run's plan from `seed`, `outbreak`, `halloween` and `legend`: the API's for a ranked run, else the game's own and the device's day. */
-const planRun = (seed = Date.now(), outbreak = outbreakToday(), halloween = halloweenToday(), legend = false): RunPlan => ({
+/** A run's plan from `seed`, `outbreak`, `halloween`, `legend` and `christmas`: the API's for a ranked run, else the game's own and the device's day. */
+const planRun = (seed = Date.now(), outbreak = outbreakToday(), halloween = halloweenToday(), legend = false, christmas = christmasRunToday()): RunPlan => ({
   seed,
   outbreak,
   halloween,
   legend,
-  roster: runRoster(seed, outbreak, halloween, legend),
+  christmas,
+  roster: runRoster(seed, outbreak, halloween, legend, christmas),
 })
 
 let upcoming = planRun()
@@ -1610,7 +1644,8 @@ const prefetchRun = (day: DayKey | null = null) =>
     if (!ticket || ticket.seed === null || day) return
     const outbreak = outbreakToday(ticket.outbreak)
     const halloween = halloweenToday(ticket.halloween)
-    if (upcoming.seed !== ticket.seed || upcoming.outbreak !== outbreak || upcoming.halloween !== halloween) upcoming = planRun(ticket.seed, outbreak, halloween, upcoming.legend)
+    const christmas = christmasRunToday(ticket.christmas)
+    if (upcoming.seed !== ticket.seed || upcoming.outbreak !== outbreak || upcoming.halloween !== halloween || upcoming.christmas !== christmas) upcoming = planRun(ticket.seed, outbreak, halloween, upcoming.legend, christmas)
   })
 
 /**
@@ -1673,6 +1708,8 @@ const menuSprites = (): Variant[] => [
     // The Dojo's Machoke and Wobbuffet, west of home, and the Estádio's Ninjask, south of it.
     ...DOJO_DEX,
     ...STADIUM_DEX,
+    // Natal's winter: Delibird at the sleigh stop, north of home, and the Stantler that pull its sleigh.
+    ...(scene.winter ? WINTER_DEX : []),
     // The plaza's visitors today: Meowth at his caravan, a seasonal stall's keeper.
     ...(scene.plaza.visitors.caravan ? [CARAVAN.dex] : []),
     ...(scene.plaza.visitors.stall ? [STALLS[scene.plaza.visitors.stall].dex] : []),
@@ -1816,13 +1853,15 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
   const outbreak = outbreakToday(ranked?.outbreak ?? null)
   const halloween = halloweenToday(ranked?.halloween ?? null)
   const ultra = ultraToday(ranked?.ultra ?? null)
+  // Natal's Christmas run, by the API's clock too.
+  const christmas = christmasRunToday(ranked?.christmas ?? null)
   const legend = !c && isLegend(starter)
-  // A plan from another day (the menus stayed open past midnight) would play yesterday's outbreak (or haunting).
+  // A plan from another day (the menus stayed open past midnight) would play yesterday's outbreak (or haunting, or Christmas run).
   const plan = c
-    ? planRun(seed, c.outbreak, c.halloween)
-    : upcoming.seed === seed && upcoming.outbreak === outbreak && upcoming.halloween === halloween && upcoming.legend === legend
+    ? planRun(seed, c.outbreak, c.halloween, false, c.christmas)
+    : upcoming.seed === seed && upcoming.outbreak === outbreak && upcoming.halloween === halloween && upcoming.legend === legend && upcoming.christmas === christmas
       ? upcoming
-      : planRun(seed, outbreak, halloween, legend)
+      : planRun(seed, outbreak, halloween, legend, christmas)
   // The next run likely plays the same mode: its plan draws that horde.
   if (!c) upcoming = planRun(undefined, undefined, undefined, legend)
   // Armed bag items are used up as the run starts, as many as the shop's level lets a run take (the challenge leaves them in the Bag).
@@ -1844,6 +1883,7 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
     luckyEgg: save.eggs.length === 0 && HATCHLING_IDS.every((id) => !save.hatched[id]),
     outbreak: plan.outbreak,
     halloween: plan.halloween,
+    ...(plan.christmas ? { christmas: plan.christmas } : {}),
     bag: used,
     // The shop's armed TMs, evolution items and this Pokémon's Bottle Caps (the challenge brings none).
     tms: armedTms(save.tms, tmLimit(save.shop.level)),
@@ -1868,7 +1908,8 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
   if (devMap) setDevMap(game, devMap)
   const me = localPlayer(game)
   // The 1/64 roll unlocks this Pokémon's shiny for good (Normal/Shiny on the select screen).
-  if (me.luckyShiny) updateSave((s) => ({ ...s, shinyStarters: unlockShinyStarter(s.shinyStarters, starter) }))
+  // (Never for a family Natal's test drive only lends, `ui/testDrive.ts`: the shiny would say it's had.)
+  if (me.luckyShiny && !onLoan(c?.day ?? null)) updateSave((s) => ({ ...s, shinyStarters: unlockShinyStarter(s.shinyStarters, starter) }))
   // A shiny run starts in its own colors (and loads only those).
   await loadRunSheets(familySheets(starter, me.shiny), openingDex(plan), firstSheets)
   // The outbreak's shiny can show up in the first minute (in safe mode it loads when one does).
@@ -1901,7 +1942,7 @@ const launchRun =async (starter: PlayableId, daily: ChallengeRun | null) => {
     challenge: daily ? { day: daily.challenge.day, official: daily.official, attempt: false } : null,
     companion: runCompanion(me),
     // The run's own roster: a legend's (`avoidLegend`) may have swapped a boss.
-    sprites: { needs: castNeeds(game.roster, EXTRAS), always: [...familyDex(starter), playerDex(game), ENEMIES[plan.outbreak].dex] },
+    sprites: { needs: castNeeds(game.roster, [...EXTRAS, ...natalRunExtras(game)]), always: [...familyDex(starter), playerDex(game), ENEMIES[plan.outbreak].dex] },
     coop: null,
     training: null,
     rush: null,
@@ -1946,6 +1987,7 @@ const announceRun = (start: ReplayStart, challenge: Run['challenge']) => {
     const m = t().halloween
     aside(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: jackIcon(), alt: '' }), h('span', {}, rich(m.started), h('small', {}, m.startedHint))), 4600, 'halloween')
   }
+  natalRunStarted(start.christmas, aside)
   // A legend's horde has no outbreak (`runRoster`).
   if (start.outbreak && !isLegend(start.starter)) {
     const def = ENEMIES[start.outbreak]
@@ -2533,7 +2575,7 @@ const syncOverlay = (r: Run) => {
         {
           badge: titleBadge(loadSave().title),
           report: missionReport(r.missionsBefore, r.reward, r.rewardEggs, r.rewardItems),
-          medals: medalChips(r.unlocked),
+          medals: [...medalChips(r.unlocked), ...natalMissionChips(g)],
           eggs: { converted: r.convertedEggs, ready: loadSave().eggs.filter(isReady).length },
           news: dexNews(r.dexBase, g.dexLog),
           ranking: rankingEnabled
@@ -2550,6 +2592,7 @@ const syncOverlay = (r: Run) => {
           credits: g.phase === 'victory' && rankingEnabled ? creditsLine() : null,
           save: guestSaveCard(),
           invite: rankingEnabled ? resultsInvite(ui, input, { won: wonRun(g), time: g.time, bestBefore: r.bestBefore }) : null,
+          testDrive: testDriveInvite(r.challenge?.day ?? null, testDriveDoors()),
         },
       )
       break
@@ -2557,6 +2600,16 @@ const syncOverlay = (r: Run) => {
   // Co-op pick screens wear the auto-pick clock (and the level-up who already picked).
   if (c && r.overlay) c.team.decorate(r.overlay, g, me, phase)
 }
+
+/**
+ * Where the results of Natal's test drive lead who liked the family (`testDriveInvite`): Delibird's Saco, his stall while it
+ * sells (the Ovo de Natal) and the Safári's trail where there's a Realm. Each banks the run first, as the other ways out.
+ */
+const testDriveDoors = (): TestDriveDoors => ({
+  sack: () => afterRun(() => setScreen(natalEconomyScreen(ui, input, { gifts: showGifts, ...(stallSelling() === 'christmas' ? { stall: () => showTitle({ shop: 'shop', shelf: 'stall' }) } : {}), close: () => showTitle({ focus: 'natalSack' }) }))),
+  ...(stallSelling() === 'christmas' ? { egg: () => afterRun(() => showTitle({ shop: 'shop', shelf: 'stall' })) } : {}),
+  ...(realmUrl() || isLocalRealm() ? { safari: () => afterRun(() => enterRealm(null, 'trail')) } : {}),
+})
 
 /** Dev: the next results' gem line as if the report brought this many gems (`ps.gems('run', n)`, faking), or null. */
 let stagedRunGems: number | null = null
@@ -2804,6 +2857,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       }
       playSfx('boss')
       playCry(cryUrl(def.dex), 0.5)
+      // Natal 2026's bosses come in the event's colors, with words of their own.
+      if (winterBossArrives(e.enemy, news)) return
       // A night boss comes in the event's colors.
       if (isNightBoss(e.enemy)) return news(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: portraitUrl(def.dex), alt: '' }), rich(t().halloween.nightBoss(def.name))), 3200)
       return news(rich(t().toast.boss(def.name)), 3200)
@@ -2988,6 +3043,14 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return playSfx('break', 60)
     case 'treat':
       return playSfx('treat', 50)
+    case 'present':
+    case 'snowman':
+    case 'presentFlurry':
+    case 'natalMap':
+      return void natalRunEvent(e, news, aside)
+    case 'winterBoss':
+    case 'kindGift':
+      return void winterBossEvent(e, g, news, aside)
     case 'trickOrTreat': {
       const m = t().halloween
       if (!e.ghost) {
@@ -2999,6 +3062,8 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return news(h('span', { class: 'item-toast halloween-toast' }, h('img', { src: portraitUrl(ENEMIES[e.ghost].dex), alt: '' }), rich(m.trick(ENEMIES[e.ghost].name))), 2600, 'trickOrTreat')
     }
     case 'mapEvent':
+      // A Christmas run words two of the field missions its own way (chimneys, the stuck sled).
+      if (r.game.christmas && natalMissionFeedback(e.notice, news, aside)) return
       return mapEventFeedback(ui, e.notice)
     case 'place':
       return placeFeedback(ui, e.place, e.notice)
@@ -3015,7 +3080,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return aside(h('span', { class: 'item-toast' }, h('img', { src: portraitUrl(150), alt: '' }), rich(`${t().rocket.hideout.reward} ${t().rocket.hideout.capture}`)), 5200, null, 'shiny')
     }
     case 'landmark':
-      return landmarkFeedback(ui, e.landmark, e.moment)
+      landmarkFeedback(ui, e.landmark, e.moment)
+      // A Christmas run's cottage is the Oficina do Delibird: its own name on the sign, its own words for the crate.
+      return natalLandmark(ui, r.game, e.landmark, e.moment, aside)
     case 'seasonFind':
       return seasonFindFeedback(ui, e.find, e.moment, r.game.terrain.seed, e.shiny === true)
     case 'path':
@@ -3349,7 +3416,10 @@ const gameTheme = (r: Run | null): ThemeId => {
   // A wave legendary plays its own theme from its entrance on.
   const boss = r.game.bossId === null ? undefined : r.game.enemies.find((e) => e.id === r.game.bossId)
   if (boss && isWaveLegend(boss.kind)) return LEGEND_THEME[boss.kind]
-  return r.game.bossId !== null || r.game.rift.arena !== null ? 'boss' : inside ? PLACES[inside.id].theme : BIOMES[localPlayer(r.game).biome].theme
+  if (r.game.bossId !== null || r.game.rift.arena !== null) return 'boss'
+  if (inside) return PLACES[inside.id].theme
+  // A Natal run's open map plays the event's own, whatever the biome.
+  return r.game.christmas !== null ? 'christmasRun' : BIOMES[localPlayer(r.game).biome].theme
 }
 
 /* ---------------- Global keys ---------------- */
@@ -3578,6 +3648,8 @@ const startCoopRun = async (client: CoopClient, runner: Runner, startsIn: number
   if (run?.coop?.runner === live) return awaitFirstFrame()
   if (run) endRun()
   const save = loadSave()
+  // Natal 2026: an Arena match is drawn under today's snow (this screen's own look, `ui/natalArena.ts`).
+  if (live.game.versus) dressArena()
   const view = createDrawView(live.game)
   const driver = coopDriver(client, () => backToRoom())
   // A match's social layer maps the field through the drawn camera (`view.camera`, refreshed in place every frame).
@@ -3667,7 +3739,7 @@ const startCoopRun = async (client: CoopClient, runner: Runner, startsIn: number
     companion: null,
     // Every teammate's family stays loaded; the cast streams in like a solo run's.
     sprites: {
-      needs: live.game.versus ? VERSUS_CAST.map((dex) => ({ dex, from: 0, until: Infinity })) : castNeeds(live.game.roster, EXTRAS),
+      needs: live.game.versus ? VERSUS_CAST.map((dex) => ({ dex, from: 0, until: Infinity })) : castNeeds(live.game.roster, [...EXTRAS, ...natalRunExtras(live.game)]),
       always: [...new Set(live.game.players.flatMap((p) => familyDex(p.starter)))],
     },
     coop: c,
@@ -3680,6 +3752,8 @@ const startCoopRun = async (client: CoopClient, runner: Runner, startsIn: number
   awaitFirstFrame()
   leftRun = null
   syncPresence()
+  // A room started on one of Natal's days plays a Christmas run too (the room's `christmas` setting).
+  natalRunStarted(live.game.christmas?.day, aside)
 }
 
 /**
@@ -4099,10 +4173,10 @@ const realmErrandsNow = (): Promise<number> | null => {
 /** `?realm` (or `?realm=<city>`): the Poké Realm's own link; it stays on the address while a guest signs in, so the round trip comes back to it. */
 const REALM_PARAM = 'realm'
 
-const realmLink = (on: boolean) => {
+const realmLink = (on: boolean, room = '') => {
   const url = new URL(location.href)
-  if (on === url.searchParams.has(REALM_PARAM)) return
-  if (on) url.searchParams.set(REALM_PARAM, '')
+  if (on === url.searchParams.has(REALM_PARAM) && (!on || url.searchParams.get(REALM_PARAM) === room)) return
+  if (on) url.searchParams.set(REALM_PARAM, room)
   else url.searchParams.delete(REALM_PARAM)
   history.replaceState(null, '', `${url.pathname}${url.search.replace(/=(?=&|$)/g, '')}${url.hash}`)
 }
@@ -4111,18 +4185,47 @@ const realmLink = (on: boolean) => {
  * Opens the Poké Realm (`ui/realm.ts`), at `city` or the first with room. Like co-op
  * it's for accounts with a @handle: a guest signs in first ("Entre para
  * entrar no Poké Realm", `realmGate`) and an account without a handle picks
- * one. The in-page realm (`ps.realm('local')`) skips the door.
+ * one. The in-page realm (`ps.realm('local')`) skips the door. `room`: where
+ * to land (Natal's chalet, from the lobby's hook; the link keeps it through a
+ * sign in as `?realm=chalet`); a guest on the way to the chalet peeks through
+ * its window instead of the gate (`ui/chaletWindow.ts`).
  */
-const enterRealm = (city: CityId | null) => {
+const enterRealm = (city: CityId | null, room: TownRoomId = LANDING) => {
   const local = isLocalRealm()
   const access = local ? 'open' : coopAccess(accountsEnabled, accountState())
-  if (access === 'handle') return setScreen(profileEditor(ui, input, (saved) => (saved ? enterRealm(city) : showTitle({ focus: 'realm' }))))
+  if (access === 'handle') return setScreen(profileEditor(ui, input, (saved) => (saved ? enterRealm(city, room) : showTitle({ focus: 'realm' }))))
   if (access !== 'open') {
+    if (room === 'chalet') return showChaletWindow('guest')
     realmLink(true)
     return setScreen(realmGate(ui, input, { play: () => enterRealm(city), back: () => (realmLink(false), showTitle({ focus: 'realm' })) }))
   }
-  showRealm(city)
+  showRealm(city, room)
 }
+
+/** Natal's chalet through its window, on its own over the meadow: a guest's peek with the invite, or (`account`) the presents opened from there when the Realm has no room. */
+const showChaletWindow = (mode: 'guest' | 'account', note?: string) => {
+  realmLink(false)
+  setScreen(openChaletWindow(ui, input, { mode, close: () => showTitle(), ...(mode === 'guest' && accountsEnabled ? { signIn: chaletSignIn } : {}), ...(note ? { note } : {}) }))
+}
+
+/** A guest takes the chalet's invite: the account is made (the link keeps `?realm=chalet` through a provider's round trip) and they walk straight in. */
+const chaletSignIn = () => {
+  realmLink(true, 'chalet')
+  asking?.dispose()
+  asking = askSignIn(ui, input, {
+    why: chaletWords().window.why,
+    place: null,
+    back: () => ((asking = null), realmLink(false)),
+    done: () => ((asking = null), chaletStep('account'), enterRealm(null, 'chalet')),
+  })
+}
+
+// Natal's way from the lobby to the chalet (`ui/chaletWay.ts`) asks the shell where the player stands.
+setChaletShell({
+  access: () => (isLocalRealm() ? 'realm' : !accountsEnabled ? 'closed' : accountState().kind !== 'signedIn' ? 'guest' : realmUrl() ? 'realm' : 'window'),
+  enter: () => enterRealm(null, 'chalet'),
+  signIn: chaletSignIn,
+})
 
 /** The Poké Realm's code (`realmMode.ts`), a chunk of its own: it loads as a player goes in (and is kept, for the lobby's dev fakes). */
 const realmMode = () => import('./realmMode').then((m) => (realmLoaded = m))
@@ -4130,7 +4233,7 @@ const realmMode = () => import('./realmMode').then((m) => (realmLoaded = m))
 /** The realm's screen once it's up (the dev console's `ps.realm('walk', …)` walks it). */
 let realmShown: ReturnType<typeof import('./ui/realm').openRealm> | null = null
 
-const showRealm = (city: CityId | null) => {
+const showRealm = (city: CityId | null, room: TownRoomId = LANDING) => {
   if (!realmUrl()) return toast(ui, t().realm.off, 4000, 'realmOff')
   realmLink(false)
   endRun()
@@ -4153,8 +4256,11 @@ const showRealm = (city: CityId | null) => {
           joinRoom: (_mode, code) => void joinCoop(code, 'link').then((res) => (res.ok ? showRoom() : (toast(ui, closedText(res.why), 4000, 'realmParty'), showRealm(null)))),
           // Down the Game Corner's stairs: the partner select, and the run picked there opens the Hideout's hatch (the pass, `game/hideoutPass.ts`).
           hideout: () => showMenu(),
+          chaletFull: () => showChaletWindow('account', chaletWords().window.full),
+          gifts: showGifts,
         },
         city,
+        room,
       )),
     )
   }
@@ -4948,7 +5054,7 @@ const frame = (now: number) => {
     menuAcc = 0
     // The meadow holds the lobby and its trips; the Noite das Bruxas haunts it and the rest screen's stage.
     scene.haunted = halloweenToday()
-    scene.snow = natalToday() === 'teaser'
+    dressMeadow(scene)
     scene.plaza.level = plazaLevel()
     refreshVisitors(performance.now())
     // The Poké Realm draws its town in the meadow's place.
@@ -5215,8 +5321,10 @@ const boot = () => {
   else if (new URLSearchParams(location.search).has(SHOP_PARAM)) showTitle({ shop: 'shop', instant: true })
   else if (new URLSearchParams(location.search).has(BOUTIQUE_PARAM)) showBoutique(new URLSearchParams(location.search).get(BOUTIQUE_PARAM) === 'skins' ? 'skins' : 'shop')
   else if (realmUrl() && new URLSearchParams(location.search).has(REALM_PARAM)) {
-    const city = new URLSearchParams(location.search).get(REALM_PARAM)
-    enterRealm(isCityId(city) ? city : null)
+    const where = new URLSearchParams(location.search).get(REALM_PARAM)
+    // Back from signing in on the chalet's invite (`?realm=chalet`): straight to the chalet.
+    if (where === 'chalet' && backFromSignIn()) chaletStep('account')
+    enterRealm(isCityId(where) ? where : null, isTownRoomId(where) ? where : LANDING)
   } else if (patreonReturn()) showPatreonReturn(patreonReturn() === 'linked')
   // Back from a gem pack's checkout (`?gems=<ref>`): the Boutique's Loja, waiting for that pack (or, given up, offering it again).
   else if (checkoutRef !== null) showBoutique('shop', undefined, checkoutRef)
@@ -5253,6 +5361,7 @@ const boot = () => {
   startFestival()
   // The Meta da comunidade's candies, in the background: reaching the goal opens Mega Darkrai.
   startCandyGoal()
+  startPresentGoal()
   // A co-op link (`?sala=K7QF2`, maybe `&ref=` who sent it): join that room and show it (signed in first:
   // `enterCoop`); in a run, by snapshot, on the same seat after a reload. Or back from signing in to play co-op.
   const back = takeCoopReturn()
@@ -5459,11 +5568,12 @@ const devGifts = {
    * `ps.gift('title')`, `ps.gift('style', 'ambassador')` (a frame), `ps.gift('shinyHatch', 'munchlax')`,
    * `ps.gift('ribbon', 'gold')` (yesterday's challenge, #12 of 340), `ps.gift('shinyPick')` (a shiny of one's choice),
    * `ps.gift('companion', 'pumpkaboo')` (a gift-only companion), `ps.gift('bag', 'lure')` (3 of a Bag item), `ps.gift('legend', 'cresselia')` (a festival legend; `'zygarde*'` a legend's shiny),
-   * `ps.gift('reshadow', 'mewtwo')` (the Game Corner's Shadow Serum: a Purified Pokémon back to Shadow).
+   * `ps.gift('reshadow', 'mewtwo')` (the Game Corner's Shadow Serum: a Purified Pokémon back to Shadow),
+   * `ps.gift('cosmetic', 'elfHat')` (a gem shop look as a present; faking the gems, `ps.gems('fake')`, it joins the wardrobe as it opens).
    * `why`: an inviter's handle (welcome), a count of friends brought, or a legend path (`ps.gift('legend', 'solgaleo', 'cosmog')`: Cosmog's evolution scene as it opens).
    */
   gift: (kind: GiftKind = 'egg', arg?: string, why?: string | number) => {
-    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' } }[kind]
+    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' }, cosmetic: { id: arg ?? 'elfHat' }, quick: { count: Number(arg ?? 2) }, cap: {} }[kind]
     const content = parseGiftContent({ kind, ...raw })
     if (!content) return 'Kinds: egg (tier), coins (amount), title, style (frame id), shinyHatch (family), ribbon (tier), shinyPick, companion (id), bag (item, 3 of it), legend (id)'
     const path = PATH_IDS.find((id) => id === why)
@@ -5496,6 +5606,12 @@ const devGifts = {
   },
   /** Takes `id` along as the companion (`shiny` if owned so; a gift-only one like `pumpkaboo` must be owned); no argument walks alone. Shows from the next run. */
   companion: (id?: CompanionId, shiny = false) => updateSave((s) => ({ ...s, companion: id ? { id, shiny } : null })),
+  /** Natal 2026's thank-you to the supporters (`devSnow` in `ui/natalSupport.ts`): Snom's gift, `'seal'`, `'board'`. */
+  snow: devSnow({
+    gifts: (gifts) => stageGifts(gifts),
+    ranking: () => (endRun(), setScreen(rankingScreen(ui, input, () => showTitle({ focus: 'ranking' }), { difficulty: 'normal', mode: 'standard', period: 'week' }))),
+    hall: () => (endRun(), setScreen(supportersScreen(ui, input, { play: (id) => void startRun(id), onClose: () => showTitle({ focus: 'hall' }) }))),
+  }),
   /** Lands as a guest invited by `handle` (shown as `name`): the title shows the invite banner. */
   invite: (handle = 'ash', name = 'Ash') => {
     stageInvite(handle, name)
@@ -5738,8 +5854,16 @@ const devCoop = async (cmd?: string, arg?: string | number | boolean | null, ext
     }
     case 'ready':
       return client.setReady(arg !== 0 && arg !== 'no')
-    case 'start':
+    case 'start': {
+      // As the room's Start does (`ui/coopRoom.ts`): a run room on one of Natal's days plays today's Christmas run (`ps.natal` moves the day).
+      const now = st.room ? parseSettings(st.room.settings) : null
+      const christmas = christmasRunToday()
+      if (now && now.mode !== 'versus' && (now.christmas ?? null) !== christmas) {
+        const { christmas: _other, ...kept } = now
+        client.setSettings({ ...kept, ...(christmas && { christmas }) })
+      }
       return client.start()
+    }
     case 'leave':
       return leaveCoopRun()
     case 'drop':
@@ -6013,7 +6137,7 @@ const devGems = (cmd?: string, arg?: string | number | null) => {
   } else if (cmd === 'cancel') {
     if (!gemsFaked()) fakeGems(true)
     showBoutique('shop', undefined, { ref: 'dev-cancel', cancel: isGemPackId(arg) ? arg : 'bag' })
-  } else if (cmd === 'refuse') stageRefusal(arg === 'cap' || arg === 'once' ? arg : null)
+  } else if (cmd === 'refuse') stageRefusal(CHECKOUT_REFUSALS.find((r) => r === arg) ?? null)
   else if (cmd === 'shop' || cmd === 'skins' || cmd === 'locker') showBoutique(cmd)
   else if (cmd === 'fetch') void fetchGems().then((s) => console.info('gems', s))
   else if (cmd === 'promo') {
@@ -6095,12 +6219,14 @@ if (import.meta.env.DEV) {
       /** The head rig tool (`ui/rigTool.ts`, loaded on demand): `ps.rig(152)` shows a variant's rig over its frame and fixes it by hand (`'6:megaX'`, `'502s'`; `ps.rig(25, { dir: 2, item: 'crown' })`). */
       rig: (variant?: unknown, opts?: Parameters<typeof import('./ui/rigTool').openRig>[1]) => import('./ui/rigTool').then((m) => m.openRig(variant, opts)),
       look: devLook,
+      /** Natal 2026's looks (`ui/xmasDev.ts`, loaded on demand): `ps.xmas()` the collection's table, `('strip', id)` an effect's frames, `('gift', id)` a piece as its present, `('styles')` its Trainer Card styles on. */
+      xmas: (cmd?: string, arg?: unknown, opts?: unknown) => import('./ui/xmasDev').then((m) => m.devXmas(cmd, arg, opts)),
       /** The Poké Realm's art (`ui/realmArtDev.ts`, loaded on demand): `ps.realmArt('plaza')` a town room (`'pier'`, `'cafe'`, `'trail'`; `g` its geometry), `'bases'` the base interiors, `'furniture'` the catalog. */
       realmArt: (view?: import('./ui/realmArtDev').RealmArtView, opts?: Parameters<typeof import('./ui/realmArtDev').openRealmArt>[1]) =>
         import('./ui/realmArtDev').then((m) => m.openRealmArt(view, opts)),
       /**
        * A Poké Realm mini game on its own, over whatever is on screen (`realm/games/registry.ts`): `ps.minigame('fishing')`,
-       * a table game against the bot (`'fourInRow'`, `'typeDuel'`, the café's 4-seat `'ludo'` and `'unown'`; `ps.minigame('ludo', 'auto')`
+       * a table game against the bot (`'fourInRow'`, `'typeDuel'`, the café's 4-seat `'ludo'` and `'unown'`, Natal's `'snowFight'`; `ps.minigame('ludo', 'auto')`
        * lets the bot play your seat too). Its claim goes to the API (or `ps.realm('fake')`'s fakes).
        */
       minigame: devMinigame,
@@ -6159,14 +6285,22 @@ if (import.meta.env.DEV) {
        * and `ps.safari('say', text)` puts a line in the message box (to check that it fits).
        * `ps.safari('lose')` loses the next action's answer on the way back (the action still applies; the screen asks again with the same turn),
        * `ps.safari('lose', 'always')` every one (the error over the scene; Try again resumes the session), `ps.safari('lose', null)` none.
+       * Natal's Safári de Natal: `ps.safari('natal', '2026-12-20')` moves the missions' clock to that Brasília day (the opening day's snow with
+       * `'2026-12-12'`, the deepest from `'2026-12-22'`; a day after `'2027-01-04'` shows the three at home in the cove; `false` back to now) and
+       * prints where the winter families stand and their shares in each habitat by day; open the Zone after it (`ps.safari()`), since its snow and
+       * its faked sessions read the day as they start. `ps.safari('meet', 'cubchoo')` then makes one the next encounter.
        */
       safari: async (
-        what?: 'sure' | 'catch' | 'flee' | 'real' | 'dry' | 'used' | 'habitat' | 'meet' | 'grass' | 'phase' | 'hour' | 'contest' | 'dex' | 'sneakup' | 'stalk' | 'prize' | 'say' | 'done' | 'rewards' | 'lose',
+        what?: 'sure' | 'catch' | 'flee' | 'real' | 'dry' | 'used' | 'habitat' | 'meet' | 'grass' | 'phase' | 'hour' | 'contest' | 'dex' | 'sneakup' | 'stalk' | 'prize' | 'say' | 'done' | 'rewards' | 'lose' | 'natal',
         arg?: number | string | boolean | null,
         shiny?: boolean | string,
       ) => {
         await devRealm('fake')
         if (what === undefined) return devMinigame('safari')
+        if (what === 'natal') {
+          if (arg !== undefined) setToday(typeof arg === 'string' ? new Date(`${arg}T12:00-03:00`) : null)
+          return (await import('./realm/games/safariDev')).winterReport(brasiliaDay(today()))
+        }
         const { stageSafari } = await import('./realm/safariApi')
         const { safariDev } = await import('./realm/games/safari')
         const { isSafariHabitat } = await import('./data/safari')
@@ -6256,6 +6390,8 @@ if (import.meta.env.DEV) {
       skin: devSkin,
       gems: devGems,
       candyGoal: devCandyGoal,
+      /** Natal 2026's Meta da comunidade (`devPresentGoal` in `src/presentGoal.ts`): `ps.presentGoal(9_900_000)` fakes the presents counted, `(null)` drops the fake, `('fetch')`, `('reset')`; no argument prints the numbers. */
+      presentGoal: devPresentGoal,
       /**
        * `ps.festival(...)` (`devFestival`), plus `ps.festival('open')`: the lobby goes to the plaza and opens the festival's sheet,
        * and `('stage', n)`: the plaza shows stage 0 to 4 as if the festival ran, whatever the day (null goes back to the pot's).
@@ -6273,6 +6409,8 @@ if (import.meta.env.DEV) {
       showTitle,
       showMenu,
       theme: currentTheme,
+      /** `ps.sfx('giftOpen')` plays a sound effect by name (`SFX` in `engine/audio.ts`; Natal's: `giftPickup`, `giftOpen`, `treeBell`). */
+      sfx: (name: Sfx) => playSfx(name, 0),
       /**
        * The Rádio (`src/radio.ts`): `ps.radio()` prints its state, the track playing and the tracks open; `('open')` opens
        * its sheet (through the lobby's button when it shows); `('unlock')` opens every track for a look, until a reload.
@@ -6437,9 +6575,26 @@ if (import.meta.env.DEV) {
       /**
        * Natal 2026 (`data/christmas.ts`): `ps.natal('2026-12-24')` moves the missions' clock to that Brasília day and rebuilds the
        * lobby (`'2026-12-08'` to `'2026-12-11'` the countdown: the card, the present, the snow, and the Realm's construction site
-       * once it's opened again; `'2026-12-12'` the opening day), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
+       * once it's opened again; `'2026-12-12'` the opening day; `'2026-12-22'` to `'2026-12-25'` the Christmas Night, the Festa de Natal to players), `ps.natal(false)` goes back to now, and `ps.natal()` only prints
        * where today stands: the day, its standing, the event's phase, the days until it opens and the days left.
        */
+      natalDecor: natalDecorDev((opts) => showTitle(opts)),
+      /** Natal 2026's snow in the Arena (`ui/natalArena.ts`): `ps.arenaSnow(0.5)` holds its depth, `(null)` back to the day's. */
+      arenaSnow: arenaSnowDev,
+      /** Natal 2026 in the Poké Realm (`realmNatalDev` in `ui/realmNatal.ts`): `('stage', 4)` the community tree's stage, `('day', 9)` the event day (its ornaments), `('night', true)`, `('eve', true)` the Christmas Night, `('depth', 0.5)`, `('fly')` the sleigh, `('winter', true)` before the Realm opens, `('reset')`. */
+      realmNatal: realmNatalDev,
+      /** The winter's life in the Poké Realm (`realmLifeDev` in `ui/realmLife.ts`): `('sky', 'heavy')` holds the hour's sky (`'fine'`, `'clear'`), `('wind', -0.8)`, `('pile', 1)` snow on every head, `('lights')` the room's night lights, `('relight')`, `('reset')`; no argument prints the weather and the forecast. */
+      realmLife: realmLifeDev,
+      /** Natal 2026's skating rink on the Realm's pier (`rinkDev` in `ui/realmNatalPier.ts`): `('smooth')` brings the smoother out now, `('fall')` makes the clumsy skater fall; no argument prints the rink. */
+      rink: rinkDev,
+      /** Natal 2026's Christmas grove on the Realm's trail (`ui/realmNatalGroveDev.ts`): `ps.grove()` what stands today, `('sudowoodo')` a sheet of Sudowoodo dressed in its eight directions. */
+      grove: async (what?: 'sudowoodo', value?: number) => (await import('./ui/realmNatalGroveDev')).groveDev(what, value),
+      /** Natal 2026's Christmas village on the Realm's plaza (`ui/realmNatalPlazaDev.ts` has what each command does): `ps.natalVila()` what it holds and what a frame of it costs, `('view')` the whole plaza over the page (`n` night, `e` the Festa, `0`-`5` the tree's stage, `l` lean, `g` geometry and lights). */
+      natalVila: async (what?: 'view', opts?: { scale?: number; time?: number }) => (await import('./ui/realmNatalPlazaDev')).villageDev(what, opts),
+      /** Natal 2026's solo mini games at the winter stall (`realm/games/natalGamesDev.ts` has what each command does): `ps.natalGames()` their state and the day's puzzle, `('day', '2026-12-20')`, `('puzzle', '2026-12-25')`, `('auto', true)`. */
+      natalGames: async (what?: 'day' | 'puzzle' | 'auto', value?: string | boolean | null) => (await import('./realm/games/natalGamesDev')).natalGamesTools(what, value),
+      /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
+      chalet: chaletDev({ ui, input, enter: () => enterRealm(null, 'chalet'), show: (make) => setScreen(make(() => showTitle())), signIn: () => chaletSignIn() }),
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)
@@ -6608,6 +6763,8 @@ if (import.meta.env.DEV) {
       ball: (n = 1) => withRun((g) => Array.from({ length: n }, (_, i) => dropPickup(g, localPlayer(g).x + 20 + i * 6, localPlayer(g).y, 'pokeball'))),
       ...riftDevTools(() => run?.game),
       ...ultraDevTools(() => run?.game, () => showMenu(loadSave().partner, 'legends')),
+      ...natalRunDevTools(() => run?.game),
+      ...natalBossDevTools({ game: () => run?.game, open: () => setScreen(openBlizzardHunt(ui, input, () => showTitle())), refresh: () => showTitle() }),
       ...questDevTools(() => run?.game),
       ...rushDevTools(() => run?.game, (difficulty) => void startRushRun(loadSave().partner, difficulty), () => showMenu(loadSave().partner, 'legends')),
       ...placeDevTools(() => run?.game),
@@ -6617,6 +6774,10 @@ if (import.meta.env.DEV) {
       ...levelUpDevTools(() => run?.game),
       ...kitDevTools(() => run?.game),
       ...gaKitADevTools(() => run?.game),
+      ...winterKitBDevTools(() => run?.game),
+      ...winterKitADevTools(() => run?.game),
+      ...winterKitCDevTools(() => run?.game),
+      ...winterKitDDevTools(() => run?.game),
       ...gaHookDevTools(() => run?.game),
       ...eggMoveDevTools(() => run?.game),
       ...learnDevTools(() => run?.game),

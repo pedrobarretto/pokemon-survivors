@@ -45,6 +45,17 @@
   height: 30px;
 }
 
+/* The trailer's card: its play button, a bauble on the night sky. */
+.lobby-day.natal-trailer .lobby-day-icon {
+  background: #0b1230;
+}
+
+.lobby-natal-bauble {
+  width: 25px;
+  height: 29px;
+  image-rendering: pixelated;
+}
+
 /* An upright phone's Hoje cards are narrow: the present's tag already says the day, so the badge gives its room to the countdown. */
 .lobby-narrow .lobby-day.natal .lobby-badge.natal-date {
   display: none;

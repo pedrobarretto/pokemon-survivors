@@ -219,7 +219,51 @@ const pearl: Pattern = (x, y, t) => {
   return hash2(Math.floor(x), Math.floor(y), 14) > 0.997 ? t.wall[0] : toned
 }
 
-export const PATTERNS: Record<FloorPattern, Pattern> = { rings, planks, slabs, basalt, wetRock, jade, sand, craters, garden, prism, pearl }
+/** A great snowflake inlaid around (0, 0): six arms of pale ice with barbs, inside a ring; null off it. */
+const snowflake = (x: number, y: number, t: ArenaTheme) => {
+  const d = Math.hypot(x, y)
+  if (d >= 54) return null
+  if (d > 50) return d < 53 ? t.wall[0] : t.wall[1]
+  if (d < 4) return '#ffffff'
+  // Folded onto one arm: how far along it and how far off its line.
+  const turn = TAU / 6
+  const a = Math.atan2(y, x)
+  const off = a - Math.round(a / turn) * turn
+  const along = Math.cos(off) * d
+  const across = Math.abs(Math.sin(off) * d)
+  if (across < 1.2 && along < 46) return t.wall[0]
+  // Barbs off each arm, at a third and two thirds of its length.
+  for (const at of [16, 30]) if (along > at && along < at + 9 && Math.abs(across - (along - at) * 0.9) < 1) return t.wall[0]
+  return null
+}
+
+/**
+ * The Ice Cathedral's floor: big flagstones of pale stone under frost, a
+ * crust of snow in their joints, hoarfrost creeping in from each stone's
+ * edges and a few glints of ice; a snowflake is inlaid in its middle.
+ */
+const frost: Pattern = (x, y, t) => {
+  const inlay = snowflake(x, y, t)
+  if (inlay) return inlay
+  const [base, alt, grout] = t.floor
+  const S = 22
+  const row = Math.floor((y + 4400) / S)
+  // Every other course is set half a stone over.
+  const sx = x + 4400 + (row % 2 === 0 ? 0 : S / 2)
+  const col = Math.floor(sx / S)
+  const ix = sx - col * S
+  const iy = y + 4400 - row * S
+  if (ix < 1 || iy < 1) return hash2(Math.floor(x / 3), Math.floor(y / 3), 21) < 0.45 ? '#f4fbff' : grout
+  const stone = hash2(col, row, 22) < 0.5 ? base : alt
+  // Hoarfrost: thicker toward the stone's edges, in a hard dither.
+  const edge = Math.min(ix, iy, S - ix, S - iy)
+  const rime = hash2(Math.floor(x), Math.floor(y), 23)
+  if (edge < 4 && rime < 0.5 - edge * 0.11) return '#e4f2fc'
+  if (rime > 0.994) return t.wall[0]
+  return rime < 0.05 ? mix(stone, '#ffffff', 0.25) : stone
+}
+
+export const PATTERNS: Record<FloorPattern, Pattern> = { rings, planks, slabs, basalt, wetRock, jade, sand, craters, garden, prism, pearl, frost }
 
 /** Inlays drawn over the pattern: the Bell Tower's gold band and the Spear Pillar's clock. */
 const INLAYS: Partial<Record<RiftLegend, (x: number, y: number, t: ArenaTheme) => string | null>> = {
@@ -277,6 +321,7 @@ export const FACES: Record<RiftLegend, Ramp> = {
   latios: ['#2c2014', '#4a3824', '#685034', '#806444'],
   deoxys: ['#0c0814', '#1c1428', '#2c2038', '#3c3050'],
   darkrai: ['#040208', '#0c0814', '#181024', '#241a36'],
+  kyurem: ['#0c1c38', '#24487c', '#4c7cb4', '#8cb8e0'],
   ...perBeast(() => ULTRA_FACE),
   palkia: ['#1c0c2c', '#3c2058', '#5c3c80', '#8060a8'],
 }

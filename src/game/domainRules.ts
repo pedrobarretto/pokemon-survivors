@@ -63,8 +63,8 @@ const shiftAll = <S extends ArenaShape>(list: readonly S[] | undefined, [dx, dy]
  * the arena; once sealed, the arena alone with the transforms that landed (a
  * flood's water and islands, lava and its cool spots, crumbled holes; a later
  * transform of a kind replaces the earlier one's spare spots). Lava rivers
- * and their bridges come along like the floor. `water` adds a stretch of
- * shallow water (the tide behind its front).
+ * and their bridges come along like the floor, and so does ice. `water` adds
+ * a stretch of shallow water (the tide behind its front).
  */
 export const composePlan = (domain: LegendDomain, sealed: boolean, landed: readonly ArenaTransform[], water?: ArenaShape): FloorPlan => {
   const { arena, crossing } = domain
@@ -76,6 +76,7 @@ export const composePlan = (domain: LegendDomain, sealed: boolean, landed: reado
   const shallow: ArenaShape[] = [...shiftAll(arena.shallow, at), ...landed.flatMap((t) => (t.kind === 'flood' ? shiftAll(t.area, at) : []))]
   const islands: Circle[] = [...shiftAll(arena.islands, at), ...(flood ? shiftAll(flood.spare, at) : [])]
   const lavaFields: ArenaShape[] = landed.flatMap((t) => (t.kind === 'lava' ? shiftAll(t.area, at) : []))
+  const ice: ArenaShape[] = [...(sealed ? [] : (crossing.ice ?? [])), ...shiftAll(arena.ice, at)]
   const plan: FloorPlan = {
     floor: sealed ? shiftAll(arena.floor, at) : [...crossing.floor, ...shiftAll(arena.floor, at)],
     holes: sealed ? holes : [...(crossing.holes ?? []), ...holes],
@@ -86,7 +87,8 @@ export const composePlan = (domain: LegendDomain, sealed: boolean, landed: reado
     lava: [...(sealed ? [] : (crossing.lava ?? [])), ...(arena.lava ?? []).map((r) => ({ ...r, pts: r.pts.map(([x, y]): Pt => [x + at[0], y + at[1]]) }))],
     bridges: [...(sealed ? [] : (crossing.bridges ?? [])), ...(arena.bridges ?? []).map((b) => ({ ...b, x: b.x + at[0], y: b.y + at[1] }))],
   }
-  return plan
+  // Only a domain with ice carries the key: every other one's plan stays as it was, key for key.
+  return ice.length > 0 ? { ...plan, ice } : plan
 }
 
 /** The tide behind a front at domain y `front`: a band as wide as the domain, down past its south end. */

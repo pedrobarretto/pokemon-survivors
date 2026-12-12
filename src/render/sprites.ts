@@ -652,9 +652,11 @@ const fetchSkin = async (skin: string, dex: Dex, shiny: boolean, key: Key, rank:
   const walkMeta = anims?.Walk
   if (!anims || !walkMeta) throw new Error(`Missing sprites for #${dex}`)
   const dir = `skins/${skin}/${dex}${shiny ? '/shiny' : ''}`
-  const load = async (path: string, meta: { frameWidth: number; frameHeight: number; durations: number[] }) => {
+  // A skin's own sheets say their frame size themselves: one with a prop (a sleigh) is padded past the species'.
+  const load = async (path: string, meta: { frameWidth: number; frameHeight: number; durations: number[] }, own = true) => {
     const src = assetUrl(path)
-    return sheetOf(await loadImage(src, key, rank), meta.frameWidth, meta.frameHeight, meta.durations, src)
+    const img = await loadImage(src, key, rank)
+    return own ? sheetOf(img, img.width / meta.durations.length, img.height / 8, meta.durations, src) : sheetOf(img, meta.frameWidth, meta.frameHeight, meta.durations, src)
   }
   // The sky's Fly is the species' own: the shiny's when SpriteCollab has it, else the normal colors'.
   const shinyFly = shiny ? manifestVariant(dex, true)?.anims.Fly : undefined
@@ -663,7 +665,7 @@ const fetchSkin = async (skin: string, dex: Dex, shiny: boolean, key: Key, rank:
     load(`${dir}/Walk.png`, walkMeta),
     load(`${dir}/Idle.png`, anims.Idle ?? walkMeta),
     load(`${dir}/Hurt.png`, anims.Hurt ?? walkMeta),
-    fly ? load(`${variantBase(dex, shinyFly !== undefined)}/Fly.png`, fly) : null,
+    fly ? load(`${variantBase(dex, shinyFly !== undefined)}/Fly.png`, fly, false) : null,
   ])
   if (Walk.status === 'rejected' || Idle.status === 'rejected' || Hurt.status === 'rejected' || Fly.status === 'rejected') {
     for (const r of [Walk, Idle, Hurt, Fly]) if (r.status === 'fulfilled' && r.value) freeImage(r.value.img)

@@ -2,6 +2,7 @@ import { EVENT_LEGENDS } from '../data/legends'
 import { ENEMIES } from '../data/enemies'
 import { DEX_REGIONS, dexRegionOf, MYTHICAL_DEX, type DexRegion } from '../data/nationalDex'
 import { GAME_SPECIES } from '../data/species'
+import { IRON_BUNDLE_DEX } from '../data/winterFamiliesC'
 import type { Pokedex } from './dex'
 import type { Gift, GiftContent } from './gifts'
 import type { Save } from './meta'
@@ -16,7 +17,8 @@ import type { Save } from './meta'
  * of hundreds could ask. Pure; shared with the API.
  */
 
-const EVENT_DEX: ReadonlySet<number> = new Set(EVENT_LEGENDS.map((id) => ENEMIES[id].dex))
+// Iron Bundle (`data/winterFamiliesC.ts`) is an event's own too: only Natal brings it, so Paldea never asks for it.
+const EVENT_DEX: ReadonlySet<number> = new Set([...EVENT_LEGENDS.map((id) => ENEMIES[id].dex), IRON_BUNDLE_DEX])
 
 /** Whether a species counts towards its region's Pokédex. */
 export const inDexGoal = (n: number) => GAME_SPECIES.has(n) && !MYTHICAL_DEX.has(n) && !EVENT_DEX.has(n)

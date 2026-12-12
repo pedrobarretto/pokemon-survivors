@@ -353,8 +353,8 @@ export const updateEnemies = (g: Game, dt: number) => {
       e.x = p.x + (dx / d) * reach
       e.y = p.y + (dy / d) * reach
       const attack = e.behavior.kind === 'shy' || e.behavior.kind === 'roam' ? 0 : statusAttack(e.status)
-      // A camp's wild Pokémon bites only the one it turned on.
-      if (attack <= 0 || (e.behavior.kind === 'camp' && e.behavior.target !== p.slot)) continue
+      // A camp's wild Pokémon bites only the one it turned on; a body that deals nothing (a dummy, an ice pillar) hurts nobody.
+      if (attack <= 0 || e.damage <= 0 || (e.behavior.kind === 'camp' && e.behavior.target !== p.slot)) continue
       const before = actAs(g, p)
       hurtPlayer(g, e.damage * attack, e)
       actAs(g, before)

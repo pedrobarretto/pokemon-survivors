@@ -46,7 +46,7 @@ export const ARENA_FEET: Record<ArenaPiece, Ellipse> = {
 /** Every few seconds a rule steps the arena (the tide rises, the edge falls), with a warning before. */
 export type ArenaStepRule = { every: number; warn: number; max: number; px: number }
 
-export type FloorPattern = 'rings' | 'planks' | 'wetRock' | 'basalt' | 'jade' | 'slabs' | 'sand' | 'craters' | 'garden' | 'pearl' | 'prism'
+export type FloorPattern = 'rings' | 'planks' | 'wetRock' | 'basalt' | 'jade' | 'slabs' | 'sand' | 'craters' | 'garden' | 'pearl' | 'prism' | 'frost'
 
 /**
  * The ground of a closed space (a rift's arena, a place's interior): the floor
@@ -69,6 +69,8 @@ export type FloorPlan = {
   /** Ground turned to lava by an arena transform (`data/domains.ts`), except on `cool` spots: it burns walkers like the rivers. */
   lavaFields?: readonly ArenaShape[]
   cool?: readonly Circle[]
+  /** Ground frozen over (Kyurem's Ice Cathedral): whoever walks on it slides (`slidesOnIce`). */
+  ice?: readonly ArenaShape[]
 }
 
 export type ArenaLayout = FloorPlan & {
@@ -247,7 +249,21 @@ export const ARENA_LAYOUTS: Record<RiftLegend, ArenaLayout> = {
     pattern: 'slabs',
     boss: [0, -60],
     player: [0, 50],
-  },  /** Folded Space without its domain (co-op): a pearl hall with spires to hide behind. */
+  },
+  /** The Ice Cathedral without its domain (co-op): the choir's round floor of frosted stone, spires of old ice to hide behind. */
+  kyurem: {
+    floor: [circle(0, 0, R)],
+    solids: [
+      { piece: 'iceSpire', x: -86, y: -42 },
+      { piece: 'iceSpire', x: 88, y: -38 },
+      { piece: 'iceSpire', x: -62, y: 72 },
+      { piece: 'iceSpire', x: 66, y: 70 },
+    ],
+    pattern: 'frost',
+    boss: [0, -60],
+    player: [0, 50],
+  },
+  /** Folded Space without its domain (co-op): a pearl hall with spires to hide behind. */
   palkia: {
     floor: [poly([-R, -90], [R, -90], [R, 110], [-R, 110]), circle(0, -90, 70)],
     solids: [

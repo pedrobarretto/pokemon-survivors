@@ -6,6 +6,7 @@ import { DROP_TABLES, PROPS, rollDrop, type PropKind } from '../data/consumables
 import { dropItem } from './consumables'
 import { burst } from './effects'
 import { crackPumpkin, isPumpkinCell } from './halloween'
+import { crackSnowman, isSnowmanCell } from './christmasRun'
 import { inView } from './queries'
 import { isOpen } from './terrain'
 import { MAP_ARCHETYPES } from '../data/mapArchetypes'
@@ -41,11 +42,12 @@ const cellKey = (cx: number, cy: number) => (cx + 32768) * 65536 + (cy + 32768)
 /**
  * The prop living in world cell (cx, cy), if any, at `density` (the map
  * archetype's, `breakables`); a haunted run (`game/halloween.ts`) turns some
- * into jack-o'-lanterns. Pure and deterministic.
+ * into jack-o'-lanterns, a Christmas run (`snowy`, `game/christmasRun.ts`)
+ * into snowmen. Pure and deterministic.
  */
-export const propAt = (cx: number, cy: number, haunted = false, density = DENSITY): { kind: PropKind; x: number; y: number } | null => {
+export const propAt = (cx: number, cy: number, haunted = false, density = DENSITY, snowy = false): { kind: PropKind; x: number; y: number } | null => {
   if (hash2(cx, cy, SEED) >= density) return null
-  const kind = haunted && isPumpkinCell(cx, cy) ? 'pumpkin' : weightedPick(() => hash2(cx, cy, SEED + 1), KIND_WEIGHTS)
+  const kind = haunted && isPumpkinCell(cx, cy) ? 'pumpkin' : snowy && isSnowmanCell(cx, cy) ? 'snowman' : weightedPick(() => hash2(cx, cy, SEED + 1), KIND_WEIGHTS)
   const span = PROP_CELL - MARGIN * 2
   return {
     kind,
@@ -71,7 +73,7 @@ const materializeAround = (g: Game, p: Player) => {
     for (let cx = pcx - reach; cx <= pcx + reach; cx++) {
       const cell = cellKey(cx, cy)
       if (g.brokenProps.has(cell) || g.props.some((p) => p.cell === cell)) continue
-      const spot = propAt(cx, cy, g.halloween, density)
+      const spot = propAt(cx, cy, g.halloween, density, g.christmas !== null)
       // Breakables never stand in a lake or inside a rock.
       if (spot && isOpen(g, spot.x, spot.y, 14)) g.props.push({ id: g.nextId++, cell, ...spot, hp: PROPS[spot.kind].hp, hitCooldown: 0, shake: 0 })
     }
@@ -91,6 +93,7 @@ const PROP_COLORS: Record<PropKind, readonly string[]> = {
   berryTree: ['#48a038', '#88d058', '#3870d8', '#a06838'],
   tallGrass: ['#4f9e48', '#78c060', '#2f7a3a'],
   pumpkin: ['#f88820', '#ffc040', '#583010'],
+  snowman: ['#ffffff', '#dcecf8', '#a8c8e8'],
 }
 
 /** Debris where a biome dresses a breakable differently (see `render/props.ts`): rock chips in the cave, snow on Mt. Silver, splinters in the Power Plant… */
@@ -115,6 +118,7 @@ const hitProp = (g: Game, prop: Prop) => {
   g.brokenProps.add(prop.cell)
   g.events.push({ kind: 'propBreak' })
   if (prop.kind === 'pumpkin') return crackPumpkin(g, prop.x, prop.y)
+  if (prop.kind === 'snowman') return crackSnowman(g, prop.x, prop.y)
   burst(g, prop.x, prop.y - 6, { colors, count: 18, speed: 90, ttl: 0.5, gravity: 80 })
   dropItem(g, prop.x, prop.y - 2, rollDrop(DROP_TABLES[PROPS[prop.kind].table], g.time, g.rng))
 }

@@ -50,7 +50,7 @@ export const RUSH = {
  * fiercer: the trios, the mythicals (Zeraora in its storm's phases, before
  * Jirachi so its Electric keeps the crag), the lake trio and the Swords, the Forces
  * of Nature, the Ultra Beasts, then the rift legendaries, the Ruínas da
- * Decisão's Regis and Regigigas, Darkrai and Palkia,
+ * Decisão's Regis and Regigigas, the events' Darkrai and Kyurem, Palkia,
  * Terapagos, Mewtwo and Arceus. Every captured legend that fights somewhere
  * comes, on the rings' own stage. Never Hoopa (it's the last ring), nor a
  * legend no fight ever brings: Cresselia (a festival's gift), Poipole (the
@@ -64,7 +64,7 @@ export const RUSH_ORDER = [
   'mew', 'celebi', 'zeraora', 'jirachi', 'uxie', 'mesprit', 'azelf', 'cobalion', 'terrakion', 'virizion', 'keldeo',
   'tornadus', 'thundurus', 'landorus', 'enamorus',
   ...ULTRA_BEASTS,
-  'lugia', 'hoOh', 'latias', 'latios', 'kyogre', 'groudon', 'rayquaza', 'deoxys', 'regieleki', 'regidrago', 'regigigas', 'dialga', 'darkrai', 'palkia', 'terapagos', 'mewtwo', 'arceus',
+  'lugia', 'hoOh', 'latias', 'latios', 'kyogre', 'groudon', 'rayquaza', 'deoxys', 'regieleki', 'regidrago', 'regigigas', 'dialga', 'darkrai', 'kyurem', 'palkia', 'terapagos', 'mewtwo', 'arceus',
 ] as const satisfies readonly (LegendId & EnemyId)[]
 
 /** Hyperspace Fury: fists raining around the player. */

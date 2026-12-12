@@ -4,12 +4,15 @@ import { SEASON_ONE_KITS } from '../data/seasonOneKits'
 import { GA_FAMILIES_B } from '../data/gaFamiliesB'
 import { MEGA_FAMILIES_B } from '../data/megaFamiliesB'
 import { GA_FAMILIES_A } from '../data/gaFamiliesA'
+import { CHRISTMAS } from '../data/christmas'
+import { SUDOWOODO_CHALLENGE_DAY, WINTER_FAMILIES_D } from '../data/winterFamiliesD'
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../engine/rng'
 import { isExclusiveFamily, PLAYABLE_IDS } from '../data/hatchlings'
 import { BAG_ITEM_IDS } from '../data/shop'
 import { challengeOpen, challengeProblem, challengeStart, dailyChallenge, ribbonsDue } from './challenge'
-import { previousDay } from './day'
+import { testDriveOf } from './christmasChallenge'
+import { addDays, previousDay } from './day'
 import { chooseOffer, step } from './game'
 import { NO_RANKS } from './meta'
 import { outbreakOf } from './outbreak'
@@ -26,7 +29,7 @@ describe('dailyChallenge', () => {
   })
 
   it('gives every playable Pokémon its day once per cycle, egg families included and the exclusive eggs’ families aside', () => {
-    const pool = PLAYABLE_IDS.filter((id) => (!isExclusiveFamily(id) || id === 'kabuto') && !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in MEGA_FAMILIES_B))
+    const pool = PLAYABLE_IDS.filter((id) => (!isExclusiveFamily(id) || id === 'kabuto') && !(id in SEASON_ONE_EGGS) && !(id in SEASON_ONE_KITS) && !(id in GA_FAMILIES_B) && !(id in GA_FAMILIES_A) && !(id in MEGA_FAMILIES_B) && !(id in WINTER_FAMILIES_D))
     let day = '2026-01-01'
     const days: string[] = []
     // A whole cycle starts at a multiple of its length in days since 1970.
@@ -57,6 +60,26 @@ describe('dailyChallenge', () => {
     // A family leaving the draw goes in `KEPT_IN`; one joining it needs a pool of its own from a later day.
     const days = ['2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22']
     expect(days.map((d) => dailyChallenge(d).starter)).toEqual(['finizen', 'chespin', 'wimpod', 'fennekin', 'happiny'])
+  })
+
+  it('keeps every day up to the end of Natal 2026 as it was before Bonsly’s line joined the Rare Egg', () => {
+    // Pinned from before the family left the Ovo de Natal: one more in the pool would have reshuffled every day from Temporada 1 on.
+    const days = ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11']
+    expect(days.map((d) => dailyChallenge(d).starter)).toEqual(['tinkatink', 'machop', 'slakoth', 'rookidee', 'toxel', 'mudkip'])
+    // The event's days play the test drive, whatever the pool.
+    for (let day: string = CHRISTMAS.from; day <= CHRISTMAS.to; day = addDays(day, 1)) expect(dailyChallenge(day).starter).toBe(testDriveOf(day)?.family)
+    // No day before the family's own draws it, from the season's first on.
+    for (let day: string = SEASON_ONE.challengeDay; day < SUDOWOODO_CHALLENGE_DAY; day = addDays(day, 1)) expect(dailyChallenge(day).starter in WINTER_FAMILIES_D).toBe(false)
+  })
+
+  it('draws Bonsly’s line from the day after Natal 2026 ends', () => {
+    expect(SUDOWOODO_CHALLENGE_DAY).toBe(addDays(CHRISTMAS.to, 1))
+    // Pinned: the pool with the family, from its first day.
+    expect([0, 1, 2].map((i) => dailyChallenge(addDays(SUDOWOODO_CHALLENGE_DAY, i)).starter)).toEqual(['trapinch', 'honedge', 'vulpix'])
+    // Its day comes once a cycle, like any regular egg's family.
+    const drawn = Array.from({ length: 2 * PLAYABLE_IDS.length }, (_, i) => dailyChallenge(addDays(SUDOWOODO_CHALLENGE_DAY, i)).starter)
+    expect(drawn).toContain('bonsly')
+    expect(drawn.filter((s) => s === 'bonsly').length).toBeLessThanOrEqual(3)
   })
 
   it('keeps the past Nightmares and draws none after `nightmareUntil`, every other day as it was', () => {

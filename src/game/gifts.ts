@@ -13,7 +13,8 @@ import { HATCHLING_IDS, HATCHLINGS, type HatchlingId, type PlayableId } from '..
 import { STYLE_SLOTS, styleIds, stylePrice, type StyleId, type StyleSlot } from '../data/style'
 import { isPlayable, parseHandle } from './ranking'
 import { addToBag, BAG_ITEM_IDS, type BagItem } from './bag'
-import { EVO_ITEM_IDS, type EvoItemId } from '../data/shop'
+import { BOTTLE_CAPS, EVO_ITEM_IDS, MAX_CAPS, type EvoItemId } from '../data/shop'
+import { capLevel, grantCaps } from './evoItems'
 import { captureByGift, type Captures } from './capture'
 import { markHatch } from './dex'
 import { EGG_TIER_IDS, EGG_TIERS, grantEgg, incubatorFull, type EggTier, type Hatch } from './eggs'
@@ -63,6 +64,17 @@ export type GiftContent =
   | { kind: 'shadow'; family: HatchlingId }
   /** The Shadow Serum, from the same counter: the Purified `id` turns back into a Shadow (`reshadow`); one not Purified by then changes nothing. */
   | { kind: 'reshadow'; id: PlayableId }
+  /**
+   * A gem shop look (`data/cosmetics.ts`: a hat, a trail, a title… one never sold, or any other), the account's from then on.
+   * Nothing of it is kept in the save: the API owns it for the account as it sees the gift opened (`giftedLooks` in
+   * `game/gems.ts`, on the save's next push), so a guest's waits for the account. A plain id here, so the simulation's
+   * modules never reach the catalog (`coop/simBuild.ts`): whoever reads it checks it (`isCosmeticId`).
+   */
+  | { kind: 'cosmetic'; id: string }
+  /** `count` Quick Incubators (`game/incubator.ts`), to use on walking eggs. */
+  | { kind: 'quick'; count: number }
+  /** A Bottle Cap (`game/evoItems.ts`) for the save's partner as the gift lands: its next cap level, or, at the top already, the first cap's price in ₽. */
+  | { kind: 'cap' }
 
 export type GiftKind = GiftContent['kind']
 
@@ -86,8 +98,16 @@ export type GiftReason =
   | { kind: 'halloween' }
   /** Being a supporter on the Noite das Bruxas (`game/halloween.ts`): made by the game too. */
   | { kind: 'halloweenSupport' }
+  /** Natal 2026's thank-you to the supporters (`game/christmasSupport.ts`). */
+  | { kind: 'christmasSupport' }
+  /** Stage `stage` (1 the first) of Natal 2026's Meta da comunidade reached (`game/christmasGoal.ts`): made by the game too. */
+  | { kind: 'christmasGoal'; stage: number }
+  /** A rung of Natal 2026's Saco do Delibird, at `presents` earned (`game/christmasSack.ts`): made by the game too. */
+  | { kind: 'christmasSack'; presents: number }
   /** The Noite das Bruxas Caça aos Fantasmas, every night boss beaten (`game/halloween.ts`): made by the game too. */
   | { kind: 'ghostHunt' }
+  /** Natal 2026's Caça da Nevasca, every winter boss beaten (`game/blizzardHunt.ts`; `nightmare`: its second lap, all ten in Nightmare runs): made by the game too. */
+  | { kind: 'blizzardHunt'; nightmare?: true }
   /** A Kecleon Shop loyalty card milestone (`game/loyalty.ts`): made by the game too. */
   | { kind: 'loyalty'; stamps: number }
   /** The Kecleon Shop grown to the Department Store (`game/loyalty.ts`): made by the game too. */
@@ -112,6 +132,8 @@ export type GiftReason =
   | { kind: 'era1'; tier: Era1Tier; rank: number; side: Era1Side; difficulty: Difficulty }
   /** Team Rocket's Game Corner prize counter (`data/rocketCorner.ts`): sent by the API, which took the tokens. */
   | { kind: 'rocket' }
+  /** A present opened at Natal 2026's Chalé do Delibird (`data/chaletGifts.ts`): sent by the API, which opened the box. */
+  | { kind: 'chalet' }
   /** A top place `rank` on a week's Concurso de Insetos board (`data/safari.ts`), sent by the API from its own board. */
   | { kind: 'bugContest'; rank: number }
   /**
@@ -144,6 +166,9 @@ const MAX_BAG = 20
 
 /** Gift ids are the API's uuids; anything longer than this isn't one. */
 const MAX_ID = 64
+
+/** A look's id as a gift carries it: a catalog key's shape (the catalog itself is the reader's to check). */
+const LOOK_ID = /^[A-Za-z][A-Za-z0-9]{0,39}$/
 
 const isOneOf = <T extends string>(v: unknown, ids: readonly T[]): v is T => ids.some((id) => id === v)
 
@@ -198,6 +223,14 @@ export const parseGiftContent = (v: unknown): GiftContent | null => {
       return isOneOf(v.family, HATCHLING_IDS) ? { kind: 'shadow', family: v.family } : null
     case 'reshadow':
       return isPlayable(v.id) ? { kind: 'reshadow', id: v.id } : null
+    case 'cosmetic':
+      return typeof v.id === 'string' && LOOK_ID.test(v.id) ? { kind: 'cosmetic', id: v.id } : null
+    case 'quick': {
+      const count = wholeNumber(v.count, MAX_BAG)
+      return count > 0 ? { kind: 'quick', count } : null
+    }
+    case 'cap':
+      return { kind: 'cap' }
     default:
       return null
   }
@@ -212,7 +245,11 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'discord') return { kind: 'discord' }
   if (v.kind === 'halloween') return { kind: 'halloween' }
   if (v.kind === 'halloweenSupport') return { kind: 'halloweenSupport' }
+  if (v.kind === 'christmasSupport') return { kind: 'christmasSupport' }
+  if (v.kind === 'christmasGoal') return { kind: 'christmasGoal', stage: wholeNumber(v.stage) }
+  if (v.kind === 'christmasSack') return { kind: 'christmasSack', presents: wholeNumber(v.presents) }
   if (v.kind === 'ghostHunt') return { kind: 'ghostHunt' }
+  if (v.kind === 'blizzardHunt') return v.nightmare === true ? { kind: 'blizzardHunt', nightmare: true } : { kind: 'blizzardHunt' }
   if (v.kind === 'loyalty') return { kind: 'loyalty', stamps: wholeNumber(v.stamps) }
   if (v.kind === 'tycoon') return { kind: 'tycoon' }
   if (v.kind === 'festival' && isOneOf(v.festival, FESTIVAL_IDS)) return { kind: 'festival', festival: v.festival, pot: wholeNumber(v.pot) }
@@ -224,6 +261,7 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'season' && (v.way === 'find' || v.way === 'research' || v.way === 'fishing' || v.way === 'safari' || v.way === 'dig')) return { kind: 'season', way: v.way }
   if (v.kind === 'dex' && (v.region === 'national' || isOneOf(v.region, DEX_REGIONS))) return { kind: 'dex', region: v.region }
   if (v.kind === 'rocket') return { kind: 'rocket' }
+  if (v.kind === 'chalet') return { kind: 'chalet' }
   if (v.kind === 'bugContest') return { kind: 'bugContest', rank: wholeNumber(v.rank) }
   if (v.kind === 'safariDex') return { kind: 'safariDex', habitat: typeof v.habitat === 'string' && /^[a-z]{1,16}$/.test(v.habitat) ? v.habitat : null }
   if (v.kind === 'era1' && isOneOf(v.tier, ERA1_TIERS) && isEra1Side(v.side) && isDifficulty(v.difficulty)) return { kind: 'era1', tier: v.tier, rank: wholeNumber(v.rank), side: v.side, difficulty: v.difficulty }
@@ -289,7 +327,8 @@ const wear = (style: StyleSave, ref: StyleRef): StyleSave => {
  * The content on the save, with the hatch to show if it was one. Titles and
  * styles are worn right away; a ribbon joins the day's; a shiny pick leaves
  * its ticket (under the gift's `id`) for the player to spend; a companion
- * walks along from the next run; Bag items wait in the Bag.
+ * walks along from the next run; Bag items wait in the Bag; a look goes to
+ * the account's wardrobe (the API's, `giftedLooks`).
  */
 const give = (save: Save, content: GiftContent, id: string): { save: Save; hatch: Hatch | null } => {
   switch (content.kind) {
@@ -327,6 +366,17 @@ const give = (save: Save, content: GiftContent, id: string): { save: Save; hatch
     }
     case 'reshadow':
       return { save: { ...save, shadows: reshadow(save.shadows, content.id) }, hatch: null }
+    case 'cosmetic':
+      // The look is the account's, not the save's: the gift's id on the save is what the API grants it from.
+      return { save, hatch: null }
+    case 'quick': {
+      const { quick } = save.incubator
+      return { save: { ...save, incubator: { ...save.incubator, quick: { ...quick, got: quick.got + content.count } } }, hatch: null }
+    }
+    case 'cap': {
+      const level = capLevel(save.caps, save.partner)
+      return { save: level >= MAX_CAPS ? { ...save, wallet: save.wallet + BOTTLE_CAPS.prices[0] } : { ...save, caps: grantCaps(save.caps, save.partner, level + 1) }, hatch: null }
+    }
   }
 }
 

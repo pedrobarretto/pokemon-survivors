@@ -33,8 +33,9 @@ type Words = {
 const pt: Words = {
   hello: {
     blackFriday: 'Bem-vindo, bem-vindo! Psiu, segredo de vendedor: é Black Friday na Boutique da Leavanny! As gemas rendem como nunca, pelo mesmo preço!',
+    christmas: 'Bem-vindo, bem-vindo! O Natal chegou à Boutique da Leavanny: até o dia 25, todo pacote de gemas rende mais pelo mesmo preço. É o meu presente!',
   },
-  title: { blackFriday: 'Black Friday na Boutique' },
+  title: { blackFriday: 'Black Friday na Boutique', christmas: 'Natal na Boutique' },
   deal: (pct) => `+${pct}% de gemas em todo pacote pago, pelo mesmo preço.`,
   welcomeOut: (times) => (times ? `O Pacote de boas-vindas fica de fora: ele já dá ${times}× as gemas.` : 'O Pacote de boas-vindas fica de fora: ele já tem o seu bônus.'),
   buys: 'O que as gemas compram',
@@ -62,8 +63,9 @@ export const PROMO_CAMPAIGN_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Word
   en: {
     hello: {
       blackFriday: 'Welcome, welcome! Psst, a merchant’s secret: it’s Black Friday at Leavanny’s Boutique! Gems go further than ever, for the same price!',
+      christmas: 'Welcome, welcome! Christmas has come to Leavanny’s Boutique: until the 25th, every gem pack goes further for the same price. My present to you!',
     },
-    title: { blackFriday: 'Black Friday at the Boutique' },
+    title: { blackFriday: 'Black Friday at the Boutique', christmas: 'Christmas at the Boutique' },
     deal: (pct) => `+${pct}% gems on every paid pack, for the same price.`,
     welcomeOut: (times) => (times ? `The Welcome pack sits this one out: it already gives ${times}× the gems.` : 'The Welcome pack sits this one out: it already has its bonus.'),
     buys: 'What gems buy',
@@ -88,8 +90,9 @@ export const PROMO_CAMPAIGN_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Word
   es: {
     hello: {
       blackFriday: '¡Bienvenido, bienvenido! Psst, secreto de comerciante: ¡es Black Friday en la Boutique de Leavanny! ¡Las gemas rinden como nunca, al mismo precio!',
+      christmas: '¡Bienvenido, bienvenido! La Navidad llegó a la Boutique de Leavanny: hasta el día 25, cada paquete de gemas rinde más por el mismo precio. ¡Es mi regalo!',
     },
-    title: { blackFriday: 'Black Friday en la Boutique' },
+    title: { blackFriday: 'Black Friday en la Boutique', christmas: 'Navidad en la Boutique' },
     deal: (pct) => `+${pct}% de gemas en todo paquete pagado, al mismo precio.`,
     welcomeOut: (times) => (times ? `El Paquete de bienvenida queda fuera: ya da ${times}× las gemas.` : 'El Paquete de bienvenida queda fuera: ya tiene su bono.'),
     buys: 'Lo que compran las gemas',
@@ -114,8 +117,9 @@ export const PROMO_CAMPAIGN_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Word
   fr: {
     hello: {
       blackFriday: 'Bienvenue, bienvenue ! Psst, un secret de marchand : c’est le Black Friday à la Boutique de Leavanny ! Les gemmes rapportent comme jamais, au même prix !',
+      christmas: 'Bienvenue, bienvenue ! Noël est arrivé à la Boutique de Leavanny : jusqu’au 25, chaque pack de gemmes rapporte plus pour le même prix. C’est mon cadeau !',
     },
-    title: { blackFriday: 'Black Friday à la Boutique' },
+    title: { blackFriday: 'Black Friday à la Boutique', christmas: 'Noël à la Boutique' },
     deal: (pct) => `+${pct} % de gemmes sur chaque pack payant, au même prix.`,
     welcomeOut: (times) => (times ? `Le pack de bienvenue n’en fait pas partie : il donne déjà ${times}× les gemmes.` : 'Le pack de bienvenue n’en fait pas partie : il a déjà son bonus.'),
     buys: 'Ce que les gemmes achètent',
@@ -140,8 +144,9 @@ export const PROMO_CAMPAIGN_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Word
   zh: {
     hello: {
       blackFriday: '歡迎、歡迎！噓，告訴你一個商人的小祕密：Leavanny 的精品店正在辦黑色星期五！同樣的價錢，寶石多更多！',
+      christmas: '歡迎、歡迎！聖誕節來到 Leavanny 的精品店了：到 25 日為止，每個寶石包都是同樣的價錢、更多的寶石。這是我送你的禮物！',
     },
-    title: { blackFriday: '精品店黑色星期五' },
+    title: { blackFriday: '精品店黑色星期五', christmas: '精品店的聖誕節' },
     deal: (pct) => `所有付費寶石包多送 ${pct}%，價錢不變。`,
     welcomeOut: (times) => (times ? `新手禮包不參加：它本來就給 ${times} 倍的寶石。` : '新手禮包不參加：它本來就有加贈。'),
     buys: '寶石可以買什麼',

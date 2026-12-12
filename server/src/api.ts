@@ -16,11 +16,14 @@ import { coopBeta } from './coopBeta'
 import { connect, migrate, saveStore } from './db'
 import { retrying } from './retrying'
 import { createRibbons } from './challenge'
+import { createChristmasSupport } from './christmasSupport'
 import { createEra1Rewards } from './era1'
 import { discordStore, startDiscord } from './discord'
 import { discordLink } from './discordLink'
 import { candyGoalStore } from './candyGoal'
+import { presentGoalStore } from './communityGoals'
 import { clawStore } from './claw'
+import { chaletStore } from './christmasGifts'
 import { cornerStore } from './corner'
 import { safariStore } from './safari'
 import { digStore } from './dig'
@@ -80,7 +83,16 @@ if (env.discord) {
   })
 }
 
-const supporters = supporterStore(sql, { onTierChange: (userId) => void discord.syncRoles(userId) })
+// Natal 2026: Snom and the snowflake seal for patrons and whoever donated before the event, from the opening through the grace (keyed: safe on every instance).
+const christmasSupport = createChristmasSupport(sql)
+christmasSupport.start()
+
+const supporters = supporterStore(sql, {
+  onTierChange: (userId) => {
+    void discord.syncRoles(userId)
+    christmasSupport.changed(userId)
+  },
+})
 // The OG Supporters' title and Discord role, for the OGs who don't have them yet (safe on every boot and instance).
 void supporters.ogGifts().catch((err) => console.error('og gifts failed', err))
 void discord.settleOg().catch((err) => console.error('discord OG roles failed', err))
@@ -109,6 +121,7 @@ const app = createApp({
   supporters,
   festival: festivalStore(sql),
   candyGoal: candyGoalStore(sql),
+  presentGoal: presentGoalStore(sql),
   discord,
   suggestions,
   bugReports,
@@ -122,6 +135,7 @@ const app = createApp({
   safari: safariStore(sql, { closed: realm.closedIn, earn: realm.earn }),
   dig: digStore(sql, { closed: realm.closedIn, earn: realm.earn }),
   corner: cornerStore(sql, { closed: realm.closedIn }),
+  chalet: chaletStore(sql, { earn: realm.earn }),
   arenaReportSecret: env.arenaReportSecret,
   patreon: env.patreon ? patreonOAuth(env.patreon) : null,
   webhooks: {

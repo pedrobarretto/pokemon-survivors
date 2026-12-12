@@ -8,17 +8,19 @@ import { megasOf } from '../data/megas'
 import { bodyOf } from '../data/bodies'
 import { DIFFICULTY_IDS, type Difficulty } from '../game/difficulty'
 import { incubatorSlots, isReady } from '../game/eggs'
-import { eggLegend, giftLegend, isRoamer, isLegend, isUltraLegend, LEGEND_IDS, legendEvent, legendFestival, legendPath, LEGENDS, REGULAR_LEGENDS, SWORDS, type LegendId, type SwordId } from '../data/legends'
+import { eggLegend, giftLegend, isRoamer, isLegend, isUltraLegend, LEGEND_IDS, legendEvent, legendFestival, legendPath, LEGENDS, REGULAR_LEGENDS, SWORDS, type LegendEvent, type LegendId, type SwordId } from '../data/legends'
 import { ULTRA_BEASTS } from '../data/ultraBeasts'
 import { SWORD_DUELS } from '../data/quests'
 import { ULTRA_SHINY, ultraCaptured, ultraShinies } from '../game/ultraGifts'
 import { beastBallIcon } from '../render/ultraArt'
 import { rushOpen } from '../game/rush'
 import { openRushSheet, rushBanner, rushPool } from './rush'
-import { HALLOWEEN } from '../data/halloween'
 import { brasiliaDay } from '../game/day'
+import { familyShown } from '../game/eventFamilies'
 import { claimOpen, festivalById, festivalEnd, shownLegends } from '../game/festival'
-import { halloweenStanding } from '../game/halloween'
+import { eventStanding as legendEventStanding, LEGEND_EVENTS } from '../game/eventLegends'
+import { kyuremWords } from '../i18n/natal/kyurem'
+import { christmasLegendIcon } from '../render/kyurem'
 import { festivalIcon } from './festival'
 import { eventLegendIcon } from '../render/halloweenArt'
 import { innateText } from './innateText'
@@ -29,7 +31,7 @@ import { capLevel } from '../game/evoItems'
 import { MOVES } from '../game/moves'
 import { armedTms, armTm, tmLimit, type ShelfTm } from '../game/tmShelf'
 import { ownsShiny, pickShinyForm, playsShiny } from '../game/shinyPicks'
-import { dieIcon, eggIcon, moveIcon, PICKUPS, sparkleIcon, trophyIcon } from '../render/art'
+import { dieIcon, eggIcon, moveIcon, PICKUPS, sparkleIcon, toIconUrl, trophyIcon } from '../render/art'
 import { capPips, shopIcon } from './shopIcons'
 import { lockedWhere } from './research'
 import { cryUrl, drawPokemon, fitSprites, loadedFormSprites, loadedSprites, loadSpecies, portraitUrl, skinSprites, sprites, walkSheet } from '../render/sprites'
@@ -47,7 +49,10 @@ import { SKIN_LINES, SKINS, type SkinId, type SkinLine } from '../data/skinCatal
 import { fetchGems, gemsEnabled, gemsFaked, gemsSignedIn, knownGems, onGems, ownedSet, saveLook, wearableSet } from '../gems'
 import { localLook } from '../render/looks'
 import { gemAmount, itemName } from './gemBits'
-import { formatDay, formatPokeDollarsShort, t } from '../i18n'
+import { formatDay, formatPokeDollarsShort, inLanguage, t } from '../i18n'
+import { WINTER_FAMILIES_C_WORDS } from '../i18n/winterFamiliesC'
+import { isParadox } from '../data/paradox'
+import { paradoxMark } from '../render/winterKitCArt'
 import { h, later, rich } from './dom'
 import { loadSave, today, ultraToday, updateSave } from './save'
 import { typeBadge, type Screen } from './screens'
@@ -95,15 +100,14 @@ const TEASER = 7
 /**
  * The Eggs tab's sections, each starting a new row: the families of the
  * regular eggs, then each region's forms under its header (the families its
- * Ovo de Viagem hatches; most have no playable base form to sit beside).
+ * Ovo de Viagem hatches; most have no playable base form to sit beside), then
+ * the Paradox Pokémon under theirs (`data/paradox.ts`).
  */
-const EGG_SECTIONS: readonly { region: RegionId | null; ids: readonly HatchlingId[] }[] = [
-  { region: null, ids: HATCHLING_IDS.filter((id) => !isRegion(HATCHLINGS[id].egg)) },
+const EGG_SECTIONS: readonly { region: RegionId | null; paradox?: true; ids: readonly HatchlingId[] }[] = [
+  { region: null, ids: HATCHLING_IDS.filter((id) => !isRegion(HATCHLINGS[id].egg) && !isParadox(id)) },
   ...REGION_IDS.map((region) => ({ region, ids: HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === region) })),
+  { region: null, paradox: true as const, ids: HATCHLING_IDS.filter(isParadox) },
 ].filter((section) => section.ids.length > 0)
-
-/** The Eggs tab's families in grid order (the sections one after another): what its arrows walk. */
-const EGG_ORDER = EGG_SECTIONS.flatMap((section) => section.ids)
 
 /** The roster's tabs, in Tab / E order: the starters, the egg families and the legends (Legend mode). */
 const TABS = ['starters', 'eggs', 'legends'] as const
@@ -165,6 +169,10 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   let tab: Tab = legendRoom ? 'legends' : (opts.tab ?? (tabs.includes(tabOf(initial)) ? tabOf(initial) : 'starters'))
   /** Each tab remembers its own cursor, so switching back lands where it was. */
   const firstHatched = HATCHLING_IDS.find((id) => save.hatched[id]) ?? HATCHLING_IDS[0]!
+  // An event's families show locked only on its days (`familyShown`): the tab's sections, order and count leave the others out.
+  const eggDay = brasiliaDay(today())
+  const eggSections = EGG_SECTIONS.map((s) => ({ ...s, ids: s.ids.filter((id) => familyShown(id, save.hatched[id] !== undefined, eggDay)) })).filter((s) => s.ids.length > 0)
+  const eggOrder = eggSections.flatMap((s) => s.ids)
   // A festival legend stays out of the tab until its festival is announced (`legendShown`).
   const legendIds = shownLegends(brasiliaDay(today())).filter((id) => !legendRoom || unlocked(id))
   /** The legends' grid and, under their own heading, the Ultra Beasts' (`ULTRA_LEGENDS`). */
@@ -205,11 +213,14 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     )
   }
   const shinyTag = () => h('img', { class: 'partner-cell-shiny', src: sparkleIcon(), alt: 'Shiny' })
-  /** A legend's event badge: Darkrai's Noite das Bruxas 2026, Cresselia's Festival das Lanternas 2026; null for a regular one. */
+  /** What an event says of its legend (`LegendUnlock.event`): the Noite das Bruxas' lines are the table's, Natal's its own file's. */
+  const eventWords = (event: LegendEvent) => (event === 'christmas' ? kyuremWords() : m.legend.event)
+  /** A legend's event badge: Darkrai's Noite das Bruxas 2026, Kyurem's Natal 2026, Cresselia's Festival das Lanternas 2026; null for a regular one. */
   const legendBadge = (id: LegendId) => {
     const f = festivalById(legendFestival(id) ?? '')
     if (f) return { src: festivalIcon(f.id), text: `${m.festival.names[f.id]} ${f.start.slice(0, 4)}` }
-    return legendEvent(id) ? { src: eventLegendIcon(), text: m.legend.event.badge } : null
+    const event = legendEvent(id)
+    return event ? { src: event === 'christmas' ? christmasLegendIcon() : eventLegendIcon(), text: eventWords(event).badge } : null
   }
   const eventTag = (id: LegendId) => {
     const badge = legendBadge(id)
@@ -223,7 +234,8 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     const day = brasiliaDay(today())
     const f = festivalById(legendFestival(id) ?? '')
     if (f) return day < f.start ? 'before' : claimOpen(f, day) ? 'on' : 'after'
-    return legendEvent(id) ? halloweenStanding(day) : null
+    const event = legendEvent(id)
+    return event ? legendEventStanding(event, day) : null
   }
   /** What the locked card says of the legend's event: Darkrai's dates, or the festival pot that brings Cresselia. */
   const eventText = (id: LegendId, standing: 'before' | 'on' | 'after') => {
@@ -233,8 +245,10 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
       const name = m.festival.names[f.id]
       return standing === 'after' ? m.legend.festival.gone(name) : m.legend.festival.prize(name, formatPokeDollarsShort(milestone.pot), formatDay(f.start), formatDay(festivalEnd(f)))
     }
-    const ev = m.legend.event
-    return standing === 'before' ? ev.soon(formatDay(HALLOWEEN.from), formatDay(HALLOWEEN.to)) : standing === 'on' ? ev.live(formatDay(HALLOWEEN.to)) : ev.gone
+    const event = legendEvent(id) ?? 'halloween'
+    const ev = eventWords(event)
+    const { from, to } = LEGEND_EVENTS[event]
+    return standing === 'before' ? ev.soon(formatDay(from), formatDay(to)) : standing === 'on' ? ev.live(formatDay(to)) : ev.gone
   }
   /** A path legend's locked line (`paths.where`). */
   const pathWhere = (id: LegendId) => {
@@ -244,7 +258,8 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   /** A Sword of Justice's locked line: the biomes it waits in and its test, read from `SWORD_DUELS` so it follows the numbers. */
   const swordWhere = (id: LegendId) => {
     const sword = SWORDS.find((s) => s === id)
-    if (!sword) return m.legend.where[legendSource(id)]
+    // Natal's legend says its own place (the table's event line is the Noite das Bruxas').
+    if (!sword) return legendEvent(id) === 'christmas' ? kyuremWords().where : m.legend.where[legendSource(id)]
     const { biomes, test }: (typeof SWORD_DUELS)[SwordId] = SWORD_DUELS[sword]
     const d = t().quests.duel
     const rule = test.kind === 'endure' ? d.rules.endure(Math.round(test.floor * 100), test.time) : test.kind === 'power' ? d.rules.power(test.time) : d.rules.speed(test.marks, test.time)
@@ -343,7 +358,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   const owned = HATCHLING_IDS.filter((id) => save.hatched[id])
   const tabButtons = {
     starters: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('starters') }, m.partner.starters, h('small', {}, `${STARTER_IDS.length}`)),
-    eggs: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('eggs') }, m.eggs.tab, h('small', {}, `${owned.length}/${HATCHLING_IDS.length}`)),
+    eggs: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('eggs') }, m.eggs.tab, h('small', {}, `${owned.length}/${eggOrder.length}`)),
     legends: h('button', { class: 'partner-tab', type: 'button', role: 'tab', onclick: () => setTab('legends') }, m.legend.tab, h('small', {}, `${capturedCount(save.legends, legendIds)}/${legendIds.length}`)),
   } satisfies Record<Tab, HTMLElement>
 
@@ -385,7 +400,16 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
       h('span', {}, t().travel.forms(t().travel.regions[region])),
       h('small', {}, `${ids.filter((id) => save.hatched[id]).length}/${ids.length}`),
     )
-  const eggGrid = h('div', { class: 'partner-egg-grid' }, ...EGG_SECTIONS.flatMap((s) => [s.region && regionHead(s.region, s.ids), ...s.ids.map(eggCell)]))
+  /** The Paradox Pokémon's header over theirs: an hourglass, their name and how many of them the save has. */
+  const paradoxHead = (ids: readonly HatchlingId[]) =>
+    h(
+      'h3',
+      { class: 'partner-egg-head', style: '--rc:#48b8e8' },
+      h('img', { src: toIconUrl('paradox', paradoxMark), alt: '', width: 32, height: 32 }),
+      h('span', {}, inLanguage(WINTER_FAMILIES_C_WORDS).paradox),
+      h('small', {}, `${ids.filter((id) => save.hatched[id]).length}/${ids.length}`),
+    )
+  const eggGrid = h('div', { class: 'partner-egg-grid' }, ...eggSections.flatMap((s) => [s.region ? regionHead(s.region, s.ids) : s.paradox ? paradoxHead(s.ids) : null, ...s.ids.map(eggCell)]))
   const ready = save.eggs.filter(isReady).length
   const openIncubator = () => (playSfx('select'), later(actions.incubator))
   const eggsPane = h(
@@ -868,10 +892,10 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   const step = (dir: Step) => {
     if (tab === 'eggs') {
       const cols = getComputedStyle(eggGrid).gridTemplateColumns.split(' ').length || 1
-      const next = stepSections(EGG_ORDER.indexOf(cursor.eggs), dir, cols, EGG_SECTIONS.map((section) => section.ids.length))
+      const next = stepSections(eggOrder.indexOf(cursor.eggs), dir, cols, eggSections.map((section) => section.ids.length))
       if (next === 'above') return setTab('starters')
       if (next === 'below') return tabs.includes('legends') ? setTab('legends') : undefined
-      return select(EGG_ORDER[next]!)
+      return select(eggOrder[next]!)
     }
     if (tab === 'legends') {
       // The Ultra Beasts' grid sits under the legends': ↓ off the legends' last row goes into it, ↑ off its first comes back.

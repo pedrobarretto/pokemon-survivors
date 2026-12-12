@@ -17,6 +17,7 @@ import { coinIcon, moveIcon, sparkleIcon, teamBallIcon } from '../render/art'
 import { specialIcon } from '../render/specialFx'
 import { slotColor } from '../render/team'
 import { h, later, rich, setStyle, setText } from './dom'
+import { coopPresents } from './natalRun'
 import { difficultyTag, menu, type Screen } from './screens'
 import { teamAwards } from './teamAwards'
 import { seatLook, seatName } from './teamHud'
@@ -256,7 +257,7 @@ const resultCard = (g: Game, s: PlayerStats, me: Player, award: string | null, t
       statRow(m.faints, formatNumber(s.faints)),
     ),
     topMoves(g, s),
-    h('div', { class: 'team-pay', title: m.payout(formatPokeDollars(pay.coins), formatPokeDollars(pay.bonus)) }, mine && h('small', {}, m.share), h('img', { src: coinIcon(1), alt: '' }), h('b', {}, `+${formatPokeDollars(pay.coins + pay.bonus)}`)),
+    h('div', { class: 'team-pay', title: m.payout(formatPokeDollars(pay.coins), formatPokeDollars(pay.bonus)) }, mine && h('small', {}, m.share), h('img', { src: coinIcon(1), alt: '' }), h('b', {}, `+${formatPokeDollars(pay.coins + pay.bonus)}`), ...coopPresents(pay.presents)),
   )
 }
 

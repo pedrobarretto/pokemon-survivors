@@ -93,6 +93,7 @@ export const CAST_SFX: Partial<Record<MoveId, readonly [Sfx, number]>> = {
   aquaRing: ['auroraBeam', 300],
   rockWrecker: ['rockSlide', 300],
   glaciate: ['sheerCold', 400],
+  iceBurn: ['freezeDry', 300],
   metalBurst: ['ironHead', 250],
   telekinesis: ['psystrike', 300],
   judgment: ['beam', 300],

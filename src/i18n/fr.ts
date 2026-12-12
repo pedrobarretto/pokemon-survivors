@@ -18,6 +18,10 @@ import { SEASON_ONE_KITS_WORDS } from './seasonOne/kits'
 import { GA_FAMILIES_B_WORDS } from './gaFamiliesB'
 import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
+import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
+import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -25,12 +29,16 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
+import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -575,13 +583,28 @@ export const fr: Messages = {
     squirtleNinja: 'Squirtle Ninja',
     torchicGi: 'Torchic en Kimono de Karaté',
     gengarSuit: 'Gengar en Costume',
+    gengarElf: 'Gengar Lutin',
     froakieDart: 'Froakie Dendrobate',
     froakieSuit: 'Froakie en Costume',
     rioluSuit: 'Riolu en Costume',
     scorbunnySuit: 'Scorbunny en Costume',
+    pikachuXmas: 'Pikachu de Noël',
     rayquazaCelestial: 'Rayquaza Céleste',
     groudonObsidian: 'Groudon Obsidienne',
     ponytaPink: 'Ponyta Rose',
+    dragoniteCourier: 'Dragonite Facteur',
+    snorlaxSanta: 'Snorlax Père Noël',
+    sudowoodoTree: 'Sudowoodo Sapin de Noël',
+    cyndaquilGingerbread: "Cyndaquil Pain d'Épices",
+    mudkipScarf: "Mudkip à l'Écharpe",
+    squirtleGift: 'Squirtle Cadeau',
+    charmanderKnit: 'Charmander en Tricot',
+    totodileNutcracker: 'Totodile Casse-Noisette',
+    piplupMantle: 'Piplup Empereur',
+    mareepLights: 'Mareep Guirlande Lumineuse',
+    growlitheReindeer: 'Growlithe Renne',
+    togepiAngel: 'Togepi Ange de Noël',
+    delibirdSleigh: 'Delibird en Traîneau',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur d\'Automne',
     bulbasaurWinter: 'Bulbasaur d\'Hiver',
@@ -628,8 +651,12 @@ export const fr: Messages = {
     crown: 'Couronne',
     halo: 'Auréole',
     balloon: 'Ballon',
+    antlers: 'Bois de renne',
+    treeStar: 'Étoile de sapin',
+    elfHat: 'Bonnet de lutin',
+    snowBalloon: 'Ballon flocon',
   },
-  arenaEffects: { sparkTrail: 'Traînée d\'étincelles', petalTrail: 'Traînée de pétales', bubbleTrail: 'Traînée de bulles', emberTrail: 'Traînée de braises', snowTrail: 'Traînée de flocons', heartTrail: 'Traînée de cœurs', starTrail: 'Poussière d\'étoiles', rainbowTrail: 'Traînée arc-en-ciel', spawnBeam: 'Rayon de lumière', spawnLeaves: 'Tourbillon de feuilles', spawnSplash: 'Arrivée éclaboussante', spawnThunder: 'Arrivée foudroyante', spawnPokeball: 'Sortie de Poké Ball', koStars: 'Étoiles étourdies', koPuff: 'Nuage de poussière', koGhost: 'Petit fantôme', koLightning: 'Éclair final', koSupernova: 'Supernova', goalConfetti: 'Confettis', goalCoins: 'Jackpot', goalBalloons: 'Ballons', goalHearts: 'Explosion de cœurs', goalRainbow: 'Arc-en-ciel triomphal', cheerEmote: 'Acclamer', spinEmote: 'Toupie', napEmote: 'Sieste', powerEmote: 'Concentration', danceEmote: 'Danse', victoryEmote: 'Pose de victoire', rookieTitle: 'Recrue', teamTitle: 'Esprit d\'équipe', goalTitle: 'Flair du but', wallTitle: 'La Muraille', jungleTitle: 'Terreur de la jungle', unstoppableTitle: 'Inarrêtable', legendTitle: 'Légende de l\'Arène', plateSteel: 'Plaque d\'acier', plateLeaf: 'Plaque feuille', plateWave: 'Plaque vague', plateFlame: 'Plaque flamme', plateGold: 'Plaque dorée', plateMaster: 'Plaque Master Ball' },
+  arenaEffects: { sparkTrail: 'Traînée d\'étincelles', petalTrail: 'Traînée de pétales', bubbleTrail: 'Traînée de bulles', emberTrail: 'Traînée de braises', snowTrail: 'Traînée de flocons', heartTrail: 'Traînée de cœurs', starTrail: 'Poussière d\'étoiles', rainbowTrail: 'Traînée arc-en-ciel', spawnBeam: 'Rayon de lumière', spawnLeaves: 'Tourbillon de feuilles', spawnSplash: 'Arrivée éclaboussante', spawnThunder: 'Arrivée foudroyante', spawnPokeball: 'Sortie de Poké Ball', koStars: 'Étoiles étourdies', koPuff: 'Nuage de poussière', koGhost: 'Petit fantôme', koLightning: 'Éclair final', koSupernova: 'Supernova', goalConfetti: 'Confettis', goalCoins: 'Jackpot', goalBalloons: 'Ballons', goalHearts: 'Explosion de cœurs', goalRainbow: 'Arc-en-ciel triomphal', cheerEmote: 'Acclamer', spinEmote: 'Toupie', napEmote: 'Sieste', powerEmote: 'Concentration', danceEmote: 'Danse', victoryEmote: 'Pose de victoire', rookieTitle: 'Recrue', teamTitle: 'Esprit d\'équipe', goalTitle: 'Flair du but', wallTitle: 'La Muraille', jungleTitle: 'Terreur de la jungle', unstoppableTitle: 'Inarrêtable', legendTitle: 'Légende de l\'Arène', plateSteel: 'Plaque d\'acier', plateLeaf: 'Plaque feuille', plateWave: 'Plaque vague', plateFlame: 'Plaque flamme', plateGold: 'Plaque dorée', plateMaster: 'Plaque Master Ball', candyTrail: 'Traînée de sucres d’orge', giftTrail: 'Traînée de cadeaux', lightsTrail: 'Guirlande de Noël', spawnGift: 'Boîte cadeau', spawnChimney: 'Par la cheminée', koGifts: 'Explosion de cadeaux', goalBlizzard: 'Blizzard', goalFireworks: 'Feux de Noël', bellEmote: 'Cloche', spiritTitle: 'Esprit de Noël', santaTitle: 'Père Noël', helperTitle: 'Lutin de Delibird', blizzardTitle: 'Chasseur du Blizzard', blizzardTerrorTitle: 'Terreur du Blizzard', plateXmas: 'Plaque de Noël' },
   arenaFx: { emote: 'Emote', emoteWait: 'Attends ton prochain emote.' },
   gems: {
     chip: (n: string) => `${n} gemmes`,
@@ -695,6 +722,8 @@ export const fr: Messages = {
       /** The checkout turned down (`GemCheckoutRefusal`): a once pack taken, the day's limit (`GEM_CHECKOUT.daily`, as a price). */
       once: 'Ce compte a déjà pris le pack de bienvenue.',
       cap: (limit: string) => `Par sécurité, chaque compte achète jusqu’à ${limit} de gemmes par jour, et un paiement en cours compte pendant environ une heure. Réessaie demain (le jour change à minuit, heure de Brasília).`,
+      /** Brazil's price asked for from another country (`market`): the sheet shows the other list's now. */
+      market: 'Ce prix est réservé aux achats depuis le Brésil. Voici celui des autres pays : tu peux continuer. Tu es au Brésil avec un VPN ? Coupe-le, choisis Brésil dans la Boutique et réessaie.',
       cancel: 'Annuler',
       opening: 'Ouverture du paiement…',
       failed: 'Impossible d’ouvrir le paiement. Réessaie.',
@@ -737,7 +766,7 @@ export const fr: Messages = {
       confirmBundle: (name: string, n: number, price: string) => `Acheter ${name} (${n} ${n === 1 ? 'skin' : 'skins'}) pour ${price} gemmes ?`,
       boughtBundle: (name: string) => `${name} est à vous ! Choisissez lequel porter sur chaque lignée.`,
       soon: (day: string) => `En vente à partir du ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Automne', winter: 'Hiver' },
+      seasons: { sakura: 'Sakura', autumn: 'Automne', winter: 'Hiver', christmas: 'Noël' },
       locker: 'Skins',
       lockerNote: 'Un skin par lignée : il apparaît à chaque stade qu’il habille.',
     },
@@ -756,7 +785,8 @@ export const fr: Messages = {
       see: (name: string) => `${name} : voir à la Boutique`,
     },
     promo: {
-      names: { blackFriday: 'Black Friday' },
+      names: { blackFriday: 'Black Friday', christmas: 'Noël' },
+      cards: { blackFriday: 'Black Friday', christmas: 'Gemmes de Noël' },
       tag: (pct: string, name: string) => `+${pct} % ${name}`,
       banner: (name: string, pct: string) => `${name} : +${pct} % de gemmes sur tous les packs`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} du ${name}`,
@@ -808,7 +838,7 @@ export const fr: Messages = {
       offline: 'Impossible de charger les villes. Tu peux quand même entrer.',
       back: 'Retour',
     },
-    rooms: { plaza: 'Place', pier: 'Jetée', cafe: 'Café', trail: 'Bosquet des bases', arcade: "Salle d'arcade", gameCorner: ROCKET_WORDS.fr.corner.name },
+    rooms: { plaza: 'Place', pier: 'Jetée', cafe: 'Café', trail: 'Bosquet des bases', arcade: "Salle d'arcade", gameCorner: ROCKET_WORDS.fr.corner.name, chalet: CHALET_WORDS.fr.name },
     base: (handle: string) => `Base de @${handle}`,
     status: {
       connecting: 'Connexion…',
@@ -880,6 +910,11 @@ export const fr: Messages = {
       rocketPrizes: ROCKET_WORDS.fr.corner.spots.prizes,
       poster: ROCKET_WORDS.fr.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.fr.corner.spots.stairs,
+      natalTree: 'Sapin de Noël',
+      present: CHALET_WORDS.fr.spots.open,
+      chaletEgg: CHALET_WORDS.fr.name,
+      chaletHost: CHALET_WORDS.fr.spots.host,
+      chaletSack: 'Sac de Delibird',
     },
     use: 'Utiliser',
     pieces: {
@@ -910,8 +945,8 @@ export const fr: Messages = {
     prizes: 'Battez des records aux bornes et gagnez des trophées pour votre base secrète !',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Marée Haute', storm: 'Pluie de Baies', tables: 'Soirée Jeux' },
-      perks: { tide: 'Pêche doublée, poissons plus rares', storm: 'Arcade doublée', tables: 'Jeux de table doublés' },
+      names: { tide: 'Marée Haute', storm: 'Pluie de Baies', tables: 'Soirée Jeux', blizzard: 'Blizzard' },
+      perks: { tide: 'Pêche doublée, poissons plus rares', storm: 'Arcade doublée', tables: 'Jeux de table doublés', blizzard: 'Mini-jeux de Noël doublés' },
       go: 'Y aller',
       starts: (c: string) => `dans ${c}`,
       ends: (c: string) => `reste ${c}`,
@@ -1723,9 +1758,9 @@ export const fr: Messages = {
       wallpaper: 'Fond d’écran de la Boîte PC.',
     },
     styles: {
-      frame: { classic: 'Classique', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Ambassadeur', supporter: 'Soutien', pumpkin: 'Citrouille', spectral: 'Spectral', regular: 'Habitué', kecleon: 'Kecleon doré', meowth: 'Meowth', lantern: 'Lanterne', creator: 'Créateur', grotto: 'Grotte Cachée', stampFrame: 'Estampes', era1: 'Ère 1', era1Champion: 'Couronne de l’Ère 1', bugContest: 'Concours d’Insectes', rocket: ROCKET_WORDS.fr.frame, nationalDex: 'Pokédex National' },
-      background: { night: 'Nuit étoilée', meadow: 'Route 1', forest: 'Forêt de Jade', cave: 'Mont Sélénite', snow: 'Mont Argenté', tower: 'Tour Pokémon de Lavanville', supporter: 'Ciel doré', halloween: 'Nuit des Sorcières', friendship: 'Amitié', era1Champion: 'Trône de l’Ère 1' },
-      wallpaper: { classic: 'Classique', forest: 'Feuilles', cave: 'Cailloux', snow: 'Flocons', tower: 'Petits fantômes', supporter: 'Étoiles dorées', haunted: 'Maison hantée', secretBase: 'Base Secrète' },
+      frame: { classic: 'Classique', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Ambassadeur', supporter: 'Soutien', pumpkin: 'Citrouille', spectral: 'Spectral', regular: 'Habitué', kecleon: 'Kecleon doré', meowth: 'Meowth', lantern: 'Lanterne', creator: 'Créateur', grotto: 'Grotte Cachée', stampFrame: 'Estampes', era1: 'Ère 1', era1Champion: 'Couronne de l’Ère 1', bugContest: 'Concours d’Insectes', rocket: ROCKET_WORDS.fr.frame, nationalDex: 'Pokédex National', christmas: 'Noël', blizzard: 'Blizzard' },
+      background: { night: 'Nuit étoilée', meadow: 'Route 1', forest: 'Forêt de Jade', cave: 'Mont Sélénite', snow: 'Mont Argenté', tower: 'Tour Pokémon de Lavanville', supporter: 'Ciel doré', halloween: 'Nuit des Sorcières', friendship: 'Amitié', era1Champion: 'Trône de l’Ère 1', christmasSnow: 'Neige de Noël', blizzardNight: 'Nuit de blizzard' },
+      wallpaper: { classic: 'Classique', forest: 'Feuilles', cave: 'Cailloux', snow: 'Flocons', tower: 'Petits fantômes', supporter: 'Étoiles dorées', haunted: 'Maison hantée', secretBase: 'Base Secrète', christmas: 'Noël' },
     },
   },
 
@@ -1869,7 +1904,7 @@ export const fr: Messages = {
       duplicate: (coins) => `Doublon : ${coins}.`,
       stock: 'Seulement pendant la Nuit des Sorcières (de retour l’an prochain). Prends-en autant que ton incubateur en contient.',
       candies: (n) => `Tu as ${n} bonbons à dépenser : le bocal continue de tous les compter pour ses prix.`,
-      blocks: { closed: 'Fermé', full: 'Incubateur plein', poor: 'Manque de ₽' },
+      blocks: { closed: 'Fermé', full: 'Incubateur plein', soldOut: 'Épuisé aujourd’hui', poor: 'Manque de ₽' },
     },
     loyalty: {
       intro: (n) => `Carte de fidélité : ${n} ${n <= 1 ? 'tampon' : 'tampons'} · un par jour de visite`,
@@ -2699,6 +2734,7 @@ export const fr: Messages = {
     speedBoost: 'Toutes les 20 s, vitesse +3, jusqu’à +30.',
     competitive: 'Quand tu es touché, capacités +25% pendant 4 s.',
     steadfast: 'Quand tu es touché, vitesse +14 pendant 3 s.',
+    rattled: 'Quand tu es touché, vitesse +18 pendant 3 s.',
     weakArmor: 'Quand tu es touché, vitesse +12 et recharges −10% pendant 3 s, mais tu subis 5% de dégâts en plus pendant ce temps.',
     contrary: 'Chaque coup reçu donne +2% de dégâts pour le reste de la partie, jusqu’à +30%.',
     moody: 'Toutes les 15 s, un gros bonus aléatoire : dégâts, vitesse, zone, recharge ou défense.',
@@ -2758,7 +2794,7 @@ export const fr: Messages = {
     },
   },
   eggs: {
-    tiers: { common: 'Œuf commun', rare: 'Œuf rare', ultra: 'Œuf ultra rare', friend: 'Œuf de l’Amitié', haunted: 'Œuf Hanté', kecleon: 'Œuf de Kecleon', kecleonShiny: 'Œuf de Kecleon chromatique', fossil: 'Œuf Fossile', found: 'Rencontre', dig: 'Fossile de l’Excavation', ...REGIONAL_WORDS.fr.tiers },
+    tiers: { common: 'Œuf commun', rare: 'Œuf rare', ultra: 'Œuf ultra rare', friend: 'Œuf de l’Amitié', haunted: 'Œuf Hanté', kecleon: 'Œuf de Kecleon', kecleonShiny: 'Œuf de Kecleon chromatique', christmas: 'Œuf de Noël', fossil: 'Œuf Fossile', found: 'Rencontre', dig: 'Fossile de l’Excavation', ...REGIONAL_WORDS.fr.tiers },
     found: (egg) => `Tu as trouvé un *${egg}* ! Il part à l’incubateur.`,
     foundFull: (egg, coins) => `Tu as trouvé un *${egg}* ! L’incubateur et la file sont pleins, il deviendra donc *${coins}*.`,
     foundQueued: (egg) => `Tu as trouvé un *${egg}* ! L’incubateur est plein, il attend donc dans la file.`,
@@ -2962,6 +2998,7 @@ export const fr: Messages = {
         phases: ['Darkrai lance *Dark Void* ! Esquive les sphères ou tu vas t’endormir.', 'Le *cauchemar* prend le dessus ! Seul le vrai Darkrai sent tes coups.'],
         cues: { lunarWing: '*Cresselia* traverse le ciel et brise le cauchemar avec *Lunar Wing* !' },
       },
+      kyurem: KYUREM_WORDS.fr.domain,
     },
     pairName: (a: string, b: string) => `${a} & ${b}`,
     pairDown: (down: string, survivor: string) => `*${down}* est à terre ! *${survivor}* est enragé : abats-le avant qu’il ne soigne son partenaire !`,
@@ -3333,6 +3370,10 @@ export const fr: Messages = {
     ...SEASON_ONE_KITS_WORDS.fr.moves,
     ...GA_FAMILIES_B_WORDS.fr.moves,
     ...MEGA_FAMILIES_B_WORDS.fr.moves,
+    ...WINTER_FAMILIES_B_WORDS.fr.moves,
+    ...WINTER_FAMILIES_A_WORDS.fr.moves,
+    ...WINTER_FAMILIES_C_WORDS.fr.moves,
+    ...WINTER_FAMILIES_D_WORDS.fr.moves,
     ...GA_FAMILIES_A_WORDS.fr.moves,
     ...GA_FOSSILS_WORDS.fr.moves,
     ...ROCKET_FAMILY_WORDS.fr.moves,
@@ -3345,6 +3386,7 @@ export const fr: Messages = {
     ...QUEST_WORDS.fr.moves,
     ...MYTHICAL_WORDS.fr.moves,
     ...REGIS_FORCES_WORDS.fr.moves,
+    ...KYUREM_WORDS.fr.moves,
     leechSeed: {
       description: 'Lance des graines sur les ennemis les plus proches. Une graine draine les PV avec le temps et te soigne de la moitié (jusqu’à 10% des PV max par seconde) ; quand l’ennemi est vaincu, elle saute sur deux voisins.',
       upgrades: [
@@ -5819,6 +5861,10 @@ export const fr: Messages = {
     ...SEASON_ONE_KITS_WORDS.fr.blurbs,
     ...GA_FAMILIES_B_WORDS.fr.blurbs,
     ...MEGA_FAMILIES_B_WORDS.fr.blurbs,
+    ...WINTER_FAMILIES_B_WORDS.fr.blurbs,
+    ...WINTER_FAMILIES_A_WORDS.fr.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.fr.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.fr.blurbs,
     ...GA_FAMILIES_A_WORDS.fr.blurbs,
     ...GA_FOSSILS_WORDS.fr.blurbs,
     ...ROCKET_FAMILY_WORDS.fr.blurbs,
@@ -5944,6 +5990,7 @@ export const fr: Messages = {
     deoxys: 'Virus spatial. Son attaque spéciale change de Forme.',
     arceus: 'Le dieu. Son type change à chaque biome.',
     darkrai: 'Cauchemar. Endort les foules et les blesse en rêve.',
+    kyurem: KYUREM_WORDS.fr.blurbs.kyurem,
     cresselia: 'Croissant de lune. Des lames qui reviennent et une pleine lune qui soigne.',
     terapagos: TERA_WORDS.fr.blurb,
   },
@@ -6191,6 +6238,7 @@ export const fr: Messages = {
   furniture: {
     names: {
       ...CAFE_TABLES_WORDS.fr.furniture,
+      ...SNOW_FIGHT_WORDS.fr.furniture,
       woodChair: 'Chaise en bois',
       stool: 'Tabouret',
       woodTable: 'Table en bois',
@@ -6366,6 +6414,7 @@ export const fr: Messages = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: 'Panier de baies',
       goldenMallet: 'Maillet doré',
+      ...NATAL_GAME_NAMES.fr.trophies,
       stampDesk: 'Bureau à timbres',
       stampCabinet: 'Armoire à timbres',
       goldenStampPress: 'Presse à timbres dorée',
@@ -6373,13 +6422,21 @@ export const fr: Messages = {
       fishingRodRack: 'Râtelier à cannes',
       goldenMagikarpPlaque: 'Plaque du Magikarp doré',
       shinyGyaradosTrophy: 'Trophée Gyarados shiny',
+      xmasTree: 'Sapin de Noël',
+      xmasSnowman: 'Bonhomme de neige',
+      xmasRug: 'Tapis de Noël',
+      xmasStockings: 'Chaussettes de Noël',
+      xmasWreath: 'Couronne de Noël',
+      xmasLights: 'Guirlande lumineuse',
+      xmasFireplace: 'Cheminée de Noël',
+      xmasGifts: 'Pile de cadeaux',
     },
     doll: (legend) => `Poupée ${legend}`,
     plush: SEASON_ONE_CLAW_WORDS.fr.plush,
     dig: SEASON_ONE_DIG_WORDS.fr.pieces,
     kinds: { floor: 'Meuble', rug: 'Tapis', top: 'Bibelot', wall: 'Mur', wallpaper: 'Papier peint', flooring: 'Sol' },
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Classique', cozy: 'Cocooning', elegant: 'Élégant', modern: 'Moderne', pop: 'Pop', garden: 'Jardin', aqua: 'Aquatique', arcade: 'Arcade', kitchen: 'Cuisine', trainer: 'Dresseur', center: 'Centre Pokémon', gallery: 'Galerie', trophies: 'Trophées' },
+    sets: { christmas: 'Noël', classic: 'Classique', cozy: 'Cocooning', elegant: 'Élégant', modern: 'Moderne', pop: 'Pop', garden: 'Jardin', aqua: 'Aquatique', arcade: 'Arcade', kitchen: 'Cuisine', trainer: 'Dresseur', center: 'Centre Pokémon', gallery: 'Galerie', trophies: 'Trophées' },
   },
 
   bases: {
@@ -6485,6 +6542,7 @@ export const fr: Messages = {
     dollNote: 'Cette poupée arrive quand tu captures son légendaire. Pas à vendre !',
     paintingNote: 'Ce tableau arrive quand tu captures ses légendaires. Pas à vendre !',
     blurbs: {
+      christmas: 'Un sapin, une cheminée et des chaussettes au mur : une base prête pour Noël. Seulement pendant l’évènement !',
       classic: 'Du bon bois et de la brique : les bases qui ne se démodent jamais.',
       cozy: 'Une cheminée, des coussins et une lumière douce. Ça donne sommeil.',
       elegant: 'Marbre, cristal et dorures pour une base de gala.',
@@ -6716,6 +6774,7 @@ export const fr: Messages = {
     cafe: CAFE_TABLES_WORDS.fr,
     games: {
       ...CAFE_TABLES_WORDS.fr.games,
+      snowFight: SNOW_FIGHT_WORDS.fr.game,
       fishing: { name: 'Pêche au Ponton', blurb: 'Lance ta ligne et attrape ce qui mord.' },
       berryCatch: { name: 'Pluie de Baies', blurb: 'Attrape les baies et évite les Voltorb.' },
       whackDiglett: { name: 'Tape-Diglett', blurb: 'Tape les Diglett avant qu\'ils se cachent.' },
@@ -6726,8 +6785,9 @@ export const fr: Messages = {
       dig: SEASON_ONE_DIG_WORDS.fr.game,
       slots: { name: ROCKET_WORDS.fr.slots.name, blurb: ROCKET_WORDS.fr.slots.blurb },
       sweep: { name: ROCKET_WORDS.fr.sweep.name, blurb: ROCKET_WORDS.fr.sweep.blurb },
+      ...NATAL_GAME_NAMES.fr.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.fr.feats, fishing: { feebas: 'J\'ai pêché un Feebas !', shinyGyarados: 'J\'ai pêché un Gyarados shiny !!', wishiwashi: 'J\'ai pêché un Wishiwashi !', bigHaul: 'Une pêche à 300 points !' }, berryCatch: { flawless: 'Une Pluie de Baies sans perdre une vie !', goldRush: 'Trois baies dorées en une manche !', combo50: 'Un combo de 50 baies !' }, whackDiglett: { combo30: 'Un combo de 30 coups !', dugtrio: '5 Dugtrio tapés en une manche !' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duel parfait, sans perdre une manche !' }, claw: SEASON_ONE_CLAW_WORDS.fr.feats, safari: SEASON_ONE_SAFARI_WORDS.fr.feats, dig: SEASON_ONE_DIG_WORDS.fr.feats, slots: ROCKET_WORDS.fr.feats.slots, sweep: ROCKET_WORDS.fr.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.fr.feats, snowFight: SNOW_FIGHT_WORDS.fr.feats, fishing: { feebas: 'J\'ai pêché un Feebas !', shinyGyarados: 'J\'ai pêché un Gyarados shiny !!', wishiwashi: 'J\'ai pêché un Wishiwashi !', bigHaul: 'Une pêche à 300 points !' }, berryCatch: { flawless: 'Une Pluie de Baies sans perdre une vie !', goldRush: 'Trois baies dorées en une manche !', combo50: 'Un combo de 50 baies !' }, whackDiglett: { combo30: 'Un combo de 30 coups !', dugtrio: '5 Dugtrio tapés en une manche !' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duel parfait, sans perdre une manche !' }, claw: SEASON_ONE_CLAW_WORDS.fr.feats, safari: SEASON_ONE_SAFARI_WORDS.fr.feats, dig: SEASON_ONE_DIG_WORDS.fr.feats, slots: ROCKET_WORDS.fr.feats.slots, sweep: ROCKET_WORDS.fr.feats.sweep, ...NATAL_GAME_NAMES.fr.feats },
     duel: {
       pick: 'Choisis une carte',
       play: 'Jouer',

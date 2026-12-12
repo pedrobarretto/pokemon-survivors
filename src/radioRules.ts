@@ -1,5 +1,6 @@
 import type { EnemyId } from './data/enemies'
-import { RADIO, RADIO_TRACKS, type RadioEntry, type RadioThemeId } from './data/radio'
+import { RADIO, RADIO_GROUPS, RADIO_TRACKS, type RadioEntry, type RadioGroup, type RadioThemeId } from './data/radio'
+import type { DayKey } from './game/day'
 
 /**
  * The Rádio's rules, pure (the state lives in `src/radio.ts`, the sheet in
@@ -44,13 +45,27 @@ export const trackOf = (id: RadioThemeId): RadioEntry => RADIO_TRACKS.find((tr) 
 
 /* ---------------- Unlocks ---------------- */
 
-/** What opens tracks: the device's `heard` list and the save's Pokédex (`seen(dex)`). `all`: every track open (`ps.radio('unlock')`). */
-export type RadioUnlocks = { heard: readonly RadioThemeId[]; seen: (dex: number) => boolean; dexOf: (id: EnemyId) => number; all?: boolean }
+/** What opens tracks: the device's `heard` list, the save's Pokédex (`seen(dex)`) and today (the Brasília day, for an event's tracks). `all`: every track open (`ps.radio('unlock')`). */
+export type RadioUnlocks = { heard: readonly RadioThemeId[]; seen: (dex: number) => boolean; dexOf: (id: EnemyId) => number; day: DayKey; all?: boolean }
+
+/** Whether `day` is one of the days an event's track is open to everyone. */
+const inSeason = (track: RadioEntry, day: DayKey) => track.unlock.kind === 'season' && day >= track.unlock.from && day <= track.unlock.to
 
 export const isUnlocked = (track: RadioEntry, u: RadioUnlocks): boolean => {
   const un = track.unlock
   if (u.all || un.kind === 'open' || u.heard.includes(track.theme)) return true
+  if (un.kind === 'season') return inSeason(track, u.day)
   return un.kind === 'legend' && un.ids.some((id) => u.seen(u.dexOf(id)))
+}
+
+/** Whether the sheet lists a track at all: an event's only while it's open (its days, or once heard), never as a locked name. */
+export const isListed = (track: RadioEntry, u: RadioUnlocks): boolean => track.unlock.kind !== 'season' || isUnlocked(track, u)
+
+/** The sheet's groups, in order: an event's first on its days, and none with nothing to list. */
+export const listedGroups = (u: RadioUnlocks): RadioGroup[] => {
+  const listed = RADIO_GROUPS.filter((group) => RADIO_TRACKS.some((tr) => tr.group === group && isListed(tr, u)))
+  const on = (group: RadioGroup) => RADIO_TRACKS.some((tr) => tr.group === group && inSeason(tr, u.day))
+  return [...listed.filter(on), ...listed.filter((group) => !on(group))]
 }
 
 /* ---------------- The queue ---------------- */
@@ -124,6 +139,9 @@ export const cycleRepeat = (r: RadioRepeat): RadioRepeat => RADIO_REPEAT[(RADIO_
 
 /** Notes a theme heard on this device; the same state when it was already. */
 export const hear = (s: RadioState, id: string): RadioState => (isRadioTheme(id) && !s.heard.includes(id) ? { ...s, heard: [...s.heard, id] } : s)
+
+/** Notes an event's track the radio itself played on one of its days, so it's kept after them (any other track: the same state). */
+export const hearInSeason = (s: RadioState, id: RadioThemeId, day: DayKey): RadioState => (inSeason(trackOf(id), day) ? hear(s, id) : s)
 
 /* ---------------- Who picks the music ---------------- */
 

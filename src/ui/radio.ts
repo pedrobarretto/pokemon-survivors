@@ -1,12 +1,12 @@
 import { ENEMIES } from '../data/enemies'
-import { RADIO_GROUPS, RADIO_TRACKS, type RadioEntry, type RadioThemeId } from '../data/radio'
+import { RADIO_TRACKS, type RadioEntry, type RadioThemeId } from '../data/radio'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { musicLevels } from '../engine/music'
 import { context2d } from '../engine/pixelart'
 import { LOCALES, locale, t } from '../i18n'
 import { onRadio, openTracks, radio, radioSounding, radioUnlocks, setRadio } from '../radio'
-import { cycleRepeat, dequeue, enqueue, isUnlocked, moveInQueue, nowPlaying, playList, playNow, previous, RADIO_WHERE, skip, toggleFavorite, type RadioState } from '../radioRules'
+import { cycleRepeat, dequeue, enqueue, isListed, isUnlocked, listedGroups, moveInQueue, nowPlaying, playList, playNow, previous, RADIO_WHERE, skip, toggleFavorite, type RadioState } from '../radioRules'
 import { lockIcon, radioIcon, radioKitIcon, radioStarIcon, type RadioKitIcon } from '../render/art'
 import { portraitUrl } from '../render/sprites'
 import { h, later, setText } from './dom'
@@ -158,8 +158,8 @@ const lockLine = (track: RadioEntry) => {
  * Opens the Rádio over whatever is on screen (the lobby, Settings' Som row):
  * Rotom and what plays, the controls (previous, play or stop, next, shuffle,
  * repeat), where it plays, and three pages: the queue (reorder with ▲ ▼, take
- * out with ✕), every track by group (locked ones say how they open) and the
- * favorites. Laid out as the shop's sheet (`.shop-sheet`). Esc, Backspace,
+ * out with ✕), every track by group (locked ones say how they open; an
+ * event's are listed only while open) and the favorites. Laid out as the shop's sheet (`.shop-sheet`). Esc, Backspace,
  * ◀ or a tap outside close it; `onClose` runs after that dispatch.
  */
 export const openRadio = (root: HTMLElement, input: Input, onClose: () => void): Screen => {
@@ -283,9 +283,10 @@ export const openRadio = (root: HTMLElement, input: Input, onClose: () => void):
     }
     return [
       listButton(m.playAll, [...open]),
-      ...RADIO_GROUPS.flatMap((group) => [
+      // An event's tracks show only while they're open: its group first on its days, gone when it has nothing to list.
+      ...listedGroups(u).flatMap((group) => [
         h('h3', { class: 'radio-group' }, m.groups[group]),
-        ...RADIO_TRACKS.filter((tr) => tr.group === group).map((tr) => trackRow(tr, open.has(tr.theme), s)),
+        ...RADIO_TRACKS.filter((tr) => tr.group === group && isListed(tr, u)).map((tr) => trackRow(tr, open.has(tr.theme), s)),
       ]),
     ]
   }

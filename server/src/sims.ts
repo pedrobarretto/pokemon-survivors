@@ -1,5 +1,7 @@
 // `scripts/freeze-rules.mjs` bundles the frozen simulator with these imports in this order (src/game's import cycles resolve by load order): keep the two in step.
+// (`game/christmas` is day helpers only, with no import of the simulation's: it loads first without touching that order, and no frozen simulator carries it.)
 import type { EnemyId } from '../../src/data/enemies'
+import { christmasFits } from '../../src/game/christmas'
 import { halloweenFits } from '../../src/game/halloween'
 import { outbreakFits } from '../../src/game/outbreak'
 import { ultraFits } from '../../src/game/ultraWeek'
@@ -60,10 +62,11 @@ export const simFor = async (rules: number): Promise<Sim | null> => (rules === R
  * What a check found: the run `played` again to where it ended; `unfit`, a
  * replay that played another day's outbreak (`outbreakFits`) or a haunted run
  * outside the Noite das Bruxas (`halloweenFits`), another day's Tera Raid
- * (`raidFits`, this build's: the frozen simulator's replays carry none) or another week's Ultra Beast (`ultraFits`); or `unjudged`, a replay no
+ * (`raidFits`, this build's: the frozen simulator's replays carry none) or another week's Ultra Beast (`ultraFits`), or a Christmas run
+ * outside Natal 2026's days or of another day (`christmasFits`, this build's too); or `unjudged`, a replay no
  * simulator the API keeps can read.
  */
-export type Judged = { kind: 'played'; result: Resimulated } | { kind: 'unfit'; why: 'outbreak' | 'halloween' | 'raid' | 'ultra' } | { kind: 'unjudged' }
+export type Judged = { kind: 'played'; result: Resimulated } | { kind: 'unfit'; why: 'outbreak' | 'halloween' | 'raid' | 'ultra' | 'christmas' } | { kind: 'unjudged' }
 
 /** A replay to judge (`checks.ts` to its worker): its raw form, the rules it says, and when its run started (ms). */
 export type Job = { id: string; replay: unknown; rules: number; startedAt: number }
@@ -85,6 +88,8 @@ export const judge = async ({ replay, rules, startedAt }: Job): Promise<{ judged
             ? { kind: 'unfit', why: 'raid' }
             : sim.ultraFits && !sim.ultraFits(parsed.start.ultra, at)
               ? { kind: 'unfit', why: 'ultra' }
-              : { kind: 'played', result: sim.resimulate(parsed) }
+              : !christmasFits(parsed.start.christmas, at)
+                ? { kind: 'unfit', why: 'christmas' }
+                : { kind: 'played', result: sim.resimulate(parsed) }
   return { judged, ms: Math.round(performance.now() - t0) }
 }

@@ -9,6 +9,7 @@ import type { SafariActed, SafariSession } from '../../net/realmApi'
 import { cryUrl, drawPokemon, loadSpecies, sprites } from '../../render/sprites'
 import { burst, drawFx, stepFx, type Particle, type Popup } from './arcadeKit'
 import type { SafariAction, SafariDaypart, SafariMood } from './safari.rules'
+import { drawSceneSnow } from './safariSnow'
 import { ANGER_COLORS, ANGER_ROWS, BAIT_COLORS, BAIT_ROWS, LIGHTS, ROCK_COLORS, ROCK_ROWS, drawGrassWipe, paintBackdrop, paintNightSky, paintPlatform, sceneAt, type SafariTheme } from './safariArt'
 
 /**
@@ -114,7 +115,7 @@ export type Battle = ReturnType<typeof createBattle>
  * Starts a battle. `session` must hold the encounter. `resumed`: picked up from
  * a session left open, so nothing plays before the menu.
  */
-export const createBattle = (opts: { habitat: SafariHabitat; theme: SafariTheme; daypart: SafariDaypart; family: HatchlingId; shiny: boolean; session: SafariSession; partnerDex: number; partnerShiny: boolean; host: BattleHost; resumed: boolean }) => {
+export const createBattle = (opts: { habitat: SafariHabitat; theme: SafariTheme; daypart: SafariDaypart; snow?: number; family: HatchlingId; shiny: boolean; session: SafariSession; partnerDex: number; partnerShiny: boolean; host: BattleHost; resumed: boolean }) => {
   const { theme, family, shiny, partnerDex, partnerShiny, host } = opts
   const light = LIGHTS[opts.daypart]
   const scene = sceneAt(theme.scene, opts.daypart)
@@ -714,6 +715,9 @@ export const createBattle = (opts: { habitat: SafariHabitat; theme: SafariTheme;
         c.fillRect(fx, fy + 1, 1, 1)
       }
     }
+
+    // Natal's snow in the air, on the scene's own grid (`theme` comes already under it).
+    if (opts.snow) drawSceneSnow(c, A.w, A.h, clock, opts.snow)
 
     if (phase === 'scene') drawFreshScene(c, A)
 

@@ -4,6 +4,7 @@ import { PLAYABLE } from '../data/hatchlings'
 import { playerDex } from '../game/game'
 import { legendLook } from '../game/legend'
 import { seasonKitForm } from '../game/seasonOneKitRules'
+import { winterKitAForm } from '../game/winterKitARules'
 import { hookForm } from './gaHookLook'
 import { SHADOW_SHEETS } from '../game/shadow'
 import { weatherHere } from '../game/weather'
@@ -46,7 +47,7 @@ export const playerSprites = (g: Game, megaForm?: FormKey): SpeciesSprites => {
   const copy = copyDex !== 0 && loadedSprites(copyDex) ? (p.shiny ? sprites(copyDex, true) : loadedSprites(copyDex)) : undefined
   if (copy) return copy
   const stance = p.special.stance
-  const form = sheetForm(megaForm ?? legendLook(g) ?? (stance ? STANCE_FORMS[stance] : undefined) ?? seasonKitForm(p.kit, p.stage, weatherHere(g)) ?? hookForm(g, p) ?? shadowForm(g))
+  const form = sheetForm(megaForm ?? legendLook(g) ?? (stance ? STANCE_FORMS[stance] : undefined) ?? seasonKitForm(p.kit, p.stage, weatherHere(g)) ?? hookForm(g, p) ?? winterKitAForm(p.kitWA) ?? shadowForm(g))
   const dex = playerDex(g)
   const skin = form === undefined ? skinFor(shownLook(g, p.slot), dex) : null
   const s = (skin && skinSprites(skin, dex, p.shiny)) || sprites(dex, p.shiny, form)

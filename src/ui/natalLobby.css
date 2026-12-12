@@ -1,0 +1,205 @@
+/*
+ * Natal 2026's decoration of the title and the lobby (ui/natalLobby.ts), all under `.natal-lobby` (from the
+ * opening day through the grace). Its pictures are drawn in code and handed over as custom properties.
+ * Nothing here takes a tap: every piece is `pointer-events: none`, and the string of lights sits under the lobby's blocks.
+ */
+
+.natal-lobby {
+  /* CSS px per art px of the decoration: the lobby's own pixel. */
+  --natal-px: 3px;
+}
+
+/* Phones, upright or sideways: a smaller pixel. */
+@media (max-width: 760px), (max-height: 520px) {
+  .natal-lobby {
+    --natal-px: 2px;
+  }
+}
+
+/* ---------- The string of lights across the top of the screen, under the top bar and the cards ---------- */
+
+.natal-lobby {
+  isolation: isolate;
+}
+
+.natal-lights {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: calc(var(--natal-lights-h) * var(--natal-px));
+  background: var(--natal-lights) 0 0 / calc(var(--natal-lights-w) * var(--natal-px)) calc(var(--natal-lights-h) * 2 * var(--natal-px)) repeat-x;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: natal-blink 1.4s steps(1) infinite;
+}
+
+/* On a trip the lobby's cards are away: so is the string. */
+.natal-lobby.visiting .natal-lights {
+  opacity: 0;
+}
+
+@keyframes natal-blink {
+  50% {
+    background-position-y: calc(var(--natal-lights-h) * -1 * var(--natal-px));
+  }
+}
+
+/* ---------- Snow lying on the lobby's cards and buttons ---------- */
+
+/*
+ * Only on what has open meadow above it: a stack's first card (the cards under it would wear the snow over the
+ * shadow of the one above), an upright phone's row of cards, the plaza's list, the mode bar, the docks and JOGAR.
+ */
+.natal-lobby .lobby-today-cards > .lobby-day:first-child,
+.natal-lobby .lobby-narrow .lobby-today-cards > .lobby-day,
+.natal-lobby .lobby-shops,
+.natal-lobby .lobby-modes,
+.natal-lobby .lobby-play,
+.natal-lobby .lobby-dock > .arc-card {
+  position: relative;
+}
+
+.natal-lobby .lobby-today-cards > .lobby-day:first-child::before,
+.natal-lobby .lobby-narrow .lobby-today-cards > .lobby-day::before,
+.natal-lobby .lobby-shops::before,
+.natal-lobby .lobby-modes::before,
+.natal-lobby .lobby-play::before,
+.natal-lobby .lobby-dock > .arc-card::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: calc((var(--natal-cap-lap) - var(--natal-cap-h)) * var(--natal-px));
+  box-sizing: border-box;
+  height: calc(var(--natal-cap-h) * var(--natal-px));
+  border-style: solid;
+  border-width: 0 calc(var(--natal-cap-end) * var(--natal-px));
+  border-image: var(--natal-cap) 0 var(--natal-cap-end) fill / 0 calc(var(--natal-cap-end) * var(--natal-px)) repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/*
+ * Chinese on JOGAR: Cubic 11 fills the whole em where Jersey fills half of it, so its glyphs reach the button's top,
+ * where the snow lies. The snow sits a little higher there and the label reads a step smaller in the same line box.
+ */
+:lang(zh) .natal-lobby .lobby-play::before {
+  top: calc((var(--natal-cap-lap) - var(--natal-cap-h)) * var(--natal-px) - 3px);
+}
+
+:lang(zh) .natal-lobby .lobby-play .arc-outline {
+  display: block;
+  font-size: 0.9em;
+  line-height: calc(1em / 0.9);
+}
+
+/* ---------- The event's card: a bow on its corner, the community tree's stage in pips, a dot when a present waits ---------- */
+
+.lobby-day.natal.natal-open::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--natal-px) * -3);
+  top: calc(var(--natal-px) * -4);
+  width: calc(var(--natal-bow-w) * var(--natal-px));
+  height: calc(var(--natal-bow-h) * var(--natal-px));
+  background: var(--natal-bow) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  rotate: -18deg;
+  pointer-events: none;
+}
+
+.lobby-day.natal .lobby-day-text > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-day.natal .natal-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* An upright phone's card is narrow: the tree on the meadow says the stage. */
+.lobby-narrow .natal-pips {
+  display: none;
+}
+
+.natal-pips {
+  flex: none;
+  display: inline-flex;
+  gap: 3px;
+}
+
+.natal-pips i {
+  width: 7px;
+  height: 7px;
+  background: #33558f;
+  border: 1px solid #0f2248;
+  border-radius: 2px;
+}
+
+.natal-pips i.on {
+  background: #ffd86a;
+  border-color: #8a5a10;
+}
+
+.lobby-day.natal .natal-dot {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+/* ---------- The present at the door: who it's for, and a dot when today's present waits ---------- */
+
+.lobby-present.natal-door .lobby-present-tag {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lobby-present .natal-dot {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+}
+
+/* ---------- The title: bulbs blinking round "press start" ---------- */
+
+.natal-lobby .press-start {
+  position: relative;
+  padding: calc(var(--natal-frame-cell) * var(--natal-px) + 6px) calc(var(--natal-frame-cell) * var(--natal-px) + 14px);
+}
+
+.natal-lobby .press-start::before,
+.natal-lobby .press-start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: calc(var(--natal-frame-cell) * var(--natal-px)) solid transparent;
+  border-image: var(--natal-frame-a) var(--natal-frame-cell) / calc(var(--natal-frame-cell) * var(--natal-px)) round;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: natal-frame 1.2s steps(1) infinite;
+}
+
+.natal-lobby .press-start::after {
+  border-image-source: var(--natal-frame-b);
+  animation-delay: -0.6s;
+}
+
+/* The prompt blinks as a whole (`.blink`); its bulbs keep their own beat. */
+@keyframes natal-frame {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natal-lights,
+  .natal-lobby .press-start::before {
+    animation: none;
+  }
+  .natal-lobby .press-start::after {
+    display: none;
+  }
+}

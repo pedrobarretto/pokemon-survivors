@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { THEMES } from '../data/music'
-import { isDrum, noteToMidi, parseTrack, STEPS_PER_BAR, VOICES } from './score'
+import { isDrum, noteToMidi, parseTrack, STEPS_PER_BAR, voicesOf, type Score } from './score'
 
 describe('parseTrack', () => {
   it('keeps lengths sticky within a bar and resets them to a quarter each bar', () => {
@@ -34,19 +34,20 @@ describe('noteToMidi', () => {
 })
 
 describe('themes', () => {
-  for (const [id, score] of Object.entries(THEMES)) {
+  const themes: Record<string, Score> = THEMES
+  for (const [id, score] of Object.entries(themes)) {
     it(`${id}: every bar is full and every voice loops together`, () => {
       const bars = score.tracks.lead.length
-      for (const voice of VOICES) {
-        const track = score.tracks[voice]
+      for (const voice of voicesOf(score)) {
+        const track = score.tracks[voice]!
         expect(track.length, voice).toBe(bars)
-        track.forEach((bar, i) => expect(parseTrack([bar]).length, `${voice} bar ${i + 1}`).toBe(STEPS_PER_BAR))
+        track.forEach((bar, i) => expect(parseTrack([bar]).length, `${voice} bar ${i + 1}`).toBe(score.bar ?? STEPS_PER_BAR))
       }
     })
 
     it(`${id}: every symbol is playable on its channel`, () => {
-      for (const voice of VOICES) {
-        for (const { sym } of parseTrack(score.tracks[voice]).notes) {
+      for (const voice of voicesOf(score)) {
+        for (const { sym } of parseTrack(score.tracks[voice]!).notes) {
           expect(voice === 'drums' ? isDrum(sym) : noteToMidi(sym) !== null, `${voice}: ${sym}`).toBe(true)
         }
       }

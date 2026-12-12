@@ -1,5 +1,7 @@
 import { isExclusiveFamily, isHatchling, PLAYABLE, PLAYABLE_IDS, type PlayableId } from '../data/hatchlings'
+import type { DayKey } from './day'
 import { markHatch } from './dex'
+import { familyOut } from './eventFamilies'
 import type { Save } from './meta'
 import { isRecord } from './parse'
 import { isPlayable } from './ranking'
@@ -37,8 +39,15 @@ export const playsShiny = (save: Save, id: PlayableId) => ownsShiny(save, id) &&
 export const pickShinyForm = (save: Save, id: PlayableId, shiny: boolean): Save =>
   ownsShiny(save, id) ? { ...save, shinyStarters: { ...save.shinyStarters, [id]: shiny } } : save
 
-/** What a ticket can become, in the select screen's order: every Pokémon not shiny yet (Munchlax and the exclusive eggs' families aside). */
-export const shinyChoices = (save: Save): PlayableId[] => PLAYABLE_IDS.filter((id) => !NOT_PICKABLE.has(id) && !ownsShiny(save, id))
+/** Whether a ticket may pick `id` on `day`: a family that comes out on a later day waits for it (`familyOut`); with no day, as on any day since. */
+const outBy = (id: PlayableId, day?: DayKey) => day === undefined || !isHatchling(id) || familyOut(id, day)
+
+/**
+ * What a ticket can become on `day` (the shell's Brasília day), in the select
+ * screen's order: every Pokémon not shiny yet (Munchlax, the exclusive eggs'
+ * families and a family not out yet aside).
+ */
+export const shinyChoices = (save: Save, day?: DayKey): PlayableId[] => PLAYABLE_IDS.filter((id) => !NOT_PICKABLE.has(id) && outBy(id, day) && !ownsShiny(save, id))
 
 /** Tickets still waiting for a pick. */
 export const pendingPicks = (save: Save) => save.shinyPicks.filter((p) => p.pick === null)
@@ -51,10 +60,10 @@ export const grantShinyPick = (save: Save, id: string): Save =>
  * Spends the ticket `ticket` on `id`: a starter's shiny unlocks (and is
  * picked, like a lucky roll); an egg family hatches shiny, unlocked if it
  * wasn't. Both count as caught shiny in the Pokédex. Null when the ticket
- * isn't waiting or `id` can't be picked.
+ * isn't waiting or `id` can't be picked on `day`.
  */
-export const pickShiny = (save: Save, ticket: string, id: PlayableId): Save | null => {
-  if (!save.shinyPicks.some((p) => p.id === ticket && p.pick === null) || !shinyChoices(save).includes(id)) return null
+export const pickShiny = (save: Save, ticket: string, id: PlayableId, day?: DayKey): Save | null => {
+  if (!save.shinyPicks.some((p) => p.id === ticket && p.pick === null) || !shinyChoices(save, day).includes(id)) return null
   const dex = markHatch(save.dex, PLAYABLE[id].line.map((stage) => stage.dex), true)
   const shinyPicks = save.shinyPicks.map((p) => (p.id === ticket ? { id: p.id, pick: id } : p))
   if (isHatchling(id)) return { ...save, dex, shinyPicks, hatched: { ...save.hatched, [id]: { shiny: true } } }

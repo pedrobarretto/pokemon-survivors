@@ -21,6 +21,10 @@
  * bot's seat over, and a seat awaited past `open.turnMs` gets the bot's move
  * (twice running, and the relay stands it up).
  *
+ * An open table where every seat moves at once (`open.together`: the Guerra
+ * de Neve) awaits all of its seats in a round: its clock runs for the round,
+ * not for each move, and its bots lock their moves in one after the other.
+ *
  * The rules are pure: no clock, no randomness but the `seed` they're given,
  * the same on the relay and on a device playing the bot
  * (`realm/games/localTable.ts`).
@@ -51,6 +55,8 @@ export type TableRules<S, M, V> = {
   parseView: (v: unknown) => V | null
   /** A move the bot would make for `seat` now (it must pass `play`); `seed` for its choices. */
   bot: (s: S, seat: number, seed: number) => M
+  /** Whether `seat` is still in the match (absent: every seat is, to the end): someone sitting down mid-match takes a bot's seat that's still in it first. */
+  live?: (s: S, seat: number) => boolean
 }
 
 /** A match in progress, its state held in closures: what the relay and the local table drive, whatever the game. */
@@ -64,10 +70,17 @@ export type TableMatch = {
   view: (seat: number | null) => unknown
   /** The bot's move for `seat` (already a valid wire move). */
   bot: (seat: number, seed: number) => unknown
+  /** Whether `seat` is still in the match (`TableRules.live`). */
+  live: (seat: number) => boolean
 }
 
-/** An open table's numbers (`TableRules.open`): a seat's turn clock, and the bot's think before each move (ms). */
-export type OpenTable = { turnMs: number; botMs: number }
+/**
+ * An open table's numbers (`TableRules.open`): a seat's turn clock, and the
+ * bot's think before each move (ms). `together`: every seat moves at once, so
+ * the clock is the round's (it starts when a round does, not after each
+ * move) and the bots' moves land `stagger` ms apart after their think.
+ */
+export type OpenTable = { turnMs: number; botMs: number; together?: { stagger: number } }
 
 /** A game the tables can host: its seats, whether it's open (null: every seat a person's), and how to start a match. */
 export type TableGame = { seats: number; open: OpenTable | null; start: (seed: number) => TableMatch }
@@ -99,6 +112,7 @@ export const tableGame = <S, M, V>(rules: TableRules<S, M, V>): TableGame => ({
       },
       view: (seat) => rules.view(s, seat),
       bot: (seat, seed) => rules.bot(s, seat, seed),
+      live: (seat) => rules.live?.(s, seat) ?? true,
     }
   },
 })

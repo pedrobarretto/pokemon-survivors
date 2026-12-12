@@ -58,6 +58,8 @@ import type { DamageBonus, Ward } from './kitRules'
 import type { GaKitB } from './gaKitBRules'
 import type { FossilKit, FossilVisual } from './fossilKitRules'
 import type { ScKit } from './scKitRules'
+import type { ChristmasRun } from './christmasRun'
+import type { ChristmasNotice } from './christmasEvents'
 import type { GaKitHook } from './gaHookRules'
 import type { MoveSound } from './moveVerbs'
 import type { TmSource } from './tmRules'
@@ -74,6 +76,7 @@ import type { LegendaryVisual4 } from './legendaryMoves4'
 import type { LegendaryVisual5 } from './legendaryMoves5'
 import type { OgerponMask } from '../data/mythicals'
 import type { LegendaryVisual6 } from './legendaryMoves6'
+import type { LegendaryVisual7 } from './legendaryMoves7'
 import type { QuestState } from './quests'
 import type { RushState } from './rush'
 import type { RoamMoment } from './roamers'
@@ -90,6 +93,10 @@ import type { SeasonKit } from './seasonOneKitRules'
 import type { GaKitA, GaKitAVisual } from './gaKitARules'
 import type { GaKitMA, GaKitMAVisual } from './gaKitMARules'
 import type { MegaKitB } from './megaKitBRules'
+import type { WinterKitB } from './winterKitBRules'
+import type { WinterKitA } from './winterKitARules'
+import type { WinterKitC } from './winterKitCRules'
+import type { WinterKitD } from './winterKitDRules'
 import type { RocketKit } from './rocketKitRules'
 import type { ShadowVariant } from './shadow'
 import type { MythicalHunt } from './mythicalHunt'
@@ -281,8 +288,16 @@ export type Player = {
   kitMA?: GaKitMA
   /** The big update's Mega families (`megaKitBRules.ts`): their running state. Absent for everyone else. */
   megaB?: MegaKitB
+  /** Natal 2026's second batch of families (`winterKitBRules.ts`): their running state. Absent for everyone else. */
+  kitWB?: WinterKitB
   /** The wave's hook families (`gaHookRules.ts`): their running state. Absent for everyone else. */
   kitH?: GaKitHook
+  /** Natal 2026's first batch of families (`winterKitARules.ts`): their running state. Absent for everyone else. */
+  kitWA?: WinterKitA
+  /** Natal 2026's Iron Bundle (`winterKitCRules.ts`): its Quark Drive's running state. Absent for everyone else. */
+  kitWC?: WinterKitC
+  /** Natal 2026's Bonsly line (`winterKitDRules.ts`): its Fake Tears and tree pose's running state. Absent for everyone else. */
+  kitWD?: WinterKitD
   /** A Shadow or Purified Pokémon (`shadow.ts`), decided as the run starts. Absent for the plain one, so its state hashes as before. */
   variant?: ShadowVariant
 }
@@ -456,6 +471,8 @@ export type Visual =
   | LegendaryVisual5
   /** Legendary moves, sixth batch (`legendaryMoves6.ts`), drawn by `render/legendaryFx6.ts`. */
   | LegendaryVisual6
+  /** Legendary moves, seventh batch (`legendaryMoves7.ts`), drawn by `render/legendaryFx7.ts`. */
+  | LegendaryVisual7
   /** Temporada 1's mechanic families, drawn by `render/seasonOneKitFx.ts`. */
   | 'kitCross' | 'kitClaw' | 'dragonPulse' | 'slime' | 'waterPulse' | 'miceBite' | 'auraWheel' | 'zenOrb' | 'commandSlam' | 'orderUp'
   /** The second batch's families (`gaKitBMoves.ts`, `gaKitBSystem.ts`), drawn by `render/gaKitBFx.ts`; `kitBHit` is a kit's unseen hitbox. */
@@ -472,6 +489,14 @@ export type Visual =
   /** The big update's Mega families (`megaKitBMoves.ts`, `megaKitBSystem.ts`), drawn by `render/megaKitBFx.ts`; `mbLeap`, `mbHop` and `mbCrash` never hit. */
   | 'mbKick' | 'mbLeap' | 'mbCrash' | 'mbQuake' | 'mbBomb' | 'mbMagma' | 'mbPunch' | 'mbHop' | 'mbStomp' | 'mbWind' | 'mbBlossom' | 'mbPetal'
   | 'mbGlob' | 'mbSplash' | 'mbDrop'
+  /** Natal 2026's second batch of families (`winterKitBMoves.ts`, `winterKitBSystem.ts`), drawn by `render/winterKitBFx.ts`; `wbHit` is a kit's unseen hitbox. */
+  | 'wbHit' | 'wbUproar' | 'wbToll' | 'wbHail' | 'wbSneeze' | 'wbIce' | 'wbSpin' | 'wbBurst' | 'wbPress' | 'wbWall'
+  /** Natal 2026's first batch of families (`winterKitAMoves.ts`, `winterKitASystem.ts`), drawn by `render/winterKitAFx.ts`; `waGift` and `waTrail`'s light never hit on their own. */
+  | 'waPresent' | 'waGift' | 'waBash' | 'waTrail' | 'waMirror' | 'waFrost' | 'waHeadbutt' | 'waShatter' | 'waShard'
+  /** Natal 2026's Iron Bundle (`winterKitCMoves.ts`, `winterKitCSystem.ts`), drawn by `render/winterKitCFx.ts`; `wcKick` carries it and never hits. */
+  | 'wcJet' | 'wcKick' | 'wcIgnite'
+  /** Natal 2026's Bonsly line (`winterKitDMoves.ts`, `winterKitDSystem.ts`), drawn by `render/winterKitDFx.ts`. */
+  | 'wdRock' | 'wdTears' | 'wdWhack'
   /** The regional forms' moves (`regionalMoves.ts`), drawn by `render/regionalFx.ts`. */
   | 'metalClaw' | 'shellSlam' | 'shellShot' | 'obstructGuard' | 'obstructX' | 'leekJoust' | 'chloroblast' | 'barb' | 'toxicGlob' | 'toxicPool' | 'bullCharge' | 'bitterMalice'
   /** The Rocket Game Corner's prize families, drawn by `render/rocketKitFx.ts`. */
@@ -684,7 +709,7 @@ export type Pickup = {
   to?: number
   /** Co-op: dropped for this slot alone (their Mega Stone, legendary TM, a boss's TM or Poké Ball); unset means anyone's. */
   owner?: number
-} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number } | { kind: 'hexNut' })
+} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'present'; sky?: true } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number } | { kind: 'hexNut' })
 
 export type Particle = {
   x: number
@@ -855,6 +880,18 @@ export type GameEvent =
   | { kind: 'treat' }
   /** A jack-o'-lantern cracked open: a treat (`ghost` null) or a trick, a ring of that ghost. */
   | { kind: 'trickOrTreat'; ghost: EnemyId | null }
+  /** A Christmas run's present picked up (`game/christmasRun.ts`): `count` is what it added to the sack (double on the Christmas Night). */
+  | { kind: 'present'; count: number }
+  /** A snowman knocked down: a gift (`prank` null) or a prank, a ring of that Pokémon. */
+  | { kind: 'snowman'; prank: EnemyId | null }
+  /** The Nevasca de presentes: about to blow, blowing, over. */
+  | { kind: 'presentFlurry'; moment: 'warn' | 'start' | 'end' }
+  /** Something happened at a Christmas run's map event (`game/christmasEvents.ts`): the Pinheiro de luzes, the Delibird viajante. */
+  | { kind: 'natalMap'; notice: ChristmasNotice }
+  /** One of Natal 2026's bosses fell in a Christmas run (`winterBossDown`): a winter boss (`WINTER_BOSS.pools`, one for the Caça da Nevasca), Delibird Noel or the Christmas Night's guest. */
+  | { kind: 'winterBoss'; enemy: EnemyId }
+  /** A kind present landed (Delibird Noel's, `kindGiftLands`): `caught` when it healed someone. */
+  | { kind: 'kindGift'; caught: boolean }
   /** A haunted run's night boss fell (`HALLOWEEN.bosses`): one for the Caça aos Fantasmas. */
   | { kind: 'nightBoss'; enemy: EnemyId }
   /** A boss's Disguise took a hit and broke (`BOSS_DISGUISE`). */
@@ -1026,6 +1063,8 @@ export type Game = {
   mythicalHunt: MythicalHunt | null
   /** Candies collected this run (a haunted one), banked into the save's jar at the end. */
   candies: number
+  /** Natal 2026 (`game/christmasRun.ts`): the run is a Christmas run, a run input like the outbreak; null in every other run. */
+  christmas: ChristmasRun | null
   /** Multiplier on wild shiny odds: Shiny Charm ranks and a Lure (`shinyBoost`). */
   shinyBoost: number
   spawnBudget: number

@@ -11,6 +11,7 @@ import { BOW_SIZE, bowUrl, LIGHTS_TILE, lightsTileUrl, SNOW_CAP, snowCapUrl } fr
 import { BAUBLE, baubleUrl, createTheater } from '../render/natalTheater'
 import { SOCIALS } from '../site/routes'
 import { h } from './dom'
+import { askUnpublished, HELLO, playerSays } from './natalPlayer'
 import { menu } from './screens'
 import { settings } from './settings'
 import './natalVideo.css'
@@ -29,6 +30,8 @@ import './natalVideo.css'
 const STILLS = { wide: 'natal/teaser-wide.webp', tall: 'natal/teaser-tall.webp' } as const
 /** How long YouTube's player has to answer before the theater says it didn't load. */
 const PLAYER_WAIT_MS = 15_000
+/** How long after YouTube's player is up the cover waits for its word on the video, before it lifts without one. */
+const WORD_WAIT_MS = 1500
 /** CSS px per art px of the theater's night. */
 const NIGHT_PX = 3
 
@@ -117,8 +120,9 @@ export type Theater = {
  * The theater, over the whole of `root`: call it inside the press that asks
  * for it, which is what lets our own files start with sound. YouTube's player
  * plays lying down however the phone is held; our files turn with it. A video
- * that doesn't load leaves a line, a way to try again and the links. Esc,
- * Backspace and the × close it, Space pauses a file.
+ * that doesn't load leaves a line, a way to try again and the links; one that
+ * isn't public yet, a "coming soon" in the winter night, never YouTube's own
+ * error. Esc, Backspace and the × close it, Space pauses a file.
  */
 export const openTheater = (root: HTMLElement, under: Input, { video, label, caption, mark, from, onClose }: Theater) => {
   const w = teaserWords().video
@@ -147,10 +151,12 @@ export const openTheater = (root: HTMLElement, under: Input, { video, label, cap
   let drop = () => {}
   let closed = false
 
-  /** The buttons on screen, the × selected first; `again` only once the video failed. */
-  const bind = (failed: boolean) => {
+  /** The buttons on screen, the × selected first; `again` only once the video failed, YouTube's link only to a video that's out. */
+  const bind = (state: 'playing' | 'failed' | 'soon') => {
     nav?.off()
-    const rows = [...(failed ? [{ el: again, run: start }] : []), ...(watch ? [{ el: watch, run: openTab(watch) }] : []), channel, { el: x, run: close }]
+    const failed = state === 'failed'
+    if (watch) watch.hidden = state === 'soon'
+    const rows = [...(failed ? [{ el: again, run: start }] : []), ...(watch && state !== 'soon' ? [{ el: watch, run: openTab(watch) }] : []), channel, { el: x, run: close }]
     const buttons: HTMLElement[] = rows.map((r) => r.el)
     nav = menu(input, buttons, (i) => (playSfx('select'), rows[i]!.run()), { space: false, initial: failed ? 0 : rows.length - 1 })
     followFocus(buttons, nav.focus)
@@ -159,7 +165,15 @@ export const openTheater = (root: HTMLElement, under: Input, { video, label, cap
   const fail = () => {
     drop()
     screen.replaceChildren(h('div', { class: 'nv-failed', role: 'status' }, h('p', {}, w.failed), again))
-    bind(true)
+    bind('failed')
+  }
+
+  /** The video isn't public yet: opening the theater again asks again. */
+  const soon = () => {
+    drop()
+    const still = h('img', { class: 'nv-still', src: assetUrl(STILLS.wide), alt: '' })
+    screen.replaceChildren(still, h('i', { class: 'nv-lights', 'aria-hidden': 'true' }), h('div', { class: 'nv-soon', role: 'status' }, h('b', {}, w.soon), h('span', {}, w.soonLead)))
+    bind('soon')
   }
 
   /** The cover's still over the player until it has something to show, so the screen never blinks. */
@@ -181,18 +195,35 @@ export const openTheater = (root: HTMLElement, under: Input, { video, label, cap
       referrerpolicy: 'strict-origin-when-cross-origin',
     })
     // A frame that fails to load looks loaded from outside: only an answer from the player says it's there.
-    const call = setInterval(() => player.contentWindow?.postMessage('{"event":"listening","id":"natal","channel":"widget"}', 'https://www.youtube.com'), 300)
+    const call = setInterval(() => HELLO.forEach((line) => player.contentWindow?.postMessage(line, 'https://www.youtube.com')), 300)
     const late = setTimeout(fail, PLAYER_WAIT_MS)
+    let word: ReturnType<typeof setTimeout> | undefined
+    let refused = false
+    /** The player won't play it: its error stays under the cover until we know whether the video is out. */
+    const refuse = () => {
+      refused = true
+      clearTimeout(word)
+      still.classList.remove('up')
+      void askUnpublished(id).then((unpublished) => {
+        // Closed, or started over, while YouTube answered.
+        if (player.isConnected) (unpublished ? soon : fail)()
+      })
+    }
     const hear = (e: MessageEvent) => {
       if (e.source !== player.contentWindow || e.origin !== 'https://www.youtube.com') return
+      const says = playerSays(e.data)
+      if (says === null || refused) return
       clearInterval(call)
       clearTimeout(late)
-      lift()
+      if (says === 'plays') lift()
+      else if (says === 'up') word = setTimeout(lift, WORD_WAIT_MS)
+      else refuse()
     }
     window.addEventListener('message', hear)
     drop = () => {
       clearInterval(call)
       clearTimeout(late)
+      clearTimeout(word)
       window.removeEventListener('message', hear)
       player.remove()
       drop = () => {}
@@ -231,7 +262,7 @@ export const openTheater = (root: HTMLElement, under: Input, { video, label, cap
     drop()
     if (video.kind === 'youtube') playYoutube(video.id)
     else playFile(video)
-    bind(false)
+    bind('playing')
   }
 
   /** The phone turned: our file's other cut, from where this one was. The browser's own full screen keeps its file. */

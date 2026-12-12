@@ -1,7 +1,7 @@
 import type { WearableSlot } from '../data/cosmetics'
 import type { WearableId } from '../data/wearables'
 import { box, capsule, cone, cylinder, ellipsoid, sphere, torus, blend, type Ramp, type Scene } from './wearArt'
-import { depthOf, PITCH, radius, type ArtDir, type Layer, type WearSize } from './wearFit'
+import { depthOf, PITCH, radius, yawOf, type ArtDir, type Layer, type WearSize } from './wearFit'
 
 /**
  * The Arena's wearables as models (`render/wearArt.ts` renders them): one per
@@ -61,6 +61,9 @@ const WHITE: Ramp = ['#8c94a4', '#c4ccd8', '#eceff4', '#ffffff']
 const CREAM: Ramp = ['#a08860', '#d8c098', '#f4e8c8', '#fffaf0']
 const IVORY: Ramp = ['#907858', '#c8b088', '#ece0c0', '#fffcf0']
 const HALO: Ramp = ['#c89820', '#f0c838', '#f8e878', '#fffce0']
+const FIR: Ramp = ['#144a24', '#22803a', '#44b050', '#98e088']
+const ANTLER: Ramp = ['#5c3418', '#94602c', '#c49048', '#ecc888']
+const ICE: Ramp = ['#2c6cb0', '#58a8e8', '#98d4f8', '#e8f8ff']
 
 /* ---------------- Building blocks ---------------- */
 
@@ -504,6 +507,157 @@ const balloon: WearModel = {
   },
 }
 
+/* ---------------- Natal 2026 (`data/christmasLooks.ts`) ---------------- */
+
+const elfHat: WearModel = {
+  scene: ({ head }) => {
+    const r = radius(head)
+    const a = above(r)
+    const h = a * 1.5
+    // Taller and thinner than Santa's, its tip flopping the same way (`FLOP`) under the bell's weight.
+    const sock: Dist = (x, y, z) => {
+      const t = Math.min(Math.max(y / h, 0), 1)
+      const f = a * 0.85 * t * t
+      return cone(x - f * FLOP[0], y + a * 0.45 * t * t * t, z - f * FLOP[1], r * 0.72, 0.5, -r * 0.2, h)
+    }
+    const tipX = a * 0.85
+    const tipY = h - a * 0.45
+    // The brim's points: red and gold, turn about.
+    const points = 8
+    const brim = (x: number, _y: number, z: number) => (Math.floor(((around(x, z) + Math.PI) / (Math.PI * 2)) * points) % 2 === 0 ? 1 : 2)
+    return scene([FIR, RED, GOLD], [
+      headUnder(r),
+      [sock, 0],
+      [(x, y, z) => torus(x, y + r * 0.22, z, r * 0.8, Math.max(1, r * 0.2)), brim],
+      [(x, y, z) => sphere(x - (tipX + 0.5) * FLOP[0], y - tipY + 0.8, z - (tipX + 0.5) * FLOP[1], Math.max(1.3, a * 0.24)), 2],
+    ], { r: r * 1.4, top: h + 1, bottom: -r * 0.6 }, { step: 0.6 })
+  },
+}
+
+const antlers: WearModel = {
+  open: true,
+  scene: ({ head }, _frame, dir) => {
+    const r = radius(head)
+    // The band fits round the head; the antlers are as tall as a perched hat (`above`).
+    const a = above(r)
+    // In profile each antler turns toward the camera (`FLAT_TURN`), the far one a little ahead, so both show.
+    const [turn, apart] = dir === 2 ? [FLAT_TURN, r * 0.28] : [0, 0]
+    const antler = (side: number): Dist => (x, y, z) => {
+      const [tx, tz] = facing(x, z, side * r * 0.4, side * apart, turn)
+      const lx = (tx - side * r * 0.4) * side
+      const lz = tz - side * apart
+      // Rooted a little inside the skull, so they stand on any head's slope.
+      const ly = y + r * 0.18
+      // The beam up and out, then in again at the top; two tines off its outer side.
+      return Math.min(
+        capsule(lx, ly, lz, 0, 0, 0, a * 0.3, a * 0.52, 0, 0.8),
+        capsule(lx, ly, lz, a * 0.3, a * 0.52, 0, a * 0.2, a * 1.1, 0, 0.62),
+        capsule(lx, ly, lz, a * 0.3, a * 0.52, 0, a * 0.78, a * 0.84, 0, 0.55),
+        capsule(lx, ly, lz, a * 0.14, a * 0.24, 0, a * 0.6, a * 0.36, 0, 0.5),
+      )
+    }
+    return scene([ANTLER, RED], [
+      headUnder(r),
+      [(x, y, z) => Math.max(ringZ(x, y, z, 0, -r, 0, r * 1.0, 0.6), -(y + r * 0.6)), 1],
+      [antler(1), 0],
+      [antler(-1), 0],
+    ], { r: r * 0.5 + a + 1.5, top: a * 1.2 + 1, bottom: -r * 0.7 })
+  },
+}
+
+/** A five-pointed star standing on (x, y), its tips `r` out: Inigo Quilez's, the inner corners at `rf` of the way. */
+const star5 = (x: number, y: number, r: number, rf: number) => {
+  const [k1x, k1y] = [0.809016994375, -0.587785252292]
+  let px = Math.abs(x)
+  let py = y
+  let d = 2 * Math.max(k1x * px + k1y * py, 0)
+  px -= d * k1x
+  py -= d * k1y
+  d = 2 * Math.max(-k1x * px + k1y * py, 0)
+  px -= d * -k1x
+  py -= d * k1y
+  px = Math.abs(px)
+  py -= r
+  const bx = rf * -k1y
+  const by = rf * k1x - 1
+  const hh = Math.min(Math.max((px * bx + py * by) / (bx * bx + by * by), 0), r)
+  return Math.hypot(px - bx * hh, py - by * hh) * Math.sign(py * bx - px * by)
+}
+
+const STAR_FRAMES = 6
+const treeStar: WearModel = {
+  perched: true,
+  frames: { count: STAR_FRAMES, every: 0.16 },
+  scene: ({ head }, frame, dir) => {
+    const r = radius(head)
+    // The tree's tip it stands on, and the star: at least 7 px across, so its five points read on the smallest head.
+    const tip = Math.max(1.6, r * 0.42)
+    const big = Math.max(4.2, r * 0.9)
+    const cy = tip + big * 0.7
+    // Flat and facing front: turned toward the camera in profile, like a bow.
+    const turn = dir === 2 ? FLAT_TURN * 1.3 : 0
+    const star: Dist = (x0, y, z0) => {
+      const [x, z] = facing(x0, z0, 0, 0, turn)
+      return Math.max(star5(x, y - cy, big, 0.44), Math.abs(z) - 0.8)
+    }
+    // A glint that goes round its points, a point a frame (none on the last, so it winks).
+    const at = (frame / (STAR_FRAMES - 1)) * Math.PI * 2
+    const glint: Dist = (x0, y, z0) => {
+      if (frame === STAR_FRAMES - 1) return Infinity
+      const [x, z] = facing(x0, z0, 0, 0, turn)
+      const gx = Math.sin(at) * big * 0.98
+      const gy = cy + Math.cos(at) * big * 0.98
+      return Math.min(box(x - gx, y - gy, z - 0.6, 1.3, 0.34, 0.34), box(x - gx, y - gy, z - 0.6, 0.34, 1.3, 0.34))
+    }
+    // Its heart is lighter, as cut stars are drawn.
+    const heart = (x0: number, y: number, z0: number) => {
+      const [x] = facing(x0, z0, 0, 0, turn)
+      return Math.hypot(x, y - cy) < big * 0.36 ? 1 : 0
+    }
+    return scene([GOLD, HALO, FIR, WHITE], [
+      headUnder(r),
+      [(x, y, z) => cone(x, y, z, Math.max(1.8, r * 0.46), 0.4, -r * 0.42, tip + 0.4), 2],
+      [star, heart],
+      [glint, 3],
+    ], { r: big + 2.5, top: cy + big + 2.5, bottom: -r * 0.4 }, { step: 0.7, flat: [1, 3], inks: { 3: null } })
+  },
+}
+
+const SNOW_BALLOON_FRAMES = 4
+const snowBalloon: WearModel = {
+  frames: { count: SNOW_BALLOON_FRAMES, every: 0.22 },
+  scene: ({ body, rise }, frame, dir) => {
+    const r = radius(body)
+    const arm = 4.3
+    const bx = r * 0.55 + 1
+    const bz = -r - 1.5
+    const by = rise + arm + 3 + bob(frame, SNOW_BALLOON_FRAMES)
+    const string: Dist = (x, y, z) =>
+      Math.min(capsule(x, y, z, r * 0.3, 0, -r * 0.8, bx - 0.4, by * 0.5, bz, 0.55), capsule(x, y, z, bx - 0.4, by * 0.5, bz, bx, by - arm, bz, 0.55))
+    // A foil snowflake, flat and facing the camera whichever way the wearer turns: three bars through its heart,
+    // turning a sixth of the way round over its frames (six arms: it looks the same again).
+    const yaw = yawOf(dir)
+    const spin = (frame / SNOW_BALLOON_FRAMES) * (Math.PI / 3)
+    const flake: Dist = (x, y, z) => {
+      const lx = (x - bx) * Math.cos(yaw) + (z - bz) * Math.sin(yaw)
+      const lz = -(x - bx) * Math.sin(yaw) + (z - bz) * Math.cos(yaw)
+      const ly = y - by
+      let d = Infinity
+      for (let k = 0; k < 3; k++) {
+        const a = spin + (k * Math.PI) / 3
+        const [ux, uy] = [Math.sin(a), Math.cos(a)]
+        d = Math.min(d, capsule(lx, ly, lz, -ux * arm, -uy * arm, 0, ux * arm, uy * arm, 0, 0.8))
+      }
+      return Math.min(d, sphere(lx, ly, lz, 1.7))
+    }
+    const heart = (x: number, y: number, z: number) => (Math.hypot(x - bx, y - by, z - bz) < 1.9 ? 0 : 1)
+    return scene([ICE, WHITE, WHITE], [
+      [flake, heart],
+      [string, 2],
+    ], { r: Math.hypot(bx, bz) + arm + 2, top: by + arm + 2, bottom: -1 }, { flat: [1], inks: { 1: '#2c6cb0', 2: null } })
+  },
+}
+
 export const WEAR_MODELS = {
   strawHat,
   cap,
@@ -522,6 +676,10 @@ export const WEAR_MODELS = {
   crown,
   halo,
   balloon,
+  antlers,
+  treeStar,
+  elfHat,
+  snowBalloon,
 } as const satisfies Record<WearableId, WearModel>
 
 /**

@@ -19,6 +19,10 @@ import { SEASON_ONE_KITS_WORDS } from './seasonOne/kits'
 import { GA_FAMILIES_B_WORDS } from './gaFamiliesB'
 import { GA_FOSSILS_WORDS } from './gaFossils'
 import { MEGA_FAMILIES_B_WORDS } from './megaFamiliesB'
+import { WINTER_FAMILIES_B_WORDS } from './winterFamiliesB'
+import { WINTER_FAMILIES_A_WORDS } from './winterFamiliesA'
+import { WINTER_FAMILIES_C_WORDS } from './winterFamiliesC'
+import { WINTER_FAMILIES_D_WORDS } from './winterFamiliesD'
 import { GA_FAMILIES_A_WORDS } from './gaFamiliesA'
 import { GA_HOOK_WORDS } from './gaHook'
 import { ROCKET_FAMILY_WORDS } from './rocket/families'
@@ -26,12 +30,16 @@ import { GA_MEGAS_WORDS } from './gaMegas'
 import { GA_MEGA_FAMILIES_A_WORDS } from './gaMegaFamiliesA'
 import { SC_WAVE_WORDS } from './scWave'
 import { SAFARI_GUIDE_WORDS } from './safariGuide'
+import { CHALET_WORDS } from './natal/chalet'
+import { SNOW_FIGHT_WORDS } from './natal/snowFight'
 import { ROCKET_WORDS } from './rocket/words'
+import { NATAL_GAME_NAMES } from './natal/minigameNames'
 import { ULTRA_WORDS } from './ultra'
 import { LEGEND_PATHS_WORDS } from './legendPaths'
 import { QUEST_WORDS } from './quests'
 import { MYTHICAL_WORDS } from './mythicals'
 import { REGIS_FORCES_WORDS } from './regisForces'
+import { KYUREM_WORDS } from './kyurem'
 import { SEASON_ONE_UNLOCKS_WORDS } from './seasonOne/unlocks'
 import { SEASON_ONE_CLAW_WORDS } from './seasonOne/claw'
 import { SEASON_ONE_SAFARI_WORDS } from './seasonOne/safari'
@@ -752,13 +760,28 @@ export const pt = {
     squirtleNinja: 'Squirtle Ninja',
     torchicGi: 'Torchic de Quimono',
     gengarSuit: 'Gengar de Terno',
+    gengarElf: 'Gengar Duende',
     froakieDart: 'Froakie Rã-Flecha',
     froakieSuit: 'Froakie de Terno',
     rioluSuit: 'Riolu de Terno',
     scorbunnySuit: 'Scorbunny de Terno',
+    pikachuXmas: 'Pikachu de Natal',
     rayquazaCelestial: 'Rayquaza Celestial',
     groudonObsidian: 'Groudon Obsidiana',
     ponytaPink: 'Ponyta Rosa',
+    dragoniteCourier: 'Dragonite Entregador',
+    snorlaxSanta: 'Snorlax Noel',
+    sudowoodoTree: 'Sudowoodo Árvore de Natal',
+    cyndaquilGingerbread: 'Cyndaquil Biscoito de Gengibre',
+    mudkipScarf: 'Mudkip de Cachecol',
+    squirtleGift: 'Squirtle Presente',
+    charmanderKnit: 'Charmander de Tricô',
+    totodileNutcracker: 'Totodile Quebra-Nozes',
+    piplupMantle: 'Piplup Imperador',
+    mareepLights: 'Mareep Pisca-pisca',
+    growlitheReindeer: 'Growlithe Rena',
+    togepiAngel: 'Togepi Anjo de Natal',
+    delibirdSleigh: 'Delibird no Trenó',
     bulbasaurSakura: 'Bulbasaur Sakura',
     bulbasaurAutumn: 'Bulbasaur Outono',
     bulbasaurWinter: 'Bulbasaur Inverno',
@@ -806,9 +829,13 @@ export const pt = {
     crown: 'Coroa',
     halo: 'Auréola',
     balloon: 'Balão',
+    antlers: 'Galhadas de rena',
+    treeStar: 'Estrela de árvore',
+    elfHat: 'Gorro de duende',
+    snowBalloon: 'Balão floco de neve',
   } satisfies Record<WearableId, string>,
   /** The cosmetics that aren't worn (`data/arenaEffects.ts`), by id. */
-  arenaEffects: { sparkTrail: 'Rastro de faíscas', petalTrail: 'Rastro de pétalas', bubbleTrail: 'Rastro de bolhas', emberTrail: 'Rastro de brasas', snowTrail: 'Rastro de neve', heartTrail: 'Rastro de corações', starTrail: 'Poeira estelar', rainbowTrail: 'Rastro arco-íris', spawnBeam: 'Feixe de luz', spawnLeaves: 'Redemoinho de folhas', spawnSplash: 'Chegada molhada', spawnThunder: 'Chegada trovejante', spawnPokeball: 'Saída da Poké Ball', koStars: 'Estrelinhas', koPuff: 'Nuvem de poeira', koGhost: 'Fantasminha', koLightning: 'Raio final', koSupernova: 'Supernova', goalConfetti: 'Confete', goalCoins: 'Chuva de moedas', goalBalloons: 'Balões', goalHearts: 'Explosão de corações', goalRainbow: 'Arco-íris triunfal', cheerEmote: 'Comemorar', spinEmote: 'Giro', napEmote: 'Soneca', powerEmote: 'Concentrar', danceEmote: 'Dança', victoryEmote: 'Pose da vitória', rookieTitle: 'Estreante', teamTitle: 'Espírito de equipe', goalTitle: 'Faro de gol', wallTitle: 'Muralha', jungleTitle: 'Terror da selva', unstoppableTitle: 'Imparável', legendTitle: 'Lenda da Arena', plateSteel: 'Placa de aço', plateLeaf: 'Placa folha', plateWave: 'Placa onda', plateFlame: 'Placa chama', plateGold: 'Placa dourada', plateMaster: 'Placa Master Ball' } satisfies Record<ArenaEffectId, string>,
+  arenaEffects: { sparkTrail: 'Rastro de faíscas', petalTrail: 'Rastro de pétalas', bubbleTrail: 'Rastro de bolhas', emberTrail: 'Rastro de brasas', snowTrail: 'Rastro de neve', heartTrail: 'Rastro de corações', starTrail: 'Poeira estelar', rainbowTrail: 'Rastro arco-íris', spawnBeam: 'Feixe de luz', spawnLeaves: 'Redemoinho de folhas', spawnSplash: 'Chegada molhada', spawnThunder: 'Chegada trovejante', spawnPokeball: 'Saída da Poké Ball', koStars: 'Estrelinhas', koPuff: 'Nuvem de poeira', koGhost: 'Fantasminha', koLightning: 'Raio final', koSupernova: 'Supernova', goalConfetti: 'Confete', goalCoins: 'Chuva de moedas', goalBalloons: 'Balões', goalHearts: 'Explosão de corações', goalRainbow: 'Arco-íris triunfal', cheerEmote: 'Comemorar', spinEmote: 'Giro', napEmote: 'Soneca', powerEmote: 'Concentrar', danceEmote: 'Dança', victoryEmote: 'Pose da vitória', rookieTitle: 'Estreante', teamTitle: 'Espírito de equipe', goalTitle: 'Faro de gol', wallTitle: 'Muralha', jungleTitle: 'Terror da selva', unstoppableTitle: 'Imparável', legendTitle: 'Lenda da Arena', plateSteel: 'Placa de aço', plateLeaf: 'Placa folha', plateWave: 'Placa onda', plateFlame: 'Placa chama', plateGold: 'Placa dourada', plateMaster: 'Placa Master Ball', candyTrail: 'Rastro de bengalas doces', giftTrail: 'Rastro de presentes', lightsTrail: 'Luzes de Natal', spawnGift: 'Caixa de presente', spawnChimney: 'Pela chaminé', koGifts: 'Explosão de presentes', goalBlizzard: 'Nevasca', goalFireworks: 'Fogos de Natal', bellEmote: 'Sino', spiritTitle: 'Espírito Natalino', santaTitle: 'Bom Velhinho', helperTitle: 'Ajudante do Delibird', blizzardTitle: 'Caçador da Nevasca', blizzardTerrorTitle: 'Terror da Nevasca', plateXmas: 'Placa natalina' } satisfies Record<ArenaEffectId, string>,
   /** The Arena's cosmetic effects' own copy (`render/arenaFx.ts`, `ui/versusTalk.ts`): the emote button and its wait. */
   arenaFx: { emote: 'Emote', emoteWait: 'Espere para o próximo emote.' },
   /** The gem shop (`ui/gemShop.ts`): the gem chip, the Loja and Visual tabs, a pack's checkout and its return. Gems buy looks for every mode. */
@@ -881,6 +908,8 @@ export const pt = {
       /** The checkout turned down (`GemCheckoutRefusal`): a once pack taken, the day's limit (`GEM_CHECKOUT.daily`, as a price). */
       once: 'Esta conta já pegou o pacote de boas-vindas.',
       cap: (limit: string) => `Por segurança, cada conta compra até ${limit} em gemas por dia, e um pagamento em aberto conta por cerca de uma hora. Tente de novo amanhã (o dia vira à meia-noite de Brasília).`,
+      /** Brazil's price asked for from another country (`market`): the sheet shows the other list's now. */
+      market: 'Este preço é só para quem compra do Brasil. Mostramos o preço de fora: é só continuar. Está no Brasil com VPN? Desligue, escolha Brasil na Loja e tente de novo.',
       cancel: 'Cancelar',
       opening: 'Abrindo o pagamento…',
       failed: 'Não deu para abrir o pagamento. Tente de novo.',
@@ -929,7 +958,7 @@ export const pt = {
       boughtBundle: (name: string) => `${name} é sua! Escolha qual usar em cada linha.`,
       /** Before the skins' launch day (`SKIN_LAUNCH`). */
       soon: (day: string) => `À venda a partir de ${day}`,
-      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno' } satisfies Record<Season, string>,
+      seasons: { sakura: 'Sakura', autumn: 'Outono', winter: 'Inverno', christmas: 'Natal' } satisfies Record<Season, string>,
       /** Visual's skins section: one per line. */
       locker: 'Skins',
       lockerNote: 'Uma skin por linha: ela aparece em todos os estágios que veste.',
@@ -952,7 +981,9 @@ export const pt = {
     },
     /** A gem promotion (`GEM_PROMOS`): its name, the packs' tag, the Loja's banner, the split of a pack's gems, the time left (and short, for the lobby's Boutique row). */
     promo: {
-      names: { blackFriday: 'Black Friday' } satisfies Record<GemPromoName, string>,
+      names: { blackFriday: 'Black Friday', christmas: 'Natal' } satisfies Record<GemPromoName, string>,
+      /** The lobby's Hoje card of a promotion: a title of its own where the event's card already says the event's name. */
+      cards: { blackFriday: 'Black Friday', christmas: 'Gemas de Natal' } satisfies Record<GemPromoName, string>,
       tag: (pct: string, name: string) => `+${pct}% ${name}`,
       banner: (name: string, pct: string) => `${name}: +${pct}% de gemas em todos os pacotes`,
       split: (gems: string, extra: string, name: string) => `${gems} + ${extra} da ${name}`,
@@ -1006,7 +1037,7 @@ export const pt = {
       offline: 'Não deu para ver as cidades agora. Você ainda pode entrar.',
       back: 'Voltar',
     },
-    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name },
+    rooms: { plaza: 'Praça', pier: 'Píer', cafe: 'Café', trail: 'Bosque das Bases', arcade: 'Fliperama', gameCorner: ROCKET_WORDS.pt.corner.name, chalet: CHALET_WORDS.pt.name },
     base: (handle: string) => `Base de @${handle}`,
     status: {
       connecting: 'Conectando…',
@@ -1078,6 +1109,11 @@ export const pt = {
       rocketPrizes: ROCKET_WORDS.pt.corner.spots.prizes,
       poster: ROCKET_WORDS.pt.corner.spots.poster,
       hideoutStairs: ROCKET_WORDS.pt.corner.spots.stairs,
+      natalTree: 'Árvore de Natal',
+      present: CHALET_WORDS.pt.spots.open,
+      chaletEgg: CHALET_WORDS.pt.name,
+      chaletHost: CHALET_WORDS.pt.spots.host,
+      chaletSack: 'Saco do Delibird',
     } satisfies Record<SpotKind, string>,
     use: 'Usar',
     pieces: {
@@ -1108,8 +1144,8 @@ export const pt = {
     prizes: 'Bata recordes nos fliperamas e ganhe troféus para enfeitar a sua base secreta!',
     /** The Hora do Realm: the banner, the lobby's tag and the fishing screen's chip. */
     hours: {
-      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas' },
-      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro' },
+      names: { tide: 'Maré Alta', storm: 'Chuva de Frutas', tables: 'Noite das Mesas', blizzard: 'Nevasca' },
+      perks: { tide: 'Pesca em dobro e mais peixes raros', storm: 'Fliperama em dobro', tables: 'Jogos de mesa em dobro', blizzard: 'Mini games de Natal em dobro' },
       go: 'Ir',
       starts: (c: string) => `em ${c}`,
       ends: (c: string) => `resta ${c}`,
@@ -2007,9 +2043,9 @@ export const pt = {
       wallpaper: 'Papel de parede da Caixa do PC.',
     } satisfies Record<StyleSlot, string>,
     styles: {
-      frame: { classic: 'Clássica', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Embaixador(a)', supporter: 'Apoiador(a)', pumpkin: 'Abóbora', spectral: 'Espectral', regular: 'Freguês', kecleon: 'Kecleon Dourado', meowth: 'Meowth', lantern: 'Lanterna', creator: 'Criador(a)', grotto: 'Gruta Oculta', stampFrame: 'Estampas', era1: 'Era 1', era1Champion: 'Coroa da Era 1', bugContest: 'Concurso de Insetos', rocket: ROCKET_WORDS.pt.frame, nationalDex: 'Pokédex Nacional' } satisfies Record<FrameId, string>,
-      background: { night: 'Noite estrelada', meadow: 'Rota 1', forest: 'Floresta de Viridian', cave: 'Monte Moon', snow: 'Monte Prateado', tower: 'Torre de Lavender', supporter: 'Céu dourado', halloween: 'Noite das Bruxas', friendship: 'Amizade', era1Champion: 'Trono da Era 1' } satisfies Record<BackgroundId, string>,
-      wallpaper: { classic: 'Clássico', forest: 'Folhas', cave: 'Pedrinhas', snow: 'Flocos de neve', tower: 'Fantasminhas', supporter: 'Estrelas douradas', haunted: 'Casa Assombrada', secretBase: 'Base Secreta' } satisfies Record<WallpaperId, string>,
+      frame: { classic: 'Clássica', poke: 'Poké Ball', great: 'Great Ball', ultra: 'Ultra Ball', master: 'Master Ball', ambassador: 'Embaixador(a)', supporter: 'Apoiador(a)', pumpkin: 'Abóbora', spectral: 'Espectral', regular: 'Freguês', kecleon: 'Kecleon Dourado', meowth: 'Meowth', lantern: 'Lanterna', creator: 'Criador(a)', grotto: 'Gruta Oculta', stampFrame: 'Estampas', era1: 'Era 1', era1Champion: 'Coroa da Era 1', bugContest: 'Concurso de Insetos', rocket: ROCKET_WORDS.pt.frame, nationalDex: 'Pokédex Nacional', christmas: 'Natalina', blizzard: 'Nevasca' } satisfies Record<FrameId, string>,
+      background: { night: 'Noite estrelada', meadow: 'Rota 1', forest: 'Floresta de Viridian', cave: 'Monte Moon', snow: 'Monte Prateado', tower: 'Torre de Lavender', supporter: 'Céu dourado', halloween: 'Noite das Bruxas', friendship: 'Amizade', era1Champion: 'Trono da Era 1', christmasSnow: 'Neve de Natal', blizzardNight: 'Noite da Nevasca' } satisfies Record<BackgroundId, string>,
+      wallpaper: { classic: 'Clássico', forest: 'Folhas', cave: 'Pedrinhas', snow: 'Flocos de neve', tower: 'Fantasminhas', supporter: 'Estrelas douradas', haunted: 'Casa Assombrada', secretBase: 'Base Secreta', christmas: 'Natal' } satisfies Record<WallpaperId, string>,
     },
   },
 
@@ -2173,7 +2209,7 @@ export const pt = {
       stock: 'Só na Noite das Bruxas (volta no ano que vem). Leve quantos couberem na incubadora.',
       /** The candies card: what's left to spend (the jar keeps counting every candy for its prizes). */
       candies: (n: string) => `Você tem ${n} doces para gastar: o pote continua contando todos para os prêmios.`,
-      blocks: { closed: 'Fechada', full: 'Incubadora cheia', poor: 'Faltam ₽' } satisfies Record<StallBlock, string>,
+      blocks: { closed: 'Fechada', full: 'Incubadora cheia', soldOut: 'Esgotado hoje', poor: 'Faltam ₽' } satisfies Record<StallBlock, string>,
     },
     /** The loyalty card (`game/loyalty.ts`). */
     loyalty: {
@@ -3057,6 +3093,7 @@ export const pt = {
     speedBoost: 'A cada 20 s, velocidade +3, até +30.',
     competitive: 'Ao levar um golpe, golpes +25% por 4 s.',
     steadfast: 'Ao levar um golpe, velocidade +14 por 3 s.',
+    rattled: 'Ao levar um golpe, velocidade +18 por 3 s.',
     weakArmor: 'Ao levar um golpe, velocidade +12 e recargas −10% por 3 s, mas recebe 5% mais dano nesse tempo.',
     contrary: 'Cada golpe que você leva dá +2% de dano até o fim da partida, até +30%.',
     moody: 'A cada 15 s, um bônus forte e aleatório: dano, velocidade, área, recarga ou defesa.',
@@ -3118,7 +3155,7 @@ export const pt = {
   },
   /** Eggs: the incubator, the hatching scene and the egg box in the Pokémon select. */
   eggs: {
-    tiers: { common: 'Ovo comum', rare: 'Ovo raro', ultra: 'Ovo ultra raro', friend: 'Ovo da Amizade', haunted: 'Ovo Assombrado', kecleon: 'Ovo do Kecleon', kecleonShiny: 'Ovo do Kecleon brilhante', fossil: 'Ovo Fóssil', found: 'Encontro', dig: 'Fóssil da Escavação', ...REGIONAL_WORDS.pt.tiers } satisfies Record<EggTier, string>,
+    tiers: { common: 'Ovo comum', rare: 'Ovo raro', ultra: 'Ovo ultra raro', friend: 'Ovo da Amizade', haunted: 'Ovo Assombrado', kecleon: 'Ovo do Kecleon', kecleonShiny: 'Ovo do Kecleon brilhante', christmas: 'Ovo de Natal', fossil: 'Ovo Fóssil', found: 'Encontro', dig: 'Fóssil da Escavação', ...REGIONAL_WORDS.pt.tiers } satisfies Record<EggTier, string>,
     found: (egg: string) => `Você achou um *${egg}*! Ele vai para a incubadora.`,
     /** Found mid-run with no slot and no place in line left: it will be paid in ₽ when the run ends. */
     foundFull: (egg: string, coins: string) => `Você achou um *${egg}*! A incubadora e a fila estão cheias, então ele vai virar *${coins}*.`,
@@ -3338,6 +3375,7 @@ export const pt = {
         phases: ['Darkrai lança o *Dark Void*! Desvie das esferas ou você vai dormir.', 'O *pesadelo* toma conta! Só o Darkrai verdadeiro sente os golpes.'],
         cues: { lunarWing: '*Cresselia* cruza o céu e quebra o pesadelo com a *Lunar Wing*!' },
       },
+      kyurem: KYUREM_WORDS.pt.domain,
     } satisfies Partial<Record<RiftLegend, DomainLines>>,
     /** A pair fighting as one (Latias and Latios), and a boss's barrier (Deoxys's Defense Forme). */
     pairName: (a: string, b: string) => `${a} & ${b}`,
@@ -3731,6 +3769,10 @@ export const pt = {
     ...SEASON_ONE_KITS_WORDS.pt.moves,
     ...GA_FAMILIES_B_WORDS.pt.moves,
     ...MEGA_FAMILIES_B_WORDS.pt.moves,
+    ...WINTER_FAMILIES_B_WORDS.pt.moves,
+    ...WINTER_FAMILIES_A_WORDS.pt.moves,
+    ...WINTER_FAMILIES_C_WORDS.pt.moves,
+    ...WINTER_FAMILIES_D_WORDS.pt.moves,
     ...GA_FAMILIES_A_WORDS.pt.moves,
     ...GA_FOSSILS_WORDS.pt.moves,
     ...ROCKET_FAMILY_WORDS.pt.moves,
@@ -3743,6 +3785,7 @@ export const pt = {
     ...QUEST_WORDS.pt.moves,
     ...MYTHICAL_WORDS.pt.moves,
     ...REGIS_FORCES_WORDS.pt.moves,
+    ...KYUREM_WORDS.pt.moves,
     leechSeed: {
       description: 'Arremessa sementes nos inimigos mais próximos. A semente suga HP com o tempo e cura você em metade disso (até 10% do HP máximo por segundo); quando o inimigo cai, ela pula para dois vizinhos.',
       upgrades: [
@@ -6218,6 +6261,10 @@ export const pt = {
     ...SEASON_ONE_KITS_WORDS.pt.blurbs,
     ...GA_FAMILIES_B_WORDS.pt.blurbs,
     ...MEGA_FAMILIES_B_WORDS.pt.blurbs,
+    ...WINTER_FAMILIES_B_WORDS.pt.blurbs,
+    ...WINTER_FAMILIES_A_WORDS.pt.blurbs,
+    ...WINTER_FAMILIES_C_WORDS.pt.blurbs,
+    ...WINTER_FAMILIES_D_WORDS.pt.blurbs,
     ...GA_FAMILIES_A_WORDS.pt.blurbs,
     ...GA_FOSSILS_WORDS.pt.blurbs,
     ...ROCKET_FAMILY_WORDS.pt.blurbs,
@@ -6343,6 +6390,7 @@ export const pt = {
     deoxys: 'Vírus do espaço. O especial troca de Forma.',
     arceus: 'O deus. Seu tipo muda com cada bioma.',
     darkrai: 'Pesadelo. Adormece multidões e as fere em sonho.',
+    kyurem: KYUREM_WORDS.pt.blurbs.kyurem,
     cresselia: 'Lua crescente. Lâminas que voltam e uma lua cheia que cura.',
     terapagos: TERA_WORDS.pt.blurb,
   },
@@ -6623,6 +6671,7 @@ export const pt = {
   furniture: {
     names: {
       ...CAFE_TABLES_WORDS.pt.furniture,
+      ...SNOW_FIGHT_WORDS.pt.furniture,
       woodChair: 'Cadeira de madeira',
       stool: 'Banquinho',
       woodTable: 'Mesa de madeira',
@@ -6799,6 +6848,7 @@ export const pt = {
       // The arcade's trophies (data/furnitureSets/games.ts).
       berryBasket: 'Cesta de frutas',
       goldenMallet: 'Marreta de ouro',
+      ...NATAL_GAME_NAMES.pt.trophies,
       stampDesk: 'Escrivaninha de Estampas',
       stampCabinet: 'Arquivo de Estampas',
       goldenStampPress: 'Prensa Dourada de Estampas',
@@ -6806,13 +6856,21 @@ export const pt = {
       fishingRodRack: 'Suporte de varas',
       goldenMagikarpPlaque: 'Placa do Magikarp Dourado',
       shinyGyaradosTrophy: 'Troféu do Gyarados Shiny',
+      xmasTree: 'Árvore de Natal',
+      xmasSnowman: 'Boneco de neve',
+      xmasRug: 'Tapete de Natal',
+      xmasStockings: 'Meias de Natal',
+      xmasWreath: 'Guirlanda',
+      xmasLights: 'Luzes de Natal',
+      xmasFireplace: 'Lareira de Natal',
+      xmasGifts: 'Pilha de presentes',
     } satisfies Record<ShopFurnitureId, string>,
     doll: (legend: string) => `Boneco de ${legend}`,
     plush: SEASON_ONE_CLAW_WORDS.pt.plush,
     dig: SEASON_ONE_DIG_WORDS.pt.pieces,
     kinds: { floor: 'Móvel', rug: 'Tapete', top: 'Enfeite', wall: 'Parede', wallpaper: 'Papel de parede', flooring: 'Piso' } satisfies Record<FurnitureKind, string>,
     /** The carpentry's collections (`FURNITURE_SETS`). */
-    sets: { classic: 'Clássico', cozy: 'Aconchego', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardim', aqua: 'Aquático', arcade: 'Fliperama', kitchen: 'Cozinha', trainer: 'Treinador', center: 'Centro Pokémon', gallery: 'Galeria', trophies: 'Troféus' } satisfies Record<FurnitureSet, string>,
+    sets: { christmas: 'Natal', classic: 'Clássico', cozy: 'Aconchego', elegant: 'Elegante', modern: 'Moderno', pop: 'Pop', garden: 'Jardim', aqua: 'Aquático', arcade: 'Fliperama', kitchen: 'Cozinha', trainer: 'Treinador', center: 'Centro Pokémon', gallery: 'Galeria', trophies: 'Troféus' } satisfies Record<FurnitureSet, string>,
   },
 
   /** Secret bases: the editor (`ui/baseEditor.ts`) and the trail's board (`ui/baseBoard.ts`). */
@@ -6928,6 +6986,7 @@ export const pt = {
     paintingNote: 'Este quadro chega quando você captura os lendários dele. Não está à venda!',
     /** Each collection's line on its page. */
     blurbs: {
+      christmas: 'Árvore, lareira e meias penduradas: a base pronta para o Natal. Só durante o evento!',
       classic: 'Madeira boa e tijolo: o básico que nunca sai de moda.',
       cozy: 'Lareira, almofada e luz baixa. Dá até sono.',
       elegant: 'Mármore, cristal e dourado para uma base de gala.',
@@ -7189,6 +7248,7 @@ export const pt = {
     cafe: CAFE_TABLES_WORDS.pt,
     games: {
       ...CAFE_TABLES_WORDS.pt.games,
+      snowFight: SNOW_FIGHT_WORDS.pt.game,
       fishing: { name: 'Pesca no Píer', blurb: 'Jogue a linha e fisgue o que morder.' },
       berryCatch: { name: 'Chuva de Frutas', blurb: 'Pegue as frutas e fuja dos Voltorb.' },
       whackDiglett: { name: 'Acerte o Diglett', blurb: 'Bata nos Diglett antes que se escondam.' },
@@ -7199,8 +7259,9 @@ export const pt = {
       dig: SEASON_ONE_DIG_WORDS.pt.game,
       slots: { name: ROCKET_WORDS.pt.slots.name, blurb: ROCKET_WORDS.pt.slots.blurb },
       sweep: { name: ROCKET_WORDS.pt.sweep.name, blurb: ROCKET_WORDS.pt.sweep.blurb },
+      ...NATAL_GAME_NAMES.pt.games,
     },
-    feats: { ...CAFE_TABLES_WORDS.pt.feats, fishing: { feebas: 'Pesquei um Feebas!', shinyGyarados: 'Pesquei um Gyarados shiny!!', wishiwashi: 'Pesquei um Wishiwashi!', bigHaul: 'Pescaria de 300 pontos!' }, berryCatch: { flawless: 'Chuva de Frutas sem perder uma vida!', goldRush: 'Três frutas douradas numa rodada!', combo50: 'Combo de 50 frutas!' }, whackDiglett: { combo30: 'Combo de 30 marteladas!', dugtrio: 'Acertou 5 Dugtrio numa rodada!' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duelo perfeito, sem perder uma rodada!' }, claw: SEASON_ONE_CLAW_WORDS.pt.feats, safari: SEASON_ONE_SAFARI_WORDS.pt.feats, dig: SEASON_ONE_DIG_WORDS.pt.feats, slots: ROCKET_WORDS.pt.feats.slots, sweep: ROCKET_WORDS.pt.feats.sweep },
+    feats: { ...CAFE_TABLES_WORDS.pt.feats, snowFight: SNOW_FIGHT_WORDS.pt.feats, fishing: { feebas: 'Pesquei um Feebas!', shinyGyarados: 'Pesquei um Gyarados shiny!!', wishiwashi: 'Pesquei um Wishiwashi!', bigHaul: 'Pescaria de 300 pontos!' }, berryCatch: { flawless: 'Chuva de Frutas sem perder uma vida!', goldRush: 'Três frutas douradas numa rodada!', combo50: 'Combo de 50 frutas!' }, whackDiglett: { combo30: 'Combo de 30 marteladas!', dugtrio: 'Acertou 5 Dugtrio numa rodada!' }, fourInRow: {}, typeDuel: { perfectDuel: 'Duelo perfeito, sem perder uma rodada!' }, claw: SEASON_ONE_CLAW_WORDS.pt.feats, safari: SEASON_ONE_SAFARI_WORDS.pt.feats, dig: SEASON_ONE_DIG_WORDS.pt.feats, slots: ROCKET_WORDS.pt.feats.slots, sweep: ROCKET_WORDS.pt.feats.sweep, ...NATAL_GAME_NAMES.pt.feats },
     duel: {
       pick: 'Escolha uma carta',
       play: 'Jogar',

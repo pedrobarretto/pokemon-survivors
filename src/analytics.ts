@@ -18,7 +18,7 @@ import type { SafeLevel } from './render/quality'
 import type { DeviceInfo } from './telemetry'
 import type { ArenaFormat } from './data/arenaFormats'
 import type { CatalogSlot, CosmeticId, Rarity } from './data/cosmetics'
-import type { SkinBundleId } from './data/skinCatalog'
+import type { BundleId } from './data/lookBundles'
 import type { GemMarket, GemPackId } from './data/gems'
 import type { FirstStep, GateAnswer, StepTimes } from './firstSteps'
 import type { SignInWay } from './handoff'
@@ -106,6 +106,8 @@ type AnalyticsEvents = {
     challenge?: 'official' | 'practice'
     /** A haunted run's (Noite das Bruxas) candies, to tune the candy jar. */
     candies?: number
+    /** A Christmas run's (Natal 2026) presents, to tune the event's coin. */
+    presents?: number
     /** Runs quit in their first minute since the last report (restarts hunting for a good start). */
     rerolls: number
     /** The lobby entries opened since the last report (`lobbyPress`), each once. */
@@ -330,10 +332,16 @@ type AnalyticsEvents = {
   gems_return: { outcome: 'ok' | 'timeout' | 'cancel'; gems: number; seconds: number }
   /** A Poké Realm visit, summed as it ends (`ui/realm.ts`): one event per city entered, never per line or step. */
   realm_session: { city: string; seconds: number; rooms: number; peers: number; lines: number; emotes: number; party: 0 | 1; portal: 'coop' | 'arena' | 'none' }
+  /**
+   * Natal 2026's hook to the Chalé do Delibird (`chaletStep` in `src/chalet.ts`): each step once per device, never per tap
+   * (`card` the lobby showed the way in, `window` a guest looked in, `account` they signed in from its invite, `inside`
+   * first time in the chalet, `gift` first present opened, `golden` the golden one); `opened`: wrapped boxes opened by then.
+   */
+  natal_chalet: { step: 'card' | 'window' | 'account' | 'inside' | 'gift' | 'golden'; guest: 0 | 1; opened: number }
   /** A cosmetic bought with gems (a skin's `slot` is `skin`). */
   cosmetic_buy: { id: CosmeticId; slot: CatalogSlot; rarity: Rarity; price: number }
   /** A skin bundle bought with gems (`SKIN_BUNDLES`): what it cost the buyer and how many skins it brought. */
-  bundle_buy: { id: SkinBundleId; price: number; items: number }
+  bundle_buy: { id: BundleId; price: number; items: number }
   /**
    * How a co-op run's link and pacing went for this player (`coop/netStats.ts`), one per player per run,
    * flat: where the relay ran and this player met Cloudflare, round trip, frame jitter, the hold, underruns,

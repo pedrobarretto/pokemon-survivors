@@ -1,6 +1,7 @@
 import { FESTIVAL, FESTIVALS, type Festival, type FestivalId, type PlazaStage } from '../data/festivals'
 import { LEGEND_IDS, legendFestival, type LegendId } from '../data/legends'
 import { addDays, isDayKey, type DayKey } from './day'
+import { eventRevealed } from './eventLegends'
 import type { Gift, GiftContent } from './gifts'
 import type { Save } from './meta'
 import { isRecord, wholeNumber } from './parse'
@@ -46,12 +47,14 @@ export const festivalById = (id: string): Festival | null => FESTIVALS.find((f) 
 /**
  * Whether the game shows legend `id` on Brasília `day` (the partner select,
  * the boards, the staff bot): a festival legend is a surprise until its
- * festival is announced (`FESTIVAL.announceDays` before it opens), then stays.
- * Every other legend always shows. It only hides: the rules know it all along.
+ * festival is announced (`FESTIVAL.announceDays` before it opens), then stays;
+ * a secret event legend (Natal's Kyurem) until its event's days start
+ * (`eventRevealed`), then stays too. Every other legend always shows. It only
+ * hides: the rules know it all along.
  */
 export const legendShown = (id: LegendId, day: DayKey) => {
   const f = festivalById(legendFestival(id) ?? '')
-  return !f || day >= addDays(f.start, -FESTIVAL.announceDays)
+  return f ? day >= addDays(f.start, -FESTIVAL.announceDays) : eventRevealed(id, day)
 }
 
 /** The legends the game shows on `day` (`legendShown`), in `LEGEND_IDS` order. */

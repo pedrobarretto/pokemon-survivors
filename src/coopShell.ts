@@ -26,6 +26,7 @@ import { REF_PARAM } from './game/referral'
 import { ROUTES } from './site/routes'
 import { locale } from './i18n'
 import { bankEggs, depositPokeDollars, recordRunProgress, updateSave } from './ui/save'
+import { addPresents } from './game/christmasSave'
 
 /**
  * The browser's side of co-op that isn't drawing: the one client of this tab
@@ -287,6 +288,7 @@ export const linkRoom = (code: string | null) => {
 export const bankCoopRun = (g: Game, room: string, run: number, slot: number, withBonus: boolean, dexBase: Pokedex): BankDelta =>
   bank(local, bankKey(room, run), coopPayout(g, slot), withBonus, (d) => {
     if (d.coins > 0) depositPokeDollars(d.coins)
+    if (d.presents > 0) updateSave((save) => addPresents(save, d.presents))
     if (d.steps > 0 || d.eggs.length > 0) bankEggs(d.steps, d.eggs.slice(0, EGGS.perRun))
     if (paysAnything(d) || d.before === null) recordRunProgress(d.summary, d.before, Math.max(0, EGGS.perRun - g.eggs.found.length))
     // Their own Pokémon's forms only count as caught (`playerDexLog`), not the teammates'.

@@ -1,4 +1,4 @@
-import { packPrice, type GemMarket, type GemPackId } from '../../src/data/gems'
+import type { GemMarket, GemPackId } from '../../src/data/gems'
 
 /** The game's languages, as a checkout names the buyer's (`GemCheckoutRequest.locale`). */
 const CHECKOUT_LOCALES = ['pt', 'en', 'es', 'fr', 'zh', 'zhHans'] as const
@@ -8,8 +8,8 @@ export type CheckoutLocale = (typeof CHECKOUT_LOCALES)[number]
 /** The buyer's language from a checkout's body, or null for one the game doesn't have. */
 export const checkoutLocale = (v: unknown): CheckoutLocale | null => CHECKOUT_LOCALES.find((l) => l === v) ?? null
 
-/** A gem pack's Stripe Checkout: our purchase `ref`, who buys, the pack, the gems it brings (`packGemsOn`: a promotion's included), the price it's bought at (`market`), the buyer's language, and where Stripe sends them back. */
-export type StripeGemOrder = { ref: string; userId: string; pack: GemPackId; gems: number; market: GemMarket; locale: CheckoutLocale; successUrl: string; cancelUrl: string }
+/** A gem pack's Stripe Checkout: our purchase `ref`, who buys, the pack, the gems it brings (`packGemsOn`: a promotion's included), the price it's bought at (`market`'s list, `amount` centavos: the purchase row's own), the buyer's language, and where Stripe sends them back. */
+export type StripeGemOrder = { ref: string; userId: string; pack: GemPackId; gems: number; market: GemMarket; amount: number; locale: CheckoutLocale; successUrl: string; cancelUrl: string }
 
 /**
  * What the Checkout page says, in the buyer's language: Stripe's own
@@ -80,7 +80,7 @@ export type StripeCheckout = (o: StripeGemOrder) => Promise<{ url: string; sessi
 /**
  * The form `POST /v1/checkout/sessions` takes for a gem pack, at `now` (ms):
  * one line priced inline (`price_data`, so no Product is kept in Stripe),
- * always in reais at the pack's price in `market` (the account settles in
+ * always in reais at the order's `amount` (the account settles in
  * reais, and Adaptive Pricing converts only prices in that currency: it
  * shows each buyer abroad the price in their own), and the page in the
  * buyer's language (`CHECKOUT_TEXT`), expiring after `SESSION_SECONDS`. No
@@ -99,7 +99,7 @@ export const stripeGemForm = (o: StripeGemOrder, now = Date.now()): [string, str
     ['mode', 'payment'],
     ['line_items[0][quantity]', '1'],
     ['line_items[0][price_data][currency]', 'brl'],
-    ['line_items[0][price_data][unit_amount]', String(packPrice(o.pack, o.market))],
+    ['line_items[0][price_data][unit_amount]', String(o.amount)],
     ['line_items[0][price_data][product_data][name]', text.name(o.gems)],
     ['line_items[0][price_data][product_data][description]', text.description],
     ['locale', text.stripe],

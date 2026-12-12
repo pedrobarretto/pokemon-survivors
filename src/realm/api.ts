@@ -1,13 +1,14 @@
 import { newFeatFamily, repeatFeatFamily, repeatShinyHit } from '../game/seasonOneUnlocks'
 import { spendFromSave } from '../account'
+import { today as missionsClock } from '../ui/save'
 import { apiCall } from '../api'
 import { CITY_IDS, isCityId } from '../net/realm'
 import type { BaseCard, BaseList, BaseSave, BaseView, ErrandClaimed, ErrandView, FurnitureBought, FurnitureBuy, GameClaim, GameClaimed, RealmBook, RealmCities, RealmFriend, RealmFriends, RealmMe, RealmReport } from '../net/realmApi'
-import type { PresenceReport } from '../net/realmRelay'
+import type { DeedsAnswer, DeedsReport, PresenceReport } from '../net/realmRelay'
 import { ACTIVITIES } from '../game/friends'
 import { ROOM_CAP } from '../data/realmMap'
 import { friendsFrom, parseReportRoom, type Followed, type HeldPresence } from './friends'
-import { MINIGAME_DAILY, capped, coinsFor, isMinigameId, trophiesEarned, type GameStats, type MinigameId } from '../data/minigames'
+import { MINIGAME_DAILY, capped, coinsFor, isMinigameId, presentsCapped, presentsFor, trophiesEarned, type GameStats, type MinigameId } from '../data/minigames'
 import { BASE_EXTERIORS, isBaseExterior, isBaseVisibility, parseLayout, type BaseLayout, type LayoutError } from '../data/secretBases'
 import { FURNITURE, FURNITURE_IDS, isFurnitureId, type FurnitureCounts, type FurnitureId } from '../data/furniture'
 import { LEGEND_IDS } from '../data/legends'
@@ -40,7 +41,7 @@ type Fake = {
   me: RealmMe
   bases: Map<string, BaseView>
   /** What the faked claims paid today and counted, and what they put on the boards (`boardPoints`, the same for the day and the week). */
-  games: { day: Partial<Record<MinigameId, number>>; stats: Partial<Record<MinigameId, GameStats>>; board: Partial<Record<MinigameId, number>> }
+  games: { day: Partial<Record<MinigameId, number>>; presents: Partial<Record<MinigameId, number>>; stats: Partial<Record<MinigameId, GameStats>>; board: Partial<Record<MinigameId, number>> }
   showWhere: boolean
   /** The book as the API would keep it (`fakeBookStart`). */
   book: RealmBook
@@ -96,7 +97,7 @@ const fakeBase = (handle: string, layout: BaseLayout = DEMO_BASES.mine, partner 
   updatedAt: Date.now(),
 })
 
-/** A book halfway through: a few stamps of each group, today's errands one done, one started, one not. */
+/** A book halfway through: a few stamps of each group, today's errands one done, one started, one not (`now`: the missions' clock, so `ps.natal(day)` brings that day's Recados). */
 const fakeBookStart = (now: number): RealmBook => {
   const earned: readonly StampId[] = ['firstSteps', 'tourist', 'errandRunner', 'catNap', 'hello', 'goodCompany', 'neighbor', 'goneFishing', 'tableTalk', 'highTide', 'stormChaser', 'ugliestFish']
   const counts: Record<string, number> = { 'room:plaza': 3, 'room:pier': 2, 'room:cafe': 1, 'room:trail': 1, 'room:arcade': 4, 'errands:all': 3, napBench: 1, say: 12, 'emote:wave': 3, 'emote:heart': 1, 'emote:laugh': 1, company: 14, 'base:visit': 6, 'game:fishing': 9, 'table:human': 2, 'event:tide': 1, 'event:storm': 1, event: 5, 'feat:fishing:feebas': 1 }
@@ -110,7 +111,7 @@ const fakeBookStart = (now: number): RealmBook => {
 export const fakeRealm = (on: boolean, handle = 'ash') => {
   if (on && fake) return
   const bases = [fakeBase('misty', DEMO_BASES.misty, 'squirtle', 87, 24), fakeBase('brock', DEMO_BASES.brock, 'geodude', 41, 9)]
-  fake = on ? { me: { handle, furniture: fakeFurniture(), base: fakeBase(handle) }, bases: new Map(bases.map((b) => [b.handle, b])), games: { day: {}, stats: {}, board: {} }, showWhere: true, book: fakeBookStart(Date.now()) } : null
+  fake = on ? { me: { handle, furniture: fakeFurniture(), base: fakeBase(handle) }, bases: new Map(bases.map((b) => [b.handle, b])), games: { day: {}, presents: {}, stats: {}, board: {} }, showWhere: true, book: fakeBookStart(missionsClock().getTime()) } : null
 }
 
 export const realmFaked = () => fake !== null
@@ -320,8 +321,8 @@ export const reportTrainer = async (report: RealmReport): Promise<boolean> => {
   return status === 200
 }
 
-/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`). */
-export const fakeClaims = { shiny: false }
+/** Faking: `shiny` makes the next claim that hooks a family again bring its shiny (`ps.fishing('wishiwashi', true, true)`); `day` is the Brasília day the faked claims land on (an event's presents follow it), the missions' clock's when null. */
+export const fakeClaims: { shiny: boolean; day: string | null } = { shiny: false, day: null }
 
 /**
  * Claims a finished mini game's ₽ and trophies (`POST /realm/game/claim`).
@@ -355,7 +356,10 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     const again = repeatFeatFamily(claim.game, was.feats, claim.feats)
     const shiny = again && (fakeClaims.shiny || repeatShinyHit(again, Math.random())) ? again : null
     if (shiny) fakeClaims.shiny = false
-    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny }
+    // An event's game pays its presents too, under its own cap of the (faked) day.
+    const presents = presentsCapped(claim.game, presentsFor(claim.game, claim.outcome, fakeClaims.day ?? brasiliaDay(missionsClock())), g.presents[claim.game] ?? 0)
+    g.presents[claim.game] = (g.presents[claim.game] ?? 0) + presents
+    return { coins: paid, today: Math.min(MINIGAME_DAILY, paidAll + paid), trophies, furniture: trophies.length > 0 ? fake.me.furniture : null, family: newFeatFamily(claim.game, was.feats, stats.feats), shiny, presents }
   }
   const { status, body } = await apiCall('/realm/game/claim', { method: 'POST', body: claim, auth: true })
   if (status !== 200 || !isRecord(body)) return failed(status, body)
@@ -369,6 +373,7 @@ export const claimGame = async (claim: GameClaim): Promise<GameClaimed | Failure
     furniture: isRecord(body.furniture) ? parseFurnitureCounts(body.furniture) : null,
     family: typeof body.family === 'string' ? body.family : null,
     shiny: typeof body.shiny === 'string' ? body.shiny : null,
+    presents: count(body.presents) ?? 0,
   }
 }
 
@@ -388,7 +393,8 @@ const parseBook = (v: unknown): RealmBook | null => {
     const target = count(e.target)
     const reward = count(e.reward)
     const progress = count(e.progress)
-    return target !== null && reward !== null && progress !== null ? [{ id: e.id, deed: e.deed, target, reward, progress, claimed: e.claimed === true }] : []
+    const presents = count(e.presents)
+    return target !== null && reward !== null && progress !== null ? [{ id: e.id, deed: e.deed, target, reward, ...(presents ? { presents } : {}), progress, claimed: e.claimed === true }] : []
   })
   return { stamps, counts, milestones: v.milestones.filter((m): m is number => typeof m === 'number'), errands, day: v.day }
 }
@@ -429,6 +435,19 @@ export const fakeGameDeeds = (deeds: ReadonlyMap<Deed, number>) => {
   if (earned.length > 0) fakeStampsHeard?.(earned)
 }
 
+/**
+ * Faking: what the in-page relay saw the player (`userId`, as it said hello)
+ * do, counted on the faked book as `POST /realm/deeds` would, and its answer:
+ * the stamps that earned, which the machine tells the room. The bots' deeds
+ * count nowhere.
+ */
+export const fakeRelayDeeds = (report: DeedsReport, userId: string): DeedsAnswer => {
+  const mine = new Map<Deed, number>()
+  for (const d of report.deeds) if (d.userId === userId && isDeed(d.deed)) mine.set(d.deed, (mine.get(d.deed) ?? 0) + 1)
+  const earned = fake && mine.size > 0 ? fakeDeed(fake, mine, Date.now()) : []
+  return { stamps: earned.length > 0 ? { [userId]: earned } : {}, errands: {} }
+}
+
 /** Collects a finished errand: the caller adds `coins` to the wallet. Faking, it pays and refuses as the API does. */
 export const claimErrand = async (id: string): Promise<ErrandClaimed | Failure> => {
   if (fake) {
@@ -439,13 +458,13 @@ export const claimErrand = async (id: string): Promise<ErrandClaimed | Failure> 
     fake.book = { ...fake.book, errands }
     const last = errands.every((e) => e.claimed)
     if (last) fakeDeed(fake, new Map([['errands:all', 1]]), Date.now())
-    return { coins: errand.reward + (last ? ERRANDS_BONUS : 0), book: fake.book }
+    return { coins: errand.reward + (last ? ERRANDS_BONUS : 0), presents: errand.presents ?? 0, book: fake.book }
   }
   const { status, body } = await apiCall('/realm/errands/claim', { method: 'POST', body: { id }, auth: true })
   if (status !== 200 || !isRecord(body)) return failed(status, body)
   const coins = count(body.coins)
   const book = parseBook(body.book)
-  return coins !== null && book ? { coins, book } : failed(0, null)
+  return coins !== null && book ? { coins, presents: count(body.presents) ?? 0, book } : failed(0, null)
 }
 
 /** Dev: gives the faked book a stamp (with whatever milestone it reaches), as if a deed earned it. Null when it was held already, or nothing's faked. */

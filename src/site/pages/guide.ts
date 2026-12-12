@@ -23,7 +23,7 @@ import { BOT_PAY, FURNITURE_GAMES, MINIGAME_DAILY, MINIGAME_IDS, MINIGAMES, type
 import { BASE_GRID } from '../../data/realmMap'
 import { BASE_MAX_ITEMS } from '../../data/secretBases'
 import { REALM, REALM_CITIES } from '../../net/realm'
-import { AWAKEN_AT, LEGEND_IDS, legendFestival, LEGENDS, type LegendId } from '../../data/legends'
+import { AWAKEN_AT, legendFestival, LEGENDS, type LegendId } from '../../data/legends'
 import { legendSource } from '../../game/capture'
 import { isOwnWayShiny, OWN_WAY_SHINIES } from '../../data/ownWayShinies'
 import { WAVE_LEGEND_SHINY } from '../../data/legendBosses'
@@ -59,7 +59,7 @@ import { MESSAGES } from '../../i18n/messages'
 import { SITE_MESSAGES, type SiteMessages } from '../../i18n/site'
 import { html, type Child, type Html } from '../html'
 import { layout } from '../layout'
-import { clock, gameDex, pokedex, slugOf } from '../pokedex'
+import { clock, gameDex, pokedex, secretMoves, siteFamilies, siteLegends, slugOf } from '../pokedex'
 import { ROUTES } from '../routes'
 import { bossAttacks, dexHref, ownShinyNote, patternText, traitText, typeBadge } from './pokedex'
 
@@ -256,7 +256,7 @@ const special = (locale: Locale, m: SiteMessages) => {
   const rows = ids.map((id) => {
     const def = SPECIALS[id]
     // Mega specials list the line whose Mega form uses them.
-    const users = [...STARTER_IDS, ...HATCHLING_IDS].filter((p) => PLAYABLE[p].line.some((_, stage) => resolveSpecial(p, stage).id === id) || megasOf(p).some((mega) => MEGAS[mega].special === id))
+    const users = siteFamilies().filter((p) => PLAYABLE[p].line.some((_, stage) => resolveSpecial(p, stage).id === id) || megasOf(p).some((mega) => MEGAS[mega].special === id))
     const name = def.base.name === def.final.name ? def.final.name : `${def.base.name} → ${def.final.name}`
     return [
       typeBadge(def.type, m),
@@ -280,10 +280,12 @@ const types = (m: SiteMessages) => {
     num(effectiveness('fire', ['water'])),
     num(effectiveness('normal', ['ghost'])),
   )
+  // A secret family's signature (before the day it comes out) stays off the lists.
+  const hushed = secretMoves()
   const movesBy = (kind: StatusKind) =>
     MOVE_IDS.filter((id) => {
       const def: MoveDef = MOVES[id]
-      return def.status?.kind === kind
+      return def.status?.kind === kind && !hushed.has(id)
     }).map((id) => MOVES[id].name)
   const effect = (kind: StatusKind) => {
     switch (kind) {
@@ -391,7 +393,8 @@ const legends = (locale: Locale, m: SiteMessages) => {
   const need: Partial<Record<LegendId, string>> = g.need
   const capture = (id: LegendId) => need[id] ?? g.wins(LEGENDS[id].unlock.wins)
   const pathWhere: Partial<Record<LegendId, string>> = g.pathWhere
-  const shown = LEGEND_IDS.filter((id) => !legendFestival(id))
+  // A secret event legend (Kyurem) joins with the first build on or after its reveal, and its note with it.
+  const shown = siteLegends().filter((id) => !legendFestival(id))
   const rows = shown.map((id) => [
     legendName(locale, id),
     pathWhere[id] ?? g.where[legendSource(id)],
@@ -408,6 +411,7 @@ const legends = (locale: Locale, m: SiteMessages) => {
   return html`${paragraphs(g.paragraphs({ count: shown.length, awaken: AWAKEN_AT }))}
     ${table([g.legendHead, g.whereHead, g.winsHead, g.innateHead, g.opensHead], rows)}
     <p>${g.eventNote}</p>
+    ${shown.includes('kyurem') ? html`<p>${g.eventNoteChristmas}</p>` : ''}
     <p>${g.ownShiny}</p>
     <ul class="list">${OWN_WAY.map((id) => html`<li>${ownShinyNote(id, locale)}</li>`)}</ul>
     <p>${g.roamShiny(Math.round(1 / WAVE_LEGEND_SHINY))}</p>
@@ -437,7 +441,8 @@ const realm = (locale: Locale, m: SiteMessages) => {
   const inBases = new Set(Object.values(FURNITURE_GAMES).flat())
   const pieces: Readonly<Record<string, string>> = game.furniture.names
   const names = new Intl.ListFormat(m.lang.tag, { type: 'conjunction' })
-  const rows = MINIGAME_IDS.map((id) => {
+  // The games that are always there: one that only exists on some days (`days`: an event's) isn't the guide's to tell, the build has no day.
+  const rows = MINIGAME_IDS.filter((id) => !('days' in MINIGAMES[id])).map((id) => {
     const def: MinigameDef = MINIGAMES[id]
     const where = def.where === null ? '' : r.where(game.realm.rooms[def.where], inBases.has(id))
     const pay = def.kind === 'solo' ? r.solo(money(def.pay.perPlay)) : r.table(money(def.pay.win), money(def.pay.draw), money(def.pay.loss))
@@ -570,11 +575,13 @@ const eggs = (locale: Locale, m: SiteMessages) => {
   const tiers = MESSAGES[locale].eggs.tiers
   const num = (v: number) => v.toLocaleString(m.lang.tag)
   const pct = (v: number) => `${Math.round(v * 100)}%`
+  // A secret family (before the day it comes out) is in no egg's row.
+  const named: ReadonlySet<string> = new Set(siteFamilies())
   const tierRows = EGG_TIER_IDS.map((tier) => [
     tiers[tier],
     num(EGG_TIERS[tier].steps),
     `₽${num(EGG_TIERS[tier].refund)}`,
-    html`<span class="minis">${hatchPool(tier, {}).map(([id]) => html`<span class="with-mini">${portrait(HATCHLINGS[id].line[0].dex)}${HATCHLINGS[id].name}</span>`)}</span>`,
+    html`<span class="minis">${hatchPool(tier, {}).filter(([id]) => named.has(id)).map(([id]) => html`<span class="with-mini">${portrait(HATCHLINGS[id].line[0].dex)}${HATCHLINGS[id].name}</span>`)}</span>`,
   ])
   const sourceRows = (Object.keys(EGG_SOURCES) as EggSource[]).map((source) => {
     const odds: Partial<Record<(typeof EGG_TIER_IDS)[number], number>> = EGG_SOURCES[source].odds
@@ -606,7 +613,7 @@ const items = (m: SiteMessages) => {
   const where = (drop: Drop) =>
     sources.filter((src) => DROP_TABLES[src].some((e) => e.drop === drop && Math.max(e.early, e.late) > 0)).map((src) => i.sources[src])
   // The jack-o'-lantern only stands in for a breakable during the Noite das Bruxas.
-  const props = (Object.keys(PROPS) as Array<keyof typeof PROPS>).flatMap((id) => (id === 'pumpkin' ? [] : [[i.sources[id], PROPS[id].hp]]))
+  const props = (Object.keys(PROPS) as Array<keyof typeof PROPS>).flatMap((id) => (id === 'pumpkin' || id === 'snowman' ? [] : [[i.sources[id], PROPS[id].hp]]))
   return html`<p>${i.intro}</p>
     ${table([i.sourceHead, i.hitsHead], props)}
     <p class="note">${i.enemyNote(ENEMY_BERRY_CHANCE * 100, ENEMY_DROP_CHANCE * 100)}</p>

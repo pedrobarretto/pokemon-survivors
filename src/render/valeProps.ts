@@ -4,6 +4,7 @@ import type { Game } from '../game/types'
 import { localPlayer } from '../game/players'
 import { teamFile, valeArt } from './arenaArt'
 import { drawGoalPost, goalPostBox } from './vale'
+import { snowyVale } from './valeSnow'
 
 /**
  * What stands up on an Arena map (`render/vale.ts` lays its floor): the goals'
@@ -47,7 +48,11 @@ export const valePropsInView = (map: MapId, visible: (x: number, y: number, m?: 
   for (const p of all) if (visible(p.x, p.y, 110)) out.push(p)
 }
 
-const pictureOf = (g: Game, p: ValeProp) => valeArt(p.prop === 'gate' ? `base-gate-${teamFile(p.team)}` : `base-pillar-${teamFile(p.team)}`, MAPS[g.versus?.map ?? 'vale'].look.theme)
+/** A pillar's or a gate's picture, under Natal's snow on its days (`snowyVale`); null while it loads. */
+const pictureOf = (g: Game, p: ValeProp) => {
+  const art = valeArt(p.prop === 'gate' ? `base-gate-${teamFile(p.team)}` : `base-pillar-${teamFile(p.team)}`, MAPS[g.versus?.map ?? 'vale'].look.theme)
+  return art && snowyVale(art, p.prop === 'gate' ? 'gate' : 'pillar')
+}
 
 /** A piece's box (top left, size) as drawn now, or null while its picture loads. */
 const boxOf = (g: Game, p: ValeProp) => {

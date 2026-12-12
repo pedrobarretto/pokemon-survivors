@@ -1,8 +1,9 @@
 import { PLAYABLE, type PlayableId } from '../data/hatchlings'
 import { formAt } from './branch'
 import type { Save } from './meta'
+import { isPlayable } from './ranking'
 import { playsShiny } from './shinyPicks'
-import { isSpecialCompanion, SPECIAL_COMPANIONS } from '../data/companions'
+import { SPECIAL_COMPANIONS } from '../data/companions'
 import { canWalkWith, type Companion, type SupporterTier } from './supporters'
 
 /**
@@ -14,7 +15,7 @@ import { canWalkWith, type Companion, type SupporterTier } from './supporters'
 export const trainerAvatar = (save: Save, tier: SupporterTier | null) => {
   const companion = save.companion && canWalkWith(save, save.companion, tier) ? save.companion : null
   const walking = companion?.id
-  if (walking !== undefined && isSpecialCompanion(walking)) return { dex: SPECIAL_COMPANIONS[walking].dex, shiny: companion?.shiny === true }
+  if (walking !== undefined && !isPlayable(walking)) return { dex: SPECIAL_COMPANIONS[walking].dex, shiny: companion?.shiny === true }
   const id: PlayableId = walking ?? save.partner
   const shiny = companion ? companion.shiny : playsShiny(save, id)
   // A branching family wears the branch it took last (an Espeon trainer stays an Espeon).

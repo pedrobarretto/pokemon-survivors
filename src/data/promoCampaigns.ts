@@ -21,4 +21,5 @@ export type PromoCampaign = {
 
 export const PROMO_CAMPAIGNS = {
   blackFriday: { speaker: 'kecleon', hello: 'Joyous', card: 'Happy', wink: 'Inspired' },
+  christmas: { speaker: 'kecleon', hello: 'Joyous', card: 'Happy', wink: 'Inspired' },
 } as const satisfies Record<GemPromoName, PromoCampaign>

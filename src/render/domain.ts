@@ -82,7 +82,17 @@ const floorColor = (p: Painter, x: number, y: number, inArena: boolean) => {
     color = ripple ? '#88c8e8' : mix(color, '#2878b0', 0.62)
   }
   if (plan.lava?.length) color = lavaColor(plan, x, y, color)
+  if (plan.ice?.length && inAny(plan.ice, x, y)) color = iceColor(x, y, !inAny(plan.ice, x, y - 1.5) || !inAny(plan.ice, x - 1.5, y))
   return color
+}
+
+/** Ground frozen over (a floor plan's `ice`): glassy blue with long streaks of sheen across it and a bright lip where it starts (`rim`). */
+const iceColor = (x: number, y: number, rim: boolean) => {
+  if (rim) return '#f4fbff'
+  const streak = Math.abs(((x * 0.6 + y + hash2(Math.floor(x / 24), Math.floor(y / 24), 71) * 30 + 4000) % 17) - 8.5)
+  if (streak < 0.7 && hash2(Math.floor(x / 5), Math.floor(y / 5), 72) < 0.7) return '#ffffff'
+  if (hash2(Math.floor(x), Math.floor(y), 73) > 0.992) return '#ffffff'
+  return streak > 6.4 ? '#8cc8ec' : hash2(Math.floor(x / 9), Math.floor(y / 7), 74) < 0.5 ? '#b8e0f8' : '#a8d8f4'
 }
 
 /** How deep (x, y) is inside the nearest of `holes`, px (negative: outside them all). */
@@ -108,8 +118,12 @@ const lavaHole: HoleLook = (x, y, depth) => {
 }
 
 /** What a domain's holes are, by legendary; null leaves the pixel clear, so the backdrop (Rayquaza's open sky) shows through. */
+/** A crevasse in old ice: blue walls going down into the dark. */
+const crevasse: HoleLook = (x, y, depth) => (depth < 2 ? '#3c6ca0' : depth < 5 ? '#1c3c70' : hash2(Math.floor(x / 3), Math.floor(y / 5), 9) < 0.12 ? '#16305c' : '#0a1830')
+
 const HOLES: Partial<Record<RiftLegend, HoleLook>> = {
   groudon: lavaHole,
+  kyurem: crevasse,
   rayquaza: () => null,
   darkrai: () => null,
   // Ultra Space shows through the gaps in its glass.
@@ -505,6 +519,7 @@ const THREATS: Record<ThreatKind, { body: string; edge: string; foam: string }> 
   mist: { body: 'rgba(236,224,244,0.9)', edge: '#f8c8e0', foam: '#ffffff' },
   ultra: { body: 'rgba(14,6,36,0.95)', edge: '#c8a8f8', foam: '#ffffff' },
   fold: { body: 'rgba(28,8,44,0.92)', edge: '#e070c8', foam: '#f8d0f0' },
+  frost: { body: 'rgba(216,236,250,0.93)', edge: '#8cc4e8', foam: '#ffffff' },
 }
 
 /** What rides a threat's band besides its bubbles: crust and rubble on the magma, tiles tumbling into the sky. */
@@ -566,6 +581,24 @@ const drawThreatExtra = (ctx: Ctx, kind: ThreatKind, top: number, w: number, h: 
       ctx.fillRect(x, y, s + 1, s)
       ctx.fillStyle = '#9c88b8'
       ctx.fillRect(x, y + s, s + 1, 1)
+    }
+    return
+  }
+  if (kind === 'frost') {
+    // The freezing mist: banks of white rolling over each other, and ice crystals growing up out of its edge.
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'
+    for (let i = 0; i < 9; i++) {
+      const x = Math.round(((hash2(i, 1, 59) * (w + 80) + t * (5 + hash2(i, 2, 59) * 9)) % (w + 80)) - 40)
+      const y = Math.round(top + 8 + hash2(i, 3, 59) * Math.max(0, h - top))
+      ctx.fillRect(x, y, 26 + Math.floor(hash2(i, 4, 59) * 30), 3)
+    }
+    for (let x = 3; x < w; x += 9) {
+      const tall = 3 + Math.floor(hash2(Math.floor(x / 9), Math.floor(t * 0.7 + x), 60) * 6)
+      const off = Math.round(Math.sin(x / 9 + t * 3) * 2 + Math.sin(x / 23 - t * 1.7) * 1.5)
+      ctx.fillStyle = '#f4fbff'
+      ctx.fillRect(x, top + off - tall, 1, tall)
+      ctx.fillStyle = '#8cc4e8'
+      ctx.fillRect(x + 1, top + off - tall + 2, 1, Math.max(1, tall - 2))
     }
     return
   }

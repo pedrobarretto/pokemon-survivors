@@ -20,10 +20,12 @@ const texts = new Map<string, PixelSprite>()
 
 /**
  * A line in the UI's pixel font (Cubic 11 for Chinese), every pixel on or
- * off, outlined in `outline`: cached once the font has loaded.
+ * off, outlined in `outline`: cached once the font has loaded. `latin`: the
+ * text is only numbers and Latin capitals (a seat's name, a count), drawn at
+ * the Latin size whatever the language.
  */
-export const label = (text: string, color = '#f8f8f8', outline = INK): PixelSprite => {
-  const cjk = chinese()
+export const label = (text: string, color = '#f8f8f8', outline = INK, latin = false): PixelSprite => {
+  const cjk = chinese() && !latin
   const size = cjk ? 12 : 8
   const font = `${size}px "Press Start 2P", "Cubic 11", monospace`
   const key = `${font}|${color}|${outline}|${text}`

@@ -6,6 +6,7 @@ import { SWORD_PHASES } from './quests'
 import { RUSH_PHASES } from './rush'
 import { OGERPON_RAID_PATTERNS } from './mythicals'
 import { FORCE_BOSS_PHASES } from './forces'
+import { WINTER_BOSS_PATTERNS } from './winterBossPatterns'
 import type { EnemyId } from './enemies'
 
 /** How an enemy hazard looks (and sounds when it lands). */
@@ -19,6 +20,8 @@ export type HazardVisual =
   | 'mist' | 'luster'
   /** Palkia's Spacial Rend: tears in space, pearl and pink (Dragon). */
   | 'space'
+  /** Present (Natal 2026's Delibird Noel, `data/winterBossPatterns.ts`): a dark wrapped box that blows up, and the kind green one that heals who stands where it lands instead (`kindGiftLands`). */
+  | 'gift' | 'giftKind'
 
 export type SpitVisual = 'fireball' | 'bubble' | 'sludge' | 'spark' | 'seed' | 'orb'
 
@@ -436,6 +439,8 @@ export const BOSS_PATTERNS: Partial<Record<EnemyId, readonly BossPattern[]>> = {
     { below: 0.5, kind: 'whirlpool', every: 8, target: 'self', count: 1, spread: 0, radius: 18, reach: 180, pull: 45, windup: 1, ttl: 2.5, damage: 20, visual: 'shadow' },
     { from: 'nightmare', stance: 'ranged', kind: 'volley', every: 5, count: 4, arc: 0.6, speed: 110, windup: 0.9, radius: 5, damage: 18, visual: 'shadow' },
   ],
+  // Natal 2026's winter bosses, Delibird Noel and the Christmas Night's guest (`data/winterBosses.ts`).
+  ...WINTER_BOSS_PATTERNS,
   // The trios, the mythicals and Mewtwo fight in phases: `data/legendBosses.ts`.
   // Rift legendaries: each leans on its signature move and types.
   /** Aeroblast rings and a Hurricane around itself. */
@@ -493,6 +498,12 @@ export const BOSS_PATTERNS: Partial<Record<EnemyId, readonly BossPattern[]>> = {
     { kind: 'ring', every: 3.4, count: 14, speed: 72, radius: 5, damage: 20, visual: 'shadow' },
     { kind: 'volley', every: 4.4, count: 3, arc: 0.6, speed: 86, windup: 1, radius: 7, damage: 10, visual: 'shadow', sleep: 1.1 },
     { kind: 'strikes', every: 4, target: 'player', count: 4, spread: 60, radius: 15, delay: 1.1, damage: 20, visual: 'shadow' },
+  ],
+  /** Kyurem (its old arena, in co-op): Glaciate lances across the floor, Icy Wind rings and icicles on the player. */
+  kyurem: [
+    { kind: 'beam', every: 4.8, source: 'edge', count: 3, spread: 60, windup: 1.2, duration: 0.45, width: 13, length: 420, damage: 22, visual: 'ice' },
+    { kind: 'ring', every: 3.6, count: 14, speed: 66, radius: 5, damage: 18, visual: 'ice' },
+    { kind: 'strikes', every: 4.2, target: 'player', count: 4, spread: 56, radius: 15, delay: 1.1, damage: 20, visual: 'ice' },
   ],
   /** Palkia (its old arena, in co-op): Spacial Rend tears across the hall, Aqua Tail rings and Hydro Pump on the player. */
   palkia: [

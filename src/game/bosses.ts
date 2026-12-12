@@ -26,6 +26,7 @@ import type { Enemy, Game, Hazard, Player } from './types'
 import { HAZARD_TYPES } from './weather'
 import * as dm from '../engine/dmath'
 import { sleepPlayer } from './playerSleep'
+import { kindGiftLands } from './winterBosses'
 
 type HazardInit = Pick<Hazard, 'kind' | 'visual' | 'x' | 'y' | 'r' | 'damage' | 'ttl'> & Partial<Hazard>
 
@@ -851,6 +852,7 @@ const IMPACT: Partial<Record<HazardVisual, { colors: readonly string[]; event: '
   judgment: { colors: ['#fff0a0', '#f8d030', '#ffffff'], event: 'thunder' },
   mist: { colors: ['#f86078', '#f8c0c8', '#ffffff'], event: 'quake' },
   luster: { colors: ['#58a0f8', '#c0d8f8', '#ffffff'], event: 'quake' },
+  gift: { colors: ['#f85858', '#f8d040', '#ffffff', '#58c868'], event: 'quake' },
 }
 
 /** How far (x, y) is from a beam's line. */
@@ -918,6 +920,8 @@ export const updateHazards = (g: Game, tick: number) => {
       g.events.push({ kind: impact.event })
     }
     if (h.leaper >= 0 && before < h.armAt && h.age >= h.armAt) land(g, h)
+    // A kind present (Delibird Noel's, Natal 2026) heals who stands where it lands.
+    if (h.visual === 'giftKind' && before < h.armAt && h.age >= h.armAt) kindGiftLands(g, h)
 
     if (h.age < h.armAt || h.age > h.disarmAt) continue
     if (h.cover > 0) h.len = rayToCover(g, h.x, h.y + 6, dm.cos(h.angle), dm.sin(h.angle), h.cover)

@@ -6,6 +6,7 @@ import { h } from '../../ui/dom'
 import type { Screen } from '../../ui/screens'
 import { fetchGameBoard } from '../api'
 import { GAME_BOARD_PERIODS, type GameBoard, type GameBoardEntry, type GameBoardPeriod } from '../boards'
+import { natalBoardScore } from './natalGames'
 
 /**
  * The mini games' Placar (`realm/boards.ts`): a sheet over whatever is on
@@ -20,8 +21,8 @@ import { GAME_BOARD_PERIODS, type GameBoard, type GameBoardEntry, type GameBoard
 /** Which game and period it opens on, a line under the tabs (`note`: the prizes counter's word) and what closing does. */
 export type BoardOpts = { game?: MinigameId; period?: GameBoardPeriod; note?: string; close: () => void }
 
-/** A line's score as the board says it: points for a solo game, wins at a table. */
-const scoreText = (game: MinigameId, score: number) => (MINIGAMES[game].kind === 'solo' ? t().minigames.board.points(score) : t().minigames.board.wins(score))
+/** A line's score as the board says it: points for a solo game, wins at a table; Gelo Liso's in its own words (moves over the minimum, and the time). */
+const scoreText = (game: MinigameId, score: number) => natalBoardScore(game, score) ?? (MINIGAMES[game].kind === 'solo' ? t().minigames.board.points(score) : t().minigames.board.wins(score))
 
 /** A period's dates, as the sheet's caption says them (the week from its Monday to its Sunday). */
 const periodCaption = (board: GameBoard) => {

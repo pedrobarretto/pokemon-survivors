@@ -1,0 +1,41 @@
+/*
+ * Natal 2026's solo mini games at the winter stall (`realm/games/iceSlide.ts`, `delivery.ts`): the few lines
+ * their sheets add to the kit's (`.mg-sheet`, `ui/style.css`) and the presents' line on the frame's end sheet.
+ */
+.minigame-screen:is([data-game='iceSlide'], [data-game='delivery']) {
+  --mode: #2f8fd0;
+  background: #101830;
+}
+
+.mg-sheet .mg-small {
+  margin: 0;
+  font-size: 16px;
+  opacity: 0.78;
+}
+
+.mg-sheet.mg-banner .mg-small {
+  font-size: 16px;
+}
+
+/* The keys only matter where there's a keyboard. */
+@media (pointer: coarse) {
+  .mg-sheet .mg-keys {
+    display: none;
+  }
+}
+
+.minigame-note {
+  margin: 0;
+  font-size: 19px;
+  color: var(--dk-ink, #303040);
+}
+
+.minigame-presents {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.minigame-presents img {
+  image-rendering: pixelated;
+}

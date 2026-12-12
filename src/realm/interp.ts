@@ -83,7 +83,8 @@ export const blocked = (ground: Ground, x: number, y: number) =>
       : sq((x - s.x) / (s.rx + FEET)) + sq((y - s.y) / (s.ry + FEET)) < 1,
   )
 
-const inside = (ground: Ground, x: number, y: number) => x >= FEET && y >= FEET && x <= ground.w - FEET && y <= ground.h - FEET
+/** Whether `x`, `y` is inside the room, the feet off its edges. */
+export const inside = (ground: Ground, x: number, y: number) => x >= FEET && y >= FEET && x <= ground.w - FEET && y <= ground.h - FEET
 
 /**
  * Walks the trainer for `dt` seconds: `move` (keys or stick, length ≤ 1)

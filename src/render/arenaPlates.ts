@@ -21,6 +21,7 @@ const EMBLEMS: Record<PlateEmblem, readonly string[]> = {
   flame: ['..1..', '.121.', '1121.', '12221', '.111.'],
   star: ['..1..', '..1..', '11211', '.111.', '.1.1.'],
   master: ['.111.', '13131', '00200', '22222', '.222.'],
+  tree: ['..2..', '..1..', '.121.', '.111.', '11211'],
 }
 
 const emblems = canvasCache<string, HTMLCanvasElement>()
@@ -40,6 +41,23 @@ export const PLATE_EMBLEM_W = 7
 
 /** A legendary plate's light runs around its border (`master`): the border px lit at `t`. */
 const shimmer = (style: PlateStyle, t: number, around: number) => (style.emblem === 'master' ? Math.floor(t * 40) % around : -1)
+
+/** The Christmas plate's string of lights, in the order they hang. */
+const LIGHTS = ['#f04848', '#f8d030', '#58c8f8', '#58d868'] as const
+
+/**
+ * A string of lights along a border `w` px long from (x, y) (`tree`): a bulb
+ * every 4 px, each its own color, every other one lit in turn twice a second.
+ */
+const lights = (ctx: Ctx, style: PlateStyle, x: number, y: number, w: number, t: number) => {
+  if (style.emblem !== 'tree') return
+  const beat = Math.floor(t * 2)
+  for (let i = 0, bx = x + 2; bx < x + w - 1; bx += 4, i++) {
+    if ((i + beat) % 2 !== 0) continue
+    ctx.fillStyle = LIGHTS[i % LIGHTS.length]!
+    ctx.fillRect(bx, y, 1, 1)
+  }
+}
 
 /**
  * The box behind a name tag `w`×7 centered at (x, y), the emblem on its left:
@@ -64,6 +82,8 @@ export const drawPlateTag = (ctx: Ctx, style: PlateStyle, x: number, y: number, 
     ctx.fillRect(x0 + lit, y0, 2, 1)
     ctx.fillRect(x0 + width - 1 - lit, y0 + h - 1, 2, 1)
   }
+  lights(ctx, style, x0 + PLATE_EMBLEM_W + 1, y0, width - PLATE_EMBLEM_W - 2, t)
+  lights(ctx, style, x0 + 1, y0 + h - 1, width - 2, t + 0.5)
   ctx.drawImage(emblemOf(style), x0 + 2, y0 + 3)
   return x0 + PLATE_EMBLEM_W + 1 + w / 2
 }
@@ -83,5 +103,6 @@ export const drawPlateBar = (ctx: Ctx, style: PlateStyle, x: number, y: number, 
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(x - 1 + lit, y - 1, 1, 1)
   }
+  lights(ctx, style, x - 1, y - 1, w + 2, t)
   ctx.drawImage(emblemOf(style), x - 7, y - 2)
 }

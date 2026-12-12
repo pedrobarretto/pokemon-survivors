@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto'
 import type { TransactionSql } from 'postgres'
-import { PLUSH_POOL, plushPiece, type PlushFamily } from '../../src/data/plushes'
+import { clawPrizes, plushPiece, type PlushFamily } from '../../src/data/plushes'
 import type { Deed } from '../../src/data/realmStamps'
 import { brasiliaDay, weekStart, type DayKey } from '../../src/game/day'
 import { donateFrom } from '../../src/game/festival'
@@ -43,7 +43,7 @@ export const parseClawDrop = (v: unknown): { id: string; at: PitPoint } | null =
   return { id: v.id, at: clampToPit({ x: v.x, y: v.y }) }
 }
 
-const prizesOf = (week: DayKey) => weeklyPrizes(week, PLUSH_POOL)
+const prizesOf = (week: DayKey) => clawPrizes(week, weeklyPrizes)
 
 type PlayRow = { id: string; seed: number; week: Date | string; result: unknown; dropped_at: Date | null }
 

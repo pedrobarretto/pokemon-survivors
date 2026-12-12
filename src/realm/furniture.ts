@@ -1,7 +1,8 @@
 import { type FurnitureCounts, type FurnitureId } from '../data/furniture'
 import { LEGENDS } from '../data/legends'
 import { DIG_PIECES, type DigPiece } from '../data/digTreasures'
-import { plushFamily, plushForm } from '../data/plushes'
+import { isXmasPlush, plushFamily, plushForm } from '../data/plushes'
+import { realmNatalWords } from '../i18n/natal/realm'
 import { fetchGems } from '../gems'
 import { t } from '../i18n'
 import { buyFurniture, buyWithCoins, isFailure } from './api'
@@ -17,7 +18,7 @@ export const pieceName = (id: FurnitureId): string => {
   const legend = dollLegend(id)
   if (legend) return t().furniture.doll(LEGENDS[legend].name)
   const family = plushFamily(id)
-  if (family) return t().furniture.plush(plushForm(family).name)
+  if (family) return isXmasPlush(family) ? realmNatalWords().plush(plushForm(family).name) : t().furniture.plush(plushForm(family).name)
   if ((DIG_PIECES as readonly string[]).includes(id)) return t().furniture.dig[id as DigPiece]
   const names: Readonly<Record<string, string>> = t().furniture.names
   return names[id] ?? id

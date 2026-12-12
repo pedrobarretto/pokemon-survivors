@@ -6,6 +6,7 @@ import { dropItem } from './consumables'
 import { burst } from './effects'
 import { COIN_VALUES } from './meta'
 import { awardEgg, dropCoins, dropPickup, dropXp } from './pickups'
+import { workshopPresents } from './presents'
 import { roomOf } from './room'
 import { featuresNear, type Landmark } from './terrain'
 import type { Game, Player } from './types'
@@ -70,6 +71,8 @@ const openTreasure = (g: Game, lm: Landmark & { id: TreasureLandmark }, x: numbe
     for (let i = 0; i < 6; i++) dropXp(g, x, y - 6, Math.ceil(total / 6))
   }
   if ('egg' in loot) awardEgg(g, 'chest', x, y)
+  // In a Christmas run the cottage is Delibird's workshop: its crate is full of presents (`game/presents.ts`).
+  workshopPresents(g, lm.id, x, y)
   burst(g, x, y - 8, { colors: SPARKLE, count: 26, speed: 90, ttl: 0.6, gravity: 60 })
   notify(g, lm.id, 'loot')
 }

@@ -179,6 +179,7 @@
 .rbook-tab.bases { --tab: #cfb8e8; }
 .rbook-tab.games { --tab: #a8d4ec; }
 .rbook-tab.events { --tab: #f4dc84; }
+.rbook-tab.natal { --tab: #f0a8a0; }
 
 .rbook-tab.on {
   background: var(--page);
@@ -725,6 +726,11 @@
   width: 18px;
   height: 18px;
   image-rendering: pixelated;
+}
+
+/* A Recado that pays an event's presents too: a little apart from the ₽. */
+.rboard-pay .rboard-pay-presents {
+  margin-left: 6px;
 }
 
 .rboard-claim {

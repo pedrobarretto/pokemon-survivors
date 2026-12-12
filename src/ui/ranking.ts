@@ -7,7 +7,9 @@ import { REGIONS } from '../data/starters'
 import { shownLegends } from '../game/festival'
 import { dailyChallenge } from '../game/challenge'
 import { brasiliaDay, previousDay, type DayKey } from '../game/day'
+import { familyRanked } from '../game/eventFamilies'
 import { DIFFICULTY_IDS, type Difficulty } from '../game/difficulty'
+import { snowRow } from '../game/christmasSupport'
 import { pumpkinRow } from '../game/halloween'
 import { isPlayable, LIVE_PERIODS, RUN_MODES, runMode, type Board, type BoardEntry, type BoardPeriod, type RunMode } from '../game/ranking'
 import { fetchBoard, fetchChallengeBoard, fetchCoopBoard, fetchCoopChallengeBoard, type BoardFilter, type RankOutcome } from '../ranking'
@@ -18,6 +20,7 @@ import { coopIcon, flagIcon } from '../render/art'
 import { jackIcon } from '../render/halloweenArt'
 import { today } from './save'
 import { h, later, rich } from './dom'
+import { snowCapUrl } from '../render/natalSupportArt'
 import { profileScreen, runForm, runPortrait, supporterBadges } from './profile'
 import { reportDialog } from './report'
 import { shopIcon } from './shopIcons'
@@ -39,19 +42,22 @@ export const runBag = (bag: unknown) => {
 /**
  * One player's line: position, Pokémon, name (with their supporter badge) and
  * handle, the Bag items the run took, time. During the Noite das Bruxas, a jack-o'-lantern supporter's
- * line glows like a candle, with a jack-o'-lantern on its edge (`pumpkinRow`).
+ * line glows like a candle, with a jack-o'-lantern on its edge (`pumpkinRow`);
+ * during Natal 2026, a snowflake supporter's line is frosted, with snow resting on top of it (`snowRow`).
  */
 const entryRow = (e: BoardEntry, me: boolean) => {
   const lit = e.supporter != null && pumpkinRow(e.supporterSince, today())
+  const frosted = snowRow(e.snow, today())
   return h(
     'button',
-    { class: `rank-row${me ? ' me' : ''}${e.rank <= 3 ? ` top${e.rank}` : ''}${lit ? ' pumpkin' : ''}` },
+    { class: `rank-row${me ? ' me' : ''}${e.rank <= 3 ? ` top${e.rank}` : ''}${lit ? ' pumpkin' : ''}${frosted ? ' snow' : ''}` },
     h('span', { class: 'rank-pos' }, `#${e.rank}`),
     h('img', { src: runPortrait(e), alt: runForm(e).name, title: runForm(e).name }),
-    h('span', { class: 'rank-who' }, h('b', {}, e.name, ...supporterBadges(e.supporter, e.supporterSince, e.og)), h('small', {}, `@${e.handle}`, me && ` · ${t().ranking.you}`)),
+    h('span', { class: 'rank-who' }, h('b', {}, e.name, ...supporterBadges(e.supporter, e.supporterSince, e.og, e.snow)), h('small', {}, `@${e.handle}`, me && ` · ${t().ranking.you}`)),
     runBag(e.bag) ?? h('span', {}),
     h('span', { class: 'rank-time' }, h('b', {}, formatTime(e.time)), h('small', {}, t().ranking.outcomes[e.outcome])),
     lit && h('img', { class: 'rank-jack', src: jackIcon(), alt: '' }),
+    frosted && h('span', { class: 'rank-snowcap', style: `background-image:url(${snowCapUrl()})` }),
   )
 }
 
@@ -73,7 +79,7 @@ const pokemonSelect = (mode: RunMode, value: PlayableId | null, onPick: (id: Pla
   const groups =
     mode === 'legend'
       ? [h('optgroup', { label: m.legendGroup }, ...shownLegends(brasiliaDay(today())).map(option))]
-      : [...REGIONS.map((r) => h('optgroup', { label: r.name }, ...r.starters.map(option))), h('optgroup', { label: m.eggGroup }, ...HATCHLING_IDS.map(option))]
+      : [...REGIONS.map((r) => h('optgroup', { label: r.name }, ...r.starters.map(option))), h('optgroup', { label: m.eggGroup }, ...HATCHLING_IDS.filter((id) => familyRanked(id, brasiliaDay(today()))).map(option))]
   const select = h('select', { class: 'rank-select', 'aria-label': m.pokemon }, h('option', { value: '' }, m.allPokemon), ...groups)
   select.addEventListener('change', () => {
     // Back to the game's keys: the arrows move through the board again.
@@ -98,7 +104,7 @@ export const teamRow = (e: CoopBoardEntry, me: boolean, interactive: boolean) =>
       interactive ? 'button' : 'span',
       { class: 'rank-member', ...(interactive && { type: 'button' }) },
       h('img', { src: runPortrait(x), alt: runForm(x).name, title: runForm(x).name }),
-      h('span', { class: 'rank-who' }, h('b', {}, x.name, ...supporterBadges(x.supporter, null, x.og)), h('small', {}, `@${x.handle}`)),
+      h('span', { class: 'rank-who' }, h('b', {}, x.name, ...supporterBadges(x.supporter, null, x.og, x.snow)), h('small', {}, `@${x.handle}`)),
     ),
   )
   const el = h(

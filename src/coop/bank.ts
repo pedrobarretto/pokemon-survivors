@@ -21,11 +21,15 @@ export type Banked = {
   eggs: number
   /** The summary missions and medals last recorded (they count only what changed since). */
   summary: RunSummary | null
+  /** Presents of a Christmas run deposited (`CoopPayout.presents`); none in a record from before Natal 2026. */
+  presents?: number
 }
 
 export type BankDelta = {
   coins: number
   steps: number
+  /** Presents of a Christmas run to deposit (`Save.christmas.presents`). */
+  presents: number
   /** Eggs found since the last banking, each with the steps walked since it was found. */
   eggs: { tier: EggTier; steps: number }[]
   /** The run's summary now, and the one recorded before (missions count the difference). */
@@ -41,14 +45,22 @@ export const bankDelta = (paid: Banked, payout: CoopPayout, withBonus: boolean):
   const coins = Math.max(0, total - paid.coins)
   const steps = Math.max(0, payout.steps - paid.steps)
   const eggs = payout.eggs.slice(paid.eggs)
+  const presents = Math.max(0, payout.presents - (paid.presents ?? 0))
   return {
-    delta: { coins, steps, eggs, summary: payout.summary, before: paid.summary },
-    next: { coins: Math.max(paid.coins, total), steps: Math.max(paid.steps, payout.steps), eggs: Math.max(paid.eggs, payout.eggs.length), summary: payout.summary },
+    delta: { coins, steps, presents, eggs, summary: payout.summary, before: paid.summary },
+    next: {
+      coins: Math.max(paid.coins, total),
+      steps: Math.max(paid.steps, payout.steps),
+      eggs: Math.max(paid.eggs, payout.eggs.length),
+      summary: payout.summary,
+      // Only a Christmas run's record carries presents, so every other run's is what it always was.
+      ...(payout.presents > 0 || paid.presents !== undefined ? { presents: Math.max(paid.presents ?? 0, payout.presents) } : {}),
+    },
   }
 }
 
 /** Whether a delta pays anything (missions aside, which `before` keeps idempotent). */
-export const paysAnything = (d: BankDelta) => d.coins > 0 || d.steps > 0 || d.eggs.length > 0
+export const paysAnything = (d: BankDelta) => d.coins > 0 || d.steps > 0 || d.eggs.length > 0 || d.presents > 0
 
 /** Where the banked records live (localStorage in the browser, a Map in tests and bots). */
 export type Store = { get: (key: string) => string | null; set: (key: string, value: string) => void; remove: (key: string) => void; keys: () => string[] }

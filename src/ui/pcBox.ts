@@ -5,7 +5,8 @@ import { ENEMIES, type EnemyDef } from '../data/enemies'
 import { isRiftLegend } from '../data/rifts'
 import { GRAVEYARD } from '../data/places'
 import { dexStatus, type Pokedex } from '../game/dex'
-import { gameDex, type DexEntry } from '../site/pokedex'
+import type { DexEntry } from '../site/pokedex'
+import { todayDex } from './dexToday'
 import { sparkleIcon } from '../render/art'
 import { PLAYABLE, type PlayableId } from '../data/hatchlings'
 import { SHADOW_SHEETS } from '../game/shadow'
@@ -40,7 +41,7 @@ const shinyCatchable = (e: DexEntry) => {
 }
 
 /** Every species the Caixa do PC has room for, in national dex order. */
-export const boxSpecies = () => gameDex().filter(shinyCatchable)
+export const boxSpecies = () => todayDex().filter(shinyCatchable)
 
 /** The shinies a Pokédex holds, packed in dex order like a PC box. */
 export const caughtShinies = (dex: Pokedex, species: readonly DexEntry[] = boxSpecies()) => species.filter((e) => dexStatus(dex, e.dex).shiny)
@@ -48,7 +49,7 @@ export const caughtShinies = (dex: Pokedex, species: readonly DexEntry[] = boxSp
 /** The save's Shadow Pokémon as PC slots: each one's first form, purified or not. */
 const shadowSlots = () => {
   const owned = loadSave().shadows
-  const dex = gameDex()
+  const dex = todayDex()
   return (Object.keys(owned) as PlayableId[]).flatMap((id) => {
     const e = owned[id]
     const entry = e && Object.hasOwn(PLAYABLE, id) ? dex.find((d) => d.dex === PLAYABLE[id].line[0].dex) : undefined

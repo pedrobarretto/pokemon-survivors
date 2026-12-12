@@ -207,6 +207,8 @@ export type CoopMember = {
   /** Their supporter badge (`badgesOf`), null when they have none or hide it, and the OG plate. */
   supporter: SupporterTier | null
   og: boolean
+  /** Whether they wear Natal 2026's snowflake seal (`game/christmasSupport.ts`). Missing from an older API. */
+  snow?: boolean
 }
 
 /**

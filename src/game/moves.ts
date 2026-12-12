@@ -30,6 +30,10 @@ import { ROCKET_KIT_MOVES } from './rocketKitMoves'
 import { GA_KIT_MA_MOVES } from './gaKitMAMoves'
 import { GALLOP_MOVES } from './gallopMoves'
 import { MEGA_KIT_B_MOVES } from './megaKitBMoves'
+import { WINTER_KIT_B_MOVES } from './winterKitBMoves'
+import { WINTER_KIT_A_MOVES } from './winterKitAMoves'
+import { WINTER_KIT_C_MOVES } from './winterKitCMoves'
+import { WINTER_KIT_D_MOVES } from './winterKitDMoves'
 import { TM_MOVES } from './tmMoves'
 import { SHOP_TM_MOVES } from './shopTmMoves'
 import { SHOP_TM_MOVES_2 } from './shopTmMoves2'
@@ -44,6 +48,7 @@ import { LEGENDARY_MOVES_3 } from './legendaryMoves3'
 import { LEGENDARY_MOVES_4 } from './legendaryMoves4'
 import { LEGENDARY_MOVES_5 } from './legendaryMoves5'
 import { LEGENDARY_MOVES_6 } from './legendaryMoves6'
+import { LEGENDARY_MOVES_7 } from './legendaryMoves7'
 import { beatOf } from './signatureRules'
 import { stacksOf } from './kitRules'
 import * as dm from '../engine/dmath'
@@ -2338,6 +2343,8 @@ export const MOVES = {
   ...LEGENDARY_MOVES_5,
   /* ---------- Legendary moves, sixth batch: the Ruínas da Decisão's Regis and the Forces of Nature (`legendaryMoves6.ts`) ---------- */
   ...LEGENDARY_MOVES_6,
+  /* ---------- Legendary moves, seventh batch: Kyurem's (`legendaryMoves7.ts`) ---------- */
+  ...LEGENDARY_MOVES_7,
   /* ---------- Smeargle's Sketch, the Kecleon Egg's signature (`sketch.ts`) ---------- */
   ...SKETCH_MOVES,
   ...SEASON_ONE_EGG_MOVES,
@@ -2357,6 +2364,14 @@ export const MOVES = {
   ...MEGA_KIT_B_MOVES,
   /* ---------- The wave's hook families (`gaHookMoves.ts`) ---------- */
   ...GA_HOOK_MOVES,
+  /* ---------- Natal 2026's second batch of families (`winterKitBMoves.ts`) ---------- */
+  ...WINTER_KIT_B_MOVES,
+  /* ---------- Natal 2026's first batch of families (`winterKitAMoves.ts`) ---------- */
+  ...WINTER_KIT_A_MOVES,
+  /* ---------- Natal 2026's Iron Bundle (`winterKitCMoves.ts`) ---------- */
+  ...WINTER_KIT_C_MOVES,
+  /* ---------- Natal 2026's Bonsly line (`winterKitDMoves.ts`) ---------- */
+  ...WINTER_KIT_D_MOVES,
 } as const satisfies Record<string, MoveDef>
 
 export type MoveId = keyof typeof MOVES
@@ -2384,6 +2399,7 @@ export const MOVE_TABLES: Readonly<Record<string, Readonly<Record<string, MoveDe
   LEGENDARY_MOVES_4,
   LEGENDARY_MOVES_5,
   LEGENDARY_MOVES_6,
+  LEGENDARY_MOVES_7,
   SKETCH_MOVES,
   SEASON_ONE_EGG_MOVES,
   SEASON_ONE_KIT_MOVES,
@@ -2397,6 +2413,10 @@ export const MOVE_TABLES: Readonly<Record<string, Readonly<Record<string, MoveDe
   GA_KIT_MA_MOVES,
   MEGA_KIT_B_MOVES,
   GA_HOOK_MOVES,
+  WINTER_KIT_B_MOVES,
+  WINTER_KIT_A_MOVES,
+  WINTER_KIT_C_MOVES,
+  WINTER_KIT_D_MOVES,
 }
 
 export const MOVE_IDS = Object.keys(MOVES) as MoveId[]

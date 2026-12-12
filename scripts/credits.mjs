@@ -108,6 +108,9 @@ Item icons (held items, Poké Mart upgrades, consumables, the Kecleon shop's Bag
 Bottle Caps and TMs) are the official item sprites from [PokéAPI/sprites](https://github.com/PokeAPI/sprites).
 Loaded Dice, Fairy Feather, Black Augurite, Auspicious Armor and Malicious Armor only exist there as HD art,
 so they were converted to pixel art with [PixelLab](https://www.pixellab.ai).
+Natal 2026's sweets, winter items, ornaments and mail (\`src/data/natalIcons.ts\`) are official item sprites from
+[PokéAPI/sprites](https://github.com/PokeAPI/sprites) too, the newer games' 64 px ones brought back to their own
+pixels without the white rim; its presents were drawn for this game.
 Towers, trees, rocks, bushes and other painted scenery were made for this game with [PixelLab](https://www.pixellab.ai).
 The Arena's goal posts, spawn pads, banner pillars, gates, tall grass and its role, Energy, MVP, medal, queue and
 tab icons (\`public/assets/arena/\`) were made for this game with [PixelLab](https://www.pixellab.ai); its ranked

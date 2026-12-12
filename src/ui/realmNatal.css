@@ -1,0 +1,313 @@
+/* Natal 2026: the community tree's sheet over the Poké Realm (`ui/realmNatal.ts`). */
+
+.ntree-screen {
+  align-items: center;
+  justify-content: center;
+  padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l));
+  background: rgba(12, 22, 48, 0.55);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.ntree {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(640px, 100%);
+  max-height: 100%;
+  padding: 10px 12px 12px;
+  background: #1d4a32;
+  border: 3px solid #0c2416;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #2f7a4c, 0 5px 0 rgba(0, 0, 0, 0.4);
+  color: #f4f8ee;
+  overflow-y: auto;
+}
+
+.ntree-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ntree-face {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border: 2px solid #0c2416;
+  border-radius: 6px;
+  background: #c83030;
+}
+
+.ntree-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.ntree-title h2 {
+  margin: 0;
+  font: 26px/1 var(--title);
+  color: #ffe98a;
+  text-shadow: 0 2px 0 #0c2416;
+}
+
+.ntree-title small {
+  font: 16px/1 var(--body);
+  color: #b8e0c0;
+}
+
+.ntree-close {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #0c2416;
+  border-radius: 6px;
+  background: #c83030;
+  color: #fff;
+  font: 24px/1 var(--title);
+  cursor: pointer;
+}
+
+.ntree-body {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: 0;
+}
+
+.ntree-stage {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 6px 4px 2px;
+  border: 2px solid #0c2416;
+  border-radius: 6px;
+  background: linear-gradient(#27386e, #1a2550 62%, #e6eef8 62%, #d6e2f2);
+}
+
+.ntree-view {
+  display: block;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.ntree-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 17px/1.15 var(--body);
+}
+
+.ntree-text p {
+  margin: 0;
+}
+
+.ntree-intro {
+  color: #d8f0dc;
+}
+
+.ntree-goal,
+.ntree-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px;
+  border: 2px solid #0c2416;
+  border-radius: 6px;
+  background: #163a27;
+}
+
+.ntree-goal b {
+  font: 20px/1 var(--title);
+  color: #ffe98a;
+}
+
+.ntree-progress {
+  color: #ffe98a;
+}
+
+.ntree-pips {
+  display: flex;
+  gap: 4px;
+}
+
+.ntree-pips i {
+  flex: 1;
+  max-width: 44px;
+  height: 8px;
+  border: 2px solid #0c2416;
+  border-radius: 3px;
+  background: #0f2a1c;
+}
+
+.ntree-pips i.on {
+  background: #ffd84a;
+  box-shadow: inset 0 -2px 0 #c8962a;
+}
+
+.ntree-today {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ntree-today img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ntree-today span {
+  display: flex;
+  flex-direction: column;
+}
+
+.ntree-today small {
+  font: 15px/1 var(--body);
+  color: #b8e0c0;
+}
+
+.ntree-today b {
+  font: 20px/1.05 var(--title);
+  color: #fff;
+}
+
+.ntree-count {
+  color: #b8e0c0;
+}
+
+.ntree-orns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ntree-orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #0c2416;
+  border-radius: 4px;
+  background: #0f2a1c;
+  color: #3f7a56;
+  font: 14px/1 var(--body);
+}
+
+.ntree-orn.on {
+  background: #24573a;
+}
+
+.ntree-orn.today {
+  border-color: #ffd84a;
+  background: #2f7a4c;
+}
+
+.ntree-orn img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.ntree-note {
+  color: #9cc8a8;
+  font-size: 15px;
+}
+
+/* A phone held upright: the tree over the text. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .ntree-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ntree-stage {
+    align-self: center;
+  }
+
+  .ntree-view {
+    max-height: 30vh;
+    width: auto !important;
+  }
+}
+
+/* A phone on its side: everything shorter. */
+@media (max-height: 480px) {
+  .ntree {
+    gap: 5px;
+    padding: 6px 10px 8px;
+  }
+
+  .ntree-title h2 {
+    font-size: 22px;
+  }
+
+  .ntree-face,
+  .ntree-close {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ntree-view {
+    max-height: calc(100vh - 110px);
+    width: auto !important;
+  }
+
+  .ntree-text {
+    gap: 5px;
+    font-size: 15px;
+  }
+
+  .ntree-goal,
+  .ntree-day {
+    padding: 5px 7px;
+  }
+
+  .ntree-orn {
+    width: 22px;
+    height: 22px;
+  }
+
+  .ntree-orn img {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* The way on to the Meta da comunidade (the Presentes de Natal sheet), under the goal's stage. */
+.ntree-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 34px;
+  margin-top: 2px;
+  padding: 4px 10px 4px 7px;
+  font: 18px/1 var(--title);
+  color: #2a1a08;
+  background: #ffe98a;
+  border: 2px solid #0c2416;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #0c2416;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ntree-more:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #0c2416;
+}
+
+.ntree-more img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+}

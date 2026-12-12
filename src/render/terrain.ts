@@ -5,6 +5,11 @@ import { featuresNear, groundAt, typesOf, type Feature, type Solid } from '../ga
 import { biomeOf } from '../game/biomeMap'
 import { treasureOpen } from '../game/landmarks'
 import { roomOf } from '../game/room'
+import { runSnow } from './biomeLook'
+import { detail } from './quality'
+import { snowCapLevel, snowCapped, snowOnTop } from './snowCaps'
+import { arenaSnowCap } from './valeSnow'
+import { lakeFreezes } from '../game/christmasCast'
 import type { ArenaPiece } from '../data/arenas'
 import { ARENA_PIECES, ARENA_SHADOW, ARENA_TALL } from './arenaPieces'
 import { PLACE_PIECES, PLACE_SHADOW, PLACE_TALL } from './placePieces'
@@ -311,6 +316,22 @@ type CliffSkin = {
 const TOP = 100
 const FACE = 200
 
+/** How far Natal's snow has come over the mountains' tops while a piece is sculpted (`withCliffSnow`), 0..1; 0 sculpts them bare. */
+let cliffSnow = 0
+
+/** Sculpts with the mountains' tops under snow `cover` (0..1) deep: `pieceOf`'s snowy pieces. */
+const withCliffSnow = <T>(cover: number, make: () => T): T => {
+  cliffSnow = cover
+  try {
+    return make()
+  } finally {
+    cliffSnow = 0
+  }
+}
+
+/** How much of a mountain's top lies under snow at each thickness of `snowCapLevel` (none, a dusting, a cap, a heavy one). */
+const SNOW_COVER = [0, 0.3, 0.68, 1] as const
+
 /**
  * A terraced mountain sculpted from its footprint: each tier is extruded
  * straight up (only the south face shows), with rock strata, cracks and a lit
@@ -349,7 +370,8 @@ const cliff = (tiers: readonly Tier[], skin: CliffSkin, seed: number): Piece => 
         const gy = sy + 0.5 - ay
         if (on(sx, sy, base + tier.h)) {
           const l = 0.55 + (noise(sx, sy, seed) - 0.5) * 0.5 + (noise(sx >> 2, sy >> 2, seed + 1) - 0.5) * 0.3
-          put(g, sx, sy, shade(skin.top, l, sx, sy), TOP + ti)
+          // Natal's snow lies on the tops as it does on the ground around: in drifts, whole once it's deep.
+          put(g, sx, sy, (cliffSnow > 0 && snowOnTop(sx, sy, seed + ti * 7, cliffSnow, l)) || shade(skin.top, l, sx, sy), TOP + ti)
           continue
         }
         for (let e = base + tier.h - 1; e >= base; e--) {
@@ -931,29 +953,90 @@ const keepPiece = (biome: BiomeId | 'arena', p: Piece): KeptPiece => ({ packed: 
 
 const pieces = canvasCache<string, KeptPiece>()
 
-/** A piece's sprite: its painted art once loaded (`render/scenery.ts`), else sculpted once per biome (and once more `open`, for a landmark's looted treasure). */
+/** How thick Natal's snow lies on the scenery this frame (`snowCapLevel`, set by `drawTerrainGround`); 0 outside a Christmas run and inside a room. */
+let snowCap = 0
+
+/** The pieces under snow, by piece and thickness, each with the painted piece it was made from (null: sculpted, snow and all). */
+const snowed = canvasCache<string, { from: KeptPiece | null; piece: KeptPiece }>()
+
+/** Whether a piece wears Natal's snow this frame: on the open map, but for the lakes, Mt. Silver (snow already) and the arenas' own scenery. */
+const snowy = (biome: BiomeId, kind: AnyPiece) => snowCap > 0 && biome !== 'snow' && kind !== 'lake' && !isArenaPiece(kind)
+
+/** How thick Natal's snow lies on an Arena match's cover this frame (`arenaSnowCap`, set by `drawTerrainGround`); 0 in any other frame, so a rift's arena never wears it. */
+let matchCap = 0
+
+/** A piece's name in the caches: the bare one's, or the one under this frame's snow. */
+const pieceKey = (biome: BiomeId, kind: AnyPiece, variant: number, open = false) =>
+  isArenaPiece(kind) ? `arena:${kind}:${variant}${matchCap > 0 ? `:snow${matchCap}` : ''}` : `${biome}:${kind}:${variant}${open ? ':open' : ''}${snowy(biome, kind) ? `:snow${snowCap}` : ''}`
+
+/** Whether a piece's sprite is built already, as this frame draws it (`warmTerrain` builds what isn't). */
+const hasPiece = (biome: BiomeId, kind: AnyPiece, variant: number) => (snowy(biome, kind) || (matchCap > 0 && isArenaPiece(kind)) ? snowed : pieces).has(pieceKey(biome, kind, variant))
+
+/** Sculpts a piece of a biome: an open landmark treasure, a place's entrance, a landmark's piece or the map's terrain. */
+const sculptPiece = (biome: BiomeId, kind: Exclude<AnyPiece, ArenaPiece>, variant: number, open: boolean): Piece =>
+  // `chest` is both the dungeon's and the maze's: an open one is the maze's treasure, taken.
+  open && isLandmarkPiece(kind)
+    ? LANDMARK_PIECES[kind](variant, biome, true)
+    : isPlacePiece(kind)
+      ? PLACE_PIECES[kind](variant, biome)
+      : isLandmarkPiece(kind)
+        ? LANDMARK_PIECES[kind](variant, biome, false)
+        : build(biome, kind, variant)
+
+/**
+ * A piece's sprite as the frame shows it: its painted art once loaded
+ * (`render/scenery.ts`), else sculpted once per biome (and once more `open`,
+ * for a landmark's looted treasure); under Natal's snow (`snowy`), the same
+ * piece with snow lying on it (`snowCapped`), a mountain's tops sculpted white
+ * (`cliffSnow`).
+ */
 const pieceOf = (biome: BiomeId, kind: AnyPiece, variant: number, open = false): KeptPiece => {
   const art = isArenaPiece(kind) ? null : sceneryPiece(biome, kind, variant, open)
-  if (art) return art
-  // The arenas' scenery looks the same whatever the biome outside; places' entrances and landmarks wear the biome's.
-  const key = isArenaPiece(kind) ? `arena:${kind}:${variant}` : `${biome}:${kind}:${variant}${open ? ':open' : ''}`
-  let piece = pieces.get(key)
-  if (!piece) {
-    piece = isArenaPiece(kind)
-      ? keepPiece('arena', ARENA_PIECES[kind](variant))
-      : keepPiece(
-          biome,
-          // `chest` is both the dungeon's and the maze's: an open one is the maze's treasure, taken.
-          open && isLandmarkPiece(kind)
-            ? LANDMARK_PIECES[kind](variant, biome, true)
-            : isPlacePiece(kind)
-              ? PLACE_PIECES[kind](variant, biome)
-              : isLandmarkPiece(kind)
-                ? LANDMARK_PIECES[kind](variant, biome, false)
-                : build(biome, kind, variant),
-        )
-    pieces.set(key, piece)
+  const key = pieceKey(biome, kind, variant, open)
+  if (isArenaPiece(kind) && matchCap > 0) {
+    // An Arena match's cover under Natal's snow: the piece as sculpted, capped.
+    let hit = snowed.get(key)
+    if (!hit) {
+      const p = ARENA_PIECES[kind](variant)
+      const from = { canvas: p.sprite, x: 0, y: 0, w: p.sprite.width, h: p.sprite.height }
+      snowed.set(key, (hit = { from: null, piece: keepPiece('arena', { sprite: snowCapped(from, matchCap, variant * 31 + kind.length), ax: p.ax, ay: p.ay }) }))
+    }
+    return hit.piece
   }
+  if (!isArenaPiece(kind) && snowy(biome, kind)) {
+    // A painted piece still packing draws bare for a frame rather than be read empty.
+    if (art && art.packed.w === 0) return art
+    let hit = snowed.get(key)
+    if (!hit || hit.from !== art) {
+      const seed = variant * 31 + kind.length
+      let from: Packed
+      let anchor: { ax: number; ay: number }
+      if (art) {
+        from = art.packed
+        anchor = art
+      } else {
+        const p = withCliffSnow(SNOW_COVER[snowCap] ?? 1, () => sculptPiece(biome, kind, variant, open))
+        from = { canvas: p.sprite, x: 0, y: 0, w: p.sprite.width, h: p.sprite.height }
+        anchor = p
+      }
+      snowed.set(key, (hit = { from: art, piece: keepPiece(biome, { sprite: snowCapped(from, snowCap, seed), ax: anchor.ax, ay: anchor.ay }) }))
+    }
+    return hit.piece
+  }
+  if (art) return art
+  let piece = pieces.get(key)
+  // The arenas' scenery looks the same whatever the biome outside; places' entrances and landmarks wear the biome's.
+  if (!piece) pieces.set(key, (piece = isArenaPiece(kind) ? keepPiece('arena', ARENA_PIECES[kind](variant)) : keepPiece(biome, sculptPiece(biome, kind, variant, open))))
+  return piece
+}
+
+const frozenLakes = canvasCache<string, KeptPiece>()
+
+/** A lake a Christmas run froze over (`lakeFreezes`): Mt. Silver's ice in its shape, kept with the biome it lies in. */
+const frozenLakeOf = (biome: BiomeId, variant: number) => {
+  const key = `${biome}:lake:${variant}:frozen`
+  let piece = frozenLakes.get(key)
+  if (!piece) frozenLakes.set(key, (piece = keepPiece(biome, build('snow', 'lake', variant))))
   return piece
 }
 
@@ -977,7 +1060,7 @@ export const warmTerrain = (biome: BiomeId) => {
         sceneryPiece(biome, kind, v)
         continue
       }
-      if (pieces.has(`${biome}:${kind}:${v}`)) continue
+      if (hasPiece(biome, kind, v)) continue
       pieceOf(biome, kind, v)
       return true
     }
@@ -988,7 +1071,7 @@ export const warmTerrain = (biome: BiomeId) => {
       sceneryPiece(biome, kind, v)
       continue
     }
-    if (pieces.has(`${biome}:${kind}:${v}`)) continue
+    if (hasPiece(biome, kind, v)) continue
     pieceOf(biome, kind, v)
     return true
   }
@@ -1007,7 +1090,7 @@ export const keepTerrain = (keep: readonly BiomeId[]) => {
   if (id === kept) return
   kept = id
   keepScenery(keep)
-  for (const cache of [pieces, grounds, skirts]) {
+  for (const cache of [pieces, grounds, skirts, snowed, frozenLakes]) {
     for (const key of cache.keys()) {
       const biome = key.slice(0, key.indexOf(':'))
       if (biome !== 'arena' && !(keep as readonly string[]).includes(biome)) cache.delete(key)
@@ -1143,11 +1226,14 @@ const shadowOf = (kind: Exclude<AnyPiece, 'cliff' | 'lake'>) =>
 /** Ground layer: landmarks' floors and paths, lakes and the shadows the solids cast. */
 export const drawTerrainGround = (ctx: CanvasRenderingContext2D, g: Game, camX: number, camY: number) => {
   const { w, h } = g.view
+  // Natal's snow on the scenery, as deep as the ground's; safe mode keeps the bare pieces only.
+  snowCap = roomOf(g) || detail.safe > 0 ? 0 : snowCapLevel(runSnow(g))
+  matchCap = g.versus ? arenaSnowCap() : 0
   for (const f of featuresNear(g, camX + w / 2, camY + h / 2, w / 2 + 90, h / 2 + 90)) {
     const biome = featureBiome(g, f)
     const ground = f.landmark?.ground
     if (ground) blit(ctx, groundOf(biome, ground.kind, ground.variant), ground.x, ground.y)
-    if (f.lake) blit(ctx, pieceOf(biome, 'lake', f.lake.variant), f.lake.x, f.lake.y)
+    if (f.lake) blit(ctx, g.christmas !== null && biome !== 'snow' && lakeFreezes(f.lake) ? frozenLakeOf(biome, f.lake.variant) : pieceOf(biome, 'lake', f.lake.variant), f.lake.x, f.lake.y)
     for (const s of f.solids) {
       if (s.kind === 'cliff') {
         ctx.globalAlpha = 0.22

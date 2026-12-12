@@ -1,7 +1,7 @@
 import { branchesAt, branchesOf, branchStage } from '../../data/branches'
 import { familySource } from '../../data/familySource'
 import { isHatchling, isStarter, PLAYABLE, type HatchlingId, type PlayableId } from '../../data/hatchlings'
-import { LEGEND_IDS, legendEvent, LEGENDS, type LegendId, type LegendUnlock } from '../../data/legends'
+import { legendEvent, LEGENDS, type LegendId, type LegendUnlock } from '../../data/legends'
 import { MEGAS, megasOf } from '../../data/megas'
 import { STARTER_IDS, type PlayableDef } from '../../data/starters'
 import { formLine } from '../../game/branch'
@@ -12,7 +12,7 @@ import { MESSAGES } from '../../i18n/messages'
 import { SITE_MESSAGES, type SiteMessages } from '../../i18n/site'
 import { html, type Html } from '../html'
 import { layout } from '../layout'
-import { appearances, dexPages, type DexEntry, type DexPage } from '../pokedex'
+import { appearances, dexPages, siteLegends, type DexEntry, type DexPage } from '../pokedex'
 import { dexPaths, ROUTES } from '../routes'
 import { createSpriteCss } from '../spriteCss'
 import { TIER_SNAPSHOT } from '../../data/tierRuns'
@@ -99,7 +99,8 @@ const intro = (page: DexPage, m: SiteMessages, locale: Locale) => {
   const base = page.entries[0]!
   const blurb = MESSAGES[locale].blurbs[page.id]
   if (page.kind === 'legend') {
-    const what = legendEvent(page.id) ? m.dexPage.eventLegend(base.name, typesOf(base, m)) : m.dexPage.legend(base.name, typesOf(base, m), LEGEND_IDS.length)
+    const event = legendEvent(page.id)
+    const what = event === 'christmas' ? m.dexPage.eventLegendChristmas(base.name, typesOf(base, m)) : event ? m.dexPage.eventLegend(base.name, typesOf(base, m)) : m.dexPage.legend(base.name, typesOf(base, m), siteLegends().length)
     return `${what} ${blurb}`
   }
   const what = isStarter(page.id) ? m.dexPage.starter(base.name, typesOf(base, m), base.region.name, STARTER_IDS.length) : m.dexPage.egg(base.name, typesOf(base, m))

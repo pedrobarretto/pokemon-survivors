@@ -293,6 +293,7 @@ const ENTRANCE_LOOK: Partial<Record<RiftLegend, EntranceLook>> = {
   groudon: { ring: '#f8a040', tint: '#a02808', spray: '#f8e060' },
   rayquaza: { ring: '#f8f0a0', tint: '#3c9850', spray: '#ffffff' },
   darkrai: { ring: '#58e8f0', tint: '#140c24', spray: '#58e8f0' },
+  kyurem: { ring: '#d8f0ff', tint: '#16305c', spray: '#ffffff' },
   ...perBeast((): EntranceLook => ({ ring: '#c8a8f8', tint: '#3c2878', spray: '#f8f0ff' })),
   palkia: { ring: '#f8b8e8', tint: '#5c2878', spray: '#ffffff' },
 }

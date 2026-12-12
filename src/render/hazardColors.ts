@@ -25,4 +25,6 @@ export const HAZARD_COLORS: Record<HazardVisual, readonly [string, string]> = {
   mist: ['#f86078', 'rgba(248,176,200,0.42)'],
   luster: ['#58a0f8', 'rgba(72,136,248,0.32)'],
   space: ['#f8b8e8', 'rgba(232,112,200,0.32)'],
+  gift: ['#f85858', 'rgba(232,64,64,0.28)'],
+  giftKind: ['#78e878', 'rgba(96,216,112,0.3)'],
 }

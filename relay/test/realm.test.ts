@@ -246,6 +246,35 @@ describe('rooms and bases', () => {
   })
 })
 
+describe("a room that only exists on some days (Natal's chalet)", () => {
+  /** Noon in Brasília on a day of the chalet, and on one before it opens. */
+  const OPEN = Date.parse('2026-12-14T15:00:00Z')
+  const BEFORE = Date.parse('2026-12-11T15:00:00Z')
+  const door = REALM_ROOMS.plaza.doors.find((d) => d.to === 'chalet')!
+  const atDoor = { x: door.at.x + door.at.w / 2, y: door.at.y + door.at.h / 2 }
+
+  it('seats a hello there on its days, and in the plaza outside them', () => {
+    expect(of(sent(join(createRealm('sa', OPEN), 'a', 'ash', OPEN, {}, 'chalet'), 'a'), 'welcome')[0]).toMatchObject({ room: 'chalet' })
+    expect(of(sent(join(createRealm('sa', BEFORE), 'a', 'ash', BEFORE, {}, 'chalet'), 'a'), 'welcome')[0]).toMatchObject({ room: 'plaza' })
+  })
+
+  it('lets a trainer through its door on its days only', () => {
+    for (const [now, room] of [[OPEN, 'chalet'], [BEFORE, 'plaza']] as const) {
+      const state = createRealm('sa', now)
+      join(state, 'a', 'ash', now)
+      const t = [...state.cities.get('pallet')!.trainers.values()][0]!
+      Object.assign(t, atDoor)
+      message(state, 'a', { t: 'go', room: 'chalet', x: door.spawn.x, y: door.spawn.y }, now + 100)
+      expect(t.room).toBe(room)
+    }
+  })
+
+  it('holds as many as the city does: no cap of its own', () => {
+    const state = createRealm('sa', OPEN)
+    for (let i = 0; i <= ROOM_CAP.town; i++) expect(of(sent(join(state, `c${i}`, `u${i}`, OPEN, {}, 'chalet'), `c${i}`), 'welcome')[0]).toMatchObject({ room: 'chalet' })
+  })
+})
+
 describe('base invites', () => {
   it('reach a mutual friend in another city of the relay, once a while each, and tell the inviter nothing', () => {
     const state = createRealm('sa', T0)

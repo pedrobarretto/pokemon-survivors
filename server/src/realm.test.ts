@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nextHour } from '../../src/data/realmEvents'
 import { DEEDS_MAX } from '../../src/net/realmRelay'
-import { claimPay, errandsAfter, groupDeeds, hasCompany, parseDeedsReport } from './realmDeeds'
+import { claimPay, claimPresents, errandsAfter, groupDeeds, hasCompany, parseDeedsReport } from './realmDeeds'
 import { furniturePrice, groupRealmReports, parseBaseSave, parseGameClaim, parsePresenceReport, parseRealmReport, parseRealmSettings, statsAfter } from './realm'
 
 describe('deed reports', () => {
@@ -59,6 +59,19 @@ describe('company and the Hora do Realm in a claim', () => {
     const game = nextHour(start).kind === 'tide' ? 'fishing' : nextHour(start).kind === 'storm' ? 'berryCatch' : 'fourInRow'
     expect(claimPay(101, game, false, start)).toBe(202)
     expect(claimPay(101, game, true, start)).toBe(252)
+  })
+
+  it("doubles Natal's games in the Nevasca, ₽ and presents, and nothing else's", () => {
+    // 15:00 UTC on an event day is a Nevasca; an hour later it's over.
+    const blizzard = Date.UTC(2026, 11, 20, 15, 5)
+    const after = Date.UTC(2026, 11, 20, 16, 5)
+    expect(claimPay(100, 'iceSlide', false, blizzard)).toBe(200)
+    expect(claimPay(100, 'delivery', true, blizzard)).toBe(250)
+    expect(claimPay(100, 'fishing', false, blizzard)).toBe(100)
+    expect(claimPresents(15, 'delivery', blizzard)).toBe(30)
+    expect(claimPresents(15, 'delivery', after)).toBe(15)
+    // The same hour of a day outside the event is no Nevasca.
+    expect(claimPresents(15, 'delivery', Date.UTC(2027, 0, 20, 15, 5))).toBe(15)
   })
 })
 

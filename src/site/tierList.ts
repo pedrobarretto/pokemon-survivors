@@ -1,5 +1,6 @@
 import type { Difficulty } from '../game/difficulty'
 import { PLAYABLE_IDS } from '../data/hatchlings'
+import { siteFamilies } from './pokedex'
 import { TIER_RUNS } from '../data/tierRuns'
 
 /** A regular run's Pokémon: a starter or an egg family (legends play their own mode, outside the tier list). */
@@ -126,4 +127,4 @@ export const tierList = (table: TierRunTable, ids: readonly FamilyId[] = PLAYABL
 let current: TierList | null = null
 
 /** The tier list from the committed snapshot (`data/tierRuns.ts`). */
-export const currentTierList = (): TierList => (current ??= tierList(TIER_RUNS))
+export const currentTierList = (): TierList => (current ??= tierList(TIER_RUNS, siteFamilies()))

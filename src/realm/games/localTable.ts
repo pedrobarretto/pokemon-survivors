@@ -23,6 +23,8 @@ const mix = (n: number) => {
  *
  * At an open table (`TableGame.open`) the bots think `open.botMs`, and a
  * player whose clock runs out gets the bot's move instead of forfeiting.
+ * Where every seat moves at once (`open.together`) the clock is the round's,
+ * and each bot locks in `stagger` ms after the one before, as on the relay.
  */
 export const localTable = (id: string, gameId: string, game: TableGame, you: number, seed: number): TableSource => {
   const seats = Array.from({ length: game.seats }, (_, i) => (i === 0 ? you : -i))
@@ -32,6 +34,9 @@ export const localTable = (id: string, gameId: string, game: TableGame, you: num
   let botAt: number | null = null
   let now = 0
   const think = game.open?.botMs ?? BOT_THINK_MS
+  const together = game.open?.together ?? null
+  /** Where every seat moves at once: the seats awaited as of the last frame (a new one among them starts the round's clock). */
+  let awaited: readonly number[] = []
   const turnMs = turnMsOf(game)
   const view = (): TableView => {
     const result = match.result()
@@ -58,7 +63,7 @@ export const localTable = (id: string, gameId: string, game: TableGame, you: num
     seat: () => 0,
     play: (move) => {
       if (match.play(0, move)) {
-        waitingSince = now
+        if (!together) waitingSince = now
         refresh()
       }
     },
@@ -67,11 +72,25 @@ export const localTable = (id: string, gameId: string, game: TableGame, you: num
       round++
       match = game.start(mix(seed + round))
       waitingSince = now
+      awaited = []
       refresh()
     },
     frame: (at) => {
       if (now === 0) waitingSince = at
       now = at
+      if (together) {
+        const pending = match.pending()
+        // A round starts when a seat that had moved is awaited again.
+        if (pending.some((s) => !awaited.includes(s))) waitingSince = now
+        awaited = pending
+        const waited = now - waitingSince
+        for (const s of pending) {
+          const bot = s !== 0 || localTableDev.autopilot
+          const due = bot ? think + (s === 0 ? 0 : s - 1) * together.stagger : turnMs
+          if (waited >= due) match.play(s, match.bot(s, mix(seed + round * 997 + s * 131 + Math.floor(now))))
+        }
+        return refresh()
+      }
       const pending = match.pending()
       const bot = pending.find((s) => s !== 0 || localTableDev.autopilot)
       if (bot === undefined) botAt = null

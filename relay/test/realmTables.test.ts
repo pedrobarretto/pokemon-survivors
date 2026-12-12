@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { REALM_PROTOCOL, type RealmClientMessage, type RealmServerMessage } from '../../src/net/realm'
 import { TABLE, type TableView } from '../../src/net/realmTables'
+import { snowFightRules } from '../../src/realm/games/snowFight.rules'
 import { connect, createRealm, disconnect, hello, identified, message, tick, type RealmEffect, type RealmState } from '../src/realm'
 
 const T0 = 1_000_000
@@ -14,11 +15,11 @@ const tableTo = (effects: readonly RealmEffect[], to: string): TableView | undef
     .at(-1)
 
 /** Seats account `user` on `conn` in Pallet's `room`, standing at (`x`, `y`); returns its avatar id. */
-const join = (state: RealmState, conn: string, user: string, room = 'cafe', at = { x: 110, y: 280 }) => {
-  connect(state, conn, 'pallet', T0)
-  const ask = hello(state, conn, { t: 'hello', v: REALM_PROTOCOL, city: 'pallet', token: 'tok', room }, user, T0).find((e) => e.k === 'identify')
+const join = (state: RealmState, conn: string, user: string, room = 'cafe', at = { x: 110, y: 280 }, now = T0) => {
+  connect(state, conn, 'pallet', now)
+  const ask = hello(state, conn, { t: 'hello', v: REALM_PROTOCOL, city: 'pallet', token: 'tok', room }, user, now).find((e) => e.k === 'identify')
   if (ask?.k !== 'identify') throw new Error('no identify ask')
-  const out = identified(state, ask.ask, { identities: { [user]: { userId: user, handle: user, partner: 'charmander', shiny: false, look: {}, supporter: null, stamps: 0, creator: null } }, banned: [] }, T0)
+  const out = identified(state, ask.ask, { identities: { [user]: { userId: user, handle: user, partner: 'charmander', shiny: false, look: {}, supporter: null, stamps: 0, creator: null } }, banned: [] }, now)
   const welcome = sent(out, conn).find((m) => m.t === 'welcome')
   if (welcome?.t !== 'welcome') throw new Error('not seated')
   const t = state.cities.get('pallet')!.trainers.get(welcome.you)!
@@ -227,6 +228,105 @@ describe('the realm’s tables', () => {
       }
       expect(tb.seats[0]).toBeNull()
       expect(state.cities.get('pallet')!.trainers.get(a)!.table).toBeNull()
+    })
+  })
+
+  describe('an open table where every seat moves at once (the Guerra de Neve)', () => {
+    const at = { x: 150, y: 228 }
+    /** A moment of Natal 2026's opening day (the game's first day, `MINIGAMES.snowFight.days`): 15:00 in Brasília on December 12. */
+    const N0 = Date.UTC(2026, 11, 12, 18)
+    const SNOW_OPEN = snowFightRules.open!
+    const STAGGER = SNOW_OPEN.together!.stagger
+    type Seen = { round: number; seats: { hearts: number; chose: boolean }[]; pick: unknown; last: unknown }
+    /** Two trainers at cafe-3's Guerra de Neve, both ready: the match on, the bots in seats 2 and 3. */
+    const fight = () => {
+      const state = createRealm('sa', N0)
+      const a = join(state, 'a', 'u1', 'cafe', at, N0)
+      const b = join(state, 'b', 'u2', 'cafe', at, N0)
+      sit(state, 'a', 'cafe-3', 'snowFight', N0)
+      sit(state, 'b', 'cafe-3', 'snowFight', N0)
+      say(state, 'a', { t: 'ready' }, N0)
+      const on = tableTo(say(state, 'b', { t: 'ready' }, N0), 'a')!
+      const tb = [...state.cities.get('pallet')!.tables.values()][0]!
+      return { state, a, b, on, tb, seen: (seat: number | null) => tb.match!.view(seat) as Seen }
+    }
+
+    it('is nowhere outside its days: no table takes it before the event opens or after its grace', () => {
+      // The day turns at midnight in Brasília (03:00 UTC): the last hour of December 11 there is still closed.
+      for (const day of [T0, Date.UTC(2026, 11, 12, 2, 59), Date.UTC(2027, 0, 5, 12)]) {
+        const state = createRealm('sa', day)
+        join(state, 'a', 'u1', 'cafe', at, day)
+        expect(sit(state, 'a', 'cafe-3', 'snowFight', day)).toEqual([])
+        expect(tableTo(sit(state, 'a', 'cafe-3', 'ludo', day), 'a')).toMatchObject({ game: 'ludo' })
+      }
+      const state = createRealm('sa', N0)
+      join(state, 'a', 'u1', 'cafe', at, N0)
+      expect(tableTo(sit(state, 'a', 'cafe-3', 'snowFight', N0), 'a')).toMatchObject({ game: 'snowFight', phase: 'waiting' })
+      // Only the round tables of four play it.
+      join(state, 'c', 'u3', 'cafe', { x: 110, y: 280 }, N0)
+      expect(sit(state, 'c', 'cafe-1', 'snowFight', N0)).toEqual([])
+    })
+
+    it('awaits every seat at once, on one clock for the round', () => {
+      const { on, a, b } = fight()
+      expect(on).toMatchObject({ seats: [a, b, null, null], phase: 'playing', pending: [0, 1, 2, 3], leftMs: SNOW_OPEN.turnMs })
+    })
+
+    it('locks the bots in one after the other once they’ve thought, the round’s clock running on', () => {
+      const { state, seen } = fight()
+      expect(tick(state, N0 + SNOW_OPEN.botMs - 1)).toEqual([])
+      const first = tableTo(tick(state, N0 + SNOW_OPEN.botMs), 'a')!
+      expect(first.pending).toEqual([0, 1, 3])
+      expect(first.leftMs).toBe(SNOW_OPEN.turnMs - SNOW_OPEN.botMs)
+      expect(tick(state, N0 + SNOW_OPEN.botMs + STAGGER - 1)).toEqual([])
+      expect(tableTo(tick(state, N0 + SNOW_OPEN.botMs + STAGGER), 'a')!.pending).toEqual([0, 1])
+      // A seat sees that the bots picked, never what.
+      expect(seen(0).seats.map((s) => s.chose)).toEqual([false, false, true, true])
+      expect(JSON.stringify(seen(0))).not.toMatch(/throw|duck|make/)
+    })
+
+    it('plays the round out when the last seat picks, and starts the next round’s clock', () => {
+      const { state, seen } = fight()
+      tick(state, N0 + SNOW_OPEN.botMs + STAGGER)
+      const mid = tableTo(say(state, 'a', { t: 'play', move: { k: 'make' } }, N0 + 5000), 'b')!
+      expect(mid.pending).toEqual([1])
+      expect(mid.leftMs).toBe(SNOW_OPEN.turnMs - 5000)
+      // A pick already made isn't taken twice.
+      expect(tableTo(say(state, 'a', { t: 'play', move: { k: 'duck' } }, N0 + 5500), 'b')).toBeUndefined()
+      const next = tableTo(say(state, 'b', { t: 'play', move: { k: 'make' } }, N0 + 6000), 'a')!
+      expect(seen(null)).toMatchObject({ round: 2 })
+      expect(seen(null).last).not.toBeNull()
+      expect(next.pending).toEqual([0, 1, 2, 3])
+      expect(next.leftMs).toBe(SNOW_OPEN.turnMs)
+    })
+
+    it('picks for the people still awaited when the round’s clock runs out, and stands them up after two', () => {
+      const { state, a, b, tb, seen } = fight()
+      tick(state, N0 + SNOW_OPEN.botMs + STAGGER)
+      // b picks; a lets the clock run out.
+      say(state, 'b', { t: 'play', move: { k: 'make' } }, N0 + 4000)
+      tick(state, N0 + SNOW_OPEN.turnMs)
+      expect(seen(null).round).toBe(2)
+      expect(tb.seats).toEqual([a, b, null, null])
+      const r2 = N0 + SNOW_OPEN.turnMs
+      tick(state, r2 + SNOW_OPEN.botMs + STAGGER)
+      say(state, 'b', { t: 'play', move: tb.match!.bot(1, 5) }, r2 + 4000)
+      const out = tick(state, r2 + SNOW_OPEN.turnMs)
+      expect(tb.seats[0]).toBeNull()
+      expect(state.cities.get('pallet')!.trainers.get(a)!.table).toBeNull()
+      expect(tableTo(out, 'b')).toMatchObject({ phase: 'playing', seats: [null, b, null, null] })
+    })
+
+    it('seats someone who arrives mid-match in a bot’s seat that’s still in the match', () => {
+      const { state, a, b, tb } = fight()
+      const match = tb.match!
+      // The bot in seat 2 has fallen: the seat to take is seat 3's.
+      tb.match = { ...match, live: (seat) => seat !== 2 }
+      const c = join(state, 'c', 'u3', 'cafe', at, N0)
+      expect(tableTo(sit(state, 'c', 'cafe-3', 'snowFight', N0 + 1000), 'a')).toMatchObject({ phase: 'playing', seats: [a, b, null, c] })
+      // With every bot's seat out of it, any free seat (to watch from, and for the next match).
+      const d = join(state, 'd', 'u4', 'cafe', at, N0)
+      expect(tableTo(sit(state, 'd', 'cafe-3', 'snowFight', N0 + 2000), 'a')).toMatchObject({ seats: [a, b, d, c] })
     })
   })
 })

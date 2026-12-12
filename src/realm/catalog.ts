@@ -1,4 +1,5 @@
 import { FURNITURE, FURNITURE_IDS, FURNITURE_SETS, type FurnitureId, type FurnitureSet } from '../data/furniture'
+import { soldOn } from '../data/furnitureDef'
 import { LEGEND_PAINTINGS } from '../data/furnitureSets/paintings'
 import type { LegendId } from '../data/legends'
 import { MINIGAMES, type MinigameId, type Trophy } from '../data/minigames'
@@ -48,11 +49,12 @@ export const isFresh = (id: FurnitureId, day: DayKey): boolean => freshOn(FURNIT
  * A collection's page on `day`: what it has on sale and what's earned in it
  * (the legends' paintings in the gallery); `trophies` gathers every earned
  * piece (the dolls, the paintings and the trophies). NOVO pieces first, then as the data
- * lists them.
+ * lists them. A trophy with days of its own (`from`, `until`: Natal's Guerra
+ * de Neve) is on the page only on them, like the game it's earned at.
  */
 export const pageOf = (set: FurnitureSet, day: DayKey): FurnitureId[] => {
   const sale = new Set(onSale(day))
-  const earned = (id: FurnitureId) => FURNITURE[id].source === 'trophy'
+  const earned = (id: FurnitureId) => FURNITURE[id].source === 'trophy' && soldOn(FURNITURE[id], day)
   const ids = FURNITURE_IDS.filter((id) => (set === 'trophies' ? earned(id) : FURNITURE[id].set === set && (sale.has(id) || earned(id))))
   return [...ids.filter((id) => isFresh(id, day)), ...ids.filter((id) => !isFresh(id, day))]
 }

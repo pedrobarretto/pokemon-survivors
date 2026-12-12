@@ -1,4 +1,4 @@
-import { accountState, accountsEnabled, accountUserId, API_URL } from './account'
+import { accountState, accountsEnabled, accountUserId, API_URL, onAccountChange, onGiftLanded } from './account'
 import { track } from './analytics'
 import { apiCall } from './api'
 import { equip, ownedOnly, sameLook } from './arena/gemShop'
@@ -6,12 +6,12 @@ import { COSMETICS, COSMETIC_IDS, COSMETIC_SLOTS, cosmeticPrice, isCosmeticId, p
 import { isGemPackId, oncePack, packGems, packGemsOn, promoOf, type GemMarket, type GemPackId, type GemPromo } from './data/gems'
 import { brasiliaDay, dayNumber, msToNextDay, type DayKey } from './game/day'
 import { today } from './ui/save'
-import { bundleMissing, bundlePrice, isGemPurchaseStatus, isGemReason, type GemBuyResponse, type GemCheckoutRefusal, type GemCheckoutRequest, type GemLedgerEntry, type GemPurchaseResponse, type GemsStatus, type RunGems } from './game/gems'
+import { bundleMissing, bundlePrice, CHECKOUT_REFUSALS, isGemPurchaseStatus, isGemReason, type GemBuyResponse, type GemCheckoutRefusal, type GemCheckoutRequest, type GemLedgerEntry, type GemPurchaseResponse, type GemsStatus, type RunGems } from './game/gems'
 import { locale } from './i18n'
 import { isRecord } from './game/parse'
 import { setLocalLook } from './render/looks'
 import type { WireLook } from './net/protocol'
-import type { SkinBundleId } from './data/skinCatalog'
+import type { BundleId } from './data/lookBundles'
 
 /**
  * The Arena's gem shop through the API (`server/`): the balance, what the
@@ -82,6 +82,14 @@ export const stageGems = (patch: { balance?: number; own?: readonly CosmeticId[]
   remember(f.status)
 }
 
+/** Dev, faking: the wardrobe holds exactly `ids` (the look keeps what's still owned), to stage a shop as an account with those sees it. */
+export const stageWardrobe = (ids: readonly CosmeticId[]) => {
+  if (!fake) fakeGems(true)
+  const status = { ...fake!.status, owned: [...ids], locked: [] }
+  fake!.status = { ...status, look: ownedOnly(status.look, wearableSet(status)) }
+  remember(fake!.status)
+}
+
 /** Dev, faking: a run's report brought `n` gems (the results' gem line, `ps.gems('run', n)`): they land as the API's would. */
 export const stageRunGems = (n: number): RunGems | null => {
   if (!fake) return null
@@ -131,7 +139,7 @@ export const holdPromoDay = (day: DayKey | null) => {
   notify()
 }
 
-/** The Brasília day the shop's promotions follow (the missions' clock, `today`, or the held one). The API decides by its own clock as a checkout opens. */
+/** The Brasília day the shop's prices (`packPrice`) and promotions follow (the missions' clock, `today`, or the held one). The API decides by its own clock as a checkout opens. */
 export const promoDay = (): DayKey => promoDayHeld ?? brasiliaDay(today())
 
 /** The promotion on show now, or null. */
@@ -264,6 +272,40 @@ export const fetchGems = async (): Promise<GemsStatus | null> => {
   return knownGems()
 }
 
+/* ---------------- Looks that come as gifts ---------------- */
+
+/** The looks gifts brought that the wardrobe hasn't shown yet, and how many times it was asked for them. */
+const awaited = new Set<CosmeticId>()
+let asked = 0
+
+/** Reads of the wardrobe at most for a gift's look (a sync already on its way ends before the gift's own). */
+const GIFT_READS = 4
+
+/**
+ * A look that came as a gift (`cosmetic`, `game/gifts.ts`) is the account's
+ * once the save goes up (the API grants it on the push): each sync that
+ * ends while one is awaited reads the wardrobe again, until it's there.
+ * Faking, it joins the made-up wardrobe at once.
+ */
+onGiftLanded((gift) => {
+  const id = gift.content.kind === 'cosmetic' ? gift.content.id : null
+  if (!isCosmeticId(id)) return
+  if (fake) {
+    if (!fake.status.owned.includes(id)) fake.status = { ...fake.status, owned: [...fake.status.owned, id] }
+    return notify()
+  }
+  awaited.add(id)
+  asked = 0
+})
+
+onAccountChange((s) => {
+  if (awaited.size === 0 || s.kind !== 'signedIn' || s.sync !== 'synced') return
+  if (++asked > GIFT_READS) return awaited.clear()
+  void fetchGems().then((status) => {
+    for (const id of status?.owned ?? []) awaited.delete(id)
+  })
+})
+
 /** `staged`: faking, the checkout's ref, back at once in the page (null for a real one, which leaves for `url`). */
 export type CheckoutOpened = { ok: true; url: string; staged: string | null } | { ok: false; why: GemCheckoutRefusal | 'busy' | 'banned' | 'offline' }
 
@@ -273,7 +315,7 @@ export type CheckoutFrom = 'pack' | 'short' | 'vitrine' | 'retry'
 /**
  * `POST /gems/checkout`: opens a pack's Stripe Checkout at `market`'s price
  * (in the game's language) and says where to send the player, or why the API
- * turned it down (409: `once`, `cap`). A `once` pack refused is marked taken,
+ * turned it down (409: `once`, `cap`, `market`). A `once` pack refused is marked taken,
  * so the shop stops offering it. `shown` (the currency the shop guessed the
  * price in) and `from` only go to analytics. Faking, the checkout "comes
  * back" at once in the page (`?gems=dev-<pack>`).
@@ -288,7 +330,8 @@ export const openCheckout = async (pack: GemPackId, market: GemMarket, shown: st
   }
   const body: GemCheckoutRequest = { pack, market, locale: locale() }
   const res = await apiCall('/gems/checkout', { method: 'POST', body, auth: true })
-  const refused = res.status === 409 && isRecord(res.body) && (res.body.error === 'once' || res.body.error === 'cap') ? res.body.error : null
+  const error = res.status === 409 && isRecord(res.body) ? res.body.error : null
+  const refused = CHECKOUT_REFUSALS.find((r) => r === error) ?? null
   if (refused) {
     void fetchGems()
     return { ok: false, why: refused }
@@ -345,10 +388,10 @@ export const buyCosmetic = async (id: CosmeticId): Promise<Bought> => {
 }
 
 /**
- * `POST /gems/bundle`: buys a skin bundle (the skins the account lacks, for
+ * `POST /gems/bundle`: buys a bundle (the items the account lacks, for
  * what they cost it now, `bundlePrice`). As `buyCosmetic` answers.
  */
-export const buyBundle = async (id: SkinBundleId): Promise<Bought> => {
+export const buyBundle = async (id: BundleId): Promise<Bought> => {
   const was = knownGems()
   const price = bundlePrice(id, ownedSet(was)) ?? 0
   const bought = (n: number) => track('bundle_buy', { id, price, items: n })

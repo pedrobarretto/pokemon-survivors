@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { CHRISTMAS } from '../data/christmas'
+import { previousDay } from './day'
 import { applyGift } from './gifts'
 import { EMPTY_SAVE, parseSaveData, type Save } from './meta'
 import { mergeShinyPicks, pendingPicks, pickShiny, pickShinyForm, playsShiny, shinyChoices } from './shinyPicks'
@@ -62,5 +64,18 @@ describe('shiny picks', () => {
 
   it('survives the save parser, dropping unknown picks', () => {
     expect(parseSaveData({ ...ticketed(), shinyPicks: [{ id: 't1', pick: 'agumon' }, { id: '' }, 'x'] }).shinyPicks).toEqual([{ id: 't1', pick: null }])
+  })
+
+  it('can’t pick a family before the day it comes out, and picks it like any other from then on', () => {
+    // Bonsly's line joined the Rare Egg as Natal 2026 opened.
+    const before = previousDay(CHRISTMAS.from)
+    expect(shinyChoices(ticketed(), before)).not.toContain('bonsly')
+    expect(pickShiny(ticketed(), 't1', 'bonsly', before)).toBeNull()
+    expect(shinyChoices(ticketed(), CHRISTMAS.from)).toContain('bonsly')
+    expect(shinyChoices(ticketed(), '2027-06-01')).toContain('bonsly')
+    expect(pickShiny(ticketed(), 't1', 'bonsly', CHRISTMAS.from)?.hatched.bonsly).toEqual({ shiny: true })
+    // Every other choice is the same on any day; the event's own families are never a ticket's.
+    expect(shinyChoices(ticketed(), before)).toEqual(shinyChoices(ticketed(), CHRISTMAS.from).filter((id) => id !== 'bonsly'))
+    expect(shinyChoices(ticketed(), CHRISTMAS.from)).not.toContain('stantler')
   })
 })

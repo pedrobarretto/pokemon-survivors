@@ -1,3 +1,4 @@
+import { XMAS_SALE } from './christmasLooks'
 import type { CosmeticBase, WearableSlot } from './cosmetics'
 
 /**
@@ -32,6 +33,12 @@ export const WEARABLES = {
 
   /* ---------- Back ---------- */
   balloon: { slot: 'back', rarity: 'rare' },
+
+  /* ---------- Natal 2026 (`data/christmasLooks.ts`): sold only in its window; the elf hat is Delibird's sack's ---------- */
+  antlers: { slot: 'head', rarity: 'epic', ...XMAS_SALE },
+  treeStar: { slot: 'head', rarity: 'legendary', ...XMAS_SALE },
+  elfHat: { slot: 'head', rarity: 'epic', price: null, from: XMAS_SALE.from },
+  snowBalloon: { slot: 'back', rarity: 'epic', ...XMAS_SALE },
 } as const satisfies Record<string, WearableDef>
 
 export type WearableId = keyof typeof WEARABLES

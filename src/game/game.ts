@@ -39,6 +39,14 @@ import { ruledBranch, updateKitH } from './gaHookSystem'
 import { createRocketKit } from './rocketKitRules'
 import { createMegaKitB } from './megaKitBRules'
 import { updateMegaKitB } from './megaKitBSystem'
+import { createWinterKitB } from './winterKitBRules'
+import { updateWinterKitB } from './winterKitBSystem'
+import { createWinterKitA } from './winterKitARules'
+import { updateWinterKitA } from './winterKitASystem'
+import { createWinterKitC } from './winterKitCRules'
+import { updateWinterKitC } from './winterKitCSystem'
+import { createWinterKitD } from './winterKitDRules'
+import { updateWinterKitD } from './winterKitDSystem'
 import { updateRocketKit } from './rocketKitSystem'
 import type { ShadowVariant } from './shadow'
 import { FRESH_LEVELUPS } from './learnsets'
@@ -81,6 +89,8 @@ import { updateProps } from './props'
 import { withHoney, withOutbreak } from './outbreak'
 import type { UltraBeast } from '../data/ultraBeasts'
 import { withHaunts } from './halloween'
+import { createChristmasRun, updateChristmas } from './christmasRun'
+import { withWinter } from './christmasCast'
 import { createTerrain, groundAt, groundPace, slidesOnIce, updateTerrain } from './terrain'
 import { createLandmarkState, createPlayerLandmarks, updateLandmarks, updateTunnel } from './landmarks'
 import { createSeasonFinds } from './seasonOneFinds'
@@ -143,7 +153,11 @@ const kitField = (starter: PlayableId) => {
   const megaB = createMegaKitB(starter)
   const kitSC = createKitSC(starter)
   const kitH = createKitH(starter)
-  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }) }
+  const kitWA = createWinterKitA(starter)
+  const kitWB = createWinterKitB(starter)
+  const kitWC = createWinterKitC(starter)
+  const kitWD = createWinterKitD(starter)
+  return { ...(kit && { kit }), ...(kitB && { kitB }), ...(kitA && { kitA }), ...(rocket && { rocket }), ...(kitF && { kitF }), ...(kitMA && { kitMA }), ...(megaB && { megaB }), ...(kitSC && { kitSC }), ...(kitH && { kitH }), ...(kitWB && { kitWB }), ...(kitWA && { kitWA }), ...(kitWC && { kitWC }), ...(kitWD && { kitWD }) }
 }
 
 /** What the save brings into a run besides the Poké Mart ranks. */
@@ -158,6 +172,8 @@ export type RunOptions = {
   outbreak?: EnemyId | null
   /** Noite das Bruxas (`game/halloween.ts`): a ghost in every stage of the roster and the night bosses (`withHaunts`, which a roster drawn ahead may already have), candies and jack-o'-lanterns. */
   halloween?: boolean
+  /** Natal 2026 (`game/christmasRun.ts`): the event day the run was dealt for. Not a Christmas run when absent. */
+  christmas?: DayKey | null
   /** Bag items the run uses (`game/bag.ts`), each doing its `BAG_ITEMS` effect. */
   bag?: readonly BagItem[]
   /** TMs armed at the shop (`game/tmShelf.ts`): the run's first TM discs and lessons teach them, in order (`tms.ts`). */
@@ -335,7 +351,7 @@ export const createRun = (view: Game['view'], seed: number, setups: readonly Pla
     roster: withHunt(
       avoidLegends(
         withHoney(
-          withOutbreak(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), legendRun ? null : (options.outbreak ?? null)),
+          withOutbreak(withWinter(withHaunts(roster ?? drawRoster(rng, coop && legendRun ? LEGEND_HORDE : undefined), options.halloween === true, seed, legendRun), options.christmas ?? null, seed, legendRun), legendRun ? null : (options.outbreak ?? null)),
           legendRun ? null : (options.outbreak ?? null),
           bag.includes('honey') ? BAG_ITEMS.honey.effect.outbreakWeight : 1,
         ),
@@ -371,6 +387,7 @@ export const createRun = (view: Game['view'], seed: number, setups: readonly Pla
     ultraWeek: options.ultra ?? null,
     mythicalHunt: options.mythical ?? null,
     candies: 0,
+    christmas: createChristmasRun(seed, options.christmas ?? null),
     shinyBoost: shinyBoost(Math.max(...setups.map((s) => s.ranks.shinyCharm)), bag.includes('lure')),
     dexLog: createDexLog(),
     // Only a lucky roll is news: a shiny picked (or hatched) is shiny every run. Co-op players see `Player.luckyShiny`.
@@ -438,14 +455,15 @@ export type CoopLoadout = { starter: PlayableId; ranks: Ranks; shiny: boolean; n
  * view, a roster drawn ahead and the Desafio co-op do dia it plays (`game/coopBoard.ts`; the caller deals its seed,
  * difficulty and upgrades off).
  */
-export type CoopOptions = { difficulty?: Difficulty; draft?: boolean; view?: Game['view']; roster?: Roster; challenge?: DayKey; raidDay?: DayKey }
+export type CoopOptions = { difficulty?: Difficulty; draft?: boolean; view?: Game['view']; roster?: Roster; challenge?: DayKey; raidDay?: DayKey; christmas?: DayKey }
 
 /**
  * A fresh co-op run for 1 to `COOP.maxPlayers` loadouts (by slot). Every
  * client that calls it with the same seed, loadouts and options gets the same
  * game, so nothing here reads a save, the day or the clock (`COOP_LOCKS` in
  * `data/coop.ts`) — no outbreak, Noite das Bruxas, Bag or Bottle Caps, no
- * lucky first egg, no path forms, and the roster from
+ * lucky first egg, no path forms (the day of a Christmas run comes in the
+ * room's settings, like the raid's), and the roster from
  * the run's rng (or `options.roster`, drawn the same way). A seat playing a
  * legend plays it as solo's Legend mode does, and the run is a co-op Legend
  * run (`CoopState.legend`): the lifted horde and Pressure, once for the team.
@@ -456,7 +474,7 @@ export const createCoopGame = (seed: number, loadouts: readonly CoopLoadout[], o
   if (loadouts.length < 1 || loadouts.length > COOP.maxPlayers) throw new RangeError(`co-op takes 1 to ${COOP.maxPlayers} players, got ${loadouts.length}`)
   const setups: PlayerSetup[] = loadouts.map(({ starter, ranks, shiny, tms, evo }) => ({ starter, ranks, shiny, tms, evo }))
   const view = { ...(options.view ?? COOP.view) }
-  const g = createRun(view, seed, setups, options.roster, { difficulty: options.difficulty, draft: options.draft ?? true, raidDay: options.raidDay ?? null }, true)
+  const g = createRun(view, seed, setups, options.roster, { difficulty: options.difficulty, draft: options.draft ?? true, raidDay: options.raidDay ?? null, christmas: options.christmas ?? null }, true)
   g.coop!.names = loadouts.map((l) => l.name)
   g.coop!.challenge = options.challenge ?? null
   return g
@@ -991,6 +1009,10 @@ export const stepMoves = (g: Game, input: StepInput, dt: number) => {
   updateRocketKit(g, dt)
   updateKitMA(g, dt)
   updateMegaKitB(g, dt)
+  updateWinterKitB(g, dt)
+  updateWinterKitA(g, dt)
+  updateWinterKitC(g, dt)
+  updateWinterKitD(g, dt)
   updateSignatures(g, dt)
   updateShopTms(g, dt)
   updateLegendary(g)
@@ -1110,6 +1132,7 @@ export const stepTeam = (g: Game, inputs: readonly StepInput[], dt: number) => {
   if (!roomOf(g)) {
     updateProps(g, dt)
     updateMapEvents(g, dt)
+    updateChristmas(g, dt)
   }
   updateQuests(g, dt)
   updatePickups(g, dt)

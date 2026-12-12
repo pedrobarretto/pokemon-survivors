@@ -51,6 +51,9 @@ export const isCloudflare = (ip: string) => {
   return family !== 0 && cloudflare.check(ip, family === 4 ? 'ipv4' : 'ipv6')
 }
 
+/** The address that reached the proxy (`clientIp`). */
+const arrivedFrom = (realIp: string | undefined, forwarded: string | undefined) => realIp?.trim() || forwarded?.split(',').at(-1)?.trim() || 'unknown'
+
 /**
  * Who's asking, for a rate limit (friend search, donation checkouts, bug
  * reports).
@@ -69,9 +72,21 @@ export const isCloudflare = (ip: string) => {
  * and is ignored, so a forged one changes nothing: the arrival address stays.
  */
 export const clientIp = (realIp: string | undefined, forwarded: string | undefined, cfConnectingIp?: string) => {
-  const arrived = realIp?.trim() || forwarded?.split(',').at(-1)?.trim() || 'unknown'
+  const arrived = arrivedFrom(realIp, forwarded)
   const player = cfConnectingIp?.trim()
   return player && isIP(player) !== 0 && isCloudflare(arrived) ? player : arrived
+}
+
+/**
+ * The country a request comes from, two letters (`BR`), by Cloudflare's
+ * `CF-IPCountry`, believed only from Cloudflare itself as `clientIp` does
+ * with the address; null when it doesn't say (its `XX` for unknown and `T1`
+ * for Tor too), or the request didn't come through it.
+ */
+export const requestCountry = (header: (name: string) => string | undefined) => {
+  if (!isCloudflare(arrivedFrom(header('X-Real-IP'), header('X-Forwarded-For')))) return null
+  const country = header('CF-IPCountry')?.trim().toUpperCase() ?? ''
+  return /^[A-Z]{2}$/.test(country) && country !== 'XX' ? country : null
 }
 
 /** `clientIp` from a request's headers. */

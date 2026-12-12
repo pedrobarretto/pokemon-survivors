@@ -1,7 +1,8 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { RULES_VERSION } from '../../src/game/replay'
-import { FROZEN_RULES, FROZEN_URL, isSim } from './sims'
+import { NO_RANKS } from '../../src/game/meta'
+import { RULES_VERSION, startRecording, type ReplayStart } from '../../src/game/replay'
+import { FROZEN_RULES, FROZEN_URL, isSim, judge } from './sims'
 
 /**
  * The guard for a missed `npm run rules:freeze`: the API must ship the
@@ -19,5 +20,34 @@ describe('the frozen simulator', () => {
   it('plays by the rules its name says', async () => {
     const mod: unknown = await import(FROZEN_URL.href)
     expect(isSim(mod, FROZEN_RULES), FIX).toBe(true)
+  })
+})
+
+/** Natal 2026: a Christmas run is a run input the API holds to the day the run started (`christmasFits`). */
+describe('a Christmas run judged', () => {
+  const start: ReplayStart = { seed: 3, starter: 'squirtle', difficulty: 'normal', ranks: NO_RANKS, shiny: false, luckyEgg: false, outbreak: null, halloween: false, christmas: '2026-12-24', bag: [], view: { w: 480, h: 270 } }
+  const replay: unknown = JSON.parse(JSON.stringify(startRecording(start).replay))
+  const judgedAt = async (iso: string) => (await judge({ id: 'x', replay, rules: RULES_VERSION, startedAt: Date.parse(iso) })).judged
+
+  it('is refused outside its day and outside the event', async () => {
+    expect(await judgedAt('2026-12-10T15:00:00Z')).toEqual({ kind: 'unfit', why: 'christmas' })
+    expect(await judgedAt('2026-12-20T15:00:00Z')).toEqual({ kind: 'unfit', why: 'christmas' })
+    expect(await judgedAt('2027-01-02T15:00:00Z')).toEqual({ kind: 'unfit', why: 'christmas' })
+    expect(await judgedAt('2026-07-01T15:00:00Z')).toEqual({ kind: 'unfit', why: 'christmas' })
+  })
+
+  it('is played again on its day (or right after midnight), ending with the presents it collected', async () => {
+    for (const at of ['2026-12-24T15:00:00Z', '2026-12-25T04:00:00Z']) {
+      const judged = await judgedAt(at)
+      expect(judged.kind).toBe('played')
+      if (judged.kind === 'played') expect(judged.result.presents).toBe(0)
+    }
+  })
+
+  it('leaves any other run as it was judged before', async () => {
+    const { christmas: _day, ...plain } = start
+    const judged = (await judge({ id: 'y', replay: JSON.parse(JSON.stringify(startRecording(plain).replay)), rules: RULES_VERSION, startedAt: Date.parse('2026-12-24T15:00:00Z') })).judged
+    expect(judged.kind).toBe('played')
+    if (judged.kind === 'played') expect('presents' in judged.result).toBe(false)
   })
 })

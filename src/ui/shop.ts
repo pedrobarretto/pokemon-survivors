@@ -55,12 +55,16 @@ import { portraitUrl } from '../render/sprites'
 import { styleThumb } from '../render/card'
 import { frameIcon, wallpaperUrl } from '../render/cosmetics'
 import { PLAZA_PROPS } from '../render/plaza'
-import { CARAVAN, LOYALTY, STALLS, type StallGoodId } from '../data/visitors'
+import { CARAVAN, LOYALTY, STALLS, type StallGoodId, type StallId } from '../data/visitors'
 import { buyFromCaravan, caravanBlock, caravanPrice, caravanStock, goldCapFits, haggle, haggled, isoWeek, listPrice, type CaravanBlock, type CaravanKey } from '../game/caravan'
 import { isGiftReward, milestoneState, nextMilestone, reachedNow, type Milestone } from '../game/loyalty'
 import { buyFromStall, stallBlock, stallGood, stallGoods, type StallBlock } from '../game/stalls'
 import { candiesLeft } from '../game/halloween'
 import { caravanDay, caravanOpen, meowthSpeaker, stallDay, stallSelling, stallSpeaker } from './visitors'
+import { christmasCardsOn } from '../game/christmasShop'
+import { economyWords } from '../i18n/natal/economy'
+import { presentWallet } from './natalEconomy'
+import { natalFurnitureStock, natalGoodCard, natalStallHello, natalStallIntro, natalStallThanks, natalVitrineCards, presentFunds, setPresentPrice } from './natalShop'
 import { dialogue, type Dialogue, type DialogueLine } from './dialogue'
 import { h, later, setText } from './dom'
 import { festivalIcon } from './festival'
@@ -100,6 +104,7 @@ const speakerOf = (keeper: Keeper) =>
 /** A thanks after a purchase from `keeper`, a different one each time (`n`: purchases so far this visit). */
 const thanksFrom = (keeper: Keeper, n: number): DialogueLine => {
   if (keeper === 'green' || keeper === 'purple') return thanks(n, keeper === 'purple')
+  if (keeper === 'stall' && stallSelling() === 'christmas') return natalStallThanks(n)
   const lines = keeper === 'meowth' ? t().plaza.meowth.thanks : t().plaza.duskull.thanks
   return { text: lines[n % lines.length]!, emotion: n % 2 ? 'Joyous' : 'Happy' }
 }
@@ -152,6 +157,10 @@ const badge = (kind: BadgeKind, text: string) => h('b', { class: `shop-badge ${k
 
 /** Sets a card's badges, dropping the falsy ones. */
 const setBadges = (el: HTMLElement, list: readonly (HTMLElement | false | null)[]) => el.replaceChildren(...list.filter((b): b is HTMLElement => b instanceof HTMLElement))
+
+/** A shelf's card and the pieces that build one, for the shelves written apart (Natal's, `ui/natalShop.ts`). */
+export type ShopCard = Card
+export const shopKit = { shell, badge, setBadges, img }
 
 /** The day after `day` the Vitrine shows `key` to `level` from `from` on ("Volta no sábado"), as words; today's says so. */
 const whenBack = (key: VitrineKey, from: string, level: ShopLevel) => {
@@ -967,42 +976,47 @@ const eggOdds = (egg: EggTier, save: Save) => {
 const stallBlockText = (block: StallBlock | null) => (block === null || block === 'poor' ? null : t().shop.stall.blocks[block])
 
 /**
- * One of a stall's goods: an egg only it sells, for ₽ or for candies, with the
- * odds of each family that can come out (for this save, as `hatchEgg` draws
- * them). No stock: it sells while the incubator has room.
+ * One of a stall's eggs: an egg only it sells, for ₽, for candies (Duskull's)
+ * or for presents (Delibird's), with the odds of each family that can come
+ * out (for this save, as `hatchEgg` draws them). No stock: it sells while the
+ * incubator has room.
  */
-const stallCard = (good: StallGoodId): Card => {
+const stallEggCard = (good: StallGoodId, egg: EggTier): Card => {
   const s = t().shop.stall
-  const { egg, price: cost, pay } = stallGood(good)
+  const { price: cost, pay, stall } = stallGood(good)
+  const natal = stall === 'christmas'
   const name = t().eggs.tiers[egg]
   const picture = () => img(eggIcon(egg), 'shop-egg')
   const { el, badges, sub, price } = shell(picture(), name)
   const day = stallDay()
   const odds = (save: Save) => hatchOdds(egg, save.hatched)
-  const cost$ = pay === 'candies' ? t().halloween.at(formatNumber(cost)) : formatPokeDollars(cost)
+  const cost$ = pay === 'candies' ? t().halloween.at(formatNumber(cost)) : pay === 'presents' ? economyWords().presents(formatNumber(cost)) : formatPokeDollars(cost)
+  const poor = pay === 'presents' ? economyWords().stall.blocks.poor : null
   return {
     el,
     refresh: (save) => {
       const block = stallBlock(save, good, day)
       setBadges(badges, [badge('exclusive', t().shop.badges.exclusive)])
       setText(sub, s.hatched(odds(save).filter(([id]) => save.hatched[id]).length, odds(save).length))
-      setText(price, stallBlockText(block) ?? cost$)
+      if (pay === 'presents') setPresentPrice(price, cost, stallBlockText(block))
+      else setText(price, stallBlockText(block) ?? cost$)
       el.classList.toggle('sold', block === 'full')
       el.classList.toggle('poor', block === 'poor')
     },
     describe: (save) => {
+      const block = stallBlock(save, good, day)
       return {
         icon: picture(),
         title: name,
         // The odds first: on a phone the strip shows a few lines before it scrolls.
         text: [
           eggOdds(egg, save),
-          s.egg(formatNumber(EGG_TIERS[egg].steps)),
+          natal ? economyWords().stall.egg(formatNumber(EGG_TIERS[egg].steps)) : s.egg(formatNumber(EGG_TIERS[egg].steps)),
           s.duplicate(formatPokeDollars(EGG_TIERS[egg].refund)),
-          pay === 'candies' ? s.candies(formatNumber(candiesLeft(save.halloween))) : s.stock,
+          pay === 'candies' ? s.candies(formatNumber(candiesLeft(save.halloween))) : pay === 'presents' ? presentFunds(save) : natal ? economyWords().stall.stock : s.stock,
         ].join(' '),
-        action: stallBlockText(stallBlock(save, good, day)) ?? t().mart.buy(cost$),
-        disabled: stallBlock(save, good, day) !== null,
+        action: (block === 'poor' ? poor : null) ?? stallBlockText(block) ?? t().mart.buy(cost$),
+        disabled: block !== null,
       }
     },
     act: (save) => buyFromStall(save, good, day),
@@ -1010,8 +1024,18 @@ const stallCard = (good: StallGoodId): Card => {
   }
 }
 
+/** A stall's shelf: its goods in order (an egg's card, or Natal's other goods for presents), then Natal's furniture. */
+const stallStock = (id: StallId, ctx: ShelfContext): (Card | string)[] => [
+  ...stallGoods(id).map((good) => {
+    const g = stallGood(good)
+    return 'egg' in g ? stallEggCard(good, g.egg) : natalGoodCard(good)
+  }),
+  ...(id === 'christmas' ? natalFurnitureStock(ctx) : []),
+]
+
 /** The stall keeper's hello on its shelf: one of Duskull's lines, by the day (the same all day long). */
 const stallHello = (): DialogueLine => {
+  if (stallSelling() === 'christmas') return natalStallHello()
   const lines = t().plaza.duskull.hello
   return { text: lines[dayNumber(stallDay()) % lines.length]!, emotion: 'Happy' }
 }
@@ -1130,12 +1154,14 @@ type Shelf = {
   /** The Treino's Refund button. */
   refund?: boolean
   /** Beside the ₽ in the header, the Noite das Bruxas candies left to spend (Duskull's stall takes them). */
-  candies?: boolean
+  candies?: () => boolean
+  /** Beside the ₽ in the header, Natal's presents left to spend (Delibird's stall takes them; Kecleon's Christmas cards give some). */
+  presents?: () => boolean
   hello?: () => DialogueLine
 }
 
-/** What a shelf's stock can read and do beyond the save: whose Bottle Caps the Treino shows, opening their picker, and picking the Gold Bottle Cap's Pokémon. */
-type ShelfContext = { capsFor: PlayableId; pickCaps: () => void; pickGoldCap: (buy: (id: PlayableId) => Save | null) => void }
+/** What a shelf's stock can read and do beyond the save: whose Bottle Caps the Treino shows, opening their picker, picking the Gold Bottle Cap's Pokémon, and showing the save again after a purchase the API made (`reload`). */
+type ShelfContext = { capsFor: PlayableId; pickCaps: () => void; pickGoldCap: (buy: (id: PlayableId) => Save | null) => void; reload: () => void }
 
 /** The Treino: the Bottle Caps of one Pokémon (from the Shop, Lv 3; a locked peek before) and the card to pick another, then the vitamins. */
 const trainingStock = (save: Save, ctx: ShelfContext): (Card | string)[] => [
@@ -1158,10 +1184,12 @@ const SHELVES: readonly Shelf[] = [
     stock: (save) => {
       const v = vitrineToday()
       const style = dayStyle(v, save.style)
-      return [giftCard(v), kecleonEggCard(v), travelEggCard(v), ...v.cards.map((key, i) => vitrineCard(v, key, i, style))]
+      // Natal's two cards on its days, beside the day's own and never part of its rotation.
+      return [giftCard(v), ...natalVitrineCards(v.day), kecleonEggCard(v), travelEggCard(v), ...v.cards.map((key, i) => vitrineCard(v, key, i, style))]
     },
     intro: (save) => t().shop.vitrineOf(t().plaza.dayNames[weekdayOf(vitrineToday().day)]!, t().shop.level(t().shop.levels[save.shop.level], save.shop.level)),
     countdown: true,
+    presents: () => christmasCardsOn(vitrineToday().day),
   },
   {
     id: 'caravan',
@@ -1177,13 +1205,14 @@ const SHELVES: readonly Shelf[] = [
     keeper: 'stall',
     open: () => stallSelling() !== null,
     layout: 'grid',
-    stock: () => {
+    stock: (_, ctx) => {
       const id = stallSelling()
-      return id ? stallGoods(id).map(stallCard) : []
+      return id ? stallStock(id, ctx) : []
     },
-    intro: () => t().shop.stall.intro(formatDay(STALLS[stallSelling() ?? 'halloween'].to)),
+    intro: () => (stallSelling() === 'christmas' ? natalStallIntro() : t().shop.stall.intro(formatDay(STALLS[stallSelling() ?? 'halloween'].to))),
     hello: () => stallHello(),
-    candies: true,
+    candies: () => stallSelling() === 'halloween',
+    presents: () => stallSelling() === 'christmas',
   },
   {
     id: 'bag',
@@ -1388,6 +1417,8 @@ export const shop = (
     const wallet = h('span')
     const candyCount = h('span')
     const candyWallet = h('span', { class: 'shop-wallet candies' }, img(treatIcon()), candyCount)
+    const presents = presentWallet()
+    presents.el.classList.add('shop-wallet', 'presents')
     const tabs = SHELVES.map((s) => h('button', { class: 'shop-tab', type: 'button', role: 'tab' }, sh.tabs[s.id]))
     const announced = opts.festival ? festivalAnnounced(festivalDay()) : null
     const festivalTab = h('button', { class: 'shop-tab festival-tab', type: 'button' }, img(festivalIcon(announced?.id ?? 'lanternas')), t().festival.shopButton)
@@ -1411,7 +1442,7 @@ export const shop = (
     const sheet = h(
       'section',
       { class: 'shop-sheet box', 'aria-label': sh.title },
-      h('header', { class: 'shop-head' }, back, h('h2', { class: 'shop-title' }, sh.title), candyWallet, h('span', { class: 'shop-wallet' }, img(coinIcon(0)), wallet)),
+      h('header', { class: 'shop-head' }, back, h('h2', { class: 'shop-title' }, sh.title), candyWallet, presents.el, h('span', { class: 'shop-wallet' }, img(coinIcon(0)), wallet)),
       h('nav', { class: 'shop-tabs', role: 'tablist' }, ...tabs, festivalTab, boutiqueTab),
       items,
       h('div', { class: 'shop-desc' }, descIcon, h('div', { class: 'shop-desc-body' }, descTitle, descText), h('div', { class: 'shop-desc-buttons' }, wishBtn, buy)),
@@ -1427,7 +1458,9 @@ export const shop = (
     const refresh = () => {
       setText(wallet, formatPokeDollars(save.wallet))
       setText(candyCount, formatNumber(candiesLeft(save.halloween)))
-      candyWallet.classList.toggle('hidden', !shelf.candies)
+      candyWallet.classList.toggle('hidden', shelf.candies?.() !== true)
+      presents.update()
+      presents.el.classList.toggle('hidden', shelf.presents?.() !== true)
       candyWallet.setAttribute('aria-label', t().halloween.toSpend(formatNumber(candiesLeft(save.halloween))).replaceAll('*', ''))
       setText(intro, shelf.intro(save))
       setText(clock, shelf.countdown ? sh.turnsIn(countdown()) : '')
@@ -1454,6 +1487,13 @@ export const shop = (
     }
 
     /** Fills the shelf: its cards (and headings), wired for the pointer. */
+    /** Shows the stored save again: a purchase the API made (Natal's furniture) changed it under the panel. */
+    const reload = () => {
+      if (closed) return
+      save = loadSave()
+      refresh()
+    }
+
     const build = () => {
       tabs.forEach((tab, i) => {
         const s = SHELVES[i]!
@@ -1464,7 +1504,7 @@ export const shop = (
       // A phone swipes the tabs sideways: the open shelf's comes into view (a talk may open the shop on any).
       tabs[SHELVES.indexOf(shelf)]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       items.className = `shop-items ${shelf.layout}`
-      const stock = shelf.stock(save, { capsFor, pickCaps, pickGoldCap })
+      const stock = shelf.stock(save, { capsFor, pickCaps, pickGoldCap, reload })
       cards = stock.filter((c): c is Card => typeof c !== 'string')
       items.replaceChildren(introRow, ...stock.map((c) => (typeof c === 'string' ? h('div', { class: 'shop-group' }, c) : c.el)))
       cards.forEach((c, i) => wire(c.el, i))

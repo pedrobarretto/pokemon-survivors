@@ -9,6 +9,7 @@ import { roomLink } from '../coopShell'
 import { DIFFICULTY_IDS, type Difficulty } from '../game/difficulty'
 import { dailyCoopChallenge } from '../game/coopBoard'
 import { brasiliaDay, type DayKey } from '../game/day'
+import { christmasRunToday } from './save'
 import { formatDay, t } from '../i18n'
 import { parseRoomCode, ROOM_CODE_LENGTH, MAX_PLAYERS, type Member } from '../net/protocol'
 import { arenaIcon, coopIcon, crownIcon, moveIcon, pokeballIcon } from '../render/art'
@@ -261,12 +262,16 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
 
   let nav = keyNav(input, el, escape)
 
-  /** The host's Start: a challenge room set on a day gone by (left open past midnight) plays today's, and a run room today's Tera Raid. */
+  /** The host's Start: a challenge room set on a day gone by (left open past midnight) plays today's, and a run room today's Tera Raid and, on one of Natal's days, today's Christmas run. */
   const startNow = (challenge: DayKey | null, difficulty: Difficulty) => {
     const today = brasiliaDay(new Date())
     const settings = client.state().room?.settings
     const run = settings === undefined || settings.mode !== 'versus'
-    if ((challenge && challenge !== today) || (run && settings?.raid !== today)) client.setSettings({ ...(settings ?? { difficulty }), difficulty, ...(challenge && { challenge: today }), ...(run && { raid: today }) })
+    const christmas = run ? christmasRunToday() : null
+    if ((challenge && challenge !== today) || (run && settings?.raid !== today) || (settings?.christmas ?? null) !== christmas) {
+      const { christmas: _other, ...kept } = settings ?? { difficulty }
+      client.setSettings({ ...kept, difficulty, ...(challenge && { challenge: today }), ...(run && { raid: today }), ...(christmas && { christmas }) })
+    }
     client.start()
   }
 

@@ -100,21 +100,39 @@ const everyMinute = (el: HTMLElement, paint: () => void, gone: () => void) => {
 
 /**
  * The Hoje card while `promo` runs: the speaker's face (winking now and then),
- * the promotion's name, its share and time left, and a shine across it. It
- * leaves the lobby on its own once the promotion ends.
+ * the promotion's own title for the card (`cards`: beside an event's card of
+ * the same name it says what it is), its share and time left, and a shine
+ * across it. It leaves the lobby on its own once the promotion ends.
  */
 export const campaignCard = (promo: GemPromo) => {
   const m = t().gems.promo
+  const title = h('b', {}, m.cards[promo.name])
   const line = h('small', {}, cardLine(promo))
   const el = h(
     'button',
-    { class: `arc-card lobby-day campaign campaign-${promo.name}`, type: 'button', 'aria-label': `${m.names[promo.name]}: ${t().promoCampaign.deal(formatNumber(promo.extra))} ${promoLeftText() ?? ''}` },
+    { class: `arc-card lobby-day campaign campaign-${promo.name}`, type: 'button', 'aria-label': `${m.cards[promo.name]}: ${t().promoCampaign.deal(formatNumber(promo.extra))} ${promoLeftText() ?? ''}` },
     h('span', { class: 'lobby-day-icon campaign-face' }, portrait(promo, 'card', 'campaign-face-art'), portrait(promo, 'wink', 'campaign-face-wink')),
-    h('span', { class: 'lobby-day-text' }, h('b', {}, m.names[promo.name]), line),
+    h('span', { class: 'lobby-day-text' }, title, line),
     h('em', { class: 'lobby-badge campaign-pct' }, `+${formatNumber(promo.extra)}%`),
     h('span', { class: 'campaign-shine', 'aria-hidden': 'true' }),
   )
-  everyMinute(el, () => setText(line, cardLine(promo)), () => el.remove())
+  // A title or a countdown too long for its column (a longer language) takes the badge's room: the line under it says the share too.
+  const tighten = () => {
+    if (title.scrollWidth > title.clientWidth + 1 || line.scrollWidth > line.clientWidth + 1) el.classList.add('tight')
+  }
+  const sized = new ResizeObserver(tighten)
+  sized.observe(el)
+  everyMinute(
+    el,
+    () => {
+      setText(line, cardLine(promo))
+      tighten()
+    },
+    () => {
+      sized.disconnect()
+      el.remove()
+    },
+  )
   return el
 }
 

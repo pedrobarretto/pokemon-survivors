@@ -8,6 +8,7 @@ import { stampProgress } from '../realm/stamps'
 import { iconCanvas, stampArtReady, stampCanvas, type RewardIcon, type StampLook } from '../render/stampArt'
 import { h, later } from './dom'
 import type { Screen } from './screens'
+import { natalToday } from './save'
 import './realmBook.css'
 
 /**
@@ -24,7 +25,16 @@ import './realmBook.css'
 const GROUPS = ['town', 'social', 'bases', 'games', 'events'] as const satisfies readonly StampGroup[]
 
 /** An icon for each tab. */
-const TAB_ICON: Record<StampGroup, StampId> = { town: 'firstSteps', social: 'hello', bases: 'neighbor', games: 'goneFishing', events: 'highTide' }
+const TAB_ICON: Record<StampGroup, StampId> = { town: 'firstSteps', social: 'hello', bases: 'neighbor', games: 'goneFishing', events: 'highTide', natal: 'natalTree' }
+
+/**
+ * The book's pages: the year's five and, last, an event's (Natal's): on show
+ * while its town is dressed (`open`: the opening day through the grace), and
+ * after it only to who holds one of its stamps, so nobody is left looking at
+ * a page that can't be filled until next year.
+ */
+export const bookPages = (earned: { has: (id: string) => boolean }, open: boolean): readonly StampGroup[] =>
+  open || STAMP_IDS.some((id) => STAMPS[id].group === 'natal' && earned.has(id)) ? [...GROUPS, 'natal'] : GROUPS
 
 /** Of a stamp, what's shown on the page. */
 export const stampLook = (id: StampId, earned: ReadonlySet<string>): StampLook => (earned.has(id) ? 'earned' : 'hidden' in STAMPS[id] ? 'hidden' : 'locked')
@@ -98,12 +108,14 @@ export const openRealmBook = (root: HTMLElement, input: Input, opts: RealmBookOp
 
   const earnedCount = () => earned.size
   const earnedSet = () => new Set(earned.keys())
+  const winter = natalToday() === 'open' || natalToday() === 'grace'
+  const pages = () => bookPages(earned, winter)
 
   /* ---------- The track of milestones ---------- */
 
   const renderTrack = () => {
     const n = earnedCount()
-    const total = STAMP_IDS.length
+    const total = pages().reduce((sum, g) => sum + stampsOf(g).length, 0)
     count.textContent = `${n}/${total}`
     track.replaceChildren(
       h('div', { class: 'rbook-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': n }, h('span', { style: `width:${(n / total) * 100}%` })),
@@ -131,7 +143,7 @@ export const openRealmBook = (root: HTMLElement, input: Input, opts: RealmBookOp
 
   const renderTabs = () =>
     tabs.replaceChildren(
-      ...GROUPS.map((g) => {
+      ...pages().map((g) => {
         const ids = stampsOf(g)
         const done = ids.filter((id) => earned.has(id)).length
         const name = m().groups[g]
@@ -240,7 +252,10 @@ export const openRealmBook = (root: HTMLElement, input: Input, opts: RealmBookOp
     page.scrollTop = 0
   }
 
-  const turn = (delta: number) => turnTo(GROUPS[(GROUPS.indexOf(group) + delta + GROUPS.length) % GROUPS.length]!)
+  const turn = (delta: number) => {
+    const all = pages()
+    turnTo(all[(Math.max(0, all.indexOf(group)) + delta + all.length) % all.length]!)
+  }
 
   /** How many stamps fit across the grid as drawn now (for ↑ ↓). */
   const columns = () => {

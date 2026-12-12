@@ -118,9 +118,14 @@ export const routeTo = (g: Ground, from: Point, to: Point): Point[] => {
   return route
 }
 
-/** The walk from `at` in `room` to the door that leads toward `to`; empty when there's none. */
-export const routeToward = (room: TownRoomId, to: TownRoomId, at: Point): Point[] => {
+/**
+ * The walk from `at` in `room` to the door that leads toward `to`; empty when
+ * there's none. `ground` is what the trainer walks on now: the room's own, or
+ * the screen's with what it adds (a season's decoration, the plaza's lot), so
+ * the way goes round those too.
+ */
+export const routeToward = (room: TownRoomId, to: TownRoomId, at: Point, ground: Ground = REALM_ROOMS[room]): Point[] => {
   const door = doorToward(room, to)
-  const point = door && doorPoint(REALM_ROOMS[room], door.at)
-  return point ? routeTo(REALM_ROOMS[room], at, point) : []
+  const point = door && doorPoint(ground, door.at)
+  return point ? routeTo(ground, at, point) : []
 }

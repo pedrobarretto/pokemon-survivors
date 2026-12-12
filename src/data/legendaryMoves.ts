@@ -6,6 +6,7 @@ import type { LegendaryMove3Id } from '../game/legendaryMoves3'
 import type { LegendaryMove4Id } from '../game/legendaryMoves4'
 import type { LegendaryMove5Id } from '../game/legendaryMoves5'
 import type { LegendaryMove6Id } from '../game/legendaryMoves6'
+import type { LegendaryMove7Id } from '../game/legendaryMoves7'
 import type { BiomeId } from './biomes'
 import type { LegendId } from './legends'
 import type { PokeType } from './types'
@@ -45,6 +46,8 @@ export const LEGENDARY_MOVE_OF = {
   mewtwo: 'telekinesis',
   arceus: 'judgment',
   darkrai: 'darkVoid',
+  // Glaciate is Regice's here: Ice Burn, the cold that burns (`game/legendaryMoves7.ts`).
+  kyurem: 'iceBurn',
   cresselia: 'lunarBlessing',
   terapagos: 'teraStarstorm',
   // The Ultra Beasts' (`game/ultraMoves.ts`): Blacephalon's own Mind Blown, and a move each is known by.
@@ -89,7 +92,7 @@ export const LEGENDARY_MOVE_OF = {
   thundurus: 'nastyPlot',
   landorus: 'sandsearStorm',
   enamorus: 'springtideStorm',
-} as const satisfies Record<LegendId, LegendaryMoveId | LegendaryMove2Id | UltraMoveId | PathLegendMoveId | LegendaryMove3Id | LegendaryMove4Id | LegendaryMove5Id | LegendaryMove6Id>
+} as const satisfies Record<LegendId, LegendaryMoveId | LegendaryMove2Id | UltraMoveId | PathLegendMoveId | LegendaryMove3Id | LegendaryMove4Id | LegendaryMove5Id | LegendaryMove6Id | LegendaryMove7Id>
 
 export type LegendaryId = keyof typeof LEGENDARY_MOVE_OF
 
