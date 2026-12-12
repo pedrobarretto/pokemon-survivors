@@ -674,6 +674,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'No Chalé do Delibird, o fogo da lareira agora queima só sobre a lenha: algumas chamas apareciam soltas ao lado dela e sobre as pedras.',
+            en: 'At Delibird’s Chalet, the hearth’s fire now burns only over the logs: a few flames used to show up beside them and on the stones.',
+            es: 'En el Chalet de Delibird, el fuego de la chimenea ahora arde solo sobre los leños: algunas llamas aparecían sueltas a su lado y sobre las piedras.',
+            fr: 'Au Chalet de Delibird, le feu de la cheminée brûle maintenant seulement sur les bûches : quelques flammes apparaissaient à côté et sur les pierres.',
+            zh: '在 Delibird 的小木屋裡，壁爐的火現在只會在木柴上燃燒：之前有幾簇火焰會跑到木柴旁邊和石頭上。',
+          },
+        ],
+      },
     ],
   },
   {

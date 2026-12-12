@@ -4,6 +4,7 @@ import { CHALET_FLOOR as F, type ChaletEggId } from '../data/chaletRoom'
 import type { Point } from '../data/realmMap'
 import { context2d, createCanvas, drawable, readPixels } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
+import { hearthIn } from './chaletHearth'
 import type { Piece } from './plaza'
 import { dittoBoxSprite, goldenTag, presentSprite } from './chaletPresents'
 import { detail } from './quality'
@@ -199,7 +200,7 @@ const paintGround = () => {
 
 /* ---------------- The fire ---------------- */
 
-/** Where the fire burns in the fireplace's picture (found once from its pixels: the bright oranges), room px; null until the picture is in. */
+/** Where the fire burns in the fireplace's picture (found once from its pixels, `hearthIn`: the clump of bright oranges), room px; null until the picture is in. */
 let hearth: { x: number; y: number; w: number; h: number } | null = null
 
 const hearthOf = () => {
@@ -210,33 +211,17 @@ const hearthOf = () => {
   const ctx = context2d(canvas)
   ctx.drawImage(img, 0, 0)
   const data = readPixels(ctx, 0, 0, img.width, img.height)?.data
-  let x0 = img.width
-  let x1 = -1
-  let y0 = img.height
-  let y1 = -1
-  if (data) {
-    for (let y = Math.floor(img.height / 2); y < img.height; y++) {
-      for (let x = 0; x < img.width; x++) {
-        const i = (y * img.width + x) * 4
-        if (data[i + 3]! > 200 && data[i]! > 225 && data[i + 1]! > 130 && data[i + 2]! < 110) {
-          x0 = Math.min(x0, x)
-          x1 = Math.max(x1, x)
-          y0 = Math.min(y0, y)
-          y1 = Math.max(y1, y)
-        }
-      }
-    }
-  }
+  const fire = data ? hearthIn(data, img.width, img.height) : null
   const left = F.fireplace.x - img.width / 2
   const top = F.fireplace.y - img.height
   // Without readable pixels, the middle of the lower half is where a hearth's fire burns.
-  hearth = x1 < 0 ? { x: F.fireplace.x - 12, y: F.fireplace.y - 34, w: 24, h: 18 } : { x: left + x0, y: top + y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+  hearth = fire ? { x: left + fire.x, y: top + fire.y, w: fire.w, h: fire.h } : { x: F.fireplace.x - 12, y: F.fireplace.y - 34, w: 24, h: 18 }
   return hearth
 }
 
 const FLAME = ['#fff4b0', '#ffd84a', '#ff9a30', '#f05a20']
 
-/** The fire alive over the picture's still one: tongues that lick up and sparks that rise. */
+/** The fire alive over the picture's still one: tongues that lick up and sparks that rise, all inside the hearth's box. */
 const drawFire = (ctx: Ctx, camX: number, camY: number, time: number) => {
   const at = hearthOf()
   if (!at) return
@@ -254,7 +239,7 @@ const drawFire = (ctx: Ctx, camX: number, camY: number, time: number) => {
   for (let i = 0; i < 5; i++) {
     const life = (time * 0.7 + i * 0.37) % 1
     ctx.globalAlpha = 1 - life
-    ctx.fillRect(Math.round(at.x + at.w * hash2(i, Math.floor(time * 0.7 + i * 0.37), 21) - camX), Math.round(baseY - 6 - life * (at.h + 8) - camY), 1, 1)
+    ctx.fillRect(Math.round(at.x + at.w * hash2(i, Math.floor(time * 0.7 + i * 0.37), 21) - camX), Math.round(baseY - 6 - life * at.h - camY), 1, 1)
   }
   ctx.globalAlpha = 1
 }
