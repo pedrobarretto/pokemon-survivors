@@ -922,6 +922,9 @@ const TERRAIN_SOON = 320
  */
 const TERRAIN_PRESSED = 160
 
+/** How far past the screen the biomes' terrain is kept now, and the scenery sculpted ahead under pressure: none once the budget is `tight`. */
+const terrainMargin = () => (canvasRoom.tight ? 0 : canvasRoom.pressed ? TERRAIN_PRESSED : TERRAIN_MARGIN)
+
 /**
  * Builds at most one piece of scenery not built yet, most needed first: the
  * ground about to scroll in (borders and all, from the run's biome map), the
@@ -947,7 +950,7 @@ export const warmScenery = (g: Game | null, calm: boolean, fog: FogMode) => {
     const { x, y } = g.camera
     if (warmGround(groundMapOf(g), x, y, w, h, groundLookahead())) return true
     // Under the canvas budget's pressure only the scenery about to show is sculpted ahead, not its biomes' every piece.
-    if (canvasRoom.pressed ? warmTerrainNear(g, TERRAIN_PRESSED) : biomesNear(g, localPlayer(g).biome, TERRAIN_SOON).some((b) => warmTerrain(b))) return true
+    if (canvasRoom.pressed ? warmTerrainNear(g, terrainMargin()) : biomesNear(g, localPlayer(g).biome, TERRAIN_SOON).some((b) => warmTerrain(b))) return true
     if (keep.some((b) => 'fog' in BIOMES[b].weather)) {
       if (warmFog(w, h, fog)) return true
     } else if (g.weather.id !== 'fog' && g.weather.prev !== 'fog') dropFog()
@@ -960,13 +963,13 @@ export const warmScenery = (g: Game | null, calm: boolean, fog: FogMode) => {
  * The biomes whose terrain stays sculpted: the ones within `TERRAIN_MARGIN`
  * of the screen (two or three where regions meet; under the canvas budget's
  * pressure, `canvasRoom.pressed`, only those within `TERRAIN_PRESSED`, the
- * same as are built ahead then); inside a room, the one left outside; before
+ * same as are built ahead then, and once `tight` only those on screen); inside a room, the one left outside; before
  * a run, the meadow. The rest is dropped (`keepTerrain`).
  */
 const terrainBiomes = (g: Game | null): BiomeId[] => {
   if (!g || g.versus) return [START_BIOME]
   if (roomOf(g)) return [localPlayer(g).biome]
-  return biomesNear(g, localPlayer(g).biome, canvasRoom.pressed ? TERRAIN_PRESSED : TERRAIN_MARGIN)
+  return biomesNear(g, localPlayer(g).biome, terrainMargin())
 }
 
 const TEXT_PASSES = [false, true] as const

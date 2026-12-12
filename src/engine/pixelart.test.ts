@@ -215,7 +215,7 @@ describe('heldCanvases', () => {
 
 describe('canvas budget', () => {
   afterEach(() => {
-    canvasRoom.pressed = false
+    canvasRoom.pressed = canvasRoom.tight = false
     vi.restoreAllMocks()
   })
 
@@ -327,6 +327,19 @@ describe('canvas budget', () => {
     expect(builds).toBe(2)
   })
 
+  it('turns tight when the bytes stay past their share once pressed, the art let go of and the caches trimmed', () => {
+    canvasCache<string, ReturnType<typeof canvas>>().set('ground', canvas(64, 64))
+    const held = heldCanvases()
+    // The canvases have room to spare; the bytes don't, and nothing the budget lets go of holds them.
+    holdCanvasBudget({ canvases: held.canvases * 10, bytes: held.bytes })
+    expect(canvasRoom.pressed).toBe(true)
+    expect(canvasRoom.tight).toBe(true)
+    canvasRoom.tight = false
+    holdCanvasBudget({ canvases: held.canvases, bytes: Number.MAX_SAFE_INTEGER })
+    expect(canvasRoom.pressed).toBe(true)
+    expect(canvasRoom.tight).toBe(false)
+  })
+
   it('lifts the pressure once back under the relief share, and not before it held a while', () => {
     canvasCache<string, ReturnType<typeof canvas>>().set('chunk', canvas(4, 4))
     const base = heldCanvases()
@@ -336,9 +349,11 @@ describe('canvas budget', () => {
     expect(canvasRoom.pressed).toBe(true)
     holdCanvasBudget(roomy)
     expect(canvasRoom.pressed).toBe(true)
+    canvasRoom.tight = true
     vi.spyOn(performance, 'now').mockReturnValue(now + BUDGET.hold + 1000)
     holdCanvasBudget(roomy)
     expect(canvasRoom.pressed).toBe(false)
+    expect(canvasRoom.tight).toBe(false)
   })
 })
 

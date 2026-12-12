@@ -539,9 +539,11 @@ export const BUDGET = { shed: 0.8, relief: 0.65, hold: 30_000 } as const
  * What the caches read to size themselves. `compact` (phones and iPads, `setCanvasBudget`): fewer
  * atlas pages, big shapes and silhouette pages, the ground built less far ahead and no spare
  * chunks. `pressed` (the held canvases near the budget, `holdCanvasBudget`): fewer big shapes and
- * silhouette pages again, and terrain built and kept only close to the screen.
+ * silhouette pages again, and terrain built and kept only close to the screen. `tight` (still past
+ * the bytes' shed share once pressed: the terrain where regions meet, which is most of them): the
+ * terrain kept and built ahead only for what's on screen.
  */
-export const canvasRoom = { compact: false, pressed: false }
+export const canvasRoom = { compact: false, pressed: false, tight: false }
 
 /** Whether `held` is past the budget's `shed` share (`near`), past the cap itself (`over`), and back under its `relief` share (`relieved`). */
 export const budgetVerdict = (held: CanvasBudget, budget: CanvasBudget) => ({
@@ -627,7 +629,7 @@ export const holdCanvasBudget = (cap: CanvasBudget | null = budget) => {
   budgetStats.before = held
   const verdict = budgetVerdict(held, cap)
   if (!verdict.near) {
-    if (canvasRoom.pressed && verdict.relieved && now - pressedAt > BUDGET.hold) canvasRoom.pressed = false
+    if (canvasRoom.pressed && verdict.relieved && now - pressedAt > BUDGET.hold) canvasRoom.pressed = canvasRoom.tight = false
     budgetStats.after = held
     budgetStats.ms += performance.now() - now
     return held
@@ -650,6 +652,7 @@ export const holdCanvasBudget = (cap: CanvasBudget | null = budget) => {
       dropIdleArt(-Infinity, artFrames - UNSEEN_FRAMES)
       held = heldCanvases()
     }
+    if (held.bytes > cap.bytes * BUDGET.shed) canvasRoom.tight = true
   }
   budgetStats.after = held
   budgetStats.ms += performance.now() - now
