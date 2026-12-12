@@ -47,6 +47,14 @@ export const TERA = {
   shardGap: 34,
   /** A shard waits to be touched (never pulled by the magnet) within this many px of the body. */
   touch: 9,
+  /**
+   * Seconds a player stands on a shard that would change their Tera type
+   * before it's taken (`updateShards`): longer than walking or dashing over
+   * one, short enough to be no chore. Off it, the hold drains `drain` times
+   * as fast. A shard of the type the player already has is taken on touch.
+   */
+  hold: 0.8,
+  drain: 3,
 } as const
 
 /** A raid's star rating, 3..7. 7★ raids are Stellar and Terapagos's. */

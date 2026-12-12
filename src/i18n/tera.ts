@@ -23,6 +23,11 @@ type Words = {
     shardsChoice: string
     shard: (type: string) => string
     shardFrom: (from: string, to: string) => string
+    /** The hint by a shard (`ui/shardHint.ts`): near one that would change the Tera type, standing on it, one that fell at the player's feet, one of their own type. */
+    shardNear: (type: string) => string
+    shardHold: (type: string) => string
+    shardStep: (type: string) => string
+    shardKeep: (type: string) => string
     stellarPulse: string
   }
   raid: {
@@ -65,9 +70,13 @@ export const TERA_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
       start: (name) => `${name} está se cristalizando!`,
       ended: (name) => `O cristal de ${name} se desfez.`,
       readyNews: 'O *Orbe Tera* está cheio! Botão *TERA* ou tecla *R*.',
-      shardsChoice: 'O chefe deixou dois *Fragmentos Tera*: toque em um para escolher seu tipo Tera.',
+      shardsChoice: 'O chefe deixou dois *Fragmentos Tera*: fique parado sobre um para escolher seu tipo Tera.',
       shard: (type) => `Tipo Tera: *${type}*! Encha o Orbe Tera e aperte *TERA*.`,
       shardFrom: (from, to) => `Tipo Tera: _${from}_ → *${to}*`,
+      shardNear: (type) => `*Fragmento Tera ${type}*: fique parado em cima para trocar.`,
+      shardHold: (type) => `Trocando para *Tera ${type}*: fique parado...`,
+      shardStep: (type) => `Saia de cima e volte para trocar para *Tera ${type}*.`,
+      shardKeep: (type) => `*Tera ${type}*: já é o seu tipo.`,
       stellarPulse: 'A Forma Astral brilha de novo!',
     },
     raid: {
@@ -115,9 +124,13 @@ export const TERA_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
       start: (name) => `${name} is crystallizing!`,
       ended: (name) => `${name}'s crystal fell away.`,
       readyNews: 'The *Tera Orb* is full! *TERA* button or the *R* key.',
-      shardsChoice: 'The boss left two *Tera Shards*: touch one to pick your Tera type.',
+      shardsChoice: 'The boss left two *Tera Shards*: stand on one to pick your Tera type.',
       shard: (type) => `Tera type: *${type}*! Fill the Tera Orb and press *TERA*.`,
       shardFrom: (from, to) => `Tera type: _${from}_ → *${to}*`,
+      shardNear: (type) => `*${type} Tera Shard*: stand on it to switch.`,
+      shardHold: (type) => `Switching to *Tera ${type}*: stay still...`,
+      shardStep: (type) => `Step off and back on to switch to *Tera ${type}*.`,
+      shardKeep: (type) => `*Tera ${type}*: already your type.`,
       stellarPulse: 'The Stellar Form shines anew!',
     },
     raid: {
@@ -165,9 +178,13 @@ export const TERA_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
       start: (name) => `¡${name} se está cristalizando!`,
       ended: (name) => `El cristal de ${name} se deshizo.`,
       readyNews: '¡El *Orbe Tera* está lleno! Botón *TERA* o tecla *R*.',
-      shardsChoice: 'El jefe dejó dos *Teralitos*: toca uno para elegir tu teratipo.',
+      shardsChoice: 'El jefe dejó dos *Teralitos*: quédate quieto sobre uno para elegir tu teratipo.',
       shard: (type) => `Teratipo: *${type}*. Llena el Orbe Tera y pulsa *TERA*.`,
       shardFrom: (from, to) => `Teratipo: _${from}_ → *${to}*`,
+      shardNear: (type) => `Teralito *${type}*: quédate quieto encima para cambiar.`,
+      shardHold: (type) => `Cambiando a teratipo *${type}*: no te muevas...`,
+      shardStep: (type) => `Sal y vuelve a pisarlo para cambiar a teratipo *${type}*.`,
+      shardKeep: (type) => `Teratipo *${type}*: ya es el tuyo.`,
       stellarPulse: '¡La Forma Astral brilla de nuevo!',
     },
     raid: {
@@ -215,9 +232,13 @@ export const TERA_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
       start: (name) => `${name} se cristallise !`,
       ended: (name) => `Le cristal de ${name} est tombé.`,
       readyNews: "L'*Orbe Téracristal* est plein ! Bouton *TERA* ou touche *R*.",
-      shardsChoice: 'Le boss a laissé deux *Téra-Éclats* : touchez-en un pour choisir votre type Téra.',
+      shardsChoice: "Le boss a laissé deux *Téra-Éclats* : restez immobile sur l'un d'eux pour choisir votre type Téra.",
       shard: (type) => `Type Téra : *${type}* ! Remplissez l'Orbe et appuyez sur *TERA*.`,
       shardFrom: (from, to) => `Type Téra : _${from}_ → *${to}*`,
+      shardNear: (type) => `Téra-Éclat *${type}* : restez immobile dessus pour changer.`,
+      shardHold: (type) => `Passage au type Téra *${type}* : ne bougez pas...`,
+      shardStep: (type) => `Sortez-en et revenez dessus pour passer au type Téra *${type}*.`,
+      shardKeep: (type) => `Type Téra *${type}* : c'est déjà le vôtre.`,
       stellarPulse: 'La Forme Stellaire brille à nouveau !',
     },
     raid: {
@@ -265,9 +286,13 @@ export const TERA_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
       start: (name) => `${name}正在結晶化！`,
       ended: (name) => `${name}的結晶碎落了。`,
       readyNews: '*太晶珠*已充滿！按 *TERA* 按鈕或 *R* 鍵。',
-      shardsChoice: '頭目留下了兩塊*太晶碎塊*：碰觸其中一塊來選擇你的太晶屬性。',
+      shardsChoice: '頭目留下了兩塊*太晶碎塊*：站在其中一塊上不動，來選擇你的太晶屬性。',
       shard: (type) => `太晶屬性：*${type}*！充滿太晶珠後按 *TERA*。`,
       shardFrom: (from, to) => `太晶屬性：_${from}_ → *${to}*`,
+      shardNear: (type) => `*${type}*太晶碎塊：站在上面不動即可更換。`,
+      shardHold: (type) => `正在換成太晶屬性*${type}*：請保持不動……`,
+      shardStep: (type) => `先離開再站回去，即可換成太晶屬性*${type}*。`,
+      shardKeep: (type) => `太晶屬性*${type}*：已經是你的屬性了。`,
       stellarPulse: '星晶形態再次閃耀！',
     },
     raid: {

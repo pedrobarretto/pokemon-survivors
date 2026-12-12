@@ -578,6 +578,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Fragmentos Tera', en: 'Tera Shards', es: 'Teralitos', fr: 'Téra-Éclats', zh: '太晶碎塊' },
+        notes: [
+          {
+            pt: 'Vencer um chefe de perto ou com um golpe de investida (como U-turn) não troca mais o seu tipo Tera sem querer. Para trocar, fique parado um instante sobre o fragmento: um anel enche no chão e um aviso mostra qual tipo ele dá. Se o fragmento cair embaixo de você, saia de cima e volte.',
+            en: 'Beating a boss up close or with a dashing move (like U-turn) no longer switches your Tera type by accident. To switch, stand still on the shard for a moment: a ring fills on the ground and a hint shows which type it gives. If the shard lands under you, step off and back on.',
+            es: 'Vencer a un jefe de cerca o con un movimiento de embestida (como U-turn) ya no cambia tu teratipo sin querer. Para cambiarlo, quédate quieto un momento sobre el teralito: un anillo se llena en el suelo y un aviso muestra qué tipo da. Si el teralito cae debajo de ti, sal y vuelve a pisarlo.',
+            fr: 'Vaincre un boss au corps à corps ou avec une attaque qui fonce (comme U-turn) ne change plus votre type Téra par accident. Pour en changer, restez immobile un instant sur l’éclat : un anneau se remplit au sol et un message indique le type qu’il donne. Si l’éclat tombe sous vous, sortez-en et revenez dessus.',
+            zh: '近身擊敗頭目，或用衝刺類招式（例如 U-turn）擊敗頭目時，不會再不小心換掉你的太晶屬性。想更換時，在碎塊上站著不動一下：地上的圓環會填滿，提示也會顯示它給的屬性。如果碎塊掉在你腳下，先離開再站回去。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Mini games de Natal', en: 'Christmas mini games', es: 'Minijuegos de Navidad', fr: 'Mini-jeux de Noël', zh: '聖誕小遊戲' },
         notes: [
           {
