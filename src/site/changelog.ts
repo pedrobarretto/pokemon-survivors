@@ -578,6 +578,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Passeie com seu parceiro evoluído', en: 'Walk with your evolved partner', es: 'Pasea con tu compañero evolucionado', fr: 'Promène-toi avec ton partenaire évolué', zh: '帶著進化後的夥伴散步' },
+        notes: [
+          {
+            pt: 'No Poké Realm, o novo botão Andar como (V) escolhe com qual forma do seu parceiro você passeia: a primeira ou qualquer evolução que você já jogou ou capturou. Os outros treinadores veem a mesma forma, com a sua skin e o seu shiny, e a escolha fica salva para a próxima visita.',
+            en: 'In the Poké Realm, the new Walk as button (V) picks which form of your partner you walk as: its first, or any evolution you’ve played or caught. Other trainers see the same form, with your skin and your shiny, and your pick is saved for your next visit.',
+            es: 'En el Poké Realm, el nuevo botón Pasear como (V) elige con qué forma de tu compañero paseas: la primera o cualquier evolución que ya jugaste o capturaste. Los demás entrenadores ven la misma forma, con tu skin y tu shiny, y la elección queda guardada para tu próxima visita.',
+            fr: 'Dans le Poké Realm, le nouveau bouton Se promener en (V) choisit la forme de ton partenaire : la première, ou toute évolution que tu as déjà jouée ou capturée. Les autres dresseurs voient la même forme, avec ta skin et ton chromatique, et ton choix est gardé pour ta prochaine visite.',
+            zh: '在 Poké Realm，新的「散步形態」按鈕（V）可以選擇夥伴用哪個形態散步：最初的形態，或任何你玩過或捕捉過的進化型。其他訓練家會看到同一個形態，連同你的皮膚和異色，選擇也會保存到下次造訪。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Mini games de Natal', en: 'Christmas mini games', es: 'Minijuegos de Navidad', fr: 'Mini-jeux de Noël', zh: '聖誕小遊戲' },
         notes: [
           {

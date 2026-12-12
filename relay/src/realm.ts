@@ -96,6 +96,8 @@ export type Trainer = {
   id: number
   city: CityId
   identity: RealmIdentity
+  /** The form of its partner's line it walks as (one of `identity.forms` past the first), or null for the first (`keptForm`). */
+  form: number | null
   room: RoomKey
   x: number
   y: number
@@ -132,6 +134,8 @@ export type Trainer = {
   company: number | null
   /** When its last furniture uses went out (`REALM.useBurst`). */
   used: number[]
+  /** When its last form changes went out (the talk burst limit, on its own count). */
+  formed: number[]
 }
 
 /** A party: its leader and members (avatar ids, the leader among them), all in one city. */
@@ -160,8 +164,8 @@ export type Conn = {
   city: CityId
   /** Its trainer's avatar id once seated. */
   avatar: number | null
-  /** A hello waiting on its identity (the user id), or null. */
-  waiting: { userId: string; room: RoomKey } | null
+  /** A hello waiting on its identity (the user id; the room and the form it asked for), or null. */
+  waiting: { userId: string; room: RoomKey; form: number | null } | null
   tokens: number
   refilledAt: number
   drops: number[]
@@ -239,6 +243,19 @@ const parsePiece = (v: unknown): PieceRef | null => {
   return isCatalogId(v.id) && tile(v.x) && tile(v.y) && typeof v.x === 'number' && typeof v.y === 'number' ? { id: v.id, x: v.x, y: v.y, turned: v.turned === true } : null
 }
 
+/** A form a client names: a dex number (the identity's `forms` decide whether it's one it may walk as), or null for its line's first. */
+const parseForm = (v: unknown): number | null | undefined =>
+  v === null ? null : typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 100_000 ? v : undefined
+
+/**
+ * The form a trainer may walk as of the one it asked for: one of its
+ * identity's `forms` (the API's, from its save) past the first, else null,
+ * its line's first form; an API that sends no `forms` keeps every trainer
+ * in its first.
+ */
+export const keptForm = (identity: RealmIdentity, form: number | null): number | null =>
+  form !== null && form !== identity.forms[0] && identity.forms.includes(form) ? form : null
+
 /** A co-op room code (`ROOM_CODE_LENGTH` letters and digits, uppercase). */
 const CODE = new RegExp(`^[A-Z0-9]{${REALM_LIMITS.code}}$`)
 
@@ -256,7 +273,8 @@ export const parseRealmMessage = (text: string): RealmClientMessage | null => {
     case 'hello': {
       const room = parseRoomKey(m.room)
       if (typeof m.v !== 'number' || !isCityId(m.city) || typeof m.token !== 'string' || m.token.length > REALM_LIMITS.token || room === null) return null
-      return { t: 'hello', v: m.v, city: m.city, token: m.token, room }
+      // A hello from before the forms has no `form`; a malformed one walks as the first form.
+      return { t: 'hello', v: m.v, city: m.city, token: m.token, room, form: parseForm(m.form) ?? null }
     }
     case 'move': {
       const x = coord(m.x)
@@ -268,6 +286,10 @@ export const parseRealmMessage = (text: string): RealmClientMessage | null => {
       const x = coord(m.x)
       const y = coord(m.y)
       return room === null || x === null || y === null ? null : { t: 'go', room, x, y }
+    }
+    case 'form': {
+      const form = parseForm(m.form)
+      return form === undefined ? null : { t: 'form', form }
     }
     case 'say':
       return isRealmLine(m.line) ? { t: 'say', line: m.line } : null
@@ -336,6 +358,7 @@ export const avatarOf = (t: Trainer): Avatar => ({
   handle: t.identity.handle,
   partner: t.identity.partner,
   shiny: t.identity.shiny,
+  form: t.form,
   look: t.identity.look,
   supporter: t.identity.supporter,
   stamps: t.identity.stamps,
@@ -387,7 +410,7 @@ export const hello = (state: RealmState, connId: ConnId, msg: Extract<RealmClien
   if (msg.city !== conn.city) return refuse(connId, 'city')
   if (!userId) return refuse(connId, 'signIn')
   if (cityOf(state, conn.city).trainers.size >= REALM.cityCap && !seatedIn(state, userId, conn.city)) return refuse(connId, 'full')
-  conn.waiting = { userId, room: msg.room }
+  conn.waiting = { userId, room: msg.room, form: msg.form ?? null }
   state.queued.add(userId)
   return askIdentities(state)
 }
@@ -417,7 +440,7 @@ export const identified = (state: RealmState, ask: number, res: IdentityResponse
     if (!res) out.push(...refuse(conn.id, 'busy'))
     else if (res.banned.includes(w.userId)) out.push(...refuse(conn.id, 'banned'))
     else if (!identity || identity.userId !== w.userId) out.push(...refuse(conn.id, 'profile'))
-    else out.push(...seat(state, conn, identity, w.room, now, res.friends?.[w.userId] ?? []))
+    else out.push(...seat(state, conn, identity, w.room, now, res.friends?.[w.userId] ?? [], w.form))
   }
   return [...out, ...askIdentities(state)]
 }
@@ -427,7 +450,7 @@ export const identified = (state: RealmState, ask: number, res: IdentityResponse
  * `elsewhere`), the city's cap, then the room it asked for (a town room at
  * its cap lands it in the landing instead, told `roomFull`).
  */
-const seat = (state: RealmState, conn: Conn, identity: RealmIdentity, asked: RoomKey, now: number, friends: readonly string[]): RealmEffect[] => {
+const seat = (state: RealmState, conn: Conn, identity: RealmIdentity, asked: RoomKey, now: number, friends: readonly string[], form: number | null = null): RealmEffect[] => {
   const out: RealmEffect[] = []
   for (const city of state.cities.values())
     for (const old of [...city.trainers.values()])
@@ -450,6 +473,7 @@ const seat = (state: RealmState, conn: Conn, identity: RealmIdentity, asked: Roo
     id: city.next++,
     city: city.id,
     identity,
+    form: keptForm(identity, form),
     room,
     x: at.x,
     y: at.y,
@@ -472,13 +496,14 @@ const seat = (state: RealmState, conn: Conn, identity: RealmIdentity, asked: Roo
     invitedAt: [],
     perch: null,
     used: [],
+    formed: [],
     company: null,
   }
   city.trainers.set(t.id, t)
   conn.avatar = t.id
   arrived(city, t, now)
   out.push(
-    send(conn.id, { t: 'welcome', you: t.id, room, avatars: inRoom(city, room).map(avatarOf) }),
+    send(conn.id, { t: 'welcome', you: t.id, room, avatars: inRoom(city, room).map(avatarOf), forms: identity.forms }),
     tablesFor(city, t, now),
     ...furnitureFor(city, t),
     ...toRoom(city, room, { t: 'join', avatar: avatarOf(t) }, t.id),
@@ -576,6 +601,9 @@ export const message = (state: RealmState, connId: ConnId, msg: RealmClientMessa
       if (!burst(t.said, now)) return []
       noteDeed(city.deeds, t.identity.userId, 'say', now)
       return toRoom(city, t.room, { t: 'said', id: t.id, line: msg.line })
+    case 'form':
+      t.active = now
+      return changeForm(city, t, msg.form, now)
     case 'emote':
       t.active = now
       // The cosmetic emote plays only for a look that has one.
@@ -627,6 +655,20 @@ export const message = (state: RealmState, connId: ConnId, msg: RealmClientMessa
       t.active = now
       return baseInvite(state, t, msg.handle, now)
   }
+}
+
+/**
+ * A trainer walks as another form of its line: one it may (`keptForm`) goes
+ * to the whole room, any other (or past the burst limit) only tells the
+ * sender the form it keeps, so its screen never shows one the room doesn't.
+ */
+const changeForm = (city: City, t: Trainer, asked: number | null, now: number): RealmEffect[] => {
+  const form = keptForm(t.identity, asked)
+  // The first form (null, or named) is always one it may walk as; any other only once the API listed it.
+  const allowed = form !== null || asked === null || asked === t.identity.forms[0]
+  if (!allowed || form === t.form || !burst(t.formed, now)) return [send(t.conn, { t: 'formed', id: t.id, form: t.form })]
+  t.form = form
+  return toRoom(city, t.room, { t: 'formed', id: t.id, form })
 }
 
 /** An emote's deeds: its own, and a nap if it's the sleep emote on a town bench. */

@@ -65,6 +65,16 @@ describe.skipIf(!url)('Poké Realm (Postgres)', () => {
     expect((await realm.identity(['u_ash', 'u_brock'])).friends).toEqual({ u_ash: ['misty'], u_brock: [] })
   })
 
+  it('vouches for the forms a trainer may walk as: its line’s first, then what its Pokédex caught (WAV-13)', async () => {
+    expect((await realm.identity(['u_ash'])).identities.u_ash?.forms).toEqual([7])
+    // Wartortle and Blastoise played, a Charizard beaten shiny (another line's), and a Pokédex from before any.
+    const dex = { 8: [0, 1], 9: [0, 1], 6: [1, 3] }
+    await sql`update saves set data = data || ${sql.json({ dex })} where user_id = 'u_ash'`
+    expect((await realm.identity(['u_ash'])).identities.u_ash?.forms).toEqual([7, 8, 9])
+    // An account with no save walks as its default partner's first form.
+    expect((await realm.identity(['u_misty'])).identities.u_misty).toMatchObject({ partner: 'charmander', forms: [4] })
+  })
+
   it('buys with gems through the ledger and with ₽ out of the stored save', async () => {
     const gems = await realm.buy('u_ash', { id: 'pikachuBed', pay: 'gems' }, 250)
     expect(gems).toMatchObject({ ok: true, pay: 'gems', balance: 750 })

@@ -46,6 +46,7 @@ import { NO_SHADOWS, parseShadows, type ShadowSave } from './shadow'
 import { NO_HIDEOUT, parseHideout, type HideoutSave } from './hideoutPass'
 import { parseGuideSeen } from './arenaGuideSeen'
 import { parsePromosSeen } from './promoSeen'
+import { parseRealmForms, type RealmForms } from './realmForms'
 
 /**
  * Meta progression: Poké Dollars (₽) earned across runs and the Poké Mart's
@@ -215,6 +216,8 @@ export type Save = {
   promos: readonly string[]
   /** Como jogar a Arena was shown (or skipped), so it never opens by itself before a match again (`game/arenaGuideSeen.ts`). */
   arenaGuide: boolean
+  /** The form each line walks the Poké Realm as (`game/realmForms.ts`): looks only, a form the Pokédex unlocked. */
+  realmForms: RealmForms
 }
 
 /** The branch each branching family took in its latest run that got there. */
@@ -280,6 +283,7 @@ export const EMPTY_SAVE: Save = {
   paths: NO_PATHS,
   promos: [],
   arenaGuide: false,
+  realmForms: {},
 }
 
 /** Brings any older save shape up to the current version. Add a case per schema bump. */
@@ -369,6 +373,7 @@ export const parseSaveData = (json: unknown): Save => {
     paths: parsePaths(data.paths),
     promos: parsePromosSeen(data.promos),
     arenaGuide: parseGuideSeen(data.arenaGuide),
+    realmForms: parseRealmForms(data.realmForms),
   }
 }
 

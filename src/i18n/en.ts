@@ -861,6 +861,8 @@ export const en: Messages = {
     },
     talk: 'Talk',
     emote: 'Emote',
+    /** The form the partner walks the realm as (`ui/realmForm.ts`): the button, the sheet's title and hint, and the form worn now. */
+    form: { open: 'Form', title: 'Walk as', hint: 'Pick the form your partner walks the Realm in. Every form you\'ve played or caught is here, and other trainers see the same one.', current: 'Now' },
     leave: 'Leave',
     lines: {
       hello: 'Hello!',

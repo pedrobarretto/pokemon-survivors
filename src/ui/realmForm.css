@@ -1,0 +1,71 @@
+/* "Andar como" (`ui/realmForm.ts`): the form picker over the Poké Realm, and its button among the realm's actions. */
+
+.realm-sheet-screen .realm-forms {
+  width: min(460px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.realm-form-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.realm-form-pick {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 4px;
+  border: 2px solid #283040;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.05;
+  cursor: pointer;
+}
+
+.realm-form-pick img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border-radius: 4px;
+  background: rgba(40, 48, 64, 0.08);
+}
+
+.realm-form-pick b {
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+
+.realm-form-pick small {
+  font-size: 14px;
+  color: #1c7c3c;
+}
+
+.realm-form-pick.current {
+  border-color: #38a058;
+}
+
+.realm-form-pick:hover,
+.realm-form-pick:focus-visible,
+.realm-form-pick.selected {
+  border-color: #e83838;
+  outline: none;
+}
+
+/* The button: the partner's face in the form it walks as. */
+.realm-talk.realm-form-open img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  border-radius: 6px;
+}
+
+.realm-form-open.hidden {
+  display: none;
+}

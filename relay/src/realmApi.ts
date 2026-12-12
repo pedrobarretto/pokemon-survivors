@@ -23,8 +23,15 @@ export const parseIdentity = (v: unknown): RealmIdentity | null => {
   if (typeof userId !== 'string' || typeof handle !== 'string' || handle.length === 0 || typeof partner !== 'string' || typeof shiny !== 'boolean') return null
   if (supporter !== null && supporter !== undefined && typeof supporter !== 'string') return null
   const stamps = typeof v.stamps === 'number' && Number.isSafeInteger(v.stamps) && v.stamps >= 0 ? v.stamps : 0
-  return { userId, handle, partner, shiny, look: parseWireLook(v.look) ?? {}, supporter: supporter ?? null, stamps, creator: parseCreatorLinks(v.creator) }
+  return { userId, handle, partner, shiny, forms: parseForms(v.forms), look: parseWireLook(v.look) ?? {}, supporter: supporter ?? null, stamps, creator: parseCreatorLinks(v.creator) }
 }
+
+/** Forms an identity lists at most (`MAX_FORMS` in `game/realmForms.ts`, which the relay doesn't import). */
+const FORMS_CAP = 12
+
+/** The forms an identity may walk as (dex numbers, the first form first): none from an API before them, or for a malformed list. */
+export const parseForms = (v: unknown): number[] =>
+  Array.isArray(v) && v.length <= FORMS_CAP && v.every((n) => typeof n === 'number' && Number.isInteger(n) && n > 0 && n < 100_000) ? [...new Set(v as number[])] : []
 
 /** `POST /realm/identity`'s answer, keeping only the asked accounts whose identity is well formed. */
 export const parseIdentityResponse = (v: unknown, asked: readonly string[]): IdentityResponse | null => {
@@ -110,4 +117,4 @@ export const guestUserId = (token: string): string | null => {
 }
 
 /** A guest's made-up identity on a dev relay: its id for a handle, a starter, bare. */
-export const guestIdentity = (userId: string): RealmIdentity => ({ userId, handle: userId.replace(/^guest-/, ''), partner: 'charmander', shiny: false, look: {}, supporter: null, stamps: 0, creator: null })
+export const guestIdentity = (userId: string): RealmIdentity => ({ userId, handle: userId.replace(/^guest-/, ''), partner: 'charmander', shiny: false, forms: [], look: {}, supporter: null, stamps: 0, creator: null })
