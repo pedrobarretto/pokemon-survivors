@@ -3811,6 +3811,33 @@ button {
   opacity: 0;
 }
 
+/* The Flashes hint (`ui/flashHint.ts`): a toast that opens Settings on Clarões when tapped (the one toast that takes a tap: #ui lets the rest through). */
+.flash-hint {
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.flash-hint small {
+  font-size: 0.8em;
+  text-decoration: underline;
+}
+
+.toast:has(.flash-hint) {
+  max-width: min(100%, 520px);
+  white-space: normal;
+}
+
 @keyframes toast-in {
   from {
     transform: translateY(-20px);
@@ -8170,11 +8197,13 @@ button {
   color: color-mix(in srgb, #c89000 var(--dk-lift, 100%), #fff);
 }
 
+/* A soft wash, no hold (WAV-241): its peak is `SOFT_FLASH` (render/flashes.ts), and `flashScreen` lets one in at a time. */
 .screen-flash {
   position: absolute;
   inset: 0;
   background: #fff;
-  animation: screen-flash 0.9s steps(6) forwards;
+  pointer-events: none;
+  animation: screen-flash 0.5s steps(5) forwards;
 }
 
 /* Settings → Flashes: reduced. The cry and the toast carry the moment instead. */
@@ -8183,9 +8212,8 @@ button {
 }
 
 @keyframes screen-flash {
-  0%,
-  30% {
-    opacity: 1;
+  from {
+    opacity: 0.4;
   }
   to {
     opacity: 0;

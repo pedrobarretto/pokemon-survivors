@@ -11,6 +11,7 @@ import { drawJack } from './halloweenArt'
 import { drawSnowman } from './christmasRunArt'
 import { localPlayer } from '../game/players'
 import { detail } from './quality'
+import { flashLimit, limitFlash } from './flashes'
 
 /**
  * Pixel art and drawing for item sources (props), consumables on the floor,
@@ -222,9 +223,16 @@ export const drawSleep = (ctx: Ctx, g: Game, t: number) => {
   ctx.globalAlpha = 1
 }
 
-/** Full-screen white flash (Explosion). Drawn in screen space. */
-export const drawFlash = (ctx: Ctx, g: Pick<Game, 'flash' | 'view'>) => {
-  if (g.flash <= 0) return
-  ctx.fillStyle = `rgba(255,255,255,${Math.min(1, g.flash).toFixed(2)})`
+/** The run's screen flash as drawn: how often it may rise (`limitFlash`). */
+const runFlash = flashLimit()
+
+/**
+ * Full-screen white flash (Explosion, a boss's phase, a rift's jump). Drawn in screen space,
+ * soft (`SOFT_FLASH`) and at most 3 a second (`limitFlash`); `t` is the drawing clock.
+ */
+export const drawFlash = (ctx: Ctx, g: Pick<Game, 'flash' | 'view'>, t: number) => {
+  const alpha = limitFlash(runFlash, g.flash, t)
+  if (alpha <= 0) return
+  ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`
   ctx.fillRect(0, 0, g.view.w, g.view.h)
 }

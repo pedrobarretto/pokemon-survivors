@@ -1,3 +1,4 @@
+import { softFlash } from './flashes'
 import { RAID, TERA, type RaidStars, type TeraType } from '../data/tera'
 import { blitCentered, blitRotated, canvasCache, context2d, createCanvas, fromStrings, remember, type PixelSprite } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
@@ -385,8 +386,9 @@ export const drawTeraScreen = (ctx: Ctx, g: Game) => {
   const since = sinceShatter(p)
   let alpha = 0
   let color = '#ffffff'
-  if (k >= 0.93) alpha = ((k - 0.93) / 0.07) * 0.55
-  else if (k < 0 && since < 0.1) alpha = 0.55
+  // The white beats are soft screen flashes (`softFlash`); the type's wash after them is a tint, as it was.
+  if (k >= 0.93) alpha = softFlash(((k - 0.93) / 0.07) * 0.55)
+  else if (k < 0 && since < 0.1) alpha = softFlash(0.55)
   else if (k < 0 && since < 0.7) {
     color = type === 'stellar' ? STELLAR[Math.floor(since * 20) % STELLAR.length]! : TERA_RAMPS[type][2]
     alpha = 0.34 * (1 - Math.floor(((since - 0.1) / 0.6) * 4) / 4)

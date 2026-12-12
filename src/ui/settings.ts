@@ -12,6 +12,7 @@ import { PRIORITIES } from '../game/versusKit'
 import { h, later } from './dom'
 import { DAMAGE_NUMBERS } from '../render/damageNumbers'
 import { FLASH_MODES } from '../render/flashes'
+import { takeFlashRow } from './flashHint'
 import { FOG_MODES } from '../render/weather'
 import { RUN_TOASTS } from './toastQueue'
 import { loadSettings, MIN_ATTACK_OPACITY, MINIMAP_MODES, writeSettings, type Settings } from './save'
@@ -258,6 +259,10 @@ export const openSettings = (
   let sub: Screen | null = null
   let away = false
   let tab: Tab = lastTab
+  /** The Flashes hint's tap (`ui/flashHint.ts`): open on Jogo with the Flashes row in focus. */
+  const toFlashes = takeFlashRow()
+  if (toFlashes) tab = lastTab = 'game'
+  let flashesRow: Row | null = null
 
   const sync = () => rows.forEach((r) => r.sync())
 
@@ -302,7 +307,7 @@ export const openSettings = (
           choiceRow(m.theme, 'theme', THEMES, (mode) => m.themes[mode]),
           choiceRow(m.damageNumbers, 'damageNumbers', DAMAGE_NUMBERS, (mode) => m.damageModes[mode]),
           toggle(m.screenShake, (s) => s.screenShake, (on) => ({ screenShake: on })),
-          choiceRow(m.flashes, 'flashes', FLASH_MODES, (mode) => m.flashModes[mode]),
+          (flashesRow = choiceRow(m.flashes, 'flashes', FLASH_MODES, (mode) => m.flashModes[mode])),
           choiceRow(m.fog, 'fog', FOG_MODES, (mode) => m.fogModes[mode]),
           choiceRow(m.runToasts, 'runToasts', RUN_TOASTS, (mode) => m.runToastModes[mode]),
           choiceRow(m.minimap, 'minimap', MINIMAP_MODES, (mode) => m.minimapModes[mode]),
@@ -431,8 +436,12 @@ export const openSettings = (
     later(onClose)
   }
 
-  // The first row, not the tab strip: ← → there adjust it right away.
+  // The first row, not the tab strip: ← → there adjust it right away (the Flashes hint's tap: its row).
   build(1, true)
+  if (toFlashes && flashesRow) {
+    const at = rows.indexOf(flashesRow)
+    if (at > 0) build(at, false)
+  }
   refresh = sync
   root.append(el)
   return { el, dispose }

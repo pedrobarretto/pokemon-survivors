@@ -272,6 +272,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Clarões mais suaves', en: 'Softer flashes', es: 'Destellos más suaves', fr: 'Des flashs plus doux', zh: '閃光更柔和' },
+        notes: [
+          {
+            pt: 'Os clarões de tela cheia (Alfa ou chefe furioso, fendas, Tera, Mega, evolução, ovos chocando) ficaram bem mais fracos e curtos, e nunca piscam mais de 3 vezes por segundo. Na primeira vez que um aparecer, um aviso mostra onde tirar de vez: Ajustes → Jogo → Clarões: Reduzidos. Quem já usa Reduzidos não vê diferença.',
+            en: 'Full-screen flashes (an enraged Alpha or boss, rifts, Tera, Mega, evolving, hatching eggs) are now much dimmer and shorter, and never flash more than 3 times a second. The first time one shows, a tip tells you where to turn them off: Settings → Game → Flashes: Reduced. If you already use Reduced, nothing changes.',
+            es: 'Los destellos de pantalla completa (Alfa o jefe furioso, grietas, Tera, Mega, evolución, huevos eclosionando) ahora son mucho más suaves y cortos, y nunca parpadean más de 3 veces por segundo. La primera vez que aparece uno, un aviso te muestra dónde quitarlos: Ajustes → Juego → Destellos: Reducidos. Si ya usas Reducidos, nada cambia.',
+            fr: 'Les flashs plein écran (Alpha ou boss enragé, failles, Téra, Méga, évolution, éclosion) sont désormais bien plus doux et plus courts, et ne clignotent jamais plus de 3 fois par seconde. La première fois qu’un flash apparaît, un message indique où les couper : Réglages → Jeu → Flashs : Réduits. Si tu utilises déjà Réduits, rien ne change.',
+            zh: '全螢幕閃光（暴怒的頭目或首領、裂縫、太晶化、超級進化、進化、孵蛋）現在弱很多、也更短，每秒閃爍絕不超過 3 次。第一次出現閃光時，會有提示告訴你在哪裡關掉：設定 → 遊戲 → 閃光：減少。已經使用「減少」的玩家不會有任何改變。',
+          },
+        ],
+      },
+      {
         title: { pt: 'O jogo vestido de Natal', en: 'The game dressed for Christmas', es: 'El juego vestido de Navidad', fr: 'Le jeu aux couleurs de Noël', zh: '遊戲換上聖誕裝' },
         notes: [
           {

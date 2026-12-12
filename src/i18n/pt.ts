@@ -1511,6 +1511,12 @@ export const pt = {
     inheritedHeal: (pct: number) => `+ cura ${pct}% do dano`,
   },
 
+  /** The one-time hint after the first screen flash a player sees (`ui/flashHint.ts`): where Flashes Reduced is; the second line asks for the tap (touch) or the click that opens it. */
+  flashHint: {
+    line: 'Clarões fortes demais? Em *Ajustes → Jogo*, deixe *Clarões* em *Reduzidos*.',
+    tapTouch: 'Toque aqui para abrir.',
+    tapClick: 'Clique aqui para abrir.',
+  },
   settings: {
     title: 'AJUSTES',
     music: 'Música',
