@@ -22,7 +22,7 @@ import { SAVE_VERSION, totalSpent, UPGRADE_IDS, type Ranks, type Save, type Upgr
 import { mergeMissions } from './missions'
 import { mergeRibbons } from './ribbons'
 import { mergeFinds, mergeResearch } from './seasonOneUnlocks'
-import { mergePaths } from './legendPaths'
+import { cosmogAhead, mergePaths } from './legendPaths'
 import { mergeShinyStarters } from './shinyStarters'
 import { mergeShinyPicks } from './shinyPicks'
 import { mergeCompanions } from './supporters'
@@ -240,7 +240,7 @@ export const behind = (save: Save, stored: Save) => {
     missing(p.trials, q.trials) ||
     missing(p.cosmog.research, q.cosmog.research) ||
     missing(p.cosmog.raised, q.cosmog.raised) ||
-    (p.cosmog.raised.length === q.cosmog.raised.length && p.cosmog.runs < q.cosmog.runs) ||
+    cosmogAhead(q.cosmog, p.cosmog) ||
     collectionBehind(save, stored)
   )
 }

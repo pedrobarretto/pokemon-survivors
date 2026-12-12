@@ -7,7 +7,7 @@ import { LEGENDS } from '../data/legends'
 import { OWN_WAY_SHINIES, type OwnWayShiny } from '../data/ownWayShinies'
 import { MOVES } from '../game/moves'
 import { isCaptured } from '../game/capture'
-import { cosmogHere, cosmogLean, cosmogStage, cosmogSure, cubePieces, KUBFU_FLOOR, kubfuHunt, kubfuJoined, styleOf, sunHour, trialOpen } from '../game/legendPaths'
+import { cosmogHere, cosmogLean, cosmogStage, cosmogSure, cubePieces, type CosmogLegend, type CosmogNews, KUBFU_FLOOR, kubfuHunt, kubfuJoined, styleOf, sunHour, trialOpen } from '../game/legendPaths'
 import type { Save } from '../game/meta'
 import { formatNumber, t } from '../i18n'
 import { closeIcon } from '../render/art'
@@ -159,6 +159,35 @@ const cosmogBody = (save: Save) => {
     ...raised,
   ]
 }
+
+/** A run's end for a Cosmog growing: the portrait to show and its line (`cosmogRunNote`). */
+export type CosmogNote = { dex: number; text: string }
+
+/**
+ * A run's end for a Cosmog growing (`grew`: it turned into its legend, `cosmogGrew`; else `news`, `cosmogNews`):
+ * whether the run counted, the runs left to its legend and the Sun's and the Moon's runs so far, or what it grew
+ * into; null when there's nothing to tell (WAV-269).
+ */
+export const cosmogRunNote = (grew: { legend: CosmogLegend; outcome: 'new' | 'shiny' | 'again' } | null, news: CosmogNews | null): CosmogNote | null => {
+  const m = t().paths.cosmog
+  if (grew) {
+    const name = LEGENDS[grew.legend].name
+    const text = grew.outcome === 'new' ? m.evolved(name) : grew.outcome === 'shiny' ? t().quests.hunt.shinyGift(name) : t().quests.hunt.again(name)
+    return { dex: LEGENDS[grew.legend].line[0].dex, text }
+  }
+  if (!news) return null
+  const name = news.stage === 'cosmoem' ? 'Cosmoem' : 'Cosmog'
+  const dex = COSMOG_DEX[news.stage]
+  if (news.kind === 'short') return { dex, text: `*${name}*: ${m.short(Math.round(COSMOG.minRun / 60))}` }
+  const head = news.kind === 'cosmoem' ? '*Cosmog* → *Cosmoem*!' : `*${name}* +1`
+  return { dex, text: `${head} · ${m.left(COSMOG.evolve - news.runs)} · ☀${news.sun} ☾${news.moon}` }
+}
+
+/** The note as a chip of the results' news line. */
+export const cosmogChip = (note: CosmogNote) => h('span', { class: 'news-chip cosmog-chip' }, h('img', { src: portraitUrl(note.dex), alt: '' }), h('span', {}, rich(note.text)))
+
+/** The note as a toast (a run quit from the pause menu, whose results never show). */
+export const cosmogToastContent = (note: CosmogNote) => h('span', { class: 'item-toast' }, h('img', { src: portraitUrl(note.dex), alt: '' }), h('span', {}, rich(note.text)))
 
 const trialGoal = (def: TrialDef) => {
   const g = t().paths.tower.goal

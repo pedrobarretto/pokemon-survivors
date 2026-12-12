@@ -4,7 +4,8 @@ import { buyUpgrade, EMPTY_SAVE, NO_RANKS, parseSaveData, refundAll, upgradePric
 import { keepGiven } from './gifts'
 import { bagCount } from './bag'
 import { buyFromVitrine, buyKecleonEgg, buyStyle, claimGift, investInShop, vitrineCards, vitrineOf } from './shop'
-import { NO_PATHS } from './legendPaths'
+import { NO_PATHS, recordCosmog } from './legendPaths'
+import { COSMOG } from '../data/legendPaths'
 import { applyPush, behind, mergeSaves, pushBuild, takesRevision, type Stored } from './sync'
 import { buyQuick, buySlot, useQuick } from './incubator'
 import { hatchEgg } from './eggs'
@@ -268,6 +269,22 @@ describe('applyPush', () => {
     expect(behind(save({ paths: { ...NO_PATHS, cosmog: { ...NO_PATHS.cosmog, runs: 5 } } }), raising)).toBe(true)
     expect(behind(grown, raising)).toBe(false)
     expect(behind(raising, grown)).toBe(true)
+  })
+
+  it('keeps a Cosmog that grew into a legend already raised starting over, never back at its old count (WAV-269)', () => {
+    // Both legends raised, their shinies still to come: the third Cosmog, a run short of growing.
+    const almost = { ...NO_PATHS.cosmog, research: [...COSMOG.research], runs: COSMOG.evolve - 1, sun: 12, moon: 11, raised: ['solgaleo', 'lunala'] as const, evolved: 2 }
+    const stored: Stored = { save: save({ paths: { ...NO_PATHS, cosmog: almost } }), revision: 7, build: null }
+    // Its 24th run brings nothing new (the shiny's roll missed): a new Cosmog starts over.
+    const grown = recordCosmog(almost, { time: 600, victory: false, rift: false }, 21, true, 0.9)
+    expect([grown.runs, grown.raised, grown.shiny]).toEqual([0, ['solgaleo', 'lunala'], []])
+    const pushed = save({ paths: { ...NO_PATHS, cosmog: grown } })
+    expect(behind(pushed, stored.save)).toBe(false)
+    expect(applyPush(stored, { save: pushed, base: 7, build: null }).save.paths.cosmog.runs).toBe(0)
+    // Even when the push merges (another device pushed in between), the new Cosmog wins over the old count.
+    expect(applyPush({ ...stored, revision: 8 }, { save: pushed, base: 7, build: null }).save.paths.cosmog.runs).toBe(0)
+    // A save stored before the count of Cosmogs grown existed reads the fewest it can have been.
+    expect(parseSaveData(JSON.parse(JSON.stringify({ ...stored.save, paths: { ...stored.save.paths, cosmog: { ...almost, evolved: undefined } } }))).paths.cosmog.evolved).toBe(2)
   })
 })
 

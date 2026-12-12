@@ -97,6 +97,11 @@ export type PathWords = {
       /** A run's end: Cosmog grew, or turned into its legend. */
       grew: string
       evolved: (name: string) => string
+      /** The runs left to the legend: in full (a run's results), and short (the lobby's card, beside the Sun's and the Moon's). */
+      left: (n: number) => string
+      leftShort: (n: number) => string
+      /** A run's end, a Cosmog growing: this run was under `minutes` and didn't count. */
+      short: (minutes: number) => string
       /** The gift's evolution scene (`ui/cosmogEvolve.ts`): while it glows, once it's done, and where the legend waits. */
       evolving: string
       became: (name: string) => string
@@ -297,6 +302,9 @@ const pt: PathWords = {
       raised: (names: string) => `Já criou: ${names}.`,
       grew: 'O *Cosmog* virou *Cosmoem*!',
       evolved: (name: string) => `O seu Cosmoem evoluiu em *${name}*! Abra o Presente.`,
+      left: (n: number) => (n === 1 ? 'Falta 1 partida' : `Faltam ${n} partidas`),
+      leftShort: (n: number) => (n === 1 ? 'Falta 1' : `Faltam ${n}`),
+      short: (minutes: number) => `não contou (menos de ${minutes} min)`,
       evolving: 'Hã? O *Cosmoem* está evoluindo!',
       became: (name: string) => `O *Cosmoem* evoluiu em *${name}*!`,
       becameNote: 'Ele espera por você no modo Lenda.',
@@ -509,6 +517,9 @@ const en: PathWords = {
       raised: (names: string) => `Raised so far: ${names}.`,
       grew: '*Cosmog* became *Cosmoem*!',
       evolved: (name: string) => `Your Cosmoem evolved into *${name}*! Open the Gift.`,
+      left: (n: number) => (n === 1 ? '1 run left' : `${n} runs left`),
+      leftShort: (n: number) => `${n} left`,
+      short: (minutes: number) => `didn’t count (under ${minutes} min)`,
       evolving: 'What? *Cosmoem* is evolving!',
       became: (name: string) => `*Cosmoem* evolved into *${name}*!`,
       becameNote: 'It’s waiting for you in Legend mode.',
@@ -721,6 +732,9 @@ const es: PathWords = {
       raised: (names: string) => `Ya criaste: ${names}.`,
       grew: '¡*Cosmog* se volvió *Cosmoem*!',
       evolved: (name: string) => `¡Tu Cosmoem evolucionó a *${name}*! Abre el Regalo.`,
+      left: (n: number) => (n === 1 ? 'Falta 1 partida' : `Faltan ${n} partidas`),
+      leftShort: (n: number) => (n === 1 ? 'Falta 1' : `Faltan ${n}`),
+      short: (minutes: number) => `no contó (menos de ${minutes} min)`,
       evolving: '¿Qué? ¡*Cosmoem* está evolucionando!',
       became: (name: string) => `¡*Cosmoem* evolucionó a *${name}*!`,
       becameNote: 'Te espera en el modo Leyenda.',
@@ -933,6 +947,9 @@ const fr: PathWords = {
       raised: (names: string) => `Déjà élevés : ${names}.`,
       grew: '*Cosmog* est devenu *Cosmoem* !',
       evolved: (name: string) => `Votre Cosmoem a évolué en *${name}* ! Ouvrez le Cadeau.`,
+      left: (n: number) => (n === 1 ? 'Encore 1 partie' : `Encore ${n} parties`),
+      leftShort: (n: number) => `Encore ${n}`,
+      short: (minutes: number) => `n’a pas compté (moins de ${minutes} min)`,
       evolving: 'Quoi ? *Cosmoem* évolue !',
       became: (name: string) => `*Cosmoem* a évolué en *${name}* !`,
       becameNote: 'Il vous attend dans le mode Légende.',
@@ -1145,6 +1162,9 @@ const zh: PathWords = {
       raised: (names: string) => `已經養大：${names}。`,
       grew: '*Cosmog* 變成了 *Cosmoem*！',
       evolved: (name: string) => `你的Cosmoem進化成了 *${name}*！打開禮物吧。`,
+      left: (n: number) => `還差 ${n} 場`,
+      leftShort: (n: number) => `還差 ${n}`,
+      short: (minutes: number) => `這場不算（不到 ${minutes} 分鐘）`,
       evolving: '咦？*Cosmoem* 正在進化！',
       became: (name: string) => `*Cosmoem* 進化成了 *${name}*！`,
       becameNote: '牠在傳說模式等著你。',

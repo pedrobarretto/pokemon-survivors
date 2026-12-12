@@ -677,3 +677,10 @@
     font-size: 14px;
   }
 }
+
+/* A run's end for a Cosmog growing (`cosmogChip`): its portrait and a line that may wrap on a phone. */
+.news-chip.cosmog-chip {
+  max-width: 100%;
+  line-height: 1.1;
+  text-align: left;
+}

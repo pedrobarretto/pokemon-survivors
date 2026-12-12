@@ -656,6 +656,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Cosmog e Cosmoem', en: 'Cosmog and Cosmoem', es: 'Cosmog y Cosmoem', fr: 'Cosmog et Cosmoem', zh: 'Cosmog 與 Cosmoem' },
+        notes: [
+          {
+            pt: 'Com a conta conectada, o Cosmoem que virava um lendário que você já tinha voltava para a contagem antiga e não saía mais de Cosmoem. Agora ele recomeça como um Cosmog novo, e quem ficou preso evolui na próxima partida de 5 minutos ou mais.',
+            en: 'With an account signed in, a Cosmoem that grew into a legend you already had went back to its old count and never left Cosmoem. Now a new Cosmog starts over, and if yours got stuck, it evolves on your next run of 5 minutes or more.',
+            es: 'Con la cuenta conectada, el Cosmoem que se volvía un legendario que ya tenías regresaba al conteo anterior y nunca dejaba de ser Cosmoem. Ahora empieza de nuevo como un Cosmog nuevo, y si el tuyo se quedó atascado, evoluciona en tu próxima partida de 5 minutos o más.',
+            fr: 'Avec un compte connecté, un Cosmoem qui devenait un légendaire déjà obtenu revenait à son ancien compte et restait Cosmoem pour toujours. Désormais, un nouveau Cosmog repart de zéro, et si le tien était bloqué, il évolue à ta prochaine partie de 5 minutes ou plus.',
+            zh: '登入帳號時，進化成你已擁有的傳說寶可夢的 Cosmoem 會回到舊的場數，一直停在 Cosmoem。現在會由新的 Cosmog 從頭開始；如果你的卡住了，下一場 5 分鐘以上的對局就會進化。',
+          },
+          {
+            pt: 'No fim de cada partida, o jogo diz se ela contou para o Cosmog, quantas partidas faltam e quantas foram de dia e de noite. O card do lobby também mostra quanto falta.',
+            en: 'At the end of every run, the game tells you whether it counted for Cosmog, how many runs are left and how many were by day and by night. The lobby’s card shows what’s left too.',
+            es: 'Al final de cada partida, el juego te dice si contó para Cosmog, cuántas partidas faltan y cuántas fueron de día y de noche. La tarjeta del lobby también muestra cuánto falta.',
+            fr: 'À la fin de chaque partie, le jeu te dit si elle a compté pour Cosmog, combien de parties il reste et combien ont eu lieu de jour et de nuit. La carte du lobby montre aussi ce qu’il reste.',
+            zh: '每場對局結束時，遊戲會告訴你這場有沒有算進 Cosmog、還差幾場，以及白天和晚上各打了幾場。大廳的卡片也會顯示還差多少。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Apoiadores', en: 'Supporters', es: 'Patrocinadores', fr: 'Soutiens', zh: '贊助者' },
         notes: [
           {
