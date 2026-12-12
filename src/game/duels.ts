@@ -85,27 +85,40 @@ const notify = (g: Game, d: DuelState, moment: DuelMoment) => g.events.push({ ki
 /** The test of `sword`'s duel. */
 export const duelTest = (sword: SwordId): DuelTest => SWORD_DUELS[sword].test
 
-/** Whether a wave boss is due within `s` seconds: a duel never starts that close to one. */
-const bossSoon = (g: Game, s: number) => {
+/**
+ * Seconds until the next boss comes onto the open map: the next wave boss,
+ * a Christmas run's next surprise boss (`updateWinterBosses`; one due and
+ * held counts as now) or the endless mode's Arceus. Infinity with none.
+ */
+const bossIn = (g: Game) => {
+  let at = Infinity
   for (let i = g.nextEvent; i < EVENTS.length; i++) {
     const e = EVENTS[i]!
-    if (e.at - g.time > s) return false
-    if (e.kind === 'boss') return true
+    if (e.kind !== 'boss') continue
+    at = e.at
+    break
   }
-  return false
+  const surprise = g.christmas?.blizzard.surprises[0]
+  if (surprise !== undefined) at = Math.min(at, surprise.at)
+  if (g.endless !== null && g.endless.reaperId === null) at = Math.min(at, g.endless.reaperAt)
+  return at - g.time
 }
+
+/** How long a duel can still wait to start: its whole test, and `DUEL.clear` s more, must end before the next boss comes. */
+const startsWithin = (g: Game, test: DuelTest) => bossIn(g) - test.time - DUEL.clear
 
 /** A duel may be offered or start: the open map, no boss or legendary scene, no other legend moment under way (a rift on its way, a Tera den, a roamer, the temple waking). */
 const calm = (g: Game) => roomOf(g) === null && g.bossId === null && g.legendScene === null && !momentBusy(g, 'duel')
 
-const show = (g: Game, d: DuelState) => {
+/** The Sword shows up ahead of the player and waits, never past the moment its duel could still start (`startsWithin`). */
+const show = (g: Game, d: DuelState, within: number) => {
   const p = g.player
   const ahead = DUEL.distance[0] + (DUEL.distance[1] - DUEL.distance[0]) / 2
   const spot = clearSpot(g, { x: p.x + p.facing.x * ahead, y: p.y + p.facing.y * ahead }, 30)
   d.x = dm.round(spot.x)
   d.y = dm.round(spot.y)
   d.stage = 'waiting'
-  d.left = DUEL.wait
+  d.left = Math.min(DUEL.wait, within)
   d.stand = 0
   burst(g, d.x, d.y - 16, { colors: ['#ffffff', '#f8e070', '#c8d8f0'], count: 30, speed: 110, ttl: 0.6 })
   notify(g, d, 'waiting')
@@ -222,15 +235,18 @@ export const updateDuel = (g: Game, dt: number) => {
   if (d.stage === 'hidden') {
     const fits = (SWORD_DUELS[d.sword].biomes as readonly string[]).includes(g.player.biome)
     d.dwell = g.time >= DUEL.from && fits && calm(g) ? d.dwell + dt : 0
-    if (d.dwell >= DUEL.dwell && !bossSoon(g, test.time + 15)) show(g, d)
+    if (d.dwell < DUEL.dwell) return
+    const within = startsWithin(g, test)
+    if (within >= DUEL.least) show(g, d, within)
     return
   }
   if (d.stage === 'waiting') {
-    d.left -= dt
+    // While it waits, its duel can start: it leaves once a boss is too close for the test.
+    d.left = Math.min(d.left - dt, startsWithin(g, test))
     const p = g.player
     const inside = standing(g, p) && dm.sq(p.x - d.x) + dm.sq(p.y - d.y) < DUEL.circle * DUEL.circle
     d.stand = inside ? d.stand + dt : Math.max(0, d.stand - dt * 0.5)
-    if (d.stand >= DUEL.stand && calm(g) && !bossSoon(g, test.time + 8)) return begin(g, d)
+    if (d.stand >= DUEL.stand && d.left > 0 && calm(g)) return begin(g, d)
     if (d.left > 0) return
     d.stage = 'done'
     burst(g, d.x, d.y - 16, { colors: ['#ffffff', '#c8d8f0'], count: 24, speed: 100, ttl: 0.5 })

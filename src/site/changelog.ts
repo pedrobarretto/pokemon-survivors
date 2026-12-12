@@ -637,6 +637,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Duelos de Cobalion, Terrakion e Virizion', en: 'Cobalion, Terrakion and Virizion duels', es: 'Duelos de Cobalion, Terrakion y Virizion', fr: 'Duels de Cobalion, Terrakion et Virizion', zh: 'Cobalion、Terrakion 與 Virizion 的決鬥' },
+        notes: [
+          {
+            pt: 'Ficar parado no círculo de Cobalion, Terrakion ou Virizion, shiny ou não, agora sempre começa o duelo. Antes, um círculo que aparecia perto da chegada de um chefe ficava na tela sem começar; agora a lenda só espera enquanto ainda dá tempo de duelar.',
+            en: 'Standing in Cobalion’s, Terrakion’s or Virizion’s circle, shiny or not, now always starts the duel. Before, a circle that showed up close to a boss’s arrival stayed on screen without starting; now the legend only waits while there’s still time to duel.',
+            es: 'Quedarte quieto en el círculo de Cobalion, Terrakion o Virizion, shiny o no, ahora siempre inicia el duelo. Antes, un círculo que aparecía cerca de la llegada de un jefe se quedaba en pantalla sin empezar; ahora la leyenda solo espera mientras todavía hay tiempo para el duelo.',
+            fr: 'Rester dans le cercle de Cobalion, Terrakion ou Virizion, chromatique ou non, lance maintenant toujours le duel. Avant, un cercle apparu juste avant l’arrivée d’un boss restait à l’écran sans jamais commencer ; désormais, la légende n’attend que tant qu’il reste le temps de se battre.',
+            zh: '站在 Cobalion、Terrakion 或 Virizion 的圓圈裡（無論是否為異色），現在一定會開始決鬥。之前，在頭目即將到來時出現的圓圈會一直留在畫面上卻無法開始；現在傳說寶可夢只會在還來得及決鬥時等你。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Gemas mais baratas', en: 'Cheaper gems', es: 'Gemas más baratas', fr: 'Des gemmes moins chères', zh: '寶石降價' },
         notes: [
           {
