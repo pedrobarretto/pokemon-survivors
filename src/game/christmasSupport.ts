@@ -57,3 +57,33 @@ export const snowRow = (snow: boolean | undefined, now: Date) => snow === true &
 
 /** Whether the game tells who doesn't support yet about the thank-you on `day`: from the countdown through the grace, while Snom still goes out. */
 export const snomOfferOpen = (day: DayKey) => day >= CHRISTMAS.teaser && day <= CHRISTMAS.grace
+
+/**
+ * The supporters' second present (sent by hand, `server/src/supporterSkins.ts`):
+ * the Charmander de Tricô skin (`charmanderKnit`) as a gem shop look, for
+ * everyone Snom's thank-you reaches (`knitDue`). `key` keeps it to one per
+ * account; the card says why with Snom's own line (`christmasSupport`).
+ */
+export const KNIT_GIFT = { key: 'natal2026:knit', content: { kind: 'cosmetic', id: 'charmanderKnit' }, reason: { kind: 'christmasSupport' } } as const satisfies Pick<Gift, 'content' | 'reason'> & { key: string }
+
+/**
+ * What an account that already holds the skin (owned, or waiting in a
+ * present) gets instead: gems, under a ledger ref of its own per account. An
+ * account gets either the skin or these, never both (`sendKnits`).
+ */
+export const KNIT_GEMS = { gems: 400, ref: (userId: string) => `natal2026:knit:gems:${userId}` } as const
+
+/**
+ * Whether an account gets the Charmander de Tricô: it already got Snom
+ * (`snom`, whenever it went out), or its support earns Snom on `day`
+ * (`snomDue`), so the job's lag, or a run before the job reached a new patron,
+ * leaves nobody out. After the grace only Snom's holders.
+ */
+export const knitDue = (f: SupportFacts, snom: boolean, day: DayKey) => snom || snomDue(f, day)
+
+/**
+ * A skin chosen by hand as one more present for an account (one per account,
+ * whatever the skin: `key`). Its card says why with Snom's line too.
+ */
+export const EXTRA_SKIN = { key: 'natal2026:extraSkin', reason: { kind: 'christmasSupport' } } as const satisfies Pick<Gift, 'reason'> & { key: string }
+

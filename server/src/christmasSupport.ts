@@ -1,5 +1,5 @@
 import type { TransactionSql } from 'postgres'
-import { SEAL_DEADLINE, SNOM_GIFT, snomDue, snomOpen } from '../../src/game/christmasSupport'
+import { SEAL_DEADLINE, SNOM_GIFT, snomDue, snomOpen, type SupportFacts } from '../../src/game/christmasSupport'
 import { brasiliaDay } from '../../src/game/day'
 import { parseTier } from '../../src/game/supporters'
 import type { Sql } from './db'
@@ -17,6 +17,30 @@ const EVERY_MS = 10 * 60_000
 export const snowSeal = (q: Sql | TransactionSql, alias = 'u') =>
   q`exists (select 1 from gifts xg where xg.user_id = ${q(alias)}.id and xg.key = ${SNOM_GIFT.key} and xg.created_at < ${SEAL_DEADLINE}::timestamptz)`
 
+/** An account with support on record (or Snom): what the API knows of its support (`SupportFacts`) and whether Snom went out to it. */
+export type SupportRow = { id: string; handle: string | null; facts: SupportFacts; snom: boolean }
+
+/**
+ * Every account with a Patreon tier, an OG tier, a confirmed payment or
+ * Snom (`SNOM_GIFT`), but those that already hold gift `without` (only
+ * `userId` when given), with its `SupportFacts`: what `snomDue` and
+ * `knitDue` judge. Nothing here decides who's due.
+ */
+export const supportRows = async (q: Sql | TransactionSql, without: string, userId: string | null = null): Promise<SupportRow[]> => {
+  const rows = await q<{ id: string; handle: string | null; og_tier: string | null; patreon_tier: string | null; donated: Date | null; snom: boolean }[]>`
+    select u.id, u.handle, u.og_tier, u.patreon_tier,
+      (select min(d.paid_at) from donations d where d.user_id = u.id and d.paid_at is not null) as donated,
+      exists (select 1 from gifts s where s.user_id = u.id and s.key = ${SNOM_GIFT.key}) as snom
+    from users u
+    where (u.patreon_tier is not null or u.og_tier is not null
+        or u.id in (select d.user_id from donations d where d.user_id is not null and d.paid_at is not null)
+        or u.id in (select s.user_id from gifts s where s.key = ${SNOM_GIFT.key}))
+      and not exists (select 1 from gifts g where g.user_id = u.id and g.key = ${without})
+      ${userId === null ? q`` : q`and u.id = ${userId}`}
+    order by u.id`
+  return rows.map((r) => ({ id: r.id, handle: r.handle, snom: r.snom, facts: { patreon: parseTier(r.patreon_tier), og: parseTier(r.og_tier), donated: r.donated?.toISOString() ?? null } }))
+}
+
 /**
  * Natal 2026's thank-you to the supporters (`game/christmasSupport.ts`):
  * from the opening through the grace, sends Snom (`SNOM_GIFT`) to every
@@ -33,15 +57,7 @@ export const createChristmasSupport = (sql: Sql) => {
   const settle = async (now = new Date(), userId: string | null = null) => {
     const day = brasiliaDay(now)
     if (!snomOpen(day)) return 0
-    const rows = await sql<{ id: string; og_tier: string | null; patreon_tier: string | null; donated: Date | null }[]>`
-      select u.id, u.og_tier, u.patreon_tier,
-        (select min(d.paid_at) from donations d where d.user_id = u.id and d.paid_at is not null) as donated
-      from users u
-      where (u.patreon_tier is not null or u.og_tier is not null
-          or u.id in (select d.user_id from donations d where d.user_id is not null and d.paid_at is not null))
-        and not exists (select 1 from gifts g where g.user_id = u.id and g.key = ${SNOM_GIFT.key})
-        ${userId === null ? sql`` : sql`and u.id = ${userId}`}`
-    const due = rows.filter((r) => snomDue({ patreon: parseTier(r.patreon_tier), og: parseTier(r.og_tier), donated: r.donated?.toISOString() ?? null }, day))
+    const due = (await supportRows(sql, SNOM_GIFT.key, userId)).filter((r) => snomDue(r.facts, day))
     if (due.length === 0) return 0
     return sql.begin(async (tx) => {
       let sent = 0
