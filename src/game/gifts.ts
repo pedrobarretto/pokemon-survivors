@@ -104,6 +104,8 @@ export type GiftReason =
   | { kind: 'christmasGoal'; stage: number }
   /** A rung of Natal 2026's Saco do Delibird, at `presents` earned (`game/christmasSack.ts`): made by the game too. */
   | { kind: 'christmasSack'; presents: number }
+  /** Natal 2026's apology for opening hours late (`game/christmasLate.ts`): made by the game too. */
+  | { kind: 'christmasLate' }
   /** The Noite das Bruxas Caça aos Fantasmas, every night boss beaten (`game/halloween.ts`): made by the game too. */
   | { kind: 'ghostHunt' }
   /** Natal 2026's Caça da Nevasca, every winter boss beaten (`game/blizzardHunt.ts`; `nightmare`: its second lap, all ten in Nightmare runs): made by the game too. */
@@ -248,6 +250,7 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'christmasSupport') return { kind: 'christmasSupport' }
   if (v.kind === 'christmasGoal') return { kind: 'christmasGoal', stage: wholeNumber(v.stage) }
   if (v.kind === 'christmasSack') return { kind: 'christmasSack', presents: wholeNumber(v.presents) }
+  if (v.kind === 'christmasLate') return { kind: 'christmasLate' }
   if (v.kind === 'ghostHunt') return { kind: 'ghostHunt' }
   if (v.kind === 'blizzardHunt') return v.nightmare === true ? { kind: 'blizzardHunt', nightmare: true } : { kind: 'blizzardHunt' }
   if (v.kind === 'loyalty') return { kind: 'loyalty', stamps: wholeNumber(v.stamps) }
