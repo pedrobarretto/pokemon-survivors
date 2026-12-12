@@ -491,6 +491,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Cascatas à vista', en: 'Waterfalls in sight', es: 'Cascadas a la vista', fr: 'Des cascades bien visibles', zh: '看得見的瀑布' },
+        notes: [
+          {
+            pt: 'O Waterfall do Mega Gyarados agora aparece de verdade: as cascatas que avançam se veem no celular e no computador, e não só a sombra delas no chão. O mesmo vale para o Eruption do Mega Camerupt, o Inferno do Mega Chandelure e o Chilling Water do Mega Tatsugiri.',
+            en: 'Mega Gyarados’ Waterfall now really shows: its rolling waterfalls are visible on phones and computers, not just their shadows on the ground. The same goes for Mega Camerupt’s Eruption, Mega Chandelure’s Inferno and Mega Tatsugiri’s Chilling Water.',
+            es: 'El Waterfall de Mega Gyarados ahora sí se ve: las cascadas que avanzan aparecen en el celular y en la computadora, y no solo su sombra en el suelo. Lo mismo vale para el Eruption de Mega Camerupt, el Inferno de Mega Chandelure y el Chilling Water de Mega Tatsugiri.',
+            fr: 'Le Waterfall de Mega Gyarados se voit enfin : ses cascades qui avancent apparaissent sur mobile et sur ordinateur, et pas seulement leur ombre au sol. Pareil pour l’Eruption de Mega Camerupt, l’Inferno de Mega Chandelure et le Chilling Water de Mega Tatsugiri.',
+            zh: 'Mega Gyarados 的 Waterfall 終於看得見了：往前衝的瀑布在手機和電腦上都會出現，不再只剩地上的影子。Mega Camerupt 的 Eruption、Mega Chandelure 的 Inferno 和 Mega Tatsugiri 的 Chilling Water 也一樣。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Safári de Natal', en: 'Christmas Safari', es: 'Safari de Navidad', fr: 'Safari de Noël', zh: '聖誕狩獵' },
         notes: [
           {

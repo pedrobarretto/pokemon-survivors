@@ -1,7 +1,7 @@
 import { beginRects, blitCentered, blitEllipse, blitRotated, canvasCache, context2d, createCanvas, fromStrings, lazy, remember, type PixelSprite } from '../engine/pixelart'
 import { TAU } from '../engine/math'
 import { TYPE_COLORS, type PokeType } from '../data/types'
-import { gameSpecial, SPECIALS, specialOfType, specialReach, type SpecialId } from '../game/special'
+import { gameSpecial, SPECIALS, specialOfType, specialReach, type SpecialId, type SpecialKind } from '../game/special'
 import { STANCES, type Stance } from '../game/stance'
 import type { Attack, Game } from '../game/types'
 import { FX, outlined, toIconUrl } from './art'
@@ -165,10 +165,28 @@ const glyph = (id: FormSpecial) => {
 
 const isForm = (id: SpecialId): id is FormSpecial => id in GLYPHS
 
-/** The piece for an attack: specials follow their type (see `specialOfType`). */
-const pieceOf = (a: Attack) => {
-  const id = specialOfType(a.type)
-  return isForm(id) ? { sprite: glyph(id), turn: GLYPHS[id].turn === true } : null
+/** The shared-form specials by type and kind, the first of each pair in `SPECIALS`' order. */
+const FORMS_BY_KIND = new Map<string, FormSpecial>()
+for (const id of Object.keys(SPECIALS) as SpecialId[]) {
+  const key = `${SPECIALS[id].type}:${SPECIALS[id].kind}`
+  if (isForm(id) && !FORMS_BY_KIND.has(key)) FORMS_BY_KIND.set(key, id)
+}
+
+/**
+ * Whose piece a `kind` special of `type` flies as: its type's special (see `specialOfType`), or,
+ * where that one has art of its own (Water's Hydro Cannon, Fire's Blast Burn), a shared-form
+ * special of the same type and kind (Mega Gyarados' Waterfall, Mega Camerupt's Eruption), which
+ * otherwise flew with no piece at all, only its shadow on the ground (WAV-170).
+ */
+export const pieceSpecial = (type: PokeType, kind: SpecialKind): FormSpecial | null => {
+  const own = specialOfType(type)
+  return isForm(own) ? own : (FORMS_BY_KIND.get(`${type}:${kind}`) ?? null)
+}
+
+/** The piece for an attack of a `kind` special. */
+const pieceOf = (a: Attack, kind: SpecialKind) => {
+  const id = pieceSpecial(a.type, kind)
+  return id ? { sprite: glyph(id), turn: GLYPHS[id].turn === true } : null
 }
 
 /** Integer scale for pieces that should read from across a phone screen. */
@@ -212,7 +230,7 @@ const FALL_SLANT = 0.35
 /** Rain: the piece falls on a slant, then a splash ring where it lands. */
 const drawMeteor = (ctx: Ctx, a: Attack) => {
   const fall = a.activeFrom - a.age
-  const piece = pieceOf(a)
+  const piece = pieceOf(a, 'rain')
   if (fall > 0) {
     if (fall > FALL_TIME || !piece) return
     const h = fall * FALL_SPEED
@@ -231,7 +249,7 @@ const drawMeteor = (ctx: Ctx, a: Attack) => {
 
 /** Ring volleys: the piece, turned along its flight when it has a point. */
 const drawOrb = (ctx: Ctx, a: Attack) => {
-  const piece = pieceOf(a)
+  const piece = pieceOf(a, 'ring')
   if (!piece || a.motion.kind !== 'linear') return
   ctx.globalAlpha = Math.min(1, (a.ttl - a.age) / 0.15)
   if (piece.turn) blitRotated(ctx, piece.sprite, a.x, a.y, Math.atan2(a.motion.vy, a.motion.vx))
@@ -241,7 +259,7 @@ const drawOrb = (ctx: Ctx, a: Attack) => {
 
 /** Wave segments at double size: wind turns to face its way, stone blades stand upright. */
 const drawWave = (ctx: Ctx, a: Attack) => {
-  const piece = pieceOf(a)
+  const piece = pieceOf(a, 'wave')
   if (!piece || a.motion.kind !== 'linear') return
   ctx.globalAlpha = Math.min(1, (a.ttl - a.age) / 0.2)
   if (piece.turn) blitRotated(ctx, piece.sprite, a.x, a.y, Math.atan2(a.motion.vy, a.motion.vx), BIG)
