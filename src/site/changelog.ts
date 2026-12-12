@@ -674,6 +674,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'O Paldean Tauros agora mostra a raça no Lv 20 (Combate, Fogo ou Água) e ganha a habilidade: antes, ele ficava a partida toda na primeira forma.',
+            en: 'Paldean Tauros now shows its breed at Lv 20 (Combat, Blaze or Aqua) and gets its Ability: before, it stayed in its first form the whole run.',
+            es: 'Paldean Tauros ahora muestra su raza en el Nv. 20 (Combate, Llama o Acuática) y gana su habilidad: antes, se quedaba toda la partida en su primera forma.',
+            fr: 'Paldean Tauros révèle désormais sa race au N. 20 (Combat, Flamboyant ou Aquatique) et reçoit son talent : avant, il restait toute la partie sous sa première forme.',
+            zh: 'Paldean Tauros 現在會在 Lv 20 時顯現品種（鬥戰、火熾或水瀾）並獲得特性：之前牠整場對局都停在第一個型態。',
+          },
+        ],
+      },
     ],
   },
   {

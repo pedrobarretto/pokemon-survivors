@@ -29,6 +29,12 @@ export const formAt = (starter: PlayableId, branch: BranchId | null, stage: numb
   return own.evolveAt === undefined ? branchStage(branch!) : { ...branchStage(branch!), evolveAt: own.evolveAt }
 }
 
+/** Whether the branch picked already took the line's place at `stage` and stays there (Flapple, Appletun): nothing to evolve into. */
+export const branchEnded = (starter: PlayableId, branch: BranchId | null, stage: number): boolean => {
+  const b: BranchDef | null = branch ? BRANCHES[branch] : null
+  return b !== null && b.line === starter && stage >= b.stage && !b.rejoins
+}
+
 /** The whole line as the run plays it, with the branch in place. */
 export const formLine = (starter: PlayableId, branch: BranchId | null): readonly EvolutionStage[] =>
   PLAYABLE[starter].line.map((_, i) => formAt(starter, branch, i))
