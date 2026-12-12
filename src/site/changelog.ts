@@ -385,6 +385,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Apagador de golpes', en: 'Move Deleter', es: 'Borrador de movimientos', fr: 'Effaceur de capacités', zh: '招式刪除' },
+        notes: [
+          {
+            pt: 'Dos 10:00 de partida em diante, a tela de nível tem o botão Apagar golpe: gaste 1 carga de Esquecer para apagar um golpe que você já tem e abrir espaço para um golpe novo, até na mesma tela. O golpe apagado não volta mais nas ofertas daquela partida. O golpe próprio da espécie e o seu último golpe não podem ser apagados.',
+            en: 'From 10:00 into a run, the level-up screen has a Delete move button: spend 1 Forget charge to delete a move you already have and make room for a new one, even on that same screen. The deleted move won’t be offered again that run. Your species’ own move and your last move can’t be deleted.',
+            es: 'Desde el minuto 10:00 de la partida, la pantalla de nivel tiene el botón Borrar movimiento: gasta 1 carga de Olvidar para borrar un movimiento que ya tienes y hacer espacio para uno nuevo, incluso en esa misma pantalla. El movimiento borrado no vuelve a las ofertas de esa partida. El movimiento propio de la especie y tu último movimiento no se pueden borrar.',
+            fr: 'À partir de 10:00 de partie, l’écran de niveau a un bouton Effacer une capacité : dépense 1 charge d’Oublier pour effacer une capacité que tu as déjà et faire de la place pour une nouvelle, même sur ce même écran. La capacité effacée n’est plus proposée de la partie. La capacité propre à l’espèce et ta dernière capacité ne peuvent pas être effacées.',
+            zh: '對局進行到 10:00 之後，升級畫面會出現「刪除招式」按鈕：消耗 1 次遺忘，就能刪除一個已經學會的招式，空出欄位給新招式，同一個畫面就能學。被刪除的招式在這局不會再出現在選項中。寶可夢自己的招式和你的最後一個招式不能刪除。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Chefes da Nevasca e Caça da Nevasca', en: 'Blizzard Bosses and the Blizzard Hunt', es: 'Jefes de la Ventisca y Caza de la Ventisca', fr: 'Boss du Blizzard et Chasse du Blizzard', zh: '暴風雪頭目與暴風雪狩獵' },
         notes: [
           {

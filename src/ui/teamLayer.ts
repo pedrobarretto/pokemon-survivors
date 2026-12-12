@@ -115,11 +115,12 @@ export const createTeamLayer = (root: HTMLElement, input: Input, driver: CoopDri
     sent = self.round
   }
 
-  /** The level-up screen's buttons (reroll, skip, Esquecer) as entries; each closes the screen until its new round. */
+  /** The level-up screen's buttons (reroll, skip, Esquecer, the Move Deleter) as entries; each closes the screen until its new round. */
   const levelUp = (self: Player) => ({
     reroll: () => (driver.send({ kind: 'reroll', round: self.round }), (sent = self.round)),
     skip: () => (driver.send({ kind: 'skip', round: self.round }), (sent = self.round)),
     banish: (index: number) => (driver.send({ kind: 'banish', round: self.round, index }), (sent = self.round)),
+    erase: (index: number) => (driver.send({ kind: 'erase', round: self.round, index }), (sent = self.round)),
   })
 
   /** Largar item: the held item at `index` goes, from the menu or before a swap card's pick (it doesn't close a screen). */

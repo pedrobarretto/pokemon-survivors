@@ -865,6 +865,8 @@ export type GameEvent =
   | { kind: 'shinyOffer' }
   /** A level-up card was forgotten (Esquecer) and its slot drawn again. */
   | { kind: 'banish' }
+  /** A held move was erased (the Move Deleter, `eraseMove`). */
+  | { kind: 'moveErased'; move: MoveId }
   /** A held item was let go (`dropItem`). */
   | { kind: 'itemDropped'; id: ItemId }
   | { kind: 'moveEvolved'; from: MoveId; to: MoveId }

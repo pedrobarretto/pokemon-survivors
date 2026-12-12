@@ -98,7 +98,7 @@ import { NO_RANKS } from './game/meta'
 import { COSMOG_DEX, PATH_FORMS, PATH_IDS, TOWERS, TRIALS, type TrialId } from './data/legendPaths'
 import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, retakeFloor, ruinsRun, runPieces, templeRun } from './game/legendPaths'
 import { FIELD, FIELD_MISSION_KINDS, TOGEPI_DEX, type FieldMissionKind } from './game/fieldMissionRules'
-import { advancePhase, banishOffer, chooseOffer, createGame, offerAbilities, pairDuo, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
+import { advancePhase, banishOffer, chooseOffer, createGame, eraseMove, offerAbilities, pairDuo, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
 import { applyBuild, setDummies, setLens, startTraining } from './game/training'
 import { buildOf } from './game/builds'
 import { TRAINING } from './data/training'
@@ -2498,6 +2498,7 @@ const syncOverlay = (r: Run) => {
               reroll: () => (recordEvent(r.recorder, ['reroll']), rerollOffers(g)),
               skip: () => (recordEvent(r.recorder, ['skip']), skipLevelUp(g)),
               banish: (i) => (recordEvent(r.recorder, ['banish', i]), banishOffer(g, i)),
+              erase: (i) => (recordEvent(r.recorder, ['erase', i]), eraseMove(g, i)),
             },
       )
       break
@@ -3032,6 +3033,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'banish':
       // The level-up screen plays the toss itself.
       return
+    case 'moveErased':
+      playSfx('escaped')
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: moveIcon(e.move), alt: '' }), rich(t().moveDeleter.erased(MOVES[e.move].name))), 2400, 'moveErased')
     case 'itemDropped':
       return aside(h('span', { class: 'item-toast' }, h('img', { src: itemIcon(e.id), alt: '' }), rich(t().itemDrop.dropped(ITEMS[e.id].name))), 2200, 'itemDropped')
     case 'consumable': {
