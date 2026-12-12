@@ -674,6 +674,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'Jogando com um lendário, um erro raro no Windows podia aparecer ao começar a partida ou ao atualizar a barra de golpes. Agora o jogo lê o lendário de um jeito que esse erro não acontece mais.',
+            en: 'Playing a legend, a rare error on Windows could show up as a run started or as the moves bar updated. The game now reads the legend in a way that keeps this error from happening.',
+            es: 'Jugando con un legendario, un error raro en Windows podía aparecer al empezar la partida o al actualizarse la barra de movimientos. Ahora el juego lee el legendario de una forma en que ese error ya no ocurre.',
+            fr: 'En jouant un légendaire, une erreur rare sous Windows pouvait apparaître au début d’une partie ou à la mise à jour de la barre d’attaques. Le jeu lit maintenant le légendaire d’une façon qui empêche cette erreur.',
+            zh: '使用傳說寶可夢遊玩時，Windows 上偶爾會在對局開始或招式列更新時出現罕見錯誤。現在遊戲改用不會再觸發這個錯誤的方式讀取傳說寶可夢。',
+          },
+        ],
+      },
     ],
   },
   {

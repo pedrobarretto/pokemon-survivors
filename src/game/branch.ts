@@ -2,6 +2,7 @@ import { weightedPick, type Rng } from '../engine/rng'
 import type { BiomeId, WeatherId } from '../data/biomes'
 import { BRANCH_FAVOR_WEIGHT, BRANCHES, branchStage, type BranchDef, type BranchId } from '../data/branches'
 import { PLAYABLE, type PlayableId } from '../data/hatchlings'
+import { isLegend } from '../data/legends'
 import type { EvoItemId } from '../data/shop'
 import type { EvolutionStage } from '../data/starters'
 import { branchNeeds, evoItemFor } from './evoItems'
@@ -36,8 +37,17 @@ export const formLine = (starter: PlayableId, branch: BranchId | null): readonly
 /** The form the acting player is in right now (before a Mega form): a legend's awakened form and Multitype's typing included (`legendStage`). */
 export const playerForm = (g: Game): EvolutionStage => formOf(g, g.player)
 
-/** A player's current form, for the shell reading a player that isn't acting (`localPlayer`). */
-export const formOf = (g: Game, p: Player): EvolutionStage => (p.legend ? legendStage(g, p.legend) : formAt(p.starter, p.branch, p.stage))
+/**
+ * A player's current form, for the shell reading a player that isn't acting (`localPlayer`).
+ * `p.legend` is read once, the guard and the call on the same value: crash reports
+ * (WAV-283, Chromium on Windows) caught `legendStage` getting null right after the
+ * guard read the legend, the HUD and the run's start asking here every frame. A
+ * legend this build doesn't know draws as the line's own stage instead of throwing.
+ */
+export const formOf = (g: Game, p: Player): EvolutionStage => {
+  const legend = p.legend
+  return legend && isLegend(legend.id) ? legendStage(g, legend) : formAt(p.starter, p.branch, p.stage)
+}
 
 /** What nudges the draw: the weather where the player stands and the biome. */
 export type BranchContext = { weather: WeatherId; biome: BiomeId }
