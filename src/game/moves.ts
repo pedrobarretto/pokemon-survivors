@@ -1787,6 +1787,7 @@ export const MOVES = {
     name: 'Sucker Punch',
     type: 'dark',
     base: stats({ damage: 14, cooldown: 0.6, amount: 1, knockback: 120 }),
+    tags: ['punch'],
     upgrades: [
       { damage: 4 },
       { amount: 1 },

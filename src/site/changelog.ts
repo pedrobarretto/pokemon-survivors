@@ -491,6 +491,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Iron Fist', en: 'Iron Fist', es: 'Iron Fist', fr: 'Iron Fist', zh: 'Iron Fist' },
+        notes: [
+          {
+            pt: 'Iron Fist agora fortalece Sucker Punch (e Kowtow Cleave, em que ele evolui), Wicked Blow, Double Iron Bash e Headlong Rush, que contam como soco e mostram o ícone da habilidade.',
+            en: 'Iron Fist now boosts Sucker Punch (and Kowtow Cleave, which it evolves into), Wicked Blow, Double Iron Bash and Headlong Rush: they count as punches and show the Ability’s icon.',
+            es: 'Iron Fist ahora potencia Sucker Punch (y Kowtow Cleave, en el que evoluciona), Wicked Blow, Double Iron Bash y Headlong Rush: cuentan como puñetazo y muestran el ícono de la habilidad.',
+            fr: 'Iron Fist renforce désormais Sucker Punch (et Kowtow Cleave, en lequel il évolue), Wicked Blow, Double Iron Bash et Headlong Rush : ils comptent comme des coups de poing et affichent l’icône du talent.',
+            zh: 'Iron Fist 現在會強化 Sucker Punch（以及由它進化而來的 Kowtow Cleave）、Wicked Blow、Double Iron Bash 和 Headlong Rush：它們算作拳擊招式，並會顯示特性圖示。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Safári de Natal', en: 'Christmas Safari', es: 'Safari de Navidad', fr: 'Safari de Noël', zh: '聖誕狩獵' },
         notes: [
           {
