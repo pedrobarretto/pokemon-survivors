@@ -36,6 +36,28 @@ const SITE = 'https://www.pokemonsurvivors.com'
  */
 const ORGANIZER = '1575249104550895727'
 
+/**
+ * Streamers' gyms: a private category with a text and a voice channel that the streamer runs. The `leader` holds
+ * its keys alone (who gets in, its channels, its messages, voice moderation) and `members` are the first ones in.
+ * The script sets a gym's permissions only as it creates it, so the people the leader lets in later are never
+ * undone. The channels follow the category's permissions, so letting someone into the category opens both.
+ */
+const GYMS = [
+  {
+    name: 'NoxKingVT Gym',
+    text: 'noxkingvt-gym',
+    voice: 'NoxKingVT Voice',
+    leader: '937090832366993488', // @noxkingvt
+    members: [
+      '132264242471501824', // @bananataigar
+      '417512326284181504', // @arashi_hayato
+      '428385781527216128', // @bottomat0
+      '1091792375346642947', // @bign8tiveweeb
+      '251533811165298690', // @edowadoerurikku
+    ],
+  },
+]
+
 // The networks whose followers get a rare egg, each in its own #<network>-reward
 // channel (the profiles are SOCIALS in src/site/routes.ts).
 const SOCIAL_REWARDS = [
@@ -67,6 +89,9 @@ const P = {
   manageRoles: 1n << 28n,
   manageWebhooks: 1n << 29n,
   manageEvents: 1n << 33n,
+  deafenMembers: 1n << 23n,
+  prioritySpeaker: 1n << 8n,
+  pinMessages: 1n << 51n,
   manageThreads: 1n << 34n,
   createPublicThreads: 1n << 35n,
   createPrivateThreads: 1n << 36n,
@@ -229,6 +254,11 @@ const LAYOUT = [
       },
     ],
   },
+  ...GYMS.map((gym) => ({
+    category: gym.name,
+    access: { gym },
+    channels: [{ name: gym.text }, { name: gym.voice, type: 'voice' }],
+  })),
 ]
 
 const LANGUAGES = [
@@ -446,8 +476,24 @@ const organizerFor = (channel) => {
 
 const overwritesFor = (access, channel) => [...accessOverwrites(access, channel), ...organizerFor(channel)]
 
+const member = (id, bits) => ({ id, type: 1, allow: bits.toString(), deny: '0' })
+
+/** A gym: hidden from everyone but its members and staff; its leader runs it, short of pinging @everyone. */
+const gymOverwrites = (gym) => {
+  const joins = P.viewChannel | P.readHistory | TALK | VOICE
+  const leads =
+    P.manageChannels | P.manageRoles | P.manageMessages | P.pinMessages | P.manageThreads | P.muteMembers | P.deafenMembers | P.moveMembers | P.prioritySpeaker
+  return [
+    deny(GUILD, P.viewChannel),
+    ...[...staff, OWNER_ROLE].map((id) => allow(id, P.viewChannel | P.readHistory)),
+    member(gym.leader, joins | leads),
+    ...gym.members.map((id) => member(id, joins)),
+  ]
+}
+
 const accessOverwrites = (access, channel) => {
-  const botMember = { id: me.id, type: 1, allow: (P.viewChannel | TALK).toString(), deny: '0' }
+  if (access?.gym) return gymOverwrites(access.gym)
+  const botMember = member(me.id, P.viewChannel | TALK)
   if (access === 'staff') return [deny(GUILD, P.viewChannel), ...[...staff, OWNER_ROLE].map((id) => allow(id, P.viewChannel)), botMember]
   if (access === 'supporters')
     return [deny(GUILD, P.viewChannel), ...[...staff, ...supporters].map((id) => allow(id, P.viewChannel | TALK | VOICE)), botMember]
@@ -494,17 +540,20 @@ for (const { group, category: cat, channels } of placed) {
   let category = cat
   if (running('channels')) {
     const overwrites = overwritesFor(group.access)
-    if (category) await patch(`category ${category.name}`, `/channels/${category.id}`, category, { permission_overwrites: overwrites })
-    else {
+    // A gym's permissions are its leader's once it exists.
+    if (category) {
+      if (!group.access?.gym) await patch(`category ${category.name}`, `/channels/${category.id}`, category, { permission_overwrites: overwrites })
+    } else {
       category = await create(`category ${group.category}`, `/guilds/${GUILD}/channels`, { name: group.category, type: TYPE.category, permission_overwrites: overwrites })
       remember('channels', group.category, category.id)
     }
   }
   for (const { channel, type, found } of channels) {
     if (running('channels')) {
-      // `staffPerms`: staff set this channel's permissions by hand (who posts in the daily channels), so they stay theirs.
+      // `staffPerms`: staff set this channel's permissions by hand (who posts in the daily channels), so they stay theirs;
+      // a gym's are its leader's.
       const owned = {
-        ...(channel.staffPerms ? {} : { permission_overwrites: overwritesFor(group.access, channel) }),
+        ...(channel.staffPerms || (found && group.access?.gym) ? {} : { permission_overwrites: overwritesFor(group.access, channel) }),
         ...(channel.slowmode ? { rate_limit_per_user: channel.slowmode } : {}),
         ...(type === TYPE.news && community ? { type } : {}),
       }
