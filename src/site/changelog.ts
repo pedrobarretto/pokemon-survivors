@@ -272,6 +272,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Diagonal no controle', en: 'Diagonals on a controller', es: 'Diagonal con mando', fr: 'Diagonales à la manette', zh: '手把斜向移動' },
+        notes: [
+          {
+            pt: 'O analógico do controle volta a andar para onde você aponta. Perto de uma diagonal, o Pokémon andava ora na horizontal, ora na vertical, e a diagonal tremia; agora ele segue o ângulo do analógico. O direcional e o teclado continuam como estavam.',
+            en: 'Your controller’s stick walks where you point it again. Near a diagonal, your Pokémon kept switching between walking sideways and walking up or down, and the diagonal shook; now it follows the stick’s angle. The D-pad and the keyboard work as before.',
+            es: 'El stick del mando vuelve a caminar hacia donde apuntas. Cerca de una diagonal, el Pokémon caminaba a ratos en horizontal y a ratos en vertical, y la diagonal temblaba; ahora sigue el ángulo del stick. La cruceta y el teclado siguen como estaban.',
+            fr: 'Le stick de la manette avance de nouveau là où tu le pointes. Près d’une diagonale, ton Pokémon alternait entre l’horizontale et la verticale, et la diagonale tremblait ; maintenant il suit l’angle du stick. La croix directionnelle et le clavier ne changent pas.',
+            zh: '手把的類比搖桿又會照你指的方向走了。接近斜向時，寶可夢會一下橫著走、一下直著走，斜向移動一直抖動；現在牠會照搖桿的角度前進。十字鍵和鍵盤維持原樣。',
+          },
+        ],
+      },
+      {
         title: { pt: 'O jogo vestido de Natal', en: 'The game dressed for Christmas', es: 'El juego vestido de Navidad', fr: 'Le jeu aux couleurs de Noël', zh: '遊戲換上聖誕裝' },
         notes: [
           {
