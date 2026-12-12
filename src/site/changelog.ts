@@ -674,6 +674,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Desafio do dia', en: 'Daily Challenge', es: 'Desafío del día', fr: 'Défi du jour', zh: '每日挑戰' },
+        notes: [
+          {
+            pt: 'Uma partida do desafio cujo resultado demorava a chegar ao servidor (conexão fraca, celular travando) podia ser perdida quando o jogo já pedia a próxima partida. Agora ela espera e entra no ranking do desafio.',
+            en: 'A challenge run whose result was slow to reach the server (a weak connection, a phone stuttering) could be lost once the game asked for the next run. Now it waits and goes into the challenge ranking.',
+            es: 'Una partida del desafío cuyo resultado tardaba en llegar al servidor (conexión débil, celular trabándose) podía perderse cuando el juego ya pedía la siguiente partida. Ahora espera y entra al ranking del desafío.',
+            fr: 'Une partie du défi dont le résultat tardait à arriver au serveur (connexion faible, téléphone qui saccade) pouvait être perdue dès que le jeu demandait la partie suivante. Maintenant elle attend et entre dans le classement du défi.',
+            zh: '挑戰對局的結果如果太慢送達伺服器（連線不穩、手機卡頓），在遊戲要求下一局時可能會遺失。現在它會等待，並列入挑戰排行榜。',
+          },
+          {
+            pt: 'Quando uma partida não entra no ranking, ou a tentativa oficial não passa na verificação do servidor, o jogo agora diz por quê. E o Ranking aberto do resultado mostra o desafio do dia em que a partida começou, mesmo depois da meia-noite.',
+            en: 'When a run doesn’t make it into the ranking, or the official attempt doesn’t pass the server’s check, the game now says why. And the Ranking opened from the results shows the challenge of the day the run started, even past midnight.',
+            es: 'Cuando una partida no entra al ranking, o el intento oficial no pasa la verificación del servidor, el juego ahora dice por qué. Y el Ranking abierto desde el resultado muestra el desafío del día en que empezó la partida, incluso después de la medianoche.',
+            fr: 'Quand une partie n’entre pas au classement, ou que la tentative officielle ne passe pas la vérification du serveur, le jeu dit maintenant pourquoi. Et le Classement ouvert depuis les résultats montre le défi du jour où la partie a commencé, même après minuit.',
+            zh: '當一局沒有登上排行榜，或正式挑戰沒有通過伺服器的驗證時，遊戲現在會說明原因。從結算畫面開啟的排行榜，也會顯示對局開始那天的挑戰，即使已過午夜。',
+          },
+        ],
+      },
     ],
   },
   {

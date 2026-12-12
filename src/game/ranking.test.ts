@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { RUN_LENGTH } from '../data/waves'
-import { clockAllows, freeHandle, handleProblem, maxKills, parseDisplayName, parseHandle, parseRunResult, rankable, RANKED, reportProblem, runMode, suggestHandle, type RunResult } from './ranking'
+import { clockAllows, freeHandle, handleProblem, maxKills, parseChallengePlace, parseDisplayName, parseHandle, parseRunResult, rankable, RANKED, reportProblem, runMode, runRefusal, suggestHandle, type RunResult } from './ranking'
 
 const run = (o: Partial<Record<keyof RunResult, unknown>> = {}) => ({ starter: 'charmander', stage: 1, difficulty: 'hard', time: 300, outcome: 'death', level: 20, kills: 800, version: 'abc1234', ...o })
 
@@ -122,5 +122,25 @@ describe('parseDisplayName', () => {
     expect(parseDisplayName('   ')).toBeNull()
     expect(parseDisplayName('a'.repeat(25))).toBeNull()
     expect(parseDisplayName('🔥'.repeat(24))).toBe('🔥'.repeat(24))
+  })
+})
+
+describe('runRefusal', () => {
+  it('tells the player why the API refused a run, by its error', () => {
+    expect(runRefusal('replaced')).toBe('replaced')
+    expect(runRefusal('challenge')).toBe('challenge')
+    expect(runRefusal('clock')).toBe('clock')
+    for (const e of ['mismatch', 'seed', 'rewrite', 'replay of another run']) expect(runRefusal(e)).toBe('mismatch')
+    for (const e of ['banned', 'implausible result', 'unknown', null]) expect(runRefusal(e)).toBe('other')
+  })
+})
+
+describe('parseChallengePlace', () => {
+  it('reads why the official attempt is off the board, and nothing from an older API', () => {
+    const place = { day: '2026-12-04', official: false, rank: null, total: 30 }
+    expect(parseChallengePlace({ ...place, refused: 'check' })?.refused).toBe('check')
+    expect(parseChallengePlace({ ...place, refused: 'unlisted' })?.refused).toBe('unlisted')
+    expect(parseChallengePlace(place)?.refused).toBeNull()
+    expect(parseChallengePlace({ ...place, refused: 'cheated' })?.refused).toBeNull()
   })
 })
