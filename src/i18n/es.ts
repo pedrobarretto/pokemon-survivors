@@ -1291,6 +1291,7 @@ export const es: Messages = {
     damageNumbers: 'Indicador de daño',
     damageModes: { all: 'Todos', reduced: 'Reducidos', off: 'OFF' },
     screenShake: 'Temblor de pantalla',
+    shinySparkle: 'Brillo shiny',
     flashes: 'Destellos',
     flashModes: { normal: 'Normales', reduced: 'Reducidos' },
     fog: 'Niebla',

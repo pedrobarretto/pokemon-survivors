@@ -1290,6 +1290,7 @@ export const zh: Messages = {
     damageNumbers: '傷害數字',
     damageModes: { all: '全部', reduced: '減少', off: '關' },
     screenShake: '畫面震動',
+    shinySparkle: '異色閃光',
     flashes: '閃光',
     flashModes: { normal: '一般', reduced: '減少' },
     fog: '霧',

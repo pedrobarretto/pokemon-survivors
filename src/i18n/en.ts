@@ -1290,6 +1290,7 @@ export const en: Messages = {
     damageNumbers: 'Damage numbers',
     damageModes: { all: 'All', reduced: 'Reduced', off: 'OFF' },
     screenShake: 'Screen shake',
+    shinySparkle: 'Shiny sparkle',
     flashes: 'Flashes',
     flashModes: { normal: 'Normal', reduced: 'Reduced' },
     fog: 'Fog',
