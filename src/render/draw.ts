@@ -103,7 +103,7 @@ import { drawHauntedNight, drawTreat } from './halloweenArt'
 import { drawPresent, presentDrop } from './christmasRunArt'
 import { drawChristmasSky } from './christmasRun'
 import { drawWorkshops } from './christmasWorkshop'
-import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain } from './terrain'
+import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain, warmTerrainNear } from './terrain'
 import { drawGround, groundLookahead, warmGround } from './world'
 import { damageBudget, showsText, textAlpha, type DamageNumbers } from './damageNumbers'
 import { CALM_PERIOD, HURT_TINT, type Flashes } from './flashes'
@@ -916,14 +916,11 @@ const TERRAIN_MARGIN = 600
 /** How far past the screen terrain is needed first: features whose cells reach into view. */
 const TERRAIN_SOON = 320
 /**
- * Both margins under the canvas budget's pressure (`canvasRoom.pressed`): terrain is built and kept
- * only this close to the screen, so a phone where three regions meet doesn't hold a fourth's. A big
- * piece of a biome farther off whose cell reaches into view is sculpted as it shows (a hitch, once).
+ * Both margins under the canvas budget's pressure (`canvasRoom.pressed`): terrain is kept only for
+ * the biomes this close to the screen, and only the scenery standing this close is sculpted ahead
+ * (`warmTerrainNear`), so a phone where regions meet holds what it draws of each, not their every piece.
  */
 const TERRAIN_PRESSED = 160
-
-/** How far past the screen terrain is built first now. */
-const terrainSoon = () => (canvasRoom.pressed ? TERRAIN_PRESSED : TERRAIN_SOON)
 
 /**
  * Builds at most one piece of scenery not built yet, most needed first: the
@@ -949,11 +946,13 @@ export const warmScenery = (g: Game | null, calm: boolean, fog: FogMode) => {
     const { w, h } = g.view
     const { x, y } = g.camera
     if (warmGround(groundMapOf(g), x, y, w, h, groundLookahead())) return true
-    if (biomesNear(g, localPlayer(g).biome, terrainSoon()).some((b) => warmTerrain(b))) return true
+    // Under the canvas budget's pressure only the scenery about to show is sculpted ahead, not its biomes' every piece.
+    if (canvasRoom.pressed ? warmTerrainNear(g, TERRAIN_PRESSED) : biomesNear(g, localPlayer(g).biome, TERRAIN_SOON).some((b) => warmTerrain(b))) return true
     if (keep.some((b) => 'fog' in BIOMES[b].weather)) {
       if (warmFog(w, h, fog)) return true
     } else if (g.weather.id !== 'fog' && g.weather.prev !== 'fog') dropFog()
   }
+  if (g && canvasRoom.pressed && !roomOf(g) && !g.versus) return false
   return (calm || g !== null) && keep.some((b) => warmTerrain(b))
 }
 

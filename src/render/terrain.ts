@@ -1121,6 +1121,31 @@ const solidBiomes = new WeakMap<Solid, BiomeId>()
 
 const solidBiome = (g: Game, s: Solid): BiomeId => solidBiomes.get(s) ?? (roomOf(g) ? localPlayer(g).biome : biomeOf(g, s.x, s.y))
 
+/**
+ * Builds at most one missing sprite of the scenery standing within `margin` px of the view (its
+ * solids and lakes, in their own biomes), so what's about to show is ready without sculpting a
+ * biome's every piece (`warmTerrain`): under the canvas budget's pressure, where regions meet, a
+ * phone then holds what's drawn of each, not three biomes' whole sets. True if it built one.
+ */
+export const warmTerrainNear = (g: Game, margin: number) => {
+  const { x, y } = g.camera
+  const { w, h } = g.view
+  for (const f of featuresNear(g, x + w / 2, y + h / 2 + 60, w / 2 + 90 + margin, h / 2 + 150 + margin)) {
+    const biome = featureBiome(g, f)
+    const lake = f.lake && !(g.christmas !== null && biome !== 'snow' && lakeFreezes(f.lake)) ? [{ kind: 'lake' as const, variant: f.lake.variant }] : []
+    for (const s of [...f.solids, ...lake]) {
+      if (hasScenery(s.kind, biome, s.variant)) {
+        sceneryPiece(biome, s.kind, s.variant)
+        continue
+      }
+      if (hasPiece(biome, s.kind, s.variant)) continue
+      pieceOf(biome, s.kind, s.variant)
+      return true
+    }
+  }
+  return false
+}
+
 /** The solids around the view, for the depth sort with the Pokémon. */
 export const solidsInView = (g: Game, camX: number, camY: number, w: number, h: number, out: { push: (s: Solid) => unknown }) => {
   // Generous margins: towers and mountains reach far above their footprint.
