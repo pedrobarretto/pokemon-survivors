@@ -206,7 +206,7 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
-    date: '2026-12-14',
+    date: '2026-12-13',
     title: {
       pt: 'Apagador de golpes e TMs de clima',
       en: 'Move Deleter and weather TMs',
