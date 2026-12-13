@@ -304,6 +304,9 @@ const freeLane = (covers: readonly Box[] | null, w: number, h: number, tall: num
   return best
 }
 
+/** How far (px) a piece placed again may land from where one of its kind stood and still be the same one, never faded in again. */
+const STEADY = 3
+
 /**
  * Places the winter's pieces for the view at home when the lobby's covers or
  * the view changed (`covers` null: no lobby, the title or a trip, which keeps
@@ -319,7 +322,14 @@ export const placeWinter = (winter: Winter, covers: readonly Box[] | null, w: nu
   // With no lobby and off the title (a trip, another screen over the meadow), what a lobby placed stays.
   if (p && p.w === w && p.h === h && (covers ? p.covers === covers : title === null || p.title === title)) return false
   winter.placed = { covers, title, w, h }
-  winter.decor = arrange(covers, w, h, title).map((d, i) => ({ kind: d.kind, x: d.x + cam.x, y: d.y + cam.y, at: time, id: i }))
+  const before = winter.decor
+  winter.decor = arrange(covers, w, h, title).map((d, i) => {
+    const x = d.x + cam.x
+    const y = d.y + cam.y
+    // Only a new spot fades in: a piece placed again where one of its kind stood (a measure a pixel off) stays in view (WAV-307).
+    const stood = before.find((o) => o.kind === d.kind && Math.abs(o.x - x) <= STEADY && Math.abs(o.y - y) <= STEADY)
+    return { kind: d.kind, x, y, at: stood ? stood.at : time, id: i }
+  })
   winter.lane = freeLane(covers, w, h, 44, Math.round(h * 0.36))
   winter.around.key = ''
   return true

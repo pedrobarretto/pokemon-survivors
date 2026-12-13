@@ -486,6 +486,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             fr: 'En jouant un légendaire, une erreur rare sous Windows pouvait apparaître au début d’une partie ou à la mise à jour de la barre d’attaques. Le jeu lit maintenant le légendaire d’une façon qui empêche cette erreur.',
             zh: '使用傳說寶可夢遊玩時，Windows 上偶爾會在對局開始或招式列更新時出現罕見錯誤。現在遊戲改用不會再觸發這個錯誤的方式讀取傳說寶可夢。',
           },
+          {
+            pt: 'Na tela inicial de Natal, as árvores, os bonecos de neve e o vaso da árvore não piscam mais.',
+            en: 'On the Christmas title screen, the trees, the snowmen and the tree’s pot no longer flicker.',
+            es: 'En la pantalla de inicio de Navidad, los árboles, los muñecos de nieve y la maceta del árbol ya no parpadean.',
+            fr: 'Sur l’écran titre de Noël, les sapins, les bonshommes de neige et le pot du sapin ne clignotent plus.',
+            zh: '聖誕標題畫面上的樹、雪人和聖誕樹的花盆不再閃爍。',
+          },
         ],
       },
     ],

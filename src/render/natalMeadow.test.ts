@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrange, boxOf } from './natalMeadow'
+import { arrange, boxOf, placeWinter, type Winter } from './natalMeadow'
 
 /** A lobby's covers as `lobbyCovers` measures them (view px), the cast's box last: left, top, right, bottom. */
 const lobby = (boxes: readonly (readonly [number, number, number, number])[]) => boxes.map(([left, top, right, bottom]) => ({ left, top, right, bottom }))
@@ -60,6 +60,24 @@ describe('the winter on the lobby', () => {
       expect(tree.x).toBeLessThan(w / 2)
       expect(snowman.x).toBeGreaterThan(w / 2)
       for (const d of placed) for (const block of [logo, prompt]) expect(overlap(boxOf(d.kind, d.x, d.y), block)).toBe(false)
+    }
+  })
+
+  it("never fades the title's pieces in again when the logo's measure moves a pixel (its bob, WAV-307)", () => {
+    for (const { w, h } of Object.values(LAYOUTS)) {
+      const intro = (lift: number) => [
+        { left: w / 2 - 72, top: h / 2 - 42 + lift, right: w / 2 + 72, bottom: h / 2 + 8 + lift },
+        { left: w / 2 - 66, top: h / 2 + 26, right: w / 2 + 66, bottom: h / 2 + 62 },
+      ]
+      // Only what `placeWinter` reads and writes: no pictures to load.
+      const winter = { decor: [], title: intro(0), placed: null, lane: 0, around: { key: '', items: [] } } as Partial<Winter> as Winter
+      const cam = { x: 100, y: 50 }
+      expect(placeWinter(winter, null, w, h, cam, 1)).toBe(true)
+      for (const [time, lift] of [[2.2, 1], [3.4, 0], [4.6, -1]] as const) {
+        winter.title = intro(lift)
+        placeWinter(winter, null, w, h, cam, time)
+        expect(winter.decor.map((d) => d.at)).toEqual(winter.decor.map(() => 1))
+      }
     }
   })
 })
