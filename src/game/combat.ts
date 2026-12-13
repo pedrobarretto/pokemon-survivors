@@ -72,7 +72,7 @@ export const damageEnemy = (g: Game, e: Enemy, attack: Attack) => {
   // Terastallized, the Tera type's moves hit harder (Stellar: each type's first hit, big).
   const tera = teraPower(g, attack.type)
   if (tera === TERA.stellarFirst) stellarBurst(g, e.x, e.y - e.radius)
-  const raw = Math.max(1, dm.round(base * eff * tera * playerWeatherBoost(g, attack.type) * strikeBonus(g, e) * range(g.rng, 0.9, 1.1)))
+  const raw = Math.max(1, dm.round(base * eff * tera * playerWeatherBoost(g, attack.type, attack.move) * strikeBonus(g, e) * range(g.rng, 0.9, 1.1)))
   // A Bronzong ward soaks the hit first, unless the move or the ability (Infiltrator) goes through wards; a raid boss's Tera shield next (`shieldTakes`).
   const dmg = shieldTakes(g, e, attack.sure || attack.ignoreWards || abilityImmune(g, 'wards') ? raw : absorb(e.trait, raw), eff, attack.type)
   // Mimikyu's Disguise takes the first big hit whole.

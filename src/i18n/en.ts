@@ -3704,7 +3704,7 @@ export const en: Messages = {
       ],
     },
     thunder: {
-      description: 'Lightning strikes random foes on screen. May paralyze.',
+      description: 'Lightning strikes random foes on screen. May paralyze. In the rain, its bolts deal 30% more damage.',
       upgrades: [
         '+1 bolt',
         '+8 damage',
@@ -4535,7 +4535,7 @@ export const en: Messages = {
       ],
     },
     wildboltStorm: {
-      description: 'A storm cloud rains bolts all over the screen, and each bolt forks into two foes nearby. May paralyze.',
+      description: 'A storm cloud rains bolts all over the screen, and each bolt forks into two foes nearby. May paralyze. In the rain, its bolts deal 30% more damage.',
       upgrades: [
         '+2 bolts',
         '+10 damage',
@@ -4553,7 +4553,7 @@ export const en: Messages = {
       ],
     },
     hurricane: {
-      description: 'Tornadoes spin around you, sucking in nearby foes and flinging them away.',
+      description: 'Tornadoes spin around you, sucking in nearby foes and flinging them away. In the rain, its tornadoes deal 30% more damage.',
       upgrades: [
         '+5 damage',
         '+1 tornado',
@@ -5141,6 +5141,30 @@ export const en: Messages = {
         '+3 damage',
         { fork: [{ name: 'Solar Beam', desc: '+4 damage; stronger on elites and bosses' }, { name: 'Flare', desc: '+40% area; fainted foes burst' }] },
         '+1 beam and +2 damage',
+      ],
+    },
+    sandstorm: {
+      description: 'You call a sandstorm for 40s, over the run\'s weather, which comes back after. While it lasts, rocks fall on the foes around you, the sand wears down whoever isn\'t Rock, Ground or Steel (you too) and the world\'s attacks turn into Rock Slide.',
+      upgrades: [
+        '+2 damage',
+        'The sandstorm lasts +5s',
+        { fork: [{ name: 'Long Storm', desc: 'The sandstorm lasts +15s and +1 rock; the hit leaps to neighbors' }, { name: 'Sand Veil', desc: 'The sand doesn\'t wear you down; the rocks heal you for part of their damage' }] },
+        'Cooldown 8s faster',
+        '+3 damage',
+        { fork: [{ name: 'Sharp Stone', desc: '+4 damage; stronger on elites and bosses' }, { name: 'Avalanche', desc: '+40% area; fainted foes burst' }] },
+        '+1 rock and +2 damage',
+      ],
+    },
+    snow: {
+      description: 'You call snow for 40s, over the run\'s weather, which comes back after. While it lasts, hail falls on the foes around you, the cold wears down whoever isn\'t Ice (you too) and the world\'s attacks turn into hail.',
+      upgrades: [
+        '+2 damage',
+        'The snow lasts +5s',
+        { fork: [{ name: 'Long Winter', desc: 'The snow lasts +15s and +1 hailstone; the hail leaves hurtful ice on the ground' }, { name: 'Ice Body', desc: 'The snow doesn\'t wear you down; the hail may freeze and hits afflicted foes harder' }] },
+        'Cooldown 8s faster',
+        '+3 damage',
+        { fork: [{ name: 'Heavy Hail', desc: '+4 damage; fainted foes burst' }, { name: 'Ice Storm', desc: '+40% area; stronger on elites and bosses' }] },
+        '+1 hailstone and +2 damage',
       ],
     },
     swordsDance: {

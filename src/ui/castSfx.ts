@@ -45,6 +45,8 @@ export const CAST_SFX: Partial<Record<MoveId, readonly [Sfx, number]>> = {
   hyperBeam: ['beam', 600],
   rainDance: ['geyser', 800],
   sunnyDay: ['solarCharge', 800],
+  sandstorm: ['whirl', 800],
+  snow: ['icyWind', 800],
   swordsDance: ['shing', 300],
   drainPunch: ['uppercut', 200],
   thunderWave: ['zap', 250],

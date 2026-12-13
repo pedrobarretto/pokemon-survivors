@@ -54,10 +54,17 @@ export const isoWeek = (day: DayKey) => {
   return `${year}-W${String(Math.floor((thursday - jan1) / 7) + 1).padStart(2, '0')}`
 }
 
+/**
+ * Exclusive TMs the caravan never brings: Sandstorm and Snow joined the
+ * shelf on 2026-12-14, and a longer list would reshuffle every weekend's
+ * stock (a weekend's, already announced, too). Sold on the shelf only.
+ */
+const SHELF_ONLY: readonly ShopTmMoveId[] = ['sandstorm', 'snow']
+
 /** The caravan's stock on the weekend of ISO week `week`: the egg, the Gold Bottle Cap, the frame, then `CARAVAN.tms` exclusive TMs drawn from the week. */
 export const caravanStock = (week: string): CaravanKey[] => {
   const rng = createRng(seedFrom(`caravan:${week}`))
-  const tms = [...shopTmMoveIds()]
+  const tms = shopTmMoveIds().filter((id) => !SHELF_ONLY.includes(id))
   for (let i = tms.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1))
     ;[tms[i], tms[j]] = [tms[j]!, tms[i]!]

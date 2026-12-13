@@ -4102,7 +4102,7 @@ export const pt = {
       ],
     },
     thunder: {
-      description: 'Raios caem sobre inimigos aleatórios na tela. Podem paralisar.',
+      description: 'Raios caem sobre inimigos aleatórios na tela. Podem paralisar. Na chuva, os raios causam 30% a mais de dano.',
       upgrades: [
         '+1 raio',
         '+8 de dano',
@@ -4933,7 +4933,7 @@ export const pt = {
       ],
     },
     wildboltStorm: {
-      description: 'Uma nuvem de tempestade despeja raios pela tela inteira, e cada raio se ramifica para dois inimigos próximos. Pode paralisar.',
+      description: 'Uma nuvem de tempestade despeja raios pela tela inteira, e cada raio se ramifica para dois inimigos próximos. Pode paralisar. Na chuva, os raios causam 30% a mais de dano.',
       upgrades: [
         '+2 raios',
         '+10 de dano',
@@ -4951,7 +4951,7 @@ export const pt = {
       ],
     },
     hurricane: {
-      description: 'Tornados giram ao seu redor, sugando os inimigos próximos e jogando-os longe.',
+      description: 'Tornados giram ao seu redor, sugando os inimigos próximos e jogando-os longe. Na chuva, os tornados causam 30% a mais de dano.',
       upgrades: [
         '+5 de dano',
         '+1 tornado',
@@ -5539,6 +5539,30 @@ export const pt = {
         '+3 de dano',
         { fork: [{ name: 'Raio solar', desc: '+4 de dano; mais forte em elites e chefes' }, { name: 'Clarão', desc: '+40% de área; quem cai explode' }] },
         '+1 raio e +2 de dano',
+      ],
+    },
+    sandstorm: {
+      description: 'Você chama uma tempestade de areia por 40s, por cima do clima da partida, que volta depois. Enquanto ela dura, pedras caem nos inimigos à sua volta, a areia desgasta quem não é de Pedra, Terra ou Aço (você também) e os ataques do mundo viram Rock Slide.',
+      upgrades: [
+        '+2 de dano',
+        'A tempestade dura +5s',
+        { fork: [{ name: 'Tempestade longa', desc: 'A tempestade dura +15s e +1 pedra; o golpe salta para vizinhos' }, { name: 'Véu de areia', desc: 'A areia não te desgasta; as pedras curam com parte do dano' }] },
+        'Recarga 8s mais rápida',
+        '+3 de dano',
+        { fork: [{ name: 'Pedra afiada', desc: '+4 de dano; mais forte em elites e chefes' }, { name: 'Avalanche', desc: '+40% de área; quem cai explode' }] },
+        '+1 pedra e +2 de dano',
+      ],
+    },
+    snow: {
+      description: 'Você chama a neve por 40s, por cima do clima da partida, que volta depois. Enquanto ela dura, granizo cai nos inimigos à sua volta, o frio desgasta quem não é de Gelo (você também) e os ataques do mundo viram granizo.',
+      upgrades: [
+        '+2 de dano',
+        'A neve dura +5s',
+        { fork: [{ name: 'Inverno longo', desc: 'A neve dura +15s e +1 pedra de granizo; o granizo deixa no chão um gelo que fere' }, { name: 'Corpo de gelo', desc: 'A neve não te desgasta; o granizo pode congelar e bate mais em quem tem condição' }] },
+        'Recarga 8s mais rápida',
+        '+3 de dano',
+        { fork: [{ name: 'Granizo pesado', desc: '+4 de dano; quem cai explode' }, { name: 'Tempestade de gelo', desc: '+40% de área; mais forte em elites e chefes' }] },
+        '+1 pedra de granizo e +2 de dano',
       ],
     },
     swordsDance: {
