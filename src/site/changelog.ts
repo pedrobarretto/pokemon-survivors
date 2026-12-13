@@ -82,11 +82,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             zh: '在 Poké Realm，派對點亮了一切：廣場上擺滿了小燈，合唱團整天唱歌；溜冰場上方掛起一片燈幕，中央還有寶可夢跳舞；燈塔頂上亮起一顆星星，紙燈籠從秘密基地樹林升上天空，室內的每個房間也各有驚喜。',
           },
           {
-            pt: 'Em toda partida desses quatro dias, por volta dos 6 minutos, o Iron Bundle invade o mapa: um Delibird robô vindo do futuro. Vencê-lo rende mais presentes do que qualquer chefe.',
-            en: 'In every run of these four days, around the 6-minute mark, Iron Bundle crashes the map: a robot Delibird from the future. Beating it brings more presents than any boss.',
-            es: 'En cada partida de estos cuatro días, alrededor de los 6 minutos, Iron Bundle invade el mapa: un Delibird robot venido del futuro. Vencerlo da más regalos que cualquier jefe.',
-            fr: 'Dans chaque partie de ces quatre jours, vers la 6e minute, Iron Bundle débarque sur la carte : un Delibird robot venu du futur. Le battre rapporte plus de cadeaux que n’importe quel boss.',
-            zh: '在這四天的每場對局中，大約第 6 分鐘時，Iron Bundle 會闖進地圖：一隻來自未來的機器 Delibird。打倒牠得到的禮物比任何頭目都多。',
+            pt: 'Em toda partida desses quatro dias, por volta dos 6 minutos, o Iron Bundle invade o mapa: um Delibird robô vindo do futuro. Vencê-lo rende mais presentes do que os Chefes da Nevasca.',
+            en: 'In every run of these four days, around the 6-minute mark, Iron Bundle crashes the map: a robot Delibird from the future. Beating it brings more presents than the Blizzard Bosses.',
+            es: 'En cada partida de estos cuatro días, alrededor de los 6 minutos, Iron Bundle invade el mapa: un Delibird robot venido del futuro. Vencerlo da más regalos que los Jefes de la Ventisca.',
+            fr: 'Dans chaque partie de ces quatre jours, vers la 6e minute, Iron Bundle débarque sur la carte : un Delibird robot venu du futur. Le battre rapporte plus de cadeaux que les Boss du Blizzard.',
+            zh: '在這四天的每場對局中，大約第 6 分鐘時，Iron Bundle 會闖進地圖：一隻來自未來的機器 Delibird。打倒牠得到的禮物比暴風雪頭目還多。',
           },
           {
             pt: 'O presente dourado do Chalé do Delibird abre no dia 25, fora da vez do presente do dia, e pode ser aberto até 04/01.',
