@@ -70,7 +70,11 @@ export type DuelTest =
  * (`SWORD_DUELS[sword].biomes`): after `from` s, once the player has spent
  * `dwell` s in one, it shows up `distance` px ahead and waits `wait` s. A
  * player standing `stand` s in its circle (`circle` px) starts the duel: a
- * ring of `ring` px closes around both, the horde kept out of it. Its HP is
+ * ring of `ring` px closes around both, the horde kept out of it. A duel
+ * keeps its whole test and `clear` s more off the next boss, so the circle
+ * waits only while its duel can still start, and shows only with `least` s
+ * of that to give (WAV-240: one offered before Onix used to stay on screen
+ * after it could no longer start). Its HP is
  * `ENEMIES[sword].hp` × `riftScale` × `hp` (by difficulty). A leaf mark (the
  * speed test) is `mark` px wide.
  */
@@ -80,6 +84,8 @@ export const DUEL = {
   dwell: 6,
   distance: [130, 170],
   wait: 40,
+  clear: 8,
+  least: 15,
   circle: 24,
   stand: 1.2,
   ring: 100,
