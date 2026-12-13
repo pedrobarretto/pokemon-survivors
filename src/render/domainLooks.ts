@@ -240,7 +240,7 @@ const closingRings = (ctx: Ctx, x: number, y: number, k: number, size: number, c
  * stops, and Dialga's time skips (rings warning of one, then its tint and
  * streaks).
  */
-export const drawDomainScreen = (ctx: Ctx, g: Game, camX: number, camY: number, t: number) => {
+export const drawDomainScreen = (ctx: Ctx, g: Game, camX: number, camY: number, t: number, calm = false) => {
   const here = domainHere(g)
   if (!here) return
   const { arena, d } = here
@@ -261,8 +261,8 @@ export const drawDomainScreen = (ctx: Ctx, g: Game, camX: number, camY: number, 
   if (boss && stop) {
     if (stop.wait > 0) closingRings(ctx, Math.round(boss.x - camX), Math.round(boss.y - boss.radius - camY), (t * 1.2) % 1, Math.min(w, h) * 0.5, '#a8f0f8')
     else {
-      // About to flow again, the stillness flickers.
-      if (stop.left > 0.6 || Math.floor(t * 12) % 2 === 0) {
+      // About to flow again, the stillness flickers: 2.5 times a second (`calm`, Flashes reduced, keeps its old beat).
+      if (stop.left > 0.6 || Math.floor(t * (calm ? 12 : 5)) % 2 === 0) {
         ctx.fillStyle = 'rgba(120,140,196,0.22)'
         ctx.fillRect(0, 0, w, h)
         ctx.fillStyle = 'rgba(208,248,255,0.12)'
@@ -270,7 +270,7 @@ export const drawDomainScreen = (ctx: Ctx, g: Game, camX: number, camY: number, 
       }
     }
   }
-  if (d.legend === 'palkia') drawPalkiaScreen(ctx, g, d, camX, camY, t)
+  if (d.legend === 'palkia') drawPalkiaScreen(ctx, g, d, camX, camY, t, calm)
   if (d.legend === 'kyurem') drawKyuremScreen(ctx, g, camX, camY, t)
   const skip = timeSkipOf(d)
   if (!skip) return

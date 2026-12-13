@@ -1284,6 +1284,11 @@ export const es: Messages = {
     inheritedHeal: (pct) => `+ cura ${pct}% del daño`,
   },
 
+  flashHint: {
+    line: '¿Destellos muy fuertes? En *Ajustes → Juego*, pon *Destellos* en *Reducidos*.',
+    tapTouch: 'Toca aquí para abrirlo.',
+    tapClick: 'Haz clic aquí para abrirlo.',
+  },
   settings: {
     title: 'AJUSTES',
     music: 'Música',

@@ -936,6 +936,8 @@ type PauseActions = {
   surrender?: () => void
   /** Largar item: lets go of the held item at `index`, once confirmed (`dropItem`; recorded, or a tick entry in co-op). */
   drop?: (index: number) => void
+  /** Opens Settings over the menu at once (the Flashes hint's tap, `ui/flashHint.ts`); back lands on the menu. */
+  settingsFirst?: boolean
 }
 
 export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: PauseActions): Screen => {
@@ -1075,6 +1077,8 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
   }
 
   render(0, true)
+  // The Flashes hint's tap: straight into Settings (after this dispatch, once the menu is on the page); back lands on Ajustes.
+  if (actions.settingsFirst) later(() => openSub(actions.settings, coop ? 2 : 1))
   // Esc inside the settings (or the report) only closes them.
   const offEsc = input.onKey((k) => k === 'Escape' && !sub && actions.resume())
   // The held items can change under the menu (a co-op drop lands a few ticks after it's sent): it redraws when they do.
@@ -1487,9 +1491,21 @@ export const textBox = (root: HTMLElement, text: string) => {
   return () => el.remove()
 }
 
-/** Full-screen white flash that fades out by itself. */
+/** Listeners told of each screen flash the shell shows (the Flashes hint, `ui/flashHint.ts`). */
+const flashWatchers = new Set<() => void>()
+export const onScreenFlash = (watch: () => void) => {
+  flashWatchers.add(watch)
+  return () => flashWatchers.delete(watch)
+}
+
+/**
+ * Full-screen white flash that fades out by itself: a soft one (style.css), one at a time,
+ * so moments close together read as one flash, never more than 2 a second. None with Flashes reduced.
+ */
 export const flashScreen = (root: HTMLElement) => {
+  if (root.querySelector(':scope > .screen-flash')) return
   const el = h('div', { class: 'screen-flash' })
   root.append(el)
-  setTimeout(() => el.remove(), 1000)
+  setTimeout(() => el.remove(), 500)
+  if (document.documentElement.dataset.flashes !== 'reduced') for (const watch of flashWatchers) watch()
 }

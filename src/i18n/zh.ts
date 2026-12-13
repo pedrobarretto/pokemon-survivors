@@ -1283,6 +1283,11 @@ export const zh: Messages = {
     inheritedHeal: (pct) => `+ 回復傷害的 ${pct}%`,
   },
 
+  flashHint: {
+    line: '閃光太強？到 *設定 → 遊戲*，把 *閃光* 設為 *減少*。',
+    tapTouch: '點這裡開啟。',
+    tapClick: '按這裡開啟。',
+  },
   settings: {
     title: '設定',
     music: '音樂',

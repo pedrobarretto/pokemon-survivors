@@ -107,7 +107,7 @@ import { drawWorkshops } from './christmasWorkshop'
 import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain, warmTerrainNear } from './terrain'
 import { drawGround, groundLookahead, warmGround } from './world'
 import { damageBudget, showsText, textAlpha, type DamageNumbers } from './damageNumbers'
-import { CALM_PERIOD, HURT_TINT, type Flashes } from './flashes'
+import { CALM_PERIOD, HURT_TINT, softFlash, type Flashes } from './flashes'
 import { detail, safeShare } from './quality'
 import { localPlayer } from '../game/players'
 import { riftDomain } from '../game/rift'
@@ -844,12 +844,12 @@ const drawEvolution = (ctx: Ctx, g: Game, t: number, calm: boolean) => {
     drawPokemon(ctx, to, 'Idle', 0, t, cx, cy, { scale })
     const white = 1 - (k - flashEnd) / 0.5
     if (white > 0 && !calm) {
-      ctx.fillStyle = `rgba(255,255,255,${white})`
+      ctx.fillStyle = `rgba(255,255,255,${softFlash(white)})`
       ctx.fillRect(0, 0, w, h)
     }
   }
   if (k > EVOLUTION_TIME - 0.2 && !calm) {
-    ctx.fillStyle = `rgba(255,255,255,${(k - EVOLUTION_TIME + 0.2) * 2})`
+    ctx.fillStyle = `rgba(255,255,255,${softFlash((k - EVOLUTION_TIME + 0.2) * 2)})`
     ctx.fillRect(0, 0, w, h)
   }
 }
@@ -1382,7 +1382,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   drawWeather(ctx, g, camX, camY, t, opts.fog)
   drawLegendSky(ctx, g, camX, camY, t)
   drawBlasts(ctx, g, camX, camY, t)
-  drawDomainScreen(ctx, g, camX, camY, t)
+  drawDomainScreen(ctx, g, camX, camY, t, calm)
   ctx.save()
   ctx.translate(-camX, -camY)
   // Two passes: super-effective and critical numbers (`12!`) land on top of the rest. Drawing lean, all of them shows reduced.
@@ -1412,7 +1412,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   drawRiftFallOut(ctx, g)
   drawPlaceFallOut(ctx, g)
   // Explosions, rift jumps, a Mega's burst: white over the whole screen, unless flashes are reduced.
-  if (!calm) drawFlash(ctx, g)
+  if (!calm) drawFlash(ctx, g, t)
   if (!calm) drawTeraScreen(ctx, g)
   // A dungeon floor's title card holds the screen black (the shell writes the floor over it).
   if (inside && inside.intro > 0) {

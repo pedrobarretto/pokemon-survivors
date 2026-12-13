@@ -262,7 +262,8 @@ import { natalVideoPlaying } from './ui/natalVideo'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
-import { confirmDialog, flashScreen, levelUp, pauseMenu, results, textBox, type Screen } from './ui/screens'
+import { confirmDialog, flashScreen, levelUp, onScreenFlash, pauseMenu, results, textBox, type Screen } from './ui/screens'
+import { flashHint, HINT_FLASH, HINT_MS, hintDue, markHintShown, noteFlash, wantFlashRow } from './ui/flashHint'
 import { itemSwap } from './ui/itemSwap'
 import { duoPair } from './ui/duoPair'
 import { duoPairs } from './game/duoRules'
@@ -2405,6 +2406,73 @@ const syncMarkerInsets = () => {
   setRushRoom({ top: Math.max(0, Math.max(boss?.bottom ?? box.top, pill?.bottom ?? box.top) - box.top) / cssScale, bottom: (box.bottom - cover) / cssScale + 8 })
 }
 
+/* ---------------- The Flashes hint (WAV-241, `ui/flashHint.ts`) ---------------- */
+
+/** The hint's tap asked for Settings: the next pause menu opens them at once (`settingsFirst`). */
+let flashSettingsAsked = false
+const takeFlashSettings = () => {
+  const asked = flashSettingsAsked
+  flashSettingsAsked = false
+  return asked
+}
+
+/**
+ * A calm moment of a run for the hint: playing, no boss, Alpha, rift, raid, rush or duel on,
+ * and never in an Arena match (it waits for a run).
+ */
+const flashHintCalm = (g: Game, playing: boolean) =>
+  playing &&
+  !g.versus &&
+  g.bossId === null &&
+  !g.rift.arena &&
+  !g.raid.arena &&
+  g.rush === null &&
+  g.quests.duel?.stage !== 'dueling' &&
+  !g.enemies.some((e) => e.alpha !== null && e.dying < 0)
+
+/** The hint's tap: pauses (solo) or opens co-op's menu, with Settings on the Flashes row over it. */
+const openFlashSettings = (r: Run) => {
+  if (run !== r) return
+  const c = r.coop
+  if (c) c.menu = true
+  else if (r.game.phase === 'playing') r.game.phase = 'paused'
+  else return
+  playSfx('select')
+  wantFlashRow()
+  flashSettingsAsked = true
+}
+
+/** The one-time toast: where Clarões Reduzidos is, a tap away (the toast column never covers the Pokémon or the touch buttons). */
+const showFlashHint = (r: Run) => {
+  const m = t().flashHint
+  const touch = matchMedia('(pointer: coarse)').matches
+  const el = h('button', { type: 'button', class: 'flash-hint' }, rich(m.line), h('small', {}, touch ? m.tapTouch : m.tapClick))
+  // On the press, not the click: the toast column files its lines again every frame, which loses a click between press and release. Kept from the stick.
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    // Its work is done: it leaves the column at once (co-op's run, and its news, go on under the menu).
+    el.closest<HTMLElement>('.toast')?.style.setProperty('display', 'none')
+    openFlashSettings(r)
+  })
+  toast(ui, el, HINT_MS, 'flashHint')
+}
+
+/** Each frame of a run: a strong enough screen flash starts the hint's wait; the first calm moment after it shows the hint once. Never in the first visit's training run. */
+const tickFlashHint = (r: Run, g: Game, now: number, playing: boolean) => {
+  if (flashHint.seen || r.tutorial) return
+  const flashes = settings().flashes
+  if (g.flash >= HINT_FLASH) noteFlash(flashHint, flashes, now)
+  if (!hintDue(flashHint, flashes, flashHintCalm(g, playing), now)) return
+  markHintShown()
+  showFlashHint(r)
+}
+
+// The shell's own flashes (an Alpha's or a boss's rage, a legend's entrance) count too.
+onScreenFlash(() => {
+  if (run && !run.tutorial) noteFlash(flashHint, settings().flashes, performance.now() / 1000)
+})
+
 /**
  * Settings from the pause menu. The HUD reads its labels once, so a language switch rebuilds it. In an Arena match
  * "Rever tutorial" opens Como jogar a Arena on the match's format (`replayOf`); a run's pause has none.
@@ -2542,6 +2610,7 @@ const syncOverlay = (r: Run) => {
           coop: { sound: () => (toggleMute(), !settings().muted), soundOn: !settings().muted },
           surrender: g.versus ? () => c.driver.send({ kind: 'surrender', vote: true }) : undefined,
           drop: g.versus ? undefined : drop,
+          settingsFirst: takeFlashSettings(),
         })
         break
       }
@@ -2553,6 +2622,7 @@ const syncOverlay = (r: Run) => {
         settings: (back) => runSettings(r, back),
         report: bugReportsEnabled ? (back) => bugReportForm(ui, input, back) : null,
         drop,
+        settingsFirst: takeFlashSettings(),
       })
       break
     case 'gameover':
@@ -3987,6 +4057,7 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
   else if (c.versus && performance.now() - heldAt > HOLD_MS) holdVersus(c)
   syncOverlay(r)
   tickToasts(ui, dt, false)
+  tickFlashHint(r, shown, t, phaseOf(shown, localPlayer(shown)) === 'playing')
   if (!quiet && phaseOf(g, me) === 'playing') announceMap(ui, r, g)
   // The team's cards, the connection, the waits, and the camera: this player's, or a teammate's while fainted (`render/teamCamera.ts`).
   c.team.frame(shown, localPlayer(shown), dt, view, conn, runner.pending !== null)
@@ -5041,6 +5112,7 @@ const frame = (now: number) => {
       // Toasts and banners wait out menus, level-ups and evolutions with their clocks stopped; a fight that needs its boss in view (a rift's legend, Hoopa's rings, a Sword's duel) takes them one at a time, off the top.
       focusToasts(ui, g.rush !== null || g.quests.duel?.stage === 'dueling' || g.rift.arena?.domain?.act === 'battle')
       tickToasts(ui, dt, g.phase !== 'playing')
+      tickFlashHint(r, g, t, g.phase === 'playing')
       // Redraw only when the simulation advanced: halves the work on 120 Hz phones and
       // idles the GPU while a menu is open over a frozen frame (but for `HELD_BACK` and `HELD_KEEP`).
       if (r.companion && steps > 0) stepCompanion(r.companion, localPlayer(g), steps * STEP)

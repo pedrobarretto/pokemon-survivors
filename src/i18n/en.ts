@@ -1283,6 +1283,11 @@ export const en: Messages = {
     inheritedHeal: (pct) => `+ heals ${pct}% of damage`,
   },
 
+  flashHint: {
+    line: 'Flashes too bright? In *Settings → Game*, set *Flashes* to *Reduced*.',
+    tapTouch: 'Tap here to open it.',
+    tapClick: 'Click here to open it.',
+  },
   settings: {
     title: 'SETTINGS',
     music: 'Music',
