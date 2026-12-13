@@ -1,6 +1,6 @@
 import type { InputKind } from '../game/bugReport'
 import { ACTIONS, keyCode, type Bindings, type Context } from './bindings'
-import { padActions, padChanges, readPads, type PadState } from './gamepad'
+import { heldWhilePlaying, padActions, padChanges, readPads, type PadState } from './gamepad'
 import type { Vec } from './math'
 
 /**
@@ -162,6 +162,26 @@ const RETURN_TOUCH = 300
 export const gripOnReturn = (grip: Grip | null, heldFor: number): Grip | null => (heldFor > RETURN_TOUCH ? null : grip)
 
 /**
+ * The move vector (length ≤ 1) from what's held: the touch stick wins, then
+ * the keys and the pads' held directions (`codes`, 8 ways), then the pad's
+ * left stick (`pad`, analog): a stick that drifts never locks the keyboard out.
+ */
+export const moveFrom = (touch: Vec | null, codes: Iterable<string>, pad: Vec): Vec => {
+  if (touch) return touch
+  let x = 0
+  let y = 0
+  for (const code of codes) {
+    const v = MOVE_KEYS[code]
+    if (v) {
+      x += v.x
+      y += v.y
+    }
+  }
+  const len = Math.hypot(x, y)
+  return len > 0 ? { x: x / len, y: y / len } : pad
+}
+
+/**
  * Hands `key` to the handlers listening when it came, and not to one removed
  * meanwhile: a handler that opens a screen (whose own handler would hear the
  * same press) or closes one must not chain. Walking the live set looped
@@ -193,7 +213,7 @@ export const createInput = (target: HTMLElement, bindings: () => Bindings, fixed
   /** Last frame's pads, for edge detection. */
   let pads: PadState[] = []
   let activePad: string | null = null
-  /** Codes the pads hold in a run (the directions), read by `readMove` like held keys. */
+  /** Codes the pads' buttons hold in a run (the D-pad's directions), read by `readMove` like held keys (`heldWhilePlaying`). */
   let padHeld: string[] = []
   /** The pad's left stick in a run, analog (`stickVector`); zero at rest or in a menu. */
   let padMove: Vec = { x: 0, y: 0 }
@@ -279,21 +299,7 @@ export const createInput = (target: HTMLElement, bindings: () => Bindings, fixed
     grip = gripOnReturn(grip, performance.now() - grippedAt)
   }
 
-  /** Touch wins, then the keys and the D-pad, then the pad's stick: a stick that drifts never locks the keyboard out. */
-  const readMove = (): Vec => {
-    if (grip) return grip.stick.vec
-    let x = 0
-    let y = 0
-    for (const code of [...held.values(), ...padHeld]) {
-      const v = MOVE_KEYS[code]
-      if (v) {
-        x += v.x
-        y += v.y
-      }
-    }
-    const len = Math.hypot(x, y)
-    return len > 0 ? { x: x / len, y: y / len } : padMove
-  }
+  const readMove = (): Vec => moveFrom(grip?.stick.vec ?? null, [...held.values(), ...padHeld], padMove)
 
   const onKey = (handler: (key: string) => void) => {
     handlers.add(handler)
@@ -304,13 +310,14 @@ export const createInput = (target: HTMLElement, bindings: () => Bindings, fixed
   const poll = (now: Context) => {
     context = now
     const playing = now !== 'menu'
-    const { buttons, stick: axes, fresh, freshStick, pressed, move, aim, pads: seen } = padChanges(pads, readPads())
+    const changes = padChanges(pads, readPads())
+    const { fresh, freshStick, pressed, move, aim, pads: seen } = changes
     pads = seen
     if (pressed !== null) activePad = pressed
     // A stick out of its dead zone counts even when it presses nothing: a drifting one is what walks the Pokémon.
     if (pressed !== null || move.x !== 0 || move.y !== 0) used('gamepad')
     const pad = bindings().pad
-    padHeld = playing ? padActions(pad, buttons, axes, now).map((a) => ACTIONS[a].code) : []
+    padHeld = playing ? heldWhilePlaying(pad, changes, now).map((a) => ACTIONS[a].code) : []
     padMove = playing ? move : { x: 0, y: 0 }
     padAim = playing && (aim.x !== 0 || aim.y !== 0) ? aim : null
     if (capturing) return fresh.forEach((button) => capturing?.({ device: 'pad', button }))

@@ -39,6 +39,18 @@ export const stickVector = (axes: readonly number[]): Vec => {
 export const padActions = (pad: Table<number>, buttons: ReadonlySet<number>, stick: ReadonlySet<Action>, context: Context) =>
   ACTION_IDS.filter((a) => inScope(a, context) && (stick.has(a) || (pad[a] !== null && buttons.has(pad[a]))))
 
+const NO_STICK: ReadonlySet<Action> = new Set()
+
+/**
+ * What the pads hold while playing (a run, an Arena match), as actions read
+ * like held keys: the bound buttons (the D-pad's directions among them), never
+ * the left stick's directions. The stick walks analog (`stickVector`); read as
+ * arrows past `STICK_PRESS` too, it outranked its own vector, so a stick held
+ * near a diagonal walked along one axis and flipped between the two (WAV-282).
+ */
+export const heldWhilePlaying = (pad: Table<number>, changes: { buttons: ReadonlySet<number> }, context: Context) =>
+  padActions(pad, changes.buttons, NO_STICK, context)
+
 /**
  * One connected pad: its `Gamepad.index` and `id`, the standard-mapping
  * buttons it holds and its left stick, as directions (`stick`) and as a
@@ -65,15 +77,21 @@ const browserPads = (): readonly (Gamepad | null)[] => {
   }
 }
 
-/** Every connected pad, read now. A pad the browser still lists after unplugging it (`connected: false`) is gone. */
-export const readPads = (): PadState[] =>
-  browserPads().flatMap((pad) => {
+/** What `padStates` reads of a `Gamepad`. */
+export type PadRead = Pick<Gamepad, 'index' | 'id' | 'connected' | 'axes'> & { buttons: readonly { pressed: boolean }[] }
+
+/** The pads of a `navigator.getGamepads()` list as `PadState`s. A pad still listed after unplugging it (`connected: false`) is gone. */
+export const padStates = (list: readonly (PadRead | null)[]): PadState[] =>
+  list.flatMap((pad) => {
     if (!pad?.connected) return []
     const move = stickVector(pad.axes)
     // The right stick (axes 2 and 3 in the standard mapping), read like the left.
     const aim = stickVector(pad.axes.slice(2, 4))
     return [{ index: pad.index, id: pad.id, buttons: new Set(pad.buttons.flatMap((b, i) => (b.pressed ? [i] : []))), stick: stickActions(pad.axes), move, aim, rested: move.x === 0 && move.y === 0 }]
   })
+
+/** Every connected pad, read now. */
+export const readPads = (): PadState[] => padStates(browserPads())
 
 /**
  * What the pads did since the last frame: the buttons and stick directions
