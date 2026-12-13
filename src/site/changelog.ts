@@ -251,11 +251,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '全螢幕閃光弱很多、也更短，還有提示告訴你在哪裡把它們調成減少。',
       },
       {
-        pt: 'E mais correções: o Tri Attack não trava mais o celular, o Paldean Tauros mostra a raça no Lv 20, a Tera Shard não troca o tipo Tera sem querer e o Iron Fist fortalece o Sucker Punch.',
-        en: 'And more fixes: Tri Attack no longer lags phones, Paldean Tauros shows its breed at Lv 20, a Tera Shard no longer switches your Tera type by accident and Iron Fist boosts Sucker Punch.',
-        es: 'Y más correcciones: Tri Attack ya no traba el celular, Paldean Tauros muestra su raza en el Nv. 20, un teralito ya no cambia tu teratipo sin querer e Iron Fist potencia Sucker Punch.',
-        fr: 'Et d’autres corrections : Tri Attack ne fait plus ramer les mobiles, Paldean Tauros révèle sa race au N. 20, un Téra-Éclat ne change plus ton type Téra par accident et Iron Fist renforce Sucker Punch.',
-        zh: '還有更多修正：Tri Attack 不再讓手機卡頓，Paldean Tauros 會在 Lv 20 顯現品種，太晶碎塊不會再不小心換掉你的太晶屬性，Iron Fist 也會強化 Sucker Punch。',
+        pt: 'E mais correções: o Tri Attack não trava mais o celular, o Paldean Tauros mostra a raça no Lv 20, a Tera Shard não troca o tipo Tera sem querer e o Iron Fist fortalece Wicked Blow, Double Iron Bash e Headlong Rush.',
+        en: 'And more fixes: Tri Attack no longer lags phones, Paldean Tauros shows its breed at Lv 20, a Tera Shard no longer switches your Tera type by accident and Iron Fist boosts Wicked Blow, Double Iron Bash and Headlong Rush.',
+        es: 'Y más correcciones: Tri Attack ya no traba el celular, Paldean Tauros muestra su raza en el Nv. 20, un teralito ya no cambia tu teratipo sin querer e Iron Fist potencia Wicked Blow, Double Iron Bash y Headlong Rush.',
+        fr: 'Et d’autres corrections : Tri Attack ne fait plus ramer les mobiles, Paldean Tauros révèle sa race au N. 20, un Téra-Éclat ne change plus ton type Téra par accident et Iron Fist renforce Wicked Blow, Double Iron Bash et Headlong Rush.',
+        zh: '還有更多修正：Tri Attack 不再讓手機卡頓，Paldean Tauros 會在 Lv 20 顯現品種，太晶碎塊不會再不小心換掉你的太晶屬性，Iron Fist 也會強化 Wicked Blow、Double Iron Bash 和 Headlong Rush。',
       },
     ],
     changes: [
@@ -356,11 +356,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         title: { pt: 'Iron Fist', en: 'Iron Fist', es: 'Iron Fist', fr: 'Iron Fist', zh: 'Iron Fist' },
         notes: [
           {
-            pt: 'Iron Fist agora fortalece Sucker Punch (e Kowtow Cleave, em que ele evolui), Wicked Blow, Double Iron Bash e Headlong Rush, que contam como soco e mostram o ícone da habilidade.',
-            en: 'Iron Fist now boosts Sucker Punch (and Kowtow Cleave, which it evolves into), Wicked Blow, Double Iron Bash and Headlong Rush: they count as punches and show the Ability’s icon.',
-            es: 'Iron Fist ahora potencia Sucker Punch (y Kowtow Cleave, en el que evoluciona), Wicked Blow, Double Iron Bash y Headlong Rush: cuentan como puñetazo y muestran el ícono de la habilidad.',
-            fr: 'Iron Fist renforce désormais Sucker Punch (et Kowtow Cleave, en lequel il évolue), Wicked Blow, Double Iron Bash et Headlong Rush : ils comptent comme des coups de poing et affichent l’icône du talent.',
-            zh: 'Iron Fist 現在會強化 Sucker Punch（以及由它進化而來的 Kowtow Cleave）、Wicked Blow、Double Iron Bash 和 Headlong Rush：它們算作拳擊招式，並會顯示特性圖示。',
+            pt: 'Iron Fist agora fortalece Wicked Blow, Double Iron Bash e Headlong Rush, que contam como soco e mostram o ícone da habilidade.',
+            en: 'Iron Fist now boosts Wicked Blow, Double Iron Bash and Headlong Rush: they count as punches and show the Ability’s icon.',
+            es: 'Iron Fist ahora potencia Wicked Blow, Double Iron Bash y Headlong Rush: cuentan como puñetazo y muestran el ícono de la habilidad.',
+            fr: 'Iron Fist renforce désormais Wicked Blow, Double Iron Bash et Headlong Rush : ils comptent comme des coups de poing et affichent l’icône du talent.',
+            zh: 'Iron Fist 現在會強化 Wicked Blow、Double Iron Bash 和 Headlong Rush：它們算作拳擊招式，並會顯示特性圖示。',
           },
         ],
       },
