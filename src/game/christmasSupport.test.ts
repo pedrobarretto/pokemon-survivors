@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { applyGift, parseGift } from './gifts'
-import { sealEarned, SEAL_DEADLINE, SNOM_GIFT, snomDue, snomOfferOpen, snowRow, supportsChristmas, type SupportFacts } from './christmasSupport'
+import { EXTRA_SKIN, KNIT_GIFT, knitDue, sealEarned, SEAL_DEADLINE, SNOM_GIFT, snomDue, snomOfferOpen, snowRow, supportsChristmas, type SupportFacts } from './christmasSupport'
 import { EMPTY_SAVE, type Save } from './meta'
+import { isSkinId } from '../data/skinCatalog'
 import { canWalkWith, companionSparkles, walksShiny } from './supporters'
 
 const NONE: SupportFacts = { patreon: null, og: null, donated: null }
@@ -76,5 +77,22 @@ describe('Snom, the companion', () => {
     const shiny: Save = { ...EMPTY_SAVE, hatched: { ...EMPTY_SAVE.hatched, snom: { shiny: true } } }
     expect(walksShiny(shiny, 'snom', 'supporter')).toBe(true)
     expect(companionSparkles(shiny, 'snom')).toBe(null)
+  })
+})
+
+describe("the supporters' Charmander de Tricô", () => {
+  it("reaches Snom's holders whenever it runs, and who Snom is due on the day", () => {
+    const patron: SupportFacts = { ...NONE, patreon: 'supporter' }
+    expect(knitDue(NONE, true, '2027-02-01')).toBe(true)
+    expect(knitDue(patron, false, '2026-12-20')).toBe(true)
+    expect(knitDue(patron, false, '2027-01-05')).toBe(false)
+    expect(knitDue(NONE, false, '2026-12-20')).toBe(false)
+  })
+
+  it('is a skin the catalog sells, opened as a look with Snom\'s reason', () => {
+    expect(isSkinId(KNIT_GIFT.content.id)).toBe(true)
+    expect(parseGift({ id: 'g', content: KNIT_GIFT.content, reason: KNIT_GIFT.reason })).toEqual({ id: 'g', content: KNIT_GIFT.content, reason: { kind: 'christmasSupport' } })
+    expect(parseGift({ id: 'g', content: { kind: 'cosmetic', id: 'gengarElf' }, reason: EXTRA_SKIN.reason })?.reason).toEqual({ kind: 'christmasSupport' })
+    expect(new Set([KNIT_GIFT.key, EXTRA_SKIN.key, SNOM_GIFT.key]).size).toBe(3)
   })
 })
