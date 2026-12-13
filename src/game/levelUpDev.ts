@@ -1,13 +1,14 @@
 import { runLearnset } from './learnsets'
-import { loadout, rollOffers, withRarity } from './leveling'
+import { DELETER } from './moveDeleter'
+import { loadout, MAX_MOVES, recomputeStats, rollOffers, withRarity } from './leveling'
 import { forkAt, MOVE_IDS, MOVES, withBranch, type MoveId } from './moves'
 import { setPhase } from './players'
 import type { Game, Offer, Rarity } from './types'
 
 /**
  * Dev-console shortcuts for the level-up's forks, rare and shiny cards and
- * Esquecer (`ps.fork()`, `ps.path()`, `ps.offers()`, `ps.banishes()`). Wired
- * in `main.ts` for dev builds only.
+ * Esquecer (`ps.fork()`, `ps.path()`, `ps.offers()`, `ps.banishes()`) and the
+ * Move Deleter (`ps.deleter()`). Wired in `main.ts` for dev builds only.
  */
 export const levelUpDevTools = (game: () => Game | undefined) => {
   /** Opens a level-up showing `offers` (the shell draws it on the next frame). */
@@ -67,6 +68,23 @@ export const levelUpDevTools = (game: () => Game | undefined) => {
       const offers = rollOffers(loadout(g), g.rng, 3, { forks: false })
       const rolls = rarity === 'shiny' ? [0, 0, 0] : rarity === 'rare' ? [0.05, 0.05, 0.05] : [0.05, 0, 0.9]
       return open(g, offers.map((o, i) => withRarity(o, rolls[i] ?? 0.9, 0.01)))
+    },
+    /**
+     * The Move Deleter: the run's clock to 10:00 (if short of it), `charges`
+     * Esquecer charges, every move slot filled from the line's learnset and a
+     * level-up open (`ps.deleter()`; `ps.deleter(0)` shows it off, with its reason).
+     */
+    deleter: (charges = 2) => {
+      const g = game()
+      if (!g) return 'ps: start a run first'
+      g.time = Math.max(g.time, DELETER.from)
+      g.player.banishes = charges
+      for (const id of runLearnset(g.player.starter, g.player.branch)) if (g.player.moves.length < MAX_MOVES) {
+        const owned = own(g, id)
+        owned.level = Math.max(owned.level, 2)
+      }
+      recomputeStats(g)
+      return open(g, rollOffers(loadout(g), g.rng, 3))
     },
     /** Sets the run's Esquecer charges (`ps.banishes(3)`). */
     banishes: (n = 3) => {

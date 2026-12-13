@@ -16807,6 +16807,107 @@ button.hall-tile:hover {
   display: none;
 }
 
+/* The Move Deleter (from 10:00, ui/screens.ts): its button (off with its reason without a charge), the held moves while it chooses, and its confirmation. */
+.btn-erase {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: color-mix(in srgb, #7030a8 var(--dk-lift, 100%), #fff);
+}
+
+.btn-erase.active {
+  color: #fff;
+  background: #8038c0;
+}
+
+.btn-erase.off {
+  color: var(--dk-ink-2, #707888);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-erase .erase-reason {
+  font-family: var(--body);
+  font-size: 15px;
+}
+
+.levelup-moves.erasing .levelup-move {
+  border-color: #b060f0;
+  outline: 2px dashed #b060f0;
+  outline-offset: 1px;
+  cursor: pointer;
+}
+
+.levelup-moves.erasing .levelup-move::after {
+  content: '×';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  font-family: var(--title);
+  font-size: 16px;
+  line-height: 1;
+  color: #fff;
+  background: #8038c0;
+  border: 1px solid #181818;
+  border-radius: 50%;
+}
+
+.levelup-moves.erasing .levelup-move.erase-locked {
+  filter: grayscale(1);
+  opacity: 0.45;
+  outline: none;
+  cursor: not-allowed;
+}
+
+.levelup-moves.erasing .levelup-move.erase-locked::after {
+  display: none;
+}
+
+.erase-confirm .erase-move {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--title);
+  font-size: 20px;
+}
+
+.erase-confirm .erase-move img {
+  width: 32px;
+  height: 32px;
+}
+
+.erase-confirm .dialog {
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* A phone held upright: with the Move Deleter's row of buttons, the held moves drop their label to fit on one line. */
+@media (max-width: 420px) {
+  .levelup:has(.btn-erase) .levelup-moves-label {
+    display: none;
+  }
+  .levelup:has(.btn-erase) .buttons {
+    gap: 6px 8px;
+  }
+}
+
+/* Low landscape phones hide the level-up's hint: the button says why (no charge, a move that can't go). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .btn-erase {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .btn-erase .erase-reason {
+    font-size: 14px;
+  }
+}
+
 @keyframes banish-stripes {
   to {
     background-position: 17px 0;

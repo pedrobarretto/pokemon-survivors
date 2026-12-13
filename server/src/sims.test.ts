@@ -51,3 +51,22 @@ describe('a Christmas run judged', () => {
     if (judged.kind === 'played') expect('presents' in judged.result).toBe(false)
   })
 })
+
+/** The Move Deleter (`eraseMove`): an `erase` event the API reads with this build's simulator, which refuses one the run can't make. */
+describe('a replay with the Move Deleter judged', () => {
+  const start: ReplayStart = { seed: 7, starter: 'charmander', difficulty: 'normal', ranks: NO_RANKS, shiny: false, luckyEgg: false, outbreak: null, halloween: false, bag: [], view: { w: 480, h: 270 } }
+  const at = Date.parse('2026-12-14T15:00:00Z')
+  const replayWith = (events: unknown[]) => ({ ...JSON.parse(JSON.stringify(startRecording(start).replay)), moves: [0, 60], events })
+  const judged = async (events: unknown[], rules = RULES_VERSION) => (await judge({ id: 'z', replay: replayWith(events), rules, startedAt: at })).judged
+
+  it('plays one the run can’t make (the opening draft, before 10:00) as if it never came', async () => {
+    const pick = [0, 'offer', 0]
+    expect(await judged([[0, 'erase', 0], pick])).toEqual(await judged([pick]))
+    expect((await judged([[0, 'erase', 0], pick])).kind).toBe('played')
+  })
+
+  it('refuses a malformed one', async () => {
+    expect(await judged([[0, 'erase', 9]])).toEqual({ kind: 'unjudged' })
+    expect(await judged([[0, 'erase']])).toEqual({ kind: 'unjudged' })
+  })
+})

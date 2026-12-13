@@ -57,6 +57,7 @@ import type { SaveCard } from './onboarding'
 import type { MissionReport } from './missions'
 import { confirmDrop } from './itemSwap'
 import { needsSwap } from '../game/itemDrop'
+import { deleterShown, eraseLock } from '../game/moveDeleter'
 import { radioPill } from './radio'
 
 export type Screen = {
@@ -459,10 +460,11 @@ const ownedMoves = (g: Game) =>
   })
 
 /**
- * What the level-up screen can do besides picking: the Poké Mart charges and
- * Esquecer (`banish` forgets the card at an index; the run redraws that slot in place).
+ * What the level-up screen can do besides picking: the Poké Mart charges,
+ * Esquecer (`banish` forgets the card at an index; the run redraws that slot in place)
+ * and, from 10:00, the Move Deleter (`erase` erases the held move at an index, `eraseMove`).
  */
-type LevelUpExtras = { reroll: () => void; skip: () => void; banish: (index: number) => void }
+type LevelUpExtras = { reroll: () => void; skip: () => void; banish: (index: number) => void; erase: (index: number) => void }
 
 /**
  * The level-up screen, in three guises: the opening draft (the move after the
@@ -489,19 +491,54 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
   const reroll = charge(localPlayer(g).rerolls, m.reroll(localPlayer(g).rerolls))
   const skip = charge(localPlayer(g).skips, m.skip(localPlayer(g).skips))
   const banish = charge(localPlayer(g).banishes, m.banish(localPlayer(g).banishes), 'btn btn-banish')
-  const actions = [reroll, skip, banish].filter((b) => b !== null)
+  // The Move Deleter, from 10:00: shown off, with its reason, without a charge to spend.
+  const md = t().moveDeleter
+  const canErase = () => localPlayer(g).banishes > 0
+  const deleter = extras && !fork && deleterShown(g, localPlayer(g)) ? h('button', { class: 'btn btn-erase' }) : null
+  /**
+   * The Move Deleter's button as the charges stand (Esquecer spends them too): its count, or off with the reason.
+   * `line`: why the move just picked can't go, shown under it (the hint is hidden on low landscape phones).
+   */
+  const syncDeleter = (line?: string) => {
+    if (!deleter) return
+    const off = !canErase()
+    deleter.classList.toggle('off', off)
+    deleter.setAttribute('aria-disabled', String(off))
+    const label = h('span', { class: 'erase-label' }, erasing ? md.cancel : md.button(localPlayer(g).banishes))
+    const reason = line ?? (off ? md.noCharge : null)
+    deleter.replaceChildren(...(reason ? [label, h('span', { class: 'erase-reason' }, reason)] : [label]))
+  }
+  const actions = [reroll, skip, banish, deleter].filter((b) => b !== null)
 
   const owned = ownedMoves(g)
   const chips = owned.map((o) => o.chip)
+  // Under the Move Deleter, the moves that can't go say why (the species' own, the only one left).
+  const locks = owned.map((_, k) => (deleter ? eraseLock(localPlayer(g), k) : null))
+  chips.forEach((chip, k) => locks[k] && chip.classList.add('erase-locked'))
   const offersEl = h('div', { class: fork ? 'offers branches' : 'offers' }, ...buttons)
+  const movesEl = chips.length > 0 ? h('div', { class: 'levelup-moves' }, h('span', { class: 'levelup-moves-label' }, m.yourMoves), ...chips) : null
   const hintEl = h('div', { class: 'hint-slot' }, hint(fork ? m.pairHintKeys : m.hintKeys, m.hintTouch))
   let banishing = false
+  let erasing = false
+  // The confirmation is up: the screen's own keys wait (and it goes if the screen does).
+  let asking = false
+  let confirming: Screen | null = null
   const setBanishing = (on: boolean) => {
+    if (on && erasing) setErasing(false)
     banishing = on
     offersEl.classList.toggle('banishing', on)
     banish?.classList.toggle('active', on)
     if (banish) banish.textContent = on ? m.banishCancel : m.banish(localPlayer(g).banishes)
     hintEl.replaceChildren(on ? hint(m.banishHintKeys, m.banishHintTouch) : hint(m.hintKeys, m.hintTouch))
+  }
+  /** The Move Deleter's choosing: the held moves light up and the next one picked asks to be erased. */
+  const setErasing = (on: boolean, line?: string) => {
+    if (on && banishing) setBanishing(false)
+    erasing = on
+    movesEl?.classList.toggle('erasing', on)
+    deleter?.classList.toggle('active', on)
+    syncDeleter(line)
+    hintEl.replaceChildren(line ? h('span', { class: 'hint' }, line) : on ? hint(md.hintKeys, md.hintTouch) : hint(m.hintKeys, m.hintTouch))
   }
 
   /** The card at `i` flies off as a ghost while its slot fills with the card drawn in its place. */
@@ -519,6 +556,7 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     playSfx('escaped')
     setBanishing(false)
     if (localPlayer(g).banishes <= 0) banish?.remove()
+    syncDeleter()
   }
 
   let done = false
@@ -534,10 +572,48 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     if (o) pinMoveCard(o.chip, o.card())
     else if (chips.some(showsCardOf)) hideMoveCard()
   }
-  const nav = menu(input, [...buttons, ...actions, ...chips], (i) => {
-    // An owned move only shows its card: Enter (or a tap) on one picks nothing.
-    if (i >= buttons.length + actions.length) return peek(i, false)
+  /** "Apagar X?" over the screen: yes erases it (the screen redraws once the run has it), no goes back to choosing. */
+  const askErase = (k: number) => {
+    const move = localPlayer(g).moves[k]
+    if (!move || !extras) return
+    hideMoveCard()
+    nav.off()
+    asking = true
+    const name = MOVES[move.id].name
+    const dialog: Screen = confirmDialog(
+      root,
+      input,
+      md.confirm(name),
+      (yes) => {
+        dialog.dispose()
+        confirming = null
+        // Cleared after this key's other listeners: an Esc that answered no leaves the choosing on.
+        later(() => (asking = false))
+        if (!yes) {
+          nav = levelUpNav(buttons.length + actions.length + k)
+          return
+        }
+        done = true
+        playSfx('select')
+        setErasing(false)
+        extras.erase(k)
+      },
+      { yes: md.yes, no: md.no, note: md.note(name, localPlayer(g).banishes), class: 'erase-confirm' },
+    )
+    confirming = dialog
+    dialog.el.querySelector('.dialog-title')?.before(h('div', { class: 'erase-move' }, h('img', { src: moveIcon(move.id), alt: '' }), h('span', {}, t().level(move.level))))
+  }
+  const levelUpNav = (initial = 0) => menu(input, [...buttons, ...actions, ...chips], (i) => {
+    const k = i - buttons.length - actions.length
+    // An owned move only shows its card: Enter (or a tap) on one picks nothing, unless the Move Deleter is choosing.
+    if (k >= 0 && !erasing) return peek(i, false)
     if (done || performance.now() - openedAt < 400) return
+    if (k >= 0) {
+      const lock = locks[k]
+      if (!lock) return askErase(k)
+      playSfx('denied')
+      return setErasing(true, md[lock])
+    }
     const offer = localPlayer(g).offers[i]
     const action = actions[i - buttons.length]
     if (banishing && offer) return canBanish(offer) ? forget(i) : playSfx('denied')
@@ -545,15 +621,29 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
       playSfx('move')
       return setBanishing(!banishing)
     }
+    if (action && action === deleter) {
+      if (!canErase()) return playSfx('denied')
+      playSfx('move')
+      setErasing(!erasing)
+      // The cursor goes to the first move that can go, without opening its card over the cards.
+      if (erasing) nav.focus(buttons.length + actions.length + Math.max(0, locks.indexOf(null)), false, true)
+      return
+    }
+    // A card picked while choosing a move to erase only ends the choosing.
+    if (erasing) return setErasing(false)
     done = true
     playSfx('select')
     if (offer) onChoose(offer)
     else if (action === reroll) extras?.reroll()
     else if (action === skip) extras?.skip()
-  }, { onFocus: peek })
+  }, { onFocus: peek, initial })
+  let nav = levelUpNav()
+  syncDeleter()
   const offEscape = input.onKey((key) => {
+    if (asking) return
     if (key === 'Escape' && chips.some(showsCardOf)) hideMoveCard()
     else if (key === 'Escape' && banishing) setBanishing(false)
+    else if (key === 'Escape' && erasing) setErasing(false)
     // A fork's two paths sit side by side (stacked only on a phone held upright): left and right move too.
     else if (fork && (key === 'ArrowLeft' || key === 'KeyA')) nav.focus(nav.index - 1)
     else if (fork && (key === 'ArrowRight' || key === 'KeyD')) nav.focus(nav.index + 1)
@@ -570,7 +660,7 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
       h('div', { class: 'dialog-title' }, title),
       offersEl,
       actions.length > 0 && h('div', { class: 'buttons' }, ...actions),
-      chips.length > 0 && h('div', { class: 'levelup-moves' }, h('span', { class: 'levelup-moves-label' }, m.yourMoves), ...chips),
+      movesEl,
       hintEl,
     ),
   )
@@ -595,7 +685,7 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     { capture: true },
   )
   root.append(el)
-  return { el, dispose: () => (nav.off(), offEscape(), el.remove()) }
+  return { el, dispose: () => (nav.off(), offEscape(), confirming?.dispose(), el.remove()) }
 }
 
 /* ---------------- Pause ---------------- */
