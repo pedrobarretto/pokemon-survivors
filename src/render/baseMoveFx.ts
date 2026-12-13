@@ -1,5 +1,5 @@
 import { TAU } from '../engine/math'
-import { blitCentered, blitEllipse, blitRing, canvasCache, context2d, createCanvas, fillPlotted, plot, type PixelSprite } from '../engine/pixelart'
+import { blitCentered, blitEllipse, blitRing, canvasCache, context2d, createCanvas, fillPlotted, onCanvasPressure, plot, type PixelSprite } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 import type { Attack } from '../game/types'
 import { FX } from './art'
@@ -32,6 +32,20 @@ type Cell = { sheet: PixelSprite; sx: number; sy: number; w: number; h: number }
 type Sheet = { cells: readonly Cell[]; painted: boolean[]; ctx: Ctx; paint: (ctx: Ctx, i: number) => void }
 
 const sheets = canvasCache<string, Sheet>()
+/** The looks drawn since the canvas budget last pressed the sheets (`onCanvasPressure`). */
+const drawnLooks = new Set<string>()
+
+// Under the canvas budget's pressure the looks not drawn since its last check go, freed: a shot of
+// one fired again paints its sheet anew as it's drawn, a heading at a time, so none blinks.
+onCanvasPressure(() => {
+  for (const [key, sh] of sheets) {
+    if (drawnLooks.has(key)) continue
+    sheets.delete(key)
+    const canvas = sh.cells[0]?.sheet
+    if (canvas) canvas.width = canvas.height = 0
+  }
+  drawnLooks.clear()
+})
 
 /**
  * Frame `i` (of `count`, each `w`×`h`) of the look `key`. All of a look's
@@ -47,6 +61,7 @@ const frameOf = (key: string, count: number, w: number, h: number, i: number, pa
     const cells = Array.from({ length: count }, (_, k) => ({ sheet, sx: (k % cols) * w, sy: Math.floor(k / cols) * h, w, h }))
     sheets.set(key, (sh = { cells, painted: [], ctx: context2d(sheet), paint }))
   }
+  drawnLooks.add(key)
   const cell = sh.cells[i]!
   if (!sh.painted[i]) {
     sh.ctx.setTransform(1, 0, 0, 1, cell.sx, cell.sy)
