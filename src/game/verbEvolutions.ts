@@ -847,7 +847,7 @@ export const VERB_EVOLVED_MOVES = {
     name: 'Kowtow Cleave',
     type: 'dark',
     base: stats({ damage: 44, cooldown: 0.75, amount: 1, area: 1.15, knockback: 150 }),
-    tags: ['slice'],
+    tags: ['slice', 'punch'],
     upgrades: [{ damage: 10 }, { amount: 1 }, { area: 0.2 }, { damage: 11, cooldown: -0.12 }],
     fire: (g, s, owned) => kowtowCleave(g, s, owned),
   },
