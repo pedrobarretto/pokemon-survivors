@@ -1,7 +1,6 @@
 import { track } from '../analytics'
 import { effectIn } from '../data/arenaEffects'
 import { lookIn, parseLook, type Look } from '../data/cosmetics'
-import { PLAYABLE } from '../data/hatchlings'
 import { BASE_GRID, BASE_ROOM, CORNER_STAIRS, LANDING, REALM_ROOMS, isTownRoomId, openDoors, roomOpen, type Door, type Point, type Rect, type Spot, type SpotKind, type TownRoomId } from '../data/realmMap'
 import type { BaseExterior, BaseLayout } from '../data/secretBases'
 import { footprint } from '../data/furniture'
@@ -56,6 +55,8 @@ import { GROVE_HOST } from '../render/realmLayout'
 import { createTrailLayer } from '../render/arenaFx'
 import { drawEmoteBubble, drawScreenGlow, drawTrainer, emoting, headOf, realmIconUrl, type TrainerView } from '../render/realmScene'
 import { loadSpecies, portraitUrl } from '../render/sprites'
+import { pickRealmForm, shownForm } from '../game/realmForms'
+import { openFormSheet } from './realmForm'
 import { titleChip } from './arenaTitle'
 import { openBaseBoard } from './baseBoard'
 import { openBaseEditor } from './baseEditor'
@@ -228,9 +229,6 @@ const posterSpeaker = (): Speaker => ({
 const stairsSpeaker = (): Speaker => ({ ...posterSpeaker(), name: t().rocket.corner.spots.stairs })
 
 /* ---------------- Rooms ---------------- */
-
-/** A trainer's species: its partner's first form (as the lobby's stage shows it). */
-const dexOf = (partner: string) => (Object.hasOwn(PLAYABLE, partner) ? PLAYABLE[partner as keyof typeof PLAYABLE].line[0].dex : 25)
 
 /** A base's way out: its door tile on the bottom row, back to the trail by the bases. */
 const BASE_EXIT: Rect = { x: Math.floor(BASE_GRID.cols / 2) * BASE_GRID.tile, y: BASE_ROOM.h - 6, w: BASE_GRID.tile, h: 6 }
@@ -633,6 +631,16 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       h('span', { class: 'key-hint' }, 'B'),
       bookDot,
     )
+    const formFace = h('img', { src: '', alt: '' })
+    const formButton = h(
+      'button',
+      { class: 'realm-talk realm-form-open box hidden', type: 'button', 'aria-label': m().form.title, title: m().form.title, onclick: () => openForms() },
+      formFace,
+      h('span', { class: 'key-hint' }, 'V'),
+    )
+    /** The forms the relay's welcome listed (the first form first), and a pick sent and not answered yet. */
+    let myForms: readonly number[] = []
+    let asked: number | undefined
     const stampNotes = h('div', { class: 'realm-stamped' })
     const leaveButton = h('button', { class: 'realm-leave box', type: 'button', onclick: () => (playSfx('select'), leave()) }, `← ${m().leave}`)
     const hourBar = realmHourBar((to) => walkToHour(to))
@@ -651,7 +659,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       status,
       partyBar,
       usePrompt,
-      h('div', { class: 'realm-actions' }, bookButton, friendsButton, talkButton, emoteButton),
+      h('div', { class: 'realm-actions' }, formButton, bookButton, friendsButton, talkButton, emoteButton),
       stampNotes,
       wheel,
       emotes,
@@ -780,7 +788,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     const addTrainer = (av: Avatar) => {
       removeTrainer(av.id)
       const look = lookIn(parseLook(av.look), 'realm')
-      const dex = dexOf(av.partner)
+      // The form it walks as (`game/realmForms.ts`): one of its line's, else the first, as every trainer walked before.
+      const dex = shownForm(av.partner, av.form)
       void loadSpecies(dex, av.shiny).catch(() => {})
       const tr: Trainer = {
         av,
@@ -803,7 +812,56 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       trainers.set(av.id, tr)
       if (session) session.peers = Math.max(session.peers, trainers.size - (trainers.has(you ?? -1) ? 1 : 0))
       names.set(av.id, av.handle)
-      if (av.id === you) me = av
+      if (av.id === you) {
+        me = av
+        showFormButton()
+      }
+    }
+
+    /* The form the partner walks as ("Andar como", `ui/realmForm.ts`) */
+
+    /** The button among the actions: the partner's face in its form, there once the relay lists more than one to pick from. */
+    function showFormButton() {
+      const tr = you === null ? undefined : trainers.get(you)
+      formButton.classList.toggle('hidden', !tr || myForms.length < 2)
+      if (tr) formFace.src = portraitUrl(tr.dex, tr.shiny)
+    }
+
+    function openForms() {
+      const tr = you === null ? undefined : trainers.get(you)
+      if (!tr || myForms.length < 2) return
+      playSfx('select')
+      for (const p of [wheel, emotes, card]) p.classList.add('hidden')
+      openSub((r) =>
+        openFormSheet(r, input, {
+          partner: tr.av.partner,
+          shiny: tr.shiny,
+          forms: myForms,
+          current: tr.dex,
+          pick: (form) => {
+            asked = form
+            client.send({ t: 'form', form: form === myForms[0] ? null : form })
+          },
+          close: closeSub,
+        }),
+      )
+    }
+
+    /** A trainer walks as another form now (`formed`); the player's own, asked for, is kept in the save for the next visit. */
+    function reformed(id: number, form: number | null) {
+      const tr = trainers.get(id)
+      if (!tr) return
+      tr.av = { ...tr.av, form }
+      tr.dex = shownForm(tr.av.partner, form)
+      void loadSpecies(tr.dex, tr.shiny).catch(() => {})
+      if (id !== you) return
+      me = tr.av
+      showFormButton()
+      if (asked === undefined) return
+      asked = undefined
+      const partner = tr.av.partner
+      const dex = tr.dex
+      updateSave((s) => pickRealmForm(s, partner, dex))
     }
 
     function removeTrainer(id: number) {
@@ -881,6 +939,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         case 'welcome':
           you = msg.you
           auto = null
+          // The forms the relay lets this trainer walk as; none from a relay that can't change them (no button then).
+          myForms = msg.forms ?? []
           return enterRoom(msg.room, msg.avatars)
         case 'room':
           return enterRoom(msg.room, msg.avatars)
@@ -954,6 +1014,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
           playSfx('select')
           return void toast(root, m().errands.toast(ready.size), 4200, 'realmErrands')
         }
+        case 'formed':
+          return reformed(msg.id, msg.form)
         case 'emoted': {
           const tr = trainers.get(msg.id)
           if (tr && !muted.has(tr.av.handle)) tr.emote = { id: msg.emote, at: clock }
@@ -1447,6 +1509,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (key === 'KeyY') return toggle(emotes)
       if (key === 'KeyF') return friendsPanel()
       if (key === 'KeyB') return openBook()
+      // "Andar como": V, and a pad's B (Backspace, which nothing else takes here).
+      if (key === 'KeyV' || key === 'Backspace') return openForms()
       const n = Number(/^Digit(\d)$/.exec(key)?.[1] ?? NaN)
       if (n >= 1 && n <= 9) emote(REALM_EMOTES[n - 1]!)
     }

@@ -1061,6 +1061,8 @@ export const pt = {
     } satisfies Record<RealmRefusal, string>,
     talk: 'Falar',
     emote: 'Emote',
+    /** The form the partner walks the realm as (`ui/realmForm.ts`): the button, the sheet's title and hint, and the form worn now. */
+    form: { open: 'Forma', title: 'Andar como', hint: 'Escolha com qual forma seu parceiro passeia no Realm. Aparecem as formas que você já jogou ou capturou, e os outros treinadores veem a mesma.', current: 'Atual' },
     leave: 'Sair',
     lines: {
       hello: 'Olá!',

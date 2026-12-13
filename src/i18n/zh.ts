@@ -862,6 +862,8 @@ export const zh: Messages = {
     },
     talk: '說話',
     emote: '表情',
+    /** The form the partner walks the realm as (`ui/realmForm.ts`): the button, the sheet's title and hint, and the form worn now. */
+    form: { open: '形態', title: '散步形態', hint: '選擇夥伴在 Realm 裡散步的形態。你玩過或捕捉過的形態都在這裡，其他訓練家也會看到同一個。', current: '目前' },
     leave: '離開',
     lines: {
       hello: '你好！',

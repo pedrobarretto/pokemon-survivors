@@ -13,6 +13,7 @@ import { isRecord } from '../../src/game/parse'
 import { parseHandle } from '../../src/game/ranking'
 import { REPORT } from '../../src/game/reports'
 import { playsShiny } from '../../src/game/shinyPicks'
+import { unlockedForms } from '../../src/game/realmForms'
 import { FRIENDS, type Activity } from '../../src/game/friends'
 import { isCityId, REALM, REALM_CITIES, type CityId, type RealmHome, type RealmIdentity, type RoomKey } from '../../src/net/realm'
 import {
@@ -240,6 +241,9 @@ const slimSave = (q: Q) => q`jsonb_build_object('version', s.data->'version', 'p
 /** The partner a save walks as, and whether shiny. */
 const partnerOf = (save: Save) => ({ partner: save.partner, shiny: playsShiny(save, save.partner) })
 
+/** The Pokédex too, for the forms a trainer may walk as (`unlockedForms`): only the identity reads it. */
+const identitySave = (q: Q) => q`(${slimSave(q)} || jsonb_build_object('dex', s.data->'dex'))`
+
 /** A realm ban in force (`until` null or ahead), as a SQL condition on `rb`. */
 const banInForce = (q: Q) => q`(rb.until is null or rb.until > now())`
 
@@ -412,7 +416,7 @@ export const realmStore = (sql: Sql, deps: { staff?: StaffChannel | null; now?: 
     identity: async (userIds: readonly string[]): Promise<IdentityResponse> => {
       const ids = [...new Set(userIds)]
       const rows = await sql<(StandingRow & { id: string; handle: string | null; closed: boolean; supporter_public: boolean; save: unknown })[]>`
-        select u.id, u.handle, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, ${slimSave(sql)} as save,
+        select u.id, u.handle, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, ${identitySave(sql)} as save,
           (u.banned_at is not null or exists (select 1 from realm_bans rb where rb.user_id = u.id and ${banInForce(sql)})) as closed
         from users u left join saves s on s.user_id = u.id
         where u.id = any(${ids}::text[])`
@@ -432,7 +436,8 @@ export const realmStore = (sql: Sql, deps: { staff?: StaffChannel | null; now?: 
       const identities: Record<string, RealmIdentity> = {}
       const friends: Record<string, string[]> = {}
       for (const r of open) {
-        identities[r.id] = { userId: r.id, handle: r.handle, ...partnerOf(parseSaveData(r.save)), look: looks.get(r.id) ?? {}, supporter: r.supporter_public ? tierOfRow(r) : null, stamps: stamps.find((s) => s.user_id === r.id)?.n ?? 0, creator: creators.get(r.id) ?? null }
+        const save = parseSaveData(r.save)
+        identities[r.id] = { userId: r.id, handle: r.handle, ...partnerOf(save), forms: unlockedForms(save.dex, save.partner), look: looks.get(r.id) ?? {}, supporter: r.supporter_public ? tierOfRow(r) : null, stamps: stamps.find((s) => s.user_id === r.id)?.n ?? 0, creator: creators.get(r.id) ?? null }
         friends[r.id] = []
       }
       for (const m of mutuals) {

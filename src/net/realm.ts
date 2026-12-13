@@ -204,13 +204,17 @@ export type PartyMode = 'coop' | 'arena'
  * and whether it's shiny, `supporter` the tier for the badge, if any, `stamps`
  * how many Estampas it earned (`data/realmStamps.ts`; an API from before them: 0),
  * `creator` the channel links of a verified content creator, approved by staff
- * (`net/creatorTag.ts`; null for everyone else and from an API before them).
+ * (`net/creatorTag.ts`; null for everyone else and from an API before them),
+ * `forms` the dex numbers of the partner's line it may walk as, the first form
+ * first (`game/realmForms.ts`, from the stored save's Pokédex; none from an API
+ * before them, and then it walks as the first form).
  */
 export type RealmIdentity = {
   userId: string
   handle: string
   partner: string
   shiny: boolean
+  forms: readonly number[]
   look: WireLook
   supporter: string | null
   stamps: number
@@ -223,6 +227,12 @@ export type Avatar = {
   handle: string
   partner: string
   shiny: boolean
+  /**
+   * The form of its partner's line it walks as (a dex number, one of its
+   * identity's `forms`), or null for the line's first form: the look an
+   * older relay sends every trainer in, having no field at all.
+   */
+  form: number | null
   look: WireLook
   supporter: string | null
   /** How many Estampas the trainer holds (`data/realmStamps.ts`), for its card. */
@@ -242,8 +252,11 @@ export type MoveRow = readonly [id: number, x: number, y: number, facing: Facing
 /* ---------------- Client → relay ---------------- */
 
 export type RealmClientMessage =
-  /** The first message: the protocol, the city, a Clerk session token and the room to land in (a town room, or a base the trainer may enter). */
-  | { t: 'hello'; v: number; city: CityId; token: string; room: RoomKey }
+  /**
+   * The first message: the protocol, the city, a Clerk session token and the room to land in (a town room, or a base the trainer may enter),
+   * and the form the save walks as (`form`, a dex number of its partner's line; the relay keeps it only among the identity's `forms`).
+   */
+  | { t: 'hello'; v: number; city: CityId; token: string; room: RoomKey; form?: number | null }
   /** Where the trainer stands now (sent at most `REALM.moveHz` while moving, once when it stops). */
   | { t: 'move'; x: number; y: number; facing: Facing; moving: boolean }
   /** Through a door or into a base: lands at `x`, `y` of the new room (the client knows the door's spawn). */
@@ -258,6 +271,11 @@ export type RealmClientMessage =
   | { t: 'partyGo'; mode: PartyMode; code: string }
   /** Keeps an idle connection alive (and measures the round trip: echoed as `pong`). */
   | { t: 'ping'; at: number }
+  /**
+   * Walks as another form of the partner's line (null: its first). Sent only to a relay whose `welcome` listed
+   * `forms` (an older one would count it a malformed message); the relay answers the room with `formed`.
+   */
+  | { t: 'form'; form: number | null }
   /** What the trainer is busy at now (null: done). */
   | { t: 'act'; act: BusyAct | null }
   /** Sits on seat `seat` of a piece within reach (`PieceRef`), if it's free. Any step stands the trainer up. */
@@ -301,8 +319,11 @@ export type RealmRefusal =
 export type PartyView = { leader: number; members: readonly number[] }
 
 export type RealmServerMessage =
-  /** Seated: your avatar id, the room you're in and everyone in it (you included). */
-  | { t: 'welcome'; you: number; room: RoomKey; avatars: readonly Avatar[] }
+  /**
+   * Seated: your avatar id, the room you're in and everyone in it (you included), and the forms you may walk as
+   * (`forms`, your identity's: the first form first; absent from a relay that can't change them).
+   */
+  | { t: 'welcome'; you: number; room: RoomKey; avatars: readonly Avatar[]; forms?: readonly number[] }
   /** Your own room changed (after `go`): the new room's trainers. */
   | { t: 'room'; room: RoomKey; avatars: readonly Avatar[] }
   | { t: 'join'; avatar: Avatar }
@@ -313,6 +334,8 @@ export type RealmServerMessage =
   | { t: 'snap'; x: number; y: number }
   | { t: 'said'; id: number; line: RealmLine }
   | { t: 'emoted'; id: number; emote: RealmEmote }
+  /** A trainer of the room walks as another form now (null: its line's first); a `form` the relay held back comes to its sender as the one it keeps. */
+  | { t: 'formed'; id: number; form: number | null }
   | { t: 'invited'; from: number }
   | { t: 'party'; party: PartyView | null }
   | { t: 'partyGo'; mode: PartyMode; code: string }

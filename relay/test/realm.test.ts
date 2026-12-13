@@ -7,7 +7,7 @@ import { connect, createRealm, disconnect, hello, identified, message, parseReal
 
 const T0 = 1_000_000
 
-const ident = (userId: string, over: Partial<RealmIdentity> = {}): RealmIdentity => ({ userId, handle: userId, partner: 'charmander', shiny: false, look: {}, supporter: null, stamps: 0, creator: null, ...over })
+const ident = (userId: string, over: Partial<RealmIdentity> = {}): RealmIdentity => ({ userId, handle: userId, partner: 'charmander', shiny: false, forms: [], look: {}, supporter: null, stamps: 0, creator: null, ...over })
 
 const sent = (effects: readonly RealmEffect[], to: string): RealmServerMessage[] => effects.flatMap((e) => (e.k === 'send' && e.to === to ? [e.msg] : []))
 
@@ -515,5 +515,75 @@ describe('furniture', () => {
     const lamp = { id: 'floorLamp', ...near, turned: false }
     const heard = Array.from({ length: REALM.useBurst + 2 }, (_, i) => of(sent(message(state, 'a', { t: 'use', piece: lamp }, T0 + 200 + i), 'b'), 'furniture').length)
     expect(heard.filter((n) => n > 0)).toHaveLength(REALM.useBurst)
+  })
+})
+
+describe('forms (WAV-13: the partner walks as a form of its line the API vouched for)', () => {
+  /** Charmander's line, as the API lists it for a save that played all three. */
+  const FORMS = [4, 5, 6]
+
+  /** Seats `user` with a hello asking for `form` (`undefined`: a hello from before forms) and the identity's `forms`. */
+  const seatWith = (state: RealmState, conn: string, user: string, form: number | null | undefined, forms: readonly number[]) => {
+    connect(state, conn, 'pallet', T0)
+    const msg = form === undefined ? helloMsg() : { ...helloMsg(), form }
+    const ask = hello(state, conn, msg, user, T0).find((e) => e.k === 'identify')
+    if (ask?.k !== 'identify') throw new Error('no identify ask')
+    return identified(state, ask.ask, { identities: { [user]: ident(user, { forms }) }, banned: [] }, T0)
+  }
+
+  it('reads a hello’s form and a form change, and drops malformed ones', () => {
+    expect(parseRealmMessage(JSON.stringify({ ...helloMsg(), form: 6 }))).toMatchObject({ t: 'hello', form: 6 })
+    // From before forms, or malformed: the first form; the hello still goes through.
+    expect(parseRealmMessage(JSON.stringify(helloMsg()))).toMatchObject({ t: 'hello', form: null })
+    expect(parseRealmMessage(JSON.stringify({ ...helloMsg(), form: 'charizard' }))).toMatchObject({ t: 'hello', form: null })
+    expect(parseRealmMessage(JSON.stringify({ t: 'form', form: 5 }))).toEqual({ t: 'form', form: 5 })
+    expect(parseRealmMessage(JSON.stringify({ t: 'form', form: null }))).toEqual({ t: 'form', form: null })
+    for (const form of [5.5, -4, '5', 1e9, undefined]) expect(parseRealmMessage(JSON.stringify({ t: 'form', form }))).toBeNull()
+  })
+
+  it('seats a trainer in the form its hello asked for, when the API lists it, and tells the room', () => {
+    const state = createRealm('sa', T0)
+    const first = seatWith(state, 'a', 'u1', 6, FORMS)
+    const welcome = of(sent(first, 'a'), 'welcome')[0]!
+    expect(welcome.forms).toEqual(FORMS)
+    expect(welcome.avatars.find((v) => v.id === welcome.you)?.form).toBe(6)
+    const second = seatWith(state, 'b', 'u2', 5, FORMS)
+    expect(of(sent(second, 'a'), 'join')[0]!.avatar.form).toBe(5)
+  })
+
+  it('keeps the first form for a form the API didn’t list, the first form itself, a hello from before forms or an API from before them', () => {
+    const state = createRealm('sa', T0)
+    const formOf = (out: readonly RealmEffect[], conn: string) => {
+      const w = of(sent(out, conn), 'welcome')[0]!
+      return w.avatars.find((v) => v.id === w.you)?.form
+    }
+    expect(formOf(seatWith(state, 'a', 'u1', 6, [4, 5]), 'a')).toBeNull()
+    expect(formOf(seatWith(state, 'b', 'u2', 4, FORMS), 'b')).toBeNull()
+    expect(formOf(seatWith(state, 'c', 'u3', undefined, FORMS), 'c')).toBeNull()
+    expect(formOf(seatWith(state, 'd', 'u4', 6, []), 'd')).toBeNull()
+  })
+
+  it('changes form for the whole room, only to one the API listed, within the burst limit', () => {
+    const state = createRealm('sa', T0)
+    const a = youOf(seatWith(state, 'a', 'u1', null, FORMS), 'a')
+    seatWith(state, 'b', 'u2', null, FORMS)
+    expect(of(sent(message(state, 'a', { t: 'form', form: 6 }, T0), 'b'), 'formed')).toEqual([{ t: 'formed', id: a, form: 6 }])
+    // One it may not walk as: the room hears nothing, the sender the form it keeps.
+    const refused = message(state, 'a', { t: 'form', form: 150 }, T0 + 1)
+    expect(of(sent(refused, 'b'), 'formed')).toEqual([])
+    expect(of(sent(refused, 'a'), 'formed')).toEqual([{ t: 'formed', id: a, form: 6 }])
+    // Back to the first form is null on the wire, as a trainer from before forms.
+    expect(of(sent(message(state, 'a', { t: 'form', form: 4 }, T0 + 2), 'b'), 'formed')).toEqual([{ t: 'formed', id: a, form: null }])
+    const heard = [3, 4, 5].map((i) => of(sent(message(state, 'a', { t: 'form', form: i % 2 === 0 ? 5 : 6 }, T0 + i), 'b'), 'formed').length)
+    expect(heard).toEqual([1, 0, 0])
+  })
+
+  it('never takes a form change from an API that lists no forms', () => {
+    const state = createRealm('sa', T0)
+    const a = youOf(seatWith(state, 'a', 'u1', null, []), 'a')
+    seatWith(state, 'b', 'u2', null, [])
+    const out = message(state, 'a', { t: 'form', form: 6 }, T0)
+    expect(of(sent(out, 'b'), 'formed')).toEqual([])
+    expect(of(sent(out, 'a'), 'formed')).toEqual([{ t: 'formed', id: a, form: null }])
   })
 })
