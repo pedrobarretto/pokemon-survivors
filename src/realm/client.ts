@@ -38,6 +38,8 @@ export type RealmDeps = {
   /** A fresh Clerk session token (asked on every connect), or null signed out. */
   token: () => Promise<string | null>
   now: () => number
+  /** The form the save walks its partner as (a dex number; null: its line's first), read at each hello. */
+  form?: () => number | null
 }
 
 export type RealmStatus =
@@ -83,17 +85,23 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max
 const isFacing = (v: unknown): v is Facing => Number.isInteger(v) && isNum(v) && v >= 0 && v <= 7
+/** A form's dex number from the wire (`game/realmForms.ts`'s `shownForm` still holds it to the partner's line). */
+const isForm = (v: unknown): v is number => isNum(v) && Number.isInteger(v) && v > 0 && v < 100_000
+/** The forms a welcome lists, or undefined from a relay that can't change them (or a malformed list). */
+const parseForms = (v: unknown): number[] | undefined => (Array.isArray(v) && v.length <= 12 && v.every(isForm) ? v : undefined)
 
 /** A look from the wire: slot to id strings only (the game's `parseLook` keeps the known ones). */
 export const parseAvatar = (v: unknown): Avatar | null => {
   if (!isRecord(v)) return null
-  const { id, handle, partner, shiny, look, supporter, stamps, creator, x, y, facing, moving, act } = v
+  const { id, handle, partner, shiny, form, look, supporter, stamps, creator, x, y, facing, moving, act } = v
   if (!isNum(id) || !isStr(handle, 32) || !isStr(partner, 32) || !isNum(x) || !isNum(y) || !isFacing(facing)) return null
   return {
     id,
     handle,
     partner,
     shiny: shiny === true,
+    // An older relay sends none: the first form, as before.
+    form: isForm(form) ? form : null,
     look: parseWireLook(look) ?? {},
     supporter: isStr(supporter, 32) ? supporter : null,
     stamps: isNum(stamps) ? stamps : 0,
@@ -155,7 +163,9 @@ export const parseRealmMessage = (text: unknown): RealmServerMessage | null => {
   switch (v.t) {
     case 'welcome': {
       const avatars = parseAvatars(v.avatars)
-      return isNum(v.you) && isRoomKey(v.room) && avatars ? { t: 'welcome', you: v.you, room: v.room, avatars } : null
+      if (!isNum(v.you) || !isRoomKey(v.room) || !avatars) return null
+      const forms = parseForms(v.forms)
+      return forms ? { t: 'welcome', you: v.you, room: v.room, avatars, forms } : { t: 'welcome', you: v.you, room: v.room, avatars }
     }
     case 'room': {
       const avatars = parseAvatars(v.avatars)
@@ -175,6 +185,8 @@ export const parseRealmMessage = (text: unknown): RealmServerMessage | null => {
       return isNum(v.id) && isRealmLine(v.line) ? { t: 'said', id: v.id, line: v.line } : null
     case 'emoted':
       return isNum(v.id) && isRealmEmote(v.emote) ? { t: 'emoted', id: v.id, emote: v.emote } : null
+    case 'formed':
+      return isNum(v.id) && (v.form === null || isForm(v.form)) ? { t: 'formed', id: v.id, form: v.form } : null
     case 'acted': {
       if (!isNum(v.id) || (v.act !== null && !isRealmAct(v.act))) return null
       const at = Array.isArray(v.at) && v.at.length === 3 && isNum(v.at[0]) && isNum(v.at[1]) && isFacing(v.at[2]) ? ([v.at[0], v.at[1], v.at[2]] as const) : null
@@ -270,7 +282,7 @@ export const createRealmClient = (deps: RealmDeps): RealmClient => {
     socket = deps.socket(realmSocketUrl(deps.url, at), {
       open: () => {
         if (!mine() || !room) return
-        raw({ t: 'hello', v: REALM_PROTOCOL, city: at, token, room })
+        raw({ t: 'hello', v: REALM_PROTOCOL, city: at, token, room, form: deps.form?.() ?? null })
       },
       message: (data) => {
         if (!mine()) return

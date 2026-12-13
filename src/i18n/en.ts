@@ -2,6 +2,7 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -861,6 +862,8 @@ export const en: Messages = {
     },
     talk: 'Talk',
     emote: 'Emote',
+    /** The form the partner walks the realm as (`ui/realmForm.ts`): the button, the sheet's title and hint, and the form worn now. */
+    form: { open: 'Form', title: 'Walk as', hint: 'Pick the form your partner walks the Realm in. Every form you\'ve played or caught is here, and other trainers see the same one.', current: 'Now' },
     leave: 'Leave',
     lines: {
       hello: 'Hello!',
@@ -1174,6 +1177,7 @@ export const en: Messages = {
   },
 
   itemDrop: ITEM_DROP_WORDS.en,
+  moveDeleter: MOVE_DELETER_WORDS.en,
   duoPair: DUO_PAIR_WORDS.en,
   support: SUPPORT_WORDS.en,
   welcome: WELCOME_WORDS.en,
@@ -1281,6 +1285,11 @@ export const en: Messages = {
     inheritedHeal: (pct) => `+ heals ${pct}% of damage`,
   },
 
+  flashHint: {
+    line: 'Flashes too bright? In *Settings → Game*, set *Flashes* to *Reduced*.',
+    tapTouch: 'Tap here to open it.',
+    tapClick: 'Click here to open it.',
+  },
   settings: {
     title: 'SETTINGS',
     music: 'Music',
@@ -1290,6 +1299,7 @@ export const en: Messages = {
     damageNumbers: 'Damage numbers',
     damageModes: { all: 'All', reduced: 'Reduced', off: 'OFF' },
     screenShake: 'Screen shake',
+    shinySparkle: 'Shiny sparkle',
     flashes: 'Flashes',
     flashModes: { normal: 'Normal', reduced: 'Reduced' },
     fog: 'Fog',
@@ -1352,6 +1362,7 @@ export const en: Messages = {
       pause: 'Pause',
       confirm: 'Confirm',
       back: 'Back',
+      random: 'Partner: random',
       move1: 'Arena: Move 1',
       move2: 'Arena: Move 2',
       unite: 'Arena: Unite Move',
@@ -1515,6 +1526,12 @@ export const en: Messages = {
     place: { day: 'today', week: 'this week', all: 'all time' },
     queued: 'Offline: the run joins the ranking once you are back online.',
     rejected: "This run didn't make it into the ranking.",
+    refused: {
+      replaced: "This run didn't make it into the ranking: another run started before its result reached the server (a weak connection, or another tab or device).",
+      challenge: "This run didn't make it into the ranking: the server didn't recognize it as the Daily Challenge it started on.",
+      mismatch: "This run didn't make it into the ranking: the replay that arrived doesn't match what the server received while you played.",
+      clock: "This run didn't make it into the ranking: it lasts longer than the time the server saw pass since it started.",
+    },
     outdated: "The game was updated while you played, so this run couldn't join the ranking. Your next run plays the new version.",
     unranked: 'This run is off the ranking: it started offline, or with the game open in another tab or device.',
     connecting: 'Connecting to the ranking…',
@@ -1533,6 +1550,11 @@ export const en: Messages = {
     challengeSent: 'Official attempt sent: your place shows once you create your profile.',
     challengePractice: "Practice: today's official attempt is already in.",
     challengePracticePlace: (rank, total) => `Practice · your official attempt: #${rank} of ${total}`,
+    challengeRefused: {
+      check: "Your official attempt at this challenge didn't pass the server's check (its replay didn't match) and is off the challenge ranking.",
+      unlisted: 'Your official attempt at this challenge is off the challenge ranking: the connection dropped while you played.',
+    },
+    challengePracticeRefused: (why) => `Practice. ${why}`,
     challengeGuest: 'Local practice: sign in to join the challenge ranking.',
     modes: { standard: 'Standard', legend: 'Legendary' },
     legendGroup: 'Legendaries',
@@ -3691,7 +3713,7 @@ export const en: Messages = {
       ],
     },
     thunder: {
-      description: 'Lightning strikes random foes on screen. May paralyze.',
+      description: 'Lightning strikes random foes on screen. May paralyze. In the rain, its bolts deal 30% more damage.',
       upgrades: [
         '+1 bolt',
         '+8 damage',
@@ -4522,7 +4544,7 @@ export const en: Messages = {
       ],
     },
     wildboltStorm: {
-      description: 'A storm cloud rains bolts all over the screen, and each bolt forks into two foes nearby. May paralyze.',
+      description: 'A storm cloud rains bolts all over the screen, and each bolt forks into two foes nearby. May paralyze. In the rain, its bolts deal 30% more damage.',
       upgrades: [
         '+2 bolts',
         '+10 damage',
@@ -4540,7 +4562,7 @@ export const en: Messages = {
       ],
     },
     hurricane: {
-      description: 'Tornadoes spin around you, sucking in nearby foes and flinging them away.',
+      description: 'Tornadoes spin around you, sucking in nearby foes and flinging them away. In the rain, its tornadoes deal 30% more damage.',
       upgrades: [
         '+5 damage',
         '+1 tornado',
@@ -5128,6 +5150,30 @@ export const en: Messages = {
         '+3 damage',
         { fork: [{ name: 'Solar Beam', desc: '+4 damage; stronger on elites and bosses' }, { name: 'Flare', desc: '+40% area; fainted foes burst' }] },
         '+1 beam and +2 damage',
+      ],
+    },
+    sandstorm: {
+      description: 'You call a sandstorm for 40s, over the run\'s weather, which comes back after. While it lasts, rocks fall on the foes around you, the sand wears down whoever isn\'t Rock, Ground or Steel (you too) and the world\'s attacks turn into Rock Slide.',
+      upgrades: [
+        '+2 damage',
+        'The sandstorm lasts +5s',
+        { fork: [{ name: 'Long Storm', desc: 'The sandstorm lasts +15s and +1 rock; the hit leaps to neighbors' }, { name: 'Sand Veil', desc: 'The sand doesn\'t wear you down; the rocks heal you for part of their damage' }] },
+        'Cooldown 8s faster',
+        '+3 damage',
+        { fork: [{ name: 'Sharp Stone', desc: '+4 damage; stronger on elites and bosses' }, { name: 'Avalanche', desc: '+40% area; fainted foes burst' }] },
+        '+1 rock and +2 damage',
+      ],
+    },
+    snow: {
+      description: 'You call snow for 40s, over the run\'s weather, which comes back after. While it lasts, hail falls on the foes around you, the cold wears down whoever isn\'t Ice (you too) and the world\'s attacks turn into hail.',
+      upgrades: [
+        '+2 damage',
+        'The snow lasts +5s',
+        { fork: [{ name: 'Long Winter', desc: 'The snow lasts +15s and +1 hailstone; the hail leaves hurtful ice on the ground' }, { name: 'Ice Body', desc: 'The snow doesn\'t wear you down; the hail may freeze and hits afflicted foes harder' }] },
+        'Cooldown 8s faster',
+        '+3 damage',
+        { fork: [{ name: 'Heavy Hail', desc: '+4 damage; fainted foes burst' }, { name: 'Ice Storm', desc: '+40% area; stronger on elites and bosses' }] },
+        '+1 hailstone and +2 damage',
       ],
     },
     swordsDance: {

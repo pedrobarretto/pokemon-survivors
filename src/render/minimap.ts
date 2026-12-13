@@ -10,6 +10,7 @@ import type { PlaceId } from '../data/places'
 import { caveLight } from '../game/cave'
 import { TERRAIN } from '../data/terrain'
 import { isMission } from '../game/fieldMissions'
+import { shareToFind } from './expShare'
 import type { DungeonFloor } from '../game/dungeon'
 import { MAP_EVENTS, type MapEventKind } from '../game/mapEvents'
 import { entranceShown } from '../game/place'
@@ -164,6 +165,8 @@ const GLYPHS = lazySheet(() => ({
   stone: glyph(['.p.', 'pwp', '.p.'], { p: '#f070d0', w: '#ffffff' }),
   evo: glyph(['.g.', 'gwg', '.g.'], { g: '#68d858', w: '#ffffff' }),
   prize: glyph(['.c.', 'cwc', '.c.'], { c: '#e02838', w: '#f8e0b0' }),
+  /** An Exp. Share on the ground (`shareToFind`): its own red box with the white lens. */
+  share: glyph(['kkkkk', 'krrrk', 'krwrk', 'krrrk', 'kkkkk'], { k: DARK, r: '#e84848', w: '#f0f0f8' }),
   /** A roaming legend (a lake legend's gem's color, a Force's weather's) and a Sword waiting for its duel (`game/quests.ts`). */
   roamer: {
     uxie: glyph(ORB, { c: '#f8d048', d: '#c09018', w: '#ffffff', k: DARK }),
@@ -513,6 +516,14 @@ const pickupGlyph = (p: Pickup) => {
   }
 }
 
+/**
+ * Every Exp. Share left for this player (`shareToFind`), pinned to the rim when far; drawn before the other
+ * markers, so a place's door, a boss or a portal stays on top of it.
+ */
+const drawSharePins = (ctx: Ctx, v: View, shape: MinimapShape, g: Game) => {
+  for (const p of g.pickups) if (shareToFind(g, p)) marker(ctx, v, shape, GLYPHS().share, p.x, p.y, true)
+}
+
 /** The camera's view as a faint box, so the map reads against the screen. */
 const drawViewBox = (ctx: Ctx, v: View, g: Game) => {
   const x0 = mapX(v, g.camera.x)
@@ -554,6 +565,7 @@ export const drawMinimap = (ctx: Ctx, g: Game, shape: MinimapShape, t: number) =
     // A cave floor is a maze to find the way through: only what the team has lit shows, the stairs once seen.
     const seen = inside?.id === 'cave' && inside.state.plan ? caveFog(g, inside.state.plan, scale) : null
     if (seen) drawFog(ctx, v, seen)
+    drawSharePins(ctx, v, shape, g)
     const stairs = inside?.id === 'cave' ? inside.state.stairs : null
     if (inside && stairs) {
       const sx = inside.x + stairs[0]
@@ -582,6 +594,7 @@ export const drawMinimap = (ctx: Ctx, g: Game, shape: MinimapShape, t: number) =
     // A hidden zone's entrance stays off the map until found: its trees and rocks would give it away.
     if (g.place.entrance && entranceShown(g.place.entrance)) drawFeature(ctx, v, g.place.entrance.terrain, LOOKS[g.place.entrance.terrain.biome ?? localPlayer(g).biome])
     drawViewBox(ctx, v, g)
+    drawSharePins(ctx, v, shape, g)
     for (const f of marks) {
       const lm = f.landmark!
       const spent = lm.treasure !== null && treasureOpen(g, lm.cell)

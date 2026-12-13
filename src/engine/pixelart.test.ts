@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { artImages, blitRing, canvasCache, canvasLosses, canvasRestored, canvasWatch, drawThrew, dropFightArt, eachRingSpan, fillPlotted, heldCanvases, lazy, lazySheet, onCanvasReset, plot, remember, resetCanvases, sweepArt, trimCanvases, weighCanvases, type Probe, type RectSink } from './pixelart'
+import { artImages, blitRing, BUDGET, budgetVerdict, canvasCache, canvasLosses, canvasRestored, canvasRoom, canvasWatch, compactDevice, drawThrew, dropFightArt, eachRingSpan, fillPlotted, heldCanvases, holdCanvasBudget, lazy, lazySheet, onCanvasPressure, onCanvasReset, plot, remember, resetCanvases, sweepArt, tickArt, trimCanvases, weighCanvases, type Probe, type RectSink } from './pixelart'
 
 describe('resetCanvases', () => {
   it('drops cached art so it is drawn again after a GPU reset', () => {
@@ -134,6 +134,16 @@ describe('remember', () => {
     expect(first.width).toBe(1)
   })
 
+  it("keeps half as many, at least 2, under the canvas budget's pressure", () => {
+    const cache = new Map<number, ReturnType<typeof canvas>>()
+    canvasRoom.pressed = true
+    for (let w = 1; w <= 8; w++) remember(cache, w, 8, () => canvas(w, 2))
+    expect([...cache.keys()]).toEqual([5, 6, 7, 8])
+    remember(cache, 9, 3, () => canvas(9, 2))
+    expect(cache.size).toBe(2)
+    canvasRoom.pressed = false
+  })
+
   it('caches a null as a value (nothing to draw there)', () => {
     const cache = new Map<string, null>()
     let made = 0
@@ -200,6 +210,150 @@ describe('heldCanvases', () => {
     expect(heldCanvases()).toEqual({ canvases: before.canvases + 1, bytes: before.bytes + 256 })
     cache.clear()
     expect(heldCanvases()).toEqual(before)
+  })
+})
+
+describe('canvas budget', () => {
+  afterEach(() => {
+    canvasRoom.pressed = canvasRoom.tight = false
+    vi.restoreAllMocks()
+  })
+
+  it('tells a hold near either cap, past it, and back under both', () => {
+    const cap = { canvases: 100, bytes: 1000 }
+    expect(budgetVerdict({ canvases: 80, bytes: 800 }, cap)).toEqual({ near: false, over: false, relieved: false })
+    expect(budgetVerdict({ canvases: 81, bytes: 0 }, cap).near).toBe(true)
+    expect(budgetVerdict({ canvases: 0, bytes: 801 }, cap).near).toBe(true)
+    expect(budgetVerdict({ canvases: 100, bytes: 0 }, cap).over).toBe(true)
+    expect(budgetVerdict({ canvases: 0, bytes: 1000 }, cap).over).toBe(true)
+    expect(budgetVerdict({ canvases: 65, bytes: 650 }, cap).relieved).toBe(true)
+    expect(budgetVerdict({ canvases: 66, bytes: 0 }, cap).relieved).toBe(false)
+  })
+
+  it('draws compact on phones, iPads and small-memory devices', () => {
+    expect(compactDevice({ coarse: false, ios: false, memoryGb: null })).toBe(false)
+    expect(compactDevice({ coarse: false, ios: false, memoryGb: 8 })).toBe(false)
+    expect(compactDevice({ coarse: true, ios: false, memoryGb: 8 })).toBe(true)
+    expect(compactDevice({ coarse: false, ios: true, memoryGb: null })).toBe(true)
+    expect(compactDevice({ coarse: false, ios: false, memoryGb: 4 })).toBe(true)
+  })
+
+  /** A budget whose canvases cap is crossed (`BUDGET.shed`) past `held` canvases, never reached, and its bytes never crossed. */
+  const crossedPast = (held: number) => ({ canvases: (held + 0.5) / BUDGET.shed, bytes: Number.MAX_SAFE_INTEGER })
+
+  it("lets go of the art not asked for lately first, and presses the caches only when that isn't enough", () => {
+    sweepArt(0)
+    const base = heldCanvases().canvases
+    let builds = 0
+    const idle = lazy(() => (builds++, canvas(4, 4)))
+    const busy = lazy(() => canvas(4, 4))
+    idle()
+    busy()
+    sweepArt(100)
+    sweepArt(100)
+    busy()
+    const cache = canvasCache<string, ReturnType<typeof canvas>>()
+    let sheds = 0
+    onCanvasPressure(() => {
+      sheds++
+      cache.clear()
+    })
+
+    expect(holdCanvasBudget(crossedPast(base + 1))).toEqual({ canvases: base + 1, bytes: expect.any(Number) })
+    expect(sheds).toBe(0)
+    expect(canvasRoom.pressed).toBe(false)
+    idle()
+    expect(builds).toBe(2)
+
+    sweepArt(100)
+    sweepArt(100)
+    busy()
+    cache.set('a', canvas(4, 4))
+    cache.set('b', canvas(4, 4))
+    expect(holdCanvasBudget(crossedPast(base + 1))?.canvases).toBe(base + 1)
+    expect(sheds).toBe(1)
+    expect(canvasRoom.pressed).toBe(true)
+  })
+
+  it('at the cap itself lets go of the art no frame asked for lately, and keeps what is on screen', () => {
+    sweepArt(0)
+    let builds = 0
+    const gone = lazy(() => (builds++, canvas(4, 4)))
+    const onScreen = lazy(() => canvas(4, 4))
+    const first = gone()
+    const shown = onScreen()
+    const held = heldCanvases()
+    // Half a second of frames that draw only what's on screen.
+    for (let f = 0; f < 31; f++) {
+      tickArt()
+      onScreen()
+    }
+    holdCanvasBudget({ canvases: held.canvases + 1, bytes: Number.MAX_SAFE_INTEGER })
+    // Past the shed share, short of the cap: what was asked for this sweep stays.
+    expect(gone()).toBe(first)
+    for (let f = 0; f < 31; f++) {
+      tickArt()
+      onScreen()
+    }
+    holdCanvasBudget({ canvases: held.canvases, bytes: Number.MAX_SAFE_INTEGER })
+    expect(onScreen()).toBe(shown)
+    const again = gone()
+    expect(again).not.toBe(first)
+    expect(again.width).toBe(4)
+    expect(builds).toBe(2)
+  })
+
+  it("never lets go of spared art (an equipped trail, the Boutique's preview), however idle the budget finds it", () => {
+    sweepArt(0)
+    let builds = 0
+    const trail = lazy(() => (builds++, canvas(4, 4)), 'shared', true)
+    let sheets = 0
+    const preview = lazySheet(() => ({ n: ++sheets }), 'shared', true)
+    const first = trail()
+    preview()
+    sweepArt(100)
+    sweepArt(100)
+    const held = heldCanvases().canvases
+    // Past the cap whatever it holds: every step runs, the pressure comes on.
+    holdCanvasBudget({ canvases: 1, bytes: 1 })
+    expect(canvasRoom.pressed).toBe(true)
+    expect(heldCanvases().canvases).toBeLessThanOrEqual(held)
+    expect(trail()).toBe(first)
+    expect(builds).toBe(1)
+    expect(preview().n).toBe(1)
+    // Only the sweeps let go of it, once it's gone undrawn for their whole idle time.
+    sweepArt(0)
+    trail()
+    expect(builds).toBe(2)
+  })
+
+  it('turns tight when the bytes stay past their share once pressed, the art let go of and the caches trimmed', () => {
+    canvasCache<string, ReturnType<typeof canvas>>().set('ground', canvas(64, 64))
+    const held = heldCanvases()
+    // The canvases have room to spare; the bytes don't, and nothing the budget lets go of holds them.
+    holdCanvasBudget({ canvases: held.canvases * 10, bytes: held.bytes })
+    expect(canvasRoom.pressed).toBe(true)
+    expect(canvasRoom.tight).toBe(true)
+    canvasRoom.tight = false
+    holdCanvasBudget({ canvases: held.canvases, bytes: Number.MAX_SAFE_INTEGER })
+    expect(canvasRoom.pressed).toBe(true)
+    expect(canvasRoom.tight).toBe(false)
+  })
+
+  it('lifts the pressure once back under the relief share, and not before it held a while', () => {
+    canvasCache<string, ReturnType<typeof canvas>>().set('chunk', canvas(4, 4))
+    const base = heldCanvases()
+    const roomy = { canvases: (base.canvases + 1) / BUDGET.relief, bytes: Number.MAX_SAFE_INTEGER }
+    const now = performance.now()
+    holdCanvasBudget({ canvases: base.canvases, bytes: 1 })
+    expect(canvasRoom.pressed).toBe(true)
+    holdCanvasBudget(roomy)
+    expect(canvasRoom.pressed).toBe(true)
+    canvasRoom.tight = true
+    vi.spyOn(performance, 'now').mockReturnValue(now + BUDGET.hold + 1000)
+    holdCanvasBudget(roomy)
+    expect(canvasRoom.pressed).toBe(false)
+    expect(canvasRoom.tight).toBe(false)
   })
 })
 

@@ -2,6 +2,7 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -861,6 +862,8 @@ export const fr: Messages = {
     },
     talk: 'Parler',
     emote: 'Emote',
+    /** The form the partner walks the realm as (`ui/realmForm.ts`): the button, the sheet's title and hint, and the form worn now. */
+    form: { open: 'Forme', title: 'Se promener en', hint: 'Choisis la forme de ton partenaire dans le Realm. Toutes les formes que tu as jouées ou capturées sont là, et les autres dresseurs voient la même.', current: 'Actuelle' },
     leave: 'Quitter',
     lines: {
       hello: 'Salut !',
@@ -1174,6 +1177,7 @@ export const fr: Messages = {
   },
 
   itemDrop: ITEM_DROP_WORDS.fr,
+  moveDeleter: MOVE_DELETER_WORDS.fr,
   duoPair: DUO_PAIR_WORDS.fr,
   support: SUPPORT_WORDS.fr,
   welcome: WELCOME_WORDS.fr,
@@ -1281,6 +1285,11 @@ export const fr: Messages = {
     inheritedHeal: (pct) => `+ soigne ${pct} % des dégâts`,
   },
 
+  flashHint: {
+    line: 'Flashs trop forts ? Dans *Réglages → Jeu*, mettez *Flashs* sur *Réduits*.',
+    tapTouch: 'Touchez ici pour l’ouvrir.',
+    tapClick: 'Cliquez ici pour l’ouvrir.',
+  },
   settings: {
     title: 'REGLAGES',
     music: 'Musique',
@@ -1290,6 +1299,7 @@ export const fr: Messages = {
     damageNumbers: 'Chiffres de dégâts',
     damageModes: { all: 'Tous', reduced: 'Réduits', off: 'NON' },
     screenShake: 'Tremblement d’écran',
+    shinySparkle: 'Éclat chromatique',
     flashes: 'Flashs',
     flashModes: { normal: 'Normaux', reduced: 'Réduits' },
     fog: 'Brouillard',
@@ -1351,6 +1361,7 @@ export const fr: Messages = {
       pause: 'Pause',
       confirm: 'Confirmer',
       back: 'Retour',
+      random: 'Partenaire : aléatoire',
       move1: 'Arène : Capacité 1',
       move2: 'Arène : Capacité 2',
       unite: 'Arène : Capacité Unite',
@@ -1514,6 +1525,12 @@ export const fr: Messages = {
     place: { day: 'aujourd’hui', week: 'cette semaine', all: 'de tous les temps' },
     queued: 'Hors ligne : la partie rejoindra le classement dès ton retour en ligne.',
     rejected: 'Cette partie n’a pas été retenue pour le classement.',
+    refused: {
+      replaced: 'Cette partie n’a pas été retenue pour le classement : une autre partie a commencé avant que son résultat n’arrive au serveur (connexion faible, ou autre onglet ou appareil).',
+      challenge: 'Cette partie n’a pas été retenue pour le classement : le serveur ne l’a pas reconnue comme le Défi du jour où elle a commencé.',
+      mismatch: 'Cette partie n’a pas été retenue pour le classement : le replay reçu ne correspond pas à ce que le serveur a reçu pendant que tu jouais.',
+      clock: 'Cette partie n’a pas été retenue pour le classement : elle dure plus longtemps que le temps que le serveur a vu passer depuis son début.',
+    },
     outdated: 'Le jeu a été mis à jour pendant ta partie, elle n’a donc pas pu rejoindre le classement. Ta prochaine partie utilisera la nouvelle version.',
     unranked: 'Cette partie est hors classement : elle a commencé hors ligne, ou avec le jeu ouvert dans un autre onglet ou sur un autre appareil.',
     connecting: 'Connexion au classement…',
@@ -1532,6 +1549,11 @@ export const fr: Messages = {
     challengeSent: 'Tentative officielle envoyée : ta place s’affichera une fois ton profil créé.',
     challengePractice: 'Entraînement : la tentative officielle du jour est déjà enregistrée.',
     challengePracticePlace: (rank, total) => `Entraînement · ta tentative officielle : #${rank} sur ${total}`,
+    challengeRefused: {
+      check: 'Ta tentative officielle de ce défi n’a pas passé la vérification du serveur (le replay ne correspondait pas) et reste hors du classement du défi.',
+      unlisted: 'Ta tentative officielle de ce défi reste hors du classement du défi : la connexion a coupé pendant que tu jouais.',
+    },
+    challengePracticeRefused: (why) => `Entraînement. ${why}`,
     challengeGuest: 'Entraînement local : connecte-toi pour participer au classement du défi.',
     modes: { standard: 'Standard', legend: 'Légendaire' },
     legendGroup: 'Légendaires',
@@ -3688,7 +3710,7 @@ export const fr: Messages = {
       ],
     },
     thunder: {
-      description: 'La foudre frappe des ennemis au hasard à l’écran. Peut paralyser.',
+      description: 'La foudre frappe des ennemis au hasard à l’écran. Peut paralyser. Sous la pluie, ses éclairs infligent 30% de dégâts en plus.',
       upgrades: [
         '+1 éclair',
         '+8 dégâts',
@@ -4519,7 +4541,7 @@ export const fr: Messages = {
       ],
     },
     wildboltStorm: {
-      description: 'Un nuage d’orage fait pleuvoir des éclairs sur tout l’écran, et chaque éclair se divise vers deux ennemis proches. Peut paralyser.',
+      description: 'Un nuage d’orage fait pleuvoir des éclairs sur tout l’écran, et chaque éclair se divise vers deux ennemis proches. Peut paralyser. Sous la pluie, ses éclairs infligent 30% de dégâts en plus.',
       upgrades: [
         '+2 éclairs',
         '+10 dégâts',
@@ -4537,7 +4559,7 @@ export const fr: Messages = {
       ],
     },
     hurricane: {
-      description: 'Des tornades tournent autour de toi, aspirant les ennemis proches et les projetant au loin.',
+      description: 'Des tornades tournent autour de toi, aspirant les ennemis proches et les projetant au loin. Sous la pluie, ses tornades infligent 30% de dégâts en plus.',
       upgrades: [
         '+5 dégâts',
         '+1 tornade',
@@ -5125,6 +5147,30 @@ export const fr: Messages = {
         '+3 dégâts',
         { fork: [{ name: 'Rayon solaire', desc: '+4 dégâts ; plus fort contre élites et boss' }, { name: 'Éclat', desc: '+40% de zone ; les ennemis vaincus éclatent' }] },
         '+1 rayon et +2 dégâts',
+      ],
+    },
+    sandstorm: {
+      description: 'Tu appelles une tempête de sable pendant 40s, par-dessus la météo de la partie, qui revient ensuite. Pendant ce temps, des rochers tombent sur les ennemis autour de toi, le sable use qui n’est pas de type Roche, Sol ou Acier (toi aussi) et les attaques du monde deviennent des Rock Slide.',
+      upgrades: [
+        '+2 dégâts',
+        'La tempête dure +5s',
+        { fork: [{ name: 'Longue tempête', desc: 'La tempête dure +15s et +1 rocher ; le coup saute vers les voisins' }, { name: 'Voile sable', desc: 'Le sable ne t’use pas ; les rochers te soignent d’une part des dégâts' }] },
+        'Recharge −8s',
+        '+3 dégâts',
+        { fork: [{ name: 'Pierre tranchante', desc: '+4 dégâts ; plus fort contre élites et boss' }, { name: 'Avalanche', desc: '+40% de zone ; les ennemis vaincus éclatent' }] },
+        '+1 rocher et +2 dégâts',
+      ],
+    },
+    snow: {
+      description: 'Tu appelles la neige pendant 40s, par-dessus la météo de la partie, qui revient ensuite. Pendant ce temps, la grêle tombe sur les ennemis autour de toi, le froid use qui n’est pas de type Glace (toi aussi) et les attaques du monde deviennent de la grêle.',
+      upgrades: [
+        '+2 dégâts',
+        'La neige dure +5s',
+        { fork: [{ name: 'Long hiver', desc: 'La neige dure +15s et +1 grêlon ; la grêle laisse au sol une glace qui blesse' }, { name: 'Corps gel', desc: 'La neige ne t’use pas ; la grêle peut geler et frappe plus fort les ennemis affectés' }] },
+        'Recharge −8s',
+        '+3 dégâts',
+        { fork: [{ name: 'Grosse grêle', desc: '+4 dégâts ; les ennemis vaincus éclatent' }, { name: 'Tempête de glace', desc: '+40% de zone ; plus fort contre élites et boss' }] },
+        '+1 grêlon et +2 dégâts',
       ],
     },
     swordsDance: {

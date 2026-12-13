@@ -7,7 +7,7 @@ import { MEGAS, type MegaId } from '../data/megas'
 import { castVote, countAway, leaveRun, setAway, updateVote, worldHeld } from './coop'
 import { continueEndless } from './endlessSystem'
 import { dropItem, needsSwap } from './itemDrop'
-import { banishOffer, chooseOffer, openPendingPicks, pairDuo, rerollOffers, skipLevelUp, stepTeam, updateEvolution, type StepInput } from './game'
+import { banishOffer, chooseOffer, eraseMove, openPendingPicks, pairDuo, rerollOffers, skipLevelUp, stepTeam, updateEvolution, type StepInput } from './game'
 import { nothingToChoose } from './leveling'
 import { grantStone } from './mega'
 import { inPlay, setPhase } from './players'
@@ -45,6 +45,8 @@ export type TickEntry =
   | { slot: number; kind: 'reroll' | 'skip'; round: number }
   /** Esquecer: forgets the level-up's card at `index`, on the screen of `round`. */
   | { slot: number; kind: 'banish'; round: number; index: number }
+  /** The Move Deleter: erases the player's held move at `index` (`eraseMove`), on the level-up screen of `round`. */
+  | { slot: number; kind: 'erase'; round: number; index: number }
   /** Largar item: lets go of the held item at `index` (`dropItem`), from the menu or before a swap card's pick. */
   | { slot: number; kind: 'drop'; index: number }
   /** Takes one of the player's Mega Stones on the ground (a choice of two: Charizard, Raichu, Garchomp, Lucario). */
@@ -114,6 +116,7 @@ export const parseTickEntry = (raw: unknown, players: number): TickEntry | null 
     case 'skip':
       return isIndex(raw.round, Number.MAX_SAFE_INTEGER) ? { slot, kind, round: raw.round } : null
     case 'banish':
+    case 'erase':
       return isIndex(raw.round, Number.MAX_SAFE_INTEGER) && isIndex(raw.index, 15) ? { slot, kind, round: raw.round, index: raw.index } : null
     case 'drop':
       return isIndex(raw.index, 15) ? { slot, kind, index: raw.index } : null
@@ -263,6 +266,13 @@ const applyEntry = (g: Game, e: TickEntry, inputs: StepInput[]) => {
       const before = seen(p)
       const charges = p.banishes
       banishOffer(g, e.index, p)
+      return nextRound(p, before, p.banishes !== charges, true)
+    }
+    case 'erase': {
+      if (!current(p, e.round, 'levelup')) return
+      const before = seen(p)
+      const charges = p.banishes
+      eraseMove(g, e.index, p)
       return nextRound(p, before, p.banishes !== charges, true)
     }
     case 'drop':

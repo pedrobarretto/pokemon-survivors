@@ -205,6 +205,7 @@ export const PATH_LEGEND_MOVES = {
     type: 'dark',
     legendary: true,
     base: stats({ damage: 66, cooldown: 1.9, amount: 1, knockback: 150 }),
+    tags: ['punch'],
     upgrades: [
       { damage: 16 },
       { area: 0.15 },
@@ -243,6 +244,7 @@ export const PATH_LEGEND_MOVES = {
     type: 'steel',
     legendary: true,
     base: stats({ damage: 34, cooldown: 2.6, amount: 2, speed: 220, knockback: 70 }),
+    tags: ['punch'],
     upgrades: [
       { damage: 8 },
       { area: 0.15 },

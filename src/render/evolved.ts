@@ -87,27 +87,68 @@ const BEAMS = {
 
 type BeamVisual = keyof typeof BEAMS
 
-const slabCache = canvasCache<string, PixelSprite>()
-/** Beam slices kept (`remember`): a beam swells, wobbles and thins through every width, and area boosts widen it further. */
-const SLABS_KEPT = 48
+/** A beam slice's length along the beam, px: a segment's step and a little overlap. */
+const SLAB_LEN = BEAM_STEP + 3
+/** Widths a beam's sheet grows by at a time (`slabSheet`), so a beam widening slowly rebuilds it seldom. */
+const SHEET_GROWS = 8
 
-/** One slice of a beam, `BEAM_STEP` + 3 px long: dark edges, a white core and streaks that flow (2 frames). */
-const beamSlab = (visual: BeamVisual, width: number, frame: number) => remember(slabCache, `${visual}|${width}|${frame}`, SLABS_KEPT, () => {
+/** Every width of a beam's slice, 1 px up to `widest`, both frames side by side, one transparent px between entries. */
+type SlabSheet = { canvas: PixelSprite; widest: number }
+
+const slabSheets = canvasCache<BeamVisual, SlabSheet>()
+
+/** Where the slices `width` px wide start on a sheet (rows of 1, 2, … px, a px apart). */
+export const slabTop = (width: number) => ((width - 1) * width) / 2 + (width - 1)
+
+/** Where frame `frame`'s slices start across a sheet. */
+export const slabLeft = (frame: number) => frame * (SLAB_LEN + 1)
+
+/** How tall a sheet holding every width up to `widest` is. */
+export const sheetHeight = (widest: number) => slabTop(widest + 1) - 1
+
+/** Paints one slice: dark edges, a white core and streaks that flow (2 frames). */
+const paintSlab = (ctx: Ctx, visual: BeamVisual, width: number, frame: number, left: number, top: number) => {
   const [edge, mid, light, core] = BEAMS[visual]
-  const len = BEAM_STEP + 3
-  const canvas = createCanvas(len, width)
-  const ctx = context2d(canvas)
   const half = width / 2
   for (let y = 0; y < width; y++) {
     const d = Math.abs(y + 0.5 - half) / half
-    for (let x = 0; x < len; x++) {
+    for (let x = 0; x < SLAB_LEN; x++) {
       const streak = d > 0.3 && d < 0.7 && (x + frame * 3 + y * 5) % 7 === 0
       ctx.fillStyle = streak ? core : d > 0.8 ? edge : d > 0.55 ? mid : d > 0.25 ? light : core
-      ctx.fillRect(x, y, 1, 1)
+      ctx.fillRect(left + x, top + y, 1, 1)
     }
   }
-  return canvas
-})
+}
+
+/**
+ * A beam's slices on one canvas, every width it swelled through so far (WAV-288): a beam swells,
+ * wobbles and thins through every width each cast, area boosts widen it further and Tri Attack
+ * fires three colors at once, so a canvas per width and frame churned through dozens of canvases a
+ * frame once the slices outnumbered what a cache kept. Grows by `SHEET_GROWS` widths when a wider
+ * slice is asked for.
+ */
+const slabSheet = (visual: BeamVisual, width: number) => {
+  const kept = slabSheets.get(visual)
+  if (kept && kept.widest >= width) return kept
+  const widest = Math.ceil(width / SHEET_GROWS) * SHEET_GROWS
+  const canvas = createCanvas(slabLeft(2) - 1, sheetHeight(widest))
+  const ctx = context2d(canvas)
+  for (let w = 1; w <= widest; w++) for (let frame = 0; frame < 2; frame++) paintSlab(ctx, visual, w, frame, slabLeft(frame), slabTop(w))
+  if (kept) kept.canvas.width = kept.canvas.height = 0
+  const sheet = { canvas, widest }
+  slabSheets.set(visual, sheet)
+  return sheet
+}
+
+/** One beam slice centered on (x, y), turned along the beam (as `blitRotated` would a canvas of its own). */
+const blitSlab = (ctx: Ctx, visual: BeamVisual, width: number, frame: number, x: number, y: number, angle: number) => {
+  const sheet = slabSheet(visual, width).canvas
+  ctx.save()
+  ctx.translate(Math.round(x), Math.round(y))
+  ctx.rotate(angle)
+  ctx.drawImage(sheet, slabLeft(frame), slabTop(width), SLAB_LEN, width, -SLAB_LEN / 2, -width / 2, SLAB_LEN, width)
+  ctx.restore()
+}
 
 /** A lit beam segment (it swells in, wobbles, and thins out), or the beam's far-end flash. */
 const drawBeam = (ctx: Ctx, a: Attack, t: number, visual: BeamVisual) => {
@@ -131,7 +172,7 @@ const drawBeam = (ctx: Ctx, a: Attack, t: number, visual: BeamVisual) => {
   if (a.age < a.activeFrom) return
   const swell = Math.min(1, since(a) / 0.04) * fadeOut(a, 0.14)
   const width = Math.max(1, Math.round(r * 2 * swell * (0.85 + 0.15 * Math.sin(t * 60 + a.id))))
-  blitRotated(ctx, beamSlab(visual, width, Math.floor(t * 24) % 2), a.x, a.y, Math.atan2(a.y - a.from.y, a.x - a.from.x))
+  blitSlab(ctx, visual, width, Math.floor(t * 24) % 2, a.x, a.y, Math.atan2(a.y - a.from.y, a.x - a.from.x))
   // Muzzle glow on the first segment.
   if ((a.x - a.from.x) ** 2 + (a.y - a.from.y) ** 2 < 10 ** 2) {
     const m = Math.min(4, Math.round(width * 0.6))

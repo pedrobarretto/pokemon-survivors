@@ -3,7 +3,7 @@ import { bodyOf, type Body } from '../data/bodies'
 import type { MegaForm } from '../data/megas'
 import type { LegendForm } from '../data/legends'
 import manifest from '../data/sprites.generated.json'
-import { createCanvas, context2d, drawable, fromStrings, onCanvasReset } from '../engine/pixelart'
+import { canvasRoom, createCanvas, context2d, drawable, fromStrings, onCanvasLoss, onCanvasPressure, onCanvasReset, readPixels } from '../engine/pixelart'
 import { sheetsLocked } from '../game/communityGoal'
 import type { Dir8 } from '../engine/math'
 import { detail, type SafeLevel } from './quality'
@@ -227,6 +227,13 @@ const SHELF_SLACK = 6
 export const OVERLAY_PAGES = 8
 /** Pages kept at most at each safe mode level (`detail.safe`): half the memory, then a quarter, for some silhouettes redone on a crowded screen. */
 const SAFE_OVERLAY_PAGES = [OVERLAY_PAGES, 4, 2] as const satisfies Record<SafeLevel, number>
+/** Pages kept at most on a phone or an iPad, and under the canvas budget's pressure (`canvasRoom`). */
+const COMPACT_OVERLAY_PAGES = 5
+const PRESSED_OVERLAY_PAGES = 3
+
+/** The pages silhouettes may take now: the least of the safe mode's, the device's and the canvas budget's. */
+const overlayCap = () =>
+  Math.min(SAFE_OVERLAY_PAGES[detail.safe], canvasRoom.pressed ? PRESSED_OVERLAY_PAGES : canvasRoom.compact ? COMPACT_OVERLAY_PAGES : OVERLAY_PAGES)
 
 /** Sweeps (`sweepSprites`) a silhouette stays undrawn before it's dropped; a page left empty is freed. */
 const OVERLAY_IDLE = 10
@@ -309,7 +316,7 @@ const spot = (w: number, h: number): { shelf: Shelf; x: number } | null => {
     }
   }
   let page = pages.find((p) => p.top + h <= PAGE)
-  if (!page && pages.length < SAFE_OVERLAY_PAGES[detail.safe]) {
+  if (!page && pages.length < overlayCap()) {
     const canvas = createCanvas(PAGE, PAGE)
     page = { canvas, ctx: context2d(canvas), shelves: [], top: 0, count: 0 }
     pages.push(page)
@@ -413,7 +420,14 @@ const boxOf = (o: Overlay) => {
   return { x, y, w, h }
 }
 
-/** Packs the silhouettes made since the last task into pages, which no frame is drawing from now, and frees their loose canvases. */
+/**
+ * Silhouettes made in one frame past which those made so far are packed at once rather than after
+ * it (half as many under the canvas budget's pressure, `canvasRoom.pressed`): a crowd flashing white
+ * all at once is a canvas each until then. The one just made is drawn from its own canvas first.
+ */
+const LOOSE_MAX = 12
+
+/** Packs the silhouettes made since the last task into pages, which no frame is drawing from now (past `LOOSE_MAX`, at once), and frees their loose canvases. */
 const pack = () => {
   packing = false
   for (const o of toPack) {
@@ -477,6 +491,7 @@ const overlay = (sheet: Sheet, col: number, row: number, color: string, ring = f
   ctx.fillRect(0, 0, fw, fh)
   const fresh: Overlay = { sheet, key, col, row, ring, shelf: null, x: 0, ox: 0, oy: 0, w: fw, h: fh, loose, seen: epoch, older: null, newer: null }
   ;(sheet.overlays ??= new Map()).set(key, fresh)
+  if (toPack.length >= (canvasRoom.pressed ? LOOSE_MAX / 2 : LOOSE_MAX)) pack()
   toPack.push(fresh)
   if (!packing) {
     packing = true
@@ -505,6 +520,12 @@ const sweepOverlays = () => {
   while (oldest && oldest.seen < epoch - OVERLAY_IDLE) evict(oldest)
   for (const page of [...pages]) if (page.count === 0) freePage(page)
 }
+
+// Under the canvas budget's pressure the least recently drawn pages go, down to the pressed cap:
+// a silhouette asked for again is made then and there, so nothing on screen blinks.
+onCanvasPressure(() => {
+  while (pages.length > overlayCap()) freePage(oldest?.shelf?.page ?? pages[0]!)
+})
 
 /** The silhouette pages right now, for the dev console. */
 export const overlayStats = () => {
@@ -876,6 +897,71 @@ onCanvasReset(
   },
   () => [pages.map((p) => p.canvas), toPack.map((o) => o.loose), puff?.img],
 )
+
+/**
+ * Whether a decoded sheet's pixels went blank: its first frame (the Walk's, the Idle's, every
+ * sheet's opens on the Pokémon) drawn alone onto `probe` and read back clear, or not read at all.
+ * WebKit keeps a decoded bitmap on the GPU like a canvas, and when its GPU process gives way the
+ * bitmap draws nothing from then on: the canvas watch dropped the caches, but the player's own
+ * sheet stayed blank (an invisible Pokémon on iPads that reported the canvases wiped).
+ */
+export const sheetBlank = (probe: Pick<CanvasRenderingContext2D, 'clearRect' | 'drawImage' | 'getImageData'>, sheet: Pick<Sheet, 'img' | 'fw' | 'fh'>) => {
+  const { fw, fh } = sheet
+  probe.clearRect(0, 0, fw, fh)
+  try {
+    probe.drawImage(sheet.img, 0, 0, fw, fh, 0, 0, fw, fh)
+  } catch {
+    return true
+  }
+  const px = readPixels(probe, 0, 0, fw, fh)
+  if (!px) return true
+  for (let i = 3; i < px.data.length; i += 4) if (px.data[i] !== 0) return false
+  return true
+}
+
+/**
+ * Drops the variants whose decoded sheets went blank with the canvases (`sheetBlank`), as a sweep
+ * would but with no wait: the next frame that draws one asks for it again (the HTTP cache has it),
+ * with the dust puff standing in meanwhile. Only the bitmaps: an `<img>`'s pixels are the
+ * browser's to decode again, and the canvases (a shrunk sheet, the puff) went with the caches.
+ */
+export const checkSheets = () => {
+  let side = 1
+  for (const s of cache.values()) for (const sheet of Object.values(s.anims)) if (sheet && isBitmap(sheet.img)) side = Math.max(side, sheet.fw, sheet.fh)
+  if (side === 1) return 0
+  const probe = context2d(createCanvas(side, side))
+  let dropped = 0
+  for (const [key, s] of [...cache]) {
+    const sheets = new Set(Object.values(s.anims))
+    if (![...sheets].some((sheet) => sheet && isBitmap(sheet.img) && sheetBlank(probe, sheet))) continue
+    cache.delete(key)
+    resident -= bytesOf(s)
+    dropped++
+    for (const sheet of sheets) {
+      if (!sheet) continue
+      sheet.seen = GONE
+      releaseOverlays(sheet)
+      freeImage(sheet.img)
+    }
+  }
+  probe.canvas.width = probe.canvas.height = 0
+  return dropped
+}
+onCanvasLoss(checkSheets)
+
+/**
+ * Swaps every decoded sheet's bitmap for a blank one of its size, as WebKit leaves them when its
+ * GPU process gives way (dev: `ps.wipeCanvases(true)`, to see `checkSheets` bring them back).
+ */
+export const blankSheets = async () => {
+  const sheets = [...cache.values()].flatMap((s) => Object.values(s.anims)).filter((sheet): sheet is Sheet => sheet !== undefined && isBitmap(sheet.img))
+  for (const sheet of new Set(sheets)) {
+    const { width, height } = sheet.img
+    freeImage(sheet.img)
+    sheet.img = await createImageBitmap(createCanvas(width, height))
+  }
+  return sheets.length
+}
 
 /* ---------------- Fitting big sprites ---------------- */
 

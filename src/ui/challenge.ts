@@ -229,6 +229,8 @@ export const challengeScreen = (root: HTMLElement, input: Input, actions: Challe
           h('b', {}, official ? m.official : m.practice),
           h('span', {}, official ? m.officialHint : m.practiceHint),
           attempt !== null && h('span', { class: 'challenge-attempt' }, m.attempt(formatTime(attempt)), mine ? ` · ${m.place(mine.rank, server?.total ?? mine.rank)}` : ''),
+          // The official attempt finished but the API took it off the board: why (WAV-268).
+          server?.refused && h('span', { class: 'challenge-refused' }, t().ranking.challengeRefused[server.refused]),
         ),
         h('p', { class: 'challenge-rules' }, `${m.same} ${m.off}`),
         !testDrive && !isUnlocked(loadSave().hatched, c.starter) && h('p', { class: 'challenge-note' }, m.locked),

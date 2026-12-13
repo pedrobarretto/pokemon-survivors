@@ -2,6 +2,7 @@ import { accountHandle, sessionToken } from './account'
 import { webSocket, type SocketHandlers, type SocketLike } from './coop/client'
 import { ownCreatorLinks } from './creator'
 import { playsShiny } from './game/shinyPicks'
+import { chosenForm, unlockedForms } from './game/realmForms'
 import { equippedLook } from './gems'
 import { isCityId, type CityId } from './net/realm'
 import { fakeErrandsDone, fakeFriendsFrom, fakeRealm, fakeRelayDeeds, fakeStamp, fakeStampsTo, realmFaked } from './realm/api'
@@ -45,7 +46,7 @@ const localSocket = (url: string, on: SocketHandlers): SocketLike => {
         start: LOCAL_START,
         // The missions' clock (`ps.natal('2026-12-12')`), so the rooms that only exist on some days follow the day staged.
         now: () => today().getTime(),
-        me: { handle: accountHandle() ?? 'you', partner: save.partner, shiny: playsShiny(save, save.partner), look: equippedLook(), creator: ownCreatorLinks() },
+        me: { handle: accountHandle() ?? 'you', partner: save.partner, shiny: playsShiny(save, save.partner), forms: unlockedForms(save.dex, save.partner), look: equippedLook(), creator: ownCreatorLinks() },
         // What the machine sees the player do counts on the faked book, as the relay's reports do on the API's (the hello's token is the handle).
         deeds: (report) => fakeRelayDeeds(report, accountHandle() ?? 'you'),
       }),
@@ -70,6 +71,10 @@ export const realmClient = (): RealmClient | null => {
     socket: inPage ? localSocket : webSocket,
     token: inPage ? async () => accountHandle() ?? 'you' : sessionToken,
     now: () => performance.now(),
+    form: () => {
+      const save = loadSave()
+      return chosenForm(save, save.partner)
+    },
   })
   return client
 }

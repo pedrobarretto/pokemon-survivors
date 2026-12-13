@@ -1,4 +1,4 @@
-import { canvasCache, context2d, createCanvas, dropKept, drawPacked, ellipse, keepPacked, lazy, onCanvasReset, type Packed, type PixelSprite } from '../engine/pixelart'
+import { canvasCache, context2d, createCanvas, dropKept, drawPacked, ellipse, keepPacked, lazy, onCanvasReset, packed3, type Packed, type PixelSprite } from '../engine/pixelart'
 import { BIOMES, type BiomeId } from '../data/biomes'
 import { CLIFF_CRESTS, CLIFFS, LAKES, TERRAIN as RULES, TOWER_FEET, type SolidKind, type Tier } from '../data/terrain'
 import { featuresNear, groundAt, typesOf, type Feature, type Solid } from '../game/terrain'
@@ -1121,6 +1121,31 @@ const solidBiomes = new WeakMap<Solid, BiomeId>()
 
 const solidBiome = (g: Game, s: Solid): BiomeId => solidBiomes.get(s) ?? (roomOf(g) ? localPlayer(g).biome : biomeOf(g, s.x, s.y))
 
+/**
+ * Builds at most one missing sprite of the scenery standing within `margin` px of the view (its
+ * solids and lakes, in their own biomes), so what's about to show is ready without sculpting a
+ * biome's every piece (`warmTerrain`): under the canvas budget's pressure, where regions meet, a
+ * phone then holds what's drawn of each, not three biomes' whole sets. True if it built one.
+ */
+export const warmTerrainNear = (g: Game, margin: number) => {
+  const { x, y } = g.camera
+  const { w, h } = g.view
+  for (const f of featuresNear(g, x + w / 2, y + h / 2 + 60, w / 2 + 90 + margin, h / 2 + 150 + margin)) {
+    const biome = featureBiome(g, f)
+    const lake = f.lake && !(g.christmas !== null && biome !== 'snow' && lakeFreezes(f.lake)) ? [{ kind: 'lake' as const, variant: f.lake.variant }] : []
+    for (const s of [...f.solids, ...lake]) {
+      if (hasScenery(s.kind, biome, s.variant)) {
+        sceneryPiece(biome, s.kind, s.variant)
+        continue
+      }
+      if (hasPiece(biome, s.kind, s.variant)) continue
+      pieceOf(biome, s.kind, s.variant)
+      return true
+    }
+  }
+  return false
+}
+
 /** The solids around the view, for the depth sort with the Pokémon. */
 export const solidsInView = (g: Game, camX: number, camY: number, w: number, h: number, out: { push: (s: Solid) => unknown }) => {
   // Generous margins: towers and mountains reach far above their footprint.
@@ -1344,20 +1369,14 @@ export const drawSolid = (ctx: CanvasRenderingContext2D, g: Game, s: Solid) => {
   seeThroughEnd(ctx)
 }
 
-const ripples = canvasCache<string, PixelSprite>()
-
-/** A 1 px ellipse outline, cached per size. */
-const ripple = (rx: number, ry: number) => {
-  const key = `${rx},${ry}`
-  let sprite = ripples.get(key)
-  if (sprite) return sprite
-  sprite = createCanvas(rx * 2 + 1, ry * 2 + 1)
+/** A 1 px ellipse outline in `color`, on the shape atlas: a wading ring grows through every size, which kept a canvas each. */
+const ripple = packed3((rx: number, ry: number, color: string) => {
+  const sprite = createCanvas(rx * 2 + 1, ry * 2 + 1)
   const ctx = context2d(sprite)
-  ctx.fillStyle = '#d8f0ff'
+  ctx.fillStyle = color
   for (let a = 0; a < 64; a++) ctx.fillRect(Math.round(rx + Math.cos((a / 64) * Math.PI * 2) * rx), Math.round(ry + Math.sin((a / 64) * Math.PI * 2) * ry), 1, 1)
-  ripples.set(key, sprite)
   return sprite
-}
+})
 
 const WAKE = ['#ffffff', '#d8f0ff'] as const
 
@@ -1387,7 +1406,7 @@ export const drawWading = (ctx: CanvasRenderingContext2D, g: Game, width: number
     const ph = (t * 1.2 + k) % 1
     const rx = Math.round(width * (0.3 + ph * 0.35))
     ctx.globalAlpha = 0.8 * (1 - ph)
-    ctx.drawImage(ripple(rx, Math.max(1, Math.round(rx * 0.4))), Math.round(p.x - rx), Math.round(p.y - rx * 0.4))
+    drawPacked(ctx, ripple(rx, Math.max(1, Math.round(rx * 0.4)), '#d8f0ff'), Math.round(p.x - rx), Math.round(p.y - rx * 0.4))
   }
   ctx.globalAlpha = 1
   if (p.moving && typesOf(g, p).includes('water')) drawWake(ctx, p.x, p.y, p.facing, width, t)

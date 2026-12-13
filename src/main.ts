@@ -14,7 +14,8 @@ import type { Vec } from './engine/math'
 import { currentTheme, duckMusic, playTheme, type ThemeId } from './engine/music'
 import { devLobbyTheme, leaveLobby, lobbyTheme } from './lobbyMusic'
 import { advancePacer, pacer, resetPacer } from './engine/pacing'
-import { canvasLosses, canvasRestored, checkCanvases, context2d, drawThrew, dropLobbyArt, heldCanvases, heldCanvasesBy, onCanvasReset, readPixels, resetCanvases, sweepArt, wipeCanvases } from './engine/pixelart'
+import { budgetStats, CANVAS_BUDGETS, canvasBudget, canvasLosses, canvasRestored, canvasRoom, checkCanvases, compactDevice, context2d, drawThrew, dropLobbyArt, heldCanvases, heldCanvasesBy, holdCanvasBudget, onCanvasReset, readPixels, resetCanvases, setCanvasBudget, sweepArt, tickArt, wipeCanvases } from './engine/pixelart'
+import { isIos } from './ui/installOffer'
 import { frameStats, recentFrameMs, recordFrame, resetRunFrames, runFrames } from './engine/frameStats'
 import { fitView, pickViewport } from './engine/viewport'
 import { syncLaunchGap } from './ui/uiScale'
@@ -89,7 +90,7 @@ import { seasonFindDevTools, seasonFindFeedback } from './ui/seasonFinds'
 import { travelDevTools } from './ui/travelDev'
 import { bankNuts, DEV_SHINY_CORE, nutFeedback, pathFeedback } from './ui/pathRun'
 import { pathDevTools } from './ui/pathDev'
-import { pathSheet } from './ui/legendPaths'
+import { cosmogChip, cosmogRunNote, cosmogToastContent, pathSheet, type CosmogNote } from './ui/legendPaths'
 import { trialHud } from './ui/towerTrial'
 import { startTrial } from './game/towerTrial'
 import { jumpTutorial, startTutorial as beginTutorial, TUTORIAL_DEXES, type TutorialStepId } from './game/tutorial'
@@ -98,7 +99,7 @@ import { NO_RANKS } from './game/meta'
 import { COSMOG_DEX, PATH_FORMS, PATH_IDS, TOWERS, TRIALS, type TrialId } from './data/legendPaths'
 import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, retakeFloor, ruinsRun, runPieces, templeRun } from './game/legendPaths'
 import { FIELD, FIELD_MISSION_KINDS, TOGEPI_DEX, type FieldMissionKind } from './game/fieldMissionRules'
-import { advancePhase, banishOffer, chooseOffer, createGame, offerAbilities, pairDuo, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
+import { advancePhase, banishOffer, chooseOffer, createGame, eraseMove, offerAbilities, pairDuo, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
 import { applyBuild, setDummies, setLens, startTraining } from './game/training'
 import { buildOf } from './game/builds'
 import { TRAINING } from './data/training'
@@ -183,7 +184,7 @@ import { render, warmScenery } from './render/draw'
 import { createGovernor, detail, observeFrame, type SafeLevel } from './render/quality'
 import { loadSafeMode, noteCleanRun, noteCrash, safeModeLevel, safeModeOn, setSafeLevel, setSafeMode, takeSafeNotice, type SafeChoice } from './safeMode'
 import { drawJoystick } from './render/joystick'
-import { cryUrl, loadAll, loadSpecies, overlayStats, portraitUrl, preloadShinies, releaseSprites, spriteMemory, streamSprites, sweepSprites, type Dex, type Variant } from './render/sprites'
+import { blankSheets, cryUrl, loadAll, loadSpecies, overlayStats, portraitUrl, preloadShinies, releaseSprites, spriteMemory, streamSprites, sweepSprites, type Dex, type Variant } from './render/sprites'
 import { castNeeds, runSprites, type SpriteNeed } from './render/spriteNeeds'
 import { setMarkerInsets } from './render/mapEvents'
 import { frameRaid, setRaidRoom } from './render/teraFx'
@@ -261,7 +262,8 @@ import { natalVideoPlaying } from './ui/natalVideo'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
-import { confirmDialog, flashScreen, levelUp, pauseMenu, results, textBox, type Screen } from './ui/screens'
+import { confirmDialog, flashScreen, levelUp, onScreenFlash, pauseMenu, results, textBox, type Screen } from './ui/screens'
+import { flashHint, HINT_FLASH, HINT_MS, hintDue, markHintShown, noteFlash, wantFlashRow } from './ui/flashHint'
 import { itemSwap } from './ui/itemSwap'
 import { duoPair } from './ui/duoPair'
 import { duoPairs } from './game/duoRules'
@@ -481,6 +483,15 @@ setInterval(() => {
   else checkGameCanvas()
 }, 3000)
 
+// Phones and iPads hold the caches under the compact budget and draw their caches smaller (`canvasRoom.compact`); computers under the full one.
+const compact = compactDevice({ coarse: matchMedia('(pointer: coarse)').matches, ios: isIos(navigator.userAgent, navigator.maxTouchPoints), memoryGb: deviceMemory() })
+setCanvasBudget(compact ? CANVAS_BUDGETS.compact : CANVAS_BUDGETS.full, compact)
+/** Milliseconds between checks of the canvas budget (`holdCanvasBudget`); a burst of new canvases brings one forward. */
+const BUDGET_CHECK = 2000
+setInterval(() => {
+  if (!document.hidden) holdCanvasBudget()
+}, BUDGET_CHECK)
+
 /**
  * A held frame (paused, a level-up, any menu over a run) draws only when something asks for it,
  * and iOS may throw away the one drawn as the page comes back from a locked screen: the game's
@@ -536,6 +547,8 @@ type Run = {
   missionsBefore: MissionStatus[]
   recorded: RunSummary | null
   unlocked: AchievementId[]
+  /** What the run did for a Cosmog growing (`cosmogRunNote`), from its first record: a chip of the results. */
+  cosmogNote?: CosmogNote | null
   /** ₽ paid for missions and medals this run, and the reward eggs and bag items they gave. */
   reward: number
   rewardEggs: number
@@ -1445,9 +1458,6 @@ const recordProgress = (r: Run) => {
   // Reward eggs share the run's egg cap with the eggs it found.
   const record = recordRunProgress(summary, r.recorded, Math.max(0, EGGS.perRun - r.game.eggs.found.length - r.rewardEggs))
   r.recorded = summary
-  // A Cosmog grown into a legend already raised: its shiny (in the gift box), or nothing new. A first one shows as its gift's evolution.
-  const grew = record.cosmog
-  if (grew && grew.outcome !== 'new') news(rich(grew.outcome === 'shiny' ? t().quests.hunt.shinyGift(LEGENDS[grew.legend].name) : t().quests.hunt.again(LEGENDS[grew.legend].name)), 4200, 'cosmogGrew')
   r.unlocked.push(...record.unlocked)
   r.reward += record.reward
   r.rewardEggs += record.eggs.length
@@ -1455,7 +1465,10 @@ const recordProgress = (r: Run) => {
   r.convertedEggs.cap.push(...record.converted.cap)
   r.rewardItems.push(...record.items)
   noteNatalMissions(r.game, record.xmas)
-  return record
+  // Cosmog growing (the legend paths): the run counted or not, the runs left and its Sun and Moon, or what it grew into; the results show it as a chip.
+  const cosmogNote = cosmogRunNote(record.cosmog, record.cosmogNews)
+  r.cosmogNote ??= cosmogNote
+  return { ...record, cosmogNote }
 }
 
 /**
@@ -1602,7 +1615,8 @@ const endRun = () => {
   // Only a quit run can complete something here: the results screen already showed the rest.
   // The toast waits for the next screen, so it lands on top of it.
   const record = recordProgress(run)
-  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas)))
+  const cosmogNote = record.cosmogNote
+  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas), cosmogNote && toast(ui, cosmogToastContent(cosmogNote), 5000, 'cosmog')))
   void syncSave()
   run.overlay?.dispose()
   run.closeText?.()
@@ -2392,6 +2406,73 @@ const syncMarkerInsets = () => {
   setRushRoom({ top: Math.max(0, Math.max(boss?.bottom ?? box.top, pill?.bottom ?? box.top) - box.top) / cssScale, bottom: (box.bottom - cover) / cssScale + 8 })
 }
 
+/* ---------------- The Flashes hint (WAV-241, `ui/flashHint.ts`) ---------------- */
+
+/** The hint's tap asked for Settings: the next pause menu opens them at once (`settingsFirst`). */
+let flashSettingsAsked = false
+const takeFlashSettings = () => {
+  const asked = flashSettingsAsked
+  flashSettingsAsked = false
+  return asked
+}
+
+/**
+ * A calm moment of a run for the hint: playing, no boss, Alpha, rift, raid, rush or duel on,
+ * and never in an Arena match (it waits for a run).
+ */
+const flashHintCalm = (g: Game, playing: boolean) =>
+  playing &&
+  !g.versus &&
+  g.bossId === null &&
+  !g.rift.arena &&
+  !g.raid.arena &&
+  g.rush === null &&
+  g.quests.duel?.stage !== 'dueling' &&
+  !g.enemies.some((e) => e.alpha !== null && e.dying < 0)
+
+/** The hint's tap: pauses (solo) or opens co-op's menu, with Settings on the Flashes row over it. */
+const openFlashSettings = (r: Run) => {
+  if (run !== r) return
+  const c = r.coop
+  if (c) c.menu = true
+  else if (r.game.phase === 'playing') r.game.phase = 'paused'
+  else return
+  playSfx('select')
+  wantFlashRow()
+  flashSettingsAsked = true
+}
+
+/** The one-time toast: where Clarões Reduzidos is, a tap away (the toast column never covers the Pokémon or the touch buttons). */
+const showFlashHint = (r: Run) => {
+  const m = t().flashHint
+  const touch = matchMedia('(pointer: coarse)').matches
+  const el = h('button', { type: 'button', class: 'flash-hint' }, rich(m.line), h('small', {}, touch ? m.tapTouch : m.tapClick))
+  // On the press, not the click: the toast column files its lines again every frame, which loses a click between press and release. Kept from the stick.
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    // Its work is done: it leaves the column at once (co-op's run, and its news, go on under the menu).
+    el.closest<HTMLElement>('.toast')?.style.setProperty('display', 'none')
+    openFlashSettings(r)
+  })
+  toast(ui, el, HINT_MS, 'flashHint')
+}
+
+/** Each frame of a run: a strong enough screen flash starts the hint's wait; the first calm moment after it shows the hint once. Never in the first visit's training run. */
+const tickFlashHint = (r: Run, g: Game, now: number, playing: boolean) => {
+  if (flashHint.seen || r.tutorial) return
+  const flashes = settings().flashes
+  if (g.flash >= HINT_FLASH) noteFlash(flashHint, flashes, now)
+  if (!hintDue(flashHint, flashes, flashHintCalm(g, playing), now)) return
+  markHintShown()
+  showFlashHint(r)
+}
+
+// The shell's own flashes (an Alpha's or a boss's rage, a legend's entrance) count too.
+onScreenFlash(() => {
+  if (run && !run.tutorial) noteFlash(flashHint, settings().flashes, performance.now() / 1000)
+})
+
 /**
  * Settings from the pause menu. The HUD reads its labels once, so a language switch rebuilds it. In an Arena match
  * "Rever tutorial" opens Como jogar a Arena on the match's format (`replayOf`); a run's pause has none.
@@ -2498,6 +2579,7 @@ const syncOverlay = (r: Run) => {
               reroll: () => (recordEvent(r.recorder, ['reroll']), rerollOffers(g)),
               skip: () => (recordEvent(r.recorder, ['skip']), skipLevelUp(g)),
               banish: (i) => (recordEvent(r.recorder, ['banish', i]), banishOffer(g, i)),
+              erase: (i) => (recordEvent(r.recorder, ['erase', i]), eraseMove(g, i)),
             },
       )
       break
@@ -2528,6 +2610,7 @@ const syncOverlay = (r: Run) => {
           coop: { sound: () => (toggleMute(), !settings().muted), soundOn: !settings().muted },
           surrender: g.versus ? () => c.driver.send({ kind: 'surrender', vote: true }) : undefined,
           drop: g.versus ? undefined : drop,
+          settingsFirst: takeFlashSettings(),
         })
         break
       }
@@ -2539,6 +2622,7 @@ const syncOverlay = (r: Run) => {
         settings: (back) => runSettings(r, back),
         report: bugReportsEnabled ? (back) => bugReportForm(ui, input, back) : null,
         drop,
+        settingsFirst: takeFlashSettings(),
       })
       break
     case 'gameover':
@@ -2576,10 +2660,11 @@ const syncOverlay = (r: Run) => {
           badge: titleBadge(loadSave().title),
           report: missionReport(r.missionsBefore, r.reward, r.rewardEggs, r.rewardItems),
           medals: [...medalChips(r.unlocked), ...natalMissionChips(g)],
+          cosmog: r.cosmogNote ? cosmogChip(r.cosmogNote) : null,
           eggs: { converted: r.convertedEggs, ready: loadSave().eggs.filter(isReady).length },
           news: dexNews(r.dexBase, g.dexLog),
           ranking: rankingEnabled
-            ? { panel: rankPanel(r.rank, r.challenge !== null, runMode(me.starter)), open: (back) => rankingScreen(ui, input, back, { difficulty: g.difficulty, mode: runMode(me.starter), challenge: r.challenge !== null }) }
+            ? { panel: rankPanel(r.rank, r.challenge !== null, runMode(me.starter)), open: (back) => rankingScreen(ui, input, back, { difficulty: g.difficulty, mode: runMode(me.starter), challenge: r.challenge !== null, challengeDay: r.challenge?.day }) }
             : null,
           // The day's free gems, once the report answers: what they buy now, a tap away in the Boutique (banked by `afterRun` first, as the other ways out).
           gems: runGems(r.rank),
@@ -3032,6 +3117,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'banish':
       // The level-up screen plays the toss itself.
       return
+    case 'moveErased':
+      playSfx('escaped')
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: moveIcon(e.move), alt: '' }), rich(t().moveDeleter.erased(MOVES[e.move].name))), 2400, 'moveErased')
     case 'itemDropped':
       return aside(h('span', { class: 'item-toast' }, h('img', { src: itemIcon(e.id), alt: '' }), rich(t().itemDrop.dropped(ITEMS[e.id].name))), 2200, 'itemDropped')
     case 'consumable': {
@@ -3969,6 +4057,7 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
   else if (c.versus && performance.now() - heldAt > HOLD_MS) holdVersus(c)
   syncOverlay(r)
   tickToasts(ui, dt, false)
+  tickFlashHint(r, shown, t, phaseOf(shown, localPlayer(shown)) === 'playing')
   if (!quiet && phaseOf(g, me) === 'playing') announceMap(ui, r, g)
   // The team's cards, the connection, the waits, and the camera: this player's, or a teammate's while fainted (`render/teamCamera.ts`).
   c.team.frame(shown, localPlayer(shown), dt, view, conn, runner.pending !== null)
@@ -4956,6 +5045,7 @@ let menuAcc = 0
  */
 const frame = (now: number) => {
   requestAnimationFrame(frame)
+  tickArt()
   const started = performance.now()
   recordFrame(frames, now - last, run?.game.phase === 'playing')
   detail.lean = drawsLean()
@@ -5022,6 +5112,7 @@ const frame = (now: number) => {
       // Toasts and banners wait out menus, level-ups and evolutions with their clocks stopped; a fight that needs its boss in view (a rift's legend, Hoopa's rings, a Sword's duel) takes them one at a time, off the top.
       focusToasts(ui, g.rush !== null || g.quests.duel?.stage === 'dueling' || g.rift.arena?.domain?.act === 'battle')
       tickToasts(ui, dt, g.phase !== 'playing')
+      tickFlashHint(r, g, t, g.phase === 'playing')
       // Redraw only when the simulation advanced: halves the work on 120 Hz phones and
       // idles the GPU while a menu is open over a frozen frame (but for `HELD_BACK` and `HELD_KEEP`).
       if (r.companion && steps > 0) stepCompanion(r.companion, localPlayer(g), steps * STEP)
@@ -6206,7 +6297,8 @@ if (import.meta.env.DEV) {
       // Sheets loaded (their decoded MB now and at peak; `true` starts a new peak) and frame silhouettes cached right now (`render/sprites.ts`).
       sprites: (resetPeak = false) => ({ ...spriteMemory(resetPeak), overlays: overlayStats(), dressed: wearMemory(resetPeak) }),
       // The canvases each cache holds now (`heldCanvasesBy`), heaviest first, and their sum (`heldCanvases`, the crash report's numbers).
-      canvases: () => ({ total: heldCanvases(), by: heldCanvasesBy() }),
+      // The budget they're held under (`holdCanvasBudget`), the room the caches give themselves (`canvasRoom`), what the checks did and the canvases lost.
+      canvases: () => ({ total: heldCanvases(), by: heldCanvasesBy(), budget: canvasBudget(), room: { ...canvasRoom }, checks: { ...budgetStats }, losses: { ...canvasLosses } }),
       coop: devCoop,
       realm: devRealm,
       versus: devVersus,
@@ -6440,11 +6532,15 @@ if (import.meta.env.DEV) {
         else if (choice !== undefined) setSafeMode(choice === true ? 'on' : choice === false ? 'off' : choice)
         return { on: safeModeOn(), drawn: safeModeLevel(), ...loadSafeMode() }
       },
-      /** `ps.wipeCanvases()` blanks the caches' canvases and the screen as iOS does unannounced; the canvas watch redraws them within seconds. Returns its counts. */
-      wipeCanvases: () => {
+      /**
+       * `ps.wipeCanvases()` blanks the caches' canvases and the screen as iOS does unannounced; the canvas watch redraws them within seconds.
+       * `ps.wipeCanvases(true)` blanks the sprite sheets' bitmaps too, as an iPad's GPU process giving way does (`checkSheets` drops and reloads them). Returns its counts.
+       */
+      wipeCanvases: async (sheets = false) => {
+        const blanked = sheets ? await blankSheets() : 0
         wipeCanvases()
         ctx.clearRect(0, 0, canvas.width, canvas.height)
-        return { ...canvasLosses }
+        return { ...canvasLosses, blanked }
       },
       spawn: devSpawn,
       alpha: devAlpha,

@@ -8,7 +8,7 @@ import { isRecord } from './game/parse'
 import { isDayKey, type DayKey } from './game/day'
 import { isOutbreakSpecies } from './game/outbreak'
 import { isUltraBeast, type UltraBeast } from './data/ultraBeasts'
-import { isPlayable, parseChallengePlace, parseRunResult, rankable, type Board, type BoardPeriod, type ChallengeBoard, type ChallengePlace, type ProfileRun, type PublicProfile, type RunMode, type RunRanks, type RunResult } from './game/ranking'
+import { isPlayable, parseChallengePlace, parseRefusal, parseRunResult, rankable, runRefusal, type Board, type BoardPeriod, type ChallengeBoard, type ChallengePlace, type ProfileRun, type PublicProfile, type RunMode, type RunRanks, type RunRefusal, type RunResult } from './game/ranking'
 import { parseCreatorLinks } from './net/creatorTag'
 import { firstTouch, landingRef, parseInvites, REF_PARAM } from './game/referral'
 import { RULES_VERSION, type Recorder, type Replay } from './game/replay'
@@ -35,18 +35,28 @@ export const rankingEnabled = Boolean(API_URL)
 
 const TIMEOUT_MS = 10_000
 
-/** The API, with the player's token when there is one. Rejects offline. */
-const call = (path: string, token: string | null, init: RequestInit = {}) =>
+/**
+ * How long a run's report may take to upload: its replay grows ~450 KB an hour, which a phone on a weak
+ * connection can't send in `TIMEOUT_MS`, and a report that times out on every try waits in the queue
+ * for good (WAV-268). It gets a second per `REPORT_BYTES_PER_S` bytes on top, up to `REPORT_MAX_MS`.
+ */
+const REPORT_BYTES_PER_S = 8 * 1024
+const REPORT_MAX_MS = 120_000
+
+export const reportTimeout = (bytes: number) => Math.min(REPORT_MAX_MS, TIMEOUT_MS + Math.ceil((bytes / REPORT_BYTES_PER_S) * 1000))
+
+/** The API, with the player's token when there is one. Rejects offline, and past `ms`. */
+const call = (path: string, token: string | null, init: RequestInit = {}, ms = TIMEOUT_MS) =>
   fetch(`${API_URL}${path}`, {
     ...init,
     headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.body ? { 'Content-Type': 'application/json' } : {}) },
-    signal: timeoutSignal(TIMEOUT_MS),
+    signal: timeoutSignal(ms),
   })
 
 /** A JSON body, or null when the call failed or answered an error; for an error, the API's `{ error }` when it said one. */
-const read = async (path: string, token: string | null, init?: RequestInit): Promise<{ status: number; body: unknown; error: string | null }> => {
+const read = async (path: string, token: string | null, init?: RequestInit, ms?: number): Promise<{ status: number; body: unknown; error: string | null }> => {
   try {
-    const res = await call(path, token, init)
+    const res = await call(path, token, init, ms)
     if (res.ok) return { status: res.status, body: await res.json(), error: null }
     const said: unknown = await res.json().catch(() => null)
     return { status: res.status, body: null, error: isRecord(said) && typeof said.error === 'string' ? said.error : null }
@@ -75,9 +85,10 @@ const MAX_PENDING = 10
  * played it, with its replay for the server to re-simulate (checked there).
  * `day` is the Desafio do dia it played (null: a regular run) and `streamed`
  * whether the API took a chunk of its stream; an entry an older build queued
- * says neither (`replaceable` then assumes the worst).
+ * says neither (`replaceable` then assumes the worst). `at`: when it was
+ * queued (`Date.now()`; missing from an older build).
  */
-type Pending = { userId: string; token: string; result: RunResult; replay: unknown; day?: DayKey | null; streamed?: boolean }
+type Pending = { userId: string; token: string; result: RunResult; replay: unknown; day?: DayKey | null; streamed?: boolean; at?: number }
 
 const readQueue = (): Pending[] => {
   try {
@@ -87,7 +98,7 @@ const readQueue = (): Pending[] => {
       const result = isRecord(p) ? parseRunResult(p.result) : null
       if (!isRecord(p) || !result || typeof p.userId !== 'string' || typeof p.token !== 'string') return []
       const day = p.day === null || isDayKey(p.day) ? p.day : undefined
-      return [{ userId: p.userId, token: p.token, result, replay: p.replay, day, streamed: p.streamed === true }]
+      return [{ userId: p.userId, token: p.token, result, replay: p.replay, day, streamed: p.streamed === true, ...(typeof p.at === 'number' ? { at: p.at } : {}) }]
     })
   } catch {
     return []
@@ -101,6 +112,18 @@ const readQueue = (): Pending[] => {
  * stream reached the API.
  */
 const replaceable = (p: Pending, day: DayKey | null) => (p.day === undefined ? true : day ? p.day !== null : p.day === null && !p.streamed)
+
+/**
+ * How long a queued result that a new ticket would replace holds that ticket up while it can't get
+ * through (no connection, an upload that times out): a new token would replace its own on the API and
+ * the run would be refused (WAV-268). Past this the ticket comes anyway, so a result the API will never
+ * take can't keep every next run unranked.
+ */
+const HOLD_MS = 10 * 60_000
+
+/** Whether a result of `userId` waiting in the queue holds up their next ticket of `day`'s kind (`replaceable`, `HOLD_MS`). */
+const holdsTicket = (userId: string, day: DayKey | null, now = Date.now()) =>
+  readQueue().some((p) => p.userId === userId && replaceable(p, day) && p.at !== undefined && now - p.at < HOLD_MS)
 
 /** Stores the newest results: when storage is full (long endless replays), the oldest give way until the rest fit. False when none fit (storage left as it was). */
 const storeQueue = (queue: Pending[]) => {
@@ -139,7 +162,8 @@ const writeQueue = (queue: Pending[]) => {
 export type RankOutcome =
   | { kind: 'ranked'; ranks: RunRanks; challenge: ChallengePlace | null; gems: RunGems | null }
   | { kind: 'unlisted'; gems: RunGems | null }
-  | { kind: 'queued' | 'rejected' | 'outdated' | 'unranked' }
+  | { kind: 'rejected'; reason: RunRefusal }
+  | { kind: 'queued' | 'outdated' | 'unranked' }
 
 /** The run gems an outcome brought, or null. */
 export const outcomeGems = (o: RankOutcome): RunGems | null => ('gems' in o ? o.gems : null)
@@ -254,14 +278,15 @@ const flushOnce = async () => {
   for (const p of readQueue().filter((q) => q.userId === userId)) {
     // The replay's chunks before its result: what they committed must be in by then.
     if (streaming?.token === p.token && !(await streaming.flush())) break
-    const { status, body, error } = await read(`/runs/${p.token}`, token, { method: 'PUT', body: JSON.stringify({ ...p.result, replay: p.replay }) })
+    const sent = JSON.stringify({ ...p.result, replay: p.replay })
+    const { status, body, error } = await read(`/runs/${p.token}`, token, { method: 'PUT', body: sent }, reportTimeout(sent.length))
     if (status === 0 || status === 401 || status === 429 || status >= 500) break
     const ranks = parseRanks(body)
     const listed = !isRecord(body) || body.listed !== false
     const outdated = status === 400 && error === 'outdated'
     if (outdated) rulesBehind()
     const gems = isRecord(body) ? parseRunGems(body.gems) : null
-    done.set(p.token, outdated ? { kind: 'outdated' } : !ranks ? { kind: 'rejected' } : listed ? { kind: 'ranked', ranks, challenge: isRecord(body) ? parseChallengePlace(body.challenge) : null, gems } : { kind: 'unlisted', gems })
+    done.set(p.token, outdated ? { kind: 'outdated' } : !ranks ? { kind: 'rejected', reason: runRefusal(error) } : listed ? { kind: 'ranked', ranks, challenge: isRecord(body) ? parseChallengePlace(body.challenge) : null, gems } : { kind: 'unlisted', gems })
     // A newer result of the same run (endless mode) may have queued meanwhile: only this one is done.
     writeQueue(readQueue().filter((q) => q.token !== p.token || q.result.time > p.result.time))
   }
@@ -379,14 +404,16 @@ const stopAsking = () => {
  * Asks the API for a ticket of `day`'s kind, or joins the ask in flight. The
  * ticket in hand stays until a new one comes, so a failed ask still leaves
  * Play one to start on. Queued results the new token would replace
- * (`replaceable`) go first; the rest don't hold it up. A miss is tried again
+ * (`replaceable`) go first, and one that still can't go holds the ask
+ * (`holdsTicket`); the rest don't hold it up. A miss is tried again
  * later while the menus still want the kind (`wanted`).
  */
 const ask = (userId: string, day: DayKey | null): Promise<Ticket | null> => {
   const kind = kindOf(day)
   asking[kind] ??= reporting[kind]
     .then(() => (readQueue().some((p) => p.userId === userId && replaceable(p, day)) ? flushRuns() : null))
-    .then(() => requestTicket(userId, day))
+    // A result the new token would replace that still couldn't go holds it up (`holdsTicket`): asked again later.
+    .then(() => (holdsTicket(userId, day) ? null : requestTicket(userId, day)))
     .then((t) => (t && accountUserId() === userId ? (held[kind] = t) : null))
     .finally(() => {
       asking[kind] = null
@@ -557,8 +584,8 @@ export const startRanked = async (challenge: DayKey | null = null, slow: (skip: 
           if (!ok) return { kind: 'unranked' }
           // Past the bounds (an endless run longer than `RANKED.maxTime`), the run's last checkpoint that fits reports instead.
           const fits = reportable(result)
-          if (fits) writeQueue([...readQueue().filter((q) => q.token !== token), { userId, token, result, replay: recorded, day: challenge, streamed: stream.streamed() }])
-          return (await flushRuns()).get(token) ?? { kind: fits ? 'queued' : 'rejected' }
+          if (fits) writeQueue([...readQueue().filter((q) => q.token !== token), { userId, token, result, replay: recorded, day: challenge, streamed: stream.streamed(), at: Date.now() }])
+          return (await flushRuns()).get(token) ?? (fits ? { kind: 'queued' } : { kind: 'rejected', reason: 'other' })
         })
         // A run the API took no chunk of yet holds up the next ticket of its kind until its result is in.
         if (challenge || !stream.streamed()) reporting[kind] = Promise.all([reporting[kind], last])
@@ -572,7 +599,7 @@ export const startRanked = async (challenge: DayKey | null = null, slow: (skip: 
         if (!rankable(result) || !reportable(result)) return
         kept = result.time
         // Storage too full even for this one leaves the queue as it was (its last checkpoint).
-        storeQueue([...readQueue().filter((q) => q.token !== token), { userId, token, result, replay, day: challenge, streamed: stream.streamed() }])
+        storeQueue([...readQueue().filter((q) => q.token !== token), { userId, token, result, replay, day: challenge, streamed: stream.streamed(), at: Date.now() }])
       },
     },
   }
@@ -618,7 +645,7 @@ export const fetchBoard = async (f: BoardFilter): Promise<Board | null> => {
 /** A day's challenge board (friends only: who the player follows), or null when the API can't be reached. */
 export const fetchChallengeBoard = async (day: DayKey, friends = false): Promise<ChallengeBoard | null> => {
   const { body } = await read(`/challenge/${day}${friends ? '?friends=1' : ''}`, await sessionToken())
-  return isRecord(body) && Array.isArray(body.entries) && typeof body.total === 'number' ? knownBoard(body as ChallengeBoard) : null
+  return isRecord(body) && Array.isArray(body.entries) && typeof body.total === 'number' ? { ...knownBoard(body as ChallengeBoard), refused: parseRefusal(body.refused) } : null
 }
 
 /** Dev: the Era 1 boards answer made-up ones of this many players (`era1Fakes.ts`, `ps.era1('fake')`); null asks the API. */

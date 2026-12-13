@@ -21,9 +21,12 @@ export type CosmogLegend = Extract<LegendId, 'solgaleo' | 'lunala'>
  * Cosmog: the research steps done (any order), then, once they're all done,
  * the runs counted since this Cosmog came and how many ended by day (`sun`)
  * or by night (`moon`); `raised`, the legends Cosmogs grew into so far, and
- * `shiny`, the ones a Cosmog grew into shiny (`COSMOG.shiny`).
+ * `shiny`, the ones a Cosmog grew into shiny (`COSMOG.shiny`), and `evolved`,
+ * how many Cosmogs grew into a legend on this save (one that brought nothing
+ * new too), so a new Cosmog starting over is told from an older copy of the
+ * last one (`cosmogAhead`; WAV-269).
  */
-export type CosmogSave = { research: readonly CosmogStep[]; runs: number; sun: number; moon: number; raised: readonly CosmogLegend[]; shiny: readonly CosmogLegend[] }
+export type CosmogSave = { research: readonly CosmogStep[]; runs: number; sun: number; moon: number; raised: readonly CosmogLegend[]; shiny: readonly CosmogLegend[]; evolved: number }
 
 /**
  * Every path's progress: the Zygarde Cube's Cells and Cores (and whether a
@@ -35,7 +38,7 @@ export type CosmogSave = { research: readonly CosmogStep[]; runs: number; sun: n
  */
 export type PathsSave = { cells: number; cores: number; shinyCore: boolean; cosmog: CosmogSave; trials: readonly TrialId[]; style: Tower | null; kubfuShiny: boolean; nuts: number }
 
-export const NO_COSMOG: CosmogSave = { research: [], runs: 0, sun: 0, moon: 0, raised: [], shiny: [] }
+export const NO_COSMOG: CosmogSave = { research: [], runs: 0, sun: 0, moon: 0, raised: [], shiny: [], evolved: 0 }
 
 export const NO_PATHS: PathsSave = { cells: 0, cores: 0, shinyCore: false, cosmog: NO_COSMOG, trials: [], style: null, kubfuShiny: false, nuts: 0 }
 
@@ -51,8 +54,20 @@ const parseStyle = (raw: unknown): Tower | null => TOWERS.find((t) => t === raw)
 const parseCosmog = (raw: unknown): CosmogSave => {
   if (!isRecord(raw)) return NO_COSMOG
   const raised = oneOf(COSMOG_LEGENDS, raw.raised)
-  return { research: oneOf(COSMOG.research, raw.research), runs: wholeNumber(raw.runs), sun: wholeNumber(raw.sun), moon: wholeNumber(raw.moon), raised, shiny: oneOf(raised, raw.shiny) }
+  const shiny = oneOf(raised, raw.shiny)
+  // A save from before `evolved` reads the fewest Cosmogs it took: one a legend raised, one more a shiny.
+  return { research: oneOf(COSMOG.research, raw.research), runs: wholeNumber(raw.runs), sun: wholeNumber(raw.sun), moon: wholeNumber(raw.moon), raised, shiny, evolved: Math.max(wholeNumber(raw.evolved), raised.length + shiny.length) }
 }
+
+/** How many Cosmogs grew on this save, never fewer than its legends and shinies raised took. */
+const evolvedOf = (c: CosmogSave) => Math.max(c.evolved, c.raised.length + c.shiny.length)
+
+/**
+ * Whether Cosmog `a` is further along than `b`: more Cosmogs grown (a new one
+ * starting over is ahead of an older copy of the last one, even at fewer
+ * runs), then more runs counted.
+ */
+export const cosmogAhead = (a: CosmogSave, b: CosmogSave) => (evolvedOf(a) !== evolvedOf(b) ? evolvedOf(a) > evolvedOf(b) : a.runs > b.runs)
 
 export const parsePaths = (raw: unknown): PathsSave => {
   if (!isRecord(raw)) return NO_PATHS
@@ -71,13 +86,13 @@ export const parsePaths = (raw: unknown): PathsSave => {
 /**
  * Both saves' paths in one, every counter at the larger side (a shiny Core taken, or Kubfu's shiny, on either side counts); Cosmog's
  * research, the legends raised and the shinies raised are unions, and its run counts come with the
- * side further along (more raised, shinies too, then more runs), so the two devices' Cosmogs
- * don't add up into one that was never raised. The trials are a union; the style
+ * side further along (more Cosmogs grown, then more runs: `cosmogAhead`), so the two devices' Cosmogs
+ * don't add up into one that was never raised, and a Cosmog grown into a legend already raised
+ * starts over instead of going back to the old count (WAV-269). The trials are a union; the style
  * is `b`'s when it chose one (the incoming side, the latest pick).
  */
 export const mergePaths = (a: PathsSave, b: PathsSave): PathsSave => {
-  const grown = (c: CosmogSave) => c.raised.length + c.shiny.length
-  const ahead = grown(a.cosmog) !== grown(b.cosmog) ? (grown(a.cosmog) > grown(b.cosmog) ? a.cosmog : b.cosmog) : a.cosmog.runs >= b.cosmog.runs ? a.cosmog : b.cosmog
+  const ahead = cosmogAhead(b.cosmog, a.cosmog) ? b.cosmog : a.cosmog
   return {
     cells: Math.max(a.cells, b.cells),
     cores: Math.max(a.cores, b.cores),
@@ -89,6 +104,7 @@ export const mergePaths = (a: PathsSave, b: PathsSave): PathsSave => {
       moon: ahead.moon,
       raised: COSMOG_LEGENDS.filter((l) => a.cosmog.raised.includes(l) || b.cosmog.raised.includes(l)),
       shiny: COSMOG_LEGENDS.filter((l) => a.cosmog.shiny.includes(l) || b.cosmog.shiny.includes(l)),
+      evolved: Math.max(evolvedOf(a.cosmog), evolvedOf(b.cosmog)),
     },
     trials: TRIAL_IDS.filter((id) => a.trials.includes(id) || b.trials.includes(id)),
     style: b.style ?? a.style,
@@ -208,6 +224,7 @@ export const recordCosmog = (c: CosmogSave, run: CosmogRun, hour: number, first:
     moon: 0,
     raised: COSMOG_LEGENDS.filter((l) => l === legend || c.raised.includes(l)),
     shiny: COSMOG_LEGENDS.filter((l) => (shiny && l === legend) || c.shiny.includes(l)),
+    evolved: evolvedOf(c) + 1,
   }
 }
 
@@ -225,6 +242,23 @@ export const cosmogGrew = (before: CosmogSave, after: CosmogSave, hour: number):
   // Grown into a legend already raised, its shiny not with it: the one it leaned toward as the run ended.
   const sun = sunHour(hour)
   return { legend: cosmogLean({ ...before, sun: before.sun + (sun ? 1 : 0), moon: before.moon + (sun ? 0 : 1) }, sun), outcome: 'again' }
+}
+
+/**
+ * What a run's record (`recordCosmog`, `before` to `after`, `first` the run's
+ * first record, `time` its seconds) tells of a Cosmog still growing, for the
+ * run's end: too short to count (`short`), or counted (`cosmoem`: the one that
+ * turned it into Cosmoem), with its stage, its runs counted and the Sun's and
+ * the Moon's runs so far. Null when there's no Cosmog growing, the run was
+ * recorded already, or it grew into its legend (`cosmogGrew` tells that).
+ */
+export type CosmogNews = { kind: 'short' | 'counted' | 'cosmoem'; stage: 'cosmog' | 'cosmoem'; runs: number; sun: number; moon: number }
+
+export const cosmogNews = (before: CosmogSave, after: CosmogSave, time: number, first: boolean): CosmogNews | null => {
+  const stage = cosmogStage(after)
+  if (!first || !stage || !cosmogHere(before) || evolvedOf(after) > evolvedOf(before)) return null
+  const kind = time < COSMOG.minRun ? 'short' : cosmogStage(before) === stage ? 'counted' : 'cosmoem'
+  return { kind, stage, runs: after.runs, sun: after.sun, moon: after.moon }
 }
 
 /* ---------------- Kubfu ---------------- */

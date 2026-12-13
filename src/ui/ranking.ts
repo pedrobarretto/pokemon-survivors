@@ -161,18 +161,18 @@ type Shown = { kind: 'solo'; board: Board } | { kind: 'coop'; board: CoopBoard |
  *
  * Keys: ↑/↓ rows and buttons, ←/→ period (or day), Q/E board, M mode, T team size, F friends, Enter
  * opens, Esc goes back. `onClose` runs after the key dispatch.
- * `challenge` opens on the challenge's tab, `mode` on that mode's boards, `coop` on the co-op side at that team size (its Legend side with `legend`).
+ * `challenge` opens on the challenge's tab (on the tab of `challengeDay` when it's yesterday: a run that ended past midnight), `mode` on that mode's boards, `coop` on the co-op side at that team size (its Legend side with `legend`).
  */
 export const rankingScreen = (
   root: HTMLElement,
   input: Input,
   onClose: () => void,
-  opts: { difficulty?: Difficulty; mode?: RunMode; period?: BoardPeriod; challenge?: boolean; coop?: { size: TeamSize; legend?: boolean } } = {},
+  opts: { difficulty?: Difficulty; mode?: RunMode; period?: BoardPeriod; challenge?: boolean; challengeDay?: DayKey; coop?: { size: TeamSize; legend?: boolean } } = {},
 ): Screen => {
   const signedIn = () => accountState().kind === 'signedIn'
   const filter: BoardFilter = { mode: opts.mode ?? 'standard', difficulty: opts.difficulty ?? 'normal', period: opts.period ?? 'all', starter: null, friends: false }
   let tab: Tab = opts.challenge ? 'challenge' : filter.difficulty
-  let day: ChallengeDay = 'today'
+  let day: ChallengeDay = opts.challengeDay === challengeDay('yesterday') ? 'yesterday' : 'today'
   let coop = opts.coop !== undefined
   let size: TeamSize = opts.coop?.size ?? 2
   /** On the co-op side: its Legend runs' boards (never on the challenge's tab). */
@@ -452,6 +452,8 @@ export const rankingScreen = (
 /** What the results screen says about the ranking, by what became of the run. */
 const outcomeLine = (o: RankOutcome) => {
   const m = t().ranking
+  // A refused run says why (WAV-268): the API's reason, or the plain line when it gave none we know.
+  if (o.kind === 'rejected') return h('span', { class: 'rank-refused' }, o.reason === 'other' ? m.rejected : m.refused[o.reason])
   if (o.kind !== 'ranked') return h('span', {}, m[o.kind])
   const places = LIVE_PERIODS.flatMap((p) => {
     const rank = o.ranks[p]
@@ -466,6 +468,8 @@ const challengeLine = (o: RankOutcome) => {
   const place = o.kind === 'ranked' ? o.challenge : null
   if (!place) return null
   if (place.official) return place.rank === null ? h('span', {}, m.challengeSent) : rich(m.challengePlace(formatDay(place.day), place.rank, place.total), { class: 'rank-challenge-place' })
+  // Practice after an official attempt the API took off the board: why, rather than a bare "already done".
+  if (place.refused) return h('span', { class: 'rank-refused' }, m.challengePracticeRefused(m.challengeRefused[place.refused]))
   return h('span', {}, place.rank === null ? m.challengePractice : m.challengePracticePlace(place.rank, place.total))
 }
 

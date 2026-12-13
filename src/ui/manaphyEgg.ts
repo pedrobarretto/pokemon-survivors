@@ -7,6 +7,7 @@ import { manaphyEggSprite } from '../render/manaphyEggArt'
 import { cryUrl, drawPokemon, loadedSprites, loadSpecies } from '../render/sprites'
 import { h, later, rich } from './dom'
 import { settings } from './settings'
+import { softFlash } from '../render/flashes'
 import { menu, type Screen } from './screens'
 
 /**
@@ -175,7 +176,7 @@ export const manaphyEggScene = (root: HTMLElement, input: Input, legend: LegendI
     // The flash: a sea-white bloom in, then out over Manaphy (none with Flashes reduced).
     const flash = k < SCENE.burst - 0.25 ? 0 : k < SCENE.burst ? (k - SCENE.burst + 0.25) / 0.25 : Math.max(0, 1 - (k - SCENE.burst) / 0.6)
     if (flash > 0 && settings().flashes === 'normal') {
-      ctx.fillStyle = `rgba(${SEA.flash},${flash})`
+      ctx.fillStyle = `rgba(${SEA.flash},${softFlash(flash)})`
       ctx.fillRect(0, 0, W, H)
     }
   }

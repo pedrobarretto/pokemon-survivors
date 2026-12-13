@@ -10,6 +10,7 @@ import { addMoveBuff } from './signatureMoves'
 import { spawnAttack } from './spawn'
 import type { StatusSpec } from './status'
 import type { Game, OwnedMove } from './types'
+import type { WeatherId } from '../data/biomes'
 import { callWeather } from './weather'
 
 /**
@@ -17,11 +18,15 @@ import { callWeather } from './weather'
  * spreads this table into `SHOP_TM_MOVES`): sold only on the Kecleon Shop's
  * TM shelf, never evolving, growing through forks at Lv 4 and 7.
  *
- * - Rain Dance and Sunny Day call their weather over the run's for
- *   `duration` s (`callWeather`: the scheduled sky comes back after), and
- *   while it lasts raindrops or sunbeams fall on the foes around you
- *   (`shopTmSystem.ts` ticks them). Rain boosts Water ×1.5 and weakens Fire;
- *   the sun the other way round, foes' attacks included.
+ * - Rain Dance, Sunny Day, Sandstorm and Snow call their weather over
+ *   the run's for `duration` s (`callWeather`: the scheduled sky comes back
+ *   after), and while it lasts raindrops, sunbeams, rocks or hailstones fall
+ *   on the foes around you (`shopTmSystem.ts` ticks them). Rain boosts Water
+ *   ×1.5 and weakens Fire; the sun the other way round, foes' attacks
+ *   included. A called sandstorm or snow wears down whoever its types don't
+ *   spare, as the run's own does (`WEATHER_CHIP`), and brings its world
+ *   attacks (Rock Slide, hail). The snow's TM is Snow, named for the
+ *   weather: Snowscape is Articuno's legendary move.
  * - Swords Dance stacks might for a few seconds, a stack a dance.
  * - Drain Punch heals a share of its damage (the kit's drain).
  * - Thunder Wave paralyzes a cone for `duration` s.
@@ -60,6 +65,22 @@ const fan = (center: number, count: number, step: number) => Array.from({ length
 export const WEATHER_CALL = { every: 0.9, reach: 150, fall: 0.35, r: 13, linger: 0.3 } as const
 /** Rain Dance's Soothing Rain: max HP healed per second while its rain falls on the player. */
 export const RAIN_DANCE = { heal: 0.008 } as const
+/** Snow's Ice Body (its Lv 4 second branch, which also spares the player the snow's wear, `weather.ts`): the chance a hailstone freezes the foe it lands on. */
+export const SNOW_TM = { freeze: { kind: 'freeze', chance: 0.25, duration: 1.1, power: 0 } } as const satisfies { freeze: StatusSpec }
+
+/** The weather each sky-calling TM calls, and the look of what its beats drop (`shopTmSystem.ts`). */
+export const SKY_CALLS = {
+  rainDance: { weather: 'rain', drop: 'rainDrop' },
+  sunnyDay: { weather: 'sun', drop: 'sunBeam' },
+  sandstorm: { weather: 'sand', drop: 'sandRock' },
+  snow: { weather: 'snow', drop: 'hailStone' },
+} as const satisfies Record<string, { weather: WeatherId; drop: Look['visual'] }>
+
+export type SkyCallId = keyof typeof SKY_CALLS
+
+/** Whether `id` is one of the sky-calling TMs (its marker's visual is its own id). */
+export const isSkyCall = (id: string): id is SkyCallId => Object.hasOwn(SKY_CALLS, id)
+
 /** Sunny Day's sun-lit ring around the player (× area): Scorching Sun burns the foes in it, every beat of the sun. */
 export const SUNNY_DAY = { ring: 56, burn: { kind: 'burn', chance: 1, duration: 2.5, power: 0.3 } } as const satisfies { ring: number; burn: StatusSpec }
 /** Swords Dance: might per stack, the stacks it holds (`more` on Sharper Blades), and its whirling swords. */
@@ -90,13 +111,21 @@ export const waveParalysis = (s: Pick<CastStats, 'status' | 'duration'>): Status
 
 /* ---------------- Casts ---------------- */
 
+/** The burst of a sky being called, by weather. */
+const CALL_BURST: Partial<Record<WeatherId, readonly string[]>> = {
+  rain: ['#ffffff', '#a8c8f8', '#6890f0'],
+  sun: ['#ffffff', '#fff3a0', '#f8b030'],
+  sand: ['#f0e0b0', '#d8b060', '#a07838'],
+  snow: ['#ffffff', '#d8f0ff', '#a8d8f8'],
+}
+
 /**
  * Calls the move's weather for `duration` s (unless an omen holds the sky or
  * the player is in a room) and leaves a marker on the player while it lasts:
  * `shopTmSystem.ts` drops its raindrops or sunbeams every `WEATHER_CALL.every`
  * s. Casting again while one runs renews it instead of stacking a second.
  */
-const callSky = (g: Game, s: CastStats, l: Look, weather: 'rain' | 'sun') => {
+const callSky = (g: Game, s: CastStats, l: Look, weather: WeatherId) => {
   const p = g.player
   callWeather(g, weather, s.duration)
   // The marker's radius is the sun-lit ring's (Scorching Sun burns in it; the renderer draws it).
@@ -111,8 +140,7 @@ const callSky = (g: Game, s: CastStats, l: Look, weather: 'rain' | 'sun') => {
       damage: 0, ttl: s.duration, activeFrom: Infinity, mod: null,
     })
   }
-  const colors = weather === 'rain' ? ['#ffffff', '#a8c8f8', '#6890f0'] : ['#ffffff', '#fff3a0', '#f8b030']
-  burst(g, p.x, p.y - 14, { colors, count: 18, speed: 90, ttl: 0.5, gravity: weather === 'rain' ? 160 : -60 })
+  burst(g, p.x, p.y - 14, { colors: [...(CALL_BURST[weather] ?? [])], count: 18, speed: 90, ttl: 0.5, gravity: weather === 'sun' ? -60 : weather === 'sand' ? 40 : 160 })
   cast(g, l.move)
 }
 
@@ -241,6 +269,40 @@ export const SHOP_TM_MOVES_2 = {
       { amount: 1, damage: 2 },
     ],
     fire: (g, s) => callSky(g, s, look('sunnyDay', 'fire', 'sunnyDay'), 'sun'),
+  },
+
+  sandstorm: {
+    name: 'Sandstorm',
+    type: 'rock',
+    // `duration` is the sandstorm's length; `amount` the rocks each beat.
+    base: stats({ damage: 10, cooldown: 60, amount: 2, duration: 40, knockback: 20 }),
+    upgrades: [
+      { damage: 2 },
+      { duration: 5 },
+      { fork: [{ stats: { duration: 15, amount: 1 }, mods: ['arc'] }, { stats: { damage: 1 }, mods: ['drain'] }] },
+      { cooldown: -8 },
+      { damage: 3 },
+      { fork: [{ stats: { damage: 4 }, mods: ['hunter'] }, { stats: { area: 0.4 }, mods: ['burstOnKill'] }] },
+      { amount: 1, damage: 2 },
+    ],
+    fire: (g, s) => callSky(g, s, look('sandstorm', 'rock', 'sandstorm'), 'sand'),
+  },
+
+  snow: {
+    name: 'Snow',
+    type: 'ice',
+    // `duration` is the snow's length; `amount` the hailstones each beat.
+    base: stats({ damage: 10, cooldown: 60, amount: 2, duration: 40, knockback: 20 }),
+    upgrades: [
+      { damage: 2 },
+      { duration: 5 },
+      { fork: [{ stats: { duration: 15, amount: 1 }, mods: ['trail'] }, { stats: { damage: 1 }, mods: ['cruel'] }] },
+      { cooldown: -8 },
+      { damage: 3 },
+      { fork: [{ stats: { damage: 4 }, mods: ['burstOnKill'] }, { stats: { area: 0.4 }, mods: ['hunter'] }] },
+      { amount: 1, damage: 2 },
+    ],
+    fire: (g, s) => callSky(g, s, look('snow', 'ice', 'snow'), 'snow'),
   },
 
   swordsDance: {

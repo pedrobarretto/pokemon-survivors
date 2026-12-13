@@ -548,6 +548,21 @@ button {
   opacity: 0.45;
 }
 
+/* On a pad, its button (Y by default) in the keyboard hint's place. */
+.partner-random-pad {
+  font-family: var(--title);
+  font-size: 16px;
+  color: #fff;
+  background: #6878a8;
+  border-radius: 4px;
+  padding: 4px 5px 3px;
+}
+
+:root[data-input='pad'] .partner-random-pad {
+  display: inline-flex;
+  align-items: center;
+}
+
 .partner-pane,
 .partner-eggs {
   flex: 1 1 0;
@@ -3809,6 +3824,33 @@ button {
 
 .toast.out {
   opacity: 0;
+}
+
+/* The Flashes hint (`ui/flashHint.ts`): a toast that opens Settings on Clarões when tapped (the one toast that takes a tap: #ui lets the rest through). */
+.flash-hint {
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.flash-hint small {
+  font-size: 0.8em;
+  text-decoration: underline;
+}
+
+.toast:has(.flash-hint) {
+  max-width: min(100%, 520px);
+  white-space: normal;
 }
 
 @keyframes toast-in {
@@ -8170,11 +8212,13 @@ button {
   color: color-mix(in srgb, #c89000 var(--dk-lift, 100%), #fff);
 }
 
+/* A soft wash, no hold (WAV-241): its peak is `SOFT_FLASH` (render/flashes.ts), and `flashScreen` lets one in at a time. */
 .screen-flash {
   position: absolute;
   inset: 0;
   background: #fff;
-  animation: screen-flash 0.9s steps(6) forwards;
+  pointer-events: none;
+  animation: screen-flash 0.5s steps(5) forwards;
 }
 
 /* Settings → Flashes: reduced. The cry and the toast carry the moment instead. */
@@ -8183,9 +8227,8 @@ button {
 }
 
 @keyframes screen-flash {
-  0%,
-  30% {
-    opacity: 1;
+  from {
+    opacity: 0.4;
   }
   to {
     opacity: 0;
@@ -9884,6 +9927,43 @@ button {
   }
 }
 
+
+/* A Tera Shard near the player (`ui/shardHint.ts`): its type in words and how to take it, just under the player. */
+.shard-hint {
+  position: absolute;
+  top: calc(50% + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 32px);
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: none;
+  color: var(--kit-ink);
+  pointer-events: none;
+}
+
+.shard-hint b {
+  color: color-mix(in srgb, #7038a8 var(--dk-lift, 100%), #fff);
+}
+
+.shard-hint img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+  flex: none;
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .shard-hint {
+    font-size: 14px;
+    padding: 3px 8px;
+  }
+}
 
 /* Field missions (`ui/fieldMissionHud.ts`): the goal and its clock, under the rift pill when both show. */
 .mission-pill {
@@ -13736,6 +13816,12 @@ a.btn.dex-site {
   color: color-mix(in srgb, #2a5aa8 var(--dk-lift, 100%), #fff);
 }
 
+/* Why a run or the official attempt was refused (WAV-268). */
+.challenge-refused,
+.rank-refused {
+  color: color-mix(in srgb, #b83030 var(--dk-lift, 100%), #fff);
+}
+
 .challenge-rules,
 .challenge-note,
 .challenge-clock {
@@ -16762,6 +16848,107 @@ button.hall-tile:hover {
 
 .offers.banishing .offer.offer-keep::after {
   display: none;
+}
+
+/* The Move Deleter (from 10:00, ui/screens.ts): its button (off with its reason without a charge), the held moves while it chooses, and its confirmation. */
+.btn-erase {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: color-mix(in srgb, #7030a8 var(--dk-lift, 100%), #fff);
+}
+
+.btn-erase.active {
+  color: #fff;
+  background: #8038c0;
+}
+
+.btn-erase.off {
+  color: var(--dk-ink-2, #707888);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-erase .erase-reason {
+  font-family: var(--body);
+  font-size: 15px;
+}
+
+.levelup-moves.erasing .levelup-move {
+  border-color: #b060f0;
+  outline: 2px dashed #b060f0;
+  outline-offset: 1px;
+  cursor: pointer;
+}
+
+.levelup-moves.erasing .levelup-move::after {
+  content: '×';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  font-family: var(--title);
+  font-size: 16px;
+  line-height: 1;
+  color: #fff;
+  background: #8038c0;
+  border: 1px solid #181818;
+  border-radius: 50%;
+}
+
+.levelup-moves.erasing .levelup-move.erase-locked {
+  filter: grayscale(1);
+  opacity: 0.45;
+  outline: none;
+  cursor: not-allowed;
+}
+
+.levelup-moves.erasing .levelup-move.erase-locked::after {
+  display: none;
+}
+
+.erase-confirm .erase-move {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--title);
+  font-size: 20px;
+}
+
+.erase-confirm .erase-move img {
+  width: 32px;
+  height: 32px;
+}
+
+.erase-confirm .dialog {
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* A phone held upright: with the Move Deleter's row of buttons, the held moves drop their label to fit on one line. */
+@media (max-width: 420px) {
+  .levelup:has(.btn-erase) .levelup-moves-label {
+    display: none;
+  }
+  .levelup:has(.btn-erase) .buttons {
+    gap: 6px 8px;
+  }
+}
+
+/* Low landscape phones hide the level-up's hint: the button says why (no charge, a move that can't go). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .btn-erase {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .btn-erase .erase-reason {
+    font-size: 14px;
+  }
 }
 
 @keyframes banish-stripes {

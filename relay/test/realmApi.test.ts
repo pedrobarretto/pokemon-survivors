@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { guestUserId, parseDeedsAnswer, parseIdentityResponse, parseVisitResponse, postDeeds } from '../src/realmApi'
 
-const ash = { userId: 'u1', handle: 'ash', partner: 'pichu', shiny: true, look: { head: 'crown', skins: ['charmanderSuit'] }, supporter: 'gold', stamps: 3, creator: [{ platform: 'twitch', url: 'https://twitch.tv/ash' }] }
+const ash = { userId: 'u1', handle: 'ash', partner: 'pichu', shiny: true, forms: [172, 25], look: { head: 'crown', skins: ['charmanderSuit'] }, supporter: 'gold', stamps: 3, creator: [{ platform: 'twitch', url: 'https://twitch.tv/ash' }] }
 
 describe('the realm’s API answers', () => {
   it('keeps only well-formed identities of the accounts asked', () => {
@@ -25,6 +25,15 @@ describe('the realm’s API answers', () => {
     expect(parseVisitResponse({ allowed: false, why: 'private' })).toEqual({ allowed: false, why: 'private' })
     expect(parseVisitResponse({ allowed: false, why: 'other' })).toBeNull()
     expect(parseVisitResponse({ allowed: 'yes' })).toBeNull()
+  })
+
+  it('reads the forms a trainer may walk as, none from an API before them or for a malformed list', () => {
+    const { forms: _old, ...older } = ash
+    expect(parseIdentityResponse({ identities: { u1: older } }, ['u1'])?.identities.u1?.forms).toEqual([])
+    for (const forms of [[172, 'pikachu'], [172, 2.5], [172, -1], 'pichu', Array.from({ length: 13 }, (_, i) => i + 1)])
+      expect(parseIdentityResponse({ identities: { u1: { ...ash, forms } } }, ['u1'])?.identities.u1?.forms).toEqual([])
+    // Repeats count once; the trainer still walks with the rest of its identity.
+    expect(parseIdentityResponse({ identities: { u1: { ...ash, forms: [172, 25, 25] } } }, ['u1'])?.identities.u1).toEqual(ash)
   })
 
   it('reads an identity from an API before stamps as none', () => {

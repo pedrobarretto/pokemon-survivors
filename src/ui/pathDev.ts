@@ -55,7 +55,8 @@ export const pathDevTools = (game: () => Game | undefined, open: { menu: (id: Pl
     cosmog: (runs: number | 'reset' = 0, sun: number = 0, raised?: readonly CosmogLegend[]) => {
       const c = loadSave().paths.cosmog
       const kept = raised ?? c.raised
-      return setPaths({ cosmog: runs === 'reset' ? NO_COSMOG : { research: [...COSMOG.research], runs, sun: Math.min(sun, runs), moon: Math.max(0, runs - sun), raised: kept, shiny: c.shiny.filter((l) => kept.includes(l)) } })
+      const shiny = c.shiny.filter((l) => kept.includes(l))
+      return setPaths({ cosmog: runs === 'reset' ? NO_COSMOG : { research: [...COSMOG.research], runs, sun: Math.min(sun, runs), moon: Math.max(0, runs - sun), raised: kept, shiny, evolved: Math.max(kept.length + shiny.length, raised ? 0 : c.evolved) } })
     },
     /** `ps.paths('zygarde')` opens a path's sheet (`zygarde`, `cosmog`, `kubfu`, `meltan`, `regigigas`); `ps.paths('zygarde', 'menu')` the partner select's Lendários tab on that legend instead. */
     paths: (path: PathId = 'zygarde', where: 'sheet' | 'menu' = 'sheet') => {

@@ -14,6 +14,7 @@ import { loadSave, today } from './save'
 import { brasiliaDay } from '../game/day'
 import { familyShown } from '../game/eventFamilies'
 import { settings } from './settings'
+import { softFlash } from '../render/flashes'
 import { confirmDialog, hint, menu, type Screen } from './screens'
 
 /**
@@ -301,7 +302,7 @@ export const hatchScene = (root: HTMLElement, input: Input, hatch: Hatch, action
     // The burst: a white (or, haunted, violet) flash in, then out over the newborn (none with Flashes reduced).
     const flash = k < HATCH.burst - 0.2 ? 0 : k < HATCH.burst ? (k - HATCH.burst + 0.2) / 0.2 : Math.max(0, 1 - (k - HATCH.burst) / 0.5)
     if (flash > 0 && settings().flashes === 'normal') {
-      ctx.fillStyle = `rgba(${haunted ? WISP.flash : '255,255,255'},${flash})`
+      ctx.fillStyle = `rgba(${haunted ? WISP.flash : '255,255,255'},${softFlash(flash)})`
       ctx.fillRect(0, 0, W, H)
     }
   }
