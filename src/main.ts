@@ -90,7 +90,7 @@ import { seasonFindDevTools, seasonFindFeedback } from './ui/seasonFinds'
 import { travelDevTools } from './ui/travelDev'
 import { bankNuts, DEV_SHINY_CORE, nutFeedback, pathFeedback } from './ui/pathRun'
 import { pathDevTools } from './ui/pathDev'
-import { pathSheet } from './ui/legendPaths'
+import { cosmogChip, cosmogRunNote, cosmogToastContent, pathSheet, type CosmogNote } from './ui/legendPaths'
 import { trialHud } from './ui/towerTrial'
 import { startTrial } from './game/towerTrial'
 import { jumpTutorial, startTutorial as beginTutorial, TUTORIAL_DEXES, type TutorialStepId } from './game/tutorial'
@@ -546,6 +546,8 @@ type Run = {
   missionsBefore: MissionStatus[]
   recorded: RunSummary | null
   unlocked: AchievementId[]
+  /** What the run did for a Cosmog growing (`cosmogRunNote`), from its first record: a chip of the results. */
+  cosmogNote?: CosmogNote | null
   /** ₽ paid for missions and medals this run, and the reward eggs and bag items they gave. */
   reward: number
   rewardEggs: number
@@ -1455,9 +1457,6 @@ const recordProgress = (r: Run) => {
   // Reward eggs share the run's egg cap with the eggs it found.
   const record = recordRunProgress(summary, r.recorded, Math.max(0, EGGS.perRun - r.game.eggs.found.length - r.rewardEggs))
   r.recorded = summary
-  // A Cosmog grown into a legend already raised: its shiny (in the gift box), or nothing new. A first one shows as its gift's evolution.
-  const grew = record.cosmog
-  if (grew && grew.outcome !== 'new') news(rich(grew.outcome === 'shiny' ? t().quests.hunt.shinyGift(LEGENDS[grew.legend].name) : t().quests.hunt.again(LEGENDS[grew.legend].name)), 4200, 'cosmogGrew')
   r.unlocked.push(...record.unlocked)
   r.reward += record.reward
   r.rewardEggs += record.eggs.length
@@ -1465,7 +1464,10 @@ const recordProgress = (r: Run) => {
   r.convertedEggs.cap.push(...record.converted.cap)
   r.rewardItems.push(...record.items)
   noteNatalMissions(r.game, record.xmas)
-  return record
+  // Cosmog growing (the legend paths): the run counted or not, the runs left and its Sun and Moon, or what it grew into; the results show it as a chip.
+  const cosmogNote = cosmogRunNote(record.cosmog, record.cosmogNews)
+  r.cosmogNote ??= cosmogNote
+  return { ...record, cosmogNote }
 }
 
 /**
@@ -1612,7 +1614,8 @@ const endRun = () => {
   // Only a quit run can complete something here: the results screen already showed the rest.
   // The toast waits for the next screen, so it lands on top of it.
   const record = recordProgress(run)
-  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas)))
+  const cosmogNote = record.cosmogNote
+  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas), cosmogNote && toast(ui, cosmogToastContent(cosmogNote), 5000, 'cosmog')))
   void syncSave()
   run.overlay?.dispose()
   run.closeText?.()
@@ -2587,6 +2590,7 @@ const syncOverlay = (r: Run) => {
           badge: titleBadge(loadSave().title),
           report: missionReport(r.missionsBefore, r.reward, r.rewardEggs, r.rewardItems),
           medals: [...medalChips(r.unlocked), ...natalMissionChips(g)],
+          cosmog: r.cosmogNote ? cosmogChip(r.cosmogNote) : null,
           eggs: { converted: r.convertedEggs, ready: loadSave().eggs.filter(isReady).length },
           news: dexNews(r.dexBase, g.dexLog),
           ranking: rankingEnabled

@@ -1184,6 +1184,8 @@ type ResultsExtras = {
   badge: HTMLElement | null
   report: MissionReport | null
   medals: readonly HTMLElement[]
+  /** A Cosmog growing (the legend paths): whether the run counted, the runs left, its Sun and Moon (`cosmogChip`). */
+  cosmog?: HTMLElement | null
   eggs: ResultEggs
   news: DexNews
   ranking: ResultsRanking | null
@@ -1209,10 +1211,10 @@ const MEDALS_SHOWN = 2
 
 /**
  * Everything new a run brought, as one wrapping line of chips under the
- * numbers (Pokédex, eggs ready, missions, medals, candies), so the results
+ * numbers (Pokédex, eggs ready, missions, medals, candies, Cosmog), so the results
  * stay short on a phone held upright. Many medals fold into one chip.
  */
-const runNews = (g: Game, { eggs, news, medals, report }: ResultsExtras) => {
+const runNews = (g: Game, { eggs, news, medals, report, cosmog }: ResultsExtras) => {
   const m = t().results
   const e = t().eggs
   const medalSum = medals.length > MEDALS_SHOWN ? h('span', { class: 'news-chip medal-chip' }, medals[0]?.querySelector('img')?.cloneNode() ?? null, m.medals(medals.length)) : null
@@ -1229,6 +1231,7 @@ const runNews = (g: Game, { eggs, news, medals, report }: ResultsExtras) => {
     report?.chip,
     g.halloween && h('span', { class: 'news-chip treat-chip' }, h('img', { src: treatIcon(), alt: t().halloween.candies }), `+${formatNumber(g.candies)}`),
     presentsChip(g),
+    cosmog,
     ...convertedEggLines(eggs.converted).map((line) => h('span', { class: 'news-chip' }, h('img', { src: coinIcon(1), alt: '' }), line)),
     ...(medalSum ? [medalSum] : medals),
   ].filter((chip) => chip instanceof HTMLElement)

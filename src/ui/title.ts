@@ -417,7 +417,8 @@ const cosmogCard = () => {
     const s = loadedSprites(dex)
     if (s) drawPokemon(ctx, s, 'Idle', 0, time, floater.width / 2, floater.height - 3 - Math.round((Math.sin(time * 2.4) + 1) * 1.5))
   }
-  const line = `${m.runs(String(c.runs), String(COSMOG.evolve))} · ☀${c.sun} ☾${c.moon}`
+  // What's left to its legend, and the runs by day and by night that decide which (WAV-269).
+  const line = `${m.leftShort(COSMOG.evolve - c.runs)} · ☀${c.sun} ☾${c.moon}`
   const el = todayCard('cosmog', floater, stage === 'cosmog' ? 'Cosmog' : 'Cosmoem', line)
   el.setAttribute('aria-label', `${stage === 'cosmog' ? 'Cosmog' : 'Cosmoem'}: ${line}`)
   return { el, tick }

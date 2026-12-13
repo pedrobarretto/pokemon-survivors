@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { COSMOG, MELTAN, ZYGARDE } from '../data/legendPaths'
 import { formAfter } from './legend'
 import {
-  clearTrial, cosmogLean, cosmogStage, cubePieces, kubfuJoined, mergePaths, NO_COSMOG, NO_PATHS, openForms, parsePaths, pathGifts, recordCosmog, runPieces, styleOf, takePiece, takeShinyCore, templeRun, trialOpen, ZYGARDE_SHINY_GIFT_ID,
+  clearTrial, cosmogAhead, cosmogLean, cosmogNews, cosmogStage, cubePieces, kubfuJoined, mergePaths, NO_COSMOG, NO_PATHS, openForms, parsePaths, pathGifts, recordCosmog, runPieces, styleOf, takePiece, takeShinyCore, templeRun, trialOpen, ZYGARDE_SHINY_GIFT_ID,
   type CosmogSave,
 } from './legendPaths'
 import { createPathRun } from './pathRun'
@@ -125,6 +125,26 @@ describe('Cosmog', () => {
     expect(cosmogStage(c)).toBe('cosmog')
   })
 
+  it('counts the Cosmogs grown, and a new one is ahead of an older copy of the last even at fewer runs (WAV-269)', () => {
+    let c: CosmogSave = { ...researched, raised: ['solgaleo', 'lunala'], evolved: 2 }
+    for (let i = 0; i < COSMOG.evolve; i++) c = recordCosmog(c, win, 21, true, 0.9)
+    expect([c.runs, c.raised, c.shiny, c.evolved]).toEqual([0, ['solgaleo', 'lunala'], [], 3])
+    const old = { ...c, runs: COSMOG.evolve - 1, evolved: 2 }
+    expect([cosmogAhead(c, old), cosmogAhead(old, c), mergePaths({ ...NO_PATHS, cosmog: old }, { ...NO_PATHS, cosmog: c }).cosmog.runs]).toEqual([true, false, 0])
+    // A save from before the count reads the fewest Cosmogs its legends and shinies took.
+    expect(parsePaths({ cosmog: { ...c, evolved: undefined, shiny: ['lunala'] } }).cosmog.evolved).toBe(3)
+  })
+
+  it('tells a run’s end how far the Cosmog is: too short, counted, turned into Cosmoem; nothing once it grew or for a run recorded again', () => {
+    const at = (runs: number, sun: number): CosmogSave => ({ ...researched, runs, sun, moon: runs - sun })
+    const news = (c: CosmogSave, time: number, first = true) => cosmogNews(c, recordCosmog(c, { ...win, time }, 21, first), time, first)
+    expect(news(at(10, 6), COSMOG.minRun - 1)).toEqual({ kind: 'short', stage: 'cosmoem', runs: 10, sun: 6, moon: 4 })
+    expect(news(at(10, 6), 600)).toEqual({ kind: 'counted', stage: 'cosmoem', runs: 11, sun: 6, moon: 5 })
+    expect(news(at(COSMOG.cosmoem - 1, 0), 600)).toEqual({ kind: 'cosmoem', stage: 'cosmoem', runs: COSMOG.cosmoem, sun: 0, moon: COSMOG.cosmoem })
+    expect(news(at(2, 1), 600)).toEqual({ kind: 'counted', stage: 'cosmog', runs: 3, sun: 1, moon: 2 })
+    expect([news(at(COSMOG.evolve - 1, 0), 600), news(at(10, 6), 600, false), news({ ...NO_COSMOG, research: ['day'] }, 600)]).toEqual([null, null, null])
+  })
+
   it('breaks a tie by the hour of the run that tips it', () => {
     expect([cosmogLean({ ...researched, sun: 3, moon: 3 }, true), cosmogLean({ ...researched, sun: 3, moon: 3 }, false)]).toEqual(['solgaleo', 'lunala'])
   })
@@ -152,7 +172,7 @@ describe('the save', () => {
     const a = { ...NO_PATHS, cells: 30, cores: 1, nuts: 50, trials: ['fist', 'crowd', 'chase', 'dark'] as const, cosmog: { ...researched, runs: 4, sun: 4 } }
     const b = { ...NO_PATHS, cells: 12, cores: 3, nuts: 400, trials: ['fist', 'water'] as const, style: 'water' as const, cosmog: { ...NO_COSMOG, research: ['day'] as const, raised: ['lunala'] as const } }
     const m = mergePaths(a, b)
-    expect(m).toEqual({ cells: 30, cores: 3, shinyCore: false, nuts: 400, trials: ['fist', 'crowd', 'chase', 'dark', 'water'], style: 'water', kubfuShiny: false, cosmog: { research: [...COSMOG.research], runs: 0, sun: 0, moon: 0, raised: ['lunala'], shiny: [] } })
+    expect(m).toEqual({ cells: 30, cores: 3, shinyCore: false, nuts: 400, trials: ['fist', 'crowd', 'chase', 'dark', 'water'], style: 'water', kubfuShiny: false, cosmog: { research: [...COSMOG.research], runs: 0, sun: 0, moon: 0, raised: ['lunala'], shiny: [], evolved: 1 } })
     expect(mergePaths(m, a)).toEqual(m)
     expect(parsePaths(JSON.parse(JSON.stringify(m)))).toEqual(m)
   })
