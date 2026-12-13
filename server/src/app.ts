@@ -229,13 +229,14 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   into endless mode), 409 for a replaced token, a `seq` another chunk holds (`committed`) or a chunk
  *   that doesn't start where the stream is (`gap`), 422 when the clock can't fit it.
  * - `PUT /runs/:token` (auth) `RunResult & { replay }`: records how it ended and
- *   returns `{ ranks, challenge, listed }` (`ChallengePlace`, null for any other run; `listed`
+ *   returns `{ ranks, challenge, listed }` (`ChallengePlace`, null for any other run, with `refused`: why the player's
+ *   official attempt of that day finished off its board, `check` or `unlisted`, else null; `listed`
  *   false when, with `STREAM_ENFORCE` on, it wasn't streamed in time and stays off the boards); the
  *   replay is kept for a re-simulation only when the run is on show (`checkRank`; the verifier, `checks.ts`, takes it from the database), and the run may make the player's invite count (`gifts.credit`). A challenge run's replay must
  *   be its day's challenge.
  *   400 for an implausible result, a missing replay or a replay of another run,
  *   `seed` for a replay of another seed than the token's (`reportProblem`; a token from before the
- *   server dealt seeds takes any), 404 for an unknown token, 409 for a replaced one or when it
+ *   server dealt seeds takes any), 404 for an unknown token, 409 for a replaced one (a challenge one only once a newer attempt is in play) or when it
  *   contradicts what the run already recorded or rewrites what its chunks committed (`rewrite`), 422 when the clock can't fit it. The replay must play by this
  *   server's rules (`RULES_VERSION`), so every run on the boards can be
  *   re-simulated: 400 `outdated` for older ones (the run straddled a deploy),
@@ -243,7 +244,8 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  *   and sends it again later).
  * - `GET /boards/:difficulty?period=day|week|all&starter=&friends=1&mode=standard|legend`: `Board`.
  *   `friends` needs a token. `mode=legend` is the Legend mode's board (runs played with a legend); without it, the regular one.
- * - `GET /challenge/:day?friends=1`: `ChallengeBoard`, the day's official attempts. `friends` needs a token.
+ * - `GET /challenge/:day?friends=1`: `ChallengeBoard`, the day's official attempts, and with a token why the asker's own
+ *   is off the board (`refused`). `friends` needs a token.
  * - `GET /profiles/:handle`: `PublicProfile`, 404 if nobody has that handle.
  * - `PUT|DELETE /follows/:handle` (auth): follows or unfollows. `{ followed, followers, friend }`: following
  *   someone who follows back makes friends (`friend`). 429 past the follows rate limit.

@@ -22,7 +22,7 @@ import { PLAYABLE, type PlayableId } from '../data/hatchlings'
 import { MEGAS } from '../data/megas'
 import { TYPE_COLORS, type PokeType } from '../data/types'
 import { abilityDeltas } from './abilities'
-import { formAt } from './branch'
+import { branchEnded, formAt } from './branch'
 import { FRESH_WEIGHT, runLearnset, unlockedAt } from './learnsets'
 import { buffDeltas } from './buffs'
 import { wingDeltas } from './place'
@@ -448,10 +448,11 @@ export const pendingEvolution = (g: Game) => {
   const p = g.player
   // An Everstone holds the Pokémon in its first form.
   if (p.everstone || p.stage + 1 >= PLAYABLE[p.starter].line.length) return null
+  // A branch that ends its line early (Flapple, Appletun) has nowhere further to go. Asked of the branch,
+  // never of the dex: Paldean Tauros's line and its Combat Breed keep one number (WAV-292).
+  if (branchEnded(p.starter, p.branch, p.stage)) return null
   const stage = formAt(p.starter, p.branch, p.stage)
   const next = formAt(p.starter, p.branch, p.stage + 1)
-  // A branch that ends its line early (Flapple, Appletun) has nowhere further to go.
-  if (next.dex === stage.dex) return null
   // The Arena evolves at its format's own levels (`FormatRules.evolveAt`).
   const at = p.versus && g.versus ? versusEvolveAt(g.versus, p.stage) : stage.evolveAt
   // Gimmighoul's line evolves on its coins too (`rocketEvolves`).

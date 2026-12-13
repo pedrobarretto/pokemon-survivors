@@ -19,6 +19,12 @@ describe('parseSettings', () => {
     expect(parseSettings(JSON.stringify({ damageNumbers: 'lots' })).damageNumbers).toBe(DEFAULT_SETTINGS.damageNumbers)
   })
 
+  it('keeps the shiny sparkle on unless it was turned off', () => {
+    expect(DEFAULT_SETTINGS.shinySparkle).toBe(true)
+    expect(parseSettings(JSON.stringify({ shinySparkle: false })).shinySparkle).toBe(false)
+    expect(parseSettings(JSON.stringify({ shinySparkle: 'no' })).shinySparkle).toBe(true)
+  })
+
   it('reads the joystick mode, floating unless it says fixed', () => {
     expect(parseSettings(JSON.stringify({ joystick: 'fixed' })).joystick).toBe('fixed')
     expect(parseSettings(JSON.stringify({ joystick: 'left' })).joystick).toBe('floating')

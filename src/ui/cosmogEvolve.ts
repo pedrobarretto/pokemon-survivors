@@ -8,6 +8,7 @@ import { cryUrl, drawPokemon, loadedSprites, loadSpecies } from '../render/sprit
 import { t } from '../i18n'
 import { h, later, rich } from './dom'
 import { settings } from './settings'
+import { softFlash } from '../render/flashes'
 import { menu, type Screen } from './screens'
 
 /** Canvas size in pixels, the hatching scene's (`.hatch-canvas` scales it by a whole number). */
@@ -112,7 +113,7 @@ export const cosmogEvolveScene = (root: HTMLElement, input: Input, legend: Cosmo
     }
     const flash = k < BEATS.flicker ? 0 : k < BEATS.flash ? (k - BEATS.flicker) / (BEATS.flash - BEATS.flicker) : Math.max(0, 1 - (k - BEATS.flash) / 0.5)
     if (flash > 0 && settings().flashes === 'normal') {
-      ctx.fillStyle = `rgba(255,255,255,${flash})`
+      ctx.fillStyle = `rgba(255,255,255,${softFlash(flash)})`
       ctx.fillRect(0, 0, W, H)
     }
   }

@@ -387,6 +387,7 @@ export const GALLOP_MOVES = {
     name: 'Headlong Rush',
     type: 'ground',
     base: stats({ damage: 30, cooldown: 2, amount: 2, knockback: 150 }),
+    tags: ['punch'],
     upgrades: [{ damage: 7 }, { amount: 1 }, { area: 0.2, cooldown: -0.2 }, { damage: 9, amount: 1 }],
     fire: (g, s, owned) => headlongRush(g, s, owned),
   },

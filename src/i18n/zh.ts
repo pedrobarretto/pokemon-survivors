@@ -2,6 +2,7 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -861,6 +862,8 @@ export const zh: Messages = {
     },
     talk: '說話',
     emote: '表情',
+    /** The form the partner walks the realm as (`ui/realmForm.ts`): the button, the sheet's title and hint, and the form worn now. */
+    form: { open: '形態', title: '散步形態', hint: '選擇夥伴在 Realm 裡散步的形態。你玩過或捕捉過的形態都在這裡，其他訓練家也會看到同一個。', current: '目前' },
     leave: '離開',
     lines: {
       hello: '你好！',
@@ -1174,6 +1177,7 @@ export const zh: Messages = {
   },
 
   itemDrop: ITEM_DROP_WORDS.zh,
+  moveDeleter: MOVE_DELETER_WORDS.zh,
   duoPair: DUO_PAIR_WORDS.zh,
   support: SUPPORT_WORDS.zh,
   welcome: WELCOME_WORDS.zh,
@@ -1281,6 +1285,11 @@ export const zh: Messages = {
     inheritedHeal: (pct) => `+ 回復傷害的 ${pct}%`,
   },
 
+  flashHint: {
+    line: '閃光太強？到 *設定 → 遊戲*，把 *閃光* 設為 *減少*。',
+    tapTouch: '點這裡開啟。',
+    tapClick: '按這裡開啟。',
+  },
   settings: {
     title: '設定',
     music: '音樂',
@@ -1290,6 +1299,7 @@ export const zh: Messages = {
     damageNumbers: '傷害數字',
     damageModes: { all: '全部', reduced: '減少', off: '關' },
     screenShake: '畫面震動',
+    shinySparkle: '異色閃光',
     flashes: '閃光',
     flashModes: { normal: '一般', reduced: '減少' },
     fog: '霧',
@@ -1351,6 +1361,7 @@ export const zh: Messages = {
       pause: '暫停',
       confirm: '確認',
       back: '返回',
+      random: '夥伴：隨機',
       move1: '競技場：招式 1',
       move2: '競技場：招式 2',
       unite: '競技場：Unite 招式',
@@ -1514,6 +1525,12 @@ export const zh: Messages = {
     place: { day: '今日', week: '本週', all: '總排行' },
     queued: '離線中：恢復連線後，這局就會登上排行榜。',
     rejected: '這局沒有登上排行榜。',
+    refused: {
+      replaced: '這局沒有登上排行榜：它的結果傳到伺服器之前，另一局已經開始了（連線不穩，或在其他分頁或裝置）。',
+      challenge: '這局沒有登上排行榜：伺服器無法確認它是開始當天的每日挑戰。',
+      mismatch: '這局沒有登上排行榜：送達的重播和你遊玩時伺服器收到的內容不符。',
+      clock: '這局沒有登上排行榜：它的時長超過伺服器從開始以來看到經過的時間。',
+    },
     outdated: '你遊玩時遊戲更新了，所以這局無法登上排行榜。下一局會使用新版本。',
     unranked: '這局不列入排行榜：它是在離線狀態下開始的，或遊戲同時在其他分頁或裝置開啟。',
     connecting: '正在連線排行榜…',
@@ -1532,6 +1549,11 @@ export const zh: Messages = {
     challengeSent: '正式挑戰已送出：建立個人檔案後就會顯示你的名次。',
     challengePractice: '練習：今天的正式挑戰已經完成了。',
     challengePracticePlace: (rank, total) => `練習 · 你的正式挑戰：${total}人中第${rank}名`,
+    challengeRefused: {
+      check: '你的正式挑戰沒有通過伺服器的驗證（重播不符），所以不列入這次挑戰的排行榜。',
+      unlisted: '你的正式挑戰不列入這次挑戰的排行榜：你遊玩時連線中斷了。',
+    },
+    challengePracticeRefused: (why) => `練習。${why}`,
     challengeGuest: '本機練習：登入後就能參加挑戰排行榜。',
     modes: { standard: '標準', legend: '傳說' },
     legendGroup: '傳說寶可夢',
@@ -3688,7 +3710,7 @@ export const zh: Messages = {
       ],
     },
     thunder: {
-      description: '閃電隨機劈向畫面上的敵人。有機率造成麻痺。',
+      description: '閃電隨機劈向畫面上的敵人。有機率造成麻痺。下雨時，雷擊傷害+30%。',
       upgrades: [
         '雷擊+1',
         '傷害+8',
@@ -4519,7 +4541,7 @@ export const zh: Messages = {
       ],
     },
     wildboltStorm: {
-      description: '雷雲在整個畫面降下雷擊，每道雷擊都會分岔打向附近的兩個敵人。有機率造成麻痺。',
+      description: '雷雲在整個畫面降下雷擊，每道雷擊都會分岔打向附近的兩個敵人。有機率造成麻痺。下雨時，雷擊傷害+30%。',
       upgrades: [
         '雷擊+2',
         '傷害+10',
@@ -4537,7 +4559,7 @@ export const zh: Messages = {
       ],
     },
     hurricane: {
-      description: '龍捲風在你周圍旋轉，吸入附近的敵人再把牠們甩飛。',
+      description: '龍捲風在你周圍旋轉，吸入附近的敵人再把牠們甩飛。下雨時，龍捲風傷害+30%。',
       upgrades: [
         '傷害+5',
         '龍捲風+1',
@@ -5125,6 +5147,30 @@ export const zh: Messages = {
         '傷害+3',
         { fork: [{ name: 'Solar Beam', desc: '傷害+4；對精英與首領更強' }, { name: '閃焰', desc: '範圍+40%；被擊倒的敵人會迸裂' }] },
         '光線+1，傷害+2',
+      ],
+    },
+    sandstorm: {
+      description: '你召喚40秒的沙暴，蓋過本局的天氣，之後天氣會恢復。期間岩石會落在你周圍的敵人身上，沙暴會削減非岩石、地面、鋼屬性者的體力（你也一樣），世界的攻擊也會變成 Rock Slide。',
+      upgrades: [
+        '傷害+2',
+        '沙暴持續時間+5秒',
+        { fork: [{ name: '漫長沙暴', desc: '沙暴持續時間+15秒，岩石+1；攻擊會跳向附近敵人' }, { name: '沙隱', desc: '沙暴不會削減你的體力；岩石會以部分傷害為你回復' }] },
+        '冷卻縮短8秒',
+        '傷害+3',
+        { fork: [{ name: '尖銳岩石', desc: '傷害+4；對精英與首領更強' }, { name: '山崩', desc: '範圍+40%；被擊倒的敵人會迸裂' }] },
+        '岩石+1，傷害+2',
+      ],
+    },
+    snow: {
+      description: '你召喚40秒的下雪，蓋過本局的天氣，之後天氣會恢復。期間冰雹會落在你周圍的敵人身上，寒冷會削減非冰屬性者的體力（你也一樣），世界的攻擊也會變成冰雹。',
+      upgrades: [
+        '傷害+2',
+        '下雪持續時間+5秒',
+        { fork: [{ name: '漫長冬日', desc: '下雪持續時間+15秒，冰雹+1；冰雹會在地上留下傷人的冰' }, { name: '冰凍之軀', desc: '下雪不會削減你的體力；冰雹可能造成冰凍，對異常狀態的敵人更強' }] },
+        '冷卻縮短8秒',
+        '傷害+3',
+        { fork: [{ name: '重冰雹', desc: '傷害+4；被擊倒的敵人會迸裂' }, { name: '冰風暴', desc: '範圍+40%；對精英與首領更強' }] },
+        '冰雹+1，傷害+2',
       ],
     },
     swordsDance: {

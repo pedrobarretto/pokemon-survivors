@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { createRng } from '../engine/rng'
 import { BRANCH_IDS, BRANCHES, branchesAt, branchesOf } from '../data/branches'
 import manifest from '../data/sprites.generated.json'
-import { canBranch, evolutionOffers, formAt } from './branch'
+import { canBranch, evolutionOffers, formAt, formOf } from './branch'
 import { runLearnset } from './learnsets'
-import { advancePhase, chooseOffer } from './game'
+import { advancePhase, chooseOffer, createGame } from './game'
 import { NO_RANKS } from './meta'
 import { resimulate, startGame, type Replay, type ReplayStart } from './replay'
 import { resolveSpecial } from './special'
+import type { LegendState } from './legend'
+import type { Player } from './types'
 
 const EEVEE = branchesAt('eevee', 1)
 
@@ -120,5 +122,31 @@ describe('replays', () => {
     expect(branch?.kind === 'form' && a.player.branch).toBe(branch?.kind === 'form' && branch.id)
     expect(a.player.ability.id).not.toBeNull()
     expect([b.player.branch, b.player.ability.id, b.player.stage, b.time]).toEqual([a.player.branch, a.player.ability.id, a.player.stage, a.time])
+  })
+})
+
+describe('formOf (WAV-283)', () => {
+  const VIEW = { w: 480, h: 270 }
+
+  it('reads the legend once: a read that comes back null after the guard never reaches legendStage', () => {
+    const g = createGame('kyogre', VIEW, 1)
+    const state = g.player.legend!
+    let reads = 0
+    const flaky: Player = { ...g.player }
+    Object.defineProperty(flaky, 'legend', { get: () => (reads++ === 0 ? state : null) })
+    expect(formOf(g, flaky)).toEqual(formOf(g, g.player))
+  })
+
+  it('draws a legend this build does not know as its line instead of throwing', () => {
+    const g = createGame('kyogre', VIEW, 1)
+    const unknown = { ...g.player.legend!, id: 'notALegend' } as unknown as LegendState
+    expect(formOf(g, { ...g.player, legend: unknown }).name).toBe(formAt('kyogre', null, 0).name)
+  })
+
+  it('plays a legend and a regular Pokémon as before', () => {
+    const legend = createGame('kyogre', VIEW, 1)
+    expect(formOf(legend, legend.player).name).toBe('Kyogre')
+    const regular = createGame('charmander', VIEW, 1)
+    expect(formOf(regular, regular.player)).toBe(formAt('charmander', null, 0))
   })
 })

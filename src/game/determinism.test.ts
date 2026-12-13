@@ -117,7 +117,7 @@ describe('golden runs', () => {
   it('Charmander evolves and picks its Ability', () => {
     const { live, replayed, branch } = golden('charmander', 42, 240)
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@240s L12 S1 553k 87c1134c', null])
+    expect([live, branch]).toEqual(['playing@240s L13 S1 557k c2fcf213', null])
   }, SLOW)
 
   it('Honedge switches stances', () => {
@@ -129,7 +129,7 @@ describe('golden runs', () => {
   it('Kyogre in the Legend mode on a haunted night: Pressure, its innate, an awakening, candies and jack-o\'-lanterns', () => {
     const { live, replayed, branch } = golden('kyogre', 44, 240, { halloween: true })
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@240s L14 S0 744k f209df9', null])
+    expect([live, branch]).toEqual(['playing@240s L14 S0 742k 92c803f1', null])
   }, SLOW)
 
   it('Bulbasaur with Bag items, armed shop TMs and Bottle Caps', () => {

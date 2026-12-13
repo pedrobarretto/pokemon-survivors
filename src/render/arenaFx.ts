@@ -71,27 +71,30 @@ const WRAPS = [
   { 1: '#ffffff', 2: '#e0e4f0', 4: '#a8b0c8', 3: '#e02838' },
 ] as const
 
+/** The looks' art, `spared` by the canvas budget: a trail or an effect someone bought is never made again to make room, in a run or in the Boutique's preview. */
+const lookArt = <T>(build: () => T) => lazy(build, 'shared', true)
+
 const ART = {
-  heart: lazy(() => sprite(HEART, { 1: '#e83878', 2: '#ffc0d8' })),
-  hearts: lazy(() => [sprite(HEART, { 1: '#e83878', 2: '#ffc0d8' }), sprite(HEART, { 1: '#f870a8', 2: '#ffffff' }), sprite(HEART, { 1: '#c02050', 2: '#f898b8' })]),
-  stars: lazy(() => [sprite(STAR, { 1: '#f8d030', 2: '#ffffff' }), sprite(STAR, { 1: '#a8d8f8', 2: '#ffffff' }), sprite(STAR, { 1: '#f8a8e0', 2: '#ffffff' })]),
-  notes: lazy(() => [sprite(NOTE, { 1: '#3868d8' }), sprite(NOTE, { 1: '#d84890' }), sprite(NOTE, { 1: '#38a058' })]),
-  flake: lazy(() => sprite(FLAKE, { 1: '#d8f0ff', 2: '#ffffff' })),
-  petals: lazy(() => [sprite(PETAL, { 1: '#f080b0', 2: '#ffd0e8' }), sprite(PETAL, { 1: '#f8a8c8', 2: '#ffffff' })]),
-  leaves: lazy(() => [sprite(LEAF, { 1: '#307828', 2: '#88d850' }), sprite(LEAF, { 1: '#58a030', 2: '#c8f070' })]),
-  coin: lazy(() => sprite(COIN, { 1: '#a87000', 2: '#f8c830', 3: '#fff8c0' })),
-  balloons: lazy(() => ['#e83838', '#3878e8', '#f8c830', '#48b848', '#e860b0'].map((c) => sprite(BALLOON, { 1: c, 2: '#f8f8f8' }))),
-  zee: lazy(() => sprite(ZEE, { 1: '#e8f0ff' })),
-  ghost: lazy(() => sprite(GHOST, { 1: '#584878', 2: '#e8e0f8', 3: '#282040' })),
+  heart: lookArt(() => sprite(HEART, { 1: '#e83878', 2: '#ffc0d8' })),
+  hearts: lookArt(() => [sprite(HEART, { 1: '#e83878', 2: '#ffc0d8' }), sprite(HEART, { 1: '#f870a8', 2: '#ffffff' }), sprite(HEART, { 1: '#c02050', 2: '#f898b8' })]),
+  stars: lookArt(() => [sprite(STAR, { 1: '#f8d030', 2: '#ffffff' }), sprite(STAR, { 1: '#a8d8f8', 2: '#ffffff' }), sprite(STAR, { 1: '#f8a8e0', 2: '#ffffff' })]),
+  notes: lookArt(() => [sprite(NOTE, { 1: '#3868d8' }), sprite(NOTE, { 1: '#d84890' }), sprite(NOTE, { 1: '#38a058' })]),
+  flake: lookArt(() => sprite(FLAKE, { 1: '#d8f0ff', 2: '#ffffff' })),
+  petals: lookArt(() => [sprite(PETAL, { 1: '#f080b0', 2: '#ffd0e8' }), sprite(PETAL, { 1: '#f8a8c8', 2: '#ffffff' })]),
+  leaves: lookArt(() => [sprite(LEAF, { 1: '#307828', 2: '#88d850' }), sprite(LEAF, { 1: '#58a030', 2: '#c8f070' })]),
+  coin: lookArt(() => sprite(COIN, { 1: '#a87000', 2: '#f8c830', 3: '#fff8c0' })),
+  balloons: lookArt(() => ['#e83838', '#3878e8', '#f8c830', '#48b848', '#e860b0'].map((c) => sprite(BALLOON, { 1: c, 2: '#f8f8f8' }))),
+  zee: lookArt(() => sprite(ZEE, { 1: '#e8f0ff' })),
+  ghost: lookArt(() => sprite(GHOST, { 1: '#584878', 2: '#e8e0f8', 3: '#282040' })),
   /** A candy cane, its hook to either side. */
-  canes: lazy(() => [sprite(CANE, { 1: '#e02838', 2: '#ffffff' }), sprite(CANE.map((r) => [...r].reverse().join('')), { 1: '#e02838', 2: '#ffffff' })]),
-  mint: lazy(() => sprite(MINT, { 1: '#e02838', 2: '#ffffff' })),
-  gifts: lazy(() => WRAPS.map((w) => sprite(GIFT, w))),
-  presents: lazy(() => WRAPS.map((w) => sprite(PRESENT, w))),
+  canes: lookArt(() => [sprite(CANE, { 1: '#e02838', 2: '#ffffff' }), sprite(CANE.map((r) => [...r].reverse().join('')), { 1: '#e02838', 2: '#ffffff' })]),
+  mint: lookArt(() => sprite(MINT, { 1: '#e02838', 2: '#ffffff' })),
+  gifts: lookArt(() => WRAPS.map((w) => sprite(GIFT, w))),
+  presents: lookArt(() => WRAPS.map((w) => sprite(PRESENT, w))),
   /** A bell swinging: its clapper to the left, then to the right. */
-  bells: lazy(() => [[...BELL, '..3....'], [...BELL, '....3..']].map((rows) => sprite(rows, { 1: '#a87010', 2: '#f8d030', 3: '#7a4a10', 4: '#fff4b0' }))),
+  bells: lookArt(() => [[...BELL, '..3....'], [...BELL, '....3..']].map((rows) => sprite(rows, { 1: '#a87010', 2: '#f8d030', 3: '#7a4a10', 4: '#fff4b0' }))),
   /** A wrapped box big enough to hold a Pokémon, in two pieces so it can open: the `lid` with its bow and the `body`. */
-  giftBox: lazy(() => {
+  giftBox: lookArt(() => {
     const [paper, light, shade, ribbon, shine, line] = ['#d83038', '#f06868', '#a01c28', '#f0c030', '#fff4b0', '#40101c']
     const piece = (w: number, h: number, paint: (ctx: Ctx) => void) => {
       const c = createCanvas(w, h)
@@ -147,7 +150,7 @@ const ART = {
     return { lid, body }
   }),
   /** A brick chimney under its cap of snow, 21×30: it rises out of the ground and sinks back (`chimney`). */
-  chimney: lazy(() => {
+  chimney: lookArt(() => {
     const c = createCanvas(21, 30)
     const ctx = context2d(c)
     const [line, brick, light, shade, mortar] = ['#2c1010', '#b04a34', '#d06c4c', '#7c3024', '#5c2018']
@@ -183,7 +186,7 @@ const ART = {
     return c
   }),
   /** A Poké Ball, 13 px, painted in halves so it can open: `top` and `bottom`. */
-  ball: lazy(() => {
+  ball: lookArt(() => {
     const r = 6
     const half = (top: boolean) => {
       const rows: string[] = []
@@ -206,7 +209,7 @@ const ART = {
     return { top: half(true), bottom: half(false) }
   }),
   /** A rainbow's arch, 61×24: revealed left to right as it grows (`goalRainbow`). */
-  rainbow: lazy(() => {
+  rainbow: lookArt(() => {
     const colors = ['#e83838', '#f89030', '#f8d830', '#48c048', '#3888f0', '#8850d0']
     const w = 61
     const rows: string[] = []

@@ -32,7 +32,9 @@ export const seatName = (g: Game, slot: number) => (g.versus ? versusName(g, slo
  * stage's (a Vivillon in its seat's pattern).
  */
 export const seatLook = (g: Game, p: Player) => {
-  const look = p.legend ? lookOf(p.legend) : null
+  // Read once, as `formOf` does (WAV-283).
+  const legend = p.legend
+  const look = legend ? lookOf(legend) : null
   if (look && !formLocked(look)) return { src: look.key ? formPortraitUrl(look.dex, look.key) : portraitUrl(look.dex, p.shiny), name: look.name }
   const form = formAt(p.starter, p.branch, p.stage)
   return { src: hookPortrait(g, p, form.dex), name: form.name }

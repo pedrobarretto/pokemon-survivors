@@ -1,3 +1,4 @@
+import { softFlash } from './flashes'
 import { blitEllipse, blitRing, context2d, createCanvas } from '../engine/pixelart'
 import { TAU } from '../engine/math'
 import { hash2 } from '../engine/rng'
@@ -219,7 +220,7 @@ const drawCracks = (ctx: Ctx, x: number, y: number, k: number, reach: number, t:
  * new form takes the old one's place (`bossForm`), and shock rings run out as
  * it settles.
  */
-const drawOrigin = (ctx: Ctx, g: Game, boss: Enemy, camX: number, camY: number, t: number) => {
+const drawOrigin = (ctx: Ctx, g: Game, boss: Enemy, camX: number, camY: number, t: number, calm: boolean) => {
   const k = formChangeAt(boss)
   if (k < 0) return
   const { w, h } = g.view
@@ -246,10 +247,10 @@ const drawOrigin = (ctx: Ctx, g: Game, boss: Enemy, camX: number, camY: number, 
     }
   }
   ctx.globalAlpha = 1
-  // The change itself: the frame whites out, then clears.
+  // The change itself: the frame whites out, then clears (a soft flash, `softFlash`, unless `calm` keeps its old white).
   const white = Math.max(0, 1 - Math.abs(k - FORM_SWAP - 0.04) / 0.12)
   if (white > 0) {
-    ctx.fillStyle = `rgba(255,248,255,${(0.85 * white).toFixed(2)})`
+    ctx.fillStyle = `rgba(255,248,255,${(calm ? 0.85 * white : softFlash(0.85 * white)).toFixed(2)})`
     ctx.fillRect(0, 0, w, h)
   }
 }
@@ -310,11 +311,11 @@ const drawRend = (ctx: Ctx, g: Game, boss: Enemy, camX: number, camY: number, t:
  * then a violet cast with creases while space is twisted; the Origin Forme's
  * transformation and its Spacial Rend tearing the frame.
  */
-export const drawPalkiaScreen = (ctx: Ctx, g: Game, d: DomainState, camX: number, camY: number, t: number) => {
+export const drawPalkiaScreen = (ctx: Ctx, g: Game, d: DomainState, camX: number, camY: number, t: number, calm = false) => {
   const boss = d.act === 'battle' ? g.enemies.find((e) => e.id === d.bossId && e.dying < 0) : undefined
   if (boss) {
     drawRend(ctx, g, boss, camX, camY, t)
-    drawOrigin(ctx, g, boss, camX, camY, t)
+    drawOrigin(ctx, g, boss, camX, camY, t, calm)
   }
   const { twisted, warning } = twistOf(d)
   const { w, h } = g.view

@@ -576,7 +576,7 @@ export type TmVisual =
   /** The shop-exclusive TMs (`shopTmMoves.ts`), drawn by `render/shopTmFx.ts`. */
   | 'payDay' | 'thief' | 'protect' | 'hyperBeam' | 'hyperCharge'
   /** Their second batch (`shopTmMoves2.ts`), drawn by `render/shopTmFx2.ts`: the called skies' markers and what falls from them, the swords, the fist, the wave, the flight and its landing. */
-  | 'rainDance' | 'rainDrop' | 'sunnyDay' | 'sunBeam' | 'swordsDance' | 'drainPunch' | 'thunderWave' | 'flyLift' | 'flySlam'
+  | 'rainDance' | 'rainDrop' | 'sunnyDay' | 'sunBeam' | 'sandstorm' | 'sandRock' | 'snow' | 'hailStone' | 'swordsDance' | 'drainPunch' | 'thunderWave' | 'flyLift' | 'flySlam'
 /** Duo moves (`duoMoves.ts`), drawn by `render/duoFx.ts`. */
 export type DuoVisual =
   | 'pledgePillar' | 'seaOfFire' | 'swamp' | 'comet' | 'cometScorch' | 'ionPuddle' | 'freezeDry' | 'nightmare' | 'nightmareSkull'
@@ -709,7 +709,7 @@ export type Pickup = {
   to?: number
   /** Co-op: dropped for this slot alone (their Mega Stone, legendary TM, a boss's TM or Poké Ball); unset means anyone's. */
   owner?: number
-} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'present'; sky?: true } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number } | { kind: 'hexNut' })
+} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'present'; sky?: true } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number; hold: number; armed: boolean } | { kind: 'hexNut' })
 
 export type Particle = {
   x: number
@@ -865,6 +865,8 @@ export type GameEvent =
   | { kind: 'shinyOffer' }
   /** A level-up card was forgotten (Esquecer) and its slot drawn again. */
   | { kind: 'banish' }
+  /** A held move was erased (the Move Deleter, `eraseMove`). */
+  | { kind: 'moveErased'; move: MoveId }
   /** A held item was let go (`dropItem`). */
   | { kind: 'itemDropped'; id: ItemId }
   | { kind: 'moveEvolved'; from: MoveId; to: MoveId }

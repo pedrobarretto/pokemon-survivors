@@ -7,6 +7,8 @@ import { isLegend, legendSignature, LEGENDS, type LegendDef, type RuinsRegi } fr
 import type { EnemyId } from '../data/enemies'
 import { isHidden } from '../data/abilities'
 import { branchesAt } from '../data/branches'
+import { evolvedFrom } from '../data/evolutions'
+import { TYPE_COLORS } from '../data/types'
 import type { EvoItemId } from '../data/shop'
 import type { PathFormId } from '../data/legendPaths'
 import type { EvolutionStage } from '../data/starters'
@@ -77,7 +79,8 @@ import { forkAt, isManual, MOVES, moveStats, type CastStats, type MoveDef, type 
 import { VERSUS_KIT } from '../data/versus'
 import { afterCast, updateMoveKit } from './moveHooks'
 import { updateSignatures } from './signatures'
-import { createTmState, pickTm } from './tms'
+import { createTmState, forgetMove, pickTm } from './tms'
+import { deleterShown, eraseLock, offerSpends } from './moveDeleter'
 import { updateVerbEvolved } from './verbEvolutions'
 import { updateLegendary } from './legendary'
 import { createSpecialState, specialBusy, specialSpeedFactor, updateSpecial } from './special'
@@ -921,14 +924,53 @@ export const banishOffer = (g: Game, index: number, p: Player = g.player) => {
     const recipe = recipeOf(offer.to)
     if (recipe) p.banished.add(recipe.to)
   }
+  redrawOffer(g, p, index)
+  g.events.push({ kind: 'banish' })
+  actAs(g, before)
+}
+
+/**
+ * Draws the acting player's card at `index` again, in place: another of the
+ * pool than the cards beside it (from the learnset's new moves during the
+ * opening draft), or the Oran Berry when nothing else is left.
+ */
+const redrawOffer = (g: Game, p: Player, index: number) => {
   const shown = p.offers.filter((_, i) => i !== index)
   const ids = new Set(shown.map(offerSubject))
   const fresh = drafting(g)
     ? draftOffers({ ...loadout(g), banished: new Set([...p.banished, ...shown.flatMap((o) => (o.kind === 'move' ? [o.id] : []))]) }, g.rng, 1)
     : rollOffers(loadout(g), g.rng, 1, { ...rolling(g), shown })
-  const next = fresh.find((o) => !ids.has(offerSubject(o))) ?? { kind: 'berry' }
-  p.offers[index] = next
-  g.events.push({ kind: 'banish' })
+  p.offers[index] = fresh.find((o) => !ids.has(offerSubject(o))) ?? { kind: 'berry' }
+}
+
+/**
+ * The Move Deleter (`moveDeleter.ts`): spends a player's Esquecer charge to
+ * erase their move at `index` on a level-up screen from 10:00 on. The move
+ * leaves with everything it left on the field and on the player
+ * (`forgetMove`: hitboxes, auras, summons, a guard, timed buffs; a burrow it
+ * opened ends) and never comes back as an offer this run, as Esquecer's
+ * cards don't (`banished`; an evolved move takes its base move along, as a
+ * duo fusion does). The cards on screen stay, but one about the erased move
+ * (its upgrade, evolution or a duo spending it) is drawn again in place.
+ * Ignored when anything doesn't fit (too early, no charge, a fork's branches,
+ * the species' own move, the last move), so a replay or a tick entry can't
+ * force one. The offers get a new array, so the screen redraws.
+ */
+export const eraseMove = (g: Game, index: number, p: Player = g.player) => {
+  const move = p.moves[index]
+  if (!move || phaseOf(g, p) !== 'levelup' || p.banishes <= 0 || !deleterShown(g, p) || eraseLock(p, index) !== null) return
+  const before = actAs(g, p)
+  p.banishes--
+  forgetMove(g, move.id)
+  if (p.hidden?.move === move.id) p.hidden = null
+  p.banished.add(move.id)
+  const base = evolvedFrom(move.id)?.from
+  if (base) p.banished.add(base)
+  recomputeStats(g)
+  p.offers = [...p.offers]
+  p.offers.forEach((o, i) => offerSpends(o, move.id) && redrawOffer(g, p, i))
+  burst(g, p.x, p.y - 10, { colors: ['#a8a8b8', '#ffffff', TYPE_COLORS[MOVES[move.id].type]], count: 18, speed: 80, ttl: 0.5, gravity: 120 })
+  g.events.push({ kind: 'moveErased', move: move.id })
   actAs(g, before)
 }
 

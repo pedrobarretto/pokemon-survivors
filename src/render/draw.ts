@@ -1,5 +1,5 @@
 import { drawEvoItem } from './evoItemArt'
-import { beginRects, blitCentered, blitPacked, blitEllipse, blitRing, blitRotated, context2d, createCanvas, drawThrew, fillPlotted, lazy, plot, textSprite, traceEllipseAt } from '../engine/pixelart'
+import { beginRects, blitCentered, blitPacked, blitEllipse, blitRing, blitRotated, canvasRoom, context2d, createCanvas, drawThrew, fillPlotted, lazy, plot, textSprite, traceEllipseAt } from '../engine/pixelart'
 import { HAZARD_COLORS } from './hazardColors'
 import { drawGiftHazard, isGiftHazard } from './winterBossFx'
 import { capturePlaying, drawCapture, underCapture } from './capture'
@@ -27,9 +27,9 @@ import { isFrozen, isHeld } from '../game/status'
 import { inSolid, overTerrain, phasingNow, type Solid } from '../game/terrain'
 import { isAirborne, traitPace } from '../game/traits'
 import type { Attack, Enemy, Game, Hazard, Particle, Player } from '../game/types'
-import { FX, HAZARD_FX, hostile, PICKUPS, SPARKLE, SPIT_FX } from './art'
+import { FX, HAZARD_FX, hostile, PICKUPS, SPIT_FX } from './art'
 import { drawEvolvedAttack, drawEvolvedGround, drawFrost, drawShard } from './evolved'
-import { drawMapEventMarkers, drawMapEvents, drawStanding, markerInsets, standingCovers, standingInView, type Standing } from './mapEvents'
+import { drawMapEventMarkers, drawMapEvents, drawShareMarkers, drawStanding, markerInsets, standingCovers, standingInView, type Standing } from './mapEvents'
 import { drawQuestAir, drawQuestGround, drawQuestMarkers } from './quests'
 import { drawRushFloor, drawRushGround } from './rush'
 import { ALPHA_PRIZE, alphaOutline, drawAlphaAir, drawAlphaGround, drawAlphaMarkers } from './alphas'
@@ -55,6 +55,7 @@ import { shownLook } from './looks'
 import { bodyOf } from '../data/bodies'
 import { drawDrainVines, drawTypeEvolvedAttack, drawTypeEvolvedGround } from './typeEvolved'
 import { drawCompanion, type CompanionView } from './companion'
+import { drawSparkles } from './sparkles'
 import { arenaEmote, drawArenaFxAir, drawArenaFxGround, stepArenaFx } from './arenaFx'
 import { drawPlateBar, plateOf } from './arenaPlates'
 import { drawStatusBadge, statusTint } from './status'
@@ -103,10 +104,10 @@ import { drawHauntedNight, drawTreat } from './halloweenArt'
 import { drawPresent, presentDrop } from './christmasRunArt'
 import { drawChristmasSky } from './christmasRun'
 import { drawWorkshops } from './christmasWorkshop'
-import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain } from './terrain'
-import { drawGround, GROUND_LOOKAHEAD, warmGround } from './world'
+import { drawSolid, drawTerrainGround, drawWading, keepTerrain, solidCovers, solidsInView, warmTerrain, warmTerrainNear } from './terrain'
+import { drawGround, groundLookahead, warmGround } from './world'
 import { damageBudget, showsText, textAlpha, type DamageNumbers } from './damageNumbers'
-import { CALM_PERIOD, HURT_TINT, type Flashes } from './flashes'
+import { CALM_PERIOD, HURT_TINT, softFlash, type Flashes } from './flashes'
 import { detail, safeShare } from './quality'
 import { localPlayer } from '../game/players'
 import { riftDomain } from '../game/rift'
@@ -487,35 +488,8 @@ const drawHazard = (ctx: Ctx, h: Hazard) => {
 
 /* ---------------- Shiny sparkles ---------------- */
 
-const SPARKLE_BURST = 0.9
-const TWINKLE_PERIOD = 0.8
-
-/**
- * The shiny star burst (eight stars flying out for `SPARKLE_BURST` seconds),
- * followed by a twinkle at a random spot on the body every `TWINKLE_PERIOD`.
- * `since` is seconds since the entrance; `size` is the body size in px.
- */
-export const drawSparkles = (ctx: Ctx, x: number, cy: number, size: number, since: number, seed: number) => {
-  if (since < 0) return
-  const stars = SPARKLE()
-  if (since < SPARKLE_BURST) {
-    const k = since / SPARKLE_BURST
-    const r = 4 + (1 - (1 - k) ** 2) * (size * 0.7 + 10)
-    const big = k < 0.2 ? 1 : k < 0.7 ? 2 : k < 0.85 ? 1 : 0
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU + k * 0.6
-      blitCentered(ctx, stars[i % 2 ? Math.max(0, big - 1) : big]!, x + Math.cos(a) * r, cy + Math.sin(a) * r)
-    }
-    return
-  }
-  const cycle = Math.floor(since / TWINKLE_PERIOD)
-  const phase = since / TWINKLE_PERIOD - cycle
-  if (phase > 0.4) return
-  const frame = phase < 0.08 || phase > 0.32 ? 0 : phase < 0.14 || phase > 0.26 ? 1 : 2
-  const ox = (hash2(seed, cycle, 1) - 0.5) * size
-  const oy = (hash2(seed, cycle, 2) - 0.5) * size
-  blitCentered(ctx, stars[frame]!, x + ox, cy + oy)
-}
+/** The shiny's twinkle lives in `render/sparkles.ts` (the companion draws it too); the plaza and the lobby import it from here. */
+export { drawSparkles }
 
 /* ---------------- Entities ---------------- */
 
@@ -730,7 +704,7 @@ const drawPlayer = (ctx: Ctx, g: Game, calm: boolean) => {
   }
   if (p.versus && g.versus) drawGrassFront(ctx, mapOf(g.versus).grass, p.x, p.y, s.bodyW, g.now, p.moving, p.slot)
   // The shiny entrance plays shortly after the run starts.
-  if (p.shiny) drawSparkles(ctx, p.x, p.y - s.bodyH / 2, Math.max(s.bodyW, s.bodyH), g.now - 0.3, 0)
+  if (p.shiny && ownSparkle) drawSparkles(ctx, p.x, p.y - s.bodyH / 2, Math.max(s.bodyW, s.bodyH), g.now - 0.3, 0)
   drawMegaAir(ctx, g, p.y - s.bodyH, p.animTime)
   drawTeraAir(ctx, g, s, anim, feet, teraClock)
   drawHpBar(ctx, g)
@@ -784,7 +758,7 @@ const drawPickups = (ctx: Ctx, g: Game, t: number, visible: (x: number, y: numbe
       continue
     }
     if (k.kind === 'teraShard') {
-      if (!capturing) drawShardPickup(ctx, k.tera, k.x, k.y + bob, t)
+      if (!capturing) drawShardPickup(ctx, k.tera, k.x, k.y + bob, t, k.hold / TERA.hold)
       continue
     }
     if (k.kind === 'tm') {
@@ -870,12 +844,12 @@ const drawEvolution = (ctx: Ctx, g: Game, t: number, calm: boolean) => {
     drawPokemon(ctx, to, 'Idle', 0, t, cx, cy, { scale })
     const white = 1 - (k - flashEnd) / 0.5
     if (white > 0 && !calm) {
-      ctx.fillStyle = `rgba(255,255,255,${white})`
+      ctx.fillStyle = `rgba(255,255,255,${softFlash(white)})`
       ctx.fillRect(0, 0, w, h)
     }
   }
   if (k > EVOLUTION_TIME - 0.2 && !calm) {
-    ctx.fillStyle = `rgba(255,255,255,${(k - EVOLUTION_TIME + 0.2) * 2})`
+    ctx.fillStyle = `rgba(255,255,255,${softFlash((k - EVOLUTION_TIME + 0.2) * 2)})`
     ctx.fillRect(0, 0, w, h)
   }
 }
@@ -915,6 +889,15 @@ const STATUS_UNDER = 8
 const TERRAIN_MARGIN = 600
 /** How far past the screen terrain is needed first: features whose cells reach into view. */
 const TERRAIN_SOON = 320
+/**
+ * Both margins under the canvas budget's pressure (`canvasRoom.pressed`): terrain is kept only for
+ * the biomes this close to the screen, and only the scenery standing this close is sculpted ahead
+ * (`warmTerrainNear`), so a phone where regions meet holds what it draws of each, not their every piece.
+ */
+const TERRAIN_PRESSED = 160
+
+/** How far past the screen the biomes' terrain is kept now, and the scenery sculpted ahead under pressure: none once the budget is `tight`. */
+const terrainMargin = () => (canvasRoom.tight ? 0 : canvasRoom.pressed ? TERRAIN_PRESSED : TERRAIN_MARGIN)
 
 /**
  * Builds at most one piece of scenery not built yet, most needed first: the
@@ -939,24 +922,28 @@ export const warmScenery = (g: Game | null, calm: boolean, fog: FogMode) => {
   if (g && !roomOf(g) && !g.versus) {
     const { w, h } = g.view
     const { x, y } = g.camera
-    if (warmGround(groundMapOf(g), x, y, w, h, GROUND_LOOKAHEAD)) return true
-    if (biomesNear(g, localPlayer(g).biome, TERRAIN_SOON).some((b) => warmTerrain(b))) return true
+    if (warmGround(groundMapOf(g), x, y, w, h, groundLookahead())) return true
+    // Under the canvas budget's pressure only the scenery about to show is sculpted ahead, not its biomes' every piece.
+    if (canvasRoom.pressed ? warmTerrainNear(g, terrainMargin()) : biomesNear(g, localPlayer(g).biome, TERRAIN_SOON).some((b) => warmTerrain(b))) return true
     if (keep.some((b) => 'fog' in BIOMES[b].weather)) {
       if (warmFog(w, h, fog)) return true
     } else if (g.weather.id !== 'fog' && g.weather.prev !== 'fog') dropFog()
   }
+  if (g && canvasRoom.pressed && !roomOf(g) && !g.versus) return false
   return (calm || g !== null) && keep.some((b) => warmTerrain(b))
 }
 
 /**
  * The biomes whose terrain stays sculpted: the ones within `TERRAIN_MARGIN`
- * of the screen (two or three where regions meet); inside a room, the one
- * left outside; before a run, the meadow. The rest is dropped (`keepTerrain`).
+ * of the screen (two or three where regions meet; under the canvas budget's
+ * pressure, `canvasRoom.pressed`, only those within `TERRAIN_PRESSED`, the
+ * same as are built ahead then, and once `tight` only those on screen); inside a room, the one left outside; before
+ * a run, the meadow. The rest is dropped (`keepTerrain`).
  */
 const terrainBiomes = (g: Game | null): BiomeId[] => {
   if (!g || g.versus) return [START_BIOME]
   if (roomOf(g)) return [localPlayer(g).biome]
-  return biomesNear(g, localPlayer(g).biome, TERRAIN_MARGIN)
+  return biomesNear(g, localPlayer(g).biome, terrainMargin())
 }
 
 const TEXT_PASSES = [false, true] as const
@@ -981,7 +968,12 @@ export type RenderOptions = {
   arena?: ArenaOverlay | null
   /** This run's Zygarde Core shines (`runPieces`' `shiny`): the shell's to say, as it banks it, never the simulation's. */
   shinyCore?: boolean
+  /** The shiny twinkle on the players' Pokémon and the companion (Ajustes, on unless set false); wild shinies always twinkle. */
+  shinySparkle?: boolean
 }
+
+/** This frame's `RenderOptions.shinySparkle`, read where the players and the companion draw. */
+let ownSparkle = true
 
 /** The Arena's viewer (this screen's player, `render` sets it; null outside Versus): who the grass hides from and shows see-through. */
 let viewer: Player | null = null
@@ -1114,6 +1106,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   const shakeY = given ? given.y : shake > 0 ? Math.round((Math.random() - 0.5) * shake * 2) : 0
   const camX = Math.round(g.camera.x) + shakeX
   const camY = Math.round(g.camera.y) + shakeY
+  ownSparkle = opts.shinySparkle !== false
 
   // The looks' effects step on the drawing clock (and let go of a game once another starts).
   stepArenaFx(g, t)
@@ -1274,7 +1267,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   for (const d of inDepth) {
     // Co-op: a player fainted, away or wrapped up in a moment of their own draws its own way (`render/team.ts`); this one only when fainted (their screen says the rest).
     if (d === 'player') !hidden && !liftMe && (g.coop && !showsStanding(me) ? drawTeammate(ctx, g, me, t, calm) : drawPlayer(ctx, g, calm))
-    else if (d === 'companion') companion && drawCompanion(ctx, companion, t)
+    else if (d === 'companion') companion && drawCompanion(ctx, companion, t, 0, 1, ownSparkle)
     else if (isMate(d)) !lifted.includes(d.mate) && (showsPlain(localPlayer(d.mate)) ? drawPlayer(ctx, d.mate, calm) : drawTeammate(ctx, d.mate, localPlayer(d.mate), t, calm))
     else if (isSolid(d)) drawSolid(ctx, g, d)
     else if (isValeProp(d)) drawValeProp(ctx, g, d, t, playerSprites(g).bodyW, playerSprites(g).bodyH)
@@ -1389,7 +1382,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   drawWeather(ctx, g, camX, camY, t, opts.fog)
   drawLegendSky(ctx, g, camX, camY, t)
   drawBlasts(ctx, g, camX, camY, t)
-  drawDomainScreen(ctx, g, camX, camY, t)
+  drawDomainScreen(ctx, g, camX, camY, t, calm)
   ctx.save()
   ctx.translate(-camX, -camY)
   // Two passes: super-effective and critical numbers (`12!`) land on top of the rest. Drawing lean, all of them shows reduced.
@@ -1405,6 +1398,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   ctx.globalAlpha = 1
   ctx.restore()
 
+  // An Exp. Share's arrow goes first: every other arrow (a rift's, a place's, a boss's) lands on top of it.
+  drawShareMarkers(ctx, g, t)
   if (!inside) drawRiftArrow(ctx, g, camX, camY, t)
   drawPlaceArrow(ctx, g, camX, camY, t)
   drawDenArrow(ctx, g, camX, camY, t)
@@ -1417,7 +1412,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   drawRiftFallOut(ctx, g)
   drawPlaceFallOut(ctx, g)
   // Explosions, rift jumps, a Mega's burst: white over the whole screen, unless flashes are reduced.
-  if (!calm) drawFlash(ctx, g)
+  if (!calm) drawFlash(ctx, g, t)
   if (!calm) drawTeraScreen(ctx, g)
   // A dungeon floor's title card holds the screen black (the shell writes the floor over it).
   if (inside && inside.intro > 0) {

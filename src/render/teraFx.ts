@@ -1,3 +1,4 @@
+import { softFlash } from './flashes'
 import { RAID, TERA, type RaidStars, type TeraType } from '../data/tera'
 import { blitCentered, blitRotated, canvasCache, context2d, createCanvas, fromStrings, remember, type PixelSprite } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
@@ -385,8 +386,9 @@ export const drawTeraScreen = (ctx: Ctx, g: Game) => {
   const since = sinceShatter(p)
   let alpha = 0
   let color = '#ffffff'
-  if (k >= 0.93) alpha = ((k - 0.93) / 0.07) * 0.55
-  else if (k < 0 && since < 0.1) alpha = 0.55
+  // The white beats are soft screen flashes (`softFlash`); the type's wash after them is a tint, as it was.
+  if (k >= 0.93) alpha = softFlash(((k - 0.93) / 0.07) * 0.55)
+  else if (k < 0 && since < 0.1) alpha = softFlash(0.55)
   else if (k < 0 && since < 0.7) {
     color = type === 'stellar' ? STELLAR[Math.floor(since * 20) % STELLAR.length]! : TERA_RAMPS[type][2]
     alpha = 0.34 * (1 - Math.floor(((since - 0.1) / 0.6) * 4) / 4)
@@ -413,8 +415,41 @@ export const drawTeraAttack = (ctx: Ctx, a: Attack, type: TeraType | null) => {
 
 /* ---------------- On the ground ---------------- */
 
-/** A Tera Shard lying on the ground, its type's crown over it so the call reads at a glance, a glint going round. */
-export const drawShardPickup = (ctx: Ctx, type: TeraType, x: number, y: number, t: number) => {
+/** Dots round a shard's hold ring: enough for a smooth fill at its size. */
+const HOLD_DOTS = 40
+/** The hold ring's radius (px) round a shard, a little wider than the body standing on it. */
+const HOLD_R = 14
+
+/**
+ * The ring round a Tera Shard a player stands on (`share` of `TERA.hold`
+ * filled): a dark track in the type's outline and its crystal filling
+ * clockwise from the north, so the change reads as it comes and walking off
+ * shows it draining.
+ */
+const drawShardHold = (ctx: Ctx, type: TeraType, x: number, y: number, share: number) => {
+  const r = TERA_RAMPS[type]
+  for (let i = 0; i < HOLD_DOTS; i++) {
+    const q = i / HOLD_DOTS
+    const a = -Math.PI / 2 + q * TAU
+    const px = Math.round(x + Math.cos(a) * HOLD_R)
+    const py = Math.round(y + Math.sin(a) * HOLD_R * 0.75)
+    const lit = q < share
+    ctx.fillStyle = lit ? r.o : 'rgba(16,12,24,0.45)'
+    ctx.fillRect(px - 1, py - 1, 3, 3)
+    if (!lit) continue
+    ctx.fillStyle = type === 'stellar' ? STELLAR[i % STELLAR.length]! : i % 2 ? r[3] : r[4]
+    ctx.fillRect(px, py, 1, 1)
+    ctx.fillRect(px - 1, py, 1, 1)
+  }
+}
+
+/**
+ * A Tera Shard lying on the ground, its type's crown over it so the call reads
+ * at a glance, a glint going round; while a player stands on it to take it,
+ * its hold ring (`hold`, 0..1) fills under it.
+ */
+export const drawShardPickup = (ctx: Ctx, type: TeraType, x: number, y: number, t: number, hold = 0) => {
+  if (hold > 0) drawShardHold(ctx, type, x, y + 2, hold)
   blitCentered(ctx, shardSprite(type), x, y)
   const c = crownSprite(type)
   blitCentered(ctx, c, x, y - 7 - c.height / 2 + Math.round(Math.sin(t * 2.5)))

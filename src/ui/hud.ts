@@ -31,6 +31,7 @@ import { h, setStyle, setText } from './dom'
 import { createDuelCard } from './quests'
 import { createRuinsCard } from './ruinsCard'
 import { createRiftHud } from './riftHud'
+import { createShardHint } from './shardHint'
 import { createPlaceCard } from './placeCard'
 import { createRiftTitle } from './riftTitle'
 import { phasesOf, pooledShare } from '../game/bossFight'
@@ -70,6 +71,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
   const card = createPlaceCard()
   const title = createRiftTitle()
   const mission = createFieldMissionHud()
+  const shardHint = createShardHint()
   const xpFill = h('div', { class: 'xp-fill' })
   const xpLabel = h('div', { class: 'xp-label' })
   const clock = h('span')
@@ -156,6 +158,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
     card.el,
     title.el,
     mission.el,
+    shardHint.el,
     h(
       'div',
       { class: 'status box' },
@@ -275,6 +278,7 @@ export const createHud = (root: HTMLElement, onSpecial: () => void, onMega: () =
     card.update(g)
     title.update(g)
     mission.update(g, !rift.el.classList.contains('hidden'))
+    shardHint.update(g)
     // A wave legend's entrance or capture centers the camera on it: the pills step aside so they don't cover it or its name.
     el.classList.toggle('legend-scene', g.legendScene !== null)
     minimap.update(g)

@@ -138,6 +138,23 @@ export const reportProblem = (row: IssuedRun, result: RunResult, seed: number): 
   return before.time < result.time && before.outcome !== 'victory' ? 'mismatch' : null
 }
 
+/**
+ * Why the API refused a run's report, as the results screen tells it: a newer attempt took its token's
+ * place (`replaced`: the run's report didn't get through before another run of its kind was being played),
+ * its replay isn't the Desafio do dia it was dealt for (`challenge`), it doesn't match what its stream
+ * committed or the seed its token dealt (`mismatch`), it claims more play than the wall clock allows
+ * (`clock`), or anything else (`other`).
+ */
+export type RunRefusal = 'replaced' | 'challenge' | 'mismatch' | 'clock' | 'other'
+
+/** The `RunRefusal` of the API's `{ error }` for a refused report (`FINISH_ERRORS` in `server/src/app.ts`). */
+export const runRefusal = (error: string | null): RunRefusal =>
+  error === 'replaced' || error === 'challenge' || error === 'clock'
+    ? error
+    : error === 'mismatch' || error === 'seed' || error === 'rewrite' || error === 'replay of another run'
+      ? 'mismatch'
+      : 'other'
+
 /** Quits in the first minute stay off the ranking: they'd only crowd the profile's recent runs. */
 export const rankable = (r: RunResult) => r.outcome !== 'quit' || r.time >= 60
 
@@ -293,18 +310,30 @@ export type RunRanks = Record<(typeof LIVE_PERIODS)[number], number | null>
  * place among the `total` players on that day's board (null when it's not
  * on it: practice, or no handle yet).
  */
-export type ChallengePlace = { day: DayKey; official: boolean; rank: number | null; total: number }
+export type ChallengePlace = { day: DayKey; official: boolean; rank: number | null; total: number; refused?: ChallengeRefusal | null }
+
+/**
+ * Why the player's official attempt of a day finished off its board: its re-simulation didn't confirm it
+ * (`check`) or its replay didn't reach the API in time while it played (`unlisted`). Missing from an older API.
+ */
+export type ChallengeRefusal = 'check' | 'unlisted'
+
+const isRefusal = (v: unknown): v is ChallengeRefusal => v === 'check' || v === 'unlisted'
 
 /**
  * A day's challenge board: every player once, with their official attempt.
- * `attempted`: the asking player has finished theirs (null for a guest).
+ * `attempted`: the asking player has finished theirs (null for a guest); `refused`: why that attempt is
+ * off the board (`ChallengeRefusal`, null when it isn't).
  */
-export type ChallengeBoard = Board & { day: DayKey; total: number; attempted: boolean | null }
+export type ChallengeBoard = Board & { day: DayKey; total: number; attempted: boolean | null; refused?: ChallengeRefusal | null }
+
+/** A challenge refusal from the API's answer, or null (an older API says none). */
+export const parseRefusal = (v: unknown): ChallengeRefusal | null => (isRefusal(v) ? v : null)
 
 /** A challenge place from the API's answer, or null. */
 export const parseChallengePlace = (v: unknown): ChallengePlace | null => {
   if (!isRecord(v) || !isDayKey(v.day) || typeof v.total !== 'number') return null
-  return { day: v.day, official: v.official === true, rank: typeof v.rank === 'number' ? v.rank : null, total: v.total }
+  return { day: v.day, official: v.official === true, rank: typeof v.rank === 'number' ? v.rank : null, total: v.total, refused: parseRefusal(v.refused) }
 }
 
 /** A run on a public profile (`branch` as on `BoardEntry`). */

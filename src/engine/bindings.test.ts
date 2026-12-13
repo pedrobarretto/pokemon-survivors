@@ -18,7 +18,7 @@ describe('rebind', () => {
   })
 
   it('lets a pad button serve a run action and a menu action, but not two run actions', () => {
-    expect(rebind(pad, 'pad', 'back', 3).moved).toEqual([])
+    expect(rebind(pad, 'pad', 'back', 2).moved).toEqual([])
     expect(rebind(pad, 'pad', 'mega', 0)).toMatchObject({ table: { mega: 0, special: 3, confirm: 0 }, moved: [{ action: 'special', to: 3 }] })
   })
 
@@ -71,5 +71,29 @@ describe('parseBindings (restore defaults)', () => {
 
   it('keeps a valid remap and gives the actions missing from it their defaults', () => {
     expect(parseBindings({ key: { special: 'KeyJ' } }).key).toEqual({ ...keys, special: 'KeyJ' })
+  })
+})
+
+describe('Aleatório (a menu action on a run key)', () => {
+  it('shares R with Terastal and the Unite Move, and Y on a pad with Mega', () => {
+    expect(keys.random).toBe('KeyR')
+    expect(pad.random).toBe(3)
+    expect(keyCode(keys, 'KeyR', 'menu')).toBe('KeyR')
+    expect(keyCode(keys, 'KeyR', 'run')).toBe('KeyR')
+    expect(parseBindings({ key: keys, pad }).key).toEqual(keys)
+  })
+
+  it('leaves R silent in a run once Terastal moved off it', () => {
+    const moved = rebind(keys, 'key', 'tera', 'KeyJ').table
+    expect(moved.random).toBe('KeyR')
+    expect(keyCode(moved, 'KeyR', 'run')).toBeNull()
+    expect(keyCode(moved, 'KeyJ', 'run')).toBe('KeyR')
+    expect(keyCode(moved, 'KeyR', 'menu')).toBe('KeyR')
+    // A menu's Enter still confirms wherever it's typed.
+    expect(keyCode(keys, 'Enter', 'arena')).toBe('Enter')
+  })
+
+  it('gives a stored table from before it its keys', () => {
+    expect(parseBindings({ key: { tera: 'KeyR' }, pad: { mega: 3 } })).toMatchObject({ key: { random: 'KeyR' }, pad: { random: 3 } })
   })
 })

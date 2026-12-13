@@ -13,8 +13,7 @@ import { collectCandy } from './halloween'
 import { collectPresent } from './christmasRun'
 import { collectNut } from './hexNuts'
 import { collectEvoItem } from './evoGate'
-import { collectShard } from './tera'
-import { TERA } from '../data/tera'
+import { collectShard, updateShards } from './tera'
 import { inPlay, onAnyScreen, setPhase } from './players'
 import { coopScale } from './coop'
 import { COOP } from '../data/coop'
@@ -254,10 +253,12 @@ export const updatePickups = (g: Game, dt: number) => {
       k.age = -1
       continue
     }
+    // Tera Shards wait for the player (`updateShards`, below): taking one is a call, it sets the Tera type.
+    if (k.kind === 'teraShard') continue
     const d2 = dm.sq(k.x - p.x) + dm.sq(k.y - (p.y - 6))
-    // A choice of Mega Stones, and every Tera Shard (taking one is a call: it sets the Tera type), wait to be touched.
-    if ((choosing && k.kind === 'megaStone') || k.kind === 'teraShard') {
-      if (d2 < dm.sq(p.radius + (k.kind === 'teraShard' ? TERA.touch : 8))) {
+    // A choice of Mega Stones waits to be touched.
+    if (choosing && k.kind === 'megaStone') {
+      if (d2 < dm.sq(p.radius + 8)) {
         collect(g, k)
         k.age = -1
       }
@@ -291,9 +292,18 @@ export const updatePickups = (g: Game, dt: number) => {
       k.age = -1
     }
   }
+  updateShards(g, dt, takeShard)
   retain(g.pickups, (k) => k.age >= 0)
 }
 
+/** `updateShards`' taker: collects the shard as `p`, then hands the turn back. */
+const takeShard = (g: Game, p: Player, k: Pickup) => {
+  const actor = g.player
+  g.player = p
+  collect(g, k)
+  k.age = -1
+  g.player = actor
+}
 
 /* ---------------- Co-op ---------------- */
 
@@ -318,7 +328,6 @@ const takerWithin = (g: Game, k: Pickup, reach: (q: Player) => number = magnetRe
 
 const magnetReach = (q: Player) => dm.sq(q.stats.magnet)
 const touchReach = (q: Player) => dm.sq(q.radius + 8)
-const shardReach = (q: Player) => dm.sq(q.radius + TERA.touch)
 
 /** The nearest player who can take `k` (an already pulled pickup whose player fainted or went away, or one Exp. Share pulled). */
 const nearestTaker = (g: Game, k: Pickup) => {
@@ -351,9 +360,10 @@ const updateTeamPickups = (g: Game, dt: number) => {
       k.age = -1
       continue
     }
-    if ((k.kind === 'megaStone' && stonesFor(g, k.owner) > 1) || k.kind === 'teraShard') {
-      // A choice of stones isn't pulled, nor a Tera Shard: it waits to be touched.
-      const q = takerWithin(g, k, k.kind === 'teraShard' ? shardReach : touchReach)
+    if (k.kind === 'teraShard') continue
+    if (k.kind === 'megaStone' && stonesFor(g, k.owner) > 1) {
+      // A choice of stones isn't pulled: it waits to be touched.
+      const q = takerWithin(g, k, touchReach)
       if (q) {
         g.player = q
         collect(g, k)
@@ -395,5 +405,6 @@ const updateTeamPickups = (g: Game, dt: number) => {
     }
   }
   g.player = actor
+  updateShards(g, dt, takeShard)
   retain(g.pickups, (k) => k.age >= 0)
 }

@@ -6,6 +6,7 @@ import { BOMB, CHEST, FADE, FOUNTAIN, MEOWTH_DEX, SPIKES } from '../game/mapEven
 import { courierMark, drawCourier, drawLightPine, pineMark } from './christmasEvents'
 import { CASTFORM_FIND } from '../data/seasonOneUnlocks'
 import type { Game } from '../game/types'
+import { shareToFind } from './expShare'
 import { art, lazy, PICKUPS, SPARKLE, toIconUrl } from './art'
 import { consumableSprite } from './props'
 import { drawPokemon, loadedSprites } from './sprites'
@@ -581,6 +582,14 @@ export const drawEdgeMarker = (ctx: Ctx, g: Game, t: number, x: number, y: numbe
   blitRing(ctx, 8, 1, '#f8f8f8', ix, iy)
   blitCentered(ctx, icon, ix, iy)
   blitRotated(ctx, ART().arrows[arrow]!, ax, ay, angle)
+}
+
+/**
+ * Screen layer: an edge arrow for each Exp. Share off screen (`shareToFind`), drawn before every other arrow so
+ * a boss's, a place's or a rift's lands on top of it; the shell's insets keep it off the HUD and the touch buttons.
+ */
+export const drawShareMarkers = (ctx: Ctx, g: Game, t: number) => {
+  for (const p of g.pickups) if (shareToFind(g, p)) drawEdgeMarker(ctx, g, t, p.x, p.y, consumableSprite('expShare'), 1, p.id)
 }
 
 /**

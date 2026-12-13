@@ -9,6 +9,7 @@ import { hurtPlayer } from './combat'
 import { curseCast, updateCurses } from './curseSystem'
 import { createGame } from './game'
 import { recomputeStats } from './leveling'
+import { moveStats, type MoveId } from './moves'
 import type { Game } from './types'
 
 const VIEW = { w: 480, h: 270 }
@@ -187,5 +188,20 @@ describe('the ability mark on moves', () => {
     const torrent = withAbility('torrent', 'oshawott')
     expect(abilityBoosting(torrent, torrent.player, 'waterGun')).toBe('torrent')
     expect(abilityBoosting(torrent, torrent.player, 'ember')).toBeNull()
+  })
+})
+
+describe('Iron Fist', () => {
+  /** Punches as the official games count them, plus Sucker Punch (WAV-239) and Kowtow Cleave, which it evolves into. */
+  const PUNCHES: MoveId[] = ['suckerPunch', 'kowtowCleave', 'wickedBlow', 'doubleIronBash', 'headlongRush', 'machPunch', 'thunderPunch']
+
+  it('boosts every punch and wears its mark on it', () => {
+    const fist = withAbility('ironFist', 'elekid')
+    const plain = createGame('elekid', { ...VIEW }, 1)
+    for (const id of PUNCHES) {
+      expect(abilityBoosting(fist, fist.player, id), id).toBe('ironFist')
+      expect(moveStats(id, 1, fist.player.stats).damage / moveStats(id, 1, plain.player.stats).damage, id).toBeCloseTo(1.35)
+    }
+    expect(abilityBoosting(fist, fist.player, 'swift')).toBeNull()
   })
 })

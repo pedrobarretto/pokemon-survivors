@@ -9,8 +9,9 @@ import { dashedRing } from './strokes'
 
 /**
  * Art of the shop-exclusive TMs' second batch (`game/shopTmMoves2.ts`): the
- * little rain cloud and sun over the player while their sky is called, the
- * raindrops and sunbeams that fall from them, Swords Dance's whirling swords
+ * little rain cloud, sun, dust devil and snow cloud over the player while
+ * their sky is called, the raindrops, sunbeams, rocks and hailstones that
+ * fall from them, Swords Dance's whirling swords
  * (and its stacks over the head), Drain Punch's fist, Thunder Wave's front
  * and Fly's lift and landing. `draw.ts` calls `drawShopTm2Ground` under the
  * Pokémon, `drawShopTm2Air` over them, `drawShopTm2Player` over the player,
@@ -26,6 +27,8 @@ const radiusOf = (a: Attack) => (a.shape.kind === 'circle' ? a.shape.r : 8)
 
 const RAIN = { 1: '#28487a', 2: '#f0f4fc', 3: '#a8b8d8', 4: '#6890f0' } as const
 const SUN = { 1: '#c86010', 2: '#f8a030', 3: '#f8d030', 4: '#fff8c0' } as const
+const SAND = { 1: '#6a4a20', 2: '#f0e0b0', 3: '#d8b060', 4: '#a07838' } as const
+const SNOW = { 1: '#3a5878', 2: '#ffffff', 3: '#c8e0f0', 4: '#a8d8f8' } as const
 const BLADE = { 1: '#ffffff', 2: '#c8d0e0', 3: '#f8c830', 4: '#985828' } as const
 
 /** A sword pointing right (it spins with its angle). */
@@ -38,6 +41,10 @@ const FIST = lazy(() =>
 
 /** The little rain cloud and sun over the player. */
 const CLOUD = lazy(() => sprite(['..1111...', '.122221..', '12222221.', '133333331', '.1111111.'], RAIN))
+const SNOW_CLOUD = lazy(() => sprite(['..1111...', '.122221..', '12222221.', '133333331', '.1111111.'], SNOW))
+/** A falling rock (Sandstorm) and hailstone (Snow). */
+const ROCK = lazy(() => sprite(['.111.', '13321', '13341', '13441', '.111.'], SAND))
+const HAIL = lazy(() => sprite(['.1.', '121', '.1.'], { 1: '#a8d8f8', 2: '#ffffff' }))
 const SUN_DISC = lazy(() => sprite(['..111..', '.13331.', '1334331', '1344431', '1334331', '.13331.', '..111..'], SUN))
 
 /* ---------------- Icons ---------------- */
@@ -45,6 +52,8 @@ const SUN_DISC = lazy(() => sprite(['..111..', '.13331.', '1334331', '1344431', 
 export const SHOP_TM_ICONS_2: Record<ShopTmMove2Id, () => PixelSprite> = {
   rainDance: () => sprite(['..1111...', '.122221..', '12222221.', '133333331', '.1111111.', '..4..4...', '.4..4..4.', '...4..4..'], RAIN),
   sunnyDay: () => sprite(['....2....', '.2.....2.', '...111...', '..13331..', '2.13431.2', '..13331..', '...111...', '.2.....2.', '....2....'], SUN),
+  sandstorm: () => sprite(['..33333..', '.3.....3.', '3..444..3', '3.4...4.3', '3.4.1.4.3', '3..4..4..', '.3..44.3.', '..3...3..', '...333...'], SAND),
+  snow: () => sprite(['..1111...', '.122221..', '12222221.', '133333331', '.1111111.', '..2..2...', '.2..4..2.', '...2..2..'], SNOW),
   swordsDance: () => sprite(['2.......2', '12.....21', '.12...21.', '..12.21..', '...121...', '..3.2.3..', '.3.....3.', '4.......4'], BLADE),
   drainPunch: () =>
     sprite(['4.......4', '..1111...', '.122321..', '12322231.', '12222221.', '12222221.', '.111111..', '...4..4..'], { 1: '#701010', 2: '#d83828', 3: '#ffa088', 4: '#78f878' }),
@@ -103,6 +112,41 @@ const drawFallingBeam = (ctx: Ctx, a: Attack) => {
   ctx.globalAlpha = 0.35 + 0.5 * k
   thickLine(ctx, a.x, a.y - 90, a.x, a.y, w, '#fff3a0')
   ctx.globalAlpha = 1
+}
+
+/** A rock (Sandstorm) or a hailstone (Snow) dropping onto its warning ring, a streak behind it. */
+const drawFallingStone = (ctx: Ctx, a: Attack, hail: boolean) => {
+  const k = Math.min(1, a.age / a.ttl)
+  const y = a.y - (1 - k) * 80
+  thickLine(ctx, a.x, y - 8, a.x, y - 2, 1, hail ? '#d8f0ff' : '#d8b060')
+  blitCentered(ctx, hail ? HAIL() : ROCK(), a.x, y)
+}
+
+/** The rock's landing: a puff of sand thrown out low and rock chips. */
+const drawRockImpact = (ctx: Ctx, a: Attack) => {
+  const r = radiusOf(a)
+  const k = a.age / a.ttl
+  blitEllipse(ctx, Math.max(1, Math.round(r * (0.6 + k))), Math.max(1, Math.round(r * (0.3 + k * 0.4))), `rgba(216,176,96,${(0.55 * (1 - k)).toFixed(2)})`, a.x, a.y + r * 0.5)
+  if (k < 0.5) blitCentered(ctx, ROCK(), a.x, a.y + r * 0.3)
+  for (let i = 0; i < 6; i++) {
+    const ang = (i / 6) * TAU + hash2(a.id, i)
+    const d = r * (0.3 + k * 1.2)
+    px(ctx, a.x + Math.cos(ang) * d, a.y + r * 0.4 + Math.sin(ang) * d * 0.5 - Math.sin(k * Math.PI) * 5, i % 2 ? '#a07838' : '#f0e0b0', 2, 2)
+  }
+}
+
+/** The hailstone's landing: it shatters into a ring of ice shards and a frosty ring. */
+const drawHailImpact = (ctx: Ctx, a: Attack) => {
+  const r = radiusOf(a)
+  const k = a.age / a.ttl
+  ctx.globalAlpha = Math.max(0, 1 - k)
+  dashedRing(ctx, a.x, a.y + r * 0.5, Math.max(2, Math.round(r * (0.5 + k * 0.6))), 0, ['#ffffff', '#a8d8f8'], 0.6, 0.5)
+  ctx.globalAlpha = 1
+  for (let i = 0; i < 6; i++) {
+    const ang = (i / 6) * TAU + hash2(a.id, i)
+    const d = r * (0.2 + k * 1.1)
+    px(ctx, a.x + Math.cos(ang) * d, a.y + r * 0.4 + Math.sin(ang) * d * 0.5 - Math.sin(k * Math.PI) * 7, i % 2 ? '#ffffff' : '#a8d8f8', 2, 1)
+  }
 }
 
 /** The drop's splash: a ring of droplets thrown out and falling. */
@@ -211,6 +255,13 @@ export const drawShopTm2Air = (ctx: Ctx, g: Game, t: number, visible: (x: number
       case 'telegraph':
         if (a.move === 'rainDance') drawFallingDrop(ctx, a)
         else if (a.move === 'sunnyDay') drawFallingBeam(ctx, a)
+        else if (a.move === 'sandstorm' || a.move === 'snow') drawFallingStone(ctx, a, a.move === 'snow')
+        break
+      case 'sandRock':
+        drawRockImpact(ctx, a)
+        break
+      case 'hailStone':
+        drawHailImpact(ctx, a)
         break
       case 'rainDrop':
         drawSplash(ctx, a)
@@ -246,8 +297,8 @@ export const flyLift = (g: Game) => {
 export const shopTm2PlayerLook = (g: Game) => (g.player.hidden?.move === 'fly' ? { lift: flyLift(g), alpha: 1 } : null)
 
 /**
- * Over the player: the rain cloud or the sun of a called sky above the head
- * (the cloud drizzles), and Swords Dance's stacks as little swords circling
+ * Over the player: the rain cloud, the sun, the dust devil or the snow cloud
+ * of a called sky above the head (the clouds drizzle and snow), and Swords Dance's stacks as little swords circling
  * the head while its might holds.
  */
 export const drawShopTm2Player = (ctx: Ctx, g: Game, t: number, head: number) => {
@@ -268,6 +319,22 @@ export const drawShopTm2Player = (ctx: Ctx, g: Game, t: number, head: number) =>
       for (let i = 0; i < 8; i++) {
         const ang = (i / 8) * TAU + t * 1.2
         px(ctx, p.x + Math.cos(ang) * 7, y + Math.sin(ang) * 7, i % 2 ? '#f8a030' : '#fff3a0')
+      }
+    } else if (a.visual === 'sandstorm') {
+      // A little dust devil: grains whirling round in a funnel over the head.
+      const y = top - 6
+      for (let i = 0; i < 9; i++) {
+        const f = i / 9
+        const ang = t * 6 + i * 2.1
+        const w = 3 + f * 6
+        px(ctx, p.x + Math.cos(ang) * w, y - f * 10 + Math.sin(ang) * 1.5, i % 3 === 0 ? '#a07838' : i % 3 === 1 ? '#d8b060' : '#f0e0b0')
+      }
+    } else if (a.visual === 'snow') {
+      const y = top - 8 + Math.round(Math.sin(t * 2) * 1)
+      blitCentered(ctx, SNOW_CLOUD(), p.x, y)
+      for (let i = 0; i < 3; i++) {
+        const f = (t * 1.1 + i / 3) % 1
+        px(ctx, p.x - 3 + i * 3 + Math.round(Math.sin(t * 3 + i) * 1), y + 3 + f * 9, '#ffffff')
       }
     }
   }

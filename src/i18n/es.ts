@@ -2,6 +2,7 @@ import { CAFE_TABLES_WORDS } from './cafeTables'
 import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
+import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -862,6 +863,8 @@ export const es: Messages = {
     },
     talk: 'Hablar',
     emote: 'Emote',
+    /** The form the partner walks the realm as (`ui/realmForm.ts`): the button, the sheet's title and hint, and the form worn now. */
+    form: { open: 'Forma', title: 'Pasear como', hint: 'Elige con qué forma pasea tu compañero por el Realm. Aparecen las formas que ya jugaste o capturaste, y los demás entrenadores ven la misma.', current: 'Actual' },
     leave: 'Salir',
     lines: {
       hello: '¡Hola!',
@@ -1175,6 +1178,7 @@ export const es: Messages = {
   },
 
   itemDrop: ITEM_DROP_WORDS.es,
+  moveDeleter: MOVE_DELETER_WORDS.es,
   duoPair: DUO_PAIR_WORDS.es,
   support: SUPPORT_WORDS.es,
   welcome: WELCOME_WORDS.es,
@@ -1282,6 +1286,11 @@ export const es: Messages = {
     inheritedHeal: (pct) => `+ cura ${pct}% del daño`,
   },
 
+  flashHint: {
+    line: '¿Destellos muy fuertes? En *Ajustes → Juego*, pon *Destellos* en *Reducidos*.',
+    tapTouch: 'Toca aquí para abrirlo.',
+    tapClick: 'Haz clic aquí para abrirlo.',
+  },
   settings: {
     title: 'AJUSTES',
     music: 'Música',
@@ -1291,6 +1300,7 @@ export const es: Messages = {
     damageNumbers: 'Indicador de daño',
     damageModes: { all: 'Todos', reduced: 'Reducidos', off: 'OFF' },
     screenShake: 'Temblor de pantalla',
+    shinySparkle: 'Brillo shiny',
     flashes: 'Destellos',
     flashModes: { normal: 'Normales', reduced: 'Reducidos' },
     fog: 'Niebla',
@@ -1353,6 +1363,7 @@ export const es: Messages = {
       pause: 'Pausa',
       confirm: 'Confirmar',
       back: 'Volver',
+      random: 'Compañero: aleatorio',
       move1: 'Arena: Movimiento 1',
       move2: 'Arena: Movimiento 2',
       unite: 'Arena: Movimiento Unite',
@@ -1516,6 +1527,12 @@ export const es: Messages = {
     place: { day: 'hoy', week: 'esta semana', all: 'histórico' },
     queued: 'Sin conexión: la partida entrará al ranking cuando vuelva la conexión.',
     rejected: 'Esta partida no entró al ranking.',
+    refused: {
+      replaced: 'Esta partida no entró al ranking: otra partida empezó antes de que su resultado llegara al servidor (por una conexión débil, o en otra pestaña o dispositivo).',
+      challenge: 'Esta partida no entró al ranking: el servidor no la reconoció como el Desafío del día en que empezó.',
+      mismatch: 'Esta partida no entró al ranking: el replay que llegó no coincide con lo que el servidor recibió mientras jugabas.',
+      clock: 'Esta partida no entró al ranking: dura más que el tiempo que el servidor vio pasar desde que empezó.',
+    },
     outdated: 'El juego se actualizó mientras jugabas, así que esta partida no pudo entrar al ranking. La próxima ya es en la versión nueva.',
     unranked: 'Esta partida quedó fuera del ranking: empezó sin conexión o con el juego abierto en otra pestaña o dispositivo.',
     connecting: 'Conectando con el ranking…',
@@ -1534,6 +1551,11 @@ export const es: Messages = {
     challengeSent: 'Intento oficial enviado: tu posición aparecerá cuando crees tu perfil.',
     challengePractice: 'Práctica: tu intento oficial de hoy ya se hizo.',
     challengePracticePlace: (rank, total) => `Práctica · tu intento oficial: #${rank} de ${total}`,
+    challengeRefused: {
+      check: 'Tu intento oficial de este desafío no pasó la verificación del servidor (el replay no coincidió) y quedó fuera del ranking del desafío.',
+      unlisted: 'Tu intento oficial de este desafío quedó fuera del ranking del desafío: la conexión se cayó mientras jugabas.',
+    },
+    challengePracticeRefused: (why) => `Práctica. ${why}`,
     challengeGuest: 'Práctica local: inicia sesión con una cuenta para entrar al ranking del desafío.',
     modes: { standard: 'Estándar', legend: 'Legendario' },
     legendGroup: 'Legendarios',
@@ -3693,7 +3715,7 @@ export const es: Messages = {
       ],
     },
     thunder: {
-      description: 'Caen rayos sobre enemigos al azar en la pantalla. Pueden paralizar.',
+      description: 'Caen rayos sobre enemigos al azar en la pantalla. Pueden paralizar. Con lluvia, sus rayos hacen 30% más de daño.',
       upgrades: [
         '+1 rayo',
         '+8 de daño',
@@ -4524,7 +4546,7 @@ export const es: Messages = {
       ],
     },
     wildboltStorm: {
-      description: 'Una nube de tormenta descarga rayos por toda la pantalla, y cada rayo se ramifica hacia dos enemigos cercanos. Puede paralizar.',
+      description: 'Una nube de tormenta descarga rayos por toda la pantalla, y cada rayo se ramifica hacia dos enemigos cercanos. Puede paralizar. Con lluvia, sus rayos hacen 30% más de daño.',
       upgrades: [
         '+2 rayos',
         '+10 de daño',
@@ -4542,7 +4564,7 @@ export const es: Messages = {
       ],
     },
     hurricane: {
-      description: 'Tornados giran a tu alrededor, atrayendo a los enemigos cercanos y lanzándolos lejos.',
+      description: 'Tornados giran a tu alrededor, atrayendo a los enemigos cercanos y lanzándolos lejos. Con lluvia, sus tornados hacen 30% más de daño.',
       upgrades: [
         '+5 de daño',
         '+1 tornado',
@@ -5130,6 +5152,30 @@ export const es: Messages = {
         '+3 de daño',
         { fork: [{ name: 'Rayo solar', desc: '+4 de daño; más fuerte contra élites y jefes' }, { name: 'Destello', desc: '+40% de área; los que caen explotan' }] },
         '+1 rayo y +2 de daño',
+      ],
+    },
+    sandstorm: {
+      description: 'Llamas a una tormenta de arena por 40s, por encima del clima de la partida, que vuelve después. Mientras dura, caen piedras sobre los enemigos a tu alrededor, la arena desgasta a quien no es de Roca, Tierra o Acero (a ti también) y los ataques del mundo se vuelven Rock Slide.',
+      upgrades: [
+        '+2 de daño',
+        'La tormenta dura +5s',
+        { fork: [{ name: 'Tormenta larga', desc: 'La tormenta dura +15s y +1 piedra; el golpe salta a los vecinos' }, { name: 'Velo arena', desc: 'La arena no te desgasta; las piedras te curan con parte del daño' }] },
+        'Recarga 8s más rápida',
+        '+3 de daño',
+        { fork: [{ name: 'Piedra afilada', desc: '+4 de daño; más fuerte contra élites y jefes' }, { name: 'Avalancha', desc: '+40% de área; los que caen explotan' }] },
+        '+1 piedra y +2 de daño',
+      ],
+    },
+    snow: {
+      description: 'Llamas a la nieve por 40s, por encima del clima de la partida, que vuelve después. Mientras dura, cae granizo sobre los enemigos a tu alrededor, el frío desgasta a quien no es de Hielo (a ti también) y los ataques del mundo se vuelven granizo.',
+      upgrades: [
+        '+2 de daño',
+        'La nieve dura +5s',
+        { fork: [{ name: 'Invierno largo', desc: 'La nieve dura +15s y +1 piedra de granizo; el granizo deja en el suelo un hielo que hiere' }, { name: 'Gélido', desc: 'La nieve no te desgasta; el granizo puede congelar y pega más a quien tiene un estado' }] },
+        'Recarga 8s más rápida',
+        '+3 de daño',
+        { fork: [{ name: 'Granizo pesado', desc: '+4 de daño; los que caen explotan' }, { name: 'Tormenta de hielo', desc: '+40% de área; más fuerte contra élites y jefes' }] },
+        '+1 piedra de granizo y +2 de daño',
       ],
     },
     swordsDance: {

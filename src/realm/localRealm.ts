@@ -17,6 +17,7 @@ import {
 } from '../../relay/src/realm'
 import { COSMETIC_IDS, slotOf, type CosmeticSlot } from '../data/cosmetics'
 import { PLAYABLE_IDS } from '../data/hatchlings'
+import { lineForms } from '../game/realmForms'
 import { BASE_ROOM, REALM_ROOMS, brasiliaDayAt, isTownRoomId, openDoors, type Door, type Point, type Shape, type Spot, type TownRoomId } from '../data/realmMap'
 import { tableAt } from '../../relay/src/realmTables'
 import { gameOpen, isMinigameId, isTableGame } from '../data/minigames'
@@ -242,6 +243,7 @@ export const startLocalRealm = (opts: LocalRealmOptions): LocalRealm => {
     handle: opts.me?.handle ?? 'you',
     partner: opts.me?.partner ?? 'charmander',
     shiny: opts.me?.shiny ?? false,
+    forms: opts.me?.forms ?? [],
     look: opts.me?.look ?? {},
     supporter: opts.me?.supporter ?? null,
     stamps: opts.me?.stamps ?? 0,
@@ -588,13 +590,16 @@ export const startLocalRealm = (opts: LocalRealmOptions): LocalRealm => {
   const addBot = (i: number) => {
     const userId = `bot-${i}`
     const handle = `${BOT_NAMES[i % BOT_NAMES.length]}${i >= BOT_NAMES.length ? Math.floor(i / BOT_NAMES.length) : ''}`
-    identities.set(userId, { userId, handle, partner: pick(PLAYABLE_IDS), shiny: random() < 0.1, look: look(), supporter: random() < 0.15 ? pick(['supporter', 'gold', 'diamond']) : null, stamps: 0, creator: i % 5 === 1 ? [{ platform: 'twitch', url: `https://twitch.tv/${handle}` }] : null })
+    const partner = pick(PLAYABLE_IDS)
+    // Every bot may walk as any form of its line, and a few do (by its number, so no draw moves for it).
+    const forms = lineForms(partner)
+    identities.set(userId, { userId, handle, partner, shiny: random() < 0.1, forms, look: look(), supporter: random() < 0.15 ? pick(['supporter', 'gold', 'diamond']) : null, stamps: 0, creator: i % 5 === 1 ? [{ platform: 'twitch', url: `https://twitch.tv/${handle}` }] : null })
     const conn = `bot-${nextConn++}`
     const t = now()
     const room: TownRoomId = opts.start?.[handle] ?? 'plaza'
     bots.set(conn, { conn, userId, id: null, room, x: 0, y: 0, facing: 0, moving: false, target: null, door: null, arcade: null, restUntil: t + between(0, 3_000), talkAt: t + between(2_000, 20_000), emoteAt: t + between(4_000, 25_000), pingAt: t + 10_000, tables: new Map(), sitAt: null, actAt: null, aloneSince: null, stage: null, stageGame: null, sitGame: null })
     connect(state, conn, opts.city, t)
-    step(() => hello(state, conn, { t: 'hello', v: 1, city: opts.city, token: userId, room }, userId, t))
+    step(() => hello(state, conn, { t: 'hello', v: 1, city: opts.city, token: userId, room, form: forms[(i * 7) % Math.max(1, forms.length)] ?? null }, userId, t))
   }
 
   for (let i = 0; i < Math.min(opts.bots, REALM.cityCap - 1); i++) addBot(i)

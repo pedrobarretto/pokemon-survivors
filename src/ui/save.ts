@@ -14,7 +14,7 @@ import { christmasAt, christmasStanding, type ChristmasStanding } from '../game/
 import { depositEggs, type Egg } from '../game/eggs'
 import { walkShadows } from '../game/shadow'
 import { parseSave, recordHatch, recordRun, type Save } from '../game/meta'
-import { cosmogGrew } from '../game/legendPaths'
+import { cosmogGrew, cosmogNews } from '../game/legendPaths'
 import type { RunSummary } from '../game/tally'
 import { BUTTON_SIDES, STICK_EDGES, STICK_HEIGHTS, STICK_MODES, type ButtonSide, type StickEdge, type StickHeight, type StickMode } from '../engine/input'
 import { DAMAGE_NUMBERS, type DamageNumbers } from '../render/damageNumbers'
@@ -192,7 +192,8 @@ export const recordRunProgress = (summary: RunSummary, before: RunSummary | null
   // A Cosmog grown into a legend already raised brings its shiny on this roll (`COSMOG.shiny`).
   const record = recordRun(save, summary, before, date, eggRoom, Math.random())
   writeSave(record.save)
-  return { ...record, cosmog: cosmogGrew(save.paths.cosmog, record.save.paths.cosmog, date.getHours()) }
+  const [was, now] = [save.paths.cosmog, record.save.paths.cosmog]
+  return { ...record, cosmog: cosmogGrew(was, now, date.getHours()), cosmogNews: cosmogNews(was, now, summary.time, before === null) }
 }
 
 /** Saves a hatched egg (`hatchEgg`'s save) with what it did for the missions and achievements. */
@@ -225,6 +226,8 @@ export type Settings = {
   /** `reduced` keeps the biggest few on a crowded screen (`render/damageNumbers.ts`). */
   damageNumbers: DamageNumbers
   screenShake: boolean
+  /** The shiny twinkle on the players' Pokémon and the supporter's companion (`render/sparkles.ts`). Wild shinies always twinkle. */
+  shinySparkle: boolean
   /** `reduced` drops white screen flashes, white hit flashes and fast flicker (`render/flashes.ts`). */
   flashes: Flashes
   /** How thick the fog weather draws (`render/weather.ts`): as designed, light (a wider clear circle, a thinner veil) or off (just a haze). */
@@ -264,6 +267,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mixOthers: false,
   damageNumbers: 'reduced',
   screenShake: true,
+  shinySparkle: true,
   flashes: 'normal',
   fog: 'light',
   attackOpacity: 1,
@@ -307,6 +311,7 @@ export const parseSettings = (raw: string | null, defaults = DEFAULT_SETTINGS): 
     mixOthers: flag(data.mixOthers, defaults.mixOthers),
     damageNumbers: damageMode(data.damageNumbers, defaults.damageNumbers),
     screenShake: flag(data.screenShake, defaults.screenShake),
+    shinySparkle: flag(data.shinySparkle, defaults.shinySparkle),
     flashes: FLASH_MODES.find((m) => m === data.flashes) ?? defaults.flashes,
     fog: FOG_MODES.find((m) => m === data.fog) ?? defaults.fog,
     attackOpacity: opacity(data.attackOpacity, defaults.attackOpacity),
