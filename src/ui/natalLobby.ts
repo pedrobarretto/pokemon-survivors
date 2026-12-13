@@ -242,7 +242,9 @@ export const natalIntroRoom = (screen: HTMLElement | null, scale: number) => {
   const boxes: Box[] = []
   for (const part of screen.querySelectorAll('.title-logo.shown, .press-start')) {
     const r = part.getBoundingClientRect()
-    if (r.width > 4 && r.height > 4) boxes.push({ left: r.left / scale, top: r.top / scale, right: r.right / scale, bottom: r.bottom / scale })
+    // Read where it rests: the logo bobs (`bob` in style.css), and every bob placed the winter anew, fading its pieces in again (WAV-307).
+    const lift = new DOMMatrixReadOnly(getComputedStyle(part).transform).m42
+    if (r.width > 4 && r.height > 4) boxes.push({ left: r.left / scale, top: (r.top - lift) / scale, right: r.right / scale, bottom: (r.bottom - lift) / scale })
   }
   if (boxes.length < 2) return void (intro ??= 'wait')
   const key = boxes.map((b) => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`).join(' ')
