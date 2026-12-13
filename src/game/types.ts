@@ -709,7 +709,7 @@ export type Pickup = {
   to?: number
   /** Co-op: dropped for this slot alone (their Mega Stone, legendary TM, a boss's TM or Poké Ball); unset means anyone's. */
   owner?: number
-} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'present'; sky?: true } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number } | { kind: 'hexNut' })
+} & ({ kind: 'xp'; value: number } | { kind: 'coin'; value: number } | { kind: 'berry' } | { kind: 'pokeball' } | { kind: 'megaStone'; mega: MegaId } | { kind: 'consumable'; item: ConsumableId } | { kind: 'tm'; move: MoveId; source: TmSource } | { kind: 'alphaPrize' } | { kind: 'treat' } | { kind: 'present'; sky?: true } | { kind: 'evoItem'; item: EvoItemId } | { kind: 'teraShard'; tera: TeraType; pair: number; hold: number; armed: boolean } | { kind: 'hexNut' })
 
 export type Particle = {
   x: number

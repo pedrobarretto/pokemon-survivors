@@ -784,7 +784,7 @@ const drawPickups = (ctx: Ctx, g: Game, t: number, visible: (x: number, y: numbe
       continue
     }
     if (k.kind === 'teraShard') {
-      if (!capturing) drawShardPickup(ctx, k.tera, k.x, k.y + bob, t)
+      if (!capturing) drawShardPickup(ctx, k.tera, k.x, k.y + bob, t, k.hold / TERA.hold)
       continue
     }
     if (k.kind === 'tm') {

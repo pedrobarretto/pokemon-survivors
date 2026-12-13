@@ -9885,6 +9885,43 @@ button {
 }
 
 
+/* A Tera Shard near the player (`ui/shardHint.ts`): its type in words and how to take it, just under the player. */
+.shard-hint {
+  position: absolute;
+  top: calc(50% + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 32px);
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: none;
+  color: var(--kit-ink);
+  pointer-events: none;
+}
+
+.shard-hint b {
+  color: color-mix(in srgb, #7038a8 var(--dk-lift, 100%), #fff);
+}
+
+.shard-hint img {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+  flex: none;
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .shard-hint {
+    font-size: 14px;
+    padding: 3px 8px;
+  }
+}
+
 /* Field missions (`ui/fieldMissionHud.ts`): the goal and its clock, under the rift pill when both show. */
 .mission-pill {
   position: absolute;

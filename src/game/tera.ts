@@ -4,16 +4,19 @@ import { pick } from '../engine/rng'
 import { burst, floatText, shakeScreen } from './effects'
 import { spawnAttack } from './spawn'
 import { playerTypes } from './terrain'
-import type { Game, Player } from './types'
+import type { Game, Pickup, Player } from './types'
 import { dropForEach } from './coop'
+import { standing } from './players'
+import * as dm from '../engine/dmath'
 import { isMaskType, OGERPON } from '../data/mythicals'
 import { embodyAspect, maskShards, playsOgerpon } from './ogerpon'
 
 /**
  * Terastal in a run. Tera Shards set the run's Tera type: every boss leaves a
  * choice of two (its own type and one of the Pokémon's), touched, never
- * pulled, so walking to one is the call; a Tera Raid leaves its type's. The
- * Tera Orb fills with KOs and with time; once full, a press (the TERA button,
+ * pulled, so walking to one is the call (one that would change the type asks
+ * the player to stand on it a moment, `updateShards`); a Tera Raid leaves its
+ * type's. The Tera Orb fills with KOs and with time; once full, a press (the TERA button,
  * R, gamepad X; `StepInput.tera`, so replays and co-op re-simulate it)
  * plays the transformation, and for `TERA.duration` seconds the Pokémon's
  * moves of its Tera type hit harder (more when it's one of its own types:
@@ -121,7 +124,80 @@ const ownShard = (g: Game, boss: TeraType): TeraType => {
 
 /** Drops a shard of `type` at (x, y); shards of one `pair` are a choice (taking one crumbles the rest). */
 export const dropShard = (g: Game, x: number, y: number, tera: TeraType, pair: number) => {
-  g.pickups.push({ id: g.nextId++, x, y, vx: 0, vy: 0, attracted: false, age: 0, kind: 'teraShard', tera, pair })
+  g.pickups.push({ id: g.nextId++, x, y, vx: 0, vy: 0, attracted: false, age: 0, kind: 'teraShard', tera, pair, hold: 0, armed: false })
+}
+
+/** Whether taking a shard of `tera` would change `p`'s Tera type: never Terapagos's Stellar, nor Ogerpon's mask for a type it can't wear. */
+export const shardChanges = (p: Player, tera: TeraType) => !fixedType(p) && !(playsOgerpon(p) && !isMaskType(tera)) && p.tera.type !== tera
+
+type Shard = Extract<Pickup, { kind: 'teraShard' }>
+
+const liveShard = (k: Pickup): k is Shard => k.kind === 'teraShard' && k.age >= 0
+
+/** Whether `k` is `p`'s: anyone's, or dropped for them alone. */
+const ownsShard = (p: Player, k: Shard) => !p.gone && (k.owner === undefined || k.owner === p.slot)
+
+/** Whether `p` may take `k` now: theirs, and standing (not on a screen of their own, fainted or transforming). */
+const mayTake = (g: Game, p: Player, k: Shard) => ownsShard(p, k) && standing(g, p)
+
+/** Whether `p`'s body is on `k` (`TERA.touch` px round it, at the feet as every pickup's reach). */
+export const onShard = (p: Pick<Player, 'x' | 'y' | 'radius'>, k: Pick<Pickup, 'x' | 'y'>) => dm.sq(k.x - p.x) + dm.sq(k.y - (p.y - 6)) < dm.sq(p.radius + TERA.touch)
+
+/** The armed shard `p` stands on and may take, the nearest when two are under it; null for none. */
+const shardUnder = (g: Game, p: Player): Shard | null => {
+  let best: Shard | null = null
+  let bestD = Infinity
+  for (const k of g.pickups) {
+    if (!liveShard(k) || !k.armed || !mayTake(g, p, k) || !onShard(p, k)) continue
+    const d = dm.sq(k.x - p.x) + dm.sq(k.y - (p.y - 6))
+    if (d < bestD) {
+      bestD = d
+      best = k
+    }
+  }
+  return best
+}
+
+/**
+ * The Tera Shards on the ground, each tick: what a player stands on is theirs
+ * to take (`take`, which collects it as them), but never by accident. A shard
+ * arms only once nobody it's for stands on it, so one that falls at
+ * a player's feet (a boss beaten up close, a dash that ends on it) waits for
+ * them to step off and come back. An armed shard of the player's own Tera type
+ * (or one that wouldn't change it) is taken on touch; one that would change it
+ * is taken after standing on it `TERA.hold` s (its ring fills, drawn by the
+ * renderer), so walking, dashing or being knocked over it changes nothing.
+ * With two under a player, only the nearest counts. Magnets never pull them.
+ */
+export const updateShards = (g: Game, dt: number, take: (g: Game, p: Player, k: Pickup) => void) => {
+  if (!g.pickups.some(liveShard)) return
+  const under = g.players.map((p) => shardUnder(g, p))
+  for (const k of g.pickups) {
+    if (!liveShard(k)) continue
+    let holder: Player | null = null
+    let covered = false
+    for (let i = 0; i < g.players.length; i++) {
+      const p = g.players[i]!
+      // Its owner's body keeps it unarmed even while they can't take it (a pick screen of their own): it'd fill as they came back.
+      if (!ownsShard(p, k) || !onShard(p, k)) continue
+      covered = true
+      if (holder === null && under[i] === k && mayTake(g, p, k)) holder = p
+    }
+    if (!k.armed) {
+      k.armed = !covered
+      continue
+    }
+    if (holder === null) {
+      k.hold = Math.max(0, k.hold - dt * TERA.drain)
+      continue
+    }
+    if (!shardChanges(holder, k.tera)) {
+      take(g, holder, k)
+      continue
+    }
+    k.hold = Math.min(TERA.hold, k.hold + dt)
+    if (k.hold >= TERA.hold) take(g, holder, k)
+  }
 }
 
 /**
@@ -154,7 +230,7 @@ export const dropRaidShard = (g: Game, x: number, y: number, tera: TeraType) => 
   dropShard(g, x, y + 14, tera, pair)
 }
 
-/** The acting player touched a Tera Shard: it sets their Tera type; the rest of its choice crumbles. */
+/** The acting player took a Tera Shard (`updateShards`): it sets their Tera type; the rest of its choice crumbles. */
 export const collectShard = (g: Game, tera: TeraType, pair: number) => {
   const p = g.player
   for (const k of g.pickups) {
