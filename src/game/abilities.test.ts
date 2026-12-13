@@ -192,8 +192,8 @@ describe('the ability mark on moves', () => {
 })
 
 describe('Iron Fist', () => {
-  /** Punches as the official games count them, plus Sucker Punch (WAV-239) and Kowtow Cleave, which it evolves into. */
-  const PUNCHES: MoveId[] = ['suckerPunch', 'kowtowCleave', 'wickedBlow', 'doubleIronBash', 'headlongRush', 'machPunch', 'thunderPunch']
+  /** Punches as the official games count them; Sucker Punch and Kowtow Cleave aren't. */
+  const PUNCHES: MoveId[] = ['wickedBlow', 'doubleIronBash', 'headlongRush', 'machPunch', 'thunderPunch']
 
   it('boosts every punch and wears its mark on it', () => {
     const fist = withAbility('ironFist', 'elekid')
@@ -202,6 +202,9 @@ describe('Iron Fist', () => {
       expect(abilityBoosting(fist, fist.player, id), id).toBe('ironFist')
       expect(moveStats(id, 1, fist.player.stats).damage / moveStats(id, 1, plain.player.stats).damage, id).toBeCloseTo(1.35)
     }
-    expect(abilityBoosting(fist, fist.player, 'swift')).toBeNull()
+    for (const id of ['swift', 'suckerPunch', 'kowtowCleave'] as const) {
+      expect(abilityBoosting(fist, fist.player, id), id).toBeNull()
+      expect(moveStats(id, 1, fist.player.stats).damage, id).toBe(moveStats(id, 1, plain.player.stats).damage)
+    }
   })
 })
