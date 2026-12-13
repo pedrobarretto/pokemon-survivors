@@ -13736,6 +13736,12 @@ a.btn.dex-site {
   color: color-mix(in srgb, #2a5aa8 var(--dk-lift, 100%), #fff);
 }
 
+/* Why a run or the official attempt was refused (WAV-268). */
+.challenge-refused,
+.rank-refused {
+  color: color-mix(in srgb, #b83030 var(--dk-lift, 100%), #fff);
+}
+
 .challenge-rules,
 .challenge-note,
 .challenge-clock {

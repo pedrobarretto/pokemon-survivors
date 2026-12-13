@@ -1770,6 +1770,13 @@ export const pt = {
     place: { day: 'hoje', week: 'na semana', all: 'no total' },
     queued: 'Sem conexão: a partida entra no ranking quando a conexão voltar.',
     rejected: 'Esta partida não entrou no ranking.',
+    /** Why the API refused a run (`RunRefusal`; any other reason says `rejected`). */
+    refused: {
+      replaced: 'Esta partida não entrou no ranking: outra partida começou antes de o resultado dela chegar ao servidor (pela conexão fraca, ou em outra aba ou aparelho).',
+      challenge: 'Esta partida não entrou no ranking: o servidor não a reconheceu como o Desafio do dia em que ela começou.',
+      mismatch: 'Esta partida não entrou no ranking: o replay que chegou não bate com o que o servidor recebeu durante a partida.',
+      clock: 'Esta partida não entrou no ranking: ela dura mais do que o tempo que o servidor viu passar desde o início.',
+    },
     outdated: 'O jogo foi atualizado durante esta partida, então ela não pôde entrar no ranking. A próxima já é na versão nova.',
     unranked: 'Esta partida ficou fora do ranking: começou sem conexão ou com o jogo aberto em outra aba ou aparelho.',
     /** Play waiting on the loading screen for the run's start token (`startRanked`), and the way out. */
@@ -1791,6 +1798,12 @@ export const pt = {
     challengeSent: 'Tentativa oficial enviada: a posição aparece quando você criar seu perfil.',
     challengePractice: 'Treino: sua tentativa oficial de hoje já foi.',
     challengePracticePlace: (rank: number, total: number) => `Treino · sua tentativa oficial: #${rank} de ${total}`,
+    /** Why the player's official attempt finished off the challenge's board (`ChallengeRefusal`), and a practice run's line after one. */
+    challengeRefused: {
+      check: 'Sua tentativa oficial deste desafio não passou na verificação do servidor (o replay não bateu) e ficou fora do ranking do desafio.',
+      unlisted: 'Sua tentativa oficial deste desafio ficou fora do ranking do desafio: a conexão caiu enquanto você jogava.',
+    },
+    challengePracticeRefused: (why: string) => `Treino. ${why}`,
     challengeGuest: 'Treino local: entre com uma conta para entrar no ranking do desafio.',
     /** The boards' two sides (`RunMode`): the regular runs and the Legend mode's (a legend played). */
     modes: { standard: 'Padrão', legend: 'Lendário' },

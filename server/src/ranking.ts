@@ -21,6 +21,7 @@ import {
   type BoardEntry,
   type ChallengeBoard,
   type ChallengePlace,
+  type ChallengeRefusal,
   type BoardPeriod,
   type ProfileName,
   type ProfileRun,
@@ -223,6 +224,41 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
     return row?.due ?? true
   }
 
+  /**
+   * Whether a challenge token the player was dealt after `token` is being played: it streamed a chunk or
+   * reported. Until one is, a replaced challenge token still takes its run's chunks and report (`liveToken`).
+   */
+  const newerAttempt = async (q: Q, userId: string, token: string) => {
+    const [row] = await q<{ newer: boolean }[]>`
+      select exists (
+        select 1 from runs n join runs r on r.id = ${token}
+        where n.user_id = ${userId} and n.challenge is not null and n.id <> r.id and n.issued_at > r.issued_at
+          and (n.stream_seq > 0 or n.finished_at is not null)
+      ) as newer`
+    return row?.newer ?? true
+  }
+
+  /**
+   * Whether a replaced token's run may still stream and report. A regular one never: holding two seeds to
+   * pick from is what replacing stops. A challenge one (always replaced as the next challenge ticket is
+   * dealt, its seed the day's anyway) may, until a newer attempt is being played (`newerAttempt`): the
+   * menus ask for the next ticket ahead, and a run whose report was still on its way (a slow upload, a
+   * dropped connection) mustn't be lost to it (WAV-268). Two attempts are still never played at once.
+   */
+  const liveToken = async (q: Q, userId: string, token: string, run: { replaced: boolean; challenge: boolean }) =>
+    !run.replaced || (run.challenge && !(await newerAttempt(q, userId, token)))
+
+  /**
+   * Why the player's official attempt of `day` is off its board, though it finished: its re-simulation
+   * failed (`check`) or it was kept off the public boards for its stream (`unlisted`); null otherwise.
+   */
+  const refusedAttempt = async (userId: string | null, day: DayKey): Promise<ChallengeRefusal | null> => {
+    if (!userId) return null
+    const [row] = await sql<{ verified: boolean | null; unlisted: boolean }[]>`
+      select verified, unlisted from runs where user_id = ${userId} and challenge = ${day}::date and official and finished_at is not null`
+    return !row ? null : row.verified === false ? 'check' : row.unlisted ? 'unlisted' : null
+  }
+
   /** The handles taken that start with `base`, for `freeHandle`. */
   const takenLike = async (base: string) =>
     new Set((await sql<{ handle: string }[]>`select handle from users where left(handle, ${base.length}) = ${base}`).map((r) => r.handle))
@@ -272,7 +308,8 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * played and stays: its seed is spent, and another tab or device asking
      * ahead (its lobby prefetching) must not kill a run in play. Challenge
      * tokens are always replaced (one attempt at a time: the first to finish is
-     * the official one). Old tokens that never finished are dropped on the way.
+     * the official one), though a replaced one still reports until the new
+     * ticket is played (`liveToken`). Old tokens that never finished are dropped on the way.
      * The token is pinned to this API's `RULES_VERSION` (`runs.rules`), so the
      * next API can take its run on these rules if it straddles a deploy (`rulesGrace.ts`).
      */
@@ -329,15 +366,15 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
       sql.begin(async (tx) => {
         if (!UUID.test(token)) return { ok: false, error: 'unknown' } as const
         const [run] = await tx<
-          { finished: boolean; replaced: boolean; outcome: RunResult['outcome'] | null; seq: number; ticks: number; base: number; elapsed: number; arrived: number; last: number | null }[]
+          { finished: boolean; replaced: boolean; challenge: boolean; outcome: RunResult['outcome'] | null; seq: number; ticks: number; base: number; elapsed: number; arrived: number; last: number | null }[]
         >`
-          select finished_at is not null as finished, replaced_at is not null as replaced, outcome, stream_seq as seq, stream_ticks as ticks, stream_base as base,
+          select finished_at is not null as finished, replaced_at is not null as replaced, challenge is not null as challenge, outcome, stream_seq as seq, stream_ticks as ticks, stream_base as base,
             extract(epoch from now() - started_at)::float8 as elapsed, extract(epoch from now() - issued_at)::float8 as arrived,
             extract(epoch from stream_at - issued_at)::float8 as last
           from runs where id = ${token} and user_id = ${userId} for update`
         // A finished run only goes on after a victory (endless mode).
         if (!run || (run.finished && run.outcome !== 'victory')) return { ok: false, error: 'unknown' } as const
-        if (run.replaced) return { ok: false, error: 'replaced' } as const
+        if (!(await liveToken(tx, userId, token, run))) return { ok: false, error: 'replaced' } as const
         if (seq < run.seq) {
           const [had] = await tx<ChunkRow[]>`select from_tick, to_tick, moves, events from run_chunks where run_id = ${token} and seq = ${seq}`
           const same = had !== undefined && had.from_tick === chunk.from && had.to_tick === chunk.to && sameSegment(toChunk(had), chunk)
@@ -368,7 +405,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * Records how the run of `token` ended, if the wall clock since the token
      * allows that much play (`clockAllows`). A victory that goes on into endless
      * mode ends again later: the same run may only grow, on the same Pokémon and level.
-     * The replay must play the seed dealt with the token (`reportProblem`), and a replaced token can't report.
+     * The replay must play the seed dealt with the token (`reportProblem`), and a replaced token can't report (but a challenge one, `liveToken`).
      * A challenge run must bring its day's challenge as its replay (`challengeProblem`);
      * the first one of the player's day to finish is their official attempt.
      * The replay must keep every input its stream committed (`settleReport`, else `rewrite`); it then
@@ -413,7 +450,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
             extract(epoch from now() - issued_at)::float8 as arrived, extract(epoch from stream_at - issued_at)::float8 as last
           from runs where id = ${token} and user_id = ${userId} for update`
         if (!run) return { ok: false, error: 'unknown' } as const
-        if (run.replaced) return { ok: false, error: 'replaced' } as const
+        if (!(await liveToken(tx, userId, token, { replaced: run.replaced, challenge: run.challenge !== null }))) return { ok: false, error: 'replaced' } as const
         // An unfinished row has no report yet (those columns are null).
         const reported = run.finished ? { starter: run.starter, difficulty: run.difficulty, time: run.survived, outcome: run.outcome } : null
         const problem = reportProblem({ seed: run.seed, reported }, result, replay.start.seed)
@@ -560,19 +597,23 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      */
     challengePlace: async (userId: string, day: DayKey, official: boolean): Promise<ChallengePlace> => {
       const board = challengeRanked(day, false, null)
-      const [row] = await sql<{ rank: number | null; total: number }[]>`
-        select (select rank from (${board}) b where user_id = ${userId}) as rank, (select count(*) from (${board}) b)::int as total`
-      return { day, official, rank: row?.rank ?? null, total: row?.total ?? 0 }
+      const [[row], refused] = await Promise.all([
+        sql<{ rank: number | null; total: number }[]>`
+          select (select rank from (${board}) b where user_id = ${userId}) as rank, (select count(*) from (${board}) b)::int as total`,
+        refusedAttempt(userId, day),
+      ])
+      return { day, official, rank: row?.rank ?? null, total: row?.total ?? 0, refused }
     },
 
     /** A day's challenge board: the top, the viewer's own line, how many took part and whether the viewer has made their attempt. */
     challengeBoard: async (day: DayKey, friends: boolean, viewer: string | null): Promise<ChallengeBoard> => {
-      const [rows, [mine]] = await Promise.all([
+      const [rows, [mine], refused] = await Promise.all([
         sql<(EntryRow & { total: number })[]>`
           select * from (${challengeRanked(day, friends, viewer)}) board
           where rank <= ${BOARD_SIZE} or user_id = ${viewer ?? ''}
           order by rank`,
         sql<{ attempted: boolean }[]>`select exists (select 1 from runs where user_id = ${viewer ?? ''} and challenge = ${day}::date and official) as attempted`,
+        refusedAttempt(viewer, day),
       ])
       const me = rows.find((r) => r.user_id === viewer)
       return {
@@ -581,6 +622,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
         me: me ? toEntry(me) : null,
         total: rows[0]?.total ?? 0,
         attempted: viewer ? (mine?.attempted ?? false) : null,
+        refused,
       }
     },
 
