@@ -3,6 +3,7 @@ import type { CompanionSparkles } from '../data/companions'
 import { CANDY_SPARK_LIFE, drawCandySpark } from './halloweenArt'
 import { drawSnowSpark, SNOW_SPARK_LIFE } from './natalSupportArt'
 import { detail } from './quality'
+import { drawSparkles } from './sparkles'
 import { drawPokemon, sprites } from './sprites'
 
 /**
@@ -82,8 +83,16 @@ export const stepCompanion = (c: CompanionView, target: { x: number; y: number }
   return c
 }
 
-/** Draws the companion at its feet, walking or idle, over the sparkles it left; `lift` px up (a floating one: the Arena's Mew), at `alpha`. */
-export const drawCompanion = (ctx: CanvasRenderingContext2D, c: CompanionView, t: number, lift = 0, alpha = 1) => {
+/** Seconds added to the clock it twinkles on: past the entrance burst, which is the player's alone (the companion walks in with it). */
+const PAST_BURST = 1
+
+/**
+ * Draws the companion at its feet, walking or idle, over the sparkles it left; `lift` px up (a floating one: the Arena's Mew), at `alpha`.
+ * `twinkle`: a shiny one twinkles as the player's shiny does (`drawSparkles`, the run's; the lobby leaves it off, as its partner's).
+ */
+export const drawCompanion = (ctx: CanvasRenderingContext2D, c: CompanionView, t: number, lift = 0, alpha = 1, twinkle = false) => {
   if (c.sparkles) for (const s of c.sparks) SPARK_KINDS[c.sparkles].draw(ctx, s.x, s.y, s.age, s.color)
-  drawPokemon(ctx, sprites(c.dex, c.shiny), c.moving ? 'Walk' : 'Idle', c.dir, c.moving ? c.walk : t, c.x, c.y - lift, { alpha })
+  const s = sprites(c.dex, c.shiny)
+  drawPokemon(ctx, s, c.moving ? 'Walk' : 'Idle', c.dir, c.moving ? c.walk : t, c.x, c.y - lift, { alpha })
+  if (twinkle && c.shiny && alpha > 0) drawSparkles(ctx, c.x, c.y - lift - s.bodyH / 2, Math.max(s.bodyW, s.bodyH), t + PAST_BURST, c.dex)
 }

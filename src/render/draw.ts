@@ -27,9 +27,9 @@ import { isFrozen, isHeld } from '../game/status'
 import { inSolid, overTerrain, phasingNow, type Solid } from '../game/terrain'
 import { isAirborne, traitPace } from '../game/traits'
 import type { Attack, Enemy, Game, Hazard, Particle, Player } from '../game/types'
-import { FX, HAZARD_FX, hostile, PICKUPS, SPARKLE, SPIT_FX } from './art'
+import { FX, HAZARD_FX, hostile, PICKUPS, SPIT_FX } from './art'
 import { drawEvolvedAttack, drawEvolvedGround, drawFrost, drawShard } from './evolved'
-import { drawMapEventMarkers, drawMapEvents, drawStanding, markerInsets, standingCovers, standingInView, type Standing } from './mapEvents'
+import { drawMapEventMarkers, drawMapEvents, drawShareMarkers, drawStanding, markerInsets, standingCovers, standingInView, type Standing } from './mapEvents'
 import { drawQuestAir, drawQuestGround, drawQuestMarkers } from './quests'
 import { drawRushFloor, drawRushGround } from './rush'
 import { ALPHA_PRIZE, alphaOutline, drawAlphaAir, drawAlphaGround, drawAlphaMarkers } from './alphas'
@@ -55,6 +55,7 @@ import { shownLook } from './looks'
 import { bodyOf } from '../data/bodies'
 import { drawDrainVines, drawTypeEvolvedAttack, drawTypeEvolvedGround } from './typeEvolved'
 import { drawCompanion, type CompanionView } from './companion'
+import { drawSparkles } from './sparkles'
 import { arenaEmote, drawArenaFxAir, drawArenaFxGround, stepArenaFx } from './arenaFx'
 import { drawPlateBar, plateOf } from './arenaPlates'
 import { drawStatusBadge, statusTint } from './status'
@@ -487,35 +488,8 @@ const drawHazard = (ctx: Ctx, h: Hazard) => {
 
 /* ---------------- Shiny sparkles ---------------- */
 
-const SPARKLE_BURST = 0.9
-const TWINKLE_PERIOD = 0.8
-
-/**
- * The shiny star burst (eight stars flying out for `SPARKLE_BURST` seconds),
- * followed by a twinkle at a random spot on the body every `TWINKLE_PERIOD`.
- * `since` is seconds since the entrance; `size` is the body size in px.
- */
-export const drawSparkles = (ctx: Ctx, x: number, cy: number, size: number, since: number, seed: number) => {
-  if (since < 0) return
-  const stars = SPARKLE()
-  if (since < SPARKLE_BURST) {
-    const k = since / SPARKLE_BURST
-    const r = 4 + (1 - (1 - k) ** 2) * (size * 0.7 + 10)
-    const big = k < 0.2 ? 1 : k < 0.7 ? 2 : k < 0.85 ? 1 : 0
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU + k * 0.6
-      blitCentered(ctx, stars[i % 2 ? Math.max(0, big - 1) : big]!, x + Math.cos(a) * r, cy + Math.sin(a) * r)
-    }
-    return
-  }
-  const cycle = Math.floor(since / TWINKLE_PERIOD)
-  const phase = since / TWINKLE_PERIOD - cycle
-  if (phase > 0.4) return
-  const frame = phase < 0.08 || phase > 0.32 ? 0 : phase < 0.14 || phase > 0.26 ? 1 : 2
-  const ox = (hash2(seed, cycle, 1) - 0.5) * size
-  const oy = (hash2(seed, cycle, 2) - 0.5) * size
-  blitCentered(ctx, stars[frame]!, x + ox, cy + oy)
-}
+/** The shiny's twinkle lives in `render/sparkles.ts` (the companion draws it too); the plaza and the lobby import it from here. */
+export { drawSparkles }
 
 /* ---------------- Entities ---------------- */
 
@@ -730,7 +704,7 @@ const drawPlayer = (ctx: Ctx, g: Game, calm: boolean) => {
   }
   if (p.versus && g.versus) drawGrassFront(ctx, mapOf(g.versus).grass, p.x, p.y, s.bodyW, g.now, p.moving, p.slot)
   // The shiny entrance plays shortly after the run starts.
-  if (p.shiny) drawSparkles(ctx, p.x, p.y - s.bodyH / 2, Math.max(s.bodyW, s.bodyH), g.now - 0.3, 0)
+  if (p.shiny && ownSparkle) drawSparkles(ctx, p.x, p.y - s.bodyH / 2, Math.max(s.bodyW, s.bodyH), g.now - 0.3, 0)
   drawMegaAir(ctx, g, p.y - s.bodyH, p.animTime)
   drawTeraAir(ctx, g, s, anim, feet, teraClock)
   drawHpBar(ctx, g)
@@ -994,7 +968,12 @@ export type RenderOptions = {
   arena?: ArenaOverlay | null
   /** This run's Zygarde Core shines (`runPieces`' `shiny`): the shell's to say, as it banks it, never the simulation's. */
   shinyCore?: boolean
+  /** The shiny twinkle on the players' Pokémon and the companion (Ajustes, on unless set false); wild shinies always twinkle. */
+  shinySparkle?: boolean
 }
+
+/** This frame's `RenderOptions.shinySparkle`, read where the players and the companion draw. */
+let ownSparkle = true
 
 /** The Arena's viewer (this screen's player, `render` sets it; null outside Versus): who the grass hides from and shows see-through. */
 let viewer: Player | null = null
@@ -1127,6 +1106,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   const shakeY = given ? given.y : shake > 0 ? Math.round((Math.random() - 0.5) * shake * 2) : 0
   const camX = Math.round(g.camera.x) + shakeX
   const camY = Math.round(g.camera.y) + shakeY
+  ownSparkle = opts.shinySparkle !== false
 
   // The looks' effects step on the drawing clock (and let go of a game once another starts).
   stepArenaFx(g, t)
@@ -1287,7 +1267,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   for (const d of inDepth) {
     // Co-op: a player fainted, away or wrapped up in a moment of their own draws its own way (`render/team.ts`); this one only when fainted (their screen says the rest).
     if (d === 'player') !hidden && !liftMe && (g.coop && !showsStanding(me) ? drawTeammate(ctx, g, me, t, calm) : drawPlayer(ctx, g, calm))
-    else if (d === 'companion') companion && drawCompanion(ctx, companion, t)
+    else if (d === 'companion') companion && drawCompanion(ctx, companion, t, 0, 1, ownSparkle)
     else if (isMate(d)) !lifted.includes(d.mate) && (showsPlain(localPlayer(d.mate)) ? drawPlayer(ctx, d.mate, calm) : drawTeammate(ctx, d.mate, localPlayer(d.mate), t, calm))
     else if (isSolid(d)) drawSolid(ctx, g, d)
     else if (isValeProp(d)) drawValeProp(ctx, g, d, t, playerSprites(g).bodyW, playerSprites(g).bodyH)
@@ -1418,6 +1398,8 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   ctx.globalAlpha = 1
   ctx.restore()
 
+  // An Exp. Share's arrow goes first: every other arrow (a rift's, a place's, a boss's) lands on top of it.
+  drawShareMarkers(ctx, g, t)
   if (!inside) drawRiftArrow(ctx, g, camX, camY, t)
   drawPlaceArrow(ctx, g, camX, camY, t)
   drawDenArrow(ctx, g, camX, camY, t)

@@ -1522,6 +1522,7 @@ export const pt = {
     damageNumbers: 'Números de dano',
     damageModes: { all: 'Todos', reduced: 'Reduzidos', off: 'OFF' },
     screenShake: 'Tremor de tela',
+    shinySparkle: 'Brilho shiny',
     flashes: 'Clarões',
     flashModes: { normal: 'Normais', reduced: 'Reduzidos' },
     /** The fog weather's veil (`render/weather.ts`): as designed, light or off. */
@@ -1593,6 +1594,7 @@ export const pt = {
       pause: 'Pausar',
       confirm: 'Confirmar',
       back: 'Voltar',
+      random: 'Parceiro: aleatório',
       move1: 'Arena: Golpe 1',
       move2: 'Arena: Golpe 2',
       unite: 'Arena: Golpe Unite',

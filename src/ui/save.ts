@@ -225,6 +225,8 @@ export type Settings = {
   /** `reduced` keeps the biggest few on a crowded screen (`render/damageNumbers.ts`). */
   damageNumbers: DamageNumbers
   screenShake: boolean
+  /** The shiny twinkle on the players' Pokémon and the supporter's companion (`render/sparkles.ts`). Wild shinies always twinkle. */
+  shinySparkle: boolean
   /** `reduced` drops white screen flashes, white hit flashes and fast flicker (`render/flashes.ts`). */
   flashes: Flashes
   /** How thick the fog weather draws (`render/weather.ts`): as designed, light (a wider clear circle, a thinner veil) or off (just a haze). */
@@ -264,6 +266,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mixOthers: false,
   damageNumbers: 'reduced',
   screenShake: true,
+  shinySparkle: true,
   flashes: 'normal',
   fog: 'light',
   attackOpacity: 1,
@@ -307,6 +310,7 @@ export const parseSettings = (raw: string | null, defaults = DEFAULT_SETTINGS): 
     mixOthers: flag(data.mixOthers, defaults.mixOthers),
     damageNumbers: damageMode(data.damageNumbers, defaults.damageNumbers),
     screenShake: flag(data.screenShake, defaults.screenShake),
+    shinySparkle: flag(data.shinySparkle, defaults.shinySparkle),
     flashes: FLASH_MODES.find((m) => m === data.flashes) ?? defaults.flashes,
     fog: FOG_MODES.find((m) => m === data.fog) ?? defaults.fog,
     attackOpacity: opacity(data.attackOpacity, defaults.attackOpacity),
