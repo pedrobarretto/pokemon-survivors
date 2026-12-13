@@ -251,11 +251,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '9 個新家族：Delibird、Stantler（與 Wyrdeer）、Vanillite、Eiscue 和 Chingling 來自 Delibird的禮物袋和聖誕蛋，Bonsly（與 Sudowoodo）來自稀有蛋，Cubchoo、Cetoddle 和 Bergmite 則在聖誕狩獵中登場。',
       },
       {
-        pt: 'Poké Realm de Natal: pista de patinação no píer, vila de Natal na praça e três mini games. E mais: a Coleção de Natal na Boutique, com 14 skins, como Squirtle Presente, Charmander de Tricô e Snorlax Noel, pacotes de gemas mais baratos e o Snom de companheiro para quem apoia o jogo.',
-        en: 'A Christmas Poké Realm: a skating rink on the pier, a Christmas village on the plaza and three mini games. And more: the Christmas Collection at the Boutique, with 14 skins like Gift-Wrapped Squirtle, Knitwear Charmander and Santa Snorlax, cheaper gem packs, and Snom as a companion for supporters.',
-        es: 'Poké Realm de Navidad: pista de patinaje en el muelle, villa navideña en la plaza y tres minijuegos. Y más: la Colección de Navidad en la Boutique, con 14 skins, como Squirtle Regalo, Charmander de Punto y Snorlax Noel, paquetes de gemas más baratos y Snom de compañero para quienes apoyan el juego.',
-        fr: 'Le Poké Realm de Noël : une patinoire sur la jetée, un village de Noël sur la place et trois mini-jeux. Et aussi : la Collection de Noël à la Boutique, avec 14 skins comme Squirtle Cadeau, Charmander en Tricot et Snorlax Père Noël, des packs de gemmes moins chers et Snom en compagnon pour qui soutient le jeu.',
-        zh: '聖誕 Poké Realm：碼頭有溜冰場，廣場有聖誕村，還有三款小遊戲。還有：精品服飾店的聖誕系列與 14 款皮膚（例如 Squirtle 禮物、Charmander 針織和 Snorlax 聖誕老人）、更便宜的寶石禮包，以及送給贊助者的同伴 Snom。',
+        pt: 'Poké Realm de Natal: pista de patinação no píer, vila de Natal na praça e três mini games. E mais: a Coleção de Natal na Boutique, com 14 skins, como Squirtle Presente, Gengar Duende e Snorlax Noel, e pacotes de gemas mais baratos. Quem apoia o jogo ganha o Snom de companheiro e a skin Charmander de Tricô.',
+        en: 'A Christmas Poké Realm: a skating rink on the pier, a Christmas village on the plaza and three mini games. And more: the Christmas Collection at the Boutique, with 14 skins like Gift-Wrapped Squirtle, Elf Gengar and Santa Snorlax, and cheaper gem packs. Supporters get Snom as a companion and the Knitwear Charmander skin.',
+        es: 'Poké Realm de Navidad: pista de patinaje en el muelle, villa navideña en la plaza y tres minijuegos. Y más: la Colección de Navidad en la Boutique, con 14 skins, como Squirtle Regalo, Gengar Duende y Snorlax Noel, y paquetes de gemas más baratos. Quienes apoyan el juego reciben a Snom de compañero y la skin Charmander de Punto.',
+        fr: 'Le Poké Realm de Noël : une patinoire sur la jetée, un village de Noël sur la place et trois mini-jeux. Et aussi : la Collection de Noël à la Boutique, avec 14 skins comme Squirtle Cadeau, Gengar Lutin et Snorlax Père Noël, et des packs de gemmes moins chers. Qui soutient le jeu reçoit Snom en compagnon et le skin Charmander en Tricot.',
+        zh: '聖誕 Poké Realm：碼頭有溜冰場，廣場有聖誕村，還有三款小遊戲。還有：精品服飾店的聖誕系列與 14 款皮膚（例如 Squirtle 禮物、Gengar 聖誕小精靈和 Snorlax 聖誕老人），以及更便宜的寶石禮包。贊助者還能獲得同伴 Snom 和 Charmander 針織皮膚。',
       },
     ],
     changes: [
@@ -664,6 +664,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Quien apoya el juego por Patreon, y quien ya había donado antes del evento, gana a Snom como compañero: deja brillos de nieve por donde pasa, y los patrocinadores Gold y Diamond pueden llevarlo shiny. Snom llega por la caja de regalos, hasta el 04/01.',
             fr: 'Celles et ceux qui soutiennent le jeu sur Patreon, et qui avaient déjà fait un don avant l’événement, reçoivent Snom comme compagnon : il laisse des éclats de neige sur son passage, et les soutiens Gold et Diamond peuvent l’emmener en chromatique. Snom arrive par la boîte à cadeaux, jusqu’au 04/01.',
             zh: '在 Patreon 贊助遊戲的人，以及活動開始前就已經捐款的人，都能獲得同伴 Snom：牠走過的地方會留下雪花亮光，Gold 和 Diamond 贊助者還能帶上異色的 Snom。Snom 會送到禮物盒，直到 1 月 4 日。',
+          },
+          {
+            pt: 'Os mesmos apoiadores que ganham o Snom recebem também a skin Charmander de Tricô, pela caixa de presentes. Quem já tem a skin recebe 400 gemas no lugar.',
+            en: 'The same supporters who get Snom also get the Knitwear Charmander skin, through the gift box. If you already have the skin, you get 400 gems instead.',
+            es: 'Los mismos patrocinadores que reciben a Snom reciben también la skin Charmander de Punto, por la caja de regalos. Quien ya tenga la skin recibe 400 gemas en su lugar.',
+            fr: 'Les soutiens qui reçoivent Snom reçoivent aussi le skin Charmander en Tricot, par la boîte à cadeaux. Si tu as déjà ce skin, tu reçois 400 gemmes à la place.',
+            zh: '獲得 Snom 的贊助者，也會透過禮物盒收到 Charmander 針織皮膚。已經擁有這款皮膚的人，則會改為收到 400 顆寶石。',
           },
           {
             pt: 'Quem apoia até 28/12 ganha também o selo de floco de neve ao lado do nome, para sempre. Durante o evento, a linha desses apoiadores no ranking fica coberta de neve.',
