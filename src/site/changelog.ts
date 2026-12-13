@@ -206,6 +206,291 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-14',
+    title: {
+      pt: 'Apagador de golpes e TMs de clima',
+      en: 'Move Deleter and weather TMs',
+      es: 'Borrador de movimientos y MT de clima',
+      fr: 'Effaceur de capacités et CT de météo',
+      zh: '招式刪除與天氣招式學習器',
+    },
+    highlights: [
+      {
+        pt: 'No Chalé do Delibird, o fogo da lareira agora queima só sobre a lenha.',
+        en: 'At Delibird’s Chalet, the hearth’s fire now burns only over the logs.',
+        es: 'En el Chalet de Delibird, el fuego de la chimenea ahora arde solo sobre los leños.',
+        fr: 'Au Chalet de Delibird, le feu de la cheminée brûle maintenant seulement sur les bûches.',
+        zh: '在 Delibird 的小木屋裡，壁爐的火現在只會在木柴上燃燒。',
+      },
+      {
+        pt: 'Apagador de golpes: dos 10:00 em diante, gaste uma carga de Esquecer na tela de nível para apagar um golpe e abrir espaço para outro.',
+        en: 'Move Deleter: from 10:00 on, spend a Forget charge on the level-up screen to delete a move and make room for another.',
+        es: 'Borrador de movimientos: desde el minuto 10:00, gasta una carga de Olvidar en la pantalla de nivel para borrar un movimiento y hacer espacio para otro.',
+        fr: 'Effaceur de capacités : à partir de 10:00, dépense une charge d’Oublier sur l’écran de niveau pour effacer une capacité et faire de la place pour une autre.',
+        zh: '招式刪除：對局 10:00 之後，在升級畫面消耗 1 次遺忘，就能刪除一個招式，空出欄位給新招式。',
+      },
+      {
+        pt: 'Duas TMs novas na loja do Kecleon, Sandstorm e Snow, e Thunder e Hurricane 30% mais fortes na chuva.',
+        en: 'Two new TMs at Kecleon’s shop, Sandstorm and Snow, and Thunder and Hurricane deal 30% more damage in the rain.',
+        es: 'Dos MT nuevas en la tienda de Kecleon, Sandstorm y Snow, y Thunder y Hurricane hacen 30% más de daño con lluvia.',
+        fr: 'Deux nouvelles CT dans la boutique de Kecleon, Sandstorm et Snow, et Thunder et Hurricane font 30% de dégâts en plus sous la pluie.',
+        zh: 'Kecleon 的商店新增兩張招式學習器：Sandstorm 和 Snow；Thunder 和 Hurricane 在下雨時傷害+30%。',
+      },
+      {
+        pt: 'No Poké Realm, passeie com a forma evoluída do seu parceiro: o botão Andar como (V) escolhe a forma.',
+        en: 'In the Poké Realm, walk as your partner’s evolved form: the Walk as button (V) picks the form.',
+        es: 'En el Poké Realm, pasea con la forma evolucionada de tu compañero: el botón Pasear como (V) elige la forma.',
+        fr: 'Dans le Poké Realm, promène-toi sous la forme évoluée de ton partenaire : le bouton Se promener en (V) choisit la forme.',
+        zh: '在 Poké Realm 可以用夥伴的進化型散步：「散步形態」按鈕（V）可以選擇形態。',
+      },
+      {
+        pt: 'Os clarões de tela cheia ficaram bem mais suaves e curtos, e um aviso mostra onde reduzi-los de vez.',
+        en: 'Full-screen flashes are much softer and shorter, and a tip shows where to reduce them for good.',
+        es: 'Los destellos de pantalla completa son mucho más suaves y cortos, y un aviso muestra dónde reducirlos.',
+        fr: 'Les flashs plein écran sont bien plus doux et plus courts, et un message indique où les réduire pour de bon.',
+        zh: '全螢幕閃光弱很多、也更短，還有提示告訴你在哪裡把它們調成減少。',
+      },
+      {
+        pt: 'E mais correções: o Tri Attack não trava mais o celular, o Paldean Tauros mostra a raça no Lv 20, a Tera Shard não troca o tipo Tera sem querer e o Iron Fist fortalece o Sucker Punch.',
+        en: 'And more fixes: Tri Attack no longer lags phones, Paldean Tauros shows its breed at Lv 20, a Tera Shard no longer switches your Tera type by accident and Iron Fist boosts Sucker Punch.',
+        es: 'Y más correcciones: Tri Attack ya no traba el celular, Paldean Tauros muestra su raza en el Nv. 20, un teralito ya no cambia tu teratipo sin querer e Iron Fist potencia Sucker Punch.',
+        fr: 'Et d’autres corrections : Tri Attack ne fait plus ramer les mobiles, Paldean Tauros révèle sa race au N. 20, un Téra-Éclat ne change plus ton type Téra par accident et Iron Fist renforce Sucker Punch.',
+        zh: '還有更多修正：Tri Attack 不再讓手機卡頓，Paldean Tauros 會在 Lv 20 顯現品種，太晶碎塊不會再不小心換掉你的太晶屬性，Iron Fist 也會強化 Sucker Punch。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Apagador de golpes', en: 'Move Deleter', es: 'Borrador de movimientos', fr: 'Effaceur de capacités', zh: '招式刪除' },
+        notes: [
+          {
+            pt: 'Dos 10:00 de partida em diante, a tela de nível tem o botão Apagar golpe: gaste 1 carga de Esquecer para apagar um golpe que você já tem e abrir espaço para um golpe novo. O golpe apagado não volta mais nas ofertas daquela partida. O golpe próprio da espécie e o seu último golpe não podem ser apagados.',
+            en: 'From 10:00 into a run, the level-up screen has a Delete move button: spend 1 Forget charge to delete a move you already have and make room for a new one. The deleted move won’t be offered again that run. Your species’ own move and your last move can’t be deleted.',
+            es: 'Desde el minuto 10:00 de la partida, la pantalla de nivel tiene el botón Borrar movimiento: gasta 1 carga de Olvidar para borrar un movimiento que ya tienes y hacer espacio para uno nuevo. El movimiento borrado no vuelve a las ofertas de esa partida. El movimiento propio de la especie y tu último movimiento no se pueden borrar.',
+            fr: 'À partir de 10:00 de partie, l’écran de niveau a un bouton Effacer une capacité : dépense 1 charge d’Oublier pour effacer une capacité que tu as déjà et faire de la place pour une nouvelle. La capacité effacée n’est plus proposée de la partie. La capacité propre à l’espèce et ta dernière capacité ne peuvent pas être effacées.',
+            zh: '對局進行到 10:00 之後，升級畫面會出現「刪除招式」按鈕：消耗 1 次遺忘，就能刪除一個已經學會的招式，空出欄位給新招式。被刪除的招式在這局不會再出現在選項中。寶可夢自己的招式和你的最後一個招式不能刪除。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'TMs de clima', en: 'Weather TMs', es: 'MT de clima', fr: 'CT de météo', zh: '天氣招式學習器' },
+        notes: [
+          {
+            pt: 'Duas TMs novas na prateleira do Kecleon, exclusivas da loja como Rain Dance e Sunny Day: Sandstorm chama uma tempestade de areia e Snow chama a neve, por cima do clima da partida. Pedras ou granizo caem nos inimigos à sua volta, e o mundo ataca com Rock Slide ou granizo.',
+            en: 'Two new TMs on Kecleon’s shelf, shop exclusives like Rain Dance and Sunny Day: Sandstorm calls a sandstorm and Snow calls snow, over the run’s weather. Rocks or hail fall on the foes around you, and the world attacks with Rock Slide or hail.',
+            es: 'Dos MT nuevas en el estante de Kecleon, exclusivas de la tienda como Rain Dance y Sunny Day: Sandstorm llama una tormenta de arena y Snow llama la nieve, por encima del clima de la partida. Caen piedras o granizo sobre los enemigos a tu alrededor, y el mundo ataca con Rock Slide o granizo.',
+            fr: 'Deux nouvelles CT sur l’étagère de Kecleon, exclusives à la boutique comme Rain Dance et Sunny Day : Sandstorm appelle une tempête de sable et Snow appelle la neige, par-dessus la météo de la partie. Des rochers ou de la grêle tombent sur les ennemis autour de toi, et le monde attaque avec Rock Slide ou de la grêle.',
+            zh: 'Kecleon 的貨架上新增兩張商店限定的招式學習器，就像 Rain Dance 和 Sunny Day：Sandstorm 召喚沙暴，Snow 召喚下雪，蓋過本局的天氣。岩石或冰雹會落在你周圍的敵人身上，世界的攻擊也會變成 Rock Slide 或冰雹。',
+          },
+          {
+            pt: 'Thunder e Hurricane ficam mais fortes na chuva: 30% a mais de dano, e Wildbolt Storm, a evolução do Thunder, também.',
+            en: 'Thunder and Hurricane are stronger in the rain: 30% more damage, and so is Wildbolt Storm, Thunder’s evolution.',
+            es: 'Thunder y Hurricane son más fuertes con lluvia: 30% más de daño, y también Wildbolt Storm, la evolución de Thunder.',
+            fr: 'Thunder et Hurricane sont plus forts sous la pluie : 30% de dégâts en plus, tout comme Wildbolt Storm, l’évolution de Thunder.',
+            zh: 'Thunder 和 Hurricane 在下雨時更強：傷害+30%，Thunder 的進化招式 Wildbolt Storm 也一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Passeie com seu parceiro evoluído', en: 'Walk with your evolved partner', es: 'Pasea con tu compañero evolucionado', fr: 'Promène-toi avec ton partenaire évolué', zh: '帶著進化後的夥伴散步' },
+        notes: [
+          {
+            pt: 'No Poké Realm, o novo botão Andar como (V) escolhe com qual forma do seu parceiro você passeia: a primeira ou qualquer evolução que você já jogou ou capturou. Os outros treinadores veem a mesma forma, com a sua skin e o seu shiny, e a escolha fica salva para a próxima visita.',
+            en: 'In the Poké Realm, the new Walk as button (V) picks which form of your partner you walk as: its first, or any evolution you’ve played or caught. Other trainers see the same form, with your skin and your shiny, and your pick is saved for your next visit.',
+            es: 'En el Poké Realm, el nuevo botón Pasear como (V) elige con qué forma de tu compañero paseas: la primera o cualquier evolución que ya jugaste o capturaste. Los demás entrenadores ven la misma forma, con tu skin y tu shiny, y la elección queda guardada para tu próxima visita.',
+            fr: 'Dans le Poké Realm, le nouveau bouton Se promener en (V) choisit la forme de ton partenaire : la première, ou toute évolution que tu as déjà jouée ou capturée. Les autres dresseurs voient la même forme, avec ta skin et ton chromatique, et ton choix est gardé pour ta prochaine visite.',
+            zh: '在 Poké Realm，新的「散步形態」按鈕（V）可以選擇夥伴用哪個形態散步：最初的形態，或任何你玩過或捕捉過的進化型。其他訓練家會看到同一個形態，連同你的皮膚和異色，選擇也會保存到下次造訪。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Clarões mais suaves', en: 'Softer flashes', es: 'Destellos más suaves', fr: 'Des flashs plus doux', zh: '閃光更柔和' },
+        notes: [
+          {
+            pt: 'Os clarões de tela cheia (Alfa ou chefe furioso, fendas, Tera, Mega, evolução, ovos chocando) ficaram bem mais fracos e curtos, e nunca piscam mais de 3 vezes por segundo. Na primeira vez que um aparecer, um aviso mostra onde tirar de vez: Ajustes → Jogo → Clarões: Reduzidos. Quem já usa Reduzidos não vê diferença.',
+            en: 'Full-screen flashes (an enraged Alpha or boss, rifts, Tera, Mega, evolving, hatching eggs) are now much dimmer and shorter, and never flash more than 3 times a second. The first time one shows, a tip tells you where to turn them off: Settings → Game → Flashes: Reduced. If you already use Reduced, nothing changes.',
+            es: 'Los destellos de pantalla completa (Alfa o jefe furioso, grietas, Tera, Mega, evolución, huevos eclosionando) ahora son mucho más suaves y cortos, y nunca parpadean más de 3 veces por segundo. La primera vez que aparece uno, un aviso te muestra dónde quitarlos: Ajustes → Juego → Destellos: Reducidos. Si ya usas Reducidos, nada cambia.',
+            fr: 'Les flashs plein écran (Alpha ou boss enragé, failles, Téra, Méga, évolution, éclosion) sont désormais bien plus doux et plus courts, et ne clignotent jamais plus de 3 fois par seconde. La première fois qu’un flash apparaît, un message indique où les couper : Réglages → Jeu → Flashs : Réduits. Si tu utilises déjà Réduits, rien ne change.',
+            zh: '全螢幕閃光（暴怒的頭目或首領、裂縫、太晶化、超級進化、進化、孵蛋）現在弱很多、也更短，每秒閃爍絕不超過 3 次。第一次出現閃光時，會有提示告訴你在哪裡關掉：設定 → 遊戲 → 閃光：減少。已經使用「減少」的玩家不會有任何改變。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Pequenas melhorias', en: 'Small improvements', es: 'Pequeñas mejoras', fr: 'Petites améliorations', zh: '小改進' },
+        notes: [
+          {
+            pt: 'O Exp. Share no chão agora aparece no minimapa e com uma seta na borda da tela, até alguém pegá-lo: fica fácil achá-lo no meio da confusão do fim da partida.',
+            en: 'An Exp. Share on the ground now shows on the minimap and with an arrow at the edge of the screen until someone takes it: easy to find in the late-run chaos.',
+            es: 'El Exp. Share en el suelo ahora aparece en el minimapa y con una flecha en el borde de la pantalla hasta que alguien lo recoja: es fácil encontrarlo en el caos del final de la partida.',
+            fr: 'Un Exp. Share au sol apparaît maintenant sur la mini-carte, avec une flèche au bord de l’écran, jusqu’à ce que quelqu’un le ramasse : facile à retrouver dans le chaos de fin de partie.',
+            zh: '掉在地上的 Exp. Share 現在會顯示在小地圖上，畫面邊緣也有箭頭指引，直到有人撿起為止：對局後段再混亂也找得到。',
+          },
+          {
+            pt: 'Companheiros shiny agora brilham como o seu Pokémon shiny. Não curtiu? Ajustes > Jogo > Brilho shiny desliga o brilho dos Pokémon dos jogadores e dos companheiros.',
+            en: 'Shiny companions now sparkle like your shiny Pokémon. Not a fan? Settings > Game > Shiny sparkle turns it off for the players’ Pokémon and companions.',
+            es: 'Los compañeros shiny ahora brillan como tu Pokémon shiny. ¿No te gusta? Ajustes > Juego > Brillo shiny apaga el brillo de los Pokémon de los jugadores y de los compañeros.',
+            fr: 'Les compagnons chromatiques scintillent maintenant comme ton Pokémon chromatique. Pas fan ? Réglages > Jeu > Éclat chromatique l’éteint pour les Pokémon des joueurs et les compagnons.',
+            zh: '異色的跟隨寶可夢現在會像你的異色寶可夢一樣閃閃發光。不喜歡？設定 > 遊戲 > 異色閃光可以關掉玩家寶可夢和跟隨寶可夢的閃光。',
+          },
+          {
+            pt: 'O botão Aleatório da escolha de parceiro agora também funciona no controle (Y, ou △), além do R no teclado e do toque.',
+            en: 'The partner select’s Random button now works on a gamepad too (Y, or △), besides R on the keyboard and a tap.',
+            es: 'El botón Aleatorio de la selección de compañero ahora también funciona con mando (Y, o △), además de la R del teclado y del toque.',
+            fr: 'Le bouton Hasard du choix du partenaire marche maintenant aussi à la manette (Y, ou △), en plus de R au clavier et du tactile.',
+            zh: '夥伴選擇畫面的「隨機」按鈕現在也能用手把操作（Y 或 △），鍵盤的 R 和觸控也照樣可用。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Fragmentos Tera', en: 'Tera Shards', es: 'Teralitos', fr: 'Téra-Éclats', zh: '太晶碎塊' },
+        notes: [
+          {
+            pt: 'Vencer um chefe de perto ou com um golpe de investida (como U-turn) não troca mais o seu tipo Tera sem querer. Para trocar, fique parado um instante sobre o fragmento: um anel enche no chão e um aviso mostra qual tipo ele dá. Se o fragmento cair embaixo de você, saia de cima e volte.',
+            en: 'Beating a boss up close or with a dashing move (like U-turn) no longer switches your Tera type by accident. To switch, stand still on the shard for a moment: a ring fills on the ground and a hint shows which type it gives. If the shard lands under you, step off and back on.',
+            es: 'Vencer a un jefe de cerca o con un movimiento de embestida (como U-turn) ya no cambia tu teratipo sin querer. Para cambiarlo, quédate quieto un momento sobre el teralito: un anillo se llena en el suelo y un aviso muestra qué tipo da. Si el teralito cae debajo de ti, sal y vuelve a pisarlo.',
+            fr: 'Vaincre un boss au corps à corps ou avec une attaque qui fonce (comme U-turn) ne change plus votre type Téra par accident. Pour en changer, restez immobile un instant sur l’éclat : un anneau se remplit au sol et un message indique le type qu’il donne. Si l’éclat tombe sous vous, sortez-en et revenez dessus.',
+            zh: '近身擊敗頭目，或用衝刺類招式（例如 U-turn）擊敗頭目時，不會再不小心換掉你的太晶屬性。想更換時，在碎塊上站著不動一下：地上的圓環會填滿，提示也會顯示它給的屬性。如果碎塊掉在你腳下，先離開再站回去。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Iron Fist', en: 'Iron Fist', es: 'Iron Fist', fr: 'Iron Fist', zh: 'Iron Fist' },
+        notes: [
+          {
+            pt: 'Iron Fist agora fortalece Sucker Punch (e Kowtow Cleave, em que ele evolui), Wicked Blow, Double Iron Bash e Headlong Rush, que contam como soco e mostram o ícone da habilidade.',
+            en: 'Iron Fist now boosts Sucker Punch (and Kowtow Cleave, which it evolves into), Wicked Blow, Double Iron Bash and Headlong Rush: they count as punches and show the Ability’s icon.',
+            es: 'Iron Fist ahora potencia Sucker Punch (y Kowtow Cleave, en el que evoluciona), Wicked Blow, Double Iron Bash y Headlong Rush: cuentan como puñetazo y muestran el ícono de la habilidad.',
+            fr: 'Iron Fist renforce désormais Sucker Punch (et Kowtow Cleave, en lequel il évolue), Wicked Blow, Double Iron Bash et Headlong Rush : ils comptent comme des coups de poing et affichent l’icône du talent.',
+            zh: 'Iron Fist 現在會強化 Sucker Punch（以及由它進化而來的 Kowtow Cleave）、Wicked Blow、Double Iron Bash 和 Headlong Rush：它們算作拳擊招式，並會顯示特性圖示。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Duelos de Cobalion, Terrakion e Virizion', en: 'Cobalion, Terrakion and Virizion duels', es: 'Duelos de Cobalion, Terrakion y Virizion', fr: 'Duels de Cobalion, Terrakion et Virizion', zh: 'Cobalion、Terrakion 與 Virizion 的決鬥' },
+        notes: [
+          {
+            pt: 'Ficar parado no círculo de Cobalion, Terrakion ou Virizion, shiny ou não, agora sempre começa o duelo. Antes, um círculo que aparecia perto da chegada de um chefe ficava na tela sem começar; agora a lenda só espera enquanto ainda dá tempo de duelar.',
+            en: 'Standing in Cobalion’s, Terrakion’s or Virizion’s circle, shiny or not, now always starts the duel. Before, a circle that showed up close to a boss’s arrival stayed on screen without starting; now the legend only waits while there’s still time to duel.',
+            es: 'Quedarte quieto en el círculo de Cobalion, Terrakion o Virizion, shiny o no, ahora siempre inicia el duelo. Antes, un círculo que aparecía cerca de la llegada de un jefe se quedaba en pantalla sin empezar; ahora la leyenda solo espera mientras todavía hay tiempo para el duelo.',
+            fr: 'Rester dans le cercle de Cobalion, Terrakion ou Virizion, chromatique ou non, lance maintenant toujours le duel. Avant, un cercle apparu juste avant l’arrivée d’un boss restait à l’écran sans jamais commencer ; désormais, la légende n’attend que tant qu’il reste le temps de se battre.',
+            zh: '站在 Cobalion、Terrakion 或 Virizion 的圓圈裡（無論是否為異色），現在一定會開始決鬥。之前，在頭目即將到來時出現的圓圈會一直留在畫面上卻無法開始；現在傳說寶可夢只會在還來得及決鬥時等你。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Cosmog e Cosmoem', en: 'Cosmog and Cosmoem', es: 'Cosmog y Cosmoem', fr: 'Cosmog et Cosmoem', zh: 'Cosmog 與 Cosmoem' },
+        notes: [
+          {
+            pt: 'Com a conta conectada, o Cosmoem que virava um lendário que você já tinha voltava para a contagem antiga e não saía mais de Cosmoem. Agora ele recomeça como um Cosmog novo, e quem ficou preso evolui na próxima partida de 5 minutos ou mais.',
+            en: 'With an account signed in, a Cosmoem that grew into a legend you already had went back to its old count and never left Cosmoem. Now a new Cosmog starts over, and if yours got stuck, it evolves on your next run of 5 minutes or more.',
+            es: 'Con la cuenta conectada, el Cosmoem que se volvía un legendario que ya tenías regresaba al conteo anterior y nunca dejaba de ser Cosmoem. Ahora empieza de nuevo como un Cosmog nuevo, y si el tuyo se quedó atascado, evoluciona en tu próxima partida de 5 minutos o más.',
+            fr: 'Avec un compte connecté, un Cosmoem qui devenait un légendaire déjà obtenu revenait à son ancien compte et restait Cosmoem pour toujours. Désormais, un nouveau Cosmog repart de zéro, et si le tien était bloqué, il évolue à ta prochaine partie de 5 minutes ou plus.',
+            zh: '登入帳號時，進化成你已擁有的傳說寶可夢的 Cosmoem 會回到舊的場數，一直停在 Cosmoem。現在會由新的 Cosmog 從頭開始；如果你的卡住了，下一場 5 分鐘以上的對局就會進化。',
+          },
+          {
+            pt: 'No fim de cada partida, o jogo diz se ela contou para o Cosmog, quantas partidas faltam e quantas foram de dia e de noite. O card do lobby também mostra quanto falta.',
+            en: 'At the end of every run, the game tells you whether it counted for Cosmog, how many runs are left and how many were by day and by night. The lobby’s card shows what’s left too.',
+            es: 'Al final de cada partida, el juego te dice si contó para Cosmog, cuántas partidas faltan y cuántas fueron de día y de noche. La tarjeta del lobby también muestra cuánto falta.',
+            fr: 'À la fin de chaque partie, le jeu te dit si elle a compté pour Cosmog, combien de parties il reste et combien ont eu lieu de jour et de nuit. La carte du lobby montre aussi ce qu’il reste.',
+            zh: '每場對局結束時，遊戲會告訴你這場有沒有算進 Cosmog、還差幾場，以及白天和晚上各打了幾場。大廳的卡片也會顯示還差多少。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Desafio do dia', en: 'Daily Challenge', es: 'Desafío del día', fr: 'Défi du jour', zh: '每日挑戰' },
+        notes: [
+          {
+            pt: 'Uma partida do desafio cujo resultado demorava a chegar ao servidor (conexão fraca, celular travando) podia ser perdida quando o jogo já pedia a próxima partida. Agora ela espera e entra no ranking do desafio.',
+            en: 'A challenge run whose result was slow to reach the server (a weak connection, a phone stuttering) could be lost once the game asked for the next run. Now it waits and goes into the challenge ranking.',
+            es: 'Una partida del desafío cuyo resultado tardaba en llegar al servidor (conexión débil, celular trabándose) podía perderse cuando el juego ya pedía la siguiente partida. Ahora espera y entra al ranking del desafío.',
+            fr: 'Une partie du défi dont le résultat tardait à arriver au serveur (connexion faible, téléphone qui saccade) pouvait être perdue dès que le jeu demandait la partie suivante. Maintenant elle attend et entre dans le classement du défi.',
+            zh: '挑戰對局的結果如果太慢送達伺服器（連線不穩、手機卡頓），在遊戲要求下一局時可能會遺失。現在它會等待，並列入挑戰排行榜。',
+          },
+          {
+            pt: 'Quando uma partida não entra no ranking, ou a tentativa oficial não passa na verificação do servidor, o jogo agora diz por quê. E o Ranking aberto do resultado mostra o desafio do dia em que a partida começou, mesmo depois da meia-noite.',
+            en: 'When a run doesn’t make it into the ranking, or the official attempt doesn’t pass the server’s check, the game now says why. And the Ranking opened from the results shows the challenge of the day the run started, even past midnight.',
+            es: 'Cuando una partida no entra al ranking, o el intento oficial no pasa la verificación del servidor, el juego ahora dice por qué. Y el Ranking abierto desde el resultado muestra el desafío del día en que empezó la partida, incluso después de la medianoche.',
+            fr: 'Quand une partie n’entre pas au classement, ou que la tentative officielle ne passe pas la vérification du serveur, le jeu dit maintenant pourquoi. Et le Classement ouvert depuis les résultats montre le défi du jour où la partie a commencé, même après minuit.',
+            zh: '當一局沒有登上排行榜，或正式挑戰沒有通過伺服器的驗證時，遊戲現在會說明原因。從結算畫面開啟的排行榜，也會顯示對局開始那天的挑戰，即使已過午夜。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Tri Attack sem travar', en: 'Tri Attack without the lag', es: 'Tri Attack sin trabarse', fr: 'Tri Attack sans ralentir', zh: 'Tri Attack 不再卡頓' },
+        notes: [
+          {
+            pt: 'Com o Tri Attack forte, o jogo travava no celular: cada quadro desenhava os feixes do zero. Agora eles saem de um desenho pronto, e o Hydro Pump também ficou mais leve. Os golpes continuam iguais.',
+            en: 'With a strong Tri Attack, the game lagged on phones: every frame drew its beams from scratch. Now they come from a ready drawing, and Hydro Pump got lighter too. The moves are the same as before.',
+            es: 'Con un Tri Attack fuerte, el juego se trababa en el celular: cada cuadro dibujaba los rayos desde cero. Ahora salen de un dibujo listo, y Hydro Pump también quedó más ligero. Los movimientos siguen iguales.',
+            fr: 'Avec un Tri Attack puissant, le jeu ramait sur mobile : chaque image redessinait ses rayons de zéro. Ils sortent maintenant d’un dessin tout prêt, et Hydro Pump est plus léger aussi. Les capacités restent les mêmes.',
+            zh: '當 Tri Attack 變強時，遊戲在手機上會卡頓：每一格畫面都要從頭畫一次光束。現在光束直接取自畫好的圖，Hydro Pump 也變得更輕快。招式本身完全沒變。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Menos memória nas lutas pesadas', en: 'Less memory in heavy fights', es: 'Menos memoria en las peleas pesadas', fr: 'Moins de mémoire dans les combats chargés', zh: '激烈戰鬥時更省記憶體' },
+        notes: [
+          {
+            pt: 'Nas ondas de chefe com a tela cheia de ataques, o jogo agora tem um teto para a memória de desenho, menor no iPad e no celular, e solta primeiro o que não está na tela. Se o navegador apagar os desenhos, o seu Pokémon volta a aparecer sozinho em vez de ficar invisível.',
+            en: 'In boss waves with the screen full of attacks, the game now has a ceiling on its drawing memory, lower on iPads and phones, and lets go of what’s off screen first. If the browser wipes the drawings, your Pokémon shows up again on its own instead of staying invisible.',
+            es: 'En las oleadas de jefe con la pantalla llena de ataques, el juego ahora tiene un techo para la memoria de dibujo, más bajo en el iPad y el celular, y suelta primero lo que no está en pantalla. Si el navegador borra los dibujos, tu Pokémon vuelve a aparecer solo en vez de quedarse invisible.',
+            fr: 'Dans les vagues de boss où l’écran déborde d’attaques, le jeu a maintenant un plafond pour sa mémoire de dessin, plus bas sur iPad et sur mobile, et libère d’abord ce qui est hors de l’écran. Si le navigateur efface les dessins, ton Pokémon réapparaît tout seul au lieu de rester invisible.',
+            zh: '在滿畫面都是攻擊的頭目波次中，遊戲的繪圖記憶體現在有了上限，iPad 和手機上更低，並會先釋放畫面外的內容。如果瀏覽器清掉了畫面，你的寶可夢會自己重新出現，不會再隱形。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Cascatas à vista', en: 'Waterfalls in sight', es: 'Cascadas a la vista', fr: 'Des cascades bien visibles', zh: '看得見的瀑布' },
+        notes: [
+          {
+            pt: 'O Waterfall do Mega Gyarados agora aparece de verdade: as cascatas que avançam se veem no celular e no computador, e não só a sombra delas no chão. O mesmo vale para o Eruption do Mega Camerupt, o Inferno do Mega Chandelure e o Chilling Water do Mega Tatsugiri.',
+            en: 'Mega Gyarados’ Waterfall now really shows: its rolling waterfalls are visible on phones and computers, not just their shadows on the ground. The same goes for Mega Camerupt’s Eruption, Mega Chandelure’s Inferno and Mega Tatsugiri’s Chilling Water.',
+            es: 'El Waterfall de Mega Gyarados ahora sí se ve: las cascadas que avanzan aparecen en el celular y en la computadora, y no solo su sombra en el suelo. Lo mismo vale para el Eruption de Mega Camerupt, el Inferno de Mega Chandelure y el Chilling Water de Mega Tatsugiri.',
+            fr: 'Le Waterfall de Mega Gyarados se voit enfin : ses cascades qui avancent apparaissent sur mobile et sur ordinateur, et pas seulement leur ombre au sol. Pareil pour l’Eruption de Mega Camerupt, l’Inferno de Mega Chandelure et le Chilling Water de Mega Tatsugiri.',
+            zh: 'Mega Gyarados 的 Waterfall 終於看得見了：往前衝的瀑布在手機和電腦上都會出現，不再只剩地上的影子。Mega Camerupt 的 Eruption、Mega Chandelure 的 Inferno 和 Mega Tatsugiri 的 Chilling Water 也一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Diagonal no controle', en: 'Diagonals on a controller', es: 'Diagonal con mando', fr: 'Diagonales à la manette', zh: '手把斜向移動' },
+        notes: [
+          {
+            pt: 'O analógico do controle volta a andar para onde você aponta. Perto de uma diagonal, o Pokémon andava ora na horizontal, ora na vertical, e a diagonal tremia; agora ele segue o ângulo do analógico. O direcional e o teclado continuam como estavam.',
+            en: 'Your controller’s stick walks where you point it again. Near a diagonal, your Pokémon kept switching between walking sideways and walking up or down, and the diagonal shook; now it follows the stick’s angle. The D-pad and the keyboard work as before.',
+            es: 'El stick del mando vuelve a caminar hacia donde apuntas. Cerca de una diagonal, el Pokémon caminaba a ratos en horizontal y a ratos en vertical, y la diagonal temblaba; ahora sigue el ángulo del stick. La cruceta y el teclado siguen como estaban.',
+            fr: 'Le stick de la manette avance de nouveau là où tu le pointes. Près d’une diagonale, ton Pokémon alternait entre l’horizontale et la verticale, et la diagonale tremblait ; maintenant il suit l’angle du stick. La croix directionnelle et le clavier ne changent pas.',
+            zh: '手把的類比搖桿又會照你指的方向走了。接近斜向時，寶可夢會一下橫著走、一下直著走，斜向移動一直抖動；現在牠會照搖桿的角度前進。十字鍵和鍵盤維持原樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'No Chalé do Delibird, o fogo da lareira agora queima só sobre a lenha: algumas chamas apareciam soltas ao lado dela e sobre as pedras.',
+            en: 'At Delibird’s Chalet, the hearth’s fire now burns only over the logs: a few flames used to show up beside them and on the stones.',
+            es: 'En el Chalet de Delibird, el fuego de la chimenea ahora arde solo sobre los leños: algunas llamas aparecían sueltas a su lado y sobre las piedras.',
+            fr: 'Au Chalet de Delibird, le feu de la cheminée brûle maintenant seulement sur les bûches : quelques flammes apparaissaient à côté et sur les pierres.',
+            zh: '在 Delibird 的小木屋裡，壁爐的火現在只會在木柴上燃燒：之前有幾簇火焰會跑到木柴旁邊和石頭上。',
+          },
+          {
+            pt: 'O Paldean Tauros agora mostra a raça no Lv 20 (Combate, Fogo ou Água) e ganha a habilidade: antes, ele ficava a partida toda na primeira forma.',
+            en: 'Paldean Tauros now shows its breed at Lv 20 (Combat, Blaze or Aqua) and gets its Ability: before, it stayed in its first form the whole run.',
+            es: 'Paldean Tauros ahora muestra su raza en el Nv. 20 (Combate, Llama o Acuática) y gana su habilidad: antes, se quedaba toda la partida en su primera forma.',
+            fr: 'Paldean Tauros révèle désormais sa race au N. 20 (Combat, Flamboyant ou Aquatique) et reçoit son talent : avant, il restait toute la partie sous sa première forme.',
+            zh: 'Paldean Tauros 現在會在 Lv 20 時顯現品種（鬥戰、火熾或水瀾）並獲得特性：之前牠整場對局都停在第一個型態。',
+          },
+          {
+            pt: 'Jogando com um lendário, um erro raro no Windows podia aparecer ao começar a partida ou ao atualizar a barra de golpes. Agora o jogo lê o lendário de um jeito que esse erro não acontece mais.',
+            en: 'Playing a legend, a rare error on Windows could show up as a run started or as the moves bar updated. The game now reads the legend in a way that keeps this error from happening.',
+            es: 'Jugando con un legendario, un error raro en Windows podía aparecer al empezar la partida o al actualizarse la barra de movimientos. Ahora el juego lee el legendario de una forma en que ese error ya no ocurre.',
+            fr: 'En jouant un légendaire, une erreur rare sous Windows pouvait apparaître au début d’une partie ou à la mise à jour de la barre d’attaques. Le jeu lit maintenant le légendaire d’une façon qui empêche cette erreur.',
+            zh: '使用傳說寶可夢遊玩時，Windows 上偶爾會在對局開始或招式列更新時出現罕見錯誤。現在遊戲改用不會再觸發這個錯誤的方式讀取傳說寶可夢。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-12',
     title: {
       pt: 'Natal: o Chalé do Delibird, partidas nevadas e 9 famílias novas',
