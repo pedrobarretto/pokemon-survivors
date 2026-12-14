@@ -126,6 +126,47 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-21',
+    title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
+    highlights: [
+      {
+        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão.',
+        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard.',
+        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar.',
+        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard.',
+        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了。',
+      },
+      {
+        pt: 'Nesses controles, a cruz também anda nos menus, como num controle comum.',
+        en: 'On those controllers, the D-pad also moves through the menus, as on any other controller.',
+        es: 'En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando.',
+        fr: 'Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette.',
+        zh: '在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。',
+      },
+      {
+        pt: 'Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '原本就能用的手把和類比搖桿，操作都和以前一樣。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
+        notes: [
+          {
+            pt: 'Alguns controles genéricos mandam a cruz direcional inteira num eixo só, e nela o Pokémon não andava. Agora o jogo lê esse eixo como a cruz: as oito direções andam na partida e na Arena, e a cruz navega pelos menus.',
+            en: 'Some generic controllers send the whole D-pad on a single axis, and there the Pokémon didn’t move. The game now reads that axis as the D-pad: all eight directions walk in runs and in the Arena, and the D-pad moves through the menus.',
+            es: 'Algunos mandos genéricos envían toda la cruceta en un solo eje, y con ella el Pokémon no se movía. Ahora el juego lee ese eje como la cruceta: las ocho direcciones caminan en la partida y en la Arena, y la cruceta recorre los menús.',
+            fr: 'Certaines manettes génériques envoient toute la croix directionnelle sur un seul axe, et le Pokémon ne bougeait pas. Le jeu lit désormais cet axe comme la croix : les huit directions marchent en partie et dans l’Arène, et la croix parcourt les menus.',
+            zh: '部分副廠手把會把整個十字鍵放在同一個軸上，用它時寶可夢不會移動。現在遊戲會把這個軸當成十字鍵讀取：對局和競技場中八個方向都能走，選單也能用十字鍵操作。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     title: {
       pt: 'Natal: Kyurem e a Catedral de Gelo',

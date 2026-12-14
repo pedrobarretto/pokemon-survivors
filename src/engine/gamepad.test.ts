@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_BINDINGS, rebind } from './bindings'
-import { padActions, padChanges, padFamily, padName, stickActions, stickVector, type PadState } from './gamepad'
+import { hatButtons, padActions, padChanges, padFamily, padName, stickActions, stickVector, type PadState } from './gamepad'
 
 const pad = DEFAULT_BINDINGS.pad
 const none = new Set<never>()
@@ -67,6 +67,19 @@ describe('padChanges', () => {
     const held = [state(0, 'Xbox', [0])]
     expect(padChanges([], held).fresh).toEqual(new Set([0]))
     expect(padChanges(held, held)).toMatchObject({ fresh: new Set(), pressed: null })
+  })
+})
+
+describe('hatButtons', () => {
+  it('reads the hat\'s eight steps as D-pad buttons and nothing at rest or between steps', () => {
+    expect(hatButtons(-1)).toEqual([12])
+    expect(hatButtons(-0.71)).toEqual([12, 15])
+    expect(hatButtons(-0.43)).toEqual([15])
+    expect(hatButtons(0.14)).toEqual([13])
+    expect(hatButtons(0.71)).toEqual([14])
+    expect(hatButtons(1)).toEqual([12, 14])
+    expect(hatButtons(1.28)).toEqual([])
+    expect(hatButtons(0)).toEqual([])
   })
 })
 

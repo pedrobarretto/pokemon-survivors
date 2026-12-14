@@ -11,7 +11,7 @@ import type { Vec } from './math'
 const reader = (context: Context = 'run') => {
   let pads: PadState[] = []
   return (keys: readonly string[], list: readonly (PadRead | null)[]): Vec => {
-    const changes = padChanges(pads, padStates(list))
+    const changes = padChanges(pads, padStates(list, pads))
     pads = changes.pads
     const held = heldWhilePlaying(DEFAULT_BINDINGS.pad, changes, context).map((a) => ACTIONS[a].code)
     return moveFrom(null, [...keys, ...held], changes.move)
@@ -35,6 +35,18 @@ const rawDualSense = (lx: number, ly: number, hat = 2 * (8 / 7) - 1): PadRead =>
   axes: [lx, ly, 0, -1, -1, 0, 0, 0, 0, hat],
   buttons: Array.from({ length: 14 }, () => ({ pressed: false })),
 })
+
+/** A generic pad as Chrome lists it with an empty mapping: its cross a hat switch alone on axis 9 (-1 up, 2/7 a step clockwise, 9/7 at rest). */
+const genericPad = (hat: number, axes: readonly number[] = [0, 0]): PadRead => ({
+  index: 0,
+  id: 'USB Gamepad (Vendor: 0079 Product: 0006)',
+  connected: true,
+  mapping: '',
+  axes: [...axes, 0, 0, 0, 0, 0, 0, 0, 0].slice(0, 9).concat(hat),
+  buttons: Array.from({ length: 12 }, () => ({ pressed: false })),
+})
+const HAT_REST = 9 / 7
+const hatAt = (step: number) => (2 * step) / 7 - 1
 
 const near = (v: Vec, x: number, y: number) => {
   expect(v.x).toBeCloseTo(x)
@@ -83,6 +95,32 @@ describe('a pad while playing', () => {
     const read = reader()
     near(read([], [dualSense([0, 0], [12, 15])]), Math.SQRT1_2, -Math.SQRT1_2)
     near(read([], [dualSense([0, 0], [13])]), 0, 1)
+  })
+
+  it('walks a generic pad\'s hat switch in 8 directions, on one axis with an empty mapping (WAV-303)', () => {
+    for (const context of ['run', 'arena'] as const) {
+      const read = reader(context)
+      expect(read([], [genericPad(HAT_REST)])).toEqual({ x: 0, y: 0 })
+      const r = Math.SQRT1_2
+      const ways = [[0, -1], [r, -r], [1, 0], [r, r], [0, 1], [-r, r], [-1, 0], [-r, -r]] as const
+      ways.forEach(([x, y], step) => near(read([], [genericPad(hatAt(step))]), x, y))
+      expect(read([], [genericPad(HAT_REST)])).toEqual({ x: 0, y: 0 })
+    }
+  })
+
+  it('presses the hat as the D-pad in menus, and keeps its stick analog', () => {
+    const rested = padChanges([], padStates([genericPad(HAT_REST)]))
+    const left = padChanges(rested.pads, padStates([genericPad(hatAt(6))], rested.pads))
+    expect([...left.fresh]).toEqual([14])
+    const read = reader()
+    read([], [genericPad(HAT_REST)])
+    expect(angle(read([], [genericPad(HAT_REST, tilt(30))]))).toBeCloseTo(30, 0)
+  })
+
+  it('leaves a standard pad\'s axes alone, even one past ±1', () => {
+    const standard = { ...dualSense([0, 0]), mapping: 'standard' as const, axes: [0, 0, 0, 0, HAT_REST] }
+    expect(padStates([standard])[0]?.hat).toBeUndefined()
+    expect(padStates([{ ...standard, axes: [0, 0, 0, 0, -1] }], padStates([standard]))[0]?.buttons).toEqual(new Set())
   })
 
   it('lets the keys win while held, and hands back to the stick once they let go', () => {

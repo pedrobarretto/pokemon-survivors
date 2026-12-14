@@ -57,7 +57,7 @@ export const heldWhilePlaying = (pad: Table<number>, changes: { buttons: Readonl
  * move vector (`move`). `rested`: the stick has sat inside its dead zone at
  * least once since the pad showed up (`padChanges` carries it frame to frame).
  */
-export type PadState = { index: number; id: string; buttons: ReadonlySet<number>; stick: ReadonlySet<Action>; move: Vec; aim: Vec; rested: boolean }
+export type PadState = { index: number; id: string; buttons: ReadonlySet<number>; stick: ReadonlySet<Action>; move: Vec; aim: Vec; rested: boolean; hat?: number }
 
 /** Set once the browser refused the gamepad API, so the frame loop stops asking. */
 let padsBlocked = false
@@ -78,20 +78,74 @@ const browserPads = (): readonly (Gamepad | null)[] => {
 }
 
 /** What `padStates` reads of a `Gamepad`. */
-export type PadRead = Pick<Gamepad, 'index' | 'id' | 'connected' | 'axes'> & { buttons: readonly { pressed: boolean }[] }
+export type PadRead = Pick<Gamepad, 'index' | 'id' | 'connected' | 'axes'> & Partial<Pick<Gamepad, 'mapping'>> & { buttons: readonly { pressed: boolean }[] }
 
-/** The pads of a `navigator.getGamepads()` list as `PadState`s. A pad still listed after unplugging it (`connected: false`) is gone. */
-export const padStates = (list: readonly (PadRead | null)[]): PadState[] =>
+/** A hat switch's value at rest (9/7): past any stick's ±1, so an axis that reads it is a hat. */
+const HAT_REST = 1.1
+/** How far a hat's value may sit from one of its eight steps and still count. */
+const HAT_SLACK = 0.1
+/** The standard mapping's D-pad buttons (up, down, left, right): what a hat's eight directions press. */
+const DPAD = { up: 12, down: 13, left: 14, right: 15 } as const
+/** The hat's eight steps, from -1 by 2/7 (up, then clockwise), as the D-pad buttons each holds. */
+const HAT_STEPS: readonly (readonly number[])[] = [
+  [DPAD.up],
+  [DPAD.up, DPAD.right],
+  [DPAD.right],
+  [DPAD.down, DPAD.right],
+  [DPAD.down],
+  [DPAD.down, DPAD.left],
+  [DPAD.left],
+  [DPAD.up, DPAD.left],
+]
+
+/**
+ * The D-pad buttons a hat switch's axis holds: generic pads with an empty
+ * `mapping` (Chrome lists them in HID order) put the whole cross on one axis,
+ * -1 up, then 2/7 a step clockwise, ~1.29 at rest (WAV-303). Nothing at rest
+ * or off its steps.
+ */
+export const hatButtons = (value: number): readonly number[] => {
+  const step = Math.round(((value + 1) * 7) / 2)
+  if (step < 0 || step > 7 || Math.abs(value - ((2 * step) / 7 - 1)) > HAT_SLACK) return []
+  return HAT_STEPS[step] ?? []
+}
+
+/**
+ * The axis a pad's hat switch is on: the one `before` already found for this
+ * pad, or one reading the hat's rest now. A pressed hat reads like a stick,
+ * so it's found at rest and remembered (`PadState.hat`); a standard pad has
+ * its D-pad on buttons and never has one.
+ */
+const hatAxis = (pad: PadRead, before: readonly PadState[]) => {
+  if (pad.mapping === 'standard') return undefined
+  const known = before.find((p) => p.index === pad.index && p.id === pad.id)?.hat
+  if (known !== undefined) return known
+  const found = pad.axes.findIndex((v, i) => i >= 2 && v > HAT_REST)
+  return found < 0 ? undefined : found
+}
+
+/**
+ * The pads of a `navigator.getGamepads()` list as `PadState`s. A pad still
+ * listed after unplugging it (`connected: false`) is gone. `before` is last
+ * frame's states, which remember where a pad's hat switch is (`hatAxis`):
+ * its directions hold the standard D-pad buttons, so bindings and menus read
+ * it as a D-pad.
+ */
+export const padStates = (list: readonly (PadRead | null)[], before: readonly PadState[] = []): PadState[] =>
   list.flatMap((pad) => {
     if (!pad?.connected) return []
     const move = stickVector(pad.axes)
     // The right stick (axes 2 and 3 in the standard mapping), read like the left.
     const aim = stickVector(pad.axes.slice(2, 4))
-    return [{ index: pad.index, id: pad.id, buttons: new Set(pad.buttons.flatMap((b, i) => (b.pressed ? [i] : []))), stick: stickActions(pad.axes), move, aim, rested: move.x === 0 && move.y === 0 }]
+    const buttons = new Set(pad.buttons.flatMap((b, i) => (b.pressed ? [i] : [])))
+    const hat = hatAxis(pad, before)
+    if (hat !== undefined) for (const b of hatButtons(pad.axes[hat] ?? HAT_REST + 1)) buttons.add(b)
+    const state: PadState = { index: pad.index, id: pad.id, buttons, stick: stickActions(pad.axes), move, aim, rested: move.x === 0 && move.y === 0 }
+    return [hat === undefined ? state : { ...state, hat }]
   })
 
-/** Every connected pad, read now. */
-export const readPads = (): PadState[] => padStates(browserPads())
+/** Every connected pad, read now; `before` as in `padStates`. */
+export const readPads = (before: readonly PadState[] = []): PadState[] => padStates(browserPads(), before)
 
 /**
  * What the pads did since the last frame: the buttons and stick directions
