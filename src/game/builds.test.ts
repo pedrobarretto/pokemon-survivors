@@ -16,7 +16,7 @@ import {
   type BuildSets,
 } from './builds'
 import { EMPTY_SAVE, parseSaveData, type Save } from './meta'
-import { applyPush, mergeSaves } from './sync'
+import { answeredSave, applyPush, mergeSaves } from './sync'
 
 const A: Build = { moves: [{ id: 'fireSpin', level: 7, path: 0b100000 }, { id: 'flamethrower', level: 1, path: 0 }], items: [{ id: 'charcoal', level: 2 }], ability: 'blaze', stage: 2, branch: null, awakened: 0 }
 const B: Build = { ...A, items: [{ id: 'leftovers', level: 3 }], ability: null }
@@ -181,5 +181,45 @@ describe('syncing builds', () => {
     expect(more.charmander?.list).toHaveLength(BUILDS.keep)
     expect(more.charmander?.list.map((b) => b.id)).not.toContain('x1')
     expect(more.charmander?.list.map((b) => b.id)).toContain('late')
+  })
+})
+
+describe('a push answered by an API from before several builds', () => {
+  /** An API's answer to a push of `s`, as JSON: an old one drops `buildSets` (its parse doesn't know it) and keeps the old shape. */
+  const answer = (s: Save, old: boolean) => {
+    const raw = JSON.parse(JSON.stringify(s)) as Record<string, unknown>
+    if (old) delete raw.buildSets
+    return raw
+  }
+  const kept = (raw: Record<string, unknown>, sent: Save) => answeredSave(raw, parseSaveData(raw), sent)
+  const names = (s: Save) => s.buildSets.charmander?.list.map((b) => b.name) ?? []
+
+  it('keeps the builds the device sent, names, pick and deletions included', () => {
+    let sets = renameBuild(saved(A, B, C), 'charmander', 'b', 'Ofensiva', 400)
+    sets = pickBuild(deleteBuild(sets, 'charmander', 'c'), 'charmander', 'b')
+    const sent = withBuildSets(EMPTY_SAVE, sets)
+    const raw = answer(sent, true)
+    expect(listOf(parseSaveData(raw))).toHaveLength(1)
+    const back = kept(raw, sent)
+    expect(listOf(back)).toEqual(['a', 'b'])
+    expect(names(back)).toEqual(['', 'Ofensiva'])
+    expect(back.buildSets.charmander?.picked).toBe('b')
+    expect(back.buildSets.charmander?.gone).toContain('c')
+    expect(back.builds).toEqual(legacyBuilds(back.buildSets))
+  })
+
+  it('takes a build another device of an older game picked, beside the ones sent', () => {
+    const sent = withBuildSets(EMPTY_SAVE, saved(A, B))
+    const raw = answer(withBuildSets(EMPTY_SAVE, saved(C)), true)
+    const back = kept(raw, sent)
+    expect(back.buildSets.charmander?.list.map((b) => b.moves[0]?.id)).toEqual(['fireSpin', 'fireSpin', 'ember'])
+    expect(pickedBuild(back.buildSets, 'charmander')?.moves[0]?.id).toBe('ember')
+  })
+
+  it('an API that keeps builds answers as before: its save as it stands', () => {
+    const sent = withBuildSets(EMPTY_SAVE, saved(A, B))
+    const raw = answer(withBuildSets(EMPTY_SAVE, saved(C)), false)
+    const answered = parseSaveData(raw)
+    expect(answeredSave(raw, answered, sent)).toBe(answered)
   })
 })
