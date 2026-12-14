@@ -31,6 +31,7 @@ import { mergeHideout } from './hideoutPass'
 import { mergeGuideSeen } from './arenaGuideSeen'
 import { mergeRealmForms } from './realmForms'
 import { mergePromosSeen } from './promoSeen'
+import { buildsBehind, legacyBuilds, mergeBuildSets } from './builds'
 
 /**
  * Account sync rules, shared by the game and the API (`server/`): how two
@@ -102,12 +103,15 @@ const worth = (s: Save) => s.wallet + totalSpent(s.ranks) + shopInvested(s.shop.
  * - The gem promotions' lobby campaigns seen: a union (`mergePromosSeen`), so a campaign shown on one device never opens on another.
  * - Como jogar a Arena seen: either side's (`mergeGuideSeen`), so it opens by itself once per account.
  * - The Poké Realm's forms: per line, `incoming`'s pick over `base`'s (`mergeRealmForms`).
+ * - The Dojo's builds: per family, every build neither side deleted, the later save of each, one of two that plan the
+ *   same, and `incoming`'s pick (`mergeBuildSets`); `builds` is the picked ones again.
  */
 export const mergeSaves = (base: Save, incoming: Save): Save => {
   const ranks: Ranks = Object.fromEntries(UPGRADE_IDS.map((id) => [id, Math.max(base.ranks[id], incoming.ranks[id])])) as Record<UpgradeId, number>
   const spent = Math.max(base.spent, incoming.spent)
   const shop = mergeShop(base.shop, incoming.shop)
   const incubator = mergeIncubator(base.incubator, incoming.incubator)
+  const buildSets = mergeBuildSets(base.buildSets, incoming.buildSets)
   return {
     version: SAVE_VERSION,
     wallet: Math.max(0, Math.max(worth(base), worth(incoming)) - totalSpent(ranks) - shopInvested(shop.level) - slotsInvested(incubator.slots) - spent),
@@ -147,8 +151,8 @@ export const mergeSaves = (base: Save, incoming: Save): Save => {
     caps: mergeCaps(base.caps, incoming.caps),
     caravan: mergeCaravan(base.caravan, incoming.caravan),
     attempt: mergeAttempts(base.attempt, incoming.attempt),
-    // A build saved again on another device replaces this one's for its family.
-    builds: { ...base.builds, ...incoming.builds },
+    buildSets,
+    builds: legacyBuilds(buildSets),
     finds: mergeFinds(base.finds, incoming.finds),
     shinyFinds: mergeFinds(base.shinyFinds, incoming.shinyFinds),
     research: mergeResearch(base.research, incoming.research),
@@ -205,7 +209,7 @@ const clearsBehind = (have: Clears, need: Clears) => {
  * The collection a save only ever adds to: families hatched, the Pokédex,
  * medals, shiny starters, clears, the Mystery Gifts applied and what they
  * brought (titles, ribbons, companions), styles, TMs and evolution items
- * owned, Temporada 1's finds. Whether `save` lacks any of `stored`'s.
+ * owned, Temporada 1's finds, the Dojo's builds not deleted. Whether `save` lacks any of `stored`'s.
  */
 const collectionBehind = (save: Save, stored: Save) =>
   missingKey(save.hatched, stored.hatched) ||
@@ -221,7 +225,8 @@ const collectionBehind = (save: Save, stored: Save) =>
   missing(save.tms.owned, stored.tms.owned) ||
   missing(save.evo, stored.evo) ||
   missing(save.finds, stored.finds) ||
-  missing(save.shinyFinds, stored.shinyFinds)
+  missing(save.shinyFinds, stored.shinyFinds) ||
+  buildsBehind(save.buildSets, stored.buildSets)
 
 /**
  * A save behind `stored` on what only ever goes up: its lifetime runs, a
