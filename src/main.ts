@@ -30,7 +30,7 @@ import { partnerOf } from './data/domains'
 import { captureOutcome, setCaptureOutcome } from './render/capture'
 import { captureByGift, captureOutcome as savedCapture, isCaptured, legendWantIn } from './game/capture'
 import { hideoutCleared, holdsPass, usePass } from './game/hideoutPass'
-import { bankRoamer, wildOf } from './game/questSave'
+import { bankRoamer, bankShinyRoamer, wildOf } from './game/questSave'
 import { createQuests } from './game/quests'
 import { questNews } from './ui/quests'
 import { rushEnd, rushRingLine } from './ui/rush'
@@ -3024,6 +3024,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return bankCapture(e.legend, e.shiny, g.endless !== null)
     case 'roam':
       if (e.moment === 'fled' || e.moment === 'caught') bankRoamerHp(g)
+      // A roamer that showed up shiny comes back shiny until it's caught (`shinyRoamers`, WAV-301).
+      if (g.coop === null && ((e.moment === 'sighted' && g.quests.roam?.shiny) || e.moment === 'caught'))
+        updateSave((s) => ({ ...s, shinyRoamers: bankShinyRoamer(s.shinyRoamers, e.legend, e.moment === 'sighted') }))
       // A lake legend back for its shiny may come shiny (a Force's entrance says so on its title card).
       if (e.moment === 'sighted' && g.quests.roam?.shiny && !isForceLegend(e.legend)) news(rich(t().toast.shiny(ENEMIES[e.legend].name)), 3600, 'roamShiny')
       return showQuest(e)
@@ -6281,7 +6284,7 @@ if (import.meta.env.DEV) {
     ps: {
       run: () => run,
       startRun,
-      // The open map's roamers (`game/questSave.ts`): what the next run brings along (`wildOf`); `ps.wild('azelf')` deals the next unranked run a seed whose draw brings that roamer (`'shiny'`: a caught lake legend back shiny).
+      // The open map's roamers (`game/questSave.ts`): what the next run brings along (`wildOf`); `ps.wild('azelf')` deals the next unranked run a seed whose draw brings that roamer (`'shiny'`: a caught lake legend back shiny, or one the save keeps shiny, `shinyRoamers`).
       wild: (legend?: string, shiny?: 'shiny') => {
         const wild = wildOf(loadSave())
         if (legend === undefined) return wild
