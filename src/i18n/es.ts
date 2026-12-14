@@ -5229,6 +5229,42 @@ export const es: Messages = {
         '+10 de daño',
       ],
     },
+    shadowBall: {
+      description: 'Una bola de sombra lenta persigue al enemigo más cercano y atraviesa a 2 enemigos. Puede marcarlos: los enemigos marcados reciben más daño de todos los golpes.',
+      upgrades: [
+        '+4 de daño',
+        'Atraviesa +1 enemigo',
+        { fork: [{ name: 'Sombra doble', desc: '+1 bola; se parten al golpear' }, { name: 'Pesadilla', desc: '+20% de probabilidad de marcar; pega más a quien tiene un estado' }] },
+        'Recarga 0.15s más rápida',
+        '+5 de daño',
+        { fork: [{ name: 'Eco sombrío', desc: '+1 bola y +20% de área; lanza otra vez enseguida (50%)' }, { name: 'Cacería', desc: '+6 de daño; más fuerte contra élites y jefes' }] },
+        '+6 de daño y atraviesa +1 enemigo',
+      ],
+    },
+    energyBall: {
+      description: 'Una bola de luz verde vuela hacia el enemigo más cercano y estalla en el primero que golpea, hiriendo también a los que están alrededor.',
+      upgrades: [
+        '+4 de daño',
+        '+20% de área',
+        { fork: [{ name: 'Rebote', desc: '+1 bola; rebotan' }, { name: 'Fotosíntesis', desc: '+3 de daño; te cura con parte del daño' }] },
+        'Recarga 0.12s más rápida',
+        '+5 de daño',
+        { fork: [{ name: 'Florecer', desc: '+30% de área; los que caen explotan' }, { name: 'Bola guiada', desc: '+1 bola y +2 de daño; persiguen al enemigo' }] },
+        '+6 de daño y +15% de área',
+      ],
+    },
+    clearSmog: {
+      description: 'Una nube de humo tóxico se posa sobre el grupo de enemigos más grande a tu alcance y se queda 3s, hiriendo a quien está dentro. Puede envenenar. El veneno se acumula.',
+      upgrades: [
+        '+2 de daño',
+        'La nube dura +0.8s',
+        { fork: [{ name: 'Humo denso', desc: '+1 nube; suelta otra enseguida (50%)' }, { name: 'Remolino', desc: '+20% de área; atrae a los enemigos' }] },
+        'Recarga 0.3s más rápida',
+        '+2 de daño y veneno más fuerte',
+        { fork: [{ name: 'Corrosión', desc: '+2 de daño; pega más a quien tiene un estado' }, { name: 'Nube tóxica', desc: '+1 nube y dura +0.5s; los que caen explotan' }] },
+        '+3 de daño y +20% de área',
+      ],
+    },
     ragingFury: {
       description: 'Avanzas con furia envuelto en llamas: el manto quema a quien lo toca mientras caminas, tu rastro se vuelve un camino en brasas y, cada pocos pasos, la furia estalla en una nova de fuego. Quieto, solo humea. Puede quemar.',
       upgrades: [

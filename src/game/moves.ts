@@ -37,6 +37,7 @@ import { WINTER_KIT_D_MOVES } from './winterKitDMoves'
 import { TM_MOVES } from './tmMoves'
 import { SHOP_TM_MOVES } from './shopTmMoves'
 import { SHOP_TM_MOVES_2 } from './shopTmMoves2'
+import { SHOP_TM_MOVES_3 } from './shopTmMoves3'
 import { VERB_EVOLVED_MOVES } from './verbEvolutions'
 import { EGG_MOVES_2 } from './eggMoves2'
 import { DUO_MOVES } from './duoMoves'
@@ -2377,8 +2378,8 @@ export const MOVES = {
 export type MoveId = keyof typeof MOVES
 
 /**
- * Every table `MOVES` is assembled from (and `SHOP_TM_MOVES_2`, which
- * `SHOP_TM_MOVES` spreads), by name. A spread lets a later table, or a move
+ * Every table `MOVES` is assembled from (and `SHOP_TM_MOVES_2` and
+ * `SHOP_TM_MOVES_3`, which `SHOP_TM_MOVES` spreads), by name. A spread lets a later table, or a move
  * written in `MOVES` itself, silently take over an id: `moveTables.test.ts`
  * holds that each id here is the move `MOVES` keeps. A new table goes here too.
  */
@@ -2388,6 +2389,7 @@ export const MOVE_TABLES: Readonly<Record<string, Readonly<Record<string, MoveDe
   TM_MOVES,
   SHOP_TM_MOVES,
   SHOP_TM_MOVES_2,
+  SHOP_TM_MOVES_3,
   VERB_EVOLVED_MOVES,
   EGG_MOVES_2,
   DUO_MOVES,

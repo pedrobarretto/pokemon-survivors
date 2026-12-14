@@ -5629,6 +5629,42 @@ export const pt = {
         '+10 de dano',
       ],
     },
+    shadowBall: {
+      description: 'Uma bola de sombra lenta persegue o inimigo mais próximo e atravessa 2 inimigos. Pode marcá-los: inimigos marcados recebem mais dano de todos os golpes.',
+      upgrades: [
+        '+4 de dano',
+        'Atravessa +1 inimigo',
+        { fork: [{ name: 'Sombra dupla', desc: '+1 bola; racham ao acertar' }, { name: 'Pesadelo', desc: '+20% de chance de marcar; bate mais em quem tem condição' }] },
+        'Recarga 0.15s mais rápida',
+        '+5 de dano',
+        { fork: [{ name: 'Eco sombrio', desc: '+1 bola e +20% de área; joga de novo logo após (50%)' }, { name: 'Caçada', desc: '+6 de dano; mais forte em elites e chefes' }] },
+        '+6 de dano e atravessa +1 inimigo',
+      ],
+    },
+    energyBall: {
+      description: 'Uma bola de luz verde voa até o inimigo mais próximo e explode no primeiro que acerta, ferindo também quem está em volta.',
+      upgrades: [
+        '+4 de dano',
+        '+20% de área',
+        { fork: [{ name: 'Ricochete', desc: '+1 bola; ricocheteiam' }, { name: 'Fotossíntese', desc: '+3 de dano; cura com parte do dano' }] },
+        'Recarga 0.12s mais rápida',
+        '+5 de dano',
+        { fork: [{ name: 'Florescer', desc: '+30% de área; quem cai explode' }, { name: 'Bola guiada', desc: '+1 bola e +2 de dano; perseguem o alvo' }] },
+        '+6 de dano e +15% de área',
+      ],
+    },
+    clearSmog: {
+      description: 'Uma nuvem de fumaça tóxica pousa no maior grupo de inimigos ao seu alcance e fica 3s no lugar, ferindo quem está dentro. Pode envenenar. O veneno acumula.',
+      upgrades: [
+        '+2 de dano',
+        'A nuvem dura +0.8s',
+        { fork: [{ name: 'Fumaça densa', desc: '+1 nuvem; solta de novo logo após (50%)' }, { name: 'Redemoinho', desc: '+20% de área; puxa os inimigos' }] },
+        'Recarga 0.3s mais rápida',
+        '+2 de dano e veneno mais forte',
+        { fork: [{ name: 'Corrosão', desc: '+2 de dano; bate mais em quem tem condição' }, { name: 'Nuvem tóxica', desc: '+1 nuvem e dura +0.5s; quem cai explode' }] },
+        '+3 de dano e +20% de área',
+      ],
+    },
     ragingFury: {
       description: 'Você avança em fúria, envolto em chamas: o manto queima quem encosta enquanto você anda, o rastro vira uma estrada em brasa e, a cada poucos passos, a fúria explode numa nova de fogo. Parado, só fumega. Pode queimar.',
       upgrades: [
