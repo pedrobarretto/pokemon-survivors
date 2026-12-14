@@ -21,7 +21,7 @@ import { NO_SHOP, parseShop, type ShopSave } from './shop'
 import { learnTms, NO_TMS, parseTms, type TmCase } from './tmShelf'
 import { parseCaps, parseEvoItems, type Caps } from './evoItems'
 import { parseCaravan, type CaravanSave } from './caravan'
-import { parseBuilds, type Builds } from './builds'
+import { fromLegacy, legacyBuilds, parseBuilds, parseBuildSets, type Builds, type BuildSets } from './builds'
 import type { FindId } from '../data/seasonOneUnlocks'
 import { NO_RESEARCH, parseFinds, parseResearch, recordResearch, type ResearchSave } from './seasonOneUnlocks'
 import { NO_PATHS, parsePaths, recordCosmog, type PathsSave } from './legendPaths'
@@ -200,7 +200,12 @@ export type Save = {
   caravan: CaravanSave
   /** The last official Desafio do dia attempt finished (`game/attempt.ts`): synced, so every device of the account shows practice after it. */
   attempt: Attempt | null
-  /** Builds planned at the Dojo (`game/builds.ts`), one per family: the level-up screen marks the cards that follow one. */
+  /**
+   * Builds planned at the Dojo (`game/builds.ts`), up to `BUILDS.cap` per family, one of them picked:
+   * the level-up screen marks the cards that follow it.
+   */
+  buildSets: BuildSets
+  /** Each family's picked build in the shape games from before several builds read (`legacyBuilds`): always derived from `buildSets`. */
   builds: Builds
   /** Temporada 1's map encounters ever made (`game/seasonOneFinds.ts`): each brings its family as a gift. */
   finds: readonly FindId[]
@@ -277,6 +282,7 @@ export const EMPTY_SAVE: Save = {
   // Spelled out (not `NO_CARAVAN`): `game/caravan.ts` reaches this module back through the save's helpers.
   caravan: { week: '', bought: [], haggled: false },
   attempt: null,
+  buildSets: {},
   builds: {},
   finds: [],
   shinyFinds: [],
@@ -326,6 +332,8 @@ export const parseSaveData = (json: unknown): Save => {
   const dex = parseDex(data.dex)
   const legends = parseCaptures(data.legends)
   const incubator = parseIncubator(data.incubator)
+  // A save from before several builds per family brings its one build each.
+  const buildSets = data.buildSets === undefined ? fromLegacy(parseBuilds(data.builds)) : parseBuildSets(data.buildSets)
   return {
     version: SAVE_VERSION,
     wallet: wholeNumber(data.wallet),
@@ -368,7 +376,8 @@ export const parseSaveData = (json: unknown): Save => {
     caps: parseCaps(data.caps),
     caravan: parseCaravan(data.caravan),
     attempt: parseAttempt(data.attempt),
-    builds: parseBuilds(data.builds),
+    buildSets,
+    builds: legacyBuilds(buildSets),
     finds: parseFinds(data.finds),
     shinyFinds: parseFinds(data.shinyFinds),
     research: parseResearch(data.research),
