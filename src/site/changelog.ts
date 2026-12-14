@@ -251,6 +251,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Lopunny aprende High Jump Kick', en: 'Lopunny learns High Jump Kick', es: 'Lopunny aprende High Jump Kick', fr: 'Lopunny apprend High Jump Kick', zh: 'Lopunny 學會 High Jump Kick' },
+        notes: [
+          {
+            pt: 'A Mega Lopunny dá +30% de dano aos golpes Lutadores, mas a linha da Buneary não tinha nenhum. Agora a Lopunny pode aprender High Jump Kick, que salta até o inimigo mais próximo e cai num chute, e o bônus da Mega vale para ele. Na Lopunny, um chute que não acerta ninguém não vira queda. Obrigado pelo pedido!',
+            en: 'Mega Lopunny gives Fighting moves +30% damage, but Buneary’s line had none. Lopunny can now learn High Jump Kick, which leaps onto the nearest foe and lands in a kick, and the Mega’s bonus applies to it. On Lopunny, a kick that lands on nothing doesn’t crash. Thanks for the request!',
+            es: 'La Mega Lopunny da +30% de daño a los movimientos de tipo Lucha, pero la línea de Buneary no tenía ninguno. Ahora Lopunny puede aprender High Jump Kick, que salta hacia el enemigo más cercano y cae con una patada, y el bonus de la Mega se aplica a él. En Lopunny, una patada que no le da a nadie no se estrella. ¡Gracias por el pedido!',
+            fr: 'Mega Lopunny donne +30% de dégâts aux capacités de type Combat, mais la lignée de Buneary n’en avait aucune. Lopunny peut maintenant apprendre High Jump Kick, qui bondit sur l’ennemi le plus proche et retombe en coup de pied, et le bonus de la Méga s’y applique. Chez Lopunny, un coup de pied qui ne touche personne ne s’écrase pas. Merci pour la demande !',
+            zh: 'Mega Lopunny 讓格鬥屬性招式的傷害提高30%，但 Buneary 一族原本沒有任何格鬥招式。現在 Lopunny 可以學會 High Jump Kick：跳向最近的敵人並以飛踢落下，Mega 的加成也適用於這一招。Lopunny 踢空時不會摔落。感謝玩家的提議！',
+          },
+        ],
+      },
     ],
   },
   {
