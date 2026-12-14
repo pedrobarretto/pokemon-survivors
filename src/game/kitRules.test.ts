@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  bonusMult, COOLDOWN_SOFT, softCooldown, BURROW_SHARE, burrowTime, DRAIN, drainAmount, drainCap, drainLabel, drainRefill, executes, GUARD_UPTIME, guardSpan, learnable, LOW_HP, nearestFoes, nextStacks, scaleBy, WARD_GAP, wardOpens, type StackRule,
+  bonusMult, COOLDOWN_SOFT, softCooldown, BURROW_SHARE, burrowTime, DRAIN, drainAmount, drainCap, drainLabel, drainRefill, executes, GUARD_UPTIME, guardSpan, guardWard, learnable, LOW_HP, nearestFoes, nextStacks, scaleBy, WARD_GAP, wardOpens, type StackRule,
 } from './kitRules'
 import { HEX_BONUS } from './moveRules'
-import { MOVES, moveStats, type MoveId } from './moves'
+import { MOVE_IDS, MOVES, moveStats, type MoveDef, type MoveId } from './moves'
 import { BASE_STATS } from './stats'
 import { applyStatus, breakOnHit, createStatus, FREEZE_SHATTER, hitTakenMult, statusAttack, statusPace } from './status'
 import { createTraitState } from './traits'
@@ -223,5 +223,24 @@ describe('guardSpan', () => {
     }
     // A short window is left as it is.
     expect(guardSpan(1, 12)).toBe(1)
+  })
+
+  it("never wastes a guard move's own duration steps: each lengthens the guard and no level shortens it", () => {
+    const guards = MOVE_IDS.filter((id) => (MOVES[id] as MoveDef).ward === guardWard)
+    expect(guards).toEqual(expect.arrayContaining(['protect', 'needleArm', 'magicCoat', 'ironDefense', 'ironHead', 'obstruct']))
+    for (const id of guards) {
+      const def: MoveDef = MOVES[id]
+      // Every pick at the Lv 4 and Lv 7 forks (step indexes 2 and 5).
+      for (const path of [0, 1 << 2, 1 << 5, (1 << 2) | (1 << 5)]) {
+        let before = moveStats(id, 1, BASE_STATS, path)
+        expect([id, path, guardWard(before)]).toEqual([id, path, before.duration])
+        for (let level = 2; level <= def.upgrades.length + 1; level++) {
+          const now = moveStats(id, level, BASE_STATS, path)
+          expect([id, path, level, guardWard(now)]).toEqual([id, path, level, now.duration])
+          expect([id, path, level, guardWard(now) >= guardWard(before)]).toEqual([id, path, level, true])
+          before = now
+        }
+      }
+    }
   })
 })

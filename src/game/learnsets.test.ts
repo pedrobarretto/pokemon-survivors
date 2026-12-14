@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createRng } from '../engine/rng'
 import { BRANCHES, branchesOf, type BranchId } from '../data/branches'
 import { EVOLUTIONS } from '../data/evolutions'
+import { MEGAS } from '../data/megas'
 import { PLAYABLE, PLAYABLE_IDS, type PlayableId } from '../data/hatchlings'
 import type { PlayableDef } from '../data/starters'
 import type { PokeType } from '../data/types'
@@ -207,5 +208,13 @@ describe('level-up offers by stage', () => {
     for (let seed = 1; seed < 20; seed++)
       for (const o of draftOffers({ starter: 'bulbasaur', moves: [{ id: 'leechSeed', level: 1, cooldown: 0 }], items: [] }, createRng(seed)))
         expect(o.kind === 'move' && first.includes(o.id)).toBe(true)
+  })
+})
+
+describe('Mega Lopunny', () => {
+  it('has a Fighting move to spend its Fighting boost on, from Lopunny on', () => {
+    expect(MEGAS.lopunny.stats.typeDamage.fighting).toBeGreaterThan(0)
+    const fighting = (stage: number) => runLearnset('buneary', null, stage).filter((m) => MOVES[m].type === 'fighting')
+    expect(fighting(1)).toContain('highJumpKick')
   })
 })

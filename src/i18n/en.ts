@@ -3548,7 +3548,7 @@ export const en: Messages = {
       ],
     },
     needleArm: {
-      description: 'Your quills bristle: needles fly every way, and for 1.5s (at most half the cooldown) any foe that touches you deals no damage and gets hurt and thrown back instead.',
+      description: 'Your quills bristle: needles fly every way, and for 1.5s (at most 60% of the cooldown) any foe that touches you deals no damage and gets hurt and thrown back instead.',
       upgrades: [
         '+3 damage',
         '+2 needles',
@@ -3656,7 +3656,7 @@ export const en: Messages = {
       ],
     },
     waterGun: {
-      description: 'A water jet that pierces foes in the direction you move.',
+      description: 'A water jet aimed at the nearest foe that pierces whatever is in its way.',
       upgrades: [
         '+1 jet',
         '+3 damage',
@@ -4502,7 +4502,7 @@ export const en: Messages = {
       ],
     },
     hydroPump: {
-      description: 'Twin high-pressure water jets the way you walk: they cut through everything and end in a splash that sends foes flying.',
+      description: 'Twin high-pressure water jets at the nearest foe: they cut through everything and end in a splash that sends foes flying.',
       upgrades: [
         '+8 damage',
         'Thicker, longer jets',
@@ -5060,13 +5060,13 @@ export const en: Messages = {
       ],
     },
     ironHead: {
-      description: 'Your body turns to iron for 2.5s: +2 defense, foes that touch you take damage and may flinch, and the first hit you take is blocked and comes back as steel shards.',
+      description: 'Your body turns to iron for 1.5s: +2 defense, foes that touch you take damage and may flinch, and the first hit you take is blocked and comes back as steel shards.',
       upgrades: [
         '+6 damage',
-        'Lasts +0.5s',
+        'Lasts +0.2s',
         { fork: [{ name: 'Shrapnel', desc: '+4 shards; foes felled by the iron burst' }, { name: 'Steel reflex', desc: 'Cooldown −0.8s and hardens again; -4 damage' }] },
         '+8 damage',
-        'Lasts +0.5s',
+        'Lasts +0.2s',
         { fork: [{ name: 'Hard head', desc: '+8 damage; the impact jumps to 2 neighbors' }, { name: 'Intimidate', desc: '+25% flinch chance; leaves a steel trail' }] },
         '+10 damage and cooldown 0.5s faster',
       ],
@@ -5108,7 +5108,7 @@ export const en: Messages = {
       ],
     },
     protect: {
-      description: 'Every 12s a bubble shields you for 1s: no hit gets through, and whatever touches it gets shoved away. It lasts at most half the cooldown, so Light Clay and Quick Claw never chain one bubble into the next.',
+      description: 'Every 12s a bubble shields you for 1s: no hit gets through, and whatever touches it gets shoved away. It lasts at most 60% of the cooldown, so Light Clay and Quick Claw never chain one bubble into the next.',
       upgrades: [
         'Lasts +0.2s',
         'Cooldown 1s faster',
@@ -5225,6 +5225,42 @@ export const en: Messages = {
         'Cooldown 0.7s faster',
         { fork: [{ name: 'Aerial Ace', desc: '+10 damage and +15% area; stronger on elites and bosses' }, { name: 'Swoop', desc: 'Cooldown 1s faster; the impact jumps to neighbors' }] },
         '+10 damage',
+      ],
+    },
+    shadowBall: {
+      description: 'A slow ball of shadow homes in on the nearest foe and goes through 2 foes. May mark them: marked foes take more damage from every hit.',
+      upgrades: [
+        '+4 damage',
+        'Pierces +1 foe',
+        { fork: [{ name: 'Twin Shade', desc: '+1 ball; they split on hit' }, { name: 'Bad Dream', desc: '+20% mark chance; hits afflicted foes harder' }] },
+        '0.15s faster cooldown',
+        '+5 damage',
+        { fork: [{ name: 'Dark Echo', desc: '+1 ball and +20% area; throws again right after (50%)' }, { name: 'Hunt', desc: '+6 damage; stronger on elites and bosses' }] },
+        '+6 damage and pierces +1 foe',
+      ],
+    },
+    energyBall: {
+      description: 'A ball of green light flies at the nearest foe and bursts on the first one it hits, hurting the foes around it too.',
+      upgrades: [
+        '+4 damage',
+        '+20% area',
+        { fork: [{ name: 'Ricochet', desc: '+1 ball; they bounce' }, { name: 'Photosynthesis', desc: '+3 damage; heals you for part of its damage' }] },
+        '0.12s faster cooldown',
+        '+5 damage',
+        { fork: [{ name: 'Bloom', desc: '+30% area; fainted foes burst' }, { name: 'Guided Ball', desc: '+1 ball and +2 damage; they home in on foes' }] },
+        '+6 damage and +15% area',
+      ],
+    },
+    clearSmog: {
+      description: 'A cloud of toxic smog settles on the biggest crowd of foes in reach and lingers for 3s, hurting whoever is inside. May poison. Poison stacks.',
+      upgrades: [
+        '+2 damage',
+        'The cloud lasts +0.8s',
+        { fork: [{ name: 'Thick Smog', desc: '+1 cloud; puffs again right after (50%)' }, { name: 'Swirl', desc: '+20% area; pulls foes in' }] },
+        '0.3s faster cooldown',
+        '+2 damage and stronger poison',
+        { fork: [{ name: 'Corrosion', desc: '+2 damage; hits afflicted foes harder' }, { name: 'Toxic Cloud', desc: '+1 cloud and lasts +0.5s; fainted foes burst' }] },
+        '+3 damage and +20% area',
       ],
     },
     ragingFury: {
@@ -5844,9 +5880,9 @@ export const en: Messages = {
 
   items: {
     muscleBand: '+10% damage to all moves.',
-    quickClaw: 'Moves cool down 8% faster. A protection (Protect, Needle Arm, Fly, Dig) lasts at most half its cooldown, so it can get shorter too.',
+    quickClaw: 'Moves cool down 8% faster. A protection (Protect, Needle Arm) lasts at most 60% of its cooldown, and Fly and Dig at most half, so it can get shorter too.',
     wideLens: '+10% move area.',
-    lightClay: 'Effects last 12% longer. A protection (Protect, Needle Arm, Fly, Dig) still lasts at most half its move’s cooldown.',
+    lightClay: 'Effects last 12% longer. A protection (Protect, Needle Arm) still lasts at most 60% of its move’s cooldown, and Fly and Dig at most half.',
     loadedDice: '+1 projectile for multi-hit moves.',
     leftovers: 'Restores 0.3 HP per second.',
     choiceScarf: '+8% movement speed.',

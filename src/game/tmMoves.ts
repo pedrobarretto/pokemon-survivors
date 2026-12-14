@@ -507,15 +507,15 @@ export const TM_MOVES = {
   ironHead: {
     name: 'Iron Head',
     type: 'steel',
-    base: stats({ damage: 26, cooldown: 4.5, amount: 8, speed: 210, duration: 2.5, knockback: 150 }),
+    base: stats({ damage: 26, cooldown: 4.5, amount: 8, speed: 210, duration: 1.5, knockback: 150 }),
     status: { kind: 'sleep', chance: 0.3, duration: 0.5, power: 0 },
     // The shards fly from `onGuard`, outside the cast: the forks' mods ride on the iron body (and Echo hardens it again).
     upgrades: [
       { damage: 6 },
-      { duration: 0.5 },
+      { duration: 0.2 },
       { fork: [{ stats: { amount: 4 }, mods: ['burstOnKill'] }, { stats: { cooldown: -0.8, damage: -4 }, mods: ['echo'] }] },
       { damage: 8 },
-      { duration: 0.5 },
+      { duration: 0.2 },
       { fork: [{ stats: { damage: 8, area: 0.2 }, mods: ['arc'] }, { stats: { statusChance: 0.25, amount: 2 }, mods: ['trail'] }] },
       { damage: 10, cooldown: -0.5 },
     ],
