@@ -263,6 +263,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Várias builds no Dojo', en: 'Several builds at the Dojo', es: 'Varias builds en el Dojo', fr: 'Plusieurs builds au Dojo', zh: '道場可存多個配置' },
+        notes: [
+          {
+            pt: 'O Dojo agora guarda até 5 builds por Pokémon, cada uma com o nome que você quiser (Ofensiva, Defensiva, Co-op…). Na nova aba Builds, carregue uma para comparar o dano nos alvos, escolha com ★ a que vale nas partidas, renomeie ou apague. A ★ BUILD nas cartas segue a escolhida. A build que você já tinha salva continua lá, como a escolhida.',
+            en: 'The Dojo now keeps up to 5 builds per Pokémon, each named as you like (Offense, Defense, Co-op…). In the new Builds tab, load one to compare its damage on the dummies, pick with ★ the one your runs follow, rename or delete them. The ★ BUILD tag on cards follows the one picked. The build you already had saved is still there, as the picked one.',
+            es: 'El Dojo ahora guarda hasta 5 builds por Pokémon, cada una con el nombre que quieras (Ofensiva, Defensiva, Co-op…). En la nueva pestaña Builds, carga una para comparar el daño en los blancos, elige con ★ la que vale en tus partidas, renómbralas o bórralas. La ★ BUILD de las cartas sigue la elegida. La build que ya tenías guardada sigue ahí, como la elegida.',
+            fr: 'Le Dojo garde maintenant jusqu’à 5 builds par Pokémon, chacun avec le nom que tu veux (Offensif, Défensif, Coop…). Dans le nouvel onglet Builds, charge-en un pour comparer ses dégâts sur les cibles, choisis avec ★ celui de tes parties, renomme-les ou efface-les. Le ★ BUILD sur les cartes suit celui choisi. Le build que tu avais déjà sauvegardé est toujours là, comme celui choisi.',
+            zh: '道場現在每隻寶可夢最多可存 5 個配置，名稱隨你取（進攻、防守、合作……）。在新的「配置」分頁中，可以載入一個配置在靶子上比較傷害，用 ★ 選出對局要用的那個，也能重新命名或刪除。卡片上的 ★ BUILD 會依照選中的配置。原本存好的配置仍然保留，並設為選中的那個。',
+          },
+        ],
+      },
     ],
   },
   {
