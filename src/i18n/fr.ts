@@ -2773,7 +2773,7 @@ export const fr: Messages = {
     insomnia: 'Vitesse +5 et régénère 0,3 PV/s.',
     innerFocus: 'Chaque K.O. avec l’attaque spéciale retire 0,25 s à sa recharge.',
     stanceChange: 'L’attaque spéciale alterne entre Shield Forme et Blade Forme.',
-    pressure: 'Les ennemis à moins de 64 px perdent 20% de leur vitesse.',
+    pressure: 'Les ennemis à moins de 72 px infligent 30% de dégâts en moins quand ils te touchent.',
     regenerator: 'Toutes les 8 s, soigne 5% des PV max.',
     drizzle: 'Appelle la pluie au début et dans chaque nouveau biome (hors des failles) : Eau ×1,5.',
     airLock: 'La météo ne renforce pas les ennemis et ne t’use pas, et les attaques du monde ne peuvent pas te toucher.',

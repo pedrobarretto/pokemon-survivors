@@ -3136,7 +3136,7 @@ export const pt = {
     insomnia: 'Velocidade +5 e regenera 0,3 HP/s.',
     innerFocus: 'Cada nocaute do especial adianta a recarga dele em 0,25\u00a0s.',
     stanceChange: 'O especial troca entre a Forma Escudo e a Forma Lâmina.',
-    pressure: 'Inimigos a até 64 px perdem 20% da velocidade.',
+    pressure: 'Inimigos a até 72 px causam 30% menos dano ao encostar em você.',
     regenerator: 'A cada 8 s, cura 5% do HP máximo.',
     drizzle: 'Chama a chuva ao começar e a cada bioma novo (fora das fendas): Água ×1,5.',
     airLock: 'O clima não fortalece os inimigos nem te desgasta, e os ataques do mundo não te atingem.',

@@ -2775,7 +2775,7 @@ export const en: Messages = {
     insomnia: 'Speed +5 and 0.3 HP/s regen.',
     innerFocus: 'Each knockout by the special cuts 0.25\u00a0s off its cooldown.',
     stanceChange: 'The special swaps between Shield Forme and Blade Forme.',
-    pressure: 'Foes within 64 px lose 20% of their speed.',
+    pressure: 'Foes within 72 px deal 30% less damage when they touch you.',
     regenerator: 'Every 8 s, heals 5% of max HP.',
     drizzle: 'Calls rain at the start and in every new biome (outside rifts): Water ×1.5.',
     airLock: 'The weather neither boosts foes nor wears you down, and the world’s attacks can’t hit you.',

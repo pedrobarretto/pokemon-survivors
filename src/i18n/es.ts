@@ -2777,7 +2777,7 @@ export const es: Messages = {
     insomnia: 'Velocidad +5 y regeneras 0,3 HP/s.',
     innerFocus: 'Cada derrota del especial adelanta su recarga 0,25\u00a0s.',
     stanceChange: 'El especial cambia entre la Forma Escudo y la Forma Filo.',
-    pressure: 'Los enemigos a menos de 64 px pierden 20% de velocidad.',
+    pressure: 'Los enemigos a menos de 72 px hacen 30% menos daño al tocarte.',
     regenerator: 'Cada 8 s, cura el 5% del HP máximo.',
     drizzle: 'Llama a la lluvia al empezar y en cada bioma nuevo (fuera de las grietas): Agua ×1,5.',
     airLock: 'El clima no potencia a los enemigos ni te desgasta, y los ataques del mundo no te alcanzan.',

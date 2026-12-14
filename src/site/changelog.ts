@@ -228,6 +228,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Pressure e Unnerve', en: 'Pressure and Unnerve', es: 'Pressure y Unnerve', fr: 'Pressure et Unnerve', zh: 'Pressure 與 Unnerve' },
+        notes: [
+          {
+            pt: 'As duas habilidades deixavam os inimigos próximos mais lentos, e no Rookidee a Pressure (a oculta) era só uma Unnerve mais fraca. Agora a Pressure tem um efeito só dela: inimigos a até 72 px causam 30% menos dano ao encostar em você, como a pressão que gasta o PP dos golpes nos jogos. A Unnerve continua como era (25% de velocidade a menos até 70 px). Isso vale para todo Pokémon com Pressure, inclusive os lendários que a têm como inata. Obrigado pela sugestão no Discord!',
+            en: 'Both abilities slowed the foes nearby, and on Rookidee Pressure (the Hidden one) was just a weaker Unnerve. Pressure now has an effect of its own: foes within 72 px deal 30% less damage when they touch you, like the pressure that drains moves’ PP in the games. Unnerve stays as it was (25% less speed within 70 px). This holds for every Pokémon with Pressure, the legends that have it as their innate included. Thanks for the suggestion on Discord!',
+            es: 'Las dos habilidades volvían más lentos a los enemigos cercanos, y en Rookidee la Pressure (la oculta) era solo una Unnerve más débil. Ahora la Pressure tiene un efecto propio: los enemigos a menos de 72 px hacen 30% menos daño al tocarte, como la presión que gasta los PP de los movimientos en los juegos. La Unnerve sigue como era (25% menos de velocidad a menos de 70 px). Vale para todo Pokémon con Pressure, incluidos los legendarios que la tienen como innata. ¡Gracias por la sugerencia en Discord!',
+            fr: 'Les deux talents ralentissaient les ennemis proches, et chez Rookidee, Pressure (le talent caché) n’était qu’un Unnerve plus faible. Pressure a maintenant un effet à lui : les ennemis à moins de 72 px infligent 30% de dégâts en moins quand ils te touchent, comme la pression qui use les PP des capacités dans les jeux. Unnerve ne change pas (25% de vitesse en moins à moins de 70 px). C’est valable pour tout Pokémon avec Pressure, y compris les légendaires qui l’ont en inné. Merci pour la suggestion sur Discord !',
+            zh: '這兩個特性原本都會讓附近的敵人變慢，在 Rookidee 身上，隱藏特性 Pressure 只是較弱的 Unnerve。現在 Pressure 有了自己的效果：72 px 內的敵人碰到你時造成的傷害降低30%，就像原作中消耗招式 PP 的壓迫感。Unnerve 維持原樣（70 px 內速度降低25%）。所有擁有 Pressure 的寶可夢都適用，包括以它為固有特性的傳說寶可夢。感謝在 Discord 提出建議！',
+          },
+        ],
+      },
+      {
         title: { pt: 'Lendários errantes', en: 'Roaming legendaries', es: 'Legendarios errantes', fr: 'Légendaires errants', zh: '遊蕩的傳說寶可夢' },
         notes: [
           {
