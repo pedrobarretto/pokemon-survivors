@@ -2773,7 +2773,7 @@ export const zh: Messages = {
     insomnia: '速度+5、每秒回復0.3 HP。',
     innerFocus: '必殺技每擊倒一個敵人，其冷卻縮短0.25秒。',
     stanceChange: '必殺技會在 Shield Forme 與 Blade Forme 之間切換。',
-    pressure: '64 px 內的敵人速度降低20%。',
+    pressure: '72 px 內的敵人碰到你時造成的傷害降低30%。',
     regenerator: '每8秒回復最大HP的5%。',
     drizzle: '開局時及每進入新區域時（裂縫外）召喚下雨：水屬性×1.5。',
     airLock: '天氣既不會強化敵人也不會削弱你，且世界的攻擊打不到你。',
