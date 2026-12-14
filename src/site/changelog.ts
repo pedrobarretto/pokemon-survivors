@@ -126,6 +126,47 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-21',
+    title: { pt: 'Ovos sem shiny repetido', en: 'No repeat shinies from eggs', es: 'Huevos sin shiny repetido', fr: 'Plus de chromatique en double dans les œufs', zh: '蛋不再孵出重複的異色' },
+    highlights: [
+      {
+        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
+        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg.',
+        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo.',
+        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore.',
+        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。',
+      },
+      {
+        pt: 'A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai.',
+        en: 'The chance of an egg hatching shiny is the same: only which Pokémon comes out changes.',
+        es: 'La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale.',
+        fr: 'La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change.',
+        zh: '蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。',
+      },
+      {
+        pt: 'Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
+        en: 'Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
+        es: '¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
+        fr: 'Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
+        zh: '已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Ovos', en: 'Eggs', es: 'Huevos', fr: 'Œufs', zh: '蛋' },
+        notes: [
+          {
+            pt: 'Um ovo que choca shiny não repete mais um shiny que você já tem: ele sorteia entre os Pokémon daquele ovo cujo shiny ainda falta na sua coleção, com as mesmas chances de antes entre eles (os que você nunca chocou continuam mais prováveis). Se você tem todos, nada muda: sai qualquer um, e o repetido vale o ₽ do ovo. O Ovo de Natal fica como está até o fim do evento.',
+            en: 'An egg that hatches a shiny no longer repeats one you already have: it draws among that egg’s Pokémon whose shiny your collection still lacks, at the same odds among them as before (the ones you never hatched stay likelier). If you have them all, nothing changes: any of them can come out, and a repeat is worth the egg’s ₽. The Christmas Egg stays as it is until the event ends.',
+            es: 'Un huevo que sale shiny ya no repite un shiny que ya tienes: sortea entre los Pokémon de ese huevo cuyo shiny todavía le falta a tu colección, con las mismas probabilidades de antes entre ellos (los que nunca eclosionaste siguen siendo más probables). Si los tienes todos, nada cambia: sale cualquiera, y el repetido vale los ₽ del huevo. El Huevo de Navidad queda como está hasta el final del evento.',
+            fr: 'Un œuf qui éclot en chromatique ne répète plus un chromatique que tu as déjà : il tire parmi les Pokémon de cet œuf dont le chromatique manque encore à ta collection, avec les mêmes chances qu’avant entre eux (ceux que tu n’as jamais fait éclore restent plus probables). Si tu les as tous, rien ne change : n’importe lequel peut sortir, et le doublon vaut les ₽ de l’œuf. L’Œuf de Noël reste tel quel jusqu’à la fin de l’événement.',
+            zh: '孵出異色的蛋不會再重複你已經有的異色：它會從那顆蛋裡你還缺異色的寶可夢中抽選，彼此之間的機率和以前一樣（從沒孵過的依然比較容易出現）。如果你全都有了，就沒有任何改變：哪一隻都可能出現，重複的會換成那顆蛋的 ₽。聖誕蛋在活動結束前維持原樣。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     title: {
       pt: 'Natal: Kyurem e a Catedral de Gelo',

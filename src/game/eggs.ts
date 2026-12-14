@@ -267,6 +267,22 @@ export const hatchesShiny = (tier: EggTier) => {
   return rule.shiny === true
 }
 
+/**
+ * Eggs whose shiny hatch keeps drawing among all their families, a shiny one
+ * owned already included (paid out as a duplicate): the Ovo de Natal, left as
+ * it was while Natal 2026 is on (WAV-306).
+ */
+const ANY_SHINY: readonly EggTier[] = ['christmas']
+
+/**
+ * The families a shiny hatch of `tier` may still bring out of `pool`
+ * (`hatchPool`, its weights kept): the ones whose shiny this save doesn't
+ * own. Empty when it owns every one (or for `ANY_SHINY`): the hatch then
+ * keeps the family drawn, a duplicate as before.
+ */
+export const freshShinies = (tier: EggTier, pool: ReadonlyArray<readonly [HatchlingId, number]>, hatched: Hatched) =>
+  ANY_SHINY.includes(tier) ? [] : pool.filter(([id]) => hatched[id]?.shiny !== true)
+
 /** Each family's share of an egg of `tier` for this save (what the shop shows): the weights of `hatchPool`, summing to 1. */
 export const hatchOdds = (tier: EggTier, hatched: Hatched, pity: EggPity = {}, day?: DayKey) => {
   const pool = hatchPool(tier, hatched, pity, day)
@@ -277,7 +293,8 @@ export const hatchOdds = (tier: EggTier, hatched: Hatched, pity: EggPity = {}, d
 /**
  * Hatches the ready egg at `index`. A new family, or the shiny form of one
  * owned in normal colors, unlocks it; anything else is a duplicate worth its
- * tier's ₽. Either way the Pokédex catches what came out (`markHatch`), and
+ * tier's ₽. A shiny hatch brings a family whose shiny the save lacks while
+ * the egg holds one (`freshShinies`). Either way the Pokédex catches what came out (`markHatch`), and
  * the egg pity counts it (a shiny of an owned family isn't new). The slot it
  * frees takes the first egg waiting in line. `day` is the Brasília day it
  * hatches on, the shell's: a family not out yet can't come (`familiesOf`).
@@ -287,8 +304,14 @@ export const hatchEgg = (save: Save, index: number, rng: Rng, day?: DayKey): { s
   const egg = save.eggs[index]
   if (!egg || !isReady(egg)) return null
   const guaranteed = guaranteedNew(egg.tier, save.hatched, save.eggPity, day)
-  const id = weightedPick(rng, hatchPool(egg.tier, save.hatched, save.eggPity, day))
+  const pool = hatchPool(egg.tier, save.hatched, save.eggPity, day)
+  const drawn = weightedPick(rng, pool)
   const shiny = chance(rng, EGGS.shinyOdds) || hatchesShiny(egg.tier)
+  // A shiny never repeats one owned while the egg has another to give: the
+  // family is drawn again among those (`freshShinies`), at the same weights.
+  // The shiny roll and every other hatch draw what they drew before.
+  const fresh = shiny && save.hatched[drawn]?.shiny === true ? freshShinies(egg.tier, pool, save.hatched) : []
+  const id = fresh.length > 0 ? weightedPick(rng, fresh) : drawn
   const owned = save.hatched[id]
   const duplicate = owned !== undefined && (owned.shiny || !shiny)
   const refund = duplicate ? EGG_TIERS[egg.tier].refund : 0
