@@ -1416,6 +1416,10 @@ export const pt = {
     autoBerryForgotten: (level: number, count: number) => `Nv ${level}! Nada a escolher (o que você esqueceu não sobe mais): *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
     /** The same, with a slot still free and nothing new to fill it. */
     autoBerryNothingNew: (level: number, count: number) => `Nv ${level}! Nada novo para aprender: *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
+    /** Toast as the build gets maxed with an item whose maxed bonus comes on (`ItemDef.maxed`, the Lucky Egg's damage): its name and the bonus at its level. */
+    maxedItem: (name: string, pct: number) => `Tudo no máximo: o *${name}* agora também dá +${pct}% de dano!`,
+    /** Toast of an Exp. Share picked up on a maxed build: the X Attack's boost it gives too. */
+    maxedShare: (pct: number, seconds: number) => `Tudo no máximo: +${pct}% de dano por ${seconds}s!`,
     reroll: (n: number) => `Trocar (${n})`,
     skip: (n: number) => `Pular (${n})`,
     hintKeys: '↑ ↓ escolher · ENTER confirmar · 1-3 atalho',
@@ -2442,6 +2446,8 @@ export const pt = {
     started: (date: string) => `*Desafio de ${date}*`,
     startedOfficial: 'Tentativa oficial: boa sorte!',
     startedPractice: 'Treino: não entra no ranking do desafio.',
+    /** Giving up the official attempt after its first minute (the pause's quit asks first). */
+    quitOfficial: { title: 'Desistir da tentativa oficial?', note: 'Esta é sua tentativa oficial do Desafio de hoje. Desistindo agora, ela é gasta: as próximas partidas de hoje serão só treino.', yes: 'Desistir', no: 'Voltar' },
     /** The screen's two sides: the solo challenge and the Desafio co-op do dia (one seed and difficulty for every team). */
     tabs: { solo: 'Solo', coop: 'Co-op' },
     coopDay: (date: string) => `Desafio co-op de ${date}`,
@@ -3134,7 +3140,7 @@ export const pt = {
     insomnia: 'Velocidade +5 e regenera 0,3 HP/s.',
     innerFocus: 'Cada nocaute do especial adianta a recarga dele em 0,25\u00a0s.',
     stanceChange: 'O especial troca entre a Forma Escudo e a Forma Lâmina.',
-    pressure: 'Inimigos a até 64 px perdem 20% da velocidade.',
+    pressure: 'Inimigos a até 72 px causam 30% menos dano ao encostar em você.',
     regenerator: 'A cada 8 s, cura 5% do HP máximo.',
     drizzle: 'Chama a chuva ao começar e a cada bioma novo (fora das fendas): Água ×1,5.',
     airLock: 'O clima não fortalece os inimigos nem te desgasta, e os ataques do mundo não te atingem.',
@@ -6246,7 +6252,7 @@ export const pt = {
     loadedDice: '+1 projétil em golpes com múltiplos acertos.',
     leftovers: 'Recupera 0.3 HP por segundo.',
     choiceScarf: '+8% de velocidade de movimento.',
-    luckyEgg: '+10% de EXP recebida.',
+    luckyEgg: '+10% de EXP recebida. Com todos os golpes e itens no máximo, também +5% de dano.',
     dowsingMachine: 'Atrai Exp. Candies de mais longe.',
     kingsRock: '+6% de chance de causar status (queimar, envenenar, paralisar).',
     toxicOrb: 'Queimadura e veneno causam +20% de dano.',
@@ -6623,7 +6629,7 @@ export const pt = {
     title: 'Dojo',
     /** The partner select's button when picking who trains. */
     pickGo: 'Treinar',
-    tabs: { moves: 'Golpes', items: 'Itens', form: 'Forma', targets: 'Alvos' },
+    tabs: { moves: 'Golpes', items: 'Itens', form: 'Forma', targets: 'Alvos', builds: 'Builds' },
     dps: 'DPS',
     dpsHint: (s: number) => `dano por segundo nos últimos ${s} s`,
     average: 'Média',
@@ -6669,13 +6675,30 @@ export const pt = {
     boss: 'chefe',
     reset: 'Zerar',
     save: 'Salvar build',
-    clear: 'Apagar build',
+    clear: 'Apagar',
+    /** The delete button's second press. */
+    confirmClear: 'Apagar mesmo?',
+    saveNew: 'Salvar como nova',
+    load: 'Carregar',
+    /** A build's button that makes it the one runs follow, and its tag once it is. */
+    pick: 'Usar nas partidas',
+    pickedTag: '★ Nas partidas',
+    /** A build's name until the player gives it one. */
+    buildName: (n: number) => `Build ${n}`,
+    rename: 'Nome da build',
+    buildsCount: (n: number, max: number) => `${n}/${max} builds`,
+    noBuilds: 'Nenhuma build salva ainda. Monte uma nas outras abas e toque em *Salvar build*.',
+    buildsFull: (n: number) => `Limite de ${n} builds: apague uma para salvar outra.`,
+    buildsNote: 'A build com ★ é a das partidas: as cartas dela ganham ★ BUILD. *Carregar* traz uma build para testar aqui, e *Salvar build* grava por cima da que está carregada.',
     leave: 'Sair',
     hide: 'Esconder',
     show: 'Mostrar',
-    saved: (name: string) => `Build de *${name}* salva! Nas partidas, as cartas dela ganham ★ BUILD.`,
-    loaded: (name: string) => `A build salva de *${name}* já está equipada.`,
-    cleared: (name: string) => `Build de *${name}* apagada.`,
+    saved: (build: string, name: string, picked: boolean) =>
+      picked ? `*${build}* de *${name}* salva! Nas partidas, as cartas dela ganham ★ BUILD.` : `*${build}* de *${name}* salva. Toque em ★ na aba Builds para usá-la nas partidas.`,
+    loaded: (build: string, name: string) => `A build das partidas de *${name}*, *${build}*, já está equipada.`,
+    loadedOne: (build: string) => `*${build}* carregada.`,
+    picked: (build: string, name: string) => `Nas partidas, *${name}* agora segue *${build}*.`,
+    cleared: (build: string) => `*${build}* apagada.`,
     /** The tag on a level-up card that follows the build (keep it short). */
     buildTag: 'BUILD',
     buildHint: 'Faz parte da build que você montou no Dojo',

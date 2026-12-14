@@ -94,6 +94,19 @@
   color: var(--dk-ink-3, #707088);
 }
 
+.duo-pair-meta {
+  flex-wrap: wrap;
+}
+
+/* Whether the duo this pair makes heals on hit: the move card's heal green, or muted. */
+.duo-pair-heal {
+  color: color-mix(in srgb, #208838 var(--dk-lift, 100%), #fff);
+}
+
+.duo-pair-noheal {
+  opacity: 0.8;
+}
+
 .duo-pair-usual {
   padding: 2px 4px 1px;
   border-radius: 3px;

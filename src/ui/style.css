@@ -21885,8 +21885,84 @@ button.hall-tile:hover {
   background: #f8d030;
 }
 
-.btn.dojo-clear[hidden] {
-  display: none;
+/* The Builds tab: a row per saved build (its form, its name to edit, what it carries, its buttons). */
+.dojo-build {
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+}
+
+.dojo-build .dojo-row-icon {
+  margin-top: 2px;
+}
+
+.dojo-build-name {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  font-family: var(--body);
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 5px;
+}
+
+.dojo-build-name:hover,
+.dojo-build-name:focus {
+  background: var(--dk-surface-0, #fff);
+  border-color: color-mix(in srgb, #6878a8 var(--dk-lift, 100%), #fff);
+  outline: none;
+}
+
+.dojo-build-name::placeholder {
+  color: var(--ink);
+  opacity: 0.85;
+}
+
+.dojo-build-loadout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.dojo-build-loadout img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
+.dojo-build-sep {
+  width: 2px;
+  height: 14px;
+  margin: 0 3px;
+  background: color-mix(in srgb, #6878a8 var(--dk-lift, 100%), #fff);
+  opacity: 0.5;
+}
+
+.dojo-build-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dojo-build-acts .dojo-chip {
+  flex: 1 1 auto;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.dojo-chip.dojo-build-del.armed {
+  color: #fff;
+  background: #c03028;
+}
+
+.btn.dojo-save-new {
+  min-height: 34px;
+  margin-top: 2px;
+  font-size: 16px;
 }
 
 /*

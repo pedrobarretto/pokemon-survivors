@@ -9,6 +9,7 @@ import { hurtPlayer } from './combat'
 import { curseCast, updateCurses } from './curseSystem'
 import { createGame } from './game'
 import { recomputeStats } from './leveling'
+import { statusAttack, statusPace } from './status'
 import { moveStats, type MoveId } from './moves'
 import type { Game } from './types'
 
@@ -206,5 +207,33 @@ describe('Iron Fist', () => {
       expect(abilityBoosting(fist, fist.player, id), id).toBeNull()
       expect(moveStats(id, 1, fist.player.stats).damage, id).toBe(moveStats(id, 1, plain.player.stats).damage)
     }
+  })
+})
+
+describe('Unnerve and Pressure', () => {
+  /** A foe `dx` px right of the player after a second of the ability's aura. */
+  const near = (ability: 'unnerve' | 'pressure', dx: number) => {
+    const g = withAbility(ability)
+    g.enemies.length = 0
+    const foe = spawnEnemy(g, 'rattata', g.player.x + dx, g.player.y)
+    tick(g, 1.05)
+    return foe.status
+  }
+
+  it('Unnerve slows the foes around but leaves their hits whole', () => {
+    const st = near('unnerve', 50)
+    expect(statusPace(st)).toBeCloseTo(0.75)
+    expect(statusAttack(st)).toBe(1)
+  })
+
+  it('Pressure weakens the foes around (they hit softer) but leaves their pace whole', () => {
+    const st = near('pressure', 50)
+    expect(statusAttack(st)).toBeCloseTo(0.7)
+    expect(statusPace(st)).toBe(1)
+  })
+
+  it('Pressure reaches farther than Unnerve, so neither is a lesser copy of the other', () => {
+    expect(statusAttack(near('pressure', 71))).toBeCloseTo(0.7)
+    expect(statusPace(near('unnerve', 71))).toBe(1)
   })
 })

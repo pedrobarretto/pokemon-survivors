@@ -6,6 +6,12 @@ export type ItemDef = {
   /** Official English name; descriptions live in `i18n`. */
   name: string
   levels: readonly StatDelta[]
+  /**
+   * What each level adds on top once the whole build is maxed (`buildMaxed` in
+   * `leveling.ts`: every move and item slot full and at its max), when what
+   * the item does has nothing left to buy (the Lucky Egg's EXP).
+   */
+  maxed?: readonly StatDelta[]
   /** Type-boosting items only show up for Pokémon that learn moves of this type. */
   boosts?: PokeType
 }
@@ -27,7 +33,7 @@ export const ITEMS = {
   loadedDice: { name: 'Loaded Dice', levels: repeat({ amount: 1 }, 2) },
   leftovers: { name: 'Leftovers', levels: repeat({ regen: 0.3 }, 5) },
   choiceScarf: { name: 'Choice Scarf', levels: repeat({ speed: 5.5 }, 5) },
-  luckyEgg: { name: 'Lucky Egg', levels: repeat({ growth: 0.1 }, 5) },
+  luckyEgg: { name: 'Lucky Egg', levels: repeat({ growth: 0.1 }, 5), maxed: repeat({ might: 0.05 }, 5) },
   dowsingMachine: { name: 'Dowsing Machine', levels: repeat({ magnet: 12 }, 5) },
   kingsRock: { name: "King's Rock", levels: repeat({ statusChance: 0.06 }, 5) },
   toxicOrb: { name: 'Toxic Orb', levels: repeat({ statusDamage: 0.2 }, 5) },
