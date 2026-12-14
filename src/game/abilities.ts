@@ -373,7 +373,7 @@ const contactPulse = (g: Game, e: Extract<AbilityEffect, { kind: 'contact' }>) =
   }
 }
 
-/** Foes in reach get the aura's status (Unnerve). */
+/** Foes in reach get the aura's status (Unnerve, Pressure). */
 const auraPulse = (g: Game, e: Extract<AbilityEffect, { kind: 'aura' }>) => {
   const p = g.player
   const reach = e.radius * e.radius

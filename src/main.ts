@@ -71,6 +71,7 @@ import { runEvoItems } from './game/evoGate'
 import { EVO_ITEM_IDS, EVO_ITEMS, SHOP_LEVEL_IDS, SHOP_LEVELS, type EvoItemId } from './data/shop'
 import { shopIcon, tmPicture } from './ui/shopIcons'
 import { CONSUMABLES } from './game/consumables'
+import { BUFFS } from './data/consumables'
 import { depositEggs, EGG_TIERS, eggRoom, EGGS, freeSlots, grantEgg, hatchEgg, incubatorSlots, isReady, toSteps, type EggTier, type Hatch } from './game/eggs'
 import { useQuick } from './game/incubator'
 import { biomeDevTools } from './ui/biomeDev'
@@ -113,7 +114,7 @@ import { ABILITIES, type AbilityEffect, type AbilityId } from './data/abilities'
 import { BRANCHES, branchesAt, familyDex, MEGA_BRANCH, type BranchId } from './data/branches'
 import { abilityStacks, grantAbility } from './game/abilities'
 import { abilityIcon } from './render/abilityArt'
-import { berryReason, nothingToChoose, recomputeStats, xpFor } from './game/leveling'
+import { berryReason, maxedMight, nothingToChoose, recomputeStats, xpFor } from './game/leveling'
 import { atMegaBase, dropMegaStones, grantStone, heldMega, megaBaseName } from './game/mega'
 import { REAPER } from './game/endless'
 import { continueEndless } from './game/endlessSystem'
@@ -146,6 +147,7 @@ import { parsePattern, setSeatPatterns } from './render/gaHookLook'
 import { eggMoveDevTools } from './game/eggMovesDev'
 import { learnDevTools } from './game/learnDev'
 import { itemDropDevTools } from './game/itemDropDev'
+import { maxedBuildDevTools } from './game/maxedBuildDev'
 import { tmDevTools } from './game/tmDev'
 import { evoGateDevTools } from './game/evoGateDev'
 import { duoDevTools } from './game/duoDev'
@@ -3173,7 +3175,17 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'consumable': {
       const def = CONSUMABLES[e.item]
       playSfx(def.sfx)
-      return aside(h('span', { class: 'item-toast' }, h('img', { src: consumableIcon(e.item), alt: '' }), h('b', {}, def.name), t().consumables[e.item]), 2200, e.item)
+      // An Exp. Share on a maxed build: the X Attack's boost it gave too.
+      const line = e.maxed ? rich(t().levelUp.maxedShare(Math.round(BUFFS.xAttack.stats.might * 100), BUFFS.xAttack.duration)) : t().consumables[e.item]
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: consumableIcon(e.item), alt: '' }), h('b', {}, def.name), line), e.maxed ? 3000 : 2200, e.item)
+    }
+    case 'maxedBuild': {
+      const me = localPlayer(g)
+      for (const id of e.items) {
+        const level = me.items.find((i) => i.id === id)?.level ?? 0
+        aside(h('span', { class: 'item-toast' }, h('img', { src: itemIcon(id), alt: '' }), rich(t().levelUp.maxedItem(ITEMS[id].name, Math.round(maxedMight(id, level) * 100)))), 3600, `maxed-${id}`)
+      }
+      return
     }
     case 'propBreak':
       return playSfx('break', 60)
@@ -6926,6 +6938,7 @@ if (import.meta.env.DEV) {
       ...eggMoveDevTools(() => run?.game),
       ...learnDevTools(() => run?.game),
       ...itemDropDevTools(() => run?.game),
+      ...maxedBuildDevTools(() => run?.game),
       ...tmDevTools(() => run?.game),
       ...evoGateDevTools(() => run?.game),
       ...duoDevTools(() => run?.game),
