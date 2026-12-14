@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeAttempts, nextIsOfficial, parseAttempt } from './attempt'
+import { mergeAttempts, nextIsOfficial, parseAttempt, quitSpendsAttempt } from './attempt'
 import { previousDay } from './day'
 
 const DAY = '2026-10-15'
@@ -30,5 +30,22 @@ describe('the save field', () => {
     expect(mergeAttempts(laptop, phone)).toEqual(laptop)
     expect(mergeAttempts(null, phone)).toEqual(phone)
     expect(mergeAttempts(phone, null)).toEqual(phone)
+  })
+})
+
+describe('quitSpendsAttempt', () => {
+  const day = DAY
+  const run = { day, official: true, attempt: false }
+  it('asks once the official run has lasted a minute', () => {
+    expect(quitSpendsAttempt(run, null, 60)).toBe(true)
+    expect(quitSpendsAttempt(run, { day: previousDay(day), time: 400 }, 300)).toBe(true)
+  })
+  it('lets the first minute go as a free reroll', () => {
+    expect(quitSpendsAttempt(run, null, 59.9)).toBe(false)
+  })
+  it('never asks in practice or once the attempt is banked', () => {
+    expect(quitSpendsAttempt({ ...run, official: false }, null, 300)).toBe(false)
+    expect(quitSpendsAttempt({ ...run, attempt: true }, null, 300)).toBe(false)
+    expect(quitSpendsAttempt(run, { day, time: 120 }, 300)).toBe(false)
   })
 })

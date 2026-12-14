@@ -2123,6 +2123,7 @@ export const en: Messages = {
     started: (date) => `*Challenge of ${date}*`,
     startedOfficial: 'Official attempt: good luck!',
     startedPractice: "Practice: it won't go on the challenge ranking.",
+    quitOfficial: { title: 'Give up your official attempt?', note: "This is today's official challenge attempt. Giving up now uses it up: your next runs today will be practice only.", yes: 'Give up', no: 'Back' },
     tabs: { solo: 'Solo', coop: 'Co-op' },
     coopDay: (date) => `Co-op challenge of ${date}`,
     coopName: 'Team vs. the horde',

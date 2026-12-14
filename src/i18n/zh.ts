@@ -2122,6 +2122,7 @@ export const zh: Messages = {
     started: (date) => `*${date}的挑戰*`,
     startedOfficial: '正式挑戰：祝你好運！',
     startedPractice: '練習：不會登上挑戰排行榜。',
+    quitOfficial: { title: '放棄正式挑戰？', note: '這是你今天的正式挑戰。現在放棄就會用掉它：今天接下來的對局都只算練習。', yes: '放棄', no: '返回' },
     tabs: { solo: '單人', coop: '合作' },
     coopDay: (date) => `${date} 合作挑戰`,
     coopName: '團隊對抗大群',
