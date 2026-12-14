@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { damageEnemy } from './combat'
 import { spawnEnemy } from './enemies'
-import { healOf, inheritedDrain, inheritedHeal, shownInherited } from './healInherit'
+import { duoPairs } from './duoRules'
+import { fusedHeal, healOf, inheritedDrain, inheritedHeal, shownInherited } from './healInherit'
 import { DRAIN } from './kitRules'
 import { applyOffer } from './leveling'
 import { NO_RANKS } from './meta'
@@ -125,5 +126,29 @@ describe('a move evolving or fusing keeps its heal on hit', () => {
     expect(inheritedDrain(p, 'special')).toBe(0)
     expect(inheritedDrain(p, 'ability')).toBe(0)
     expect(inheritedDrain(p, 'ember')).toBe(0)
+  })
+})
+
+describe('fusedHeal (the duo pair picker, WAV-302)', () => {
+  it('tells each pair’s heal as the fusion gives it, the healing pair apart from the default', () => {
+    const loadout = (): OwnedMove[] => [maxed('whirlpool', DRAINING), { id: 'surf', level: 1, cooldown: 0, path: 0 }, maxed('ember')]
+    const pairs = duoPairs(loadout(), 'waterPledge')
+    expect(pairs.length).toBe(2)
+    const shown = pairs.map((from) => fusedHeal(loadout(), from, 'waterPledge'))
+    expect(shown.filter((s) => s > 0)).toEqual([MOD.drain.share])
+    expect(shown.filter((s) => s === 0).length).toBe(1)
+    for (const [i, from] of pairs.entries()) {
+      const g = run()
+      g.player.moves = loadout()
+      applyOffer(g, { kind: 'duo', from, to: 'waterPledge' })
+      expect(g.player.moves[0]?.drain ?? 0).toBe(shown[i])
+      const { healed, dealt } = hitWith(g, 'waterPledge')
+      expect(healed).toBeCloseTo(dealt * shown[i]!)
+    }
+  })
+
+  it('takes the greater of the two, never their sum', () => {
+    const moves: OwnedMove[] = [{ id: 'surf', level: 1, cooldown: 0, path: 0, drain: 0.2 }, { ...maxed('ember'), drain: 0.1 }]
+    expect(fusedHeal(moves, ['surf', 'ember'], 'waterPledge')).toBe(0.2)
   })
 })
