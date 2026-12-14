@@ -127,7 +127,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
   },
   {
     date: '2026-12-21',
-    title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
+    title: {
+      pt: 'Direcional em controles genéricos e ovos sem shiny repetido',
+      en: 'D-pad on generic controllers and no repeat shinies from eggs',
+      es: 'Cruceta en mandos genéricos y huevos sin shiny repetido',
+      fr: 'Croix directionnelle sur les manettes génériques et plus de chromatique en double dans les œufs',
+      zh: '副廠手把的十字鍵，蛋不再孵出重複的異色',
+    },
     highlights: [
       {
         pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão.',
@@ -137,18 +143,32 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了。',
       },
       {
-        pt: 'Nesses controles, a cruz também anda nos menus, como num controle comum.',
-        en: 'On those controllers, the D-pad also moves through the menus, as on any other controller.',
-        es: 'En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando.',
-        fr: 'Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette.',
-        zh: '在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。',
+        pt: 'Nesses controles, a cruz também anda nos menus. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'On those controllers, the D-pad also moves through the menus. Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'En esos mandos, la cruceta también recorre los menús. Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'Sur ces manettes, la croix parcourt aussi les menus. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '在這些手把上，十字鍵也能在選單中移動。原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
-        pt: 'Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
-        en: 'Controllers that already worked, and the analog stick, behave just as before.',
-        es: 'Los mandos que ya funcionaban, y el analógico, siguen igual.',
-        fr: 'Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
-        zh: '原本就能用的手把和類比搖桿，操作都和以前一樣。',
+        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
+        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg.',
+        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo.',
+        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore.',
+        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。',
+      },
+      {
+        pt: 'A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai.',
+        en: 'The chance of an egg hatching shiny is the same: only which Pokémon comes out changes.',
+        es: 'La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale.',
+        fr: 'La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change.',
+        zh: '蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。',
+      },
+      {
+        pt: 'Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
+        en: 'Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
+        es: '¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
+        fr: 'Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
+        zh: '已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
       },
       {
         pt: 'Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
@@ -168,6 +188,30 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Algunos mandos genéricos envían toda la cruceta en un solo eje, y con ella el Pokémon no se movía. Ahora el juego lee ese eje como la cruceta: las ocho direcciones caminan en la partida y en la Arena, y la cruceta recorre los menús.',
             fr: 'Certaines manettes génériques envoient toute la croix directionnelle sur un seul axe, et le Pokémon ne bougeait pas. Le jeu lit désormais cet axe comme la croix : les huit directions marchent en partie et dans l’Arène, et la croix parcourt les menus.',
             zh: '部分副廠手把會把整個十字鍵放在同一個軸上，用它時寶可夢不會移動。現在遊戲會把這個軸當成十字鍵讀取：對局和競技場中八個方向都能走，選單也能用十字鍵操作。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Ovos', en: 'Eggs', es: 'Huevos', fr: 'Œufs', zh: '蛋' },
+        notes: [
+          {
+            pt: 'Um ovo que choca shiny não repete mais um shiny que você já tem: ele sorteia entre os Pokémon daquele ovo cujo shiny ainda falta na sua coleção, com as mesmas chances de antes entre eles (os que você nunca chocou continuam mais prováveis). Se você tem todos, nada muda: sai qualquer um, e o repetido vale o ₽ do ovo. O Ovo de Natal fica como está até o fim do evento.',
+            en: 'An egg that hatches a shiny no longer repeats one you already have: it draws among that egg’s Pokémon whose shiny your collection still lacks, at the same odds among them as before (the ones you never hatched stay likelier). If you have them all, nothing changes: any of them can come out, and a repeat is worth the egg’s ₽. The Christmas Egg stays as it is until the event ends.',
+            es: 'Un huevo que sale shiny ya no repite un shiny que ya tienes: sortea entre los Pokémon de ese huevo cuyo shiny todavía le falta a tu colección, con las mismas probabilidades de antes entre ellos (los que nunca eclosionaste siguen siendo más probables). Si los tienes todos, nada cambia: sale cualquiera, y el repetido vale los ₽ del huevo. El Huevo de Navidad queda como está hasta el final del evento.',
+            fr: 'Un œuf qui éclot en chromatique ne répète plus un chromatique que tu as déjà : il tire parmi les Pokémon de cet œuf dont le chromatique manque encore à ta collection, avec les mêmes chances qu’avant entre eux (ceux que tu n’as jamais fait éclore restent plus probables). Si tu les as tous, rien ne change : n’importe lequel peut sortir, et le doublon vaut les ₽ de l’œuf. L’Œuf de Noël reste tel quel jusqu’à la fin de l’événement.',
+            zh: '孵出異色的蛋不會再重複你已經有的異色：它會從那顆蛋裡你還缺異色的寶可夢中抽選，彼此之間的機率和以前一樣（從沒孵過的依然比較容易出現）。如果你全都有了，就沒有任何改變：哪一隻都可能出現，重複的會換成那顆蛋的 ₽。聖誕蛋在活動結束前維持原樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Lendários errantes', en: 'Roaming legendaries', es: 'Legendarios errantes', fr: 'Légendaires errants', zh: '遊蕩的傳說寶可夢' },
+        notes: [
+          {
+            pt: 'Se Uxie, Mesprit, Azelf ou uma Força da Natureza (Tornadus, Thundurus, Landorus, Enamorus) aparecer shiny e escapar, ele volta shiny em qualquer partida em que aparecer de novo, até você capturá-lo. Depois da captura, a chance de shiny volta a ser a de sempre. Vale também sem conta, no aparelho.',
+            en: 'If Uxie, Mesprit, Azelf or a Force of Nature (Tornadus, Thundurus, Landorus, Enamorus) shows up shiny and gets away, it comes back shiny in any run where it shows up again, until you catch it. Once caught, the shiny odds are back to the usual. It works without an account too, on the device.',
+            es: 'Si Uxie, Mesprit, Azelf o una Fuerza de la Naturaleza (Tornadus, Thundurus, Landorus, Enamorus) aparece shiny y escapa, vuelve shiny en cualquier partida en la que aparezca de nuevo, hasta que lo captures. Después de la captura, la probabilidad de shiny vuelve a ser la de siempre. También funciona sin cuenta, en el dispositivo.',
+            fr: 'Si Uxie, Mesprit, Azelf ou une Force de la Nature (Tornadus, Thundurus, Landorus, Enamorus) apparaît chromatique et s’enfuit, il revient chromatique dans toute partie où il réapparaît, jusqu’à ce que tu le captures. Une fois capturé, la chance de chromatique redevient la même qu’avant. Ça marche aussi sans compte, sur l’appareil.',
+            zh: '如果 Uxie、Mesprit、Azelf 或自然力量（Tornadus、Thundurus、Landorus、Enamorus）以異色現身後逃走，之後只要牠再出現，在任何對局中都會是異色，直到你捕捉牠為止。捕捉之後，異色機率就回到平常。沒有帳號也一樣，記錄在裝置上。',
           },
         ],
       },
