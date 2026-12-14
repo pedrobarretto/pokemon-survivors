@@ -1,0 +1,83 @@
+.lofi {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  padding: clamp(10px, 2vw, 24px);
+  box-sizing: border-box;
+  background: #23203e;
+  color: #fff3da;
+  border: 3px solid #aa96ea;
+  border-radius: 20px;
+  pointer-events: auto;
+  font: 22px/1.1 var(--title);
+}
+.lofi::backdrop {
+  background: #100e26dc;
+}
+.lofi header, .lofi section > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lofi header {
+  margin-bottom: 14px;
+}
+.lofi strong {
+  font-size: 32px;
+  color: #ffd593;
+}
+.lofi-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  gap: 16px;
+}
+.lofi canvas, .lofi iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.lofi canvas {
+  image-rendering: pixelated;
+}
+.lofi iframe {
+  min-height: 200px;
+  background: #100e26;
+}
+.lofi button {
+  background: #453e70;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.lofi section button {
+  flex: auto;
+}
+.lofi button:hover, .lofi button:focus-visible {
+  outline: 2px solid #fff3da;
+}
+.lofi button[aria-pressed='true'] {
+  background: #ffd593;
+  color: #23203e;
+}
+.lofi button:disabled {
+  opacity: .6;
+}
+.lofi a {
+  display: inline-block;
+  color: #ddcfff;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .lofi { font-size: 18px; }
+  .lofi-body { grid-template-columns: 100%; }
+  .lofi button { padding: 8px; }
+}
