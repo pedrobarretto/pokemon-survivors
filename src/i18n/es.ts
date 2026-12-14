@@ -3550,7 +3550,7 @@ export const es: Messages = {
       ],
     },
     needleArm: {
-      description: 'Tus púas se erizan: agujas salen hacia todos lados y, durante 1.5s (como máximo la mitad de la recarga), quien te toque no te hace daño y además sale herido y despedido.',
+      description: 'Tus púas se erizan: agujas salen hacia todos lados y, durante 1.5s (como máximo el 60% de la recarga), quien te toque no te hace daño y además sale herido y despedido.',
       upgrades: [
         '+3 de daño',
         '+2 agujas',
@@ -3658,7 +3658,7 @@ export const es: Messages = {
       ],
     },
     waterGun: {
-      description: 'Chorro de agua que atraviesa enemigos en la dirección en que te mueves.',
+      description: 'Chorro de agua que apunta al enemigo más cercano y atraviesa a quien esté en el camino.',
       upgrades: [
         '+1 chorro',
         '+3 de daño',
@@ -4504,7 +4504,7 @@ export const es: Messages = {
       ],
     },
     hydroPump: {
-      description: 'Dos chorros de agua a alta presión hacia donde caminas: atraviesan todo y terminan en un estallido que lanza lejos a los enemigos.',
+      description: 'Dos chorros de agua a alta presión hacia el enemigo más cercano: atraviesan todo y terminan en un estallido que lanza lejos a los enemigos.',
       upgrades: [
         '+8 de daño',
         'Chorros más gruesos y largos',
@@ -5062,13 +5062,13 @@ export const es: Messages = {
       ],
     },
     ironHead: {
-      description: 'Tu cuerpo se vuelve de hierro por 2.5s: +2 de defensa, quien te toca recibe daño y puede retroceder, y el primer golpe que recibas se bloquea y vuelve como esquirlas de acero.',
+      description: 'Tu cuerpo se vuelve de hierro por 1.5s: +2 de defensa, quien te toca recibe daño y puede retroceder, y el primer golpe que recibas se bloquea y vuelve como esquirlas de acero.',
       upgrades: [
         '+6 de daño',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Metralla', desc: '+4 esquirlas; quien es derrotado por el hierro estalla' }, { name: 'Reflejo de acero', desc: 'Recarga −0.8s y se endurece otra vez; -4 de daño' }] },
         '+8 de daño',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Cabeza dura', desc: '+8 de daño; el impacto salta a 2 enemigos' }, { name: 'Intimidar', desc: '+25% de retroceso; deja un rastro de acero' }] },
         '+10 de daño y recarga 0.5s más rápida',
       ],
@@ -5110,7 +5110,7 @@ export const es: Messages = {
       ],
     },
     protect: {
-      description: 'Cada 12s una burbuja te protege 1s: ningún golpe pasa, y lo que la toca sale empujado. Dura como máximo la mitad de la recarga, así que Light Clay y Quick Claw nunca encadenan una burbuja con la siguiente.',
+      description: 'Cada 12s una burbuja te protege 1s: ningún golpe pasa, y lo que la toca sale empujado. Dura como máximo el 60% de la recarga, así que Light Clay y Quick Claw nunca encadenan una burbuja con la siguiente.',
       upgrades: [
         'Dura +0.2s',
         'Recarga 1s más rápida',
@@ -5882,9 +5882,9 @@ export const es: Messages = {
 
   items: {
     muscleBand: '+10% de daño a todos los movimientos.',
-    quickClaw: 'Los movimientos recargan 8% más rápido. Una protección (Protect, Needle Arm, Fly, Dig) dura como máximo la mitad de su recarga, así que también puede acortarse.',
+    quickClaw: 'Los movimientos recargan 8% más rápido. Una protección (Protect, Needle Arm) dura como máximo el 60% de su recarga, y Fly y Dig como máximo la mitad, así que también puede acortarse.',
     wideLens: '+10% de área de los movimientos.',
-    lightClay: 'Los efectos duran 12% más. Una protección (Protect, Needle Arm, Fly, Dig) sigue durando como máximo la mitad de la recarga del movimiento.',
+    lightClay: 'Los efectos duran 12% más. Una protección (Protect, Needle Arm) sigue durando como máximo el 60% de la recarga del movimiento, y Fly y Dig como máximo la mitad.',
     loadedDice: '+1 proyectil en movimientos de varios golpes.',
     leftovers: 'Recupera 0.3 HP por segundo.',
     choiceScarf: '+8% de velocidad de movimiento.',

@@ -832,7 +832,7 @@ export const LEGENDS = {
     color: '#58c870',
     stats: { maxHp: 30, might: 0.18, speed: 6, cooldown: -0.03 },
     signature: LEGENDARY_MOVE_OF.zygarde,
-    learnset: [[LEGENDARY_MOVE_OF.zygarde, 'dragonBreath', 'dragonTail', 'earthquake', 'crunch', 'stealthRock', 'rockTomb', 'thunder']],
+    learnset: [[LEGENDARY_MOVE_OF.zygarde, 'dragonBreath', 'dragonTail', 'earthquake', 'bonemerang', 'crunch', 'stealthRock', 'rockTomb', 'thunder']],
     line: stage(718, 'Zygarde', ['dragon', 'ground']),
     awakenings: [{ maxHp: 20, might: 0.1, speed: 2 }, { maxHp: 30, might: 0.2, cooldown: -0.04 }],
     innate: { ability: 'powerConstruct' },

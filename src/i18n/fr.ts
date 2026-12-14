@@ -3545,7 +3545,7 @@ export const fr: Messages = {
       ],
     },
     needleArm: {
-      description: 'Tes épines se hérissent : des aiguilles volent dans tous les sens, et pendant 1.5s (au plus la moitié de la recharge), tout ennemi qui te touche n’inflige aucun dégât et se blesse en étant repoussé.',
+      description: 'Tes épines se hérissent : des aiguilles volent dans tous les sens, et pendant 1.5s (au plus 60% de la recharge), tout ennemi qui te touche n’inflige aucun dégât et se blesse en étant repoussé.',
       upgrades: [
         '+3 dégâts',
         '+2 aiguilles',
@@ -3653,7 +3653,7 @@ export const fr: Messages = {
       ],
     },
     waterGun: {
-      description: 'Un jet d’eau qui transperce les ennemis dans la direction où tu avances.',
+      description: 'Un jet d’eau qui vise l’ennemi le plus proche et transperce tout ce qui se trouve sur son chemin.',
       upgrades: [
         '+1 jet',
         '+3 dégâts',
@@ -4499,7 +4499,7 @@ export const fr: Messages = {
       ],
     },
     hydroPump: {
-      description: 'Deux jets d’eau à haute pression dans la direction où tu marches : ils tranchent tout et finissent en une gerbe qui envoie valser les ennemis.',
+      description: 'Deux jets d’eau à haute pression vers l’ennemi le plus proche : ils tranchent tout et finissent en une gerbe qui envoie valser les ennemis.',
       upgrades: [
         '+8 dégâts',
         'Jets plus épais et plus longs',
@@ -5057,13 +5057,13 @@ export const fr: Messages = {
       ],
     },
     ironHead: {
-      description: 'Ton corps devient de fer pendant 2.5s : +2 de défense, les ennemis qui te touchent subissent des dégâts et peuvent être apeurés, et le premier coup reçu est bloqué et renvoyé en éclats d’acier.',
+      description: 'Ton corps devient de fer pendant 1.5s : +2 de défense, les ennemis qui te touchent subissent des dégâts et peuvent être apeurés, et le premier coup reçu est bloqué et renvoyé en éclats d’acier.',
       upgrades: [
         '+6 dégâts',
-        'Dure +0.5s',
+        'Dure +0.2s',
         { fork: [{ name: 'Éclats', desc: '+4 éclats ; les ennemis abattus par le fer éclatent' }, { name: 'Réflexe d’acier', desc: 'Recharge −0.8s et se durcit à nouveau ; -4 dégâts' }] },
         '+8 dégâts',
-        'Dure +0.5s',
+        'Dure +0.2s',
         { fork: [{ name: 'Tête dure', desc: '+8 dégâts ; l’impact saute sur 2 voisins' }, { name: 'Intimidation', desc: '+25% de chances d’apeurer ; laisse une traînée d’acier' }] },
         '+10 dégâts et recharge −0.5s',
       ],
@@ -5105,7 +5105,7 @@ export const fr: Messages = {
       ],
     },
     protect: {
-      description: 'Toutes les 12s, une bulle te protège pendant 1s : aucun coup ne passe, et tout ce qui la touche est repoussé. Elle dure au plus la moitié de la recharge : Light Clay et Quick Claw n’enchaînent jamais une bulle sur la suivante.',
+      description: 'Toutes les 12s, une bulle te protège pendant 1s : aucun coup ne passe, et tout ce qui la touche est repoussé. Elle dure au plus 60% de la recharge : Light Clay et Quick Claw n’enchaînent jamais une bulle sur la suivante.',
       upgrades: [
         'Dure +0.2s',
         'Recharge −1s',
@@ -5876,9 +5876,9 @@ export const fr: Messages = {
   },
   items: {
     muscleBand: '+10% de dégâts pour toutes les capacités.',
-    quickClaw: 'Les capacités se rechargent 8% plus vite. Une protection (Protect, Needle Arm, Fly, Dig) dure au plus la moitié de sa recharge : elle peut donc raccourcir aussi.',
+    quickClaw: 'Les capacités se rechargent 8% plus vite. Une protection (Protect, Needle Arm) dure au plus 60% de sa recharge, et Fly et Dig au plus la moitié : elle peut donc raccourcir aussi.',
     wideLens: '+10% de zone des capacités.',
-    lightClay: 'Les effets durent 12% plus longtemps. Une protection (Protect, Needle Arm, Fly, Dig) dure toujours au plus la moitié de la recharge de sa capacité.',
+    lightClay: 'Les effets durent 12% plus longtemps. Une protection (Protect, Needle Arm) dure toujours au plus 60% de la recharge de sa capacité, et Fly et Dig au plus la moitié.',
     loadedDice: '+1 projectile pour les capacités à coups multiples.',
     leftovers: 'Rend 0,3 PV par seconde.',
     choiceScarf: '+8% de vitesse de déplacement.',

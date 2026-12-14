@@ -3548,7 +3548,7 @@ export const en: Messages = {
       ],
     },
     needleArm: {
-      description: 'Your quills bristle: needles fly every way, and for 1.5s (at most half the cooldown) any foe that touches you deals no damage and gets hurt and thrown back instead.',
+      description: 'Your quills bristle: needles fly every way, and for 1.5s (at most 60% of the cooldown) any foe that touches you deals no damage and gets hurt and thrown back instead.',
       upgrades: [
         '+3 damage',
         '+2 needles',
@@ -3656,7 +3656,7 @@ export const en: Messages = {
       ],
     },
     waterGun: {
-      description: 'A water jet that pierces foes in the direction you move.',
+      description: 'A water jet aimed at the nearest foe that pierces whatever is in its way.',
       upgrades: [
         '+1 jet',
         '+3 damage',
@@ -4502,7 +4502,7 @@ export const en: Messages = {
       ],
     },
     hydroPump: {
-      description: 'Twin high-pressure water jets the way you walk: they cut through everything and end in a splash that sends foes flying.',
+      description: 'Twin high-pressure water jets at the nearest foe: they cut through everything and end in a splash that sends foes flying.',
       upgrades: [
         '+8 damage',
         'Thicker, longer jets',
@@ -5060,13 +5060,13 @@ export const en: Messages = {
       ],
     },
     ironHead: {
-      description: 'Your body turns to iron for 2.5s: +2 defense, foes that touch you take damage and may flinch, and the first hit you take is blocked and comes back as steel shards.',
+      description: 'Your body turns to iron for 1.5s: +2 defense, foes that touch you take damage and may flinch, and the first hit you take is blocked and comes back as steel shards.',
       upgrades: [
         '+6 damage',
-        'Lasts +0.5s',
+        'Lasts +0.2s',
         { fork: [{ name: 'Shrapnel', desc: '+4 shards; foes felled by the iron burst' }, { name: 'Steel reflex', desc: 'Cooldown −0.8s and hardens again; -4 damage' }] },
         '+8 damage',
-        'Lasts +0.5s',
+        'Lasts +0.2s',
         { fork: [{ name: 'Hard head', desc: '+8 damage; the impact jumps to 2 neighbors' }, { name: 'Intimidate', desc: '+25% flinch chance; leaves a steel trail' }] },
         '+10 damage and cooldown 0.5s faster',
       ],
@@ -5108,7 +5108,7 @@ export const en: Messages = {
       ],
     },
     protect: {
-      description: 'Every 12s a bubble shields you for 1s: no hit gets through, and whatever touches it gets shoved away. It lasts at most half the cooldown, so Light Clay and Quick Claw never chain one bubble into the next.',
+      description: 'Every 12s a bubble shields you for 1s: no hit gets through, and whatever touches it gets shoved away. It lasts at most 60% of the cooldown, so Light Clay and Quick Claw never chain one bubble into the next.',
       upgrades: [
         'Lasts +0.2s',
         'Cooldown 1s faster',
@@ -5880,9 +5880,9 @@ export const en: Messages = {
 
   items: {
     muscleBand: '+10% damage to all moves.',
-    quickClaw: 'Moves cool down 8% faster. A protection (Protect, Needle Arm, Fly, Dig) lasts at most half its cooldown, so it can get shorter too.',
+    quickClaw: 'Moves cool down 8% faster. A protection (Protect, Needle Arm) lasts at most 60% of its cooldown, and Fly and Dig at most half, so it can get shorter too.',
     wideLens: '+10% move area.',
-    lightClay: 'Effects last 12% longer. A protection (Protect, Needle Arm, Fly, Dig) still lasts at most half its move’s cooldown.',
+    lightClay: 'Effects last 12% longer. A protection (Protect, Needle Arm) still lasts at most 60% of its move’s cooldown, and Fly and Dig at most half.',
     loadedDice: '+1 projectile for multi-hit moves.',
     leftovers: 'Restores 0.3 HP per second.',
     choiceScarf: '+8% movement speed.',

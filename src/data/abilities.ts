@@ -363,7 +363,7 @@ export const FAMILY_ABILITIES = {
   togepi: ['sereneGrace', 'hustle', 'naturalCure'],
   spheal: ['thickFat', 'iceBody', 'unaware'],
   starly: ['keenEye', 'intimidate', 'reckless'],
-  budew: ['naturalCure', 'poisonPoint', 'leafGuard'],
+  budew: ['naturalCure', 'chlorophyll', 'leafGuard'],
   rockruff: ['keenEye', 'vitalSpirit', 'steadfast'],
   grubbin: ['swarm', 'levitate', 'lightningRod'],
   pidgey: ['keenEye', 'steadfast', 'longReach'],

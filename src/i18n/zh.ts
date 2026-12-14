@@ -3545,7 +3545,7 @@ export const zh: Messages = {
       ],
     },
     needleArm: {
-      description: '全身尖刺豎起：針刺朝四面八方飛射，且在1.5秒內（最多為冷卻時間的一半），碰到你的敵人不但無法造成傷害，反而會受傷並被彈開。',
+      description: '全身尖刺豎起：針刺朝四面八方飛射，且在1.5秒內（最多為冷卻時間的60%），碰到你的敵人不但無法造成傷害，反而會受傷並被彈開。',
       upgrades: [
         '傷害+3',
         '針刺+2',
@@ -3653,7 +3653,7 @@ export const zh: Messages = {
       ],
     },
     waterGun: {
-      description: '朝你移動的方向射出貫穿敵人的水柱。',
+      description: '朝最近的敵人射出水柱，貫穿沿途的敵人。',
       upgrades: [
         '水柱+1',
         '傷害+3',
@@ -4499,7 +4499,7 @@ export const zh: Messages = {
       ],
     },
     hydroPump: {
-      description: '朝你行走的方向射出兩道高壓水柱：貫穿一切，最後化為水花將敵人沖飛。',
+      description: '朝最近的敵人射出兩道高壓水柱：貫穿一切，最後化為水花將敵人沖飛。',
       upgrades: [
         '傷害+8',
         '水柱更粗更長',
@@ -5057,13 +5057,13 @@ export const zh: Messages = {
       ],
     },
     ironHead: {
-      description: '你的身體化為鋼鐵2.5秒：防禦+2，碰到你的敵人會受傷並可能畏縮，你受到的第一次攻擊會被擋下，並化為鋼鐵碎片反彈回去。',
+      description: '你的身體化為鋼鐵1.5秒：防禦+2，碰到你的敵人會受傷並可能畏縮，你受到的第一次攻擊會被擋下，並化為鋼鐵碎片反彈回去。',
       upgrades: [
         '傷害+6',
-        '持續時間+0.5秒',
+        '持續時間+0.2秒',
         { fork: [{ name: '碎片', desc: '碎片+4；被鋼鐵擊倒的敵人會迸裂' }, { name: '鋼鐵反射', desc: '冷卻−0.8秒並會再次硬化；傷害−4' }] },
         '傷害+8',
-        '持續時間+0.5秒',
+        '持續時間+0.2秒',
         { fork: [{ name: '鐵頭', desc: '傷害+8；衝擊會跳到鄰近的2個敵人' }, { name: '威嚇', desc: '畏縮機率+25%；留下鋼鐵軌跡' }] },
         '傷害+10，冷卻縮短0.5秒',
       ],
@@ -5105,7 +5105,7 @@ export const zh: Messages = {
       ],
     },
     protect: {
-      description: '每12秒一個泡泡保護你1秒：任何攻擊都穿不過，碰到它的東西都會被推開。泡泡最多只持續冷卻時間的一半，所以 Light Clay 和 Quick Claw 也無法讓泡泡接連不斷。',
+      description: '每12秒一個泡泡保護你1秒：任何攻擊都穿不過，碰到它的東西都會被推開。泡泡最多只持續冷卻時間的60%，所以 Light Clay 和 Quick Claw 也無法讓泡泡接連不斷。',
       upgrades: [
         '持續時間+0.2秒',
         '冷卻縮短1秒',
@@ -5876,9 +5876,9 @@ export const zh: Messages = {
   },
   items: {
     muscleBand: '所有招式傷害+10%。',
-    quickClaw: '招式冷卻速度加快8%。保護類招式（Protect、Needle Arm、Fly、Dig）最多只持續冷卻時間的一半，因此也可能跟著變短。',
+    quickClaw: '招式冷卻速度加快8%。保護類招式（Protect、Needle Arm）最多只持續冷卻時間的60%，Fly 和 Dig 最多一半，因此也可能跟著變短。',
     wideLens: '招式範圍+10%。',
-    lightClay: '效果持續時間延長12%。保護類招式（Protect、Needle Arm、Fly、Dig）最多仍只持續該招式冷卻時間的一半。',
+    lightClay: '效果持續時間延長12%。保護類招式（Protect、Needle Arm）最多仍只持續該招式冷卻時間的60%，Fly 和 Dig 最多一半。',
     loadedDice: '多段攻擊招式的投射物+1。',
     leftovers: '每秒回復0.3 HP。',
     choiceScarf: '移動速度+8%。',

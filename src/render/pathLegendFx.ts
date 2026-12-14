@@ -1,7 +1,7 @@
 import { blitCentered, blitEllipse, blitRotated } from '../engine/pixelart'
 import { TAU } from '../engine/math'
 import { hash2 } from '../engine/rng'
-import { CORE } from '../game/pathLegendMoves'
+import { CORE, NIHIL } from '../game/pathLegendMoves'
 import { ownerOf } from '../game/players'
 import type { Attack, Game } from '../game/types'
 import { band, clamp01, fadeOut, px, radiusOf, spokes, thickLine, twinkle, type Ctx } from './legendaryFx'
@@ -18,6 +18,8 @@ const GREEN = ['#ffffff', '#b8f8c8', '#4cc068', '#2f8a48'] as const
 const SUN = ['#ffffff', '#fff0a0', '#f8c838', '#e88020'] as const
 const MOON = ['#ffffff', '#e0d8ff', '#a888f8', '#6848c8'] as const
 const STEEL = ['#ffffff', '#e8e8f0', '#b0b0c0', '#686878'] as const
+/** Mega Zygarde's light: its stone's dark green and pale green, and the red of its core. */
+const NIHIL_LIGHT = ['#ffffff', '#c8f8d0', '#58b068', '#1f3a24', '#e84838'] as const
 
 /* ---------------- Zygarde: Core Enforcer ---------------- */
 
@@ -51,6 +53,33 @@ const drawCoreCell = (ctx: Ctx, a: Attack, t: number) => {
   const k = fadeOut(a, 0.3)
   if (k < 0.3 && Math.floor(t * 20) % 2 === 0) return
   blitCentered(ctx, cell, a.x, a.y - Math.round((1 - k) * 4))
+}
+
+/* ---------------- Mega Zygarde: Nihil Light ---------------- */
+
+/** The beam: shot out from the core over `NIHIL.sweep` s, a dark-green band around a white heart, red sparks of the core along its edges, thinning as it fades. */
+const drawNihilBeam = (ctx: Ctx, a: Attack, t: number) => {
+  const k = clamp01(a.age / NIHIL.sweep)
+  const fade = fadeOut(a, 0.2)
+  const w = Math.round(11 * Math.min(1, fade * 2))
+  if (w <= 0) return
+  const x1 = a.from.x + (a.x - a.from.x) * k
+  const y1 = a.from.y + (a.y - a.from.y) * k
+  thickLine(ctx, a.from.x, a.from.y, x1, y1, w, NIHIL_LIGHT[3])
+  thickLine(ctx, a.from.x, a.from.y, x1, y1, Math.max(1, w - 4), NIHIL_LIGHT[2])
+  thickLine(ctx, a.from.x, a.from.y, x1, y1, Math.max(1, w - 7), NIHIL_LIGHT[0])
+  const len = Math.hypot(x1 - a.from.x, y1 - a.from.y) || 1
+  const nx = -(y1 - a.from.y) / len
+  const ny = (x1 - a.from.x) / len
+  for (let i = 0; i < 10; i++) {
+    const f = (hash2(a.id, i, 7) + t * 0.8) % 1
+    const side = (i % 2 === 0 ? 1 : -1) * (w / 2 + 1 + ((i * 3) % 3))
+    px(ctx, a.from.x + (x1 - a.from.x) * f + nx * side, a.from.y + (y1 - a.from.y) * f + ny * side, i % 3 === 0 ? NIHIL_LIGHT[4] : NIHIL_LIGHT[1])
+  }
+  // The core it comes out of, and the head of the beam while it shoots out.
+  blitEllipse(ctx, 4, 4, NIHIL_LIGHT[4], a.from.x, a.from.y)
+  blitEllipse(ctx, 2, 2, NIHIL_LIGHT[0], a.from.x, a.from.y)
+  if (k < 1) twinkle(ctx, x1, y1, 4, NIHIL_LIGHT[0])
 }
 
 /* ---------------- Solgaleo: Sunsteel Strike ---------------- */
@@ -265,6 +294,9 @@ export const drawPathLegendAir = (ctx: Ctx, g: Game, t: number, visible: (x: num
     switch (a.visual) {
       case 'coreStroke':
         drawCoreStroke(ctx, a, t)
+        continue
+      case 'nihilBeam':
+        drawNihilBeam(ctx, a, t)
         continue
       case 'moonBeam':
         drawMoonBeam(ctx, g, a, t)
