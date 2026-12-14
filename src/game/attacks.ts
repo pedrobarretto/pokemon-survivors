@@ -18,7 +18,7 @@ import { dropPatch, spawnAttack } from './spawn'
 import { typeEvolvedTrail } from './typeEvolutions'
 import { ownerOf } from './players'
 import { isAlly } from './versusRules'
-import type { Attack, Game, Motion, Player, Trailer, Turret } from './types'
+import type { Attack, Enemy, Game, Motion, Player, Trailer, Turret } from './types'
 import * as dm from '../engine/dmath'
 
 const cells: Bucket[] = []
@@ -34,6 +34,17 @@ const cells: Bucket[] = []
 export const holdsCarry = (g: Game, p: Pick<Player, 'x' | 'y' | 'radius'>) =>
   inDoorway(g, p) || inStandRing(g, p) || atCaveChest(g, p) || atTreasure(g, p) || atRaidDen(g, p) || atDuel(g, p)
 
+/** Turns a homing shot's velocity toward `target` by `turn` (per second), keeping its speed. */
+const steer = (m: { vx: number; vy: number }, target: Enemy, speed: number, turn: number, a: Attack, dt: number) => {
+  const want = dirTo(a.x, a.y, target.x, target.y - target.radius)
+  const k = Math.min(1, turn * dt)
+  const vx = m.vx + (want.x * speed - m.vx) * k
+  const vy = m.vy + (want.y * speed - m.vy) * k
+  const len = dm.hypot(vx, vy) || 1
+  m.vx = (vx / len) * speed
+  m.vy = (vy / len) * speed
+}
+
 const move = (g: Game, a: Attack, m: Motion, dt: number) => {
   const p = g.player
   switch (m.kind) {
@@ -43,15 +54,7 @@ const move = (g: Game, a: Attack, m: Motion, dt: number) => {
       break
     case 'homing': {
       if (!m.target || m.target.dying >= 0) m.target = nearestEnemy(g, a.x, a.y, 260)
-      if (m.target) {
-        const want = dirTo(a.x, a.y, m.target.x, m.target.y - m.target.radius)
-        const k = Math.min(1, m.turn * dt)
-        const vx = m.vx + (want.x * m.speed - m.vx) * k
-        const vy = m.vy + (want.y * m.speed - m.vy) * k
-        const len = dm.hypot(vx, vy) || 1
-        m.vx = (vx / len) * m.speed
-        m.vy = (vy / len) * m.speed
-      }
+      if (m.target) steer(m, m.target, m.speed, m.turn, a, dt)
       a.x += m.vx * dt
       a.y += m.vy * dt
       break
@@ -96,6 +99,10 @@ const move = (g: Game, a: Attack, m: Motion, dt: number) => {
     case 'return': {
       if (m.out > 0) {
         m.out -= dt
+        if (m.chase !== undefined) {
+          if (!m.chase || m.chase.dying >= 0) m.chase = nearestEnemy(g, a.x, a.y, 260)
+          if (m.chase) steer(m, m.chase, m.speed, m.turn ?? 0, a, dt)
+        }
         a.x += m.vx * dt
         a.y += m.vy * dt
         // The way back is a fresh pass: everything can be hit again.

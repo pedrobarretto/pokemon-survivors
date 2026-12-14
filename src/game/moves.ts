@@ -2256,8 +2256,9 @@ export const MOVES = {
     name: 'Aqua Cutter',
     type: 'water',
     tags: ['slice'],
-    base: stats({ damage: 15, cooldown: 1.4, amount: 3, speed: 260, area: 1.4, knockback: 40 }),
-    upgrades: [{ amount: 1 }, { damage: 7 }, { area: 0.25 }, { amount: 1, speed: 60 }],
+    // At Lv 1 it outdoes a maxed Water Shuriken on any fork path, on a lone boss and on a horde (`aquaCutter.test.ts`).
+    base: stats({ damage: 22, cooldown: 1, amount: 4, speed: 260, area: 1.4, knockback: 40 }),
+    upgrades: [{ amount: 1 }, { damage: 5 }, { area: 0.25 }, { damage: 5, speed: 60 }],
     fire: (g, s) => evo.aquaCutter(g, s, { move: 'aquaCutter', type: 'water', visual: 'aquaCutter' }),
   },
 
