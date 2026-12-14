@@ -4,6 +4,7 @@ import type { PokeType } from '../data/types'
 import { hash2 } from '../engine/rng'
 import { HYPER_BEAM, type ShopTmMoveId } from '../game/shopTmMoves'
 import type { ShopTmMove2Id } from '../game/shopTmMoves2'
+import type { ShopTmMove3Id } from '../game/shopTmMoves3'
 import type { Attack, Game } from '../game/types'
 import { ownerOf } from '../game/players'
 
@@ -66,8 +67,8 @@ const COIN = lazy(() => [
 
 /* ---------------- Icons ---------------- */
 
-/** The first batch's icons; `shopTmFx2.ts` draws the second's (`SHOP_TM_ICONS_2`). */
-export const SHOP_TM_ICONS: Record<Exclude<ShopTmMoveId, ShopTmMove2Id>, () => PixelSprite> = {
+/** The first batch's icons; `shopTmFx2.ts` and `shopTmFx3.ts` draw the others' (`SHOP_TM_ICONS_2`, `SHOP_TM_ICONS_3`). */
+export const SHOP_TM_ICONS: Record<Exclude<ShopTmMoveId, ShopTmMove2Id | ShopTmMove3Id>, () => PixelSprite> = {
   payDay: () => sprite(['..1111..', '.122221.', '12333221', '12322421', '12233421', '12444421', '.122221.', '..1111..'], GOLD),
   thief: () =>
     sprite(

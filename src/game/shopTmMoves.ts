@@ -11,6 +11,7 @@ import type { CastStats, Look, MoveDef, MoveId, MoveStats } from './moves'
 import { dropCoins } from './pickups'
 import { nearestEnemy } from './queries'
 import { SHOP_TM_MOVES_2 } from './shopTmMoves2'
+import { SHOP_TM_MOVES_3 } from './shopTmMoves3'
 import { spawnAttack } from './spawn'
 import type { Attack, Enemy, Game } from './types'
 
@@ -24,8 +25,9 @@ import type { Attack, Enemy, Game } from './types'
  * Hyper Beam a huge beam with a long recharge. Like the boss TMs they never
  * evolve and grow through forks. The second batch (Rain Dance, Sunny Day,
  * Swords Dance, Drain Punch, Thunder Wave, Fly) lives in `shopTmMoves2.ts`
- * and is spread into this table. Spread at the end of `MOVES`; art in
- * `render/shopTmFx.ts` and `render/shopTmFx2.ts`.
+ * and the third (Shadow Ball, Energy Ball, Clear Smog) in `shopTmMoves3.ts`;
+ * both are spread into this table. Spread at the end of `MOVES`; art in
+ * `render/shopTmFx.ts`, `render/shopTmFx2.ts` and `render/shopTmFx3.ts`.
  *
  * Like `tmMoves.ts`, this module must not import `moves.ts` at runtime: it is
  * evaluated while `MOVES` is built.
@@ -268,6 +270,7 @@ export const SHOP_TM_MOVES = {
   },
 
   ...SHOP_TM_MOVES_2,
+  ...SHOP_TM_MOVES_3,
 } as const satisfies Record<string, MoveDef>
 
 export type ShopTmMoveId = keyof typeof SHOP_TM_MOVES

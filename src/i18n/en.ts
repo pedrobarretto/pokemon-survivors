@@ -5225,6 +5225,42 @@ export const en: Messages = {
         '+10 damage',
       ],
     },
+    shadowBall: {
+      description: 'A slow ball of shadow homes in on the nearest foe and goes through 2 foes. May mark them: marked foes take more damage from every hit.',
+      upgrades: [
+        '+4 damage',
+        'Pierces +1 foe',
+        { fork: [{ name: 'Twin Shade', desc: '+1 ball; they split on hit' }, { name: 'Bad Dream', desc: '+20% mark chance; hits afflicted foes harder' }] },
+        '0.15s faster cooldown',
+        '+5 damage',
+        { fork: [{ name: 'Dark Echo', desc: '+1 ball and +20% area; throws again right after (50%)' }, { name: 'Hunt', desc: '+6 damage; stronger on elites and bosses' }] },
+        '+6 damage and pierces +1 foe',
+      ],
+    },
+    energyBall: {
+      description: 'A ball of green light flies at the nearest foe and bursts on the first one it hits, hurting the foes around it too.',
+      upgrades: [
+        '+4 damage',
+        '+20% area',
+        { fork: [{ name: 'Ricochet', desc: '+1 ball; they bounce' }, { name: 'Photosynthesis', desc: '+3 damage; heals you for part of its damage' }] },
+        '0.12s faster cooldown',
+        '+5 damage',
+        { fork: [{ name: 'Bloom', desc: '+30% area; fainted foes burst' }, { name: 'Guided Ball', desc: '+1 ball and +2 damage; they home in on foes' }] },
+        '+6 damage and +15% area',
+      ],
+    },
+    clearSmog: {
+      description: 'A cloud of toxic smog settles on the biggest crowd of foes in reach and lingers for 3s, hurting whoever is inside. May poison. Poison stacks.',
+      upgrades: [
+        '+2 damage',
+        'The cloud lasts +0.8s',
+        { fork: [{ name: 'Thick Smog', desc: '+1 cloud; puffs again right after (50%)' }, { name: 'Swirl', desc: '+20% area; pulls foes in' }] },
+        '0.3s faster cooldown',
+        '+2 damage and stronger poison',
+        { fork: [{ name: 'Corrosion', desc: '+2 damage; hits afflicted foes harder' }, { name: 'Toxic Cloud', desc: '+1 cloud and lasts +0.5s; fainted foes burst' }] },
+        '+3 damage and +20% area',
+      ],
+    },
     ragingFury: {
       description: 'You rampage wreathed in fire: the cloak burns whoever touches it while you walk, your trail becomes a burning road, and every few steps the fury bursts in a nova of flame. Standing still, it only smoulders. May burn.',
       upgrades: [

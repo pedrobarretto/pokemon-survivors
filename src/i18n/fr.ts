@@ -5222,6 +5222,42 @@ export const fr: Messages = {
         '+10 dégâts',
       ],
     },
+    shadowBall: {
+      description: 'Une boule d’ombre lente poursuit l’ennemi le plus proche et transperce 2 ennemis. Peut les marquer : les ennemis marqués subissent plus de dégâts de chaque coup.',
+      upgrades: [
+        '+4 dégâts',
+        'Transperce +1 ennemi',
+        { fork: [{ name: 'Ombre double', desc: '+1 boule ; elles se divisent à l’impact' }, { name: 'Mauvais rêve', desc: '+20% de chances de marquer ; frappe plus fort les ennemis affectés' }] },
+        'Recharge 0.15s plus rapide',
+        '+5 dégâts',
+        { fork: [{ name: 'Écho sombre', desc: '+1 boule et +20% de zone ; relance juste après (50%)' }, { name: 'Traque', desc: '+6 dégâts ; plus fort contre élites et boss' }] },
+        '+6 dégâts et transperce +1 ennemi',
+      ],
+    },
+    energyBall: {
+      description: 'Une boule de lumière verte file vers l’ennemi le plus proche et éclate sur le premier qu’elle touche, blessant aussi ceux qui l’entourent.',
+      upgrades: [
+        '+4 dégâts',
+        '+20% de zone',
+        { fork: [{ name: 'Ricochet', desc: '+1 boule ; elles rebondissent' }, { name: 'Photosynthèse', desc: '+3 dégâts ; te soigne d’une partie des dégâts' }] },
+        'Recharge 0.12s plus rapide',
+        '+5 dégâts',
+        { fork: [{ name: 'Floraison', desc: '+30% de zone ; les ennemis vaincus éclatent' }, { name: 'Boule guidée', desc: '+1 boule et +2 dégâts ; elles poursuivent les ennemis' }] },
+        '+6 dégâts et +15% de zone',
+      ],
+    },
+    clearSmog: {
+      description: 'Un nuage de fumée toxique se pose sur le plus grand groupe d’ennemis à portée et reste 3s sur place, blessant ceux qui sont dedans. Peut empoisonner. Le poison se cumule.',
+      upgrades: [
+        '+2 dégâts',
+        'Le nuage dure +0.8s',
+        { fork: [{ name: 'Fumée épaisse', desc: '+1 nuage ; relance juste après (50%)' }, { name: 'Tourbillon', desc: '+20% de zone ; attire les ennemis' }] },
+        'Recharge 0.3s plus rapide',
+        '+2 dégâts et poison plus fort',
+        { fork: [{ name: 'Corrosion', desc: '+2 dégâts ; frappe plus fort les ennemis affectés' }, { name: 'Nuage toxique', desc: '+1 nuage et dure +0.5s ; les ennemis vaincus éclatent' }] },
+        '+3 dégâts et +20% de zone',
+      ],
+    },
     ragingFury: {
       description: 'Tu te déchaînes, enveloppé de feu : le manteau brûle qui le touche pendant que tu marches, ta trace devient une route en flammes, et tous les quelques pas la fureur éclate en une nova de feu. À l’arrêt, elle ne fait que couver. Peut brûler.',
       upgrades: [
