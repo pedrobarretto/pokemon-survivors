@@ -258,7 +258,7 @@ import { natalEconomyScreen } from './ui/natalEconomy'
 import { loanedLog, onLoan, testDriveInvite, type TestDriveDoors } from './ui/testDrive'
 import { devPresentGoal, startPresentGoal } from './presentGoal'
 import { natalScreen } from './ui/natal'
-import { lofiPlaying } from './ui/lofi'
+import { lofiTheme } from './ui/lofi'
 import { natalVideoPlaying } from './ui/natalVideo'
 import { pokedexScreen } from './ui/pokedex'
 import { profileEditor, profileScreen } from './ui/profile'
@@ -5171,7 +5171,8 @@ const frame = (now: number) => {
   }
   if (run || menuFrame) screen?.tick?.(t)
   // The holiday theater and Lo-fi have their own players.
-  playTheme(natalVideoPlaying() || lofiPlaying() ? null : themeFor(run))
+  const lofi = lofiTheme()
+  playTheme(natalVideoPlaying() ? null : lofi !== undefined ? lofi : themeFor(run))
   // Ducked under the pause menu, but at full level while the player tunes the volume.
   duckMusic(run?.game.phase === 'paused' && !isSettingsOpen())
 }

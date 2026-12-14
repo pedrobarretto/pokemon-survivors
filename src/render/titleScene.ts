@@ -1,3 +1,4 @@
+import { HOP, hopHeight, nextLeg, type Walker } from './stroll'
 import { clamp, dir8, retain, type Dir8, type Vec } from '../engine/math'
 import { blitEllipse } from '../engine/pixelart'
 import { chance, createRng, pick, range, type Rng } from '../engine/rng'
@@ -64,16 +65,9 @@ import {
 /** A stretch of the view (world px from its top-left) that the lobby covers: wanderers at home keep clear of it. */
 export type Cover = { left: number; top: number; right: number; bottom: number }
 
-type Wanderer = {
+type Wanderer = Walker & {
   dex: Dex
   shiny: boolean
-  x: number
-  y: number
-  vx: number
-  vy: number
-  dir: Dir8
-  /** Seconds left in the current stroll or rest. */
-  timer: number
   /** Animation offset, so neighbours don't step in lockstep. */
   phase: number
   bornAt: number
@@ -168,9 +162,6 @@ const SHINY_CHANCE = 1 / 40
 const FILL_TIME = 3
 const FADE_IN = 0.6
 const FADE_OUT = 0.4
-const SPEED = { min: 12, max: 22 }
-
-const HOP = { time: 0.3, height: 5 }
 const PUFF_TIME = 0.35
 
 /** One wanderer per this many square world px, so phones get a smaller crowd. */
@@ -383,23 +374,6 @@ const stepTrip = (s: TitleScene, trip: Trip, dt: number, w: number, h: number) =
   if (trip.t >= trip.time) arrive(s, trip.to)
 }
 
-/** Starts a stroll along one of the 8 sprite directions (towards `target` if given) or a short rest. */
-const nextLeg = (rng: Rng, w: Wanderer, target?: Vec) => {
-  if (!target && chance(rng, 0.35)) {
-    w.vx = 0
-    w.vy = 0
-    w.timer = range(rng, 1, 3)
-    return
-  }
-  const angle = target ? Math.atan2(target.y - w.y, target.x - w.x) : rng() * Math.PI * 2
-  const snapped = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4)
-  const speed = range(rng, SPEED.min, SPEED.max)
-  w.vx = Math.cos(snapped) * speed
-  w.vy = Math.sin(snapped) * speed
-  w.dir = dir8(w.vx, w.vy)
-  w.timer = range(rng, 2, 5)
-}
-
 /** Loaded species to pick from, plus a shiny form warmed up in the background for the next shiny roll. */
 const pickSpecies = (s: TitleScene) => {
   const ready = POOL.filter((dex) => loadedSprites(dex))
@@ -584,10 +558,6 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
     s.nextSpawn = s.time + (filling(s) ? 0.08 : range(rng, 0.4, 1.4))
   }
 }
-
-/** Height (px) of a hop `since` seconds in, `count` hops long; 0 outside it. */
-const hopHeight = (since: number, count = 1, height = HOP.height) =>
-  since < 0 || since >= HOP.time * count ? 0 : Math.round(Math.sin((Math.PI * (since % HOP.time)) / HOP.time) * height)
 
 const drawPuffs = (ctx: CanvasRenderingContext2D, s: TitleScene, camX: number, camY: number) => {
   for (const puff of s.puffs) {

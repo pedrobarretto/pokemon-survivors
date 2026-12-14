@@ -1,4 +1,8 @@
 import { assetUrl } from '../assets'
+import { shadow } from './draw'
+import { friends } from './lofiWalk'
+import { drawSnow } from './natalArt'
+import { drawGround } from './world'
 import { drawPokemon, sprites } from './sprites'
 
 const places = [
@@ -9,15 +13,6 @@ const places = [
 ] as const
 
 export const sceneCount = places.length
-
-/** The two friends meet, exchange a greeting and take each other's place. */
-export const encounter = (seconds: number) => {
-  const phase = seconds % 16
-  const side = seconds % 32 < 16 ? 1 : -1
-  const greeting = phase >= 6 && phase < 10
-  const distance = phase < 6 ? 106 - phase * 14 : phase < 10 ? 22 : 22 - (phase - 10) * 128 / 6
-  return { phase, side, greeting, distance }
-}
 
 export const lofiPainter = (ctx: CanvasRenderingContext2D) => {
   const images = new Map<string, HTMLImageElement>()
@@ -36,11 +31,17 @@ export const lofiPainter = (ctx: CanvasRenderingContext2D) => {
     ctx.fillStyle = color
     ctx.fillRect(Math.floor(x), Math.floor(y), w, h)
   }
+  let walk = friends(Math.random)
+  let previous = -1
+  let lastTime = 0
   return (index: number, t: number) => {
+    if (previous !== index || t < lastTime) walk = friends(Math.random)
+    previous = index
+    lastTime = t
     const { sky, ground, path, props, pair } = places[index]!
     ctx.imageSmoothingEnabled = false
     rect(sky, 0, 0, 320, 180)
-    for (let i = 0; i < 10; i++) rect('#ffedac', 229 - Math.min(i, 9 - i), 18 + i * 2, 14 + 2 * Math.min(i, 9 - i), 2)
+    for (let i = 0; i < 10; i++) rect('#ffedac', 194 - Math.min(i, 9 - i), 18 + i * 2, 14 + 2 * Math.min(i, 9 - i), 2)
     for (let i = 0; i < 24; i++) {
       const x = i * 14
       const top = 33 + (i * 43) % 30
@@ -52,6 +53,14 @@ export const lofiPainter = (ctx: CanvasRenderingContext2D) => {
       }
     }
     rect(ground, 0, 76, 320, 104)
+    if (index === 0) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(0, 76, 320, 104)
+      ctx.clip()
+      drawGround(ctx, 0, 0, 320, 180)
+      ctx.restore()
+    }
     if (index === 1) {
       rect('#55bfd3', 0, 51, 320, 31)
       for (let x = 0; x < 320; x += 2) {
@@ -71,27 +80,29 @@ export const lofiPainter = (ctx: CanvasRenderingContext2D) => {
     if (index === 0 || index === 2) {
       for (const x of [3, 35, 285, 318]) prop(index === 0 ? 'scenery/meadow-bush-0' : 'scenery/snow-bush-0', x, 187, 30)
     }
-    const { phase, side, distance, greeting } = encounter(t)
-    pair.forEach((dex, i) => {
-      const facing = i ? -side : side
-      const x = Math.round(160 - distance * facing)
-      const y = 120 + i * 14
-      const hop = Math.max(0, 1 - Math.abs(phase - 7 - i) * 2)
-      rect('#44375b44', x - 11, y - 2, 22, 4)
-      drawPokemon(ctx, sprites(dex), greeting ? 'Idle' : 'Walk', facing > 0 ? 2 : 6, t, x, y - Math.round(7 * hop))
-    })
-    if (greeting) {
-      const y = 82 - (phase - 6) * 3
+    for (const friend of walk(t)) {
+      const sprite = sprites(pair[friend.i]!)
+      const x = Math.round(friend.x)
+      const y = Math.round(friend.y)
+      shadow(ctx, x, y, sprite.bodyW)
+      drawPokemon(ctx, sprite, friend.walking ? 'Walk' : 'Idle', friend.dir, t + friend.phase, x, y - friend.hop)
+    }
+    if (t >= 6 && t < 9) {
+      const y = 93 - (t - 6) * 4
       for (const [i, row] of ['0110110','1111111','1111111','0111110','0011100','0001000'].entries()) {
         for (let j = 0; j < row.length; j++) if (row[j] === '1') rect('#ee4870', 153 + j * 2, y + i * 2, 2, 2)
       }
     }
-    if (index !== 1) {
+    if (index === 2) drawSnow(ctx, 320, 180, t)
+    if (index === 0 || index === 3) {
       for (let i = 0; i < 55; i++) {
-        const x = (i * 83 + t * 4) % 320
-        if (index === 2) rect('#fff', x, (i * 47 + t * (8 + i % 9)) % 180, 2, 2)
-        else if (Math.sin(t + i) > 0) rect('#fff4ab', x, (i * 57 % 166) + Math.sin(i + t) * 3, 2, 2)
+        ctx.globalAlpha = (1 + Math.sin(t * 1.5 + i)) / 2
+        rect('#fff4ab', (i * 83 + t * 4) % 320, (i * 57 % 166) + Math.sin(i + t) * 3, 2, 2)
       }
+      ctx.globalAlpha = 1
     }
+    ctx.globalAlpha = Math.max(0, 1 - Math.min(t, 32 - t) / 0.4)
+    rect('#23203e', 0, 0, 320, 180)
+    ctx.globalAlpha = 1
   }
 }

@@ -2,39 +2,71 @@ import type { Input } from '../engine/input'
 import { context2d } from '../engine/pixelart'
 import { locale, t } from '../i18n'
 import { lofiPainter, sceneCount } from '../render/lofi'
+import { lofiIcon } from '../render/art'
+import { HELLO, playerSays } from './natalPlayer'
 import { h } from './dom'
 import type { Screen } from './screens'
 import './lofi.css'
 
 const mixes = [
-  { id: '2DVpys50LVE', title: 'Poké & Chill' },
+  { id: 'wQ2OhGwZaK4', title: 'Poké & Chill' },
   { id: 'LN3Id0ZkiZo', title: 'Kanto & Johto' },
 ]
 
 const words = {
-  pt: ['Pasto', 'Praia', 'Neve', 'Cidade', 'Janela flutuante', 'Janela indisponível'],
-  en: ['Meadow', 'Beach', 'Snow', 'City', 'Picture-in-picture', 'Window unavailable'],
-  es: ['Pradera', 'Playa', 'Nieve', 'Ciudad', 'Ventana flotante', 'Ventana no disponible'],
-  fr: ['Prairie', 'Plage', 'Neige', 'Ville', 'Fenêtre flottante', 'Fenêtre indisponible'],
-  zh: ['草原', '海灘', '雪地', '城市', '子母畫面', '無法開啟視窗'],
-  zhHans: ['草原', '海滩', '雪地', '城市', '画中画', '无法打开窗口'],
+  pt: ['Pasto', 'Praia', 'Neve', 'Cidade', 'Janela flutuante', 'Janela indisponível', 'YouTube indisponível'],
+  en: ['Meadow', 'Beach', 'Snow', 'City', 'Picture-in-picture', 'Window unavailable', 'YouTube unavailable'],
+  es: ['Pradera', 'Playa', 'Nieve', 'Ciudad', 'Ventana flotante', 'Ventana no disponible', 'YouTube no disponible'],
+  fr: ['Prairie', 'Plage', 'Neige', 'Ville', 'Fenêtre flottante', 'Fenêtre indisponible', 'YouTube indisponible'],
+  zh: ['草原', '海灘', '雪地', '城市', '子母畫面', '無法開啟視窗', 'YouTube 無法使用'],
+  zhHans: ['草原', '海滩', '雪地', '城市', '画中画', '无法打开窗口', 'YouTube 不可用'],
 } as const
 
-let active = false
-export const lofiPlaying = () => active
+// undefined leaves the lobby in charge, null gives the YouTube player the audio.
+let theme: 'lobbyRain' | null | undefined
+export const lofiTheme = () => theme
 
 export const openLofi = (root: HTMLElement, input: Input, onClose: () => void): Screen => {
   const labels = words[locale()]
   const canvas = h('canvas', { width: 320, height: 180 })
   const paint = lofiPainter(context2d(canvas))
   const button = (text: string, onclick: () => void) => h('button', { type: 'button', onclick }, text)
-  const frame = h('iframe', { title: 'YouTube • Lo-fi', allow: 'autoplay; encrypted-media; fullscreen', referrerpolicy: 'strict-origin-when-cross-origin' })
+  const player = h('div', { class: 'lofi-player' })
+  let disconnect = () => {}
   const watch = h('a', { target: '_blank', rel: 'noopener noreferrer' }, 'YouTube ↗')
   const stations = mixes.map(({ title }, i) => button(title, () => tune(i)))
   function tune(index: number) {
     const { id } = mixes[index]!
     const playlist = [...mixes.slice(index + 1), ...mixes.slice(0, index)].map(m => m.id).join(',')
-    frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&loop=1&playsinline=1&playlist=' + playlist
+    disconnect()
+    theme = null
+    const origin = 'https://www.youtube.com'
+    const query = new URLSearchParams({ autoplay: '1', loop: '1', playsinline: '1', playlist, enablejsapi: '1', origin: location.origin })
+    const frame = h('iframe', { src: origin + '/embed/' + id + '?' + query, title: 'YouTube • Lo-fi', allow: 'autoplay; encrypted-media; fullscreen', referrerpolicy: 'strict-origin-when-cross-origin' })
+    player.replaceChildren(frame)
+    const hello = setInterval(() => HELLO.forEach(line => frame.contentWindow?.postMessage(line, origin)), 300)
+    const late = setTimeout(fallback, 15000)
+    function fallback() {
+      disconnect()
+      theme = 'lobbyRain'
+      stations.forEach(b => b.setAttribute('aria-pressed', 'false'))
+      player.replaceChildren(h('div', { class: 'lofi-rain', role: 'status' },
+        h('img', { src: lofiIcon(), alt: '' }), h('strong', {}, t().radio.tracks.lobbyRain), h('span', {}, labels[6])))
+    }
+    function hear(e: MessageEvent) {
+      if (e.origin !== origin || e.source !== frame.contentWindow) return
+      const state = playerSays(e.data)
+      if (!state) return
+      clearInterval(hello)
+      clearTimeout(late)
+      if (state === 'refuses') fallback()
+    }
+    window.addEventListener('message', hear)
+    disconnect = () => {
+      clearInterval(hello)
+      clearTimeout(late)
+      window.removeEventListener('message', hear)
+    }
     watch.href = 'https://www.youtube.com/watch?v=' + id
     stations.forEach((b, i) => b.setAttribute('aria-pressed', String(index === i)))
   }
@@ -116,8 +148,8 @@ export const openLofi = (root: HTMLElement, input: Input, onClose: () => void): 
   const el = h('dialog', { class: 'lofi', 'aria-label': 'Lo-fi', oncancel: e => { e.preventDefault(); close() } },
     h('header', {}, back, h('strong', {}, 'Lo-fi'), api || videoPip ? pip : null),
     h('div', { class: 'lofi-body' },
-      h('section', {}, canvas, h('div', {}, ...maps)),
-      h('section', {}, frame, h('div', {}, ...stations), watch),
+      h('section', {}, canvas, h('div', { class: 'lofi-maps' }, ...maps)),
+      h('section', {}, player, h('div', { class: 'lofi-stations' }, ...stations), watch),
     ),
   )
   const off = input.onKey(key => {
@@ -126,7 +158,8 @@ export const openLofi = (root: HTMLElement, input: Input, onClose: () => void): 
   function dispose() {
     if (closed) return
     closed = true
-    active = false
+    disconnect()
+    theme = undefined
     off()
     const clock = floating ?? window
     clock.clearInterval(timer)
@@ -141,7 +174,6 @@ export const openLofi = (root: HTMLElement, input: Input, onClose: () => void): 
     dispose()
     onClose()
   }
-  active = true
   root.append(el)
   el.showModal()
   visit(0)
