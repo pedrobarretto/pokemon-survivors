@@ -551,7 +551,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
   // Each pick tries itself on alone, so the worn title and plate don't crowd its little stage.
   const bare: Look = {}
   const featured = dailyPicks(brasiliaDay(today()), ownedSet(status)).map((id) => ({ id, stage: lookStage(() => dressedBy(ctx.wearer(), id), () => bare, () => id, 'vitrine') }))
-  const el = h('div', { class: 'gem-shop' })
+  const el = h('div', { class: 'gem-shop gem-page' })
   const packsEl = h('section', { class: 'gem-packs' })
 
   const signedIn = () => gemsSignedIn() && (gemsEnabled || gemsFaked())
@@ -834,7 +834,7 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
 
   const receiptsEl = () => {
     const m = t().gems.shop
-    const details = h('details', { class: 'gem-receipts' }, h('summary', {}, m.receipts))
+    const details = h('details', { class: 'gem-receipts gem-after' }, h('summary', {}, m.receipts))
     if (receipts !== 'closed') details.open = true
     details.addEventListener('toggle', () => {
       if (!details.open || receipts !== 'closed') return
@@ -930,33 +930,35 @@ export const shopTab = (ctx: GemTabsContext, checkout: CheckoutReturn | null, it
           )
         : h('div', { class: 'gem-items' }, ...groups.flatMap((g) => g.items).map(itemCard))
     const scroll = el.parentElement?.scrollTop ?? 0
+    const tryEl = h('aside', { class: `gem-side gem-try${chosen ? ' picked' : ''}` }, stage.el, info(), note ? h('p', { class: `gem-note${note.bad ? ' bad' : ''}`, role: 'status' }, note.text) : null)
+    // The fitting room beside everything on a wide sheet; on a narrow one it comes in over the catalog (`.gem-after`, style.css).
     el.replaceChildren(
-      ...present(
-        xmas(),
-        vitrine(),
-        signedIn()
-          ? h('div', { class: 'gem-balance' }, h('small', {}, m.shop.balance), gemAmount(status?.balance ?? 0, 'big'), h('small', { class: 'gem-balance-note' }, m.shop.onlyLooks))
-          : signInCard(ctx),
-        packsEl,
-        h(
-          'section',
-          { class: 'gem-catalog' },
-          h('span', { class: 'field-label' }, m.shop.catalog),
-          h(
-            'div',
-            { class: 'gem-catalog-main' },
-            h('div', { class: 'gem-try' }, stage.el, info(), note ? h('p', { class: `gem-note${note.bad ? ' bad' : ''}`, role: 'status' }, note.text) : null),
-            h('div', { class: 'gem-browse' }, h('div', { class: 'gem-filters' }, chip(null), ...main.map((g) => chip(g.slot)), arena.length > 0 ? chip('arena') : null), itemsEl),
-          ),
-      ),
-      signedIn() ? receiptsEl() : null,
+      tryEl,
+      h(
+        'div',
+        { class: 'gem-main' },
+        ...present(
+          xmas(),
+          vitrine(),
+          signedIn()
+            ? h('div', { class: 'gem-balance' }, h('small', {}, m.shop.balance), gemAmount(status?.balance ?? 0, 'big'), h('small', { class: 'gem-balance-note' }, m.shop.onlyLooks))
+            : signInCard(ctx),
+          packsEl,
+          h('span', { class: 'field-label gem-catalog-label' }, m.shop.catalog),
+          h('div', { class: 'gem-browse gem-after' }, h('div', { class: 'gem-filters' }, chip(null), ...main.map((g) => chip(g.slot)), arena.length > 0 ? chip('arena') : null), itemsEl),
+          signedIn() ? receiptsEl() : null,
+        ),
       ),
     )
     if (el.parentElement) el.parentElement.scrollTop = scroll
-    // Opened on an item (the results' gem line): its card and the preview trying it on come into view.
+    // Opened on an item (the results' gem line, a look of Natal's collection): the preview trying it on comes into view, unless it's already there (the wide sheet's fitting room).
     if (reveal && el.isConnected) {
       reveal = false
-      later(() => el.querySelector('.gem-try')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+      later(() => {
+        const box = el.parentElement?.getBoundingClientRect()
+        const at = tryEl.getBoundingClientRect()
+        if (!box || at.top < box.top || at.bottom > box.bottom) tryEl.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      })
     }
     stage.start()
     for (const f of featured) f.stage.start()

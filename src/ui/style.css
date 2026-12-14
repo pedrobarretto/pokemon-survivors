@@ -27740,9 +27740,6 @@ span.arena-hub-face {
     row-gap: 14px;
     padding-top: 10px;
   }
-  .boutique-body .gem-catalog-main {
-    grid-template-columns: 1fr;
-  }
   .boutique-body .gem-try {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -27782,6 +27779,197 @@ span.arena-hub-face {
   }
   .boutique-body .gem-slots {
     grid-template-columns: 1fr;
+  }
+}
+
+/* The sheet's size, by screen. A computer or a tablet on its side: most of the screen, Leavanny's box on the plaza to its left. */
+:root {
+  --boutique-talk: clamp(260px, calc(26 * var(--vw)), 360px);
+  --boutique-w: min(1120px, calc(100 * var(--vw) - 24px - var(--boutique-talk)));
+}
+
+@media (orientation: landscape) and (min-height: 501px) {
+  .boutique-sheet {
+    width: var(--boutique-w);
+  }
+  .dialogue-layer.boutique-talk {
+    right: calc(var(--boutique-w) + 12px);
+  }
+}
+
+/* A tablet upright: a bottom sheet across the screen, as on a phone, the plaza and Leavanny's box above it. */
+@media (min-width: 760px) and (orientation: portrait) {
+  :root {
+    --boutique-h: min(calc(100 * var(--dvh) - var(--safe-t) - 150px), calc(76 * var(--dvh)));
+  }
+  .boutique-sheet {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: var(--boutique-h);
+    padding: 12px max(14px, var(--safe-r)) max(10px, var(--safe-b)) max(14px, var(--safe-l));
+    border-bottom-width: 0;
+    border-radius: 12px 12px 0 0;
+    animation-name: shop-up;
+  }
+  .dialogue-layer.boutique-talk {
+    right: 0;
+    bottom: var(--boutique-h);
+    padding-bottom: 8px;
+  }
+}
+
+/* A phone on its side: the whole width is the shop's (the height is what's short); Leavanny's welcome waits for a bigger screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .boutique-sheet {
+    left: max(6px, var(--safe-l));
+    width: auto;
+  }
+  .dialogue-layer.boutique-talk {
+    display: none;
+  }
+}
+
+/* The head, one row at any width: back, the tabs, the gems. A narrow sheet keeps the title for screen readers only and the tabs' icons for when there's room. */
+.boutique-sheet .shop-head .shop-tabs {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+@container shop (max-width: 639px) {
+  .boutique-sheet .shop-head {
+    gap: 6px;
+  }
+  .boutique-sheet .shop-head .shop-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .boutique-sheet .shop-head .shop-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+}
+
+@container shop (max-width: 459px) {
+  .boutique-sheet .shop-head .shop-tab img {
+    display: none;
+  }
+}
+
+@container shop (min-width: 640px) {
+  .boutique-sheet .shop-head .shop-title {
+    flex: none;
+  }
+  .boutique-sheet .shop-head .shop-tabs {
+    margin-left: 6px;
+  }
+}
+
+/*
+ * The Loja and Skins pages (`.gem-page`): the fitting room (`.gem-side`, the stage, the chosen piece and its button) and the rest (`.gem-main`).
+ * Narrow (a phone upright): one column. The fitting room comes in where the page puts it, before what's marked `.gem-after`,
+ * and while a piece is chosen it stays over the cards as they scroll, so the piece and its button stay in sight.
+ */
+@container shop (max-width: 639px) {
+  .gem-page > .gem-main {
+    display: contents;
+  }
+  .gem-page > .gem-side,
+  .gem-main > .gem-after {
+    order: 1;
+  }
+  .boutique-body .gem-page > .gem-side.picked {
+    position: sticky;
+    top: -2px;
+    z-index: 2;
+    margin: 0 -2px;
+    padding: 2px 2px 6px;
+    background: var(--dk-surface-1, #fffdf5);
+    border-bottom: 3px solid var(--dk-line, #d8d0b8);
+  }
+  .boutique-body .gem-skins.natal > .gem-side.picked {
+    border-bottom-color: #f8d868;
+  }
+  /* The Christmas skins are many: the fitting room waits for one to be chosen. */
+  .boutique-body .gem-skins.natal > .gem-side:not(.picked) {
+    display: none;
+  }
+  .gem-skins .gem-item {
+    scroll-margin: calc(var(--try-h, 0px) + 10px) 0 10px;
+  }
+  /* The Loja's filters: one row to swipe, not three. */
+  .boutique-body .gem-browse > .gem-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .boutique-body .gem-browse > .gem-filters .gem-filter {
+    flex: none;
+  }
+}
+
+/* Wide (a computer, a tablet, a phone on its side): the fitting room on the left, standing still while the shop scrolls beside it. */
+@container shop (min-width: 640px) {
+  .boutique-body .gem-page {
+    display: grid;
+    grid-template-columns: clamp(208px, 28cqi, 300px) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .boutique-body .gem-page > .gem-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .boutique-body .gem-page > .gem-side {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .boutique-body .gem-side .gem-stage-canvas {
+    width: 192px;
+    height: 176px;
+  }
+  .gem-skins .gem-item {
+    scroll-margin: 10px;
+  }
+  /* The fitting room says it already. */
+  .gem-skins .gem-natal-pitch {
+    display: none;
+  }
+  .boutique-body .gem-items {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  .boutique-body .gem-skin-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+/* A short wide sheet (a phone on its side): a smaller stage, so the button stays on screen. */
+@container shop (min-width: 640px) and (max-height: 520px) {
+  .boutique-body .gem-side .gem-stage-canvas {
+    width: 96px;
+    height: 88px;
+  }
+  .boutique-body .gem-page {
+    gap: 10px;
+  }
+  .boutique-body .gem-page > .gem-main {
+    gap: 8px;
   }
 }
 

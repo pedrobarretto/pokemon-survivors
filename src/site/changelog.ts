@@ -216,6 +216,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Boutique', en: 'Boutique', es: 'Boutique', fr: 'Boutique', zh: '精品服飾店' },
+        notes: [
+          {
+            pt: 'A Boutique ganhou um novo layout, menos comprido: no computador, no tablet e no celular deitado ela ocupa quase a tela toda, com o provador fixo à esquerda (o Pokémon, a peça escolhida e o botão de comprar) e a loja rolando ao lado, com mais cards por linha. No celular em pé, as abas sobem para o topo, os filtros viram uma fila só e o provador fica no alto enquanto você rola os cards. Na aba Skins, voltar de outra aba encontra a lista onde você parou, com a skin escolhida à vista. Preços, pacotes e a coleção de Natal continuam iguais.',
+            en: 'The Boutique has a new, shorter layout: on a computer, a tablet or a phone on its side it takes almost the whole screen, with the fitting room fixed on the left (your Pokémon, the chosen piece and the buy button) and the shop scrolling beside it, with more cards per row. On an upright phone, the tabs move up into the header, the filters become a single row and the fitting room stays at the top while you scroll the cards. In the Skins tab, coming back from another tab finds the list where you left it, with the chosen skin in view. Prices, packs and the Christmas collection are unchanged.',
+            es: 'La Boutique tiene un nuevo diseño, menos largo: en la computadora, la tableta o el celular en horizontal ocupa casi toda la pantalla, con el probador fijo a la izquierda (tu Pokémon, la pieza elegida y el botón de comprar) y la tienda desplazándose al lado, con más tarjetas por fila. En el celular en vertical, las pestañas suben a la cabecera, los filtros quedan en una sola fila y el probador se queda arriba mientras recorres las tarjetas. En la pestaña Skins, volver de otra pestaña encuentra la lista donde la dejaste, con la skin elegida a la vista. Los precios, los paquetes y la colección de Navidad siguen iguales.',
+            fr: 'La Boutique a une nouvelle mise en page, moins longue : sur ordinateur, sur tablette ou sur un téléphone à l’horizontale, elle prend presque tout l’écran, avec la cabine d’essayage fixe à gauche (ton Pokémon, la pièce choisie et le bouton d’achat) et la boutique qui défile à côté, avec plus de cartes par ligne. Sur un téléphone à la verticale, les onglets montent dans l’en-tête, les filtres tiennent sur une seule ligne et la cabine reste en haut pendant que tu fais défiler les cartes. Dans l’onglet Skins, revenir d’un autre onglet retrouve la liste là où tu l’avais laissée, avec le skin choisi en vue. Les prix, les packs et la collection de Noël ne changent pas.',
+            zh: '精品服飾店換上了更緊湊的新版面：在電腦、平板或橫放的手機上，它幾乎佔滿整個螢幕，左邊是固定的試衣間（你的寶可夢、選中的單品和購買按鈕），右邊是可以捲動的商店，每排能放更多卡片。直立的手機上，分頁移到標題列，篩選變成一排，捲動卡片時試衣間會留在上方。在皮膚分頁，從其他分頁回來時清單會停在你離開的位置，選中的皮膚也還在畫面上。價格、組合包和聖誕系列都沒有改變。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Itens de EXP no fim da partida', en: 'EXP items late in a run', es: 'Ítems de EXP al final de la partida', fr: 'Les objets d’EXP en fin de partie', zh: '對局後段的經驗值道具' },
         notes: [
           {
