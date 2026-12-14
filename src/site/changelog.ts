@@ -150,18 +150,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
-        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
-        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg.',
-        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo.',
-        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore.',
-        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。',
-      },
-      {
-        pt: 'A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai.',
-        en: 'The chance of an egg hatching shiny is the same: only which Pokémon comes out changes.',
-        es: 'La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale.',
-        fr: 'La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change.',
-        zh: '蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。',
+        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo. A chance de chocar shiny continua a mesma.',
+        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg. The chance of hatching a shiny is the same.',
+        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo. La probabilidad de que salga shiny sigue igual.',
+        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore. La chance d’éclore en chromatique ne change pas.',
+        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。孵出異色的機率不變。',
       },
       {
         pt: 'Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
