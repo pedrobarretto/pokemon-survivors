@@ -2442,6 +2442,8 @@ export const pt = {
     started: (date: string) => `*Desafio de ${date}*`,
     startedOfficial: 'Tentativa oficial: boa sorte!',
     startedPractice: 'Treino: não entra no ranking do desafio.',
+    /** Giving up the official attempt after its first minute (the pause's quit asks first). */
+    quitOfficial: { title: 'Desistir da tentativa oficial?', note: 'Esta é sua tentativa oficial do Desafio de hoje. Desistindo agora, ela é gasta: as próximas partidas de hoje serão só treino.', yes: 'Desistir', no: 'Voltar' },
     /** The screen's two sides: the solo challenge and the Desafio co-op do dia (one seed and difficulty for every team). */
     tabs: { solo: 'Solo', coop: 'Co-op' },
     coopDay: (date: string) => `Desafio co-op de ${date}`,
