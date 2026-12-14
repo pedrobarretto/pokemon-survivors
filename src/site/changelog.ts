@@ -126,6 +126,47 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-21',
+    title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+    highlights: [
+      {
+        pt: 'Os Pokémon selvagens não ficam mais presos atrás da colina da entrada da caverna: eles dão a volta e chegam até você na porta.',
+        en: 'Wild Pokémon no longer get stuck behind the hill at the cave’s entrance: they go round it and reach you at the door.',
+        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la colina de la entrada de la cueva: la rodean y te alcanzan en la puerta.',
+        fr: 'Les Pokémon sauvages ne restent plus coincés derrière la colline de l’entrée de la grotte : ils en font le tour et te rejoignent à la porte.',
+        zh: '野生寶可夢不會再卡在洞窟入口的小山後面了：牠們會繞過去，走到門口找你。',
+      },
+      {
+        pt: 'O mesmo vale para o portão do Cemitério Assombrado, a Gruta Oculta, a rocha do Subterrâneo e a escotilha do Esconderijo Rocket.',
+        en: 'The same goes for the Haunted Graveyard’s gate, the Hidden Grotto, the Underground’s boulder and the Rocket Hideout’s hatch.',
+        es: 'Lo mismo vale para el portón del Cementerio Embrujado, la Gruta Oculta, la roca del Subsuelo y la escotilla del Escondite Rocket.',
+        fr: 'Pareil pour le portail du Cimetière Hanté, la Grotte Cachée, le rocher du Souterrain et la trappe du Repaire Rocket.',
+        zh: '鬧鬼墓地的大門、隱藏洞穴、地下通道的岩石和火箭隊秘密基地的艙門也一樣。',
+      },
+      {
+        pt: 'Esperar na porta de um lugar ficou mais perigoso: a horda chega pelos lados em vez de empacar.',
+        en: 'Waiting at a place’s door is riskier now: the horde comes round the sides instead of piling up.',
+        es: 'Esperar en la puerta de un lugar es más peligroso ahora: la horda llega por los lados en vez de atascarse.',
+        fr: 'Attendre à la porte d’un lieu est plus risqué maintenant : la horde arrive par les côtés au lieu de s’entasser.',
+        zh: '在地點門口等待變得更危險了：敵群會從兩側繞過來，不會再堵在後面。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        notes: [
+          {
+            pt: 'Quem vinha por trás da entrada de um lugar no mapa (a colina da caverna, o portão e a cerca do cemitério, o mato da gruta, as pedras do Subterrâneo, a escotilha do Esconderijo) empacava contra ela e virava alvo fácil enquanto você esperava na porta. Agora os Pokémon selvagens contornam a entrada pelo lado mais curto até ver você. Obrigado a quem avisou no Discord, mesmo sendo a favor do bug!',
+            en: 'Foes coming from behind a place’s entrance on the map (the cave’s hill, the graveyard’s gate and fence, the grotto’s thicket, the Underground’s rocks, the Hideout’s hatch) got stuck against it and became easy targets while you waited at the door. Wild Pokémon now go round the entrance the shorter way until they see you. Thanks to the player who reported it on Discord, even though the bug was on their side!',
+            es: 'Quien venía por detrás de la entrada de un lugar en el mapa (la colina de la cueva, el portón y la cerca del cementerio, la maleza de la gruta, las rocas del Subsuelo, la escotilla del Escondite) se atascaba contra ella y se volvía un blanco fácil mientras esperabas en la puerta. Ahora los Pokémon salvajes rodean la entrada por el lado más corto hasta verte. ¡Gracias a quien lo avisó en Discord, aunque el bug lo favorecía!',
+            fr: 'Les ennemis qui arrivaient par derrière l’entrée d’un lieu sur la carte (la colline de la grotte, le portail et la clôture du cimetière, les fourrés de la grotte cachée, les rochers du Souterrain, la trappe du Repaire) restaient coincés contre elle et devenaient des cibles faciles pendant que tu attendais à la porte. Les Pokémon sauvages contournent maintenant l’entrée par le côté le plus court jusqu’à te voir. Merci à celui ou celle qui l’a signalé sur Discord, même si le bug jouait en sa faveur !',
+            zh: '從地圖上某個地點入口後方過來的敵人（洞窟的小山、墓地的大門和圍欄、隱藏洞穴的樹叢、地下通道的岩石、秘密基地的艙門）會卡在入口上，在你於門口等待時變成活靶。現在野生寶可夢會從較短的一側繞過入口，直到看見你為止。感謝在 Discord 回報的玩家，即使這個錯誤對你有利！',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     title: {
       pt: 'Natal: Kyurem e a Catedral de Gelo',
