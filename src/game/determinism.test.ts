@@ -129,7 +129,7 @@ describe('golden runs', () => {
   it('Kyogre in the Legend mode on a haunted night: Pressure, its innate, an awakening, candies and jack-o\'-lanterns', () => {
     const { live, replayed, branch } = golden('kyogre', 44, 240, { halloween: true })
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@240s L13 S0 746k 1e2621aa', null])
+    expect([live, branch]).toEqual(['playing@240s L11 S0 741k ea334ecb', null])
   }, SLOW)
 
   it('Bulbasaur with Bag items, armed shop TMs and Bottle Caps', () => {

@@ -95,7 +95,7 @@ export const HATCHLINGS = {
     egg: 'common',
     stats: { statusChance: 0.05, statusDamage: 0.15, maxHp: -5 },
     signature: 'weatherBall',
-    learnset: [['weatherBall', 'razorLeaf', 'sludgeBomb', 'disarmingVoice', 'vineWhip', 'toxicSpikes'], ['drumBeating', 'petalDance'], ['venoshock', 'spiritShackle', 'leafBlade']],
+    learnset: [['weatherBall', 'razorLeaf', 'sludgeBomb', 'disarmingVoice', 'vineWhip', 'toxicSpikes'], ['drumBeating', 'petalDance', 'solarBeam'], ['venoshock', 'spiritShackle', 'leafBlade']],
     line: line3(['Budew', 406, ['grass', 'poison']], ['Roselia', 315, ['grass', 'poison']], ['Roserade', 407, ['grass', 'poison']], [
       { maxHp: 20, might: 0.08, statusChance: 0.03 },
       { maxHp: 35, might: 0.18, area: 0.1, statusDamage: 0.15 },

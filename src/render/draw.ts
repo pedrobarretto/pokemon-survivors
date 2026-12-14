@@ -82,6 +82,7 @@ import { drawVerbAir, drawVerbGround, drawVerbPlayerAir, drawVerbPlayerGround } 
 import { drawTmAir, drawTmDisc, drawTmGround, drawTmPlayer } from './tmFx'
 import { drawShopTmAir } from './shopTmFx'
 import { drawShopTm2Air, drawShopTm2Ground, drawShopTm2Player, shopTm2PlayerLook } from './shopTmFx2'
+import { drawShopTm3Air } from './shopTmFx3'
 import { drawVerbEvolvedAir, drawVerbEvolvedGround } from './verbEvolvedFx'
 import { drawDuoAir, drawDuoGround } from './duoFx'
 import { drawAncientAura, drawLegendaryAir, drawLegendaryGround, drawStoppedFoes } from './legendaryFx'
@@ -1315,6 +1316,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
       drawTmAir(into, v, t, visible)
       drawShopTmAir(into, v, t, visible)
       drawShopTm2Air(into, v, t, visible)
+      drawShopTm3Air(into, v, t, visible)
       drawVerbEvolvedAir(into, v, t, visible)
       drawDuoAir(into, v, t, visible)
       drawLegendaryAir(into, v, t, visible)

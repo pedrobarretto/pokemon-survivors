@@ -31,7 +31,7 @@ export const MEGA_FAMILIES_B = {
   },
   buneary: {
     name: 'Buneary', color: '#b08860', egg: 'found', stats: { speed: 6, maxHp: -10 }, signature: 'dizzyPunch',
-    learnset: [['dizzyPunch', 'quickAttack', 'bounce', 'disarmingVoice'], ['lastResort', 'swift', 'icePunch', 'thunderPunch', 'uTurn']],
+    learnset: [['dizzyPunch', 'quickAttack', 'bounce', 'disarmingVoice'], ['lastResort', 'highJumpKick', 'swift', 'icePunch', 'thunderPunch', 'uTurn']],
     line: line2(['Buneary', 427, ['normal']], ['Lopunny', 428, ['normal']], { maxHp: 40, speed: 5, might: 0.22 }),
   },
   flabebe: {

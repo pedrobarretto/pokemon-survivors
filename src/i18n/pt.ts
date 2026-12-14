@@ -3950,7 +3950,7 @@ export const pt = {
       ],
     },
     needleArm: {
-      description: 'Seus espinhos se eriçam: agulhas voam para todos os lados e, por 1.5s (no máximo metade da recarga), quem encostar em você não causa dano e ainda é ferido e arremessado.',
+      description: 'Seus espinhos se eriçam: agulhas voam para todos os lados e, por 1.5s (no máximo 60% da recarga), quem encostar em você não causa dano e ainda é ferido e arremessado.',
       upgrades: [
         '+3 de dano',
         '+2 agulhas',
@@ -4058,7 +4058,7 @@ export const pt = {
       ],
     },
     waterGun: {
-      description: 'Jato d’água que atravessa inimigos na direção em que você anda.',
+      description: 'Jato d’água que mira no inimigo mais próximo e atravessa quem estiver no caminho.',
       upgrades: [
         '+1 jato',
         '+3 de dano',
@@ -4904,7 +4904,7 @@ export const pt = {
       ],
     },
     hydroPump: {
-      description: 'Dois jatos d’água de alta pressão na direção em que você anda: atravessam tudo e terminam num estouro que arremessa os inimigos.',
+      description: 'Dois jatos d’água de alta pressão no inimigo mais próximo: atravessam tudo e terminam num estouro que arremessa os inimigos.',
       upgrades: [
         '+8 de dano',
         'Jatos mais grossos e mais longos',
@@ -5462,13 +5462,13 @@ export const pt = {
       ],
     },
     ironHead: {
-      description: 'Seu corpo vira ferro por 2.5s: +2 de defesa, quem encosta leva dano e pode ficar atordoado, e o primeiro golpe que você levar é bloqueado e volta como estilhaços de aço.',
+      description: 'Seu corpo vira ferro por 1.5s: +2 de defesa, quem encosta leva dano e pode ficar atordoado, e o primeiro golpe que você levar é bloqueado e volta como estilhaços de aço.',
       upgrades: [
         '+6 de dano',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Estilhaços', desc: '+4 estilhaços; quem cai no ferro explode' }, { name: 'Reflexo de aço', desc: 'Recarga −0.8s e endurece de novo; -4 de dano' }] },
         '+8 de dano',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Cabeça dura', desc: '+8 de dano; o impacto salta para 2 vizinhos' }, { name: 'Intimidar', desc: '+25% de atordoar; deixa um rastro de aço' }] },
         '+10 de dano e recarga 0.5s mais rápida',
       ],
@@ -5510,7 +5510,7 @@ export const pt = {
       ],
     },
     protect: {
-      description: 'A cada 12s uma bolha te protege por 1s: nenhum golpe passa, e quem encosta é empurrado para longe. Ela dura no máximo metade da recarga, então Light Clay e Quick Claw nunca emendam uma bolha na seguinte.',
+      description: 'A cada 12s uma bolha te protege por 1s: nenhum golpe passa, e quem encosta é empurrado para longe. Ela dura no máximo 60% da recarga, então Light Clay e Quick Claw nunca emendam uma bolha na seguinte.',
       upgrades: [
         'Dura +0.2s',
         'Recarga 1s mais rápida',
@@ -5627,6 +5627,42 @@ export const pt = {
         'Recarga 0.7s mais rápida',
         { fork: [{ name: 'Ataque aéreo', desc: '+10 de dano e +15% de área; mais forte em elites e chefes' }, { name: 'Rasante', desc: 'Recarga 1s mais rápida; o impacto salta para vizinhos' }] },
         '+10 de dano',
+      ],
+    },
+    shadowBall: {
+      description: 'Uma bola de sombra lenta persegue o inimigo mais próximo e atravessa 2 inimigos. Pode marcá-los: inimigos marcados recebem mais dano de todos os golpes.',
+      upgrades: [
+        '+4 de dano',
+        'Atravessa +1 inimigo',
+        { fork: [{ name: 'Sombra dupla', desc: '+1 bola; racham ao acertar' }, { name: 'Pesadelo', desc: '+20% de chance de marcar; bate mais em quem tem condição' }] },
+        'Recarga 0.15s mais rápida',
+        '+5 de dano',
+        { fork: [{ name: 'Eco sombrio', desc: '+1 bola e +20% de área; joga de novo logo após (50%)' }, { name: 'Caçada', desc: '+6 de dano; mais forte em elites e chefes' }] },
+        '+6 de dano e atravessa +1 inimigo',
+      ],
+    },
+    energyBall: {
+      description: 'Uma bola de luz verde voa até o inimigo mais próximo e explode no primeiro que acerta, ferindo também quem está em volta.',
+      upgrades: [
+        '+4 de dano',
+        '+20% de área',
+        { fork: [{ name: 'Ricochete', desc: '+1 bola; ricocheteiam' }, { name: 'Fotossíntese', desc: '+3 de dano; cura com parte do dano' }] },
+        'Recarga 0.12s mais rápida',
+        '+5 de dano',
+        { fork: [{ name: 'Florescer', desc: '+30% de área; quem cai explode' }, { name: 'Bola guiada', desc: '+1 bola e +2 de dano; perseguem o alvo' }] },
+        '+6 de dano e +15% de área',
+      ],
+    },
+    clearSmog: {
+      description: 'Uma nuvem de fumaça tóxica pousa no maior grupo de inimigos ao seu alcance e fica 3s no lugar, ferindo quem está dentro. Pode envenenar. O veneno acumula.',
+      upgrades: [
+        '+2 de dano',
+        'A nuvem dura +0.8s',
+        { fork: [{ name: 'Fumaça densa', desc: '+1 nuvem; solta de novo logo após (50%)' }, { name: 'Redemoinho', desc: '+20% de área; puxa os inimigos' }] },
+        'Recarga 0.3s mais rápida',
+        '+2 de dano e veneno mais forte',
+        { fork: [{ name: 'Corrosão', desc: '+2 de dano; bate mais em quem tem condição' }, { name: 'Nuvem tóxica', desc: '+1 nuvem e dura +0.5s; quem cai explode' }] },
+        '+3 de dano e +20% de área',
       ],
     },
     ragingFury: {
@@ -6246,9 +6282,9 @@ export const pt = {
 
   items: {
     muscleBand: '+10% de dano em todos os golpes.',
-    quickClaw: 'Golpes recarregam 8% mais rápido. Uma proteção (Protect, Needle Arm, Fly, Dig) dura no máximo metade da recarga, então pode ficar mais curta também.',
+    quickClaw: 'Golpes recarregam 8% mais rápido. Uma proteção (Protect, Needle Arm) dura no máximo 60% da recarga, e Fly e Dig no máximo metade, então pode ficar mais curta também.',
     wideLens: '+10% de área dos golpes.',
-    lightClay: 'Efeitos duram 12% a mais. Uma proteção (Protect, Needle Arm, Fly, Dig) continua durando no máximo metade da recarga do golpe.',
+    lightClay: 'Efeitos duram 12% a mais. Uma proteção (Protect, Needle Arm) continua durando no máximo 60% da recarga do golpe, e Fly e Dig no máximo metade.',
     loadedDice: '+1 projétil em golpes com múltiplos acertos.',
     leftovers: 'Recupera 0.3 HP por segundo.',
     choiceScarf: '+8% de velocidade de movimento.',

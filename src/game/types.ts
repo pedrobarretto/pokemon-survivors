@@ -581,6 +581,8 @@ export type TmVisual =
   | 'payDay' | 'thief' | 'protect' | 'hyperBeam' | 'hyperCharge'
   /** Their second batch (`shopTmMoves2.ts`), drawn by `render/shopTmFx2.ts`: the called skies' markers and what falls from them, the swords, the fist, the wave, the flight and its landing. */
   | 'rainDance' | 'rainDrop' | 'sunnyDay' | 'sunBeam' | 'sandstorm' | 'sandRock' | 'snow' | 'hailStone' | 'swordsDance' | 'drainPunch' | 'thunderWave' | 'flyLift' | 'flySlam'
+  /** Their third batch (`shopTmMoves3.ts`), drawn by `render/shopTmFx3.ts`: the shadow ball, the energy ball and its burst, the smog cloud. */
+  | 'shadowBall' | 'energyBall' | 'energyBurst' | 'clearSmog'
 /** Duo moves (`duoMoves.ts`), drawn by `render/duoFx.ts`. */
 export type DuoVisual =
   | 'pledgePillar' | 'seaOfFire' | 'swamp' | 'comet' | 'cometScorch' | 'ionPuddle' | 'freezeDry' | 'nightmare' | 'nightmareSkull'
