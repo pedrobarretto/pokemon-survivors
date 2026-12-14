@@ -310,7 +310,7 @@ export const createInput = (target: HTMLElement, bindings: () => Bindings, fixed
   const poll = (now: Context) => {
     context = now
     const playing = now !== 'menu'
-    const changes = padChanges(pads, readPads())
+    const changes = padChanges(pads, readPads(pads))
     const { fresh, freshStick, pressed, move, aim, pads: seen } = changes
     pads = seen
     if (pressed !== null) activePad = pressed

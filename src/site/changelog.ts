@@ -127,33 +127,52 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
   },
   {
     date: '2026-12-21',
-    title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+    title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
     highlights: [
       {
-        pt: 'Os Pokémon selvagens não ficam mais presos atrás da colina da entrada da caverna: eles dão a volta e chegam até você na porta.',
-        en: 'Wild Pokémon no longer get stuck behind the hill at the cave’s entrance: they go round it and reach you at the door.',
-        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la colina de la entrada de la cueva: la rodean y te alcanzan en la puerta.',
-        fr: 'Les Pokémon sauvages ne restent plus coincés derrière la colline de l’entrée de la grotte : ils en font le tour et te rejoignent à la porte.',
-        zh: '野生寶可夢不會再卡在洞窟入口的小山後面了：牠們會繞過去，走到門口找你。',
+        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão.',
+        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard.',
+        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar.',
+        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard.',
+        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了。',
       },
       {
-        pt: 'O mesmo vale para o portão do Cemitério Assombrado, a Gruta Oculta, a rocha do Subterrâneo e a escotilha do Esconderijo Rocket.',
-        en: 'The same goes for the Haunted Graveyard’s gate, the Hidden Grotto, the Underground’s boulder and the Rocket Hideout’s hatch.',
-        es: 'Lo mismo vale para el portón del Cementerio Embrujado, la Gruta Oculta, la roca del Subsuelo y la escotilla del Escondite Rocket.',
-        fr: 'Pareil pour le portail du Cimetière Hanté, la Grotte Cachée, le rocher du Souterrain et la trappe du Repaire Rocket.',
-        zh: '鬧鬼墓地的大門、隱藏洞穴、地下通道的岩石和火箭隊秘密基地的艙門也一樣。',
+        pt: 'Nesses controles, a cruz também anda nos menus, como num controle comum.',
+        en: 'On those controllers, the D-pad also moves through the menus, as on any other controller.',
+        es: 'En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando.',
+        fr: 'Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette.',
+        zh: '在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。',
       },
       {
-        pt: 'Esperar na porta de um lugar ficou mais perigoso: a horda chega pelos lados em vez de empacar.',
-        en: 'Waiting at a place’s door is riskier now: the horde comes round the sides instead of piling up.',
-        es: 'Esperar en la puerta de un lugar es más peligroso ahora: la horda llega por los lados en vez de atascarse.',
-        fr: 'Attendre à la porte d’un lieu est plus risqué maintenant : la horde arrive par les côtés au lieu de s’entasser.',
-        zh: '在地點門口等待變得更危險了：敵群會從兩側繞過來，不會再堵在後面。',
+        pt: 'Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '原本就能用的手把和類比搖桿，操作都和以前一樣。',
+      },
+      {
+        pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta.',
+        en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door.',
+        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta.',
+        fr: 'Les Pokémon sauvages ne restent plus coincés derrière l’entrée de la grotte (ni du cimetière, de la grotte cachée, du Souterrain ou du Repaire) : ils en font le tour et te rejoignent à la porte.',
+        zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
       },
     ],
     changes: [
       {
-        title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+        title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
+        notes: [
+          {
+            pt: 'Alguns controles genéricos mandam a cruz direcional inteira num eixo só, e nela o Pokémon não andava. Agora o jogo lê esse eixo como a cruz: as oito direções andam na partida e na Arena, e a cruz navega pelos menus.',
+            en: 'Some generic controllers send the whole D-pad on a single axis, and there the Pokémon didn’t move. The game now reads that axis as the D-pad: all eight directions walk in runs and in the Arena, and the D-pad moves through the menus.',
+            es: 'Algunos mandos genéricos envían toda la cruceta en un solo eje, y con ella el Pokémon no se movía. Ahora el juego lee ese eje como la cruceta: las ocho direcciones caminan en la partida y en la Arena, y la cruceta recorre los menús.',
+            fr: 'Certaines manettes génériques envoient toute la croix directionnelle sur un seul axe, et le Pokémon ne bougeait pas. Le jeu lit désormais cet axe comme la croix : les huit directions marchent en partie et dans l’Arène, et la croix parcourt les menus.',
+            zh: '部分副廠手把會把整個十字鍵放在同一個軸上，用它時寶可夢不會移動。現在遊戲會把這個軸當成十字鍵讀取：對局和競技場中八個方向都能走，選單也能用十字鍵操作。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Entradas dos lugares', en: 'Place entrances', es: 'Entradas de los lugares', fr: 'Entrées des lieux', zh: '地點入口' },
         notes: [
           {
             pt: 'Quem vinha por trás da entrada de um lugar no mapa (a colina da caverna, o portão e a cerca do cemitério, o mato da gruta, as pedras do Subterrâneo, a escotilha do Esconderijo) empacava contra ela e virava alvo fácil enquanto você esperava na porta. Agora os Pokémon selvagens contornam a entrada pelo lado mais curto até ver você. Obrigado a quem avisou no Discord, mesmo sendo a favor do bug!',
