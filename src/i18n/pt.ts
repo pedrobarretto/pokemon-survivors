@@ -1416,6 +1416,10 @@ export const pt = {
     autoBerryForgotten: (level: number, count: number) => `Nv ${level}! Nada a escolher (o que você esqueceu não sobe mais): *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
     /** The same, with a slot still free and nothing new to fill it. */
     autoBerryNothingNew: (level: number, count: number) => `Nv ${level}! Nada novo para aprender: *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
+    /** Toast as the build gets maxed with an item whose maxed bonus comes on (`ItemDef.maxed`, the Lucky Egg's damage): its name and the bonus at its level. */
+    maxedItem: (name: string, pct: number) => `Tudo no máximo: o *${name}* agora também dá +${pct}% de dano!`,
+    /** Toast of an Exp. Share picked up on a maxed build: the X Attack's boost it gives too. */
+    maxedShare: (pct: number, seconds: number) => `Tudo no máximo: +${pct}% de dano por ${seconds}s!`,
     reroll: (n: number) => `Trocar (${n})`,
     skip: (n: number) => `Pular (${n})`,
     hintKeys: '↑ ↓ escolher · ENTER confirmar · 1-3 atalho',
@@ -6284,7 +6288,7 @@ export const pt = {
     loadedDice: '+1 projétil em golpes com múltiplos acertos.',
     leftovers: 'Recupera 0.3 HP por segundo.',
     choiceScarf: '+8% de velocidade de movimento.',
-    luckyEgg: '+10% de EXP recebida.',
+    luckyEgg: '+10% de EXP recebida. Com todos os golpes e itens no máximo, também +5% de dano.',
     dowsingMachine: 'Atrai Exp. Candies de mais longe.',
     kingsRock: '+6% de chance de causar status (queimar, envenenar, paralisar).',
     toxicOrb: 'Queimadura e veneno causam +20% de dano.',

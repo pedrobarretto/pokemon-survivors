@@ -162,6 +162,8 @@ export type Player = {
   stage: number
   moves: OwnedMove[]
   items: OwnedItem[]
+  /** Set while the held items' maxed bonus is on (`maxedBonus` in `leveling.ts`: a Lucky Egg on a maxed build); absent otherwise. */
+  maxedBuild?: true
   stats: PlayerStats
   radius: number
   animTime: number
@@ -878,7 +880,10 @@ export type GameEvent =
   | { kind: 'curse'; id: CurseId; moment: 'found' | 'taken' | 'left' | 'recoil' }
   /** The run is over: what landed the last hit (the foe's species, none for a hazard, and the kind of hit), for analytics. */
   | { kind: 'gameover'; foe: EnemyId | null; hit: HitKind }
-  | { kind: 'consumable'; item: ConsumableId }
+  /** A consumable picked up; `maxed` when the build was maxed and it gave its bonus too (an Exp. Share's X Attack). */
+  | { kind: 'consumable'; item: ConsumableId; maxed?: true }
+  /** The build got maxed with these held items' maxed bonus (`ItemDef.maxed`, the Lucky Egg's damage) now on. */
+  | { kind: 'maxedBuild'; items: ItemId[] }
   | { kind: 'propBreak' }
   /** A haunted run's candy (a treat, not an Exp. Candy) picked up (`game/halloween.ts`). */
   | { kind: 'treat' }
