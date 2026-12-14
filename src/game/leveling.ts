@@ -275,6 +275,35 @@ export const berryReason = ({ moves, items, banished, banishedItems }: Pick<Play
   return shortMoves.length > 0 || shortItems.length > 0 || moves.length < MAX_MOVES || items.length < MAX_ITEMS ? 'nothingNew' : 'maxed'
 }
 
+/** What `buildMaxed` reads of a player. */
+type Build = Pick<Player, 'moves' | 'items' | 'starter' | 'banished' | 'versus'>
+
+/**
+ * Whether the whole build is maxed: every move and item slot taken and at its
+ * max, with no move evolution nor duo fusion left to take (a base move at its
+ * max still has its evolution to come), so EXP buys nothing but the Oran Berry.
+ */
+export const buildMaxed = (p: Build) =>
+  p.moves.length >= MAX_MOVES &&
+  p.items.length >= MAX_ITEMS &&
+  p.moves.every((m) => m.level >= maxMoveLevel(m.id)) &&
+  p.items.every((i) => i.level >= ITEMS[i.id].levels.length) &&
+  readyEvolutions(p).length === 0 &&
+  (p.versus !== undefined || readyDuos(p.moves, legendSignature(p.starter), p.banished).length === 0)
+
+/** Whether a held item's maxed bonus is on (`ItemDef.maxed`): one that has it is held and the build is maxed. */
+export const maxedBonus = (p: Build) => p.items.some((i) => (ITEMS[i.id] as ItemDef).maxed !== undefined) && buildMaxed(p)
+
+/** The damage a held item's maxed bonus adds at `level` (`ItemDef.maxed`), as a share: the shell's toast. */
+export const maxedMight = (id: ItemId, level: number) => ((ITEMS[id] as ItemDef).maxed ?? []).slice(0, level).reduce((sum, d) => sum + (d.might ?? 0), 0)
+
+/** A held item's stat deltas at its level, with its maxed bonus on top when `maxed`. */
+const itemDeltas = ({ id, level }: OwnedItem, maxed: boolean): readonly StatDelta[] => {
+  const def: ItemDef = ITEMS[id]
+  const own = def.levels.slice(0, level)
+  return maxed && def.maxed ? [...own, ...def.maxed.slice(0, level)] : own
+}
+
 /** The two cards of a fork, standing in for the move card that reached it (its rarity carries over). */
 export const branchOffers = (offer: Extract<Offer, { kind: 'move' }>): Offer[] =>
   ([0, 1] as const).map((branch) => ({ kind: 'branch', id: offer.id, level: offer.level, branch, ...(offer.rarity && { rarity: offer.rarity }) }))
@@ -298,11 +327,12 @@ export const starterStats = (id: PlayableId, stage: number, branch: BranchId | n
 export const recomputeStats = (g: Game) => {
   const p = g.player
   const before = p.stats.maxHp
+  const maxed = maxedBonus(p)
   const deltas = applyDeltas(BASE_STATS, [
     ...starterDeltas(p.starter, p.stage, p.branch),
     ...(p.legend ? awakeningDeltas(p.legend.id, p.legend.awakened, p.legend.forms) : []),
     ...rankDeltas(p.ranks),
-    ...p.items.flatMap((i) => ITEMS[i.id].levels.slice(0, i.level)),
+    ...p.items.flatMap((i) => itemDeltas(i, maxed)),
     ...buffDeltas(p.buffs),
     ...wingDeltas(p.wings),
     ...g.player.moveBuffs.map((b) => b.stats),
@@ -331,6 +361,20 @@ export const recomputeStats = (g: Game) => {
   p.stats = p.versus ? versusStats(stats) : stats
   if (p.stats.maxHp > before) p.hp += p.stats.maxHp - before
   p.hp = Math.min(p.hp, p.stats.maxHp)
+  if (maxed === (p.maxedBuild === true)) return
+  // The maxed bonus just came on (or went, a slot let go): the shell tells which items changed.
+  if (!maxed) return void delete p.maxedBuild
+  p.maxedBuild = true
+  g.events.push({ kind: 'maxedBuild', items: p.items.flatMap((i) => ((ITEMS[i.id] as ItemDef).maxed ? [i.id] : [])) })
+}
+
+/**
+ * Catches the build turning maxed (or not) without a stat rebuild: a move's
+ * last upgrade, a move erased or swapped. Cheap per tick: nothing but a look
+ * at the items unless one with a maxed bonus is held.
+ */
+export const watchMaxed = (g: Game) => {
+  if (maxedBonus(g.player) !== (g.player.maxedBuild === true)) recomputeStats(g)
 }
 
 export const applyOffer = (g: Game, offer: Offer) => {

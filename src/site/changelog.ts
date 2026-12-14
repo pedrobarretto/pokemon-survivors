@@ -143,6 +143,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了，也能像一般手把一樣在選單中移動。原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
+        pt: 'Lucky Egg e Exp. Share não viram mais peso morto no fim da partida: com todos os golpes e itens no máximo, o Lucky Egg também dá +5% de dano por nível, e o Exp. Share dá +50% de dano por 20s.',
+        en: 'Lucky Egg and Exp. Share are no longer dead weight late in a run: with every move and item maxed out, the Lucky Egg also gives +5% damage per level, and an Exp. Share gives +50% damage for 20s.',
+        es: 'El Lucky Egg y el Exp. Share ya no son peso muerto al final de la partida: con todos los movimientos e ítems al máximo, el Lucky Egg también da +5% de daño por nivel, y el Exp. Share da +50% de daño durante 20s.',
+        fr: 'Le Lucky Egg et l’Exp. Share ne sont plus des poids morts en fin de partie : avec toutes les capacités et tous les objets au max, le Lucky Egg donne aussi +5 % de dégâts par niveau, et un Exp. Share +50 % de dégâts pendant 20 s.',
+        zh: 'Lucky Egg 和 Exp. Share 在對局後段不再是累贅：所有招式和道具都滿級時，Lucky Egg 每級還會讓傷害+5%，Exp. Share 則讓傷害+50%，持續 20 秒。',
+      },
+      {
         pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta.',
         en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door.',
         es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta.',
@@ -150,11 +157,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
       },
       {
-        pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽.',
-        en: 'When an egg hatches a shiny, at the same odds as before, it’s now one you don’t have yet from that egg; if you have them all, the repeat turns into ₽.',
-        es: 'Cuando un huevo sale shiny, con la misma probabilidad de antes, ahora es uno que todavía no tienes de ese huevo; si ya los tienes todos, el repetido se vuelve ₽.',
-        fr: 'Quand un œuf éclot en chromatique, avec la même chance qu’avant, c’est maintenant un chromatique de cet œuf que tu n’as pas encore ; si tu les as tous, le doublon devient des ₽.',
-        zh: '蛋孵出異色時（機率和以前一樣），現在一定是你還沒有的那顆蛋的異色；如果已經全部擁有，重複的異色會換成 ₽。',
+        pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽. Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
+        en: 'When an egg hatches a shiny, at the same odds as before, it’s now one you don’t have yet from that egg; if you have them all, the repeat turns into ₽. A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
+        es: 'Cuando un huevo sale shiny, con la misma probabilidad de antes, ahora es uno que todavía no tienes de ese huevo; si ya los tienes todos, el repetido se vuelve ₽. Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
+        fr: 'Quand un œuf éclot en chromatique, avec la même chance qu’avant, c’est maintenant un chromatique de cet œuf que tu n’as pas encore ; si tu les as tous, le doublon devient des ₽. Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
+        zh: '蛋孵出異色時（機率和以前一樣），現在一定是你還沒有的那顆蛋的異色；如果已經全部擁有，重複的異色會換成 ₽。在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
       },
       {
         pt: 'Desistir do Desafio do dia depois do primeiro minuto da tentativa oficial agora pede confirmação: ela seria gasta, e as próximas partidas do dia viram treino.',
@@ -162,13 +169,6 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         es: 'Rendirse en el Desafío del día después del primer minuto del intento oficial ahora pide confirmación: se gastaría, y las siguientes partidas del día pasan a ser práctica.',
         fr: 'Abandonner le Défi du jour après la première minute de ta tentative officielle demande maintenant confirmation : elle serait utilisée, et tes parties suivantes du jour deviennent de l’entraînement.',
         zh: '正式挑戰進行超過一分鐘後要放棄每日挑戰，現在會先請你確認：這次機會會被用掉，當天之後的對局都只算練習。',
-      },
-      {
-        pt: 'Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
-        en: 'A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
-        es: 'Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
-        fr: 'Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
-        zh: '在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
       },
       {
         pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto.',
@@ -212,6 +212,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Un huevo que sale shiny ya no repite un shiny que ya tienes: sortea entre los Pokémon de ese huevo cuyo shiny todavía le falta a tu colección, con las mismas probabilidades de antes entre ellos (los que nunca eclosionaste siguen siendo más probables). Si los tienes todos, nada cambia: sale cualquiera, y el repetido vale los ₽ del huevo. El Huevo de Navidad queda como está hasta el final del evento.',
             fr: 'Un œuf qui éclot en chromatique ne répète plus un chromatique que tu as déjà : il tire parmi les Pokémon de cet œuf dont le chromatique manque encore à ta collection, avec les mêmes chances qu’avant entre eux (ceux que tu n’as jamais fait éclore restent plus probables). Si tu les as tous, rien ne change : n’importe lequel peut sortir, et le doublon vaut les ₽ de l’œuf. L’Œuf de Noël reste tel quel jusqu’à la fin de l’événement.',
             zh: '孵出異色的蛋不會再重複你已經有的異色：它會從那顆蛋裡你還缺異色的寶可夢中抽選，彼此之間的機率和以前一樣（從沒孵過的依然比較容易出現）。如果你全都有了，就沒有任何改變：哪一隻都可能出現，重複的會換成那顆蛋的 ₽。聖誕蛋在活動結束前維持原樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Itens de EXP no fim da partida', en: 'EXP items late in a run', es: 'Ítems de EXP al final de la partida', fr: 'Les objets d’EXP en fin de partie', zh: '對局後段的經驗值道具' },
+        notes: [
+          {
+            pt: 'Com os seis golpes e os seis itens no máximo (e nenhuma evolução de golpe ou golpe em dupla para pegar), a EXP só virava Oran Berry. Agora o Lucky Egg soma +5% de dano por nível (+25% no nível 5) à EXP que já dava, e um aviso aparece quando isso liga. O Exp. Share pego nessa hora ainda puxa os Exp. Candies e também dá o bônus de um X Attack: +50% de dano por 20s. Antes do máximo, os dois funcionam como sempre.',
+            en: 'With all six moves and six items maxed out (and no move evolution or duo move left to take), EXP only turned into Oran Berries. Now the Lucky Egg adds +5% damage per level (+25% at level 5) on top of the EXP it already gave, and a notice shows when it kicks in. An Exp. Share picked up then still pulls the Exp. Candies and also gives an X Attack’s boost: +50% damage for 20s. Before everything is maxed, both work as always.',
+            es: 'Con los seis movimientos y los seis ítems al máximo (y ninguna evolución de movimiento ni ataque en dúo por tomar), la EXP solo se convertía en Oran Berry. Ahora el Lucky Egg suma +5% de daño por nivel (+25% en el nivel 5) a la EXP que ya daba, y aparece un aviso cuando se activa. El Exp. Share recogido entonces sigue atrayendo los Exp. Candies y también da el bono de un X Attack: +50% de daño durante 20s. Antes del máximo, los dos funcionan como siempre.',
+            fr: 'Avec les six capacités et les six objets au max (et aucune évolution de capacité ni capacité duo à prendre), l’EXP ne donnait plus que des Oran Berries. Désormais, le Lucky Egg ajoute +5 % de dégâts par niveau (+25 % au niveau 5) à l’EXP qu’il donnait déjà, et un avis s’affiche quand ça s’active. Un Exp. Share ramassé à ce moment attire toujours les Bonbons Exp. et donne aussi le bonus d’un X Attack : +50 % de dégâts pendant 20 s. Avant le max, les deux fonctionnent comme toujours.',
+            zh: '六個招式和六個道具都滿級（而且沒有招式進化或合體招式可選）時，經驗值只會變成 Oran Berry。現在 Lucky Egg 在原本的經驗值加成之外，每級還會讓傷害+5%（5 級時+25%），啟動時會跳出提示。這時撿到的 Exp. Share 依然會吸來 Exp. Candy，還會給予和 X Attack 一樣的加成：傷害+50%，持續 20 秒。滿級之前，兩者的效果和以前一樣。',
           },
         ],
       },

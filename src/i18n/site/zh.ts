@@ -761,7 +761,7 @@ export const siteZh: SiteMessages = {
         potion: '回復 30 HP。',
         superPotion: '回復 60 HP。',
         rareCandy: '立刻升一級。',
-        expShare: '把地圖上所有 Exp. Candy 吸到你身邊。',
+        expShare: '把地圖上所有 Exp. Candy 吸到你身邊。所有招式和道具都滿級時，還會像 X Attack 一樣讓傷害+50%，持續 20 秒。',
         coinCase: '把地圖上所有 ₽ 吸到你身邊。',
         berryPouch: '把地圖上所有 Oran Berry 吸到你身邊。',
         superRod: '釣起地圖上地面的一切：道具、Exp. Candy、₽、樹果和 Poké Ball。',

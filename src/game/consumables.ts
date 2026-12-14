@@ -7,7 +7,7 @@ import { BAG_ITEMS } from './bag'
 import { addBuff, hasBuff, tickBuffs } from './buffs'
 import { healPlayer, killEnemy } from './combat'
 import { burst, damageText, floatText, setScreenShake } from './effects'
-import { gainXp, recomputeStats } from './leveling'
+import { buildMaxed, gainXp, recomputeStats, watchMaxed } from './leveling'
 import { dropPickup, stoneChoice } from './pickups'
 import { inSight, isAlive } from './queries'
 import { eachPlayer } from './players'
@@ -105,7 +105,15 @@ export const CONSUMABLES = {
       g.player = actor
     },
   },
-  expShare: { name: 'Exp. Share', sfx: 'item', apply: pullAll('xp') },
+  // A maxed build has no use for the EXP (only berries): its Exp. Share gives an X Attack's boost too (`useConsumable` tells the shell).
+  expShare: {
+    name: 'Exp. Share',
+    sfx: 'item',
+    apply: (g) => {
+      pullAll('xp')(g)
+      if (buildMaxed(g.player)) buff('xAttack')(g)
+    },
+  },
   coinCase: { name: 'Coin Case', sfx: 'item', apply: pullAll('coin') },
   berryPouch: { name: 'Berry Pouch', sfx: 'item', apply: pullAll('berry') },
   superRod: { name: 'Super Rod', sfx: 'item', apply: reelAll },
@@ -138,8 +146,9 @@ export const enemyDrop = (g: Game, e: Enemy, odds = 1) => {
 }
 
 export const useConsumable = (g: Game, id: ConsumableId) => {
+  const maxed = id === 'expShare' && buildMaxed(g.player)
   CONSUMABLES[id].apply(g)
-  g.events.push({ kind: 'consumable', item: id })
+  g.events.push(maxed ? { kind: 'consumable', item: id, maxed: true } : { kind: 'consumable', item: id })
 }
 
 /** Called when HP hits 0: spends a held Revive to get back up at 50% HP. */
@@ -181,9 +190,10 @@ const repel = (g: Game) => {
   }
 }
 
-/** A player's buff timers and Max Repel. */
+/** A player's buff timers, Max Repel and the held items' maxed bonus (`watchMaxed`). */
 const updateBuffs = (g: Game, dt: number) => {
   if (tickBuffs(g.player.buffs, dt).length > 0) recomputeStats(g)
+  watchMaxed(g)
   if (hasBuff(g.player.buffs, 'maxRepel')) repel(g)
 }
 
