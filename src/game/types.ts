@@ -416,9 +416,11 @@ export type Motion =
   /**
    * Flies along (vx, vy) for `out` more seconds, then homes back to the
    * player's current position at `speed` and vanishes on arrival. Its hit list
-   * clears at the turn, so it hits on both legs.
+   * clears at the turn, so it hits on both legs. With `chase`, the out leg
+   * steers onto that foe (a new nearest one once it faints) by `turn`, as
+   * `homing` does (Aqua Cutter).
    */
-  | { kind: 'return'; vx: number; vy: number; out: number; speed: number }
+  | { kind: 'return'; vx: number; vy: number; out: number; speed: number; chase?: Enemy | null; turn?: number }
   /** Seeded random walk at `speed`, turning up to `turn` rad/s, steered back when farther than `leash` px from the player. */
   | { kind: 'wander'; heading: number; speed: number; turn: number; leash: number }
   /** Rolls the player along their facing at `speed` px/s on top of their walk (the stick steers), the hitbox on their body (Rollout). */

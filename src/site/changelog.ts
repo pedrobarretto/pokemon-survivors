@@ -263,6 +263,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Aqua Cutter', en: 'Aqua Cutter', es: 'Aqua Cutter', fr: 'Aqua Cutter', zh: 'Aqua Cutter' },
+        notes: [
+          {
+            pt: 'Evoluir o Water Shuriken com o Quick Claw deixava o golpe mais fraco: as lâminas do Aqua Cutter saíam em leque sem mirar em ninguém e erravam quem estava sozinho. Agora cada lâmina escolhe um inimigo, persegue e corta ele por um instante antes de voltar, e o golpe ficou mais rápido (1 s) e com 4 lâminas desde o nível 1. No nível 1 ele já causa mais dano que o Water Shuriken no máximo, em qualquer um dos caminhos, tanto num chefe quanto na horda. Obrigado a quem avisou!',
+            en: 'Evolving Water Shuriken with the Quick Claw made the move weaker: Aqua Cutter’s blades fanned out without aiming at anyone and missed a lone foe. Now each blade picks a foe, chases it and cuts it for a moment before spinning back, and the move is faster (1 s) with 4 blades from level 1. At level 1 it already deals more damage than a maxed Water Shuriken on any of its paths, against a boss and against the horde. Thanks to the player who reported it!',
+            es: 'Evolucionar el Water Shuriken con la Quick Claw dejaba el movimiento más débil: las cuchillas del Aqua Cutter salían en abanico sin apuntar a nadie y fallaban a quien estaba solo. Ahora cada cuchilla elige un enemigo, lo persigue y lo corta un instante antes de volver, y el movimiento es más rápido (1 s) y tiene 4 cuchillas desde el nivel 1. En el nivel 1 ya hace más daño que el Water Shuriken al máximo, en cualquiera de sus caminos, tanto contra un jefe como contra la horda. ¡Gracias a quien lo avisó!',
+            fr: 'Faire évoluer Water Shuriken avec la Quick Claw rendait la capacité plus faible : les lames d’Aqua Cutter partaient en éventail sans viser personne et rataient un ennemi seul. Désormais, chaque lame choisit un ennemi, le poursuit et le découpe un instant avant de revenir, et la capacité est plus rapide (1 s) avec 4 lames dès le niveau 1. Au niveau 1, elle inflige déjà plus de dégâts qu’un Water Shuriken au max, quel que soit son chemin, contre un boss comme contre la horde. Merci à celui ou celle qui l’a signalé !',
+            zh: '用 Quick Claw 讓 Water Shuriken 進化後，招式反而變弱：Aqua Cutter 的刀刃呈扇形飛出，沒有瞄準任何人，打不中落單的敵人。現在每片刀刃都會選定一個敵人，追上去切割片刻再飛回來，招式也變得更快（1 秒），從 1 級起就有 4 片刀刃。1 級時，無論 Water Shuriken 走的是哪條路線，它的傷害都已經超過滿級的 Water Shuriken，對頭目和對大群敵人都一樣。感謝回報的玩家！',
+          },
+        ],
+      },
     ],
   },
   {
