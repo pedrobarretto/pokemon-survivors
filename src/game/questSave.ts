@@ -48,6 +48,38 @@ export const bankRoamer = (roamers: Roamers, legend: RoamerId, left: number): Ro
   return v > 0 && v < 1 ? { ...roamers, [legend]: v } : Object.fromEntries(Object.entries(roamers).filter(([id]) => id !== legend))
 }
 
+/**
+ * The roamers that showed up shiny to this save and weren't caught since
+ * (WAV-301): each comes back shiny in every run until it's caught, so a shiny
+ * that got away isn't lost to the next run's draw. Roster order, each once.
+ */
+export type ShinyRoamers = readonly RoamerId[]
+
+export const NO_SHINY_ROAMERS: ShinyRoamers = []
+
+/** The save's `shinyRoamers`: known roamers, each once. */
+export const parseShinyRoamers = (raw: unknown): ShinyRoamers => {
+  if (!Array.isArray(raw)) return NO_SHINY_ROAMERS
+  const listed: unknown[] = raw
+  return ROAMER_IDS.filter((id) => listed.includes(id))
+}
+
+/**
+ * Both sides in one: either side's, but (as `mergeRoamers`) not from a side
+ * that hasn't seen the latest capture of that legend: caught, the draw is
+ * back to normal.
+ */
+export const mergeShinyRoamers = (a: ShinyRoamers, b: ShinyRoamers, caught?: { a: Captures; b: Captures }): ShinyRoamers =>
+  ROAMER_IDS.filter((id) => {
+    const ca = caught?.a[id] ?? 0
+    const cb = caught?.b[id] ?? 0
+    return (a.includes(id) && ca >= cb) || (b.includes(id) && cb >= ca)
+  })
+
+/** The list after `legend` showed up shiny (`shiny`: kept until caught) or was caught (`false`: dropped). */
+export const bankShinyRoamer = (list: ShinyRoamers, legend: RoamerId, shiny: boolean): ShinyRoamers =>
+  ROAMER_IDS.filter((id) => (id === legend ? shiny : list.includes(id)))
+
 /** Whether the Forces a Force of Nature waits for are caught (Landorus after Tornadus and Thundurus, Enamorus after all three). */
 const forceTurn = (legends: Captures, id: ForceId) => {
   const unlock: LegendUnlock = LEGENDS[id].unlock
@@ -71,19 +103,22 @@ export const stillDuels = (save: Pick<Save, 'legends' | 'shinyStarters'>, id: Sw
 /**
  * What a run brings along: the lake legends and the Forces that still roam
  * (`stillRoams`) with their HP left, the Swords that still duel
- * (`stillDuels`), and `again`, the roamers and Swords among them already
+ * (`stillDuels`), `again`, the roamers and Swords among them already
  * caught, back for their shiny (absent when none is, so a save that caught
- * none starts runs as before).
+ * none starts runs as before), and `shiny`, the roamers among them that
+ * showed up shiny and got away (`shinyRoamers`; absent when none did).
  */
-export const wildOf = (save: Pick<Save, 'legends' | 'shinyStarters' | 'roamers'>): WildStart => {
+export const wildOf = (save: Pick<Save, 'legends' | 'shinyStarters' | 'roamers'> & Partial<Pick<Save, 'shinyRoamers'>>): WildStart => {
   const forces = Object.fromEntries(FORCE_LEGENDS.flatMap((id) => (stillRoams(save, id) ? [[id, save.roamers[id] ?? 1]] : [])))
   const swords = SWORDS.filter((id) => stillDuels(save, id))
   const again = [...ROAMER_IDS.filter((id) => stillRoams(save, id)), ...swords].filter((id) => isCaptured(save.legends, id))
+  const shiny = (save.shinyRoamers ?? NO_SHINY_ROAMERS).filter((id) => stillRoams(save, id))
   return {
     lake: Object.fromEntries(LAKE_TRIO.flatMap((id) => (stillRoams(save, id) ? [[id, save.roamers[id] ?? 1]] : []))),
     swords,
     ...(Object.keys(forces).length > 0 ? { forces } : {}),
     ...(again.length > 0 ? { again } : {}),
+    ...(shiny.length > 0 ? { shiny } : {}),
   }
 }
 
