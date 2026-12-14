@@ -2,6 +2,7 @@ import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { MOVES, maxMoveLevel, type MoveId } from '../game/moves'
 import { recipeOf } from '../game/duoRules'
+import { fusedHeal } from '../game/healInherit'
 import { localPlayer } from '../game/players'
 import type { Game } from '../game/types'
 import { moveIcon } from '../render/art'
@@ -14,7 +15,8 @@ import './duoPair.css'
  * The duo pair picker (WAV-10): a duo card whose fusion more than one pair of
  * the player's moves can make asks which pair it spends (`duoPairs`), each row
  * the two moves going, the duo coming out, and what of the recipe's types
- * stays. The first row is the pair the game spends on its own. The level-up
+ * stays, and whether the duo it makes will heal on hit and how much
+ * (`fusedHeal`, WAV-302). The first row is the pair the game spends on its own. The level-up
  * stays open behind it (the run waits as it does there); back reopens the
  * cards as they were. The shell records the pick with its pair.
  */
@@ -34,9 +36,11 @@ const chip = (g: Game, id: MoveId) => {
 export const duoPair = (root: HTMLElement, input: Input, g: Game, to: MoveId, pairs: readonly (readonly [MoveId, MoveId])[], onPick: (pair: number | null) => void): Screen => {
   const m = t().duoPair
   const types = recipeOf(to)?.types ?? []
-  const own = localPlayer(g).moves.map((o) => o.id).filter((id) => types.some((type) => MOVES[id].type === type))
+  const moves = localPlayer(g).moves
+  const own = moves.map((o) => o.id).filter((id) => types.some((type) => MOVES[id].type === type))
   const rows = pairs.map(([a, b], i) => {
     const kept = own.filter((id) => id !== a && id !== b).map((id) => MOVES[id].name)
+    const heal = Math.round(fusedHeal(moves, [a, b], to) * 100)
     return h(
       'button',
       { class: 'swap-row duo-pair-row', type: 'button' },
@@ -49,8 +53,13 @@ export const duoPair = (root: HTMLElement, input: Input, g: Game, to: MoveId, pa
       ),
       h('span', { class: 'duo-pair-arrow' }, '→'),
       h('span', { class: 'duo-pair-to' }, h('img', { src: moveIcon(to), alt: '' }), h('b', {}, MOVES[to].name)),
-      (i === 0 || kept.length > 0) &&
-        h('small', { class: 'duo-pair-meta' }, i === 0 && h('span', { class: 'tag duo-pair-usual' }, m.usual), kept.length > 0 && m.keeps(kept.join(', '))),
+      h(
+        'small',
+        { class: 'duo-pair-meta' },
+        i === 0 && h('span', { class: 'tag duo-pair-usual' }, m.usual),
+        heal > 0 ? h('span', { class: 'duo-pair-heal' }, `+ ${m.heals(heal)}`) : h('span', { class: 'duo-pair-noheal' }, m.noHeal),
+        kept.length > 0 && h('span', {}, `· ${m.keeps(kept.join(', '))}`),
+      ),
     )
   })
   const back = h('button', { class: 'btn swap-back', type: 'button' }, m.back)

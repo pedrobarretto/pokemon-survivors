@@ -150,6 +150,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
         zh: '原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
+      {
+        pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto.',
+        en: 'When picking which moves become a duo move, each pair now says whether the new move will heal, and how much.',
+        es: 'Al elegir qué movimientos se vuelven el movimiento dúo, cada par ahora dice si el nuevo movimiento curará, y cuánto.',
+        fr: 'Au choix des capacités qui deviennent la capacité duo, chaque paire indique maintenant si la nouvelle capacité soignera, et de combien.',
+        zh: '選擇用哪兩招合成合體招式時，每組現在都會顯示新招式會不會回復、回復多少。',
+      },
     ],
     changes: [
       {
