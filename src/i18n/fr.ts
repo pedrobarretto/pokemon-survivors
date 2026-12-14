@@ -2122,6 +2122,7 @@ export const fr: Messages = {
     started: (date) => `*Défi du ${date}*`,
     startedOfficial: 'Tentative officielle : bonne chance !',
     startedPractice: 'Entraînement : ça ne comptera pas pour le classement du défi.',
+    quitOfficial: { title: 'Abandonner ta tentative officielle ?', note: 'C’est ta tentative officielle du défi du jour. Abandonner maintenant l’utilise : tes prochaines parties aujourd’hui ne seront que de l’entraînement.', yes: 'Abandonner', no: 'Retour' },
     tabs: { solo: 'Solo', coop: 'Coop' },
     coopDay: (date) => `Défi coop du ${date}`,
     coopName: 'L’équipe contre la horde',

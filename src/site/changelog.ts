@@ -143,18 +143,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了。',
       },
       {
-        pt: 'Nesses controles, a cruz também anda nos menus, como num controle comum.',
-        en: 'On those controllers, the D-pad also moves through the menus, as on any other controller.',
-        es: 'En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando.',
-        fr: 'Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette.',
-        zh: '在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。',
-      },
-      {
-        pt: 'Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
-        en: 'Controllers that already worked, and the analog stick, behave just as before.',
-        es: 'Los mandos que ya funcionaban, y el analógico, siguen igual.',
-        fr: 'Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
-        zh: '原本就能用的手把和類比搖桿，操作都和以前一樣。',
+        pt: 'Nesses controles, a cruz também anda nos menus, como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'On those controllers, the D-pad also moves through the menus, as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
         pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
@@ -176,6 +169,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         es: '¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
         fr: 'Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
         zh: '已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
+      },
+      {
+        pt: 'Desistir do Desafio do dia depois do primeiro minuto da tentativa oficial agora pede confirmação: ela seria gasta, e as próximas partidas do dia viram treino.',
+        en: 'Giving up the Daily Challenge after the first minute of your official attempt now asks first: it would be used up, and your next runs that day become practice.',
+        es: 'Rendirse en el Desafío del día después del primer minuto del intento oficial ahora pide confirmación: se gastaría, y las siguientes partidas del día pasan a ser práctica.',
+        fr: 'Abandonner le Défi du jour après la première minute de ta tentative officielle demande maintenant confirmation : elle serait utilisée, et tes parties suivantes du jour deviennent de l’entraînement.',
+        zh: '正式挑戰進行超過一分鐘後要放棄每日挑戰，現在會先請你確認：這次機會會被用掉，當天之後的對局都只算練習。',
       },
     ],
     changes: [
@@ -200,6 +200,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Un huevo que sale shiny ya no repite un shiny que ya tienes: sortea entre los Pokémon de ese huevo cuyo shiny todavía le falta a tu colección, con las mismas probabilidades de antes entre ellos (los que nunca eclosionaste siguen siendo más probables). Si los tienes todos, nada cambia: sale cualquiera, y el repetido vale los ₽ del huevo. El Huevo de Navidad queda como está hasta el final del evento.',
             fr: 'Un œuf qui éclot en chromatique ne répète plus un chromatique que tu as déjà : il tire parmi les Pokémon de cet œuf dont le chromatique manque encore à ta collection, avec les mêmes chances qu’avant entre eux (ceux que tu n’as jamais fait éclore restent plus probables). Si tu les as tous, rien ne change : n’importe lequel peut sortir, et le doublon vaut les ₽ de l’œuf. L’Œuf de Noël reste tel quel jusqu’à la fin de l’événement.',
             zh: '孵出異色的蛋不會再重複你已經有的異色：它會從那顆蛋裡你還缺異色的寶可夢中抽選，彼此之間的機率和以前一樣（從沒孵過的依然比較容易出現）。如果你全都有了，就沒有任何改變：哪一隻都可能出現，重複的會換成那顆蛋的 ₽。聖誕蛋在活動結束前維持原樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Aviso ao desistir do Desafio do dia', en: 'A warning before giving up the Daily Challenge', es: 'Aviso al rendirse en el Desafío del día', fr: 'Un avertissement avant d’abandonner le Défi du jour', zh: '放棄每日挑戰前的提醒' },
+        notes: [
+          {
+            pt: 'Desistir da tentativa oficial depois do primeiro minuto gasta a tentativa do dia, e o jogo não avisava. Agora o Desistir da pausa pergunta antes (Desistir ou Voltar). No primeiro minuto, e nos treinos, nada muda.',
+            en: 'Giving up your official attempt after its first minute uses up the day’s attempt, and the game didn’t say so. Now the pause’s Give up asks first (Give up or Back). In the first minute, and in practice runs, nothing changes.',
+            es: 'Rendirse en el intento oficial después del primer minuto gasta el intento del día, y el juego no avisaba. Ahora el Rendirse de la pausa pregunta antes (Rendirse o Volver). En el primer minuto, y en las prácticas, nada cambia.',
+            fr: 'Abandonner la tentative officielle après sa première minute utilise la tentative du jour, et le jeu ne le disait pas. Désormais, Abandonner dans la pause demande d’abord (Abandonner ou Retour). Pendant la première minute, et à l’entraînement, rien ne change.',
+            zh: '正式挑戰進行超過一分鐘後放棄，會用掉當天的機會，而遊戲之前沒有提醒。現在暫停選單的「放棄」會先詢問（放棄或返回）。第一分鐘內以及練習時都不變。',
           },
         ],
       },
