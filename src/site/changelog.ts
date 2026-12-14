@@ -157,11 +157,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
       },
       {
-        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo. A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai. Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
-        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg. The chance of an egg hatching shiny is the same: only which Pokémon comes out changes. Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
-        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo. La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale. ¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
-        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore. La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change. Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
-        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
+        pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽. Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
+        en: 'When an egg hatches a shiny, at the same odds as before, it’s now one you don’t have yet from that egg; if you have them all, the repeat turns into ₽. A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
+        es: 'Cuando un huevo sale shiny, con la misma probabilidad de antes, ahora es uno que todavía no tienes de ese huevo; si ya los tienes todos, el repetido se vuelve ₽. Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
+        fr: 'Quand un œuf éclot en chromatique, avec la même chance qu’avant, c’est maintenant un chromatique de cet œuf que tu n’as pas encore ; si tu les as tous, le doublon devient des ₽. Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
+        zh: '蛋孵出異色時（機率和以前一樣），現在一定是你還沒有的那顆蛋的異色；如果已經全部擁有，重複的異色會換成 ₽。在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
       },
       {
         pt: 'Desistir do Desafio do dia depois do primeiro minuto da tentativa oficial agora pede confirmação: ela seria gasta, e as próximas partidas do dia viram treino.',
@@ -171,11 +171,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '正式挑戰進行超過一分鐘後要放棄每日挑戰，現在會先請你確認：這次機會會被用掉，當天之後的對局都只算練習。',
       },
       {
-        pt: 'Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
-        en: 'A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
-        es: 'Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
-        fr: 'Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
-        zh: '在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
+        pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto.',
+        en: 'When picking which moves become a duo move, each pair now says whether the new move will heal, and how much.',
+        es: 'Al elegir qué movimientos se vuelven el movimiento dúo, cada par ahora dice si el nuevo movimiento curará, y cuánto.',
+        fr: 'Au choix des capacités qui deviennent la capacité duo, chaque paire indique maintenant si la nouvelle capacité soignera, et de combien.',
+        zh: '選擇用哪兩招合成合體招式時，每組現在都會顯示新招式會不會回復、回復多少。',
       },
     ],
     changes: [
