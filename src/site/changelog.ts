@@ -304,6 +304,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'TMs de Ghost, Grass e Poison', en: 'Ghost, Grass and Poison TMs', es: 'MT de Ghost, Grass y Poison', fr: 'CT Ghost, Grass et Poison', zh: 'Ghost、Grass 和 Poison 的招式學習器' },
+        notes: [
+          {
+            pt: 'Três TMs novas na prateleira do Kecleon, exclusivas da loja e sempre à venda pelo mesmo preço das outras exclusivas: Shadow Ball (Ghost), uma bola de sombra que persegue os inimigos e pode marcá-los; Energy Ball (Grass), que explode no primeiro inimigo e fere quem está em volta; e Clear Smog (Poison), uma nuvem que pousa no maior grupo e envenena. Com elas dá para planejar Nightmare, Grass Pledge e Water Pledge sem depender da sorte.',
+            en: 'Three new TMs on Kecleon’s shelf, shop exclusives always on sale at the same price as the other exclusives: Shadow Ball (Ghost), a ball of shadow that homes in on foes and may mark them; Energy Ball (Grass), which bursts on the first foe and hurts the ones around it; and Clear Smog (Poison), a cloud that settles on the biggest crowd and poisons. With them you can plan Nightmare, Grass Pledge and Water Pledge without leaving it to luck.',
+            es: 'Tres MT nuevas en el estante de Kecleon, exclusivas de la tienda y siempre a la venta al mismo precio que las demás exclusivas: Shadow Ball (Ghost), una bola de sombra que persigue a los enemigos y puede marcarlos; Energy Ball (Grass), que estalla en el primer enemigo y hiere a los que están alrededor; y Clear Smog (Poison), una nube que se posa sobre el grupo más grande y envenena. Con ellas puedes planear Nightmare, Grass Pledge y Water Pledge sin depender de la suerte.',
+            fr: 'Trois nouvelles CT sur l’étagère de Kecleon, exclusives à la boutique et toujours en vente au même prix que les autres exclusives : Shadow Ball (Ghost), une boule d’ombre qui poursuit les ennemis et peut les marquer ; Energy Ball (Grass), qui éclate sur le premier ennemi et blesse ceux qui l’entourent ; et Clear Smog (Poison), un nuage qui se pose sur le plus grand groupe et empoisonne. Avec elles, tu peux prévoir Nightmare, Grass Pledge et Water Pledge sans compter sur la chance.',
+            zh: 'Kecleon 的貨架上新增三張商店限定的招式學習器，一直都有賣，價格和其他限定招式學習器一樣：Shadow Ball（Ghost），會追蹤敵人並可能標記牠們的暗影球；Energy Ball（Grass），在第一個敵人身上爆開並傷害周圍的敵人；以及 Clear Smog（Poison），落在最大一群敵人身上並使其中毒的毒煙。有了它們，就能計畫 Nightmare、Grass Pledge 和 Water Pledge，不必再靠運氣。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Várias builds no Dojo', en: 'Several builds at the Dojo', es: 'Varias builds en el Dojo', fr: 'Plusieurs builds au Dojo', zh: '道場可存多個配置' },
         notes: [
           {
@@ -312,6 +324,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El Dojo ahora guarda hasta 5 builds por Pokémon, cada una con el nombre que quieras (Ofensiva, Defensiva, Co-op…). En la nueva pestaña Builds, carga una para comparar el daño en los blancos, elige con ★ la que vale en tus partidas, renómbralas o bórralas. La ★ BUILD de las cartas sigue la elegida. La build que ya tenías guardada sigue ahí, como la elegida.',
             fr: 'Le Dojo garde maintenant jusqu’à 5 builds par Pokémon, chacun avec le nom que tu veux (Offensif, Défensif, Coop…). Dans le nouvel onglet Builds, charge-en un pour comparer ses dégâts sur les cibles, choisis avec ★ celui de tes parties, renomme-les ou efface-les. Le ★ BUILD sur les cartes suit celui choisi. Le build que tu avais déjà sauvegardé est toujours là, comme celui choisi.',
             zh: '道場現在每隻寶可夢最多可存 5 個配置，名稱隨你取（進攻、防守、合作……）。在新的「配置」分頁中，可以載入一個配置在靶子上比較傷害，用 ★ 選出對局要用的那個，也能重新命名或刪除。卡片上的 ★ BUILD 會依照選中的配置。原本存好的配置仍然保留，並設為選中的那個。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Lopunny aprende High Jump Kick', en: 'Lopunny learns High Jump Kick', es: 'Lopunny aprende High Jump Kick', fr: 'Lopunny apprend High Jump Kick', zh: 'Lopunny 學會 High Jump Kick' },
+        notes: [
+          {
+            pt: 'A Mega Lopunny dá +30% de dano aos golpes Lutadores, mas a linha da Buneary não tinha nenhum. Agora a Lopunny pode aprender High Jump Kick, que salta até o inimigo mais próximo e cai num chute, e o bônus da Mega vale para ele. Na Lopunny, um chute que não acerta ninguém não vira queda. Obrigado pelo pedido!',
+            en: 'Mega Lopunny gives Fighting moves +30% damage, but Buneary’s line had none. Lopunny can now learn High Jump Kick, which leaps onto the nearest foe and lands in a kick, and the Mega’s bonus applies to it. On Lopunny, a kick that lands on nothing doesn’t crash. Thanks for the request!',
+            es: 'La Mega Lopunny da +30% de daño a los movimientos de tipo Lucha, pero la línea de Buneary no tenía ninguno. Ahora Lopunny puede aprender High Jump Kick, que salta hacia el enemigo más cercano y cae con una patada, y el bonus de la Mega se aplica a él. En Lopunny, una patada que no le da a nadie no se estrella. ¡Gracias por el pedido!',
+            fr: 'Mega Lopunny donne +30% de dégâts aux capacités de type Combat, mais la lignée de Buneary n’en avait aucune. Lopunny peut maintenant apprendre High Jump Kick, qui bondit sur l’ennemi le plus proche et retombe en coup de pied, et le bonus de la Méga s’y applique. Chez Lopunny, un coup de pied qui ne touche personne ne s’écrase pas. Merci pour la demande !',
+            zh: 'Mega Lopunny 讓格鬥屬性招式的傷害提高30%，但 Buneary 一族原本沒有任何格鬥招式。現在 Lopunny 可以學會 High Jump Kick：跳向最近的敵人並以飛踢落下，Mega 的加成也適用於這一招。Lopunny 踢空時不會摔落。感謝玩家的提議！',
           },
         ],
       },
