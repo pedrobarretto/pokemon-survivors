@@ -101,7 +101,7 @@ import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, retakeFloo
 import { FIELD, FIELD_MISSION_KINDS, TOGEPI_DEX, type FieldMissionKind } from './game/fieldMissionRules'
 import { advancePhase, banishOffer, chooseOffer, createGame, eraseMove, offerAbilities, pairDuo, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
 import { applyBuild, setDummies, setLens, startTraining } from './game/training'
-import { buildOf } from './game/builds'
+import { BUILDS, buildOf, deleteBuild, pickBuild, pickedBuild, renameBuild, saveBuild, withBuildSets, type BuildSets } from './game/builds'
 import { TRAINING } from './data/training'
 import { DOJO_DEX } from './render/dojo'
 import { STADIUM_DEX } from './render/stadium'
@@ -599,7 +599,7 @@ type RushRun = { difficulty: Difficulty; starter: PlayableId; banked: { record: 
 
 /** The shell's side of a Dojo session: its panel, when it began and whether a build was saved, for its `dojo_end`. */
 /** The Dojo's panel, or a Torre trial's screen in its place. */
-type DojoPanel = Screen & { refresh?: (clear: (() => void) | null) => void }
+type DojoPanel = Screen & { refresh?: () => void }
 type DojoRun = { panel: DojoPanel; startedAt: number; saved: boolean }
 
 /** Who trains at the Dojo when no trial plays: the Torre's Voltar comes back to them. */
@@ -2041,6 +2041,9 @@ const showDojo = (initial: PlayableId = loadSave().partner) => {
  * trial's Pokémon and loadout, its screen in the panel's place, and a win
  * banked into the save (`clearTrial`).
  */
+/** A new Dojo build's id: the time and a few random digits, in base 36 (`BUILD_ID` in `game/builds.ts`). */
+const newBuildId = () => Date.now().toString(36) + Math.floor(Math.random() * 36 ** 4).toString(36)
+
 const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
   if (launching) return
   launching = true
@@ -2058,7 +2061,7 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
     me.luckyShiny = false
     // The dummies stand left of the player, near enough to share the field the panel leaves open (the camera centers the player there: the panel's `lens`).
     startTraining(game, TRAINING.target, TRAINING.counts[0], { x: -1, y: 0, reach: Math.min(TRAINING.reach, Math.round(view.w * 0.28)) })
-    const build = trial ? undefined : save.builds[starter]
+    const build = trial ? undefined : pickedBuild(save.buildSets, starter)
     if (build) applyBuild(game, build)
     if (trial) startTrial(game, trial)
     // Opens quietly: no news of the build's ability being picked.
@@ -2100,15 +2103,37 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
     if (r.companion) r.sprites.always.push(r.companion.dex)
     wearOwnLook()
     const name = PLAYABLE[starter].name
-    const forget = () =>
-      loadSave().builds[starter]
-        ? () => {
-            updateSave((s) => ({ ...s, builds: Object.fromEntries(Object.entries(s.builds).filter(([id]) => id !== starter)) }))
-            void syncSave()
-            aside(rich(t().training.cleared(name)), 2600, 'dojo')
-            panel.refresh?.(null)
-          }
-        : null
+    // The build being worked on: the one the session opened with (the picked one), the last loaded or saved.
+    let current = trial ? null : (save.buildSets[starter]?.picked ?? null)
+    const builds = () => loadSave().buildSets[starter]
+    /** Writes the family's builds, syncs them and redraws the panel. */
+    const storeBuilds = (change: (sets: BuildSets) => BuildSets) => {
+      updateSave((s) => withBuildSets(s, change(s.buildSets)))
+      void syncSave()
+      panel.refresh?.()
+    }
+    const buildName = (id: string) => {
+      const list = builds()?.list ?? []
+      const i = list.findIndex((b) => b.id === id)
+      return list[i]?.name || t().training.buildName(i + 1)
+    }
+    /** Saves what the player carries now: over the build being worked on, or as a new one (`fresh`, or none to work on). */
+    const saveBuildNow = (fresh: boolean) => {
+      const sets = loadSave().buildSets
+      const over = !fresh && current !== null && sets[starter]?.list.some((b) => b.id === current)
+      const id = over ? current! : newBuildId()
+      const next = saveBuild(sets, starter, buildOf(localPlayer(game)), id, Date.now())
+      if (!next) {
+        playSfx('denied')
+        aside(rich(t().training.buildsFull(BUILDS.cap)), 2600, 'dojo')
+        return
+      }
+      current = id
+      storeBuilds(() => next)
+      dojo.saved = true
+      playSfx('buy')
+      news(rich(t().training.saved(buildName(id), name, next[starter]?.picked === id)), 3600, 'dojo')
+    }
     if (!trial) dojoPartner = starter
     const panel: DojoPanel = trial ? trialHud(ui, game, {
       ended: (won) => (won ? bankTrial(trial) : null),
@@ -2125,18 +2150,37 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
             if (run !== r) return
             if (!r.sprites.always.includes(dex)) r.sprites.always.push(dex)
             setDummies(game, target, count)
-            panel.refresh?.(forget())
+            panel.refresh?.()
           })
       },
-      save: () => {
-        updateSave((s) => ({ ...s, builds: { ...s.builds, [starter]: buildOf(localPlayer(game)) } }))
-        void syncSave()
-        dojo.saved = true
-        playSfx('buy')
-        news(rich(t().training.saved(name)), 3600, 'dojo')
-        panel.refresh?.(forget())
+      builds: {
+        set: () => builds(),
+        current: () => current,
+        save: () => saveBuildNow(false),
+        saveNew: () => saveBuildNow(true),
+        load: (id) => {
+          const b = builds()?.list.find((x) => x.id === id)
+          if (!b) return
+          applyBuild(game, b)
+          game.events.length = 0
+          current = id
+          playSfx('move')
+          aside(rich(t().training.loadedOne(buildName(id))), 2400, 'dojo')
+          panel.refresh?.()
+        },
+        pick: (id) => {
+          storeBuilds((sets) => pickBuild(sets, starter, id))
+          playSfx('buy')
+          aside(rich(t().training.picked(buildName(id), name)), 3000, 'dojo')
+        },
+        rename: (id, text) => storeBuilds((sets) => renameBuild(sets, starter, id, text, Date.now())),
+        remove: (id) => {
+          const gone = buildName(id)
+          storeBuilds((sets) => deleteBuild(sets, starter, id))
+          if (current === id) current = null
+          aside(rich(t().training.cleared(gone)), 2600, 'dojo')
+        },
       },
-      clear: forget(),
       leave: () => leaveDojo(),
       lens: (x, y) => setLens(game, x / cssScale, y / cssScale),
     })
@@ -2147,7 +2191,7 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
     resetMemoryPeaks()
     resetRunFrames(frames)
     awaitFirstFrame()
-    if (build) aside(rich(t().training.loaded(name)), 3000, 'dojo')
+    if (build && current) aside(rich(t().training.loaded(buildName(current), name)), 3000, 'dojo')
   } finally {
     launching = false
   }
@@ -2268,7 +2312,7 @@ const startRushRun = async (starter: PlayableId, difficulty: Difficulty) => {
     const me = localPlayer(game)
     me.shiny = shiny
     me.luckyShiny = false
-    startRush(game, difficulty, lineup, save.builds[starter] ?? null)
+    startRush(game, difficulty, lineup, pickedBuild(save.buildSets, starter) ?? null)
     const dexes = lineup.map((id) => ENEMIES[id].dex)
     await loadRunSheets(familySheets(starter, shiny), dexes)
     loading.remove()
@@ -2311,7 +2355,7 @@ const startRushRun = async (starter: PlayableId, difficulty: Difficulty) => {
     resetMemoryPeaks()
     resetRunFrames(frames)
     awaitFirstFrame()
-    aside(rich(save.builds[starter] ? t().quests.rush.build(PLAYABLE[starter].name) : t().quests.rush.noBuild), 3200, 'rush')
+    aside(rich(pickedBuild(save.buildSets, starter) ? t().quests.rush.build(PLAYABLE[starter].name) : t().quests.rush.noBuild), 3200, 'rush')
   } finally {
     launching = false
   }

@@ -6625,7 +6625,7 @@ export const pt = {
     title: 'Dojo',
     /** The partner select's button when picking who trains. */
     pickGo: 'Treinar',
-    tabs: { moves: 'Golpes', items: 'Itens', form: 'Forma', targets: 'Alvos' },
+    tabs: { moves: 'Golpes', items: 'Itens', form: 'Forma', targets: 'Alvos', builds: 'Builds' },
     dps: 'DPS',
     dpsHint: (s: number) => `dano por segundo nos últimos ${s} s`,
     average: 'Média',
@@ -6671,13 +6671,30 @@ export const pt = {
     boss: 'chefe',
     reset: 'Zerar',
     save: 'Salvar build',
-    clear: 'Apagar build',
+    clear: 'Apagar',
+    /** The delete button's second press. */
+    confirmClear: 'Apagar mesmo?',
+    saveNew: 'Salvar como nova',
+    load: 'Carregar',
+    /** A build's button that makes it the one runs follow, and its tag once it is. */
+    pick: 'Usar nas partidas',
+    pickedTag: '★ Nas partidas',
+    /** A build's name until the player gives it one. */
+    buildName: (n: number) => `Build ${n}`,
+    rename: 'Nome da build',
+    buildsCount: (n: number, max: number) => `${n}/${max} builds`,
+    noBuilds: 'Nenhuma build salva ainda. Monte uma nas outras abas e toque em *Salvar build*.',
+    buildsFull: (n: number) => `Limite de ${n} builds: apague uma para salvar outra.`,
+    buildsNote: 'A build com ★ é a das partidas: as cartas dela ganham ★ BUILD. *Carregar* traz uma build para testar aqui, e *Salvar build* grava por cima da que está carregada.',
     leave: 'Sair',
     hide: 'Esconder',
     show: 'Mostrar',
-    saved: (name: string) => `Build de *${name}* salva! Nas partidas, as cartas dela ganham ★ BUILD.`,
-    loaded: (name: string) => `A build salva de *${name}* já está equipada.`,
-    cleared: (name: string) => `Build de *${name}* apagada.`,
+    saved: (build: string, name: string, picked: boolean) =>
+      picked ? `*${build}* de *${name}* salva! Nas partidas, as cartas dela ganham ★ BUILD.` : `*${build}* de *${name}* salva. Toque em ★ na aba Builds para usá-la nas partidas.`,
+    loaded: (build: string, name: string) => `A build das partidas de *${name}*, *${build}*, já está equipada.`,
+    loadedOne: (build: string) => `*${build}* carregada.`,
+    picked: (build: string, name: string) => `Nas partidas, *${name}* agora segue *${build}*.`,
+    cleared: (build: string) => `*${build}* apagada.`,
     /** The tag on a level-up card that follows the build (keep it short). */
     buildTag: 'BUILD',
     buildHint: 'Faz parte da build que você montou no Dojo',
