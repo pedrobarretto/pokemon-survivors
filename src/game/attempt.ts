@@ -31,3 +31,13 @@ export const parseAttempt = (v: unknown): Attempt | null =>
  */
 export const mergeAttempts = (base: Attempt | null, incoming: Attempt | null): Attempt | null =>
   !base ? incoming : !incoming || incoming.day <= base.day ? base : incoming
+
+/**
+ * Whether quitting a Desafio do dia run now spends the day's official attempt,
+ * so the pause asks first (WAV-304): it started as the official one
+ * (`official`), hasn't been banked yet (`attempt`, nor `local` for the day) and
+ * has lasted a minute, from which a quit counts (`rankable`). Earlier quits are
+ * free rerolls, as they were.
+ */
+export const quitSpendsAttempt = (run: { day: DayKey; official: boolean; attempt: boolean }, local: Attempt | null, time: number) =>
+  run.official && !run.attempt && local?.day !== run.day && time >= 60
