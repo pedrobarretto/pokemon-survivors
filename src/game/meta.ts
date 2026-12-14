@@ -1,5 +1,5 @@
 import { chance, type Rng } from '../engine/rng'
-import { NO_ROAMERS, NO_RUSH, parseRoamers, parseRushBest, type Roamers, type RushBest } from './questSave'
+import { NO_ROAMERS, NO_RUSH, NO_SHINY_ROAMERS, parseRoamers, parseRushBest, parseShinyRoamers, type Roamers, type RushBest, type ShinyRoamers } from './questSave'
 import { ACHIEVEMENTS, MEDAL_EGG, MEDAL_REWARD, type AchievementId, type GiftTitleId, type TitleId } from '../data/achievements'
 import { parseAttempt, type Attempt } from './attempt'
 import { NO_ACHIEVEMENTS, parseAchievements, parseGiftTitles, parseTitle, recordAchievements, recordHatchAchievements, type AchievementsSave } from './achievements'
@@ -184,6 +184,8 @@ export type Save = {
   legends: Captures
   /** Each roaming lake legend's share of HP left, carried from run to run (`game/questSave.ts`). */
   roamers: Roamers
+  /** The roamers that showed up shiny and got away: they come back shiny until caught (`game/questSave.ts`). */
+  shinyRoamers: ShinyRoamers
   /** Hoopa's Rings: each level's best time (`game/questSave.ts`). */
   rush: RushBest
   /** Finales played and how many had been when a mythical last fell (`game/mythicalHunt.ts`). */
@@ -266,6 +268,7 @@ export const EMPTY_SAVE: Save = {
   christmas: NO_CHRISTMAS,
   legends: NO_CAPTURES,
   roamers: NO_ROAMERS,
+  shinyRoamers: NO_SHINY_ROAMERS,
   rush: NO_RUSH,
   mythicalPity: NO_MYTHICAL_PITY,
   tms: NO_TMS,
@@ -357,6 +360,7 @@ export const parseSaveData = (json: unknown): Save => {
     christmas: parseChristmas(data.christmas),
     legends,
     roamers: parseRoamers(data.roamers),
+    shinyRoamers: parseShinyRoamers(data.shinyRoamers),
     rush: parseRushBest(data.rush),
     mythicalPity: parseMythicalPity(data.mythicalPity),
     tms: parseTms(data.tms),

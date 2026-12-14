@@ -1,5 +1,5 @@
 import { mergeAchievements, mergeGiftTitles } from './achievements'
-import { mergeRoamers, mergeRushBest } from './questSave'
+import { mergeRoamers, mergeRushBest, mergeShinyRoamers } from './questSave'
 import { mergeAttempts } from './attempt'
 import { mergeClaimedGifts } from './gifts'
 import { CLEARABLE, mergeClears, type Clears } from './clears'
@@ -85,6 +85,9 @@ const worth = (s: Save) => s.wallet + totalSpent(s.ranks) + shopInvested(s.shop.
  * - Natal 2026: the larger count of presents earned and the larger spending; the winter bosses hunted, on each lap of the hunt: a union (`mergeChristmas`).
  * - Legend captures: each legend's win count at the larger side (a shiny
  *   captured is a `shinyStarters` key, a union like the rest).
+ * - Roamers: each one's lower share of HP left (`mergeRoamers`), and the ones
+ *   back shiny until caught a union (`mergeShinyRoamers`); neither keeps a
+ *   side that missed the latest capture of that legend.
  * - The TM case: TMs owned and TMs runs taught are unions; the armed picks
  *   are `incoming`'s (`mergeTms`). Evolution items: a union. Bottle Caps:
  *   each Pokémon at the higher level (`mergeCaps`). What they cost is in `spent`.
@@ -136,6 +139,7 @@ export const mergeSaves = (base: Save, incoming: Save): Save => {
     christmas: mergeChristmas(base.christmas, incoming.christmas),
     legends: mergeCaptures(base.legends, incoming.legends),
     roamers: mergeRoamers(base.roamers, incoming.roamers, { a: base.legends, b: incoming.legends }),
+    shinyRoamers: mergeShinyRoamers(base.shinyRoamers, incoming.shinyRoamers, { a: base.legends, b: incoming.legends }),
     rush: mergeRushBest(base.rush, incoming.rush),
     mythicalPity: mergeMythicalPity(base.mythicalPity, incoming.mythicalPity),
     tms: mergeTms(base.tms, incoming.tms),

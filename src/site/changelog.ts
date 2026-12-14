@@ -136,11 +136,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     },
     highlights: [
       {
-        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão. Nesses controles, a cruz também anda nos menus, como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
-        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard. On those controllers, the D-pad also moves through the menus, as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
-        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar. En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
-        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard. Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
-        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了。在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。原本就能用的手把和類比搖桿，操作都和以前一樣。',
+        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão, e anda nos menus como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard, and moves through the menus as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar, y recorre los menús como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard, et parcourt les menus comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了，也能像一般手把一樣在選單中移動。原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
         pt: 'Lucky Egg e Exp. Share não viram mais peso morto no fim da partida: com todos os golpes e itens no máximo, o Lucky Egg também dá +5% de dano por nível, e o Exp. Share dá +50% de dano por 20s.',
@@ -157,18 +157,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
       },
       {
-        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
-        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg.',
-        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo.',
-        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore.',
-        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。',
-      },
-      {
-        pt: 'A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai. Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
-        en: 'The chance of an egg hatching shiny is the same: only which Pokémon comes out changes. Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
-        es: 'La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale. ¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
-        fr: 'La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change. Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
-        zh: '蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
+        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo. A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai. Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
+        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg. The chance of an egg hatching shiny is the same: only which Pokémon comes out changes. Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
+        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo. La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale. ¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
+        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore. La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change. Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
+        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
       },
       {
         pt: 'Desistir do Desafio do dia depois do primeiro minuto da tentativa oficial agora pede confirmação: ela seria gasta, e as próximas partidas do dia viram treino.',
@@ -176,6 +169,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         es: 'Rendirse en el Desafío del día después del primer minuto del intento oficial ahora pide confirmación: se gastaría, y las siguientes partidas del día pasan a ser práctica.',
         fr: 'Abandonner le Défi du jour après la première minute de ta tentative officielle demande maintenant confirmation : elle serait utilisée, et tes parties suivantes du jour deviennent de l’entraînement.',
         zh: '正式挑戰進行超過一分鐘後要放棄每日挑戰，現在會先請你確認：這次機會會被用掉，當天之後的對局都只算練習。',
+      },
+      {
+        pt: 'Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
+        en: 'A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
+        es: 'Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
+        fr: 'Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
+        zh: '在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
       },
     ],
     changes: [
@@ -236,6 +236,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Rendirse en el intento oficial después del primer minuto gasta el intento del día, y el juego no avisaba. Ahora el Rendirse de la pausa pregunta antes (Rendirse o Volver). En el primer minuto, y en las prácticas, nada cambia.',
             fr: 'Abandonner la tentative officielle après sa première minute utilise la tentative du jour, et le jeu ne le disait pas. Désormais, Abandonner dans la pause demande d’abord (Abandonner ou Retour). Pendant la première minute, et à l’entraînement, rien ne change.',
             zh: '正式挑戰進行超過一分鐘後放棄，會用掉當天的機會，而遊戲之前沒有提醒。現在暫停選單的「放棄」會先詢問（放棄或返回）。第一分鐘內以及練習時都不變。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Lendários errantes', en: 'Roaming legendaries', es: 'Legendarios errantes', fr: 'Légendaires errants', zh: '遊蕩的傳說寶可夢' },
+        notes: [
+          {
+            pt: 'Se Uxie, Mesprit, Azelf ou uma Força da Natureza (Tornadus, Thundurus, Landorus, Enamorus) aparecer shiny e escapar, ele volta shiny em qualquer partida em que aparecer de novo, até você capturá-lo. Depois da captura, a chance de shiny volta a ser a de sempre. Vale também sem conta, no aparelho.',
+            en: 'If Uxie, Mesprit, Azelf or a Force of Nature (Tornadus, Thundurus, Landorus, Enamorus) shows up shiny and gets away, it comes back shiny in any run where it shows up again, until you catch it. Once caught, the shiny odds are back to the usual. It works without an account too, on the device.',
+            es: 'Si Uxie, Mesprit, Azelf o una Fuerza de la Naturaleza (Tornadus, Thundurus, Landorus, Enamorus) aparece shiny y escapa, vuelve shiny en cualquier partida en la que aparezca de nuevo, hasta que lo captures. Después de la captura, la probabilidad de shiny vuelve a ser la de siempre. También funciona sin cuenta, en el dispositivo.',
+            fr: 'Si Uxie, Mesprit, Azelf ou une Force de la Nature (Tornadus, Thundurus, Landorus, Enamorus) apparaît chromatique et s’enfuit, il revient chromatique dans toute partie où il réapparaît, jusqu’à ce que tu le captures. Une fois capturé, la chance de chromatique redevient la même qu’avant. Ça marche aussi sans compte, sur l’appareil.',
+            zh: '如果 Uxie、Mesprit、Azelf 或自然力量（Tornadus、Thundurus、Landorus、Enamorus）以異色現身後逃走，之後只要牠再出現，在任何對局中都會是異色，直到你捕捉牠為止。捕捉之後，異色機率就回到平常。沒有帳號也一樣，記錄在裝置上。',
           },
         ],
       },
