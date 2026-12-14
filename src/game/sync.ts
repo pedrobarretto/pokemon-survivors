@@ -31,7 +31,7 @@ import { mergeHideout } from './hideoutPass'
 import { mergeGuideSeen } from './arenaGuideSeen'
 import { mergeRealmForms } from './realmForms'
 import { mergePromosSeen } from './promoSeen'
-import { buildsBehind, legacyBuilds, mergeBuildSets } from './builds'
+import { buildsBehind, legacyBuilds, mergeBuildSets, withBuildSets } from './builds'
 
 /**
  * Account sync rules, shared by the game and the API (`server/`): how two
@@ -317,3 +317,13 @@ export const applyPush = (stored: Stored | null, push: Push, resetAt: number | n
  * so a device left with an older save than the account's never replaces it.
  */
 export const takesRevision = (unchanged: boolean, written: boolean, merged: boolean) => (unchanged ? written : !merged)
+
+/**
+ * The save a device keeps from a push's answer (`answered`, parsed from `raw`,
+ * the answer's save as it came). An API from before several Dojo builds (WAV-287)
+ * answers without `buildSets`, which its parse dropped, and parsing that back
+ * leaves only each family's picked build: then the builds the device sent
+ * (`sent`) merge back in, names and deletions included, until the API that keeps them is up.
+ */
+export const answeredSave = (raw: Record<string, unknown>, answered: Save, sent: Save): Save =>
+  'buildSets' in raw ? answered : withBuildSets(answered, mergeBuildSets(sent.buildSets, answered.buildSets))
