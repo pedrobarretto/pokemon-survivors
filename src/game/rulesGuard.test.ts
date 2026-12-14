@@ -488,6 +488,7 @@ const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
     healInherit: '1787·71·16·186a1fc8',
     venomSplit: '1210·39·15·f2523030',
     slowpokeGalar: '1187·31·35·e1c9d0dd',
+    maxedBuild: '1788·97·13·478498b2',
   },
 }
 
