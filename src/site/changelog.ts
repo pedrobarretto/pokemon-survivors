@@ -275,6 +275,30 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Várias builds no Dojo', en: 'Several builds at the Dojo', es: 'Varias builds en el Dojo', fr: 'Plusieurs builds au Dojo', zh: '道場可存多個配置' },
+        notes: [
+          {
+            pt: 'O Dojo agora guarda até 5 builds por Pokémon, cada uma com o nome que você quiser (Ofensiva, Defensiva, Co-op…). Na nova aba Builds, carregue uma para comparar o dano nos alvos, escolha com ★ a que vale nas partidas, renomeie ou apague. A ★ BUILD nas cartas segue a escolhida. A build que você já tinha salva continua lá, como a escolhida.',
+            en: 'The Dojo now keeps up to 5 builds per Pokémon, each named as you like (Offense, Defense, Co-op…). In the new Builds tab, load one to compare its damage on the dummies, pick with ★ the one your runs follow, rename or delete them. The ★ BUILD tag on cards follows the one picked. The build you already had saved is still there, as the picked one.',
+            es: 'El Dojo ahora guarda hasta 5 builds por Pokémon, cada una con el nombre que quieras (Ofensiva, Defensiva, Co-op…). En la nueva pestaña Builds, carga una para comparar el daño en los blancos, elige con ★ la que vale en tus partidas, renómbralas o bórralas. La ★ BUILD de las cartas sigue la elegida. La build que ya tenías guardada sigue ahí, como la elegida.',
+            fr: 'Le Dojo garde maintenant jusqu’à 5 builds par Pokémon, chacun avec le nom que tu veux (Offensif, Défensif, Coop…). Dans le nouvel onglet Builds, charge-en un pour comparer ses dégâts sur les cibles, choisis avec ★ celui de tes parties, renomme-les ou efface-les. Le ★ BUILD sur les cartes suit celui choisi. Le build que tu avais déjà sauvegardé est toujours là, comme celui choisi.',
+            zh: '道場現在每隻寶可夢最多可存 5 個配置，名稱隨你取（進攻、防守、合作……）。在新的「配置」分頁中，可以載入一個配置在靶子上比較傷害，用 ★ 選出對局要用的那個，也能重新命名或刪除。卡片上的 ★ BUILD 會依照選中的配置。原本存好的配置仍然保留，並設為選中的那個。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Lopunny aprende High Jump Kick', en: 'Lopunny learns High Jump Kick', es: 'Lopunny aprende High Jump Kick', fr: 'Lopunny apprend High Jump Kick', zh: 'Lopunny 學會 High Jump Kick' },
+        notes: [
+          {
+            pt: 'A Mega Lopunny dá +30% de dano aos golpes Lutadores, mas a linha da Buneary não tinha nenhum. Agora a Lopunny pode aprender High Jump Kick, que salta até o inimigo mais próximo e cai num chute, e o bônus da Mega vale para ele. Na Lopunny, um chute que não acerta ninguém não vira queda. Obrigado pelo pedido!',
+            en: 'Mega Lopunny gives Fighting moves +30% damage, but Buneary’s line had none. Lopunny can now learn High Jump Kick, which leaps onto the nearest foe and lands in a kick, and the Mega’s bonus applies to it. On Lopunny, a kick that lands on nothing doesn’t crash. Thanks for the request!',
+            es: 'La Mega Lopunny da +30% de daño a los movimientos de tipo Lucha, pero la línea de Buneary no tenía ninguno. Ahora Lopunny puede aprender High Jump Kick, que salta hacia el enemigo más cercano y cae con una patada, y el bonus de la Mega se aplica a él. En Lopunny, una patada que no le da a nadie no se estrella. ¡Gracias por el pedido!',
+            fr: 'Mega Lopunny donne +30% de dégâts aux capacités de type Combat, mais la lignée de Buneary n’en avait aucune. Lopunny peut maintenant apprendre High Jump Kick, qui bondit sur l’ennemi le plus proche et retombe en coup de pied, et le bonus de la Méga s’y applique. Chez Lopunny, un coup de pied qui ne touche personne ne s’écrase pas. Merci pour la demande !',
+            zh: 'Mega Lopunny 讓格鬥屬性招式的傷害提高30%，但 Buneary 一族原本沒有任何格鬥招式。現在 Lopunny 可以學會 High Jump Kick：跳向最近的敵人並以飛踢落下，Mega 的加成也適用於這一招。Lopunny 踢空時不會摔落。感謝玩家的提議！',
+          },
+        ],
+      },
     ],
   },
   {

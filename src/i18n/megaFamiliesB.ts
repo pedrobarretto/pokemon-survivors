@@ -121,7 +121,7 @@ const pt = wordsOf(
       skrelp: 'Veneno de longe: o Venom Drench cresce no ar e fere e espirra mais quanto mais longe voa.',
     },
     moves: {
-      highJumpKick: 'Salta até o inimigo mais próximo e cai num chute. Se não acertar ninguém, é queda.',
+      highJumpKick: 'Salta até o inimigo mais próximo e cai num chute. Na linha do Meditite, se não acertar ninguém, é queda.',
       magnitude: 'O chão treme em volta, com força de 4 a 10, sorteada a cada vez.',
       dizzyPunch: 'Dois socos de orelha à frente que podem confundir. Depois de um pulo, o contra-ataque: mais forte e sempre confunde.',
       fairyWind: 'Um leque de vento cintilante à frente que atravessa alguns inimigos.',
@@ -177,7 +177,7 @@ const en = wordsOf(
       skrelp: 'Long-range venom: Venom Drench grows in flight, hurting and splashing more the farther it flies.',
     },
     moves: {
-      highJumpKick: 'Leaps onto the nearest foe and lands in a kick. If it lands on nothing, it crashes.',
+      highJumpKick: 'Leaps onto the nearest foe and lands in a kick. In Meditite’s line, if it lands on nothing, it crashes.',
       magnitude: 'The ground shakes around you, at a magnitude from 4 to 10 rolled every time.',
       dizzyPunch: 'Two ear punches ahead that may confuse. After a hop, the counter: harder, and sure to confuse.',
       fairyWind: 'A fan of glittering wind ahead that cuts through a few foes.',
@@ -233,7 +233,7 @@ const es = wordsOf(
       skrelp: 'Veneno a distancia: Venom Drench crece en el aire y hiere y salpica más cuanto más lejos vuela.',
     },
     moves: {
-      highJumpKick: 'Salta hacia el enemigo más cercano y cae con una patada. Si no le da a nadie, se estrella.',
+      highJumpKick: 'Salta hacia el enemigo más cercano y cae con una patada. En la línea de Meditite, si no le da a nadie, se estrella.',
       magnitude: 'El suelo tiembla a tu alrededor, con una magnitud de 4 a 10 sorteada cada vez.',
       dizzyPunch: 'Dos puñetazos de oreja al frente que pueden confundir. Tras un salto, el contraataque: más fuerte y siempre confunde.',
       fairyWind: 'Un abanico de viento brillante al frente que atraviesa a algunos enemigos.',
@@ -289,7 +289,7 @@ const fr = wordsOf(
       skrelp: 'Venin à distance : Venom Drench grossit en vol, et blesse et éclabousse d’autant plus qu’il vole loin.',
     },
     moves: {
-      highJumpKick: 'Bondit sur l’ennemi le plus proche et retombe en coup de pied. S’il ne touche personne, il s’écrase.',
+      highJumpKick: 'Bondit sur l’ennemi le plus proche et retombe en coup de pied. Dans la lignée de Meditite, s’il ne touche personne, il s’écrase.',
       magnitude: 'Le sol tremble autour de toi, d’une magnitude de 4 à 10 tirée à chaque fois.',
       dizzyPunch: 'Deux coups d’oreille devant toi qui peuvent rendre confus. Après un bond, la riposte : plus forte, et toujours confusante.',
       fairyWind: 'Un éventail de vent scintillant devant toi qui traverse quelques ennemis.',
@@ -345,7 +345,7 @@ const zh = wordsOf(
       skrelp: '遠程毒液：Venom Drench在空中會變大，飛得越遠，傷害和飛濺範圍越大。',
     },
     moves: {
-      highJumpKick: '跳向最近的敵人並以飛踢落下。如果沒踢中任何人，就會摔落。',
+      highJumpKick: '跳向最近的敵人並以飛踢落下。Meditite一族如果沒踢中任何人，就會摔落。',
       magnitude: '你周圍的地面震動，每次隨機產生4到10級的震度。',
       dizzyPunch: '向前揮出兩記耳朵拳，可能使敵人混亂。跳開之後的反擊更強，而且一定混亂。',
       fairyWind: '向前吹出一扇閃亮的風，能穿過數名敵人。',
