@@ -758,7 +758,7 @@ export const siteEs: SiteMessages = {
         potion: 'Recupera 30 HP.',
         superPotion: 'Recupera 60 HP.',
         rareCandy: 'Sube un nivel al instante.',
-        expShare: 'Atrae hacia ti todos los Exp. Candies del mapa.',
+        expShare: 'Atrae hacia ti todos los Exp. Candies del mapa. Con todos los movimientos e ítems al máximo, también da +50% de daño durante 20s, como un X Attack.',
         coinCase: 'Atrae hacia ti todo el ₽ del mapa.',
         berryPouch: 'Atrae hacia ti todas las Oran Berries del mapa.',
         superRod: 'Pesca todo lo que hay en el suelo del mapa: objetos, Exp. Candies, ₽, bayas y Poké Balls.',

@@ -136,18 +136,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     },
     highlights: [
       {
-        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão.',
-        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard.',
-        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar.',
-        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard.',
-        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了。',
+        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão. Nesses controles, a cruz também anda nos menus, como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard. On those controllers, the D-pad also moves through the menus, as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar. En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard. Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了。在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
-        pt: 'Nesses controles, a cruz também anda nos menus, como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
-        en: 'On those controllers, the D-pad also moves through the menus, as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
-        es: 'En esos mandos, la cruceta también recorre los menús, como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
-        fr: 'Sur ces manettes, la croix parcourt aussi les menus, comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
-        zh: '在這些手把上，十字鍵也能在選單中移動，和一般手把一樣。原本就能用的手把和類比搖桿，操作都和以前一樣。',
+        pt: 'Lucky Egg e Exp. Share não viram mais peso morto no fim da partida: com todos os golpes e itens no máximo, o Lucky Egg também dá +5% de dano por nível, e o Exp. Share dá +50% de dano por 20s.',
+        en: 'Lucky Egg and Exp. Share are no longer dead weight late in a run: with every move and item maxed out, the Lucky Egg also gives +5% damage per level, and an Exp. Share gives +50% damage for 20s.',
+        es: 'El Lucky Egg y el Exp. Share ya no son peso muerto al final de la partida: con todos los movimientos e ítems al máximo, el Lucky Egg también da +5% de daño por nivel, y el Exp. Share da +50% de daño durante 20s.',
+        fr: 'Le Lucky Egg et l’Exp. Share ne sont plus des poids morts en fin de partie : avec toutes les capacités et tous les objets au max, le Lucky Egg donne aussi +5 % de dégâts par niveau, et un Exp. Share +50 % de dégâts pendant 20 s.',
+        zh: 'Lucky Egg 和 Exp. Share 在對局後段不再是累贅：所有招式和道具都滿級時，Lucky Egg 每級還會讓傷害+5%，Exp. Share 則讓傷害+50%，持續 20 秒。',
       },
       {
         pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
@@ -200,6 +200,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Un huevo que sale shiny ya no repite un shiny que ya tienes: sortea entre los Pokémon de ese huevo cuyo shiny todavía le falta a tu colección, con las mismas probabilidades de antes entre ellos (los que nunca eclosionaste siguen siendo más probables). Si los tienes todos, nada cambia: sale cualquiera, y el repetido vale los ₽ del huevo. El Huevo de Navidad queda como está hasta el final del evento.',
             fr: 'Un œuf qui éclot en chromatique ne répète plus un chromatique que tu as déjà : il tire parmi les Pokémon de cet œuf dont le chromatique manque encore à ta collection, avec les mêmes chances qu’avant entre eux (ceux que tu n’as jamais fait éclore restent plus probables). Si tu les as tous, rien ne change : n’importe lequel peut sortir, et le doublon vaut les ₽ de l’œuf. L’Œuf de Noël reste tel quel jusqu’à la fin de l’événement.',
             zh: '孵出異色的蛋不會再重複你已經有的異色：它會從那顆蛋裡你還缺異色的寶可夢中抽選，彼此之間的機率和以前一樣（從沒孵過的依然比較容易出現）。如果你全都有了，就沒有任何改變：哪一隻都可能出現，重複的會換成那顆蛋的 ₽。聖誕蛋在活動結束前維持原樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Itens de EXP no fim da partida', en: 'EXP items late in a run', es: 'Ítems de EXP al final de la partida', fr: 'Les objets d’EXP en fin de partie', zh: '對局後段的經驗值道具' },
+        notes: [
+          {
+            pt: 'Com os seis golpes e os seis itens no máximo (e nenhuma evolução de golpe ou golpe em dupla para pegar), a EXP só virava Oran Berry. Agora o Lucky Egg soma +5% de dano por nível (+25% no nível 5) à EXP que já dava, e um aviso aparece quando isso liga. O Exp. Share pego nessa hora ainda puxa os Exp. Candies e também dá o bônus de um X Attack: +50% de dano por 20s. Antes do máximo, os dois funcionam como sempre.',
+            en: 'With all six moves and six items maxed out (and no move evolution or duo move left to take), EXP only turned into Oran Berries. Now the Lucky Egg adds +5% damage per level (+25% at level 5) on top of the EXP it already gave, and a notice shows when it kicks in. An Exp. Share picked up then still pulls the Exp. Candies and also gives an X Attack’s boost: +50% damage for 20s. Before everything is maxed, both work as always.',
+            es: 'Con los seis movimientos y los seis ítems al máximo (y ninguna evolución de movimiento ni ataque en dúo por tomar), la EXP solo se convertía en Oran Berry. Ahora el Lucky Egg suma +5% de daño por nivel (+25% en el nivel 5) a la EXP que ya daba, y aparece un aviso cuando se activa. El Exp. Share recogido entonces sigue atrayendo los Exp. Candies y también da el bono de un X Attack: +50% de daño durante 20s. Antes del máximo, los dos funcionan como siempre.',
+            fr: 'Avec les six capacités et les six objets au max (et aucune évolution de capacité ni capacité duo à prendre), l’EXP ne donnait plus que des Oran Berries. Désormais, le Lucky Egg ajoute +5 % de dégâts par niveau (+25 % au niveau 5) à l’EXP qu’il donnait déjà, et un avis s’affiche quand ça s’active. Un Exp. Share ramassé à ce moment attire toujours les Bonbons Exp. et donne aussi le bonus d’un X Attack : +50 % de dégâts pendant 20 s. Avant le max, les deux fonctionnent comme toujours.',
+            zh: '六個招式和六個道具都滿級（而且沒有招式進化或合體招式可選）時，經驗值只會變成 Oran Berry。現在 Lucky Egg 在原本的經驗值加成之外，每級還會讓傷害+5%（5 級時+25%），啟動時會跳出提示。這時撿到的 Exp. Share 依然會吸來 Exp. Candy，還會給予和 X Attack 一樣的加成：傷害+50%，持續 20 秒。滿級之前，兩者的效果和以前一樣。',
           },
         ],
       },

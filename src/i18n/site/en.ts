@@ -754,7 +754,7 @@ export const siteEn: SiteMessages = {
         potion: 'Restores 30 HP.',
         superPotion: 'Restores 60 HP.',
         rareCandy: 'Levels you up on the spot.',
-        expShare: 'Pulls every Exp. Candy on the map to you.',
+        expShare: 'Pulls every Exp. Candy on the map to you. With every move and item maxed out, it also gives +50% damage for 20s, like an X Attack.',
         coinCase: 'Pulls every ₽ on the map to you.',
         berryPouch: 'Pulls every Oran Berry on the map to you.',
         superRod: 'Reels in everything on the ground across the map: items, Exp. Candies, ₽, berries and Poké Balls.',

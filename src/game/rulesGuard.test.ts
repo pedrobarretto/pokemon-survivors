@@ -10,7 +10,9 @@ import { duoPairs } from './duoRules'
 import { legendSignature } from '../data/legends'
 import { grantStone } from './mega'
 import { NO_RANKS } from './meta'
-import { withBranch } from './moves'
+import { maxMoveLevel, withBranch } from './moves'
+import { useConsumable } from './consumables'
+import { ITEMS } from '../data/items'
 import { OUTBREAK_SPECIES } from './outbreak'
 import { moveOf, recordEvent, recordStep, resimulate, RULES_VERSION, startGame, startRecording, TICK, type Replay, type ReplayStart } from './replay'
 import { descendHideout } from './hideout'
@@ -430,6 +432,25 @@ const SCENARIOS = {
       gainXp(g, 6000)
     },
   },
+  /**
+   * The XP items on a maxed build (WAV-52): Squirtle with six moves and six
+   * items at their max, a Lucky Egg among them (its damage comes on top of its
+   * EXP at the first tick's watch), an Exp. Share picked up (an X Attack too),
+   * and the level-ups after them only bringing the Oran Berry.
+   */
+  maxedBuild: {
+    start: START,
+    seconds: 25,
+    stage: (g) => {
+      g.time = 300
+      g.nextEvent = 99
+      g.player.revives = 2
+      g.player.moves = (['rapidSpin', 'waterGun', 'razorShell', 'whirlpool', 'brine', 'waterShuriken'] as const).map((id, i) => ({ id, level: maxMoveLevel(id), cooldown: 0.2 * i, path: 0 }))
+      g.player.items = (['luckyEgg', 'muscleBand', 'wideLens', 'lightClay', 'leftovers', 'assaultVest'] as const).map((id) => ({ id, level: ITEMS[id].levels.length }))
+      useConsumable(g, 'expShare')
+      gainXp(g, 400)
+    },
+  },
 } as const satisfies Record<string, Scenario>
 
 type ScenarioId = keyof typeof SCENARIOS
@@ -592,6 +613,9 @@ describe(`the simulation under RULES_VERSION ${RULES_VERSION}`, () => {
     expect(venomSplit.live.player.moves.find((m) => m.id === 'venomDrench')?.path).toBe(withBranch(0, 4, 1))
     expect(venomSplit.live.kills).toBeGreaterThan(0)
     expect([slowpokeGalar.live.player.stage, ['slowbroGalar', 'slowkingGalar'].includes(slowpokeGalar.live.player.branch ?? '')]).toEqual([1, true])
+    const { maxedBuild } = endings
+    expect([maxedBuild.live.player.moves.length, maxedBuild.live.player.maxedBuild]).toEqual([6, true])
+    expect(maxedBuild.live.player.level).toBeGreaterThan(5)
     for (const e of Object.values(endings)) expect(e.sameEnd).toBe(true)
   })
 
