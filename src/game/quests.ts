@@ -31,9 +31,18 @@ const HUNT_IDS: readonly HuntId[] = [...ROAMER_IDS, ...SWORDS]
  * each Force of Nature's share that may show (`forces`: only those whose turn
  * has come, `wildOf`; absent in replays from before them), and `again`: the
  * roamers and Swords listed that are already caught, back only for their
- * shiny (absent when none is, and in replays from before).
+ * shiny (absent when none is, and in replays from before), and `shiny`: the
+ * roamers listed that showed up shiny in an earlier run and got away, so they
+ * come shiny for sure (`Save.shinyRoamers`; absent when none did, and in
+ * replays from before, which play as they did).
  */
-export type WildStart = { lake: Partial<Record<LakeId, number>>; swords: readonly SwordId[]; forces?: Partial<Record<ForceId, number>>; again?: readonly HuntId[] }
+export type WildStart = {
+  lake: Partial<Record<LakeId, number>>
+  swords: readonly SwordId[]
+  forces?: Partial<Record<ForceId, number>>
+  again?: readonly HuntId[]
+  shiny?: readonly RoamerId[]
+}
 
 export const NO_WILD: WildStart = { lake: {}, swords: [] }
 
@@ -78,7 +87,12 @@ export const createQuests = (seed: number, wild: WildStart | undefined, coop: bo
   const force = rollForce(seed, wild)
   const sword = rollSword(seed, wild)
   const again = (id: HuntId) => wild.again?.includes(id) === true
-  const roam = lake ? createRoam(seed, lake, wild.lake[lake] ?? 1, again(lake)) : force ? createRoam(seed, force, wild.forces?.[force] ?? 1, again(force)) : null
+  const kept = (id: RoamerId) => wild.shiny?.includes(id) === true
+  const roam = lake
+    ? createRoam(seed, lake, wild.lake[lake] ?? 1, again(lake), kept(lake))
+    : force
+      ? createRoam(seed, force, wild.forces?.[force] ?? 1, again(force), kept(force))
+      : null
   return { roam, duel: sword ? createDuel(sword, seed, again(sword)) : null, storm: rollStorm(seed) ? createStorm() : null }
 }
 
@@ -101,11 +115,12 @@ const parseShares = <K extends string>(raw: Record<string, unknown>, ids: readon
   return out
 }
 
-/** A replay's `wild`, or null when its shape is wrong: shares within 0..1 for known lake legends (and Forces, when listed), known Swords once each, and `again` (when listed) naming roamers and Swords listed, once each. */
+/** A replay's `wild`, or null when its shape is wrong: shares within 0..1 for known lake legends (and Forces, when listed), known Swords once each, `again` (when listed) naming roamers and Swords listed, once each, and `shiny` (when listed) naming roamers listed, once each. */
 export const parseWild = (raw: unknown): WildStart | null => {
   if (!isRecord(raw) || !isRecord(raw.lake) || !Array.isArray(raw.swords)) return null
   if (raw.forces !== undefined && !isRecord(raw.forces)) return null
   if (raw.again !== undefined && !Array.isArray(raw.again)) return null
+  if (raw.shiny !== undefined && !Array.isArray(raw.shiny)) return null
   const listed: unknown[] = raw.swords
   const lake = parseShares(raw.lake, LAKE_TRIO)
   const forces = isRecord(raw.forces) ? parseShares(raw.forces, FORCE_LEGENDS) : {}
@@ -117,5 +132,14 @@ export const parseWild = (raw: unknown): WildStart | null => {
   const along = (id: HuntId) => (isRoamer(id) ? shares[id] !== undefined : swords.includes(id))
   const again = HUNT_IDS.filter((id) => named.includes(id) && along(id))
   if (again.length !== named.length) return null
-  return { lake, swords, ...(Object.keys(forces).length > 0 ? { forces } : {}), ...(again.length > 0 ? { again } : {}) }
+  const kept: unknown[] = Array.isArray(raw.shiny) ? raw.shiny : []
+  const shiny = ROAMER_IDS.filter((id) => kept.includes(id) && shares[id] !== undefined)
+  if (shiny.length !== kept.length) return null
+  return {
+    lake,
+    swords,
+    ...(Object.keys(forces).length > 0 ? { forces } : {}),
+    ...(again.length > 0 ? { again } : {}),
+    ...(shiny.length > 0 ? { shiny } : {}),
+  }
 }

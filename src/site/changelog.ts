@@ -150,6 +150,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
         zh: '原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
+      {
+        pt: 'Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
+        en: 'A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
+        es: 'Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
+        fr: 'Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
+        zh: '在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
+      },
     ],
     changes: [
       {
