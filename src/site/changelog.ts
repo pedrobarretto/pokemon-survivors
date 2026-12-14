@@ -127,7 +127,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
   },
   {
     date: '2026-12-21',
-    title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
+    title: {
+      pt: 'Direcional em controles genéricos e ovos sem shiny repetido',
+      en: 'D-pad on generic controllers and no repeat shinies from eggs',
+      es: 'Cruceta en mandos genéricos y huevos sin shiny repetido',
+      fr: 'Croix directionnelle sur les manettes génériques et plus de chromatique en double dans les œufs',
+      zh: '副廠手把的十字鍵，蛋不再孵出重複的異色',
+    },
     highlights: [
       {
         pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão.',
@@ -151,11 +157,25 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
-        pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta.',
-        en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door.',
-        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta.',
-        fr: 'Les Pokémon sauvages ne restent plus coincés derrière l’entrée de la grotte (ni du cimetière, de la grotte cachée, du Souterrain ou du Repaire) : ils en font le tour et te rejoignent à la porte.',
-        zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
+        pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
+        en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg.',
+        es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo.',
+        fr: 'Quand un œuf éclot en chromatique, c’est maintenant un chromatique de cet œuf que tu n’as pas encore.',
+        zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。',
+      },
+      {
+        pt: 'A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai.',
+        en: 'The chance of an egg hatching shiny is the same: only which Pokémon comes out changes.',
+        es: 'La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale.',
+        fr: 'La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change.',
+        zh: '蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。',
+      },
+      {
+        pt: 'Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
+        en: 'Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
+        es: '¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
+        fr: 'Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
+        zh: '已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
       },
     ],
     changes: [
@@ -180,6 +200,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Quien venía por detrás de la entrada de un lugar en el mapa (la colina de la cueva, el portón y la cerca del cementerio, la maleza de la gruta, las rocas del Subsuelo, la escotilla del Escondite) se atascaba contra ella y se volvía un blanco fácil mientras esperabas en la puerta. Ahora los Pokémon salvajes rodean la entrada por el lado más corto hasta verte. ¡Gracias a quien lo avisó en Discord, aunque el bug lo favorecía!',
             fr: 'Les ennemis qui arrivaient par derrière l’entrée d’un lieu sur la carte (la colline de la grotte, le portail et la clôture du cimetière, les fourrés de la grotte cachée, les rochers du Souterrain, la trappe du Repaire) restaient coincés contre elle et devenaient des cibles faciles pendant que tu attendais à la porte. Les Pokémon sauvages contournent maintenant l’entrée par le côté le plus court jusqu’à te voir. Merci à celui ou celle qui l’a signalé sur Discord, même si le bug jouait en sa faveur !',
             zh: '從地圖上某個地點入口後方過來的敵人（洞窟的小山、墓地的大門和圍欄、隱藏洞穴的樹叢、地下通道的岩石、秘密基地的艙門）會卡在入口上，在你於門口等待時變成活靶。現在野生寶可夢會從較短的一側繞過入口，直到看見你為止。感謝在 Discord 回報的玩家，即使這個錯誤對你有利！',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Ovos', en: 'Eggs', es: 'Huevos', fr: 'Œufs', zh: '蛋' },
+        notes: [
+          {
+            pt: 'Um ovo que choca shiny não repete mais um shiny que você já tem: ele sorteia entre os Pokémon daquele ovo cujo shiny ainda falta na sua coleção, com as mesmas chances de antes entre eles (os que você nunca chocou continuam mais prováveis). Se você tem todos, nada muda: sai qualquer um, e o repetido vale o ₽ do ovo. O Ovo de Natal fica como está até o fim do evento.',
+            en: 'An egg that hatches a shiny no longer repeats one you already have: it draws among that egg’s Pokémon whose shiny your collection still lacks, at the same odds among them as before (the ones you never hatched stay likelier). If you have them all, nothing changes: any of them can come out, and a repeat is worth the egg’s ₽. The Christmas Egg stays as it is until the event ends.',
+            es: 'Un huevo que sale shiny ya no repite un shiny que ya tienes: sortea entre los Pokémon de ese huevo cuyo shiny todavía le falta a tu colección, con las mismas probabilidades de antes entre ellos (los que nunca eclosionaste siguen siendo más probables). Si los tienes todos, nada cambia: sale cualquiera, y el repetido vale los ₽ del huevo. El Huevo de Navidad queda como está hasta el final del evento.',
+            fr: 'Un œuf qui éclot en chromatique ne répète plus un chromatique que tu as déjà : il tire parmi les Pokémon de cet œuf dont le chromatique manque encore à ta collection, avec les mêmes chances qu’avant entre eux (ceux que tu n’as jamais fait éclore restent plus probables). Si tu les as tous, rien ne change : n’importe lequel peut sortir, et le doublon vaut les ₽ de l’œuf. L’Œuf de Noël reste tel quel jusqu’à la fin de l’événement.',
+            zh: '孵出異色的蛋不會再重複你已經有的異色：它會從那顆蛋裡你還缺異色的寶可夢中抽選，彼此之間的機率和以前一樣（從沒孵過的依然比較容易出現）。如果你全都有了，就沒有任何改變：哪一隻都可能出現，重複的會換成那顆蛋的 ₽。聖誕蛋在活動結束前維持原樣。',
           },
         ],
       },
