@@ -150,6 +150,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: 'Lucky Egg 和 Exp. Share 在對局後段不再是累贅：所有招式和道具都滿級時，Lucky Egg 每級還會讓傷害+5%，Exp. Share 則讓傷害+50%，持續 20 秒。',
       },
       {
+        pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta.',
+        en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door.',
+        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta.',
+        fr: 'Les Pokémon sauvages ne restent plus coincés derrière l’entrée de la grotte (ni du cimetière, de la grotte cachée, du Souterrain ou du Repaire) : ils en font le tour et te rejoignent à la porte.',
+        zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
+      },
+      {
         pt: 'Quando um ovo choca shiny, agora sai um shiny que você ainda não tem daquele ovo.',
         en: 'When an egg hatches a shiny, it’s now one you don’t have yet from that egg.',
         es: 'Cuando un huevo sale shiny, ahora es uno que todavía no tienes de ese huevo.',
@@ -157,18 +164,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '蛋孵出異色時，現在一定是你還沒有的那顆蛋的異色。',
       },
       {
-        pt: 'A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai.',
-        en: 'The chance of an egg hatching shiny is the same: only which Pokémon comes out changes.',
-        es: 'La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale.',
-        fr: 'La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change.',
-        zh: '蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。',
-      },
-      {
-        pt: 'Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
-        en: 'Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
-        es: '¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
-        fr: 'Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
-        zh: '已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
+        pt: 'A chance de um ovo chocar shiny continua a mesma: muda só qual Pokémon sai. Já tem todos os shinies de um ovo? Aí ele choca como antes, e o shiny repetido vira ₽.',
+        en: 'The chance of an egg hatching shiny is the same: only which Pokémon comes out changes. Already have every shiny of an egg? Then it hatches as before, and a repeat shiny turns into ₽.',
+        es: 'La probabilidad de que un huevo salga shiny sigue igual: solo cambia qué Pokémon sale. ¿Ya tienes todos los shiny de un huevo? Entonces sale como antes, y el shiny repetido se convierte en ₽.',
+        fr: 'La chance qu’un œuf éclose en chromatique ne change pas : seul le Pokémon qui en sort change. Tu as déjà tous les chromatiques d’un œuf ? Il éclot alors comme avant, et le chromatique en double se change en ₽.',
+        zh: '蛋孵出異色的機率不變，改變的只有孵出哪隻寶可夢。已經擁有某種蛋的所有異色了嗎？那它就照以前的方式孵化，重複的異色會換成 ₽。',
       },
       {
         pt: 'Desistir do Desafio do dia depois do primeiro minuto da tentativa oficial agora pede confirmação: ela seria gasta, e as próximas partidas do dia viram treino.',
@@ -188,6 +188,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Algunos mandos genéricos envían toda la cruceta en un solo eje, y con ella el Pokémon no se movía. Ahora el juego lee ese eje como la cruceta: las ocho direcciones caminan en la partida y en la Arena, y la cruceta recorre los menús.',
             fr: 'Certaines manettes génériques envoient toute la croix directionnelle sur un seul axe, et le Pokémon ne bougeait pas. Le jeu lit désormais cet axe comme la croix : les huit directions marchent en partie et dans l’Arène, et la croix parcourt les menus.',
             zh: '部分副廠手把會把整個十字鍵放在同一個軸上，用它時寶可夢不會移動。現在遊戲會把這個軸當成十字鍵讀取：對局和競技場中八個方向都能走，選單也能用十字鍵操作。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Entradas dos lugares', en: 'Place entrances', es: 'Entradas de los lugares', fr: 'Entrées des lieux', zh: '地點入口' },
+        notes: [
+          {
+            pt: 'Quem vinha por trás da entrada de um lugar no mapa (a colina da caverna, o portão e a cerca do cemitério, o mato da gruta, as pedras do Subterrâneo, a escotilha do Esconderijo) empacava contra ela e virava alvo fácil enquanto você esperava na porta. Agora os Pokémon selvagens contornam a entrada pelo lado mais curto até ver você. Obrigado a quem avisou no Discord, mesmo sendo a favor do bug!',
+            en: 'Foes coming from behind a place’s entrance on the map (the cave’s hill, the graveyard’s gate and fence, the grotto’s thicket, the Underground’s rocks, the Hideout’s hatch) got stuck against it and became easy targets while you waited at the door. Wild Pokémon now go round the entrance the shorter way until they see you. Thanks to the player who reported it on Discord, even though the bug was on their side!',
+            es: 'Quien venía por detrás de la entrada de un lugar en el mapa (la colina de la cueva, el portón y la cerca del cementerio, la maleza de la gruta, las rocas del Subsuelo, la escotilla del Escondite) se atascaba contra ella y se volvía un blanco fácil mientras esperabas en la puerta. Ahora los Pokémon salvajes rodean la entrada por el lado más corto hasta verte. ¡Gracias a quien lo avisó en Discord, aunque el bug lo favorecía!',
+            fr: 'Les ennemis qui arrivaient par derrière l’entrée d’un lieu sur la carte (la colline de la grotte, le portail et la clôture du cimetière, les fourrés de la grotte cachée, les rochers du Souterrain, la trappe du Repaire) restaient coincés contre elle et devenaient des cibles faciles pendant que tu attendais à la porte. Les Pokémon sauvages contournent maintenant l’entrée par le côté le plus court jusqu’à te voir. Merci à celui ou celle qui l’a signalé sur Discord, même si le bug jouait en sa faveur !',
+            zh: '從地圖上某個地點入口後方過來的敵人（洞窟的小山、墓地的大門和圍欄、隱藏洞穴的樹叢、地下通道的岩石、秘密基地的艙門）會卡在入口上，在你於門口等待時變成活靶。現在野生寶可夢會從較短的一側繞過入口，直到看見你為止。感謝在 Discord 回報的玩家，即使這個錯誤對你有利！',
           },
         ],
       },

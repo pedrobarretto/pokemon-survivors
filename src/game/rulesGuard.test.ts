@@ -461,7 +461,7 @@ type ScenarioId = keyof typeof SCENARIOS
  * failing test prints.
  */
 const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
-  58: {
+  59: {
     levelUps: '2998·48·12·ad64acab',
     mega: '1892·32·2·4007bb5c',
     riftFall: '765·0·1·9fa6c9be',
@@ -470,11 +470,11 @@ const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
     bag: '1017·7·3·cc8da20c',
     shop: '1521·88·19·880c065c',
     shopTms2: '1787·48·17·b2353376',
-    evoGate: '1492·45·24·efce8332',
+    evoGate: '1492·45·24·e6a87a80',
     porygonGate: '2074·62·37·6370f5d5',
     sketch: '1210·20·4·d4ffa023',
     legend: '1487·102·14·d58dd82f',
-    skyTms: '1792·52·17·6dadd142',
+    skyTms: '1792·59·18·9ce759f1',
     waveLegend: '1998·16·17·c7c9f3dd',
     cave: '2188·17·12·c8bd7e7e',
     hideout: '2633·73·16·cbca0c6f',
@@ -483,7 +483,7 @@ const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
     magicGuard: '1188·41·19·62748ffd',
     endlessCeiling: '837·0·26·6bc0a593',
     endlessSwarm: '880·9·26·7a7f6eee',
-    swordDuel: '1210·30·3·8a86df5f',
+    swordDuel: '1210·35·3·5074b295',
     stoneAxe: '1487·42·16·891469cc',
     healInherit: '1787·71·16·186a1fc8',
     venomSplit: '1210·39·15·f2523030',
