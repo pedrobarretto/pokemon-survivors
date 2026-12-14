@@ -2,7 +2,7 @@ import { dirTo, fromAngle, TAU } from '../engine/math'
 import { burst, shakeScreen } from './effects'
 import { aimAt, cast, crowdTargets, fan, look, stats, tookB } from './legendaryMoves'
 import { returnShot, strike } from './moveKit'
-import type { MoveDef } from './moves'
+import type { CastStats, MoveDef } from './moves'
 import { enemiesInView, nearestEnemy } from './queries'
 import { spawnAttack } from './spawn'
 import type { Enemy, Game } from './types'
@@ -19,11 +19,13 @@ import * as dm from '../engine/dmath'
 
 /** The visuals of this batch, drawn by `render/pathLegendFx.ts`. */
 export type PathLegendVisual =
-  | 'coreStroke' | 'coreCell' | 'sunComet' | 'sunBurst' | 'moonBeam' | 'moonOrb' | 'wickedFist' | 'surgingStrike'
+  | 'coreStroke' | 'coreCell' | 'nihilBeam' | 'sunComet' | 'sunBurst' | 'moonBeam' | 'moonOrb' | 'wickedFist' | 'surgingStrike'
   | 'ironNut' | 'ironSlam' | 'gripHand'
 
 /** Core Enforcer: the Z's width and height (× area), how long each stroke takes to draw, the segments per stroke and their radius. */
 export const CORE = { w: 120, h: 76, stroke: 0.12, segments: 9, r: 9 } as const
+/** Nihil Light (Core Enforcer as Mega Zygarde casts it): the beam's length (× area) and radius, its hit segments, the seconds it takes to shoot out and stands, and the gap between beams. */
+export const NIHIL = { length: 230, r: 10, segments: 12, sweep: 0.14, hold: 0.45, gap: 0.12 } as const
 /** Sunsteel Strike: the comet's reach (and how far past its crowd it stops) and radius, the burst's radius (× area) and share of the damage. */
 export const SUNSTEEL = { reach: 230, past: 26, r: 13, burst: 52, share: 0.8, grow: 0.22 } as const
 /** Moongeist Beam: the beam's length (× area), its arc and seconds, segments, and the moon orb it leaves where it ends. */
@@ -39,6 +41,46 @@ export const GRIP = { reach: 240, squeezes: 5, beat: 0.18, big: 1.6 } as const
 export const rapidStrike = (g: Game) => {
   const s = g.player.legend
   return s !== null && s.id === 'kubfu' && s.awakened >= 2 && s.forms.includes('urshifuRapid')
+}
+
+/** Whether the acting player is Mega Zygarde now, whose Core Enforcer comes out as Nihil Light. */
+export const nihilLight = (g: Game) => g.player.mega.active > 0 && g.player.mega.stone === 'zygarde'
+
+/**
+ * Nihil Light: a beam of Mega Zygarde's light from its core to each of the
+ * densest crowds in reach (the way it faces with none), through every foe on
+ * the line and every ward (as in the games, nothing is immune to it); each foe
+ * is hit once a beam and slowed like Core Enforcer's Z.
+ */
+const castNihilLight = (g: Game, s: CastStats) => {
+  const p = g.player
+  const len = NIHIL.length * s.area
+  const ox = p.x
+  const oy = p.y - 8
+  const targets = crowdTargets(g, s.amount, 110, len)
+  const facing = dm.atan2(p.facing.y, p.facing.x)
+  for (let i = 0; i < s.amount; i++) {
+    const t = targets[i]
+    const angle = t ? dm.atan2(t.y - oy, t.x - ox) : facing + (i - (s.amount - 1) / 2) * 0.5
+    const d = fromAngle(angle, len)
+    const delay = i * NIHIL.gap
+    const hits = new Map<number, number>()
+    for (let n = 0; n < NIHIL.segments; n++) {
+      const f = (n + 0.5) / NIHIL.segments
+      spawnAttack(g, {
+        ...look('coreEnforcer', 'dragon', 'hitbox'), x: ox + d.x * f, y: oy + d.y * f,
+        shape: { kind: 'circle', r: NIHIL.r * s.area }, motion: { kind: 'static' },
+        damage: s.damage, knockback: s.knockback, status: s.status, hits, ignoreWards: true,
+        ttl: NIHIL.hold - f * NIHIL.sweep, age: -(delay + f * NIHIL.sweep),
+      })
+    }
+    // The beam's light, shot out from the core to its end, as long as it stands.
+    spawnAttack(g, {
+      ...look('coreEnforcer', 'dragon', 'nihilBeam'), x: ox + d.x, y: oy + d.y, from: { x: ox, y: oy },
+      shape: { kind: 'circle', r: NIHIL.r }, motion: { kind: 'static' },
+      damage: 0, activeFrom: Infinity, ttl: NIHIL.hold + 0.15, age: -delay,
+    })
+  }
 }
 
 /** The foe in view with the most HP within Crush Grip's reach, past the ones already held. */
@@ -67,7 +109,13 @@ export const PATH_LEGEND_MOVES = {
       { cooldown: -0.5, damage: 10 },
     ],
     // Zygarde's core draws a Z of green light over the densest crowd, stroke by stroke: what it crosses is held down (slowed).
+    // Mega Zygarde casts it as Nihil Light instead (`castNihilLight`).
     fire: (g, s) => {
+      if (nihilLight(g)) {
+        castNihilLight(g, s)
+        cast(g, 'coreEnforcer')
+        return
+      }
       const p = g.player
       const targets = crowdTargets(g, s.amount, 110, 240)
       const w = CORE.w * s.area

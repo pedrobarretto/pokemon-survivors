@@ -239,6 +239,46 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Golpes pedidos no Discord', en: 'Moves you asked for on Discord', es: 'Movimientos pedidos en Discord', fr: 'Capacités demandées sur Discord', zh: '在 Discord 許願的招式' },
+        notes: [
+          {
+            pt: 'Water Gun e Hydro Pump miram sozinhos no inimigo mais próximo, como o Ember. Sem ninguém por perto, continuam saindo para onde você olha.',
+            en: 'Water Gun and Hydro Pump aim at the nearest foe on their own, like Ember. With nobody in reach, they still go the way you face.',
+            es: 'Water Gun e Hydro Pump apuntan solos al enemigo más cercano, como Ember. Si no hay nadie cerca, siguen saliendo hacia donde miras.',
+            fr: 'Water Gun et Hydro Pump visent tout seuls l’ennemi le plus proche, comme Ember. Sans personne à portée, ils partent toujours dans la direction où tu regardes.',
+            zh: 'Water Gun 和 Hydro Pump 會像 Ember 一樣自動瞄準最近的敵人。附近沒有敵人時，依然朝你面向的方向發射。',
+          },
+          {
+            pt: 'Gardevoir aprende Hyper Voice, um golpe Normal para o Pixilate do Mega Gardevoir turbinar.',
+            en: 'Gardevoir learns Hyper Voice, a Normal move for Mega Gardevoir’s Pixilate to power up.',
+            es: 'Gardevoir aprende Hyper Voice, un movimiento Normal para que el Pixilate de Mega Gardevoir lo potencie.',
+            fr: 'Gardevoir apprend Hyper Voice, une capacité Normal que le Pixilate de Mega Gardevoir renforce.',
+            zh: 'Gardevoir 現在能學會 Hyper Voice，一招讓 Mega Gardevoir 的 Pixilate 強化的一般系招式。',
+          },
+          {
+            pt: 'Roselia aprende Solar Beam, para combinar com o Weather Ball e o sol, e a linha da Budew pode escolher Chlorophyll no lugar de Poison Point.',
+            en: 'Roselia learns Solar Beam, to go with Weather Ball and the sun, and Budew’s line can pick Chlorophyll in place of Poison Point.',
+            es: 'Roselia aprende Solar Beam, para combinar con Weather Ball y el sol, y la línea de Budew puede elegir Chlorophyll en lugar de Poison Point.',
+            fr: 'Roselia apprend Solar Beam, pour aller avec Weather Ball et le soleil, et la lignée de Budew peut choisir Chlorophyll à la place de Poison Point.',
+            zh: 'Roselia 現在能學會 Solar Beam，搭配 Weather Ball 與晴天；Budew 一族的特性可以選 Chlorophyll，取代 Poison Point。',
+          },
+          {
+            pt: 'Zygarde aprende Bonemerang, que evolui em Thousand Arrows com a Soft Sand: agora ele também é um golpe, não só o especial do Mega. E no Mega Zygarde o Core Enforcer sai como Nihil Light, um raio de luz até a multidão que atravessa tudo, até as proteções.',
+            en: 'Zygarde learns Bonemerang, which evolves into Thousand Arrows with Soft Sand: it’s now a move too, not only the Mega’s special. And as Mega Zygarde, Core Enforcer comes out as Nihil Light, a beam of light at the crowd that goes through everything, wards included.',
+            es: 'Zygarde aprende Bonemerang, que evoluciona en Thousand Arrows con la Soft Sand: ahora también es un movimiento, no solo el especial de la Mega. Y en Mega Zygarde, Core Enforcer sale como Nihil Light, un rayo de luz hacia la multitud que lo atraviesa todo, incluso las protecciones.',
+            fr: 'Zygarde apprend Bonemerang, qui évolue en Thousand Arrows avec le Soft Sand : c’est maintenant aussi une capacité, pas seulement le spécial de la Méga. Et en Mega Zygarde, Core Enforcer part en Nihil Light, un rayon de lumière vers la foule qui traverse tout, protections comprises.',
+            zh: 'Zygarde 現在能學會 Bonemerang，帶著 Soft Sand 會進化成 Thousand Arrows：它不再只是超級進化的必殺技，也是一般招式。Mega Zygarde 的 Core Enforcer 會改為 Nihil Light：射向敵群的光束，貫穿一切，連防護也擋不住。',
+          },
+          {
+            pt: 'Os golpes de proteção (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) agora duram até 60% da recarga, e não 40%: cada upgrade de duração deles vale de verdade. Iron Head começa mais curto (1.5s, +0.2s em dois upgrades), mas no máximo dura mais que antes. Light Clay e Quick Claw continuam sem emendar uma proteção na outra.',
+            en: 'Protection moves (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) now last up to 60% of their cooldown, not 40%: each of their duration upgrades really counts. Iron Head starts shorter (1.5s, +0.2s in two upgrades), but lasts longer than before at its max. Light Clay and Quick Claw still never chain one protection into the next.',
+            es: 'Los movimientos de protección (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) ahora duran hasta el 60% de su recarga, no el 40%: cada mejora de duración cuenta de verdad. Iron Head empieza más corto (1.5s, +0.2s en dos mejoras), pero al máximo dura más que antes. Light Clay y Quick Claw siguen sin encadenar una protección con la siguiente.',
+            fr: 'Les capacités de protection (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) durent maintenant jusqu’à 60% de leur recharge, et non 40% : chacune de leurs améliorations de durée compte vraiment. Iron Head commence plus court (1.5s, +0.2s en deux améliorations), mais dure plus longtemps qu’avant à son maximum. Light Clay et Quick Claw n’enchaînent toujours pas une protection sur la suivante.',
+            zh: '保護類招式（Protect、Needle Arm、Magic Coat、Iron Defense、Iron Head、Obstruct）現在最多持續冷卻時間的60%，而不是40%：每次延長持續時間的升級都真的有用。Iron Head 一開始較短（1.5秒，兩次升級各+0.2秒），但滿級時比以前更久。Light Clay 和 Quick Claw 依然無法讓保護接連不斷。',
+          },
+        ],
+      },
     ],
   },
   {

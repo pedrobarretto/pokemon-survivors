@@ -116,12 +116,12 @@ export const castTriAttack = (g: Game, s: CastStats) => {
   }
 }
 
-/** Hydro Pump: twin pressurized beams the way the player faces; each ends in a splash that knocks foes back. */
+/** Hydro Pump: twin pressurized beams at the nearest foe in reach (else the way the player faces); each ends in a splash that knocks foes back. */
 export const castHydroPump = (g: Game, s: CastStats) => {
   const p = g.player
-  const facing = dm.atan2(p.facing.y, p.facing.x)
   const len = 175 * s.area
-  fan(facing, s.amount, 0.16).forEach((angle, i) => {
+  // Aimed at the nearest foe within the jets' length, like Water Gun; the way the player faces with none.
+  fan(aimAt(g, len), s.amount, 0.16).forEach((angle, i) => {
     const side = fromAngle(angle + Math.PI / 2, (i - (s.amount - 1) / 2) * 5)
     const ox = p.x + side.x
     const oy = p.y - 8 + side.y

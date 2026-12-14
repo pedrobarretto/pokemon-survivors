@@ -206,9 +206,12 @@ export const burrowTime = (duration: number, cooldown: number, after: number) =>
  * The most of its cooldown a renewing guard (Protect's bubble, Needle Arm's
  * quills: every hit is negated while it stands) may last. Without it, items on
  * duration (Light Clay) and cooldown (Quick Claw) stacked past the point where
- * the window outlasts the cooldown, and the player was never hit again.
+ * the window outlasts the cooldown, and the player was never hit again. It
+ * sits above every guard move's own durations at every level (at base
+ * stats), so a duration step always lengthens the guard; only the items push
+ * a guard into it.
  */
-export const GUARD_UPTIME = 0.4
+export const GUARD_UPTIME = 0.6
 
 /** Seconds a renewing guard stands: its `duration`, held to `GUARD_UPTIME` of its `cooldown`. */
 export const guardSpan = (duration: number, cooldown: number) => Math.min(duration, cooldown * GUARD_UPTIME)

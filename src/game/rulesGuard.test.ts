@@ -441,18 +441,18 @@ type ScenarioId = keyof typeof SCENARIOS
  */
 const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
   59: {
-    levelUps: '2998·48·12·ad64acab',
+    levelUps: '2998·54·12·d8d55e07',
     mega: '1892·32·2·4007bb5c',
     riftFall: '765·0·1·9fa6c9be',
     alphaHazards: '1002·6·20·ea33b4b0',
     nightBoss: '2093·28·17·ac426a04',
-    bag: '1017·7·3·cc8da20c',
+    bag: '1012·5·3·a18f962d',
     shop: '1521·88·19·880c065c',
     shopTms2: '1787·48·17·b2353376',
     evoGate: '1492·45·24·e6a87a80',
     porygonGate: '2074·62·37·6370f5d5',
     sketch: '1210·20·4·d4ffa023',
-    legend: '1487·102·14·d58dd82f',
+    legend: '1323·78·14·43c143f6',
     skyTms: '1792·59·18·9ce759f1',
     waveLegend: '1998·16·17·c7c9f3dd',
     cave: '2188·17·12·c8bd7e7e',
@@ -465,7 +465,7 @@ const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
     swordDuel: '1210·35·3·5074b295',
     stoneAxe: '1487·42·16·891469cc',
     healInherit: '1787·71·16·186a1fc8',
-    venomSplit: '1210·39·15·f2523030',
+    venomSplit: '1210·41·15·02f3f60b',
     slowpokeGalar: '1187·31·35·e1c9d0dd',
   },
 }

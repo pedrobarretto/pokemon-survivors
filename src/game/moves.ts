@@ -340,6 +340,8 @@ const TORCH_POWER = 0.08
 const TORCH_MAX = 5
 /** How far a Pyro Ball looks for a second foe to bounce onto. */
 const PYRO_BOUNCE = 90
+/** How far Water Gun looks for a foe to aim at: about as far as its jet flies at base speed (290 px/s for 0.9 s). */
+const WATER_GUN_REACH = 260
 
 export const MOVES = {
   /* ---------- Starter signatures (`signatureMoves.ts`) ---------- */
@@ -413,9 +415,10 @@ export const MOVES = {
       { fork: [{ stats: { damage: 4 }, mods: ['bounce'] }, { stats: { cooldown: 0.1 }, mods: ['boomerang'] }] },
       { amount: 1, pierce: 2 },
     ],
+    // Aims like Ember: at the nearest foe within the jet's reach, else the way the player faces.
     fire: (g, s) => {
       const p = g.player
-      const angle = dm.atan2(p.facing.y, p.facing.x)
+      const angle = aimAngle(g, WATER_GUN_REACH)
       for (let i = 0; i < s.amount; i++) {
         const v = fromAngle(angle + range(g.rng, -0.08, 0.08), s.speed)
         spawnAttack(g, {

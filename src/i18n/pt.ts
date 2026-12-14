@@ -3946,7 +3946,7 @@ export const pt = {
       ],
     },
     needleArm: {
-      description: 'Seus espinhos se eriçam: agulhas voam para todos os lados e, por 1.5s (no máximo metade da recarga), quem encostar em você não causa dano e ainda é ferido e arremessado.',
+      description: 'Seus espinhos se eriçam: agulhas voam para todos os lados e, por 1.5s (no máximo 60% da recarga), quem encostar em você não causa dano e ainda é ferido e arremessado.',
       upgrades: [
         '+3 de dano',
         '+2 agulhas',
@@ -4054,7 +4054,7 @@ export const pt = {
       ],
     },
     waterGun: {
-      description: 'Jato d’água que atravessa inimigos na direção em que você anda.',
+      description: 'Jato d’água que mira no inimigo mais próximo e atravessa quem estiver no caminho.',
       upgrades: [
         '+1 jato',
         '+3 de dano',
@@ -4900,7 +4900,7 @@ export const pt = {
       ],
     },
     hydroPump: {
-      description: 'Dois jatos d’água de alta pressão na direção em que você anda: atravessam tudo e terminam num estouro que arremessa os inimigos.',
+      description: 'Dois jatos d’água de alta pressão no inimigo mais próximo: atravessam tudo e terminam num estouro que arremessa os inimigos.',
       upgrades: [
         '+8 de dano',
         'Jatos mais grossos e mais longos',
@@ -5458,13 +5458,13 @@ export const pt = {
       ],
     },
     ironHead: {
-      description: 'Seu corpo vira ferro por 2.5s: +2 de defesa, quem encosta leva dano e pode ficar atordoado, e o primeiro golpe que você levar é bloqueado e volta como estilhaços de aço.',
+      description: 'Seu corpo vira ferro por 1.5s: +2 de defesa, quem encosta leva dano e pode ficar atordoado, e o primeiro golpe que você levar é bloqueado e volta como estilhaços de aço.',
       upgrades: [
         '+6 de dano',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Estilhaços', desc: '+4 estilhaços; quem cai no ferro explode' }, { name: 'Reflexo de aço', desc: 'Recarga −0.8s e endurece de novo; -4 de dano' }] },
         '+8 de dano',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Cabeça dura', desc: '+8 de dano; o impacto salta para 2 vizinhos' }, { name: 'Intimidar', desc: '+25% de atordoar; deixa um rastro de aço' }] },
         '+10 de dano e recarga 0.5s mais rápida',
       ],
@@ -5506,7 +5506,7 @@ export const pt = {
       ],
     },
     protect: {
-      description: 'A cada 12s uma bolha te protege por 1s: nenhum golpe passa, e quem encosta é empurrado para longe. Ela dura no máximo metade da recarga, então Light Clay e Quick Claw nunca emendam uma bolha na seguinte.',
+      description: 'A cada 12s uma bolha te protege por 1s: nenhum golpe passa, e quem encosta é empurrado para longe. Ela dura no máximo 60% da recarga, então Light Clay e Quick Claw nunca emendam uma bolha na seguinte.',
       upgrades: [
         'Dura +0.2s',
         'Recarga 1s mais rápida',
@@ -6242,9 +6242,9 @@ export const pt = {
 
   items: {
     muscleBand: '+10% de dano em todos os golpes.',
-    quickClaw: 'Golpes recarregam 8% mais rápido. Uma proteção (Protect, Needle Arm, Fly, Dig) dura no máximo metade da recarga, então pode ficar mais curta também.',
+    quickClaw: 'Golpes recarregam 8% mais rápido. Uma proteção (Protect, Needle Arm) dura no máximo 60% da recarga, e Fly e Dig no máximo metade, então pode ficar mais curta também.',
     wideLens: '+10% de área dos golpes.',
-    lightClay: 'Efeitos duram 12% a mais. Uma proteção (Protect, Needle Arm, Fly, Dig) continua durando no máximo metade da recarga do golpe.',
+    lightClay: 'Efeitos duram 12% a mais. Uma proteção (Protect, Needle Arm) continua durando no máximo 60% da recarga do golpe, e Fly e Dig no máximo metade.',
     loadedDice: '+1 projétil em golpes com múltiplos acertos.',
     leftovers: 'Recupera 0.3 HP por segundo.',
     choiceScarf: '+8% de velocidade de movimento.',
