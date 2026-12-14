@@ -17,7 +17,7 @@ import { missionStatus } from '../game/missions'
 import { pendingPicks, playsShiny } from '../game/shinyPicks'
 import { pollToVote, supporterCount, tierRank, type WallEntry } from '../game/supporters'
 import { formatNumber, LOCALES, locale, t, formatDay } from '../i18n'
-import { arenaIcon, bulbIcon, chevronIcon, coopIcon, discordIcon, eggsIcon, friendEggIcon, gearIcon, giftIcon, gridIcon, heartIcon, helpIcon, itemIcon, medalIcon, moveIcon, newsIcon, patreonIcon, pokeballIcon, radioIcon, rankingIcon, ribbonIcon, shopIcon, socialIcon, sparkleIcon, supporterIcon, surveyIcon } from '../render/art'
+import { arenaIcon, bulbIcon, chevronIcon, coopIcon, discordIcon, eggsIcon, friendEggIcon, gearIcon, giftIcon, gridIcon, heartIcon, helpIcon, itemIcon, lofiIcon, medalIcon, moveIcon, newsIcon, patreonIcon, pokeballIcon, radioIcon, rankingIcon, ribbonIcon, shopIcon, socialIcon, sparkleIcon, supporterIcon, surveyIcon } from '../render/art'
 import { CAFE_PATRONS, cafeBubbles, cafePose, newCafePose } from '../render/cafeLife'
 import { logoScale, titleLogo } from '../render/logo'
 import { drawPokemon, fitSprites, loadedSprites, loadSpecies, portraitUrl, type Dex } from '../render/sprites'
@@ -73,6 +73,7 @@ import { modeFacts, type ModeFacts } from './gameModes'
 import { lobbyModeIn, loadLobbyMode, modeBeside, saveLobbyMode, shownModes } from './lobbyMode'
 import { lobbySheet, type SheetEntry } from './lobbySheet'
 import { tourRunning } from './lobbyTour'
+import { openLofi } from './lofi'
 import { openRadio, radioButton, radioPill } from './radio'
 import { nearestInDirection, type Direction } from './spatial'
 import { toast } from './toasts'
@@ -89,6 +90,7 @@ export type LobbyFocus =
   | 'help'
   | 'settings'
   | 'radio'
+  | 'lofi'
   | 'halloween'
   | 'natal'
   | 'natalSack'
@@ -955,18 +957,20 @@ export const titleScreen = (
   }
 
   const { ranking, ideas, coop, realm } = actions
+  const musicSheet = (open: typeof openRadio) => () => {
+    if (sheet || visit) return
+    offKeys?.()
+    offKeys = null
+    sheet = open(root, input, () => {
+      sheet = null
+      offKeys = restKeys()
+    })
+  }
   const runs: Record<Exclude<LobbyFocus, 'trainer' | 'hall'>, () => void> = {
     help: () => location.assign(ROUTES.guide[lang]),
     settings: () => openOver(actions.settings),
-    radio: () => {
-      if (sheet || visit) return
-      offKeys?.()
-      offKeys = null
-      sheet = openRadio(root, input, () => {
-        sheet = null
-        offKeys = restKeys()
-      })
-    },
+    radio: musicSheet(openRadio),
+    lofi: musicSheet(openLofi),
     news: () => openOver(actions.news),
     survey: () => openOver(waitingSurvey() === 'design' ? actions.designSurvey : actions.survey),
     halloween: () => openOver(actions.halloween),
@@ -1159,6 +1163,7 @@ export const titleScreen = (
           ...(ranking ? [entry('ranking', rankingIcon(), m.ranking)] : []),
           ...(gems ? [entry('gems', gemIconUrl(), t().gems.chipGuest)] : []),
           entry('radio', radioIcon(), t().radio.open),
+          entry('lofi', lofiIcon(), 'Lo-fi'),
           entry('settings', gearIcon(), t().shell.settings),
         ],
       },
@@ -1186,7 +1191,7 @@ export const titleScreen = (
         ...(gems && kind !== 'narrow' ? [navigable(gems, 'gems')] : []),
         ...(survey ? [navigable(surveyButton(survey, press('survey')), 'survey')] : []),
         // An upright phone's bar has no room for it: there the now-playing pill sits with the mode's pills, and the Perfil tab has the way in.
-        ...(kind !== 'narrow' ? [navigable(radioButton(press('radio'), 'J'), 'radio')] : []),
+        ...(kind !== 'narrow' ? [navigable(radioButton(press('radio'), 'J'), 'radio'), navigable(iconButton(lofiIcon(), 'Lo-fi', press('lofi')), 'lofi')] : []),
         navigable(newsButton(press('news')), 'news'),
         navigable(gearButton(press('settings')), 'settings'),
       ],

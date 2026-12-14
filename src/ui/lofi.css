@@ -1,0 +1,116 @@
+.lofi {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  margin: auto;
+  padding: clamp(10px, 2vw, 24px);
+  box-sizing: border-box;
+  background: #23203e;
+  color: #fff3da;
+  border: 3px solid #aa96ea;
+  border-radius: 20px;
+  pointer-events: auto;
+  font: 22px/1.1 var(--title);
+}
+.lofi::backdrop {
+  background: #100e26dc;
+}
+.lofi header, .lofi .lofi-maps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lofi header {
+  margin-bottom: 14px;
+}
+.lofi strong {
+  font-size: 32px;
+  color: #ffd593;
+}
+.lofi-body {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(310px, 1fr);
+  gap: 16px;
+}
+.lofi canvas, .lofi iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.lofi canvas {
+  image-rendering: pixelated;
+}
+.lofi iframe {
+  min-height: 200px;
+  background: #100e26;
+}
+.lofi button {
+  background: #453e70;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.lofi section button {
+  flex: auto;
+}
+.lofi button:hover, .lofi button:focus-visible {
+  outline: 2px solid #fff3da;
+}
+.lofi button[aria-pressed='true'] {
+  background: #ffd593;
+  color: #23203e;
+}
+.lofi button:disabled {
+  opacity: .6;
+}
+.lofi .lofi-stations {
+  justify-content: stretch;
+  display: grid;
+  gap: 8px;
+}
+.lofi-stations button {
+  text-align: left;
+  padding: 12px 16px;
+}
+.lofi-stations button::before {
+  content: '♪';
+  margin-right: 12px;
+}
+.lofi-stations button[aria-pressed='true']::before {
+  content: '▶';
+}
+.lofi a {
+  display: inline-block;
+  color: #ddcfff;
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .lofi { font-size: 18px; max-width: 676px; }
+  .lofi-body { grid-template-columns: 100%; }
+  .lofi button { padding: 8px; }
+}
+.lofi-rain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  background: radial-gradient(ellipse at top, #514786, #16152e);
+  color: #d3ccf6;
+}
+.lofi-rain img {
+  width: 52px;
+  image-rendering: pixelated;
+}
