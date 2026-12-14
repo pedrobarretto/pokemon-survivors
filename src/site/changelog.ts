@@ -206,6 +206,53 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-14',
+    title: {
+      pt: 'Investidas param nos pontos do Natal',
+      en: 'Lunges stop at Christmas spots',
+      es: 'Las embestidas se detienen en los puntos de Navidad',
+      fr: 'Les charges s’arrêtent aux points de Noël',
+      zh: '突進招式會停在聖誕地點',
+    },
+    highlights: [
+      {
+        pt: 'Golpes que carregam o Pokémon (Flame Charge, Aqua Step, Quick Attack…) agora param no pinheiro de luzes e na troca do Delibird, em vez de passar direto.',
+        en: 'Moves that carry your Pokémon (Flame Charge, Aqua Step, Quick Attack…) now stop at the Christmas pine with its lights out and at Delibird’s trade instead of rushing past.',
+        es: 'Los movimientos que llevan a tu Pokémon (Flame Charge, Aqua Step, Quick Attack…) ahora se detienen en el pino de Navidad apagado y en el trueque de Delibird, en vez de pasar de largo.',
+        fr: 'Les capacités qui emportent ton Pokémon (Flame Charge, Aqua Step, Quick Attack…) s’arrêtent maintenant au sapin de Noël éteint et à l’échange de Delibird au lieu de passer tout droit.',
+        zh: '會帶著寶可夢移動的招式（Flame Charge、Aqua Step、Quick Attack…）現在會停在還沒點亮的聖誕松樹和 Delibird 的交換處，不再直接衝過去。',
+      },
+      {
+        pt: 'O ataque especial que avança (Flare Blitz, Blast Burn e as investidas em cadeia como Aerial Ace) também para nesses pontos, nos baús da casa abandonada e dos acampamentos, na toca da Tera Raid e nos portais.',
+        en: 'Special attacks that rush ahead (Flare Blitz, Blast Burn and chain dashes like Aerial Ace) also stop at those spots, at abandoned houses’ and camps’ chests, at Tera Raid dens and at portals.',
+        es: 'El ataque especial que avanza (Flare Blitz, Blast Burn y las embestidas en cadena como Aerial Ace) también se detiene en esos puntos, en los cofres de la casa abandonada y de los campamentos, en la guarida de la Tera Raid y en los portales.',
+        fr: 'L’attaque spéciale qui fonce (Flare Blitz, Blast Burn et les charges en chaîne comme Aerial Ace) s’arrête aussi à ces points, aux coffres de la maison abandonnée et des campements, à l’antre du Raid Téracristal et aux portails.',
+        zh: '向前衝的特殊攻擊（Flare Blitz、Blast Burn，以及 Aerial Ace 這類連續突進）也會停在這些地點、廢棄小屋和營地的寶箱、太晶團體戰的巢穴，以及傳送門。',
+      },
+      {
+        pt: 'Partidas ranqueadas começadas antes desta correção continuam valendo, com as regras de quando começaram.',
+        en: 'Ranked runs started before this fix still count, under the rules they started with.',
+        es: 'Las partidas clasificatorias empezadas antes de esta corrección siguen valiendo, con las reglas con que empezaron.',
+        fr: 'Les parties classées commencées avant cette correction comptent toujours, avec les règles de leur début.',
+        zh: '在這次修正前開始的排名對局仍然有效，並沿用開始時的規則。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Investidas', en: 'Lunges', es: 'Embestidas', fr: 'Charges', zh: '突進' },
+        notes: [
+          {
+            pt: 'Golpes de investida e o ataque especial que avança param onde ficar parado enche algo: o pinheiro de luzes enquanto está apagado, o Delibird de passagem quando o saco tem os presentes da troca, os baús, a toca da Tera Raid, as portas e os portais. Presentes, preços e prêmios do Natal não mudaram.',
+            en: 'Lunging moves and special attacks that rush ahead stop wherever standing fills something: the Christmas pine while its lights are out, Delibird passing by when the sack has the presents for its trade, chests, Tera Raid dens, doors and portals. Christmas presents, prices and prizes are unchanged.',
+            es: 'Los movimientos de embestida y el ataque especial que avanza se detienen donde quedarse quieto llena algo: el pino de Navidad mientras está apagado, Delibird de paso cuando el saco tiene los regalos del trueque, los cofres, la guarida de la Tera Raid, las puertas y los portales. Los regalos, precios y premios de Navidad no cambiaron.',
+            fr: 'Les capacités de charge et l’attaque spéciale qui fonce s’arrêtent là où rester immobile remplit quelque chose : le sapin de Noël tant qu’il est éteint, Delibird de passage quand le sac a les cadeaux de l’échange, les coffres, l’antre du Raid Téracristal, les portes et les portails. Les cadeaux, prix et récompenses de Noël n’ont pas changé.',
+            zh: '突進招式和向前衝的特殊攻擊，會停在「站著不動就會累積」的地點：還沒點亮的聖誕松樹、袋子裡禮物足夠交換時路過的 Delibird、寶箱、太晶團體戰的巢穴、門和傳送門。聖誕禮物、價格和獎勵都沒有變。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-13',
     title: {
       pt: 'Apagador de golpes e TMs de clima',

@@ -25,7 +25,7 @@ import { CASTFORM_EVENT, updateSeasonFinds, type CastformEvent } from './seasonO
 import { REGI_TEMPLE_EVENT, updatePathRun, ZYGARDE_CELL_EVENT, ZYGARDE_CORE_EVENT, type PieceEvent, type TempleEvent } from './pathRun'
 import { SPLIT_RUINS_EVENT, type RuinsEvent } from './splitRuins'
 import { openTutor } from './tms'
-import { CHRISTMAS_EVENTS, type ChristmasEventStates } from './christmasEvents'
+import { CHRISTMAS_EVENTS, christmasStand, type ChristmasEventStates } from './christmasEvents'
 import { TUTOR, tutorWeight } from './tmRules'
 import { actAs, anchorPlayer, mostHurt, nearestPlayer, phaseOf, playerWithin, standing } from './players'
 import type { Game, Player } from './types'
@@ -385,12 +385,18 @@ export const MAP_EVENTS: { [K in MapEventKind]: MapEventDef<K> } = {
 
 /**
  * Whether `p` stands in a ring that fills while they stay (a chest's lock, the
- * Move Tutor's tent): a lunge stops there (`attacks.ts`), like at a doorway,
- * so a move that keeps carrying the player (Aqua Step's dance) can't hop them out every time.
+ * Move Tutor's tent, a Christmas run's pine and Delibird, `christmasStand`): a
+ * lunge stops there (`attacks.ts`), like at a doorway, so a move that keeps
+ * carrying the player (Aqua Step's dance) can't hop them out every time.
  */
-export const inStandRing = (g: Pick<Game, 'mapEvents'>, p: Pick<Player, 'x' | 'y' | 'radius'>) => {
+export const inStandRing = (g: Pick<Game, 'mapEvents' | 'christmas'>, p: Pick<Player, 'x' | 'y' | 'radius'>) => {
   for (const ev of g.mapEvents.list) {
-    if (ev.gone >= 0 || (ev.kind !== 'chest' && ev.kind !== 'tutor')) continue
+    if (ev.gone >= 0) continue
+    if (ev.kind === 'lightPine' || ev.kind === 'courier') {
+      if (christmasStand(g, ev, p)) return true
+      continue
+    }
+    if (ev.kind !== 'chest' && ev.kind !== 'tutor') continue
     const r = ev.kind === 'chest' ? CHEST.radius : TUTOR.radius + p.radius
     if (dm.sq(p.x - ev.x) + dm.sq(p.y - ev.y) < r * r) return true
   }
