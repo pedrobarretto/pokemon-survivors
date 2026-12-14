@@ -2124,6 +2124,7 @@ export const es: Messages = {
     started: (date) => `*Desafío del ${date}*`,
     startedOfficial: 'Intento oficial: ¡buena suerte!',
     startedPractice: 'Práctica: no entra al ranking del desafío.',
+    quitOfficial: { title: '¿Rendirte en tu intento oficial?', note: 'Es tu intento oficial del desafío de hoy. Si te rindes ahora, se gasta: las próximas partidas de hoy serán solo práctica.', yes: 'Rendirse', no: 'Volver' },
     tabs: { solo: 'Solo', coop: 'Co-op' },
     coopDay: (date) => `Desafío co-op del ${date}`,
     coopName: 'Equipo contra la horda',

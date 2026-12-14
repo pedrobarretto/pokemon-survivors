@@ -13,7 +13,9 @@ import { inView } from './queries'
 import { isSpitter, spitBand, spitterStride } from './spitters'
 import { CONFUSE_BUMP, CONFUSE_CONTACT, createStatus, isFrozen, statusAttack, statusPace } from './status'
 import { miceLure } from './seasonOneKitSystem'
-import { enemyGroundPace } from './terrain'
+import { enemyGroundPace, overTerrain, type Feature } from './terrain'
+import { entranceRing, roundEntrance, type EntranceRing } from './entranceNav'
+import { roomOf } from './room'
 import { createTraitState, isAirborne, traitPace } from './traits'
 import { dungeonNav } from './dungeon'
 import { underground } from './landmarks'
@@ -166,6 +168,18 @@ const mateOf = (g: Game, e: Enemy) => {
 const caveNavs: ReturnType<typeof dungeonNav>[] = []
 /** Where a walker heads instead of the player (a dungeon's corridor), reused every tick. */
 const waypoint = { x: 0, y: 0 }
+
+/** Each entrance's ring (`entranceRing`), worked out once: its pieces never move. A cache beside the state, like terrain's boxes. */
+const rings = new WeakMap<Feature, EntranceRing | null>()
+
+/** The ring round the place's entrance standing on the open map, or null. */
+const doorRing = (g: Game) => {
+  const door = g.place.entrance
+  if (!door || roomOf(g)) return null
+  let ring = rings.get(door.terrain)
+  if (ring === undefined) rings.set(door.terrain, (ring = entranceRing(door.terrain.solids.flatMap((s) => s.foot))))
+  return ring
+}
 /** Where a roaming lake legend heads this tick (`roamStep`), reused every tick. */
 const roaming = { x: 0, y: 0 }
 /** Where a boss with phases heads (`steerBoss`), reused every tick. */
@@ -189,6 +203,8 @@ export const updateEnemies = (g: Game, dt: number) => {
     for (let i = 0; i < g.players.length; i++) navs[i] = dungeonNav(plan, g.players[i]!.x - cave.x, g.players[i]!.y - cave.y)
   }
   const band = spitBand(g.view)
+  // Walkers go round a place's entrance instead of pressing into its notches (`entranceNav.ts`).
+  const ring = doorRing(g)
   // Knockback fades the same for everyone this tick.
   const damp = dm.exp(-9 * dt)
 
@@ -252,6 +268,9 @@ export const updateEnemies = (g: Game, dt: number) => {
       if (nav && cave && nav(e.x - cave.x, e.y - cave.y, waypoint)) {
         tx = cave.x + waypoint.x
         ty = cave.y + waypoint.y
+      } else if (ring && !overTerrain(e) && roundEntrance(ring, e.radius * 0.8, e.x, e.y, tx, ty, waypoint)) {
+        tx = waypoint.x
+        ty = waypoint.y
       }
       const d = dirTo(e.x, e.y, tx, ty)
       vx = d.x * speed

@@ -46,7 +46,7 @@ import { ITEMS } from './data/items'
 import type { AchievementId } from './data/achievements'
 import type { TraitId } from './data/traits'
 import { REGIONS, STARTER_IDS, STARTERS, type StarterId } from './data/starters'
-import { nextIsOfficial } from './game/attempt'
+import { nextIsOfficial, quitSpendsAttempt } from './game/attempt'
 import { challengeStart, type Challenge } from './game/challenge'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE, PLAYABLE_IDS, type HatchlingId, type PlayableId } from './data/hatchlings'
 import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, LEGENDS, legendSignature, ROAMER_IDS, type LegendId } from './data/legends'
@@ -2622,6 +2622,7 @@ const syncOverlay = (r: Run) => {
         settings: (back) => runSettings(r, back),
         report: bugReportsEnabled ? (back) => bugReportForm(ui, input, back) : null,
         drop,
+        quitSpends: () => r.challenge !== null && quitSpendsAttempt(r.challenge, loadAttempt(), g.time),
         settingsFirst: takeFlashSettings(),
       })
       break
