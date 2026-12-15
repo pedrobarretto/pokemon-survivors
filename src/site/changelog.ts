@@ -252,6 +252,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         ],
       },
       {
+        title: { pt: 'Shiny à sua escolha', en: 'Shiny of your choice', es: 'Shiny a tu elección', fr: 'Chromatique au choix', zh: '自選異色' },
+        notes: [
+          {
+            pt: 'Sair da tela de escolha do shiny sem escolher um Pokémon nunca gastou a recompensa, mas o jogo não dizia isso. Agora ele avisa que a escolha fica guardada e pergunta se você quer continuar escolhendo ou escolher depois. Para voltar, é só abrir o Hall da Fama no lobby: o botão Shiny agora aparece lá para todo mundo que tem uma escolha guardada, apoiador ou não.',
+            en: 'Leaving the shiny picker without choosing a Pokémon never used up the reward, but the game didn’t say so. Now it tells you your pick is saved and asks whether to keep choosing or choose later. To come back, open the Hall of Fame in the lobby: its Shiny button now shows for everyone with a saved pick, supporter or not.',
+            es: 'Salir de la pantalla para elegir el shiny sin escoger un Pokémon nunca gastó la recompensa, pero el juego no lo decía. Ahora avisa que tu elección queda guardada y pregunta si quieres seguir eligiendo o elegir después. Para volver, abre el Salón de la Fama en el lobby: el botón Shiny ahora aparece ahí para todos los que tienen una elección guardada, sean patrocinadores o no.',
+            fr: 'Quitter l’écran de choix du chromatique sans choisir de Pokémon n’a jamais consommé la récompense, mais le jeu ne le disait pas. Il précise maintenant que ton choix est gardé et demande si tu veux continuer à choisir ou choisir plus tard. Pour y revenir, ouvre le Panthéon à l’accueil : son bouton Shiny s’affiche désormais pour tous ceux qui ont un choix en attente, soutien ou non.',
+            zh: '沒選寶可夢就離開自選異色畫面，其實從來不會用掉獎勵，只是遊戲沒有說明。現在會告訴你自選異色已保留，並詢問要繼續選擇還是稍後再選。想回來選時，打開大廳的名人堂即可：只要還有保留的自選異色，不論是不是贊助者，都會看到「異色」按鈕。',
+          },
+        ],
+      },
+      {
         title: { pt: 'Pressure e Unnerve', en: 'Pressure and Unnerve', es: 'Pressure y Unnerve', fr: 'Pressure et Unnerve', zh: 'Pressure 與 Unnerve' },
         notes: [
           {

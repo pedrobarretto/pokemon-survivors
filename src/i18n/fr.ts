@@ -2331,6 +2331,7 @@ export const fr: Messages = {
     allShiny: 'Tu as déjà tous les chromatiques qu’on peut choisir !',
     picked: (name) => `*${name}* _chromatique_ est à toi !`,
     pickedNote: 'Choisis « Shiny » sur l’écran de sélection pour le jouer.',
+    pickLater: { title: 'Choisir ton chromatique plus tard ?', note: 'Ton choix de chromatique est gardé. Reviens quand tu veux par le Panthéon, à l’accueil.', yes: 'Choisir plus tard', no: 'Continuer à choisir' },
     play: (name) => `Jouer ${name}`,
     ok: 'OK',
 

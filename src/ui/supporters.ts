@@ -28,7 +28,7 @@ import { snowSealIcon } from '../render/natalSupportArt'
 import { knownSnow, snomOffer, snowSeal } from './natalSupport'
 import { ogBadge, profileEditor, profileScreen, supporterBadgeIcon } from './profile'
 import { loadSave, today, updateSave } from './save'
-import { hint, menu, type Screen } from './screens'
+import { confirmDialog, hint, menu, type Screen } from './screens'
 import { actionBar, backButton, shellBody, topBar } from './shell'
 import { toast } from './toasts'
 
@@ -139,8 +139,8 @@ const pickerDialog = (
 
 type Back = () => void
 
-/** A screen with its own keys that closes on Esc or Backspace, calling `back` after the key dispatch. */
-const overlay = (root: HTMLElement, input: Input, back: Back) => {
+/** A screen with its own keys that closes on Esc or Backspace, calling `back` after the key dispatch. `leave` answers those keys instead, for a screen that asks first. */
+const overlay = (root: HTMLElement, input: Input, back: Back, leave: (() => void) | null = null) => {
   const el = h('div', { class: 'screen dim' })
   let off: (() => void) | null = null
   let closed = false
@@ -152,7 +152,7 @@ const overlay = (root: HTMLElement, input: Input, back: Back) => {
     dispose()
     later(back)
   }
-  const offKeys = input.onKey((key) => (key === 'Escape' || key === 'Backspace') && close())
+  const offKeys = input.onKey((key) => (key === 'Escape' || key === 'Backspace') && (leave ?? close)())
   root.append(el)
   return { el, close, dispose, setNav: (next: () => void) => (off?.(), (off = next)) }
 }
@@ -160,13 +160,39 @@ const overlay = (root: HTMLElement, input: Input, back: Back) => {
 /**
  * "Shiny à sua escolha": every Pokémon the ticket can become, starters then
  * egg families. Picking one spends the oldest ticket: an egg family plays its
- * hatching scene (shiny), a starter shows its shiny portrait.
+ * hatching scene (shiny), a starter shows its shiny portrait. Leaving without
+ * picking asks first, and says the ticket waits in the Hall.
  */
 const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: PlayableId) => void }, back: Back): Screen => {
   const m = t().supporters
-  const o = overlay(root, input, back)
+  const o = overlay(root, input, back, () => leave())
   let picked: PlayableId | null = null
   let sub: Screen | null = null
+  /** The ticket became a Pokémon: what's left on screen just closes. */
+  let spent = false
+
+  /** Back, Esc or a pad's B: the dialog opens over the picker, which stays as it was. With nothing left to pick, or the pick made, it closes at once. */
+  const leave = () => {
+    if (sub) return
+    if (spent || shinyChoices(loadSave(), brasiliaDay(today())).length === 0) return o.close()
+    playSfx('select')
+    const layer = input.layer()
+    const dialog = confirmDialog(
+      root,
+      layer.input,
+      m.pickLater.title,
+      (yes) => {
+        sub?.dispose()
+        sub = null
+        if (yes) o.close()
+        else playSfx('select')
+      },
+      { yes: m.pickLater.yes, no: m.pickLater.no, note: m.pickLater.note },
+    )
+    // Back keeps the browser's focus after a click: inert, the picker can't be pressed under the dialog.
+    o.el.inert = true
+    sub = { ...dialog, dispose: () => (dialog.dispose(), layer.close(), (o.el.inert = false)) }
+  }
 
   const reveal = (id: PlayableId) => {
     const def = PLAYABLE[id]
@@ -192,6 +218,7 @@ const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: Play
     if (!ticket || !id) return
     const next = pickShiny(loadSave(), ticket.id, id, brasiliaDay(today()))
     if (!next) return
+    spent = true
     updateSave(() => next)
     void syncSave()
     if (!isHatchling(id)) return reveal(id)
@@ -211,7 +238,7 @@ const shinyPicker = (root: HTMLElement, input: Input, actions: { play: (id: Play
       })
     const footer: Action[] = [
       ...(choices.length > 0 ? [{ label: picked ? m.pickConfirm(PLAYABLE[picked].line[0].name) : m.pickNone, run: () => (picked ? confirm() : undefined) }] : []),
-      { label: m.back, run: o.close },
+      { label: m.back, run: leave },
     ]
     const { box, nav, buttons } = pickerDialog(input, {
       title: m.pickTitle,
@@ -611,7 +638,7 @@ export type SupportersActions = {
  * in a new tab, with the player's handle). A supporter's perks become their
  * actions there: pick their shiny (one per ticket), the companion, the poll (and Diamond's),
  * a code, show or hide themselves; anyone else gets the poll, a code and
- * sign in as links. Everyone sees Diamond's poll; only Diamond votes there. Signed in, both get Link Patreon (or Unlink) while the API has it. Wide screens put the call to action in a column on the
+ * sign in as links, and the shiny too while a ticket waits. Everyone sees Diamond's poll; only Diamond votes there. Signed in, both get Link Patreon (or Unlink) while the API has it. Wide screens put the call to action in a column on the
  * right; phones in a footer. `open` goes straight to a screen: `'pick'` the
  * shiny picker while a ticket waits (the lobby's Hall card sparkles then),
  * `{ poll }` that poll (the Hall card's call to vote, the `?votar` link).
@@ -686,9 +713,11 @@ export const supportersScreen = (root: HTMLElement, input: Input, actions: Suppo
     const toVote = pollToVote(status ?? knownStatus())
     const code = () => openSub((back) => codeScreen(root, input, loadStatus, back))
     const offer = snomOffer()
+    // A waiting ticket is anyone's to spend (Natal's sack gives them too), supporter or not.
+    const pick: Tile[] = pending > 0 ? [{ icon: sparkleIcon(), label: m.perks.shiny, title: m.pick(pending), run: picker, glow: true }] : []
     const tiles: Tile[] = tier
       ? [
-          ...(pending > 0 ? [{ icon: sparkleIcon(), label: m.perks.shiny, title: m.pick(pending), run: picker, glow: true }] : []),
+          ...pick,
           { icon: eggIcon('friend'), label: m.perks.companion, title: m.companion, run: () => openSub((back) => companionPicker(root, input, tier, back)) },
           { icon: giftIcon(), label: m.perks.vote, title: m.vote, run: () => poll('supporters'), glow: pending === 0 && toVote === 'supporters' },
           { icon: supporterIcon('diamond'), label: m.diamondPoll.tile, title: m.diamondPoll.title, run: () => poll('diamond'), glow: pending === 0 && toVote === 'diamond' },
@@ -706,11 +735,12 @@ export const supportersScreen = (root: HTMLElement, input: Input, actions: Suppo
           },
         ]
       : [
+          ...pick,
           ...(offer ? [{ icon: snowSealIcon(), label: supportWords().perk, title: supportWords().perkTitle(offer.seal, offer.until) }] : []),
           ...(pumpkinOfferOpen(brasiliaDay(today())) ? [{ icon: pumpkinHeartIcon('supporter'), label: t().halloween.perk, title: t().halloween.perkTitle(formatDay(HALLOWEEN.to)) }] : []),
           { icon: supporterIcon('gold'), label: m.perks.title },
           { icon: medalIcon('gold'), label: m.perks.frame },
-          { icon: sparkleIcon(), label: m.perks.shiny },
+          ...(pending > 0 ? [] : [{ icon: sparkleIcon(), label: m.perks.shiny }]),
           { icon: eggIcon('friend'), label: m.perks.companion },
           { icon: giftIcon(), label: m.perks.vote },
           // Patreon's gems a month, read from `GEM_PATREON`: the least on the tile, every tier's on hover.

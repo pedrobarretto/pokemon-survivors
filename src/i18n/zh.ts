@@ -2331,6 +2331,7 @@ export const zh: Messages = {
     allShiny: '你已經擁有所有可選的異色了！',
     picked: (name) => `_異色_ *${name}* 是你的了！`,
     pickedNote: '在選擇畫面選擇異色即可使用。',
+    pickLater: { title: '稍後再選異色？', note: '你的自選異色會保留下來，隨時可以從大廳的名人堂回來選。', yes: '稍後再選', no: '繼續選擇' },
     play: (name) => `使用 ${name}`,
     ok: 'OK',
 

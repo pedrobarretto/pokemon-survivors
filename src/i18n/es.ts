@@ -2334,6 +2334,7 @@ export const es: Messages = {
     allShiny: '¡Ya tienes todos los shinies que se pueden elegir!',
     picked: (name) => `¡*${name}* _shiny_ es tuyo!`,
     pickedNote: 'Elige Shiny en la pantalla de selección para jugar con él.',
+    pickLater: { title: '¿Elegir tu shiny más tarde?', note: 'Tu elección de shiny queda guardada. Vuelve cuando quieras desde el Salón de la Fama, en el lobby.', yes: 'Elegir después', no: 'Seguir eligiendo' },
     play: (name) => `Jugar con ${name}`,
     ok: 'OK',
 
