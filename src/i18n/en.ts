@@ -2333,6 +2333,7 @@ export const en: Messages = {
     allShiny: 'You already have every shiny you can pick!',
     picked: (name) => `_Shiny_ *${name}* is yours!`,
     pickedNote: 'Pick Shiny on the select screen to play it.',
+    pickLater: { title: 'Choose your shiny later?', note: 'Your shiny pick will be saved. You can come back anytime through the Hall of Fame in the lobby.', yes: 'Choose later', no: 'Keep choosing' },
     play: (name) => `Play ${name}`,
     ok: 'OK',
 

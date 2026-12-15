@@ -2679,6 +2679,8 @@ export const pt = {
     allShiny: 'Você já tem todos os shinies que dá para escolher!',
     picked: (name: string) => `*${name}* _shiny_ é seu!`,
     pickedNote: 'Escolha Shiny na tela de seleção para jogar com ele.',
+    /** Asked on leaving the picker without a pick: the ticket waits in the Hall. */
+    pickLater: { title: 'Escolher seu shiny depois?', note: 'Sua escolha de shiny fica guardada. Volte quando quiser pelo Hall da Fama, no lobby.', yes: 'Escolher depois', no: 'Continuar escolhendo' },
     play: (name: string) => `Jogar com ${name}`,
     ok: 'OK',
 
