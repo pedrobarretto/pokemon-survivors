@@ -8,7 +8,7 @@ import { isLegend } from '../data/legends'
 import { DEX_REGIONS, dexRegionOf, NATIONAL_LAST, SHEETLESS, SPRITECOLLAB_URL, type DexRegion } from '../data/nationalDex'
 import { defeatable, dexTotals, regionCounts, type DexEntry } from '../site/pokedex'
 import { todayDex } from './dexToday'
-import { pencilIcon, pencilSprite, PICKUPS, pokeballIcon, sparkleIcon, trophyIcon } from '../render/art'
+import { combosIcon, pencilIcon, pencilSprite, PICKUPS, pokeballIcon, sparkleIcon, trophyIcon } from '../render/art'
 import { purifiedIcon, shadowIcon } from '../render/shadowAura'
 import { PLAYABLE, type PlayableId } from '../data/hatchlings'
 import { cryUrl, drawPokemon, hasShiny, loadedSprites, loadSpecies, portraitUrl } from '../render/sprites'
@@ -17,6 +17,7 @@ import { h, later, rich } from './dom'
 import { loadSave } from './save'
 import { nationalDex, regionOf, REGIONS } from '../data/regionalForms'
 import { hint, typeBadge, type Screen } from './screens'
+import { comboAlbum } from './comboAlbum'
 import { dexRegionPaths } from '../site/routes'
 
 /** Whether the save owns `dex`'s family as a Shadow or a Purified Pokémon (`game/shadow.ts`), by its first form's number. */
@@ -88,7 +89,8 @@ type Zone = 'regions' | 'tabs' | 'grid' | 'footer'
  * the game yet say they're coming. A trophy marks every form of a family that
  * beat Mewtwo (`game/clears.ts`), in the metal of the hardest difficulty.
  * Keyboard and pad: arrows move, Q/E switch region, ↑ from the top row
- * reaches the filter and the regions, Esc/B goes back. Touch: tap a cell.
+ * reaches the filter and the regions, Esc/B goes back. Touch: tap a cell. The
+ * footer (and C) opens the combo album (`ui/comboAlbum.ts`) over it, as P does the PC.
  */
 export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => void, openPc?: (back: () => void) => Screen): Screen => {
   const m = t().dex
@@ -187,24 +189,28 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
   const facts = h('div', { class: 'dex-facts' })
   const detail = h('div', { class: 'dex-detail' }, sprite, h('div', { class: 'inspect-id' }, name, types, facts))
 
-  /** The Caixa do PC, open over the Pokédex until it closes. */
+  /** The Caixa do PC or the combo album, open over the Pokédex until it closes. */
   let sub: Screen | null = null
-  const showPc = () => {
-    if (!openPc || sub) return
+  const showSub = (open: (back: () => void) => Screen) => {
+    if (sub) return
     playSfx('select')
     later(() => {
+      if (sub) return
       el.classList.add('hidden')
-      sub = openPc(() => {
+      sub = open(() => {
         sub = null
         el.classList.remove('hidden')
       })
     })
   }
+  const showPc = () => openPc && showSub(openPc)
+  const showCombos = () => showSub((close) => comboAlbum(root, input, close))
 
   const back = h('button', { class: 'btn', onclick: close }, m.back)
   const pc = openPc ? h('button', { class: 'btn dex-pc', onclick: showPc }, h('img', { src: sparkleIcon(), alt: '' }), m.pc, h('span', { class: 'key-hint' }, 'P')) : null
   const site = h('a', { class: 'btn dex-site', href: dexRegionPaths(region)[locale()] }, m.site)
-  const footer = [back, ...(pc ? [pc] : []), site]
+  const combos = h('button', { class: 'btn dex-pc', onclick: showCombos }, h('img', { src: combosIcon(), alt: '' }), t().comboAlbum.open, h('span', { class: 'key-hint' }, 'C'))
+  const footer = [back, ...(pc ? [pc] : []), combos, site]
 
   /** A caught shiny shows off its shiny form, when the species has one. */
   const shinyForm = (s: Slot) => s.kind === 'game' && s.status.shiny && hasShiny(s.dex)
@@ -340,7 +346,8 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
 
   const off = input.onKey((key) => {
     if (sub) return
-    if (key === 'KeyP') return showPc()
+    if (key === 'KeyP') return void showPc()
+    if (key === 'KeyC') return showCombos()
     const left = key === 'ArrowLeft' || key === 'KeyA'
     const right = key === 'ArrowRight' || key === 'KeyD'
     const up = key === 'ArrowUp' || key === 'KeyW'
@@ -363,7 +370,7 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
         return
       case 'footer':
         if (left || right) {
-          footerIndex = (footerIndex + 1) % footer.length
+          footerIndex = (footerIndex + (left ? -1 : 1) + footer.length) % footer.length
           playSfx('move')
           syncFocus()
         } else if (up) hop(visible.length > 0 ? 'grid' : 'tabs')

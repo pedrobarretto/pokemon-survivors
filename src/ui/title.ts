@@ -17,7 +17,7 @@ import { missionStatus } from '../game/missions'
 import { pendingPicks, playsShiny } from '../game/shinyPicks'
 import { pollToVote, supporterCount, tierRank, type WallEntry } from '../game/supporters'
 import { formatNumber, LOCALES, locale, t, formatDay } from '../i18n'
-import { arenaIcon, bulbIcon, chevronIcon, coopIcon, discordIcon, eggsIcon, friendEggIcon, gearIcon, giftIcon, gridIcon, heartIcon, helpIcon, itemIcon, medalIcon, moveIcon, newsIcon, patreonIcon, pokeballIcon, radioIcon, rankingIcon, ribbonIcon, shopIcon, socialIcon, sparkleIcon, supporterIcon, surveyIcon } from '../render/art'
+import { arenaIcon, bulbIcon, chevronIcon, combosIcon, coopIcon, discordIcon, eggsIcon, friendEggIcon, gearIcon, giftIcon, gridIcon, heartIcon, helpIcon, itemIcon, medalIcon, moveIcon, newsIcon, patreonIcon, pokeballIcon, radioIcon, rankingIcon, ribbonIcon, shopIcon, socialIcon, sparkleIcon, supporterIcon, surveyIcon } from '../render/art'
 import { CAFE_PATRONS, cafeBubbles, cafePose, newCafePose } from '../render/cafeLife'
 import { logoScale, titleLogo } from '../render/logo'
 import { drawPokemon, fitSprites, loadedSprites, loadSpecies, portraitUrl, type Dex } from '../render/sprites'
@@ -74,6 +74,7 @@ import { lobbyModeIn, loadLobbyMode, modeBeside, saveLobbyMode, shownModes } fro
 import { lobbySheet, type SheetEntry } from './lobbySheet'
 import { tourRunning } from './lobbyTour'
 import { openRadio, radioButton, radioPill } from './radio'
+import { comboProgress } from './comboAlbum'
 import { nearestInDirection, type Direction } from './spatial'
 import { toast } from './toasts'
 import { trainerChip } from './trainer'
@@ -105,6 +106,7 @@ export type LobbyFocus =
   | 'invite'
   | 'friends'
   | 'pokedex'
+  | 'combos'
   | 'eggs'
   | 'mart'
   | 'boutique'
@@ -196,6 +198,8 @@ export type TitleActions = {
   discord: (focus: LobbyFocus) => Screen
   /** Opens the in-game Pokédex over the title; closing it rebuilds the title on `focus`, like `settings`. */
   pokedex: (focus: LobbyFocus) => Screen
+  /** Opens the combo album (`ui/comboAlbum.ts`) over the title, like `settings`. */
+  combos: (focus: LobbyFocus) => Screen
   /**
    * Opens the shop over the Kecleon plaza once the camera got there (Kecleon
    * talks beside it, `ui/shop.ts`); its Back must call `close`, which pans
@@ -1000,6 +1004,7 @@ export const titleScreen = (
     invite: () => openOver(actions.trainer),
     friends: () => openOver(actions.invites),
     pokedex: () => openOver(actions.pokedex),
+    combos: () => openOver(actions.combos),
     eggs: actions.incubator,
     mart: () => visitShop('shop'),
     boutique: () => visitShop('boutique'),
@@ -1132,6 +1137,7 @@ export const titleScreen = (
         title: m.tabs.collection,
         entries: [
           entry('pokedex', pokeballIcon(), m.pokedex),
+          entry('combos', combosIcon(), t().comboAlbum.title, comboProgress()),
           { ...entry('eggs', eggsIcon(), m.eggs, ready > 0 ? m.eggsReady(ready) : undefined), extra: countBadge(ready) },
           entry('missions', medalIcon('silver'), m.missions),
         ],

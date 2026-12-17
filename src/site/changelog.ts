@@ -24,6 +24,61 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-28',
+    title: { pt: 'Álbum de combinações', en: 'Combo album', es: 'Álbum de combinaciones', fr: 'Album des combinaisons', zh: '合體招式圖鑑' },
+    highlights: [
+      {
+        pt: 'Álbum de combinações: cada golpe em dupla que você monta numa partida ganha uma página, com o desenho e os golpes que você uniu.',
+        en: 'Combo album: every duo move you make in a run gets a page, with its art and the moves you fused.',
+        es: 'Álbum de combinaciones: cada ataque en dúo que armas en una partida gana una página, con su dibujo y los ataques que uniste.',
+        fr: 'Album des combinaisons : chaque capacité duo réussie en partie a sa page, avec son dessin et les capacités que tu as fusionnées.',
+        zh: '合體招式圖鑑：你在對局中融合出的每個合體招式都有自己的一頁，附上圖案和你用掉的招式。',
+      },
+      {
+        pt: 'As combinações que faltam ficam escondidas: são 8 para descobrir, e o contador mostra quantas você já fez.',
+        en: 'The combos you’re missing stay hidden: there are 8 to discover, and a counter shows how many you’ve made.',
+        es: 'Las combinaciones que faltan quedan ocultas: hay 8 por descubrir, y un contador muestra cuántas ya hiciste.',
+        fr: 'Les combinaisons qui te manquent restent cachées : il y en a 8 à découvrir, et un compteur indique combien tu en as réussi.',
+        zh: '還沒做出的組合會保持隱藏：共有 8 個等你發現，計數器會顯示你已完成幾個。',
+      },
+      {
+        pt: 'O álbum abre pela Pokédex e, no celular, também pela aba Coleção. Ele começa vazio para todo mundo.',
+        en: 'The album opens from the Pokédex and, on phones, from the Collection tab too. It starts empty for everyone.',
+        es: 'El álbum se abre desde la Pokédex y, en el celular, también desde la pestaña Colección. Empieza vacío para todos.',
+        fr: 'L’album s’ouvre depuis le Pokédex et, sur mobile, aussi depuis l’onglet Collection. Il commence vide pour tout le monde.',
+        zh: '圖鑑可從寶可夢圖鑑打開，手機上也能從「收藏」分頁打開。所有人的圖鑑都從空白開始。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Álbum de combinações', en: 'Combo album', es: 'Álbum de combinaciones', fr: 'Album des combinaisons', zh: '合體招式圖鑑' },
+        notes: [
+          {
+            pt: 'Um pedido de vocês: um álbum com todos os golpes em dupla que você já montou. Cada página mostra o nome, o desenho, o que o golpe faz e todos os pares de golpes que você já uniu para chegar nele.',
+            en: 'You asked for it: an album of every duo move you’ve made. Each page shows its name, its art, what the move does and every pair of moves you’ve fused to get there.',
+            es: 'Ustedes lo pidieron: un álbum con todos los ataques en dúo que ya armaste. Cada página muestra el nombre, el dibujo, lo que hace el ataque y todos los pares de ataques que uniste para llegar a él.',
+            fr: 'Vous l’avez demandé : un album de toutes les capacités duo que tu as réussies. Chaque page montre le nom, le dessin, l’effet de la capacité et toutes les paires de capacités que tu as fusionnées pour l’obtenir.',
+            zh: '應大家的要求：一本收錄你融合過的所有合體招式的圖鑑。每一頁都會顯示名稱、圖案、招式效果，以及你用過的每一組招式。',
+          },
+          {
+            pt: 'A combinação entra no álbum na hora em que os golpes se unem, em qualquer partida, sozinho ou em co-op, mesmo que você não chegue ao fim. No Dojo não conta.',
+            en: 'A combo enters the album the moment the moves fuse, in any run, solo or co-op, even if you never finish it. The Dojo doesn’t count.',
+            es: 'La combinación entra en el álbum en el momento en que los ataques se unen, en cualquier partida, en solitario o en co-op, aunque no llegues al final. El Dojo no cuenta.',
+            fr: 'Une combinaison entre dans l’album dès que les capacités fusionnent, dans n’importe quelle partie, en solo ou en coop, même si tu ne la termines pas. Le Dojo ne compte pas.',
+            zh: '招式融合的那一刻，組合就會記入圖鑑：單人或合作對局都算，就算沒打完也算。道場不計入。',
+          },
+          {
+            pt: 'O álbum começa vazio, porque o jogo não guardava as combinações das partidas antigas. Com uma conta, ele acompanha você em todos os aparelhos.',
+            en: 'The album starts empty, since the game never kept the combos of past runs. With an account, it follows you on every device.',
+            es: 'El álbum empieza vacío, porque el juego no guardaba las combinaciones de las partidas anteriores. Con una cuenta, te acompaña en todos tus dispositivos.',
+            fr: 'L’album commence vide, car le jeu ne gardait pas les combinaisons des anciennes parties. Avec un compte, il te suit sur tous tes appareils.',
+            zh: '圖鑑從空白開始，因為遊戲以前沒有記錄過去對局的組合。登入帳號後，它會在你的所有裝置上同步。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-22',
     title: { pt: 'Festa de Natal', en: 'Christmas Party', es: 'Fiesta de Navidad', fr: 'Fête de Noël', zh: '聖誕派對' },
     highlights: [
