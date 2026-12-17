@@ -64,7 +64,7 @@ import { drawEggAttack, drawEggGround, drawEggPlayer, eggPlayerLook } from './eg
 import { drawEgg3Attack, drawEgg3Ground, drawEgg3Player, egg3PlayerLook } from './eggMove3Fx'
 import { drawSeasonKitAttack, drawSeasonKitGround, drawSeasonKitPlayer } from './seasonOneKitFx'
 import { drawKitBAir, drawKitBAttack, drawKitBGround, kitBPlayerLook } from './gaKitBFx'
-import { drawKitFAir, drawKitFAttack, drawKitFGround } from './fossilKitFx'
+import { drawKitFAir, drawKitFAttack, drawKitFGround, drawKitFPending } from './fossilKitFx'
 import { drawGaKitMAAir, drawGaKitMAAttack, drawGaKitMAGround, drawGaKitMAWaiting, kitMAPlayerLook } from './gaKitMAFx'
 import { drawGaKitAAttack, drawGaKitAGround, drawGaKitAPlayer, drawGaKitAPlayerGround } from './gaKitAFx'
 import { drawHookAir, drawHookAttack } from './gaHookFx'
@@ -1313,6 +1313,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
       drawWinterBPending(into, v, visible)
       drawWinterAPending(into, v, t, visible)
       drawWinterDPending(into, v, visible)
+      drawKitFPending(into, v, visible)
       drawTmAir(into, v, t, visible)
       drawShopTmAir(into, v, t, visible)
       drawShopTm2Air(into, v, t, visible)
