@@ -47,6 +47,7 @@ import { NO_HIDEOUT, parseHideout, type HideoutSave } from './hideoutPass'
 import { parseGuideSeen } from './arenaGuideSeen'
 import { parsePromosSeen } from './promoSeen'
 import { parseRealmForms, type RealmForms } from './realmForms'
+import { parseCombos, type Combos } from './combos'
 
 /**
  * Meta progression: Poké Dollars (₽) earned across runs and the Poké Mart's
@@ -225,6 +226,8 @@ export type Save = {
   arenaGuide: boolean
   /** The form each line walks the Poké Realm as (`game/realmForms.ts`): looks only, a form the Pokédex unlocked. */
   realmForms: RealmForms
+  /** The combo album (`game/combos.ts`): the duo moves fused in runs, each with the pairs of moves it was fused from. */
+  combos: Combos
 }
 
 /** The branch each branching family took in its latest run that got there. */
@@ -293,6 +296,7 @@ export const EMPTY_SAVE: Save = {
   promos: [],
   arenaGuide: false,
   realmForms: {},
+  combos: {},
 }
 
 /** Brings any older save shape up to the current version. Add a case per schema bump. */
@@ -387,6 +391,7 @@ export const parseSaveData = (json: unknown): Save => {
     promos: parsePromosSeen(data.promos),
     arenaGuide: parseGuideSeen(data.arenaGuide),
     realmForms: parseRealmForms(data.realmForms),
+    combos: parseCombos(data.combos),
   }
 }
 
