@@ -375,6 +375,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Pingentes do Icicle Crash à vista', en: 'Icicle Crash’s icicles in sight', es: 'Los carámbanos de Icicle Crash a la vista', fr: 'Les stalactites d’Icicle Crash bien visibles', zh: '看得見的 Icicle Crash 冰柱' },
+        notes: [
+          {
+            pt: 'O Icicle Crash do Eiscue, do Beartic e do Arctozolt acertava os inimigos sem mostrar os pingentes caindo, no celular e no computador. Agora eles caem do alto e ficam cravados no chão por um instante, com contorno escuro, para aparecer também sobre a neve. O dano e a área do golpe não mudaram.',
+            en: 'Eiscue’s, Beartic’s and Arctozolt’s Icicle Crash hit foes without showing the icicles fall, on phones and computers. Now they drop from above and stay stuck in the ground for a moment, with a dark outline so they show over snow too. The move’s damage and area haven’t changed.',
+            es: 'El Icicle Crash de Eiscue, Beartic y Arctozolt golpeaba a los enemigos sin mostrar la caída de los carámbanos, en el celular y en la computadora. Ahora caen desde lo alto y quedan clavados en el suelo un instante, con un contorno oscuro para que también se vean sobre la nieve. El daño y el área del movimiento no cambiaron.',
+            fr: 'L’Icicle Crash d’Eiscue, de Beartic et d’Arctozolt touchait les ennemis sans montrer la chute des stalactites, sur mobile et sur ordinateur. Désormais, elles tombent d’en haut et restent plantées dans le sol un instant, avec un contour foncé pour se voir aussi sur la neige. Les dégâts et la zone de la capacité n’ont pas changé.',
+            zh: 'Eiscue、Beartic 和 Arctozolt 的 Icicle Crash 打中敵人時，畫面上看不到冰柱落下，手機和電腦都一樣。現在冰柱會從高處落下，並在地面上插一會兒，還加上了深色輪廓，在雪地上也看得清楚。招式的傷害和範圍沒有改變。',
+          },
+        ],
+      },
     ],
   },
   {
