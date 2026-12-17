@@ -9,7 +9,8 @@ import type { MapEventDef } from './mapEvents'
 import { dropPickup } from './pickups'
 import { actAs, nearestPlayer, playerWithin, standing } from './players'
 import { dropPresents } from './presents'
-import type { Game } from './types'
+import type { Game, Player } from './types'
+import * as dm from '../engine/dmath'
 
 /**
  * A Christmas run's own map events (Natal 2026), placed by the regular
@@ -47,6 +48,22 @@ export type ChristmasNotice =
   | { kind: 'courierLeft' }
 
 const notify = (g: Game, notice: ChristmasNotice) => g.events.push({ kind: 'natalMap', notice })
+
+/** A Christmas map event as `christmasStand` reads it (`MapEventOf` of either kind fits). */
+type ChristmasStop = { [K in ChristmasEventKind]: { kind: K; x: number; y: number; state: ChristmasEventStates[K] } }[ChristmasEventKind]
+
+/**
+ * Whether `p` stands where a Christmas map event fills by standing: an unlit
+ * pine's ring, or Delibird's while the run's sack can pay for a trade (the
+ * same reach `playerWithin` gives their `update`). A lunge stops there
+ * (`inStandRing`, `holdsCarry` in `attacks.ts`), like at a chest, so a move
+ * that keeps carrying the player (Flame Charge, Aqua Step) can't hop them off it.
+ */
+export const christmasStand = (g: Pick<Game, 'christmas'>, ev: ChristmasStop, p: Pick<Player, 'x' | 'y' | 'radius'>) => {
+  if (ev.kind === 'lightPine' ? ev.state.lit > 0 : g.christmas === null || g.christmas.presents < CHRISTMAS_RUN.courier.cost) return false
+  const r = (ev.kind === 'lightPine' ? CHRISTMAS_RUN.pine.radius : CHRISTMAS_RUN.courier.radius) + p.radius
+  return dm.sq(p.x - ev.x) + dm.sq(p.y - ev.y) < r * r
+}
 
 const LIGHTS = ['#ffe070', '#ff6058', '#58d0ff', '#78e878', '#ffffff'] as const
 
