@@ -1,6 +1,6 @@
 import { dirTo, fromAngle, TAU } from '../engine/math'
 import { pick, range } from '../engine/rng'
-import { returnShot, sweep, throwFoe, wanderer } from './moveKit'
+import { sweep, throwFoe, wanderer } from './moveKit'
 import type { CastStats, Look } from './moves'
 import type { DamageBonus } from './kitRules'
 import { enemiesInView, nearestEnemy } from './queries'
@@ -253,14 +253,36 @@ export const phantomForce = (g: Game, s: CastStats, look: Look) => {
 
 /* ---------------- Aqua Cutter (Water Shuriken + Quick Claw) ---------------- */
 
-/** Giant water shurikens fly out at the nearest foes and spin back to the player, cutting on both legs. */
+/**
+ * Aqua Cutter's cutters: how long each one grinds on its foe before it spins
+ * back (s), how hard it steers onto it (as a homing shot's `turn`), how far
+ * off it picks a foe (px), and how its spares fan out (rad).
+ */
+export const CUTTER = { grind: 1.3, turn: 40, reach: 200, spread: 0.3, every: 0.1 } as const
+
+/**
+ * Giant water shurikens that each lock onto a foe of their own, nearest first
+ * (as the Water Shuriken it grew from does), grind it for `CUTTER.grind` s,
+ * cutting every `CUTTER.every` s, and spin back to the player, cutting on the way.
+ * Once every foe in reach has one, the spares go after the nearest, so a lone
+ * foe or a boss takes every cutter.
+ */
 export const aquaCutter = (g: Game, s: CastStats, look: Look) => {
+  const p = g.player
+  const taken = new Set<number>()
   const aim = aimAt(g, 300)
+  const speed = Math.max(60, s.speed)
   for (let i = 0; i < s.amount; i++) {
-    const angle = aim + (i - (s.amount - 1) / 2) * 0.55
-    const a = returnShot(g, s, look, angle, 130, 9)
-    a.age = -i * 0.06
-    a.hitInterval = 0.25
+    const t = nearestEnemy(g, p.x, p.y, CUTTER.reach, taken)
+    if (t) taken.add(t.id)
+    const v = fromAngle(aim + (i - (s.amount - 1) / 2) * CUTTER.spread, speed)
+    spawnAttack(g, {
+      ...look, x: p.x, y: p.y - 8,
+      shape: { kind: 'circle', r: 9 * s.area },
+      motion: { kind: 'return', vx: v.x, vy: v.y, out: CUTTER.grind, speed, chase: t, turn: CUTTER.turn },
+      damage: s.damage, knockback: s.knockback, pierce: s.pierce, ttl: 6, status: s.status,
+      age: -i * 0.06, hitInterval: CUTTER.every,
+    })
   }
 }
 

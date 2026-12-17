@@ -8,6 +8,7 @@ import { TRAINING, TRAINING_TARGETS, type TrainingTarget } from '../data/trainin
 import type { PokeType } from '../data/types'
 import { abilitySet } from '../game/abilities'
 import { formAt } from '../game/branch'
+import { BUILDS, type BuildSet } from '../game/builds'
 import { MAX_ITEMS, MAX_MOVES } from '../game/leveling'
 import { branchAt, forkAt, maxMoveLevel, MOVES, type MoveId } from '../game/moves'
 import { localPlayer } from '../game/players'
@@ -55,8 +56,9 @@ import { typeBadge, type Screen } from './screens'
 /**
  * The Dojo's panel, over a training run (`game/training.ts`): the damage meter
  * on top, then four tabs to set the run as the player likes (moves with their
- * levels and forks, held items, the form and ability, the dummies), and the
- * build's buttons. The moves tab has three shelves: the family's own moves,
+ * levels and forks, held items, the form and ability, the dummies), a fifth
+ * with the family's saved builds (up to `BUILDS.cap`: load, pick for runs,
+ * rename, delete), and the save button. The moves tab has three shelves: the family's own moves,
  * every TM and the legendaries' capstones. Every change goes straight into the
  * running game, so the moves play out on the dummies at once. The panel slides
  * to the right on wide screens and up from the bottom on a phone held upright,
@@ -64,24 +66,40 @@ import { typeBadge, type Screen } from './screens'
  * the player in the middle of the field it leaves open (`actions.lens`).
  */
 
-type Tab = 'moves' | 'items' | 'form' | 'targets'
+type Tab = 'moves' | 'items' | 'form' | 'targets' | 'builds'
 /** What a tab lays out (`h` children: a part a tab doesn't have is null or false). */
 type Part = Node | null | false
-const TABS: readonly Tab[] = ['moves', 'items', 'form', 'targets']
+const TABS: readonly Tab[] = ['moves', 'items', 'form', 'targets', 'builds']
 
 export type TrainingActions = {
   /** Brings `count` dummies of `target` (the shell loads the species' sprites first). */
   dummies: (target: TrainingTarget, count: number) => void
-  /** Saves what the player carries now as the family's build. */
-  save: () => void
-  /** Drops the family's saved build; null when none is saved. */
-  clear: (() => void) | null
+  /** The family's saved builds (`game/builds.ts`): the Builds tab and the Salvar build button. */
+  builds: DojoBuilds
   /** Leaves the Dojo, back to the lobby. */
   leave: () => void
   /** Opens Machoke's Torre (`ui/legendPaths.ts`), whose trials play here. */
   tower: () => void
   /** Where the player should stand on screen: the middle of the field the panel leaves open, from the screen's center (CSS px). */
   lens: (x: number, y: number) => void
+}
+
+/** What the panel does with the family's builds; the shell writes the save and redraws the panel (`refresh`). */
+export type DojoBuilds = {
+  /** The family's builds as saved now. */
+  set: () => BuildSet | undefined
+  /** The id of the build loaded or saved last in this session (the picked one to begin with), null for none. */
+  current: () => string | null
+  /** Saves what the player carries now over the current build, or as a new one when there's none. */
+  save: () => void
+  /** Saves what the player carries now as a new build. */
+  saveNew: () => void
+  /** Puts a build on the player. */
+  load: (id: string) => void
+  /** Makes a build the one runs follow (the ★ BUILD mark). */
+  pick: (id: string) => void
+  rename: (id: string, name: string) => void
+  remove: (id: string) => void
 }
 
 /** The damage source's name and icon: a move, the special or the ability. */
@@ -119,7 +137,7 @@ const stepper = (level: number, max: number, set: (level: number) => void, label
     h('button', { class: 'dojo-step-btn', type: 'button', 'aria-label': '+', disabled: level >= max, onclick: () => set(level + 1) }, '+'),
   )
 
-export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActions): Screen & { refresh: (clear: (() => void) | null) => void } => {
+export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActions): Screen & { refresh: () => void } => {
   const m = () => t().training
   let tab: Tab = 'moves'
   let shelf: MoveShelf = 'family'
@@ -129,7 +147,8 @@ export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActio
   let meter: DpsMeter = createMeter(g.now)
   let count: number = TRAINING.counts[0]
   let shownAt = -Infinity
-  let clear = actions.clear
+  /** The build whose Apagar was pressed once: the second press deletes it. */
+  let arming: string | null = null
 
   const me = () => localPlayer(g)
 
@@ -369,15 +388,87 @@ export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActio
     ]
   }
 
-  const TAB_VIEWS = { moves: movesTab, items: itemsTab, form: formTab, targets: targetsTab } as const satisfies Record<Tab, () => Part[]>
+  const buildsTab = (): Part[] => {
+    const p = me()
+    const set = actions.builds.set()
+    const list = set?.list ?? []
+    const current = actions.builds.current()
+    const full = list.length >= BUILDS.cap
+    const rows = list.map((b, i) => {
+      const picked = set?.picked === b.id
+      const look = lookOf(p.starter, p.shiny, b, p.legend?.forms ?? [])
+      const name = h('input', {
+        class: 'dojo-build-name',
+        type: 'text',
+        value: b.name,
+        maxlength: BUILDS.name,
+        placeholder: m().buildName(i + 1),
+        'aria-label': m().rename,
+        autocomplete: 'off',
+        spellcheck: 'false',
+        enterkeyhint: 'done',
+      })
+      name.addEventListener('change', () => actions.builds.rename(b.id, name.value))
+      name.addEventListener('keydown', (e) => e.key === 'Enter' && name.blur())
+      return h(
+        'div',
+        { class: ['dojo-row', 'dojo-build', b.id === current && 'on'].filter(Boolean).join(' ') },
+        h('img', { class: 'dojo-row-icon', src: look.src, alt: look.name, title: look.name }),
+        h(
+          'div',
+          { class: 'dojo-row-body' },
+          name,
+          h(
+            'div',
+            { class: 'dojo-build-loadout' },
+            ...b.moves.map((x) => h('img', { src: moveIcon(x.id), alt: MOVES[x.id].name, title: `${MOVES[x.id].name} · ${m().level(x.level)}` })),
+            b.items.length > 0 && h('span', { class: 'dojo-build-sep' }),
+            ...b.items.map((x) => h('img', { src: itemIcon(x.id), alt: ITEMS[x.id].name, title: `${ITEMS[x.id].name} · ${m().level(x.level)}` })),
+            b.ability && h('img', { src: abilityIcon(b.ability), alt: ABILITIES[b.ability].name, title: ABILITIES[b.ability].name }),
+          ),
+          h(
+            'div',
+            { class: 'dojo-build-acts' },
+            h(
+              'button',
+              { class: picked ? 'dojo-chip dojo-build-pick on' : 'dojo-chip dojo-build-pick', type: 'button', 'aria-pressed': String(picked), onclick: () => ((arming = null), picked ? playSfx('move') : actions.builds.pick(b.id)) },
+              picked ? m().pickedTag : m().pick,
+            ),
+            h('button', { class: 'dojo-chip', type: 'button', onclick: () => ((arming = null), actions.builds.load(b.id)) }, m().load),
+            h(
+              'button',
+              {
+                class: arming === b.id ? 'dojo-chip dojo-build-del armed' : 'dojo-chip dojo-build-del',
+                type: 'button',
+                onclick: () => {
+                  if (arming !== b.id) return void ((arming = b.id), playSfx('move'), render())
+                  arming = null
+                  actions.builds.remove(b.id)
+                },
+              },
+              arming === b.id ? m().confirmClear : m().clear,
+            ),
+          ),
+        ),
+      )
+    })
+    return [
+      h('p', { class: 'dojo-slots' }, m().buildsCount(list.length, BUILDS.cap)),
+      list.length === 0 && h('p', { class: 'dojo-empty' }, rich(m().noBuilds)),
+      ...rows,
+      h('button', { class: 'btn dojo-save-new', type: 'button', disabled: full, onclick: () => ((arming = null), actions.builds.saveNew()) }, full ? m().buildsFull(BUILDS.cap) : m().saveNew),
+      h('p', { class: 'dojo-shelf-note' }, rich(m().buildsNote)),
+    ]
+  }
+
+  const TAB_VIEWS = { moves: movesTab, items: itemsTab, form: formTab, targets: targetsTab, builds: buildsTab } as const satisfies Record<Tab, () => Part[]>
 
   /* ---------- The frame ---------- */
 
-  const tabButtons = TABS.map((k) => h('button', { class: 'shop-tab', type: 'button', onclick: () => ((tab = k), playSfx('move'), render()) }, t().training.tabs[k]))
+  const tabButtons = TABS.map((k) => h('button', { class: 'shop-tab', type: 'button', onclick: () => ((tab = k), (arming = null), playSfx('move'), render()) }, t().training.tabs[k]))
   const body = h('div', { class: 'dojo-body' })
   const head = h('div', { class: 'dojo-who' })
-  const saveBtn = h('button', { class: 'btn dojo-save', type: 'button', onclick: () => actions.save() }, m().save)
-  const clearBtn = h('button', { class: 'btn dojo-clear', type: 'button', onclick: () => clear?.() }, m().clear)
+  const saveBtn = h('button', { class: 'btn dojo-save', type: 'button', onclick: () => ((arming = null), actions.builds.save()) }, m().save)
   const foldBtn = h('button', { class: 'btn dojo-fold', type: 'button', onclick: () => ((folded = !folded), playSfx('move'), render()) })
   const el = h(
     'aside',
@@ -392,7 +483,7 @@ export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActio
     meterEl,
     h('div', { class: 'shop-tabs dojo-tabs' }, ...tabButtons),
     body,
-    h('div', { class: 'dojo-actions' }, saveBtn, clearBtn, h('button', { class: 'btn dojo-tower', type: 'button', onclick: () => actions.tower() }, t().paths.names.kubfu), h('button', { class: 'btn dojo-leave', type: 'button', onclick: () => actions.leave() }, m().leave)),
+    h('div', { class: 'dojo-actions' }, saveBtn, h('button', { class: 'btn dojo-tower', type: 'button', onclick: () => actions.tower() }, t().paths.names.kubfu), h('button', { class: 'btn dojo-leave', type: 'button', onclick: () => actions.leave() }, m().leave)),
   )
 
   /** Rebuilds the panel around what the player carries now (the meter keeps going). */
@@ -405,7 +496,6 @@ export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActio
     body.replaceChildren(...TAB_VIEWS[tab]().filter((n) => n instanceof Node))
     body.scrollTop = scroll
     requestAnimationFrame(aimLens)
-    clearBtn.hidden = clear === null
     el.classList.toggle('folded', folded)
     setText(foldBtn, folded ? m().show : m().hide)
     // A press leaves the focus on its button, and Space or Enter would press it again instead of firing the special.
@@ -443,10 +533,7 @@ export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActio
       shownAt = g.now
       paintMeter()
     },
-    refresh: (next) => {
-      clear = next
-      render()
-    },
+    refresh: () => render(),
     dispose: () => {
       removeEventListener('resize', aimLens)
       el.remove()

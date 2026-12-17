@@ -37,6 +37,7 @@ import { WINTER_KIT_D_MOVES } from './winterKitDMoves'
 import { TM_MOVES } from './tmMoves'
 import { SHOP_TM_MOVES } from './shopTmMoves'
 import { SHOP_TM_MOVES_2 } from './shopTmMoves2'
+import { SHOP_TM_MOVES_3 } from './shopTmMoves3'
 import { VERB_EVOLVED_MOVES } from './verbEvolutions'
 import { EGG_MOVES_2 } from './eggMoves2'
 import { DUO_MOVES } from './duoMoves'
@@ -340,6 +341,8 @@ const TORCH_POWER = 0.08
 const TORCH_MAX = 5
 /** How far a Pyro Ball looks for a second foe to bounce onto. */
 const PYRO_BOUNCE = 90
+/** How far Water Gun looks for a foe to aim at: about as far as its jet flies at base speed (290 px/s for 0.9 s). */
+const WATER_GUN_REACH = 260
 
 export const MOVES = {
   /* ---------- Starter signatures (`signatureMoves.ts`) ---------- */
@@ -413,9 +416,10 @@ export const MOVES = {
       { fork: [{ stats: { damage: 4 }, mods: ['bounce'] }, { stats: { cooldown: 0.1 }, mods: ['boomerang'] }] },
       { amount: 1, pierce: 2 },
     ],
+    // Aims like Ember: at the nearest foe within the jet's reach, else the way the player faces.
     fire: (g, s) => {
       const p = g.player
-      const angle = dm.atan2(p.facing.y, p.facing.x)
+      const angle = aimAngle(g, WATER_GUN_REACH)
       for (let i = 0; i < s.amount; i++) {
         const v = fromAngle(angle + range(g.rng, -0.08, 0.08), s.speed)
         spawnAttack(g, {
@@ -2252,8 +2256,9 @@ export const MOVES = {
     name: 'Aqua Cutter',
     type: 'water',
     tags: ['slice'],
-    base: stats({ damage: 15, cooldown: 1.4, amount: 3, speed: 260, area: 1.4, knockback: 40 }),
-    upgrades: [{ amount: 1 }, { damage: 7 }, { area: 0.25 }, { amount: 1, speed: 60 }],
+    // At Lv 1 it outdoes a maxed Water Shuriken on any fork path, on a lone boss and on a horde (`aquaCutter.test.ts`).
+    base: stats({ damage: 22, cooldown: 1, amount: 4, speed: 260, area: 1.4, knockback: 40 }),
+    upgrades: [{ amount: 1 }, { damage: 5 }, { area: 0.25 }, { damage: 5, speed: 60 }],
     fire: (g, s) => evo.aquaCutter(g, s, { move: 'aquaCutter', type: 'water', visual: 'aquaCutter' }),
   },
 
@@ -2377,8 +2382,8 @@ export const MOVES = {
 export type MoveId = keyof typeof MOVES
 
 /**
- * Every table `MOVES` is assembled from (and `SHOP_TM_MOVES_2`, which
- * `SHOP_TM_MOVES` spreads), by name. A spread lets a later table, or a move
+ * Every table `MOVES` is assembled from (and `SHOP_TM_MOVES_2` and
+ * `SHOP_TM_MOVES_3`, which `SHOP_TM_MOVES` spreads), by name. A spread lets a later table, or a move
  * written in `MOVES` itself, silently take over an id: `moveTables.test.ts`
  * holds that each id here is the move `MOVES` keeps. A new table goes here too.
  */
@@ -2388,6 +2393,7 @@ export const MOVE_TABLES: Readonly<Record<string, Readonly<Record<string, MoveDe
   TM_MOVES,
   SHOP_TM_MOVES,
   SHOP_TM_MOVES_2,
+  SHOP_TM_MOVES_3,
   VERB_EVOLVED_MOVES,
   EGG_MOVES_2,
   DUO_MOVES,

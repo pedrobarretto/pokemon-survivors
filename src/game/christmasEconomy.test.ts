@@ -95,6 +95,18 @@ describe('Natal’s Meta da comunidade', () => {
     expect(goalGifts(save, { presents: LAST, day: addDays(CHRISTMAS.from, -1) })).toEqual([])
   })
 
+  it('knows a gift by its stage, never by its count: whoever opened the first two only gets the later ones', () => {
+    const opened = withPresents(0, { gifts: [goalGiftId(0), goalGiftId(1)] })
+    const ids = (presents: number, day: string) => goalGifts(opened, { presents, day }).map((g) => g.id)
+    expect(presentStanding(stages[2]! - 1).stage).toBe(2)
+    expect(ids(stages[2]! - 1, OPEN)).toEqual([])
+    expect(ids(stages[2]!, OPEN)).toEqual([goalGiftId(2)])
+    expect(ids(stages[3]!, OPEN)).toEqual([goalGiftId(2), goalGiftId(3)])
+    // Past the last stage before its day, its gift still waits.
+    expect(ids(LAST + 1, BEFORE_FINAL)).toEqual([goalGiftId(2), goalGiftId(3)])
+    expect(ids(LAST + 1, finalFrom)).toEqual([goalGiftId(2), goalGiftId(3), goalGiftId(4)])
+  })
+
   it('is vouched for only as far as the API’s own sum and day go', () => {
     const edited = withPresents(0, { gifts: [goalGiftId(1), goalGiftId(4)], style: { ...EMPTY_SAVE.style, owned: { ...EMPTY_SAVE.style.owned, frame: [...EMPTY_SAVE.style.owned.frame, 'christmas'] } } })
     // No sum behind it: the frame goes, as any gift-only style a save gave itself.

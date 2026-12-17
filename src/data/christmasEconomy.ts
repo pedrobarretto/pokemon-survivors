@@ -21,14 +21,8 @@ import { CHRISTMAS } from './christmas'
  */
 export const XMAS_ECONOMY = {
   goal: {
-    /**
-     * The presents that reach each of the five stages, summed over every
-     * account. Sized from the Noite das Bruxas (about 3.5M candies a day,
-     * 222 a run) and the 184 presents a 15-minute Christmas run brings: about
-     * 2.9M a day at that pace, so the stages fall on days 1, 2, 4, 6 and 9,
-     * and at 60% of it the last still falls by the 26th.
-     */
-    stages: [1_500_000, 5_000_000, 10_000_000, 16_000_000, 24_000_000],
+    /** The presents that reach each of the five stages, ascending, summed over every account (each up to `cap`). */
+    stages: [1_500_000, 5_000_000, 10_000_000, 12_000_000, 14_000_000],
     /** The most presents one account counts for: about ten full runs a day, every day (a sack far past it is a script's). */
     cap: 30_000,
     /** The last stage's gift is never out before this day, even with the goal reached earlier (the API's clock says it). */

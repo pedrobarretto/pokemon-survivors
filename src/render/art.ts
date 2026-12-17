@@ -34,6 +34,7 @@ import { SIGNATURE_ICONS } from './signatureArt'
 import { TM_ICONS } from './tmArt'
 import { SHOP_TM_ICONS } from './shopTmFx'
 import { SHOP_TM_ICONS_2 } from './shopTmFx2'
+import { SHOP_TM_ICONS_3 } from './shopTmFx3'
 import { VERB_EVOLVED_ICONS } from './verbEvolvedArt'
 import { cursedIcon, DUO_ICONS } from './duoArt'
 import type { CurseId } from '../data/curses'
@@ -746,6 +747,7 @@ const MOVE_ICON_ART: Record<MoveId, () => PixelSprite> = {
   ...TM_ICONS,
   ...SHOP_TM_ICONS,
   ...SHOP_TM_ICONS_2,
+  ...SHOP_TM_ICONS_3,
   ...VERB_EVOLVED_ICONS,
   ...LEGENDARY_ICONS,
   ...LEGENDARY_ICONS_2,
