@@ -163,7 +163,7 @@ import { clearSpot, featureAt, featuresNear, footOf, inSolid, runArchetype, setA
 import { TERRAIN, type SolidKind } from './data/terrain'
 import type { LandmarkId } from './data/landmarks'
 import { dexCounts, dexNews, dexStatus, mergeDex, recordRun, type Pokedex } from './game/dex'
-import { dexSee } from './ui/pokedexDev'
+import { dexCatch, dexSee } from './ui/pokedexDev'
 import type { DexRegion } from './data/nationalDex'
 import { runEarnings, wonRun, type ConvertedEggs, type Save } from './game/meta'
 import { equipStyle } from './game/style'
@@ -6644,6 +6644,12 @@ if (import.meta.env.DEV) {
       dex: () => loadSave().dex,
       dexSee: (region?: DexRegion | 'all', missing?: number) => {
         const out = dexSee(region, missing)
+        if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Catches species until the Pokédex holds `n` (`ps.dexCatch('25%')`: exactly that milestone), its milestones' gifts waiting in the lobby's box. */
+      dexCatch: (n?: Parameters<typeof dexCatch>[0]) => {
+        const out = dexCatch(n)
         if (screen?.el.classList.contains('title-home')) showTitle()
         return out
       },
