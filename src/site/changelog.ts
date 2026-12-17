@@ -454,6 +454,32 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: { pt: 'Prêmios por capturar na Pokédex', en: 'Rewards for catching in the Pokédex', es: 'Premios por capturar en la Pokédex', fr: 'Récompenses de capture du Pokédex', zh: '圖鑑捕捉獎勵' },
+        notes: [
+          {
+            pt: 'Um pedido de vocês: cada marco de captura da Pokédex Nacional dá um Presente Misterioso. Com 10%, 3 Lures; com 25%, ₽10.000; com 50%, 3 Quick Incubators; com 75%, ₽50.000; com 100%, o título Mestre da Pokédex.',
+            en: 'You asked for it: each catch milestone of the National Dex gives a Mystery Gift. At 10%, 3 Lures; at 25%, ₽10,000; at 50%, 3 Quick Incubators; at 75%, ₽50,000; at 100%, the Pokédex Master title.',
+            es: 'Ustedes lo pidieron: cada meta de captura de la Pokédex Nacional da un Regalo Misterioso. Con el 10%, 3 Lures; con el 25%, ₽10.000; con el 50%, 3 Quick Incubators; con el 75%, ₽50.000; con el 100%, el título Maestro(a) de la Pokédex.',
+            fr: 'Vous l’avez demandé : chaque palier de capture du Pokédex National offre un Cadeau Mystère. À 10 %, 3 Lures ; à 25 %, ₽10 000 ; à 50 %, 3 Quick Incubators ; à 75 %, ₽50 000 ; à 100 %, le titre Maître du Pokédex.',
+            zh: '應大家的要求：全國圖鑑的每個捕捉里程碑都會送出一份神秘禮物。10% 是 3 個 Lure；25% 是 ₽10,000；50% 是 3 個 Quick Incubator；75% 是 ₽50,000；100% 是稱號「圖鑑大師」。',
+          },
+          {
+            pt: 'Se você já passou de algum marco, o presente dele já está esperando no lobby. Cada um vem uma vez só, mesmo que a Pokédex cresça depois.',
+            en: 'If you’re already past a milestone, its gift is waiting in the lobby. Each one comes only once, even if the Pokédex grows later.',
+            es: 'Si ya pasaste alguna meta, su regalo te espera en el lobby. Cada uno llega una sola vez, aunque la Pokédex crezca después.',
+            fr: 'Si tu as déjà dépassé un palier, son cadeau t’attend dans le lobby. Chacun n’arrive qu’une fois, même si le Pokédex s’agrandit plus tard.',
+            zh: '如果你已經超過某個里程碑，它的禮物就在大廳等你。每份禮物只會送一次，即使圖鑑之後變大也一樣。',
+          },
+          {
+            pt: 'A Pokédex mostra quanto falta para o próximo marco e o que ele dá. Os Pokémon exclusivos de eventos contam se você tiver, mas não são necessários para os 100%.',
+            en: 'The Pokédex shows how far the next milestone is and what it gives. Event-only Pokémon count if you have them, but you don’t need them for 100%.',
+            es: 'La Pokédex muestra cuánto falta para la próxima meta y qué da. Los Pokémon exclusivos de eventos cuentan si los tienes, pero no hacen falta para el 100%.',
+            fr: 'Le Pokédex indique où en est le prochain palier et ce qu’il offre. Les Pokémon exclusifs aux événements comptent si tu les as, mais ils ne sont pas nécessaires pour les 100 %.',
+            zh: '圖鑑會顯示距離下一個里程碑還差多少，以及獎勵內容。活動限定的寶可夢如果你有也算，但達成 100% 不需要牠們。',
+          },
+        ],
+      },
     ],
   },
   {
