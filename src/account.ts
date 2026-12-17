@@ -269,7 +269,7 @@ export const sessionToken = async () => {
 
 /* ---------------- Sync ---------------- */
 
-/** The API's answer to a push of `sent`: what the account stores now (`answeredSave`: the Dojo's builds kept from an API too old to store them). */
+/** The API's answer to a push of `sent`: what the account stores now (`answeredSave`: the Dojo's builds and the combo album kept from an API too old to store them). */
 const parsePushed = (body: unknown, sent: Save) =>
   isRecord(body) && typeof body.revision === 'number' && isRecord(body.save)
     ? { save: answeredSave(body.save, parseSaveData(body.save), sent), revision: body.revision, merged: body.merged === true }

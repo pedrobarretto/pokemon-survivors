@@ -163,7 +163,7 @@ import { clearSpot, featureAt, featuresNear, footOf, inSolid, runArchetype, setA
 import { TERRAIN, type SolidKind } from './data/terrain'
 import type { LandmarkId } from './data/landmarks'
 import { dexCounts, dexNews, dexStatus, mergeDex, recordRun, type Pokedex } from './game/dex'
-import { dexSee } from './ui/pokedexDev'
+import { dexCatch, dexSee } from './ui/pokedexDev'
 import type { DexRegion } from './data/nationalDex'
 import { runEarnings, wonRun, type ConvertedEggs, type Save } from './game/meta'
 import { equipStyle } from './game/style'
@@ -262,6 +262,9 @@ import { devPresentGoal, startPresentGoal } from './presentGoal'
 import { natalScreen } from './ui/natal'
 import { natalVideoPlaying } from './ui/natalVideo'
 import { pokedexScreen } from './ui/pokedex'
+import { comboAlbum } from './ui/comboAlbum'
+import { stageCombos } from './ui/comboAlbumDev'
+import { addCombo, comboCount, type ComboPair } from './game/combos'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
 import { confirmDialog, flashScreen, levelUp, onScreenFlash, pauseMenu, results, textBox, type Screen } from './ui/screens'
@@ -967,6 +970,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
         }),
       discord: (focus) => discordScreen(ui, input, () => showTitle({ focus })),
       pokedex: (focus) => pokedexScreen(ui, input, () => showTitle({ focus }), showPcBox),
+      combos: (focus) => comboAlbum(ui, input, () => showTitle({ focus })),
       // Over the Kecleon plaza; closing it leaves `?loja` behind too.
       mart: openShop,
       // The camera leans to the plaza's fountain while the sheet is open.
@@ -2901,6 +2905,20 @@ const showTeraBanner = (content: HTMLElement, ms: number) => {
   dressBanner(content)
 }
 
+/**
+ * A fusion goes into the combo album (`game/combos.ts`) the moment it happens, so a run that's never finished
+ * keeps it. Not from the Dojo, where a duo is picked off a shelf. The album's count when that duo is new to it, else null.
+ */
+const bankCombo = (g: Game, to: ComboPair[number], from: ComboPair) => {
+  if (g.training) return null
+  const before = loadSave().combos
+  const combos = addCombo(before, to, from)
+  if (combos === before) return null
+  updateSave((s) => ({ ...s, combos: addCombo(s.combos, to, from) }))
+  const count = comboCount(combos)
+  return count.made > comboCount(before).made ? count : null
+}
+
 /** The sounds and toasts of a simulation event, read off the game as shown (`shownGame`: this player's cries, form, special and Mega in co-op). */
 const handleEvent = (r: Run, e: GameEvent) => {
   const g = shownGame(r)
@@ -3126,13 +3144,21 @@ const handleEvent = (r: Run, e: GameEvent) => {
       playSfx('evolve')
       playCry(playerCry(g), 0.3)
       return aside(rich(t().toast.moveEvolved(MOVES[e.from].name, MOVES[e.to].name), { class: 'toast-evo' }), 3500)
-    case 'duoFused':
+    case 'duoFused': {
       playSfx('duoFuse')
       playCry(playerCry(g), 0.3)
+      const fresh = bankCombo(g, e.to, e.from)
       return aside(
-        h('span', { class: 'item-toast toast-duo' }, h('img', { src: moveIcon(e.to), alt: '' }), rich(t().duo.fused(MOVES[e.from[0]].name, MOVES[e.from[1]].name, MOVES[e.to].name))),
+        h(
+          'span',
+          { class: 'item-toast toast-duo' },
+          h('img', { src: moveIcon(e.to), alt: '' }),
+          rich(t().duo.fused(MOVES[e.from[0]].name, MOVES[e.from[1]].name, MOVES[e.to].name)),
+          fresh && h('span', { class: 'tag tag-duo' }, t().comboAlbum.fresh(fresh.made, fresh.total)),
+        ),
         3800,
       )
+    }
     case 'curse': {
       // The chest's choice has its own screen; Life Orb and Flame Orb bite quietly (the purple number says it).
       if (e.moment === 'found' || e.moment === 'recoil') return
@@ -6621,6 +6647,19 @@ if (import.meta.env.DEV) {
       dexSee: (region?: DexRegion | 'all', missing?: number) => {
         const out = dexSee(region, missing)
         if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Catches species until the Pokédex holds `n` (`ps.dexCatch('25%')`: exactly that milestone), its milestones' gifts waiting in the lobby's box. */
+      dexCatch: (n?: Parameters<typeof dexCatch>[0]) => {
+        const out = dexCatch(n)
+        if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Opens the combo album; with a number, its first `n` pages filled first (`ps.combos(5, 12)`: 12 pairs each; 0 empties it), as saved. */
+      combos: (n?: number, pairs?: number) => {
+        endRun()
+        const out = n === undefined ? loadSave().combos : stageCombos(n, pairs)
+        setScreen(comboAlbum(ui, input, () => showTitle()))
         return out
       },
       /** Plays an error report's `replay` (the JSON string from PostHog) again: a simulation error throws here at the same tick. */

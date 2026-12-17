@@ -153,6 +153,8 @@ export const reasonLine = (gift: Gift) => {
       return t().seasonUnlocks.way[r.way]
     case 'dex':
       return t().gifts.dex(r.region === 'national' ? null : t().dex.regions[r.region])
+    case 'dexCaught':
+      return t().dexMilestones.reason(r.percent)
     case 'rocket':
       return t().rocket.gifts.reason
     case 'chalet':
