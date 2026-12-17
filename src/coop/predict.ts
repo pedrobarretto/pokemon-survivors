@@ -243,6 +243,9 @@ const carriedFrom = (g: Game, p: Player, out: Carried[]) => {
   }
 }
 
+/** Whether the ghost (its world's acting player) stands where a carry stops, as `game.ts` asks it for the special. */
+const ghostHeld = (world: Game) => holdsCarry(world, world.player)
+
 /**
  * One tick of the ghost, in the step's order: the hitstop (counted down,
  * never held in co-op), the walk and its turn, the special, the lunges and
@@ -257,7 +260,7 @@ const stepGhost = (world: Game, ghost: Player, carried: Carried[], code: number,
     ghost.facing = { x: move.x / len, y: move.y / len }
     ghost.dir = dir8(move.x, move.y)
   }
-  predictSpecial(world, pressed, TICK)
+  predictSpecial(world, pressed, TICK, ghostHeld)
   let k = 0
   for (const c of carried) {
     c.age += TICK
