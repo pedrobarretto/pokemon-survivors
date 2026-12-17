@@ -31,6 +31,7 @@ import { mergeHideout } from './hideoutPass'
 import { mergeGuideSeen } from './arenaGuideSeen'
 import { mergeRealmForms } from './realmForms'
 import { mergePromosSeen } from './promoSeen'
+import { combosBehind, mergeCombos } from './combos'
 import { buildsBehind, legacyBuilds, mergeBuildSets, withBuildSets } from './builds'
 
 /**
@@ -105,6 +106,7 @@ const worth = (s: Save) => s.wallet + totalSpent(s.ranks) + shopInvested(s.shop.
  * - The Poké Realm's forms: per line, `incoming`'s pick over `base`'s (`mergeRealmForms`).
  * - The Dojo's builds: per family, every build neither side deleted, the later save of each, one of two that plan the
  *   same, and `incoming`'s pick (`mergeBuildSets`); `builds` is the picked ones again.
+ * - The combo album: a union, of the duos and of each one's pairs (`mergeCombos`).
  */
 export const mergeSaves = (base: Save, incoming: Save): Save => {
   const ranks: Ranks = Object.fromEntries(UPGRADE_IDS.map((id) => [id, Math.max(base.ranks[id], incoming.ranks[id])])) as Record<UpgradeId, number>
@@ -162,6 +164,7 @@ export const mergeSaves = (base: Save, incoming: Save): Save => {
     promos: mergePromosSeen(base.promos, incoming.promos),
     arenaGuide: mergeGuideSeen(base.arenaGuide, incoming.arenaGuide),
     realmForms: mergeRealmForms(base.realmForms, incoming.realmForms),
+    combos: mergeCombos(base.combos, incoming.combos),
   }
 }
 
@@ -209,7 +212,7 @@ const clearsBehind = (have: Clears, need: Clears) => {
  * The collection a save only ever adds to: families hatched, the Pokédex,
  * medals, shiny starters, clears, the Mystery Gifts applied and what they
  * brought (titles, ribbons, companions), styles, TMs and evolution items
- * owned, Temporada 1's finds, the Dojo's builds not deleted. Whether `save` lacks any of `stored`'s.
+ * owned, Temporada 1's finds, the Dojo's builds not deleted, the combo album. Whether `save` lacks any of `stored`'s.
  */
 const collectionBehind = (save: Save, stored: Save) =>
   missingKey(save.hatched, stored.hatched) ||
@@ -226,7 +229,8 @@ const collectionBehind = (save: Save, stored: Save) =>
   missing(save.evo, stored.evo) ||
   missing(save.finds, stored.finds) ||
   missing(save.shinyFinds, stored.shinyFinds) ||
-  buildsBehind(save.buildSets, stored.buildSets)
+  buildsBehind(save.buildSets, stored.buildSets) ||
+  combosBehind(save.combos, stored.combos)
 
 /**
  * A save behind `stored` on what only ever goes up: its lifetime runs, a
@@ -324,6 +328,9 @@ export const takesRevision = (unchanged: boolean, written: boolean, merged: bool
  * answers without `buildSets`, which its parse dropped, and parsing that back
  * leaves only each family's picked build: then the builds the device sent
  * (`sent`) merge back in, names and deletions included, until the API that keeps them is up.
+ * One from before the combo album (WAV-37) answers without `combos`: the album sent stays too.
  */
-export const answeredSave = (raw: Record<string, unknown>, answered: Save, sent: Save): Save =>
-  'buildSets' in raw ? answered : withBuildSets(answered, mergeBuildSets(sent.buildSets, answered.buildSets))
+export const answeredSave = (raw: Record<string, unknown>, answered: Save, sent: Save): Save => {
+  const kept = 'buildSets' in raw ? answered : withBuildSets(answered, mergeBuildSets(sent.buildSets, answered.buildSets))
+  return 'combos' in raw ? kept : { ...kept, combos: mergeCombos(sent.combos, kept.combos) }
+}

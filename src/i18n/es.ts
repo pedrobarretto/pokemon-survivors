@@ -4,6 +4,7 @@ import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
+import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1180,6 +1181,7 @@ export const es: Messages = {
   itemDrop: ITEM_DROP_WORDS.es,
   moveDeleter: MOVE_DELETER_WORDS.es,
   duoPair: DUO_PAIR_WORDS.es,
+  comboAlbum: COMBO_ALBUM_WORDS.es,
   support: SUPPORT_WORDS.es,
   welcome: WELCOME_WORDS.es,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */

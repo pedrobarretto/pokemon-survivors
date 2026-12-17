@@ -11927,15 +11927,19 @@ a.btn.dex-site {
     flex-wrap: nowrap;
     gap: 6px;
   }
+  /* Four in a row: each as wide as its longest word asks, the icons left out. */
   .dex .buttons .btn {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 1 auto;
+    min-width: min-content;
     min-height: 44px;
-    padding: 4px 6px;
+    padding: 4px;
     font-size: 15px;
     line-height: 1.1;
     text-align: center;
     justify-content: center;
+  }
+  .dex .buttons .btn img {
+    display: none;
   }
   .dex .hint {
     display: none;
