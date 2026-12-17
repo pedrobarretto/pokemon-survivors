@@ -101,7 +101,8 @@ export const BRANCHES = {
   gardevoir: {
     line: 'ralts', stage: 2, name: 'Gardevoir', dex: 282, types: ['psychic', 'fairy'],
     bonus: { maxHp: 40, regen: 0.3, might: 0.2, area: 0.1 },
-    moves: ['iceShard', 'shockWave', 'solarBeam'],
+    // Hyper Voice: a Normal move for Mega Gardevoir's Pixilate to power up.
+    moves: ['iceShard', 'shockWave', 'solarBeam', 'hyperVoice'],
   },
   gallade: {
     line: 'ralts', stage: 2, name: 'Gallade', dex: 475, types: ['psychic', 'fighting'],

@@ -938,6 +938,8 @@ type PauseActions = {
   drop?: (index: number) => void
   /** Opens Settings over the menu at once (the Flashes hint's tap, `ui/flashHint.ts`); back lands on the menu. */
   settingsFirst?: boolean
+  /** Whether quitting now spends the Desafio do dia's official attempt (`quitSpendsAttempt`): quit then asks first (WAV-304). */
+  quitSpends?: () => boolean
 }
 
 export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: PauseActions): Screen => {
@@ -972,6 +974,15 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
     const m = t().team.menu
     openSub((back) => {
       const dialog = confirmDialog(root, input, g.versus ? t().versus.menu.confirm : m.confirm, (yes) => (dialog.dispose(), yes ? actions.quit() : back()), { yes: m.yes, no: m.no })
+      return dialog
+    }, focus)
+  }
+
+  /** The Desafio do dia's official attempt past its first minute: "Desistir da tentativa oficial?" first; no keeps the menu. */
+  const confirmQuitOfficial = (focus: number) => {
+    const m = t().challenge.quitOfficial
+    openSub((back) => {
+      const dialog = confirmDialog(root, input, m.title, (yes) => (dialog.dispose(), yes ? actions.quit() : back()), { yes: m.yes, no: m.no, note: m.note })
       return dialog
     }, focus)
   }
@@ -1036,7 +1047,7 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
       if (pressed === settingsButton) later(() => openSub(actions.settings, i))
       if (pressed === reportButton && report) later(() => openSub(report, i))
       // Quitting opens the partner select, which would take that same press as its pick and start the run again.
-      if (pressed === quit) later(coop ? () => confirmLeave(i) : actions.quit)
+      if (pressed === quit) later(coop ? () => confirmLeave(i) : actions.quitSpends?.() ? () => confirmQuitOfficial(i) : actions.quit)
       if (pressed === giveUp && surrenderGate(g, localPlayer(g)).state === 'ready') later(() => confirmSurrender(i))
     }, { initial: focus })
     el.replaceChildren(

@@ -451,27 +451,6 @@
   color: color-mix(in srgb, #a86010 var(--dk-lift, 100%), #fff);
 }
 
-/* Chips, note, stage and cards one under the other at any width: the stage sticks over the cards as they scroll, so the skin and its button stay in sight. */
-.boutique-body .gem-skins.natal .gem-catalog-main {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.boutique-body .gem-skins.natal .gem-try {
-  position: sticky;
-  top: -2px;
-  z-index: 2;
-  margin: 0 -2px;
-  padding: 2px 2px 6px;
-  background: var(--dk-surface-1, #fffdf5);
-  border-bottom: 3px solid #f8d868;
-}
-
-.gem-skins.natal .gem-item {
-  scroll-margin: calc(var(--try-h, 0px) + 10px) 0 10px;
-}
-
 /* A short sheet (a phone's): the card already says what the skin dresses. */
 @container shop (max-height: 600px) {
   .gem-skins.natal .gem-info > small:not(.gem-skin-lacks) {
@@ -483,18 +462,6 @@
 @media (max-height: 500px) {
   .gem-skins.natal .gem-natal-pitch {
     display: none;
-  }
-  .boutique-body .gem-skins.natal .gem-catalog-main {
-    gap: 4px;
-    margin-top: 2px;
-  }
-}
-
-/* A computer's sheet has the room: the stage at twice the size. */
-@container shop (min-width: 500px) and (min-height: 640px) {
-  .boutique-body .gem-skins.natal .gem-try .gem-stage-canvas {
-    width: 192px;
-    height: 176px;
   }
 }
 

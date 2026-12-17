@@ -65,7 +65,7 @@ export const REGIONAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
         upgrades: ['+3 de dano', '+15% de chance de envenenar', { fork: [{ name: 'Concha Explosiva', desc: 'Inimigos derrotados explodem; +3 de dano' }, { name: 'Rastro Tóxico', desc: 'Deixa chão venenoso; 0,2 s a menos de recarga' }] }, '+4 de dano', '0,2 s a menos de recarga', { fork: [{ name: 'Mira Caçadora', desc: '×1,5 em elites e chefes; +4 de dano' }, { name: 'Veneno Cruel', desc: '×1,35 em inimigos afligidos; +20% de área' }] }, '+6 de dano'],
       },
       obstruct: {
-        description: 'Cruza os braços: o próximo golpe (até metade da recarga) é bloqueado e respondido com um X que quebra a defesa de quem atinge.',
+        description: 'Cruza os braços: o próximo golpe (até 60% da recarga) é bloqueado e respondido com um X que quebra a defesa de quem atinge.',
         upgrades: ['+5 de dano', '+0,2 s de bloqueio', { fork: [{ name: 'X Explosivo', desc: 'Inimigos derrotados explodem; +6 de dano' }, { name: 'X Faiscante', desc: 'Faíscas no X; 0,5 s a menos de recarga' }] }, '+6 de dano', '0,4 s a menos de recarga', { fork: [{ name: 'Bloqueio Caçador', desc: '×1,5 em elites e chefes; +25% de área' }, { name: 'Bloqueio Vital', desc: 'Parte do dano cura você; +6 de dano' }] }, '+8 de dano e +0,2 s de bloqueio'],
       },
       meteorAssault: {
@@ -148,7 +148,7 @@ export const REGIONAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
         upgrades: ['+3 damage', '+15% poison chance', { fork: [{ name: 'Bursting Shell', desc: 'Defeated foes explode; +3 damage' }, { name: 'Toxic Trail', desc: 'Leaves poisoned ground; 0.2 s less cooldown' }] }, '+4 damage', '0.2 s less cooldown', { fork: [{ name: 'Hunting Aim', desc: '×1.5 on elites and bosses; +4 damage' }, { name: 'Cruel Venom', desc: '×1.35 on afflicted foes; +20% area' }] }, '+6 damage'],
       },
       obstruct: {
-        description: 'Arms crossed: the next hit (up to half the cooldown) is blocked and answered with an X that breaks the Defense of all it strikes.',
+        description: 'Arms crossed: the next hit (up to 60% of the cooldown) is blocked and answered with an X that breaks the Defense of all it strikes.',
         upgrades: ['+5 damage', '+0.2 s block', { fork: [{ name: 'Bursting X', desc: 'Defeated foes explode; +6 damage' }, { name: 'Sparking X', desc: 'Sparks off the X; 0.5 s less cooldown' }] }, '+6 damage', '0.4 s less cooldown', { fork: [{ name: 'Hunting Block', desc: '×1.5 on elites and bosses; +25% area' }, { name: 'Vital Block', desc: 'Part of the damage heals you; +6 damage' }] }, '+8 damage and +0.2 s block'],
       },
       meteorAssault: {
@@ -231,7 +231,7 @@ export const REGIONAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
         upgrades: ['+3 de daño', '+15% de probabilidad de envenenar', { fork: [{ name: 'Concha Explosiva', desc: 'Los enemigos derrotados explotan; +3 de daño' }, { name: 'Rastro Tóxico', desc: 'Deja suelo venenoso; 0,2 s menos de recarga' }] }, '+4 de daño', '0,2 s menos de recarga', { fork: [{ name: 'Puntería Cazadora', desc: '×1,5 contra élites y jefes; +4 de daño' }, { name: 'Veneno Cruel', desc: '×1,35 contra enemigos afectados; +20% de área' }] }, '+6 de daño'],
       },
       obstruct: {
-        description: 'Cruza los brazos: el siguiente golpe (hasta la mitad de la recarga) se bloquea y responde con una X que rompe la defensa de todo lo que toca.',
+        description: 'Cruza los brazos: el siguiente golpe (hasta el 60% de la recarga) se bloquea y responde con una X que rompe la defensa de todo lo que toca.',
         upgrades: ['+5 de daño', '+0,2 s de bloqueo', { fork: [{ name: 'X Explosiva', desc: 'Los enemigos derrotados explotan; +6 de daño' }, { name: 'X Chispeante', desc: 'Chispas en la X; 0,5 s menos de recarga' }] }, '+6 de daño', '0,4 s menos de recarga', { fork: [{ name: 'Bloqueo Cazador', desc: '×1,5 contra élites y jefes; +25% de área' }, { name: 'Bloqueo Vital', desc: 'Parte del daño te cura; +6 de daño' }] }, '+8 de daño y +0,2 s de bloqueo'],
       },
       meteorAssault: {
@@ -314,7 +314,7 @@ export const REGIONAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
         upgrades: ['+3 dégâts', '+15 % de chance d’empoisonner', { fork: [{ name: 'Coquille Explosive', desc: 'Les ennemis vaincus explosent ; +3 dégâts' }, { name: 'Traînée Toxique', desc: 'Laisse un sol empoisonné ; 0,2 s de recharge en moins' }] }, '+4 dégâts', '0,2 s de recharge en moins', { fork: [{ name: 'Visée Chasseuse', desc: '×1,5 sur les élites et les boss ; +4 dégâts' }, { name: 'Venin Cruel', desc: '×1,35 sur les ennemis affligés ; +20 % de zone' }] }, '+6 dégâts'],
       },
       obstruct: {
-        description: 'Bras croisés : le prochain coup (jusqu’à la moitié de la recharge) est bloqué, et la riposte est un X qui brise la Défense de tout ce qu’il touche.',
+        description: 'Bras croisés : le prochain coup (jusqu’à 60% de la recharge) est bloqué, et la riposte est un X qui brise la Défense de tout ce qu’il touche.',
         upgrades: ['+5 dégâts', '+0,2 s de blocage', { fork: [{ name: 'X Explosif', desc: 'Les ennemis vaincus explosent ; +6 dégâts' }, { name: 'X Étincelant', desc: 'Des étincelles jaillissent du X ; 0,5 s de recharge en moins' }] }, '+6 dégâts', '0,4 s de recharge en moins', { fork: [{ name: 'Blocage Chasseur', desc: '×1,5 sur les élites et les boss ; +25 % de zone' }, { name: 'Blocage Vital', desc: 'Une partie des dégâts vous soigne ; +6 dégâts' }] }, '+8 dégâts et +0,2 s de blocage'],
       },
       meteorAssault: {
@@ -397,7 +397,7 @@ export const REGIONAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
         upgrades: ['+3傷害', '中毒機率+15%', { fork: [{ name: '爆裂貝殼', desc: '被擊敗的敵人會爆炸；+3傷害' }, { name: '劇毒軌跡', desc: '留下有毒的地面；冷卻減少0.2秒' }] }, '+4傷害', '冷卻減少0.2秒', { fork: [{ name: '獵手瞄準', desc: '對精英與首領×1.5；+4傷害' }, { name: '殘酷之毒', desc: '對異常狀態的敵人×1.35；+20%範圍' }] }, '+6傷害'],
       },
       obstruct: {
-        description: '雙臂交叉：擋下下一次攻擊（最多為冷卻的一半），並以X字反擊，打破所有被擊中者的防禦。',
+        description: '雙臂交叉：擋下下一次攻擊（最多為冷卻的60%），並以X字反擊，打破所有被擊中者的防禦。',
         upgrades: ['+5傷害', '格擋+0.2秒', { fork: [{ name: '爆裂X字', desc: '被擊敗的敵人會爆炸；+6傷害' }, { name: '火花X字', desc: 'X字迸出火花；冷卻減少0.5秒' }] }, '+6傷害', '冷卻減少0.4秒', { fork: [{ name: '獵手格擋', desc: '對精英與首領×1.5；+25%範圍' }, { name: '生命格擋', desc: '部分傷害會治療你；+6傷害' }] }, '+8傷害，格擋+0.2秒'],
       },
       meteorAssault: {

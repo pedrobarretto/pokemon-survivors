@@ -162,6 +162,8 @@ export type Player = {
   stage: number
   moves: OwnedMove[]
   items: OwnedItem[]
+  /** Set while the held items' maxed bonus is on (`maxedBonus` in `leveling.ts`: a Lucky Egg on a maxed build); absent otherwise. */
+  maxedBuild?: true
   stats: PlayerStats
   radius: number
   animTime: number
@@ -414,9 +416,11 @@ export type Motion =
   /**
    * Flies along (vx, vy) for `out` more seconds, then homes back to the
    * player's current position at `speed` and vanishes on arrival. Its hit list
-   * clears at the turn, so it hits on both legs.
+   * clears at the turn, so it hits on both legs. With `chase`, the out leg
+   * steers onto that foe (a new nearest one once it faints) by `turn`, as
+   * `homing` does (Aqua Cutter).
    */
-  | { kind: 'return'; vx: number; vy: number; out: number; speed: number }
+  | { kind: 'return'; vx: number; vy: number; out: number; speed: number; chase?: Enemy | null; turn?: number }
   /** Seeded random walk at `speed`, turning up to `turn` rad/s, steered back when farther than `leash` px from the player. */
   | { kind: 'wander'; heading: number; speed: number; turn: number; leash: number }
   /** Rolls the player along their facing at `speed` px/s on top of their walk (the stick steers), the hitbox on their body (Rollout). */
@@ -577,6 +581,8 @@ export type TmVisual =
   | 'payDay' | 'thief' | 'protect' | 'hyperBeam' | 'hyperCharge'
   /** Their second batch (`shopTmMoves2.ts`), drawn by `render/shopTmFx2.ts`: the called skies' markers and what falls from them, the swords, the fist, the wave, the flight and its landing. */
   | 'rainDance' | 'rainDrop' | 'sunnyDay' | 'sunBeam' | 'sandstorm' | 'sandRock' | 'snow' | 'hailStone' | 'swordsDance' | 'drainPunch' | 'thunderWave' | 'flyLift' | 'flySlam'
+  /** Their third batch (`shopTmMoves3.ts`), drawn by `render/shopTmFx3.ts`: the shadow ball, the energy ball and its burst, the smog cloud. */
+  | 'shadowBall' | 'energyBall' | 'energyBurst' | 'clearSmog'
 /** Duo moves (`duoMoves.ts`), drawn by `render/duoFx.ts`. */
 export type DuoVisual =
   | 'pledgePillar' | 'seaOfFire' | 'swamp' | 'comet' | 'cometScorch' | 'ionPuddle' | 'freezeDry' | 'nightmare' | 'nightmareSkull'
@@ -876,7 +882,10 @@ export type GameEvent =
   | { kind: 'curse'; id: CurseId; moment: 'found' | 'taken' | 'left' | 'recoil' }
   /** The run is over: what landed the last hit (the foe's species, none for a hazard, and the kind of hit), for analytics. */
   | { kind: 'gameover'; foe: EnemyId | null; hit: HitKind }
-  | { kind: 'consumable'; item: ConsumableId }
+  /** A consumable picked up; `maxed` when the build was maxed and it gave its bonus too (an Exp. Share's X Attack). */
+  | { kind: 'consumable'; item: ConsumableId; maxed?: true }
+  /** The build got maxed with these held items' maxed bonus (`ItemDef.maxed`, the Lucky Egg's damage) now on. */
+  | { kind: 'maxedBuild'; items: ItemId[] }
   | { kind: 'propBreak' }
   /** A haunted run's candy (a treat, not an Exp. Candy) picked up (`game/halloween.ts`). */
   | { kind: 'treat' }

@@ -173,7 +173,7 @@ const pt: PathWords = {
   },
   moves: {
     coreEnforcer: {
-      description: 'O núcleo do Zygarde risca um Z de luz verde sobre a maior multidão, traço por traço. Quem é cruzado fica preso: lento por um tempo.',
+      description: 'O núcleo do Zygarde risca um Z de luz verde sobre a maior multidão, traço por traço. Quem é cruzado fica preso: lento por um tempo. Mega Zygarde o lança como Nihil Light: um raio de luz até a multidão que atravessa tudo, até as proteções.',
       upgrades: lines('+10 de dano', '+15% de área', [{ name: 'Ordem dupla', desc: '+1 Z; −4 de dano' }, { name: 'Sentença', desc: 'Quem cai explode; +12 de dano' }], 'Recarga 0.5s mais rápida e +10 de dano'),
     },
     sunsteelStrike: {
@@ -388,7 +388,7 @@ const en: PathWords = {
   },
   moves: {
     coreEnforcer: {
-      description: 'Zygarde’s core draws a Z of green light over the biggest crowd, stroke by stroke. Whatever it crosses is held down: slowed for a while.',
+      description: 'Zygarde’s core draws a Z of green light over the biggest crowd, stroke by stroke. Whatever it crosses is held down: slowed for a while. Mega Zygarde casts it as Nihil Light: a beam of light at the crowd that goes through everything, wards included.',
       upgrades: lines('+10 damage', '+15% area', [{ name: 'Double order', desc: '+1 Z; −4 damage' }, { name: 'Sentence', desc: 'Foes that fall explode; +12 damage' }], '0.5s faster cooldown and +10 damage'),
     },
     sunsteelStrike: {
@@ -603,7 +603,7 @@ const es: PathWords = {
   },
   moves: {
     coreEnforcer: {
-      description: 'El núcleo de Zygarde traza una Z de luz verde sobre la multitud más grande, trazo a trazo. Lo que cruza queda retenido: lento por un rato.',
+      description: 'El núcleo de Zygarde traza una Z de luz verde sobre la multitud más grande, trazo a trazo. Lo que cruza queda retenido: lento por un rato. Mega Zygarde lo lanza como Nihil Light: un rayo de luz hacia la multitud que lo atraviesa todo, incluso las protecciones.',
       upgrades: lines('+10 de daño', '+15% de área', [{ name: 'Orden doble', desc: '+1 Z; −4 de daño' }, { name: 'Sentencia', desc: 'Los que caen explotan; +12 de daño' }], 'Recarga 0.5s más rápida y +10 de daño'),
     },
     sunsteelStrike: {
@@ -818,7 +818,7 @@ const fr: PathWords = {
   },
   moves: {
     coreEnforcer: {
-      description: 'Le noyau de Zygarde trace un Z de lumière verte sur la plus grande foule, trait par trait. Ce qu’il traverse est retenu : ralenti un moment.',
+      description: 'Le noyau de Zygarde trace un Z de lumière verte sur la plus grande foule, trait par trait. Ce qu’il traverse est retenu : ralenti un moment. Mega Zygarde le lance en Nihil Light : un rayon de lumière vers la foule qui traverse tout, protections comprises.',
       upgrades: lines('+10 dégâts', '+15 % de zone', [{ name: 'Ordre double', desc: '+1 Z ; −4 dégâts' }, { name: 'Sentence', desc: 'Les ennemis vaincus explosent ; +12 dégâts' }], 'Recharge 0.5s plus rapide et +10 dégâts'),
     },
     sunsteelStrike: {
@@ -1033,7 +1033,7 @@ const zh: PathWords = {
   },
   moves: {
     coreEnforcer: {
-      description: 'Zygarde 的核心在最大的敵群上，一筆一筆畫出綠光的 Z。被劃過的敵人會被壓制：一段時間內變慢。',
+      description: 'Zygarde 的核心在最大的敵群上，一筆一筆畫出綠光的 Z。被劃過的敵人會被壓制：一段時間內變慢。Mega Zygarde會改用 Nihil Light：射向敵群的光束，貫穿一切，連防護也擋不住。',
       upgrades: lines('傷害 +10', '範圍 +15%', [{ name: '雙重秩序', desc: 'Z +1；傷害 −4' }, { name: '審判', desc: '倒下的敵人會爆炸；傷害 +12' }], '冷卻快 0.5 秒，傷害 +10'),
     },
     sunsteelStrike: {

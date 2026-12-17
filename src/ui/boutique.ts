@@ -58,7 +58,7 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
   // While Natal's collection is featured, an upright phone's sheet takes the plaza's room (style.css).
   const el = h('div', { class: `shop-layer boutique-layer${xmasFeatured(brasiliaDay(today())) ? ' xmas' : ''}` })
   root.append(el)
-  const talk = dialogue(root, input, { speaker: tailorSpeaker(), lines: [{ text: gemsSignedIn() ? m.browse : m.guest, emotion: 'Happy' }], onDone: () => {}, className: 'shop-talk', passive: true })
+  const talk = dialogue(root, input, { speaker: tailorSpeaker(), lines: [{ text: gemsSignedIn() ? m.browse : m.guest, emotion: 'Happy' }], onDone: () => {}, className: 'shop-talk boutique-talk', passive: true })
 
   const form = PLAYABLE[loadSave().partner].line[0]
   const partner: Wearer = { dex: form.dex, name: form.name }
@@ -88,6 +88,8 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
   const skins = () => (pages.skins ??= skinsTab(ctx, isSkinId(opts.item) ? opts.item : null))
   const page = (id: BoutiqueTab): GemTab => (id === 'skins' ? skins() : (pages[id] ??= id === 'shop' ? shopTab(ctx, opts.checkout, isSkinId(opts.item) ? null : opts.item) : lockerTab(ctx)))
   const busy = () => BOUTIQUE_TABS.some((id) => pages[id]?.busy() === true)
+  /** Where each page was scrolled when it was left, so coming back finds it there (the Skins page's chosen card included). */
+  const scrolls: Partial<Record<BoutiqueTab, number>> = {}
 
   const icons = { shop: gemIconUrl(), skins: slotIconUrl('skin'), locker: slotIconUrl('head') } as const satisfies Record<BoutiqueTab, string>
   const tabs = BOUTIQUE_TABS.map((id) =>
@@ -105,8 +107,8 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
     h(
       'section',
       { class: 'shop-sheet box boutique-sheet', 'aria-label': m.title },
-      h('header', { class: 'shop-head' }, back, h('h2', { class: 'shop-title' }, m.title), ...(chip ? [chip] : [])),
-      h('nav', { class: 'shop-tabs', role: 'tablist' }, ...tabs),
+      // The tabs sit in the head: on their own row in a narrow sheet, between the title and the gems in a wide one.
+      h('header', { class: 'shop-head' }, back, h('h2', { class: 'shop-title' }, m.title), h('nav', { class: 'shop-tabs', role: 'tablist' }, ...tabs), ...(chip ? [chip] : [])),
       body,
       h('footer', { class: 'shop-foot' }, hint(m.hintKeys, m.hintTouch)),
     ),
@@ -120,14 +122,16 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
     })
     const shown = page(tab)
     if (body.firstChild !== shown.el || body.childNodes.length !== 1) body.replaceChildren(shown.el)
+    // Back where it was before the page repaints, which keeps the scroll it finds (and may bring a chosen card into view from there).
+    body.scrollTop = scrolls[tab] ?? 0
     shown.enter()
   }
 
   function switchTab(id: BoutiqueTab) {
     if (id === tab || closed) return
     playSfx('move')
+    scrolls[tab] = body.scrollTop
     tab = id
-    body.scrollTop = 0
     paint()
   }
 
@@ -135,6 +139,8 @@ export const openBoutique = (root: HTMLElement, input: Input, opts: BoutiqueOpts
   function goSkins(id: SkinId | null) {
     if (closed || busy()) return
     skins().show(id)
+    // A new group starts at its top; a skin comes into view on its own.
+    if (id === null) scrolls.skins = 0
     switchTab('skins')
   }
 

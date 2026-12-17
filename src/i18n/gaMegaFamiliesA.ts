@@ -120,7 +120,7 @@ const pt = wordsOf(
       stormThrow: 'Agarra o inimigo à frente e o arremessa por cima do ombro em quem estiver atrás. Fere mais quem está preso nas pinças.',
       airCutter: 'Lâminas de ar em leque que cortam os primeiros inimigos que encontram.',
       drillRun: 'Gira e entra na terra, perfurando a horda até o inimigo mais próximo. Abre um buraco onde entra e outro onde sai.',
-      hyperVoice: 'Ondas de som que se espalham em volta, uma depois da outra. Crescem com a fúria do Drampa.',
+      hyperVoice: 'Ondas de som que se espalham em volta, uma depois da outra. Crescem com a área (no Drampa, com a fúria).',
     },
     megas: {
       kangaskhan: 'golpes +25%, defesa +1 e velocidade +4. Parental Bond: o filhote luta fora da bolsa, soca mais forte, mais vezes e em área. O especial vira Focus Blast.',
@@ -172,7 +172,7 @@ const en = wordsOf(
       stormThrow: 'Grabs the foe ahead and hurls it over its shoulder into whoever is behind. Hits clamped foes harder.',
       airCutter: 'Blades of air in a fan that cut through the first foes they meet.',
       drillRun: 'Spins into the ground and drills through the horde to the nearest foe. Opens a hole where it dives and another where it comes up.',
-      hyperVoice: 'Rings of sound that swell out around it, one after another. They grow with Drampa’s rage.',
+      hyperVoice: 'Rings of sound that swell out around it, one after another. They grow with area (on Drampa, with its rage).',
     },
     megas: {
       kangaskhan: 'moves +25%, defense +1 and speed +4. Parental Bond: the baby fights out of the pouch, punching harder, more often and in a ring. The special becomes Focus Blast.',
@@ -224,7 +224,7 @@ const es = wordsOf(
       stormThrow: 'Agarra al enemigo de enfrente y lo lanza por encima del hombro contra los de atrás. Hiere más a los atrapados por las pinzas.',
       airCutter: 'Hojas de aire en abanico que cortan a los primeros enemigos que encuentran.',
       drillRun: 'Gira y se mete en la tierra, perforando la horda hasta el enemigo más cercano. Abre un agujero donde entra y otro donde sale.',
-      hyperVoice: 'Ondas de sonido que se expanden a su alrededor, una tras otra. Crecen con la furia de Drampa.',
+      hyperVoice: 'Ondas de sonido que se expanden a su alrededor, una tras otra. Crecen con el área (en Drampa, con su furia).',
     },
     megas: {
       kangaskhan: 'movimientos +25%, defensa +1 y velocidad +4. Parental Bond: la cría pelea fuera de la bolsa, golpea más fuerte, más seguido y en área. El especial pasa a ser Focus Blast.',
@@ -276,7 +276,7 @@ const fr = wordsOf(
       stormThrow: 'Saisit l’ennemi devant lui et le projette par-dessus son épaule sur ceux de derrière. Blesse davantage les ennemis serrés par les pinces.',
       airCutter: 'Des lames d’air en éventail qui tranchent les premiers ennemis rencontrés.',
       drillRun: 'Tourne et s’enfonce dans le sol, perçant la horde jusqu’à l’ennemi le plus proche. Ouvre un trou là où il plonge et un autre là où il ressort.',
-      hyperVoice: 'Des ondes sonores qui s’étendent autour de lui, l’une après l’autre. Elles grandissent avec la rage de Drampa.',
+      hyperVoice: 'Des ondes sonores qui s’étendent autour de lui, l’une après l’autre. Elles grandissent avec la zone (chez Drampa, avec sa rage).',
     },
     megas: {
       kangaskhan: 'capacités +25 %, défense +1 et vitesse +4. Parental Bond : le petit se bat hors de la poche, frappe plus fort, plus souvent et en zone. L’attaque spéciale devient Focus Blast.',
@@ -328,7 +328,7 @@ const zh = wordsOf(
       stormThrow: '抓住前方的敵人，從肩膀上方摔向身後的敵人。對被大鉗子夾住的敵人更痛。',
       airCutter: '扇形射出空氣之刃，切開最先碰到的敵人。',
       drillRun: '旋轉鑽入地下，一路鑽穿怪群直到最近的敵人。在鑽入處和鑽出處各留下一個洞。',
-      hyperVoice: '聲波一圈接一圈向四周擴散。隨著老翁龍的怒火變大。',
+      hyperVoice: '聲波一圈接一圈向四周擴散。範圍越大聲波越大（老翁龍則隨怒火變大）。',
     },
     megas: {
       kangaskhan: '招式+25%、防禦+1、速度+4。親子愛：小寶寶離開育兒袋作戰，出拳更重、更頻繁，而且是範圍攻擊。必殺技變為 Focus Blast。',

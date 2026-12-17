@@ -44,3 +44,14 @@ export const inheritedDrain = (p: Pick<Player, 'moves'>, source: DamageSource) =
 /** The inherited heal a card shows for `id`: the share when it beats the move's own at that level and path, else 0. */
 export const shownInherited = (id: MoveId, level: number, path: number, share: number) =>
   share > healOf({ id, level, path }) ? share : 0
+
+/**
+ * The heal on hit a duo `to` made from the pair `from` of `moves` will have
+ * (WAV-302: the pair picker shows it per row): what `fuseMoves` gives its slot
+ * (`inheritedHeal` of the two) or the duo's own at Lv 1, the greater, as
+ * `damageEnemy` reads them. 0: it won't heal.
+ */
+export const fusedHeal = (moves: readonly Slot[], from: readonly [MoveId, MoveId], to: MoveId) => {
+  const pair = moves.filter((m) => m.id === from[0] || m.id === from[1])
+  return Math.max(inheritedHeal(pair), healOf({ id: to, level: 1, path: 0 }))
+}

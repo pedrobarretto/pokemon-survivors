@@ -78,11 +78,13 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): Skins
   let line: Group = item ? lineOf(item) : firstGroup()
   /** The chosen skin's card comes into view at the next paint. */
   let reveal = false
+  /** How far the line chips' row was scrolled: kept across repaints and tab switches (a row taken off the page forgets it). */
+  let chipsLeft = 0
   const offer = packOffer(ctx, () => status)
 
   // The stage dresses the wearer when the chosen skin covers it, else the skin's last stage.
   const stage = lookStage(() => dressedBy(ctx.wearer(), chosen), worn, () => chosen, '', () => shiny)
-  const el = h('div', { class: 'gem-shop gem-skins' })
+  const el = h('div', { class: 'gem-shop gem-skins gem-page' })
 
   const say = (text: string, bad = false) => {
     note = { text, bad }
@@ -214,7 +216,7 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): Skins
           playSfx('move')
           chosen = chosen === id ? null : id
           note = null
-          reveal = line === 'christmas' && chosen !== null
+          reveal = chosen !== null
           paint()
         },
       },
@@ -308,39 +310,35 @@ export const skinsTab = (ctx: GemTabsContext, item: SkinId | null = null): Skins
       )
     }
     const scroll = el.parentElement?.scrollTop ?? 0
-    const chips = el.querySelector('.gem-lines')?.scrollLeft ?? 0
-    const tryEl = h('div', { class: 'gem-try' }, stage.el, info(), note ? h('p', { class: `gem-note${note.bad ? ' bad' : ''}`, role: 'status' }, note.text) : null)
-    const filters = h('div', { class: 'gem-filters gem-lines' }, ...present(xmasIds.length > 0 ? natalChip() : null), ...shownLines().map(lineChip))
+    const tryEl = h('aside', { class: `gem-side gem-try${chosen || note ? ' picked' : ''}` }, stage.el, info(), note ? h('p', { class: `gem-note${note.bad ? ' bad' : ''}`, role: 'status' }, note.text) : null)
+    const filters = h('div', { class: 'gem-filters gem-lines', onscroll: () => (chipsLeft = filters.scrollLeft) }, ...present(xmasIds.length > 0 ? natalChip() : null), ...shownLines().map(lineChip))
     const guest = signedIn() ? null : signInCard(ctx)
+    /** What comes after the fitting room when the sheet stacks them (`.gem-after`, style.css). */
+    const after = (node: HTMLElement | null) => (node?.classList.add('gem-after'), node)
     el.classList.toggle('natal', natal)
+    // The fitting room beside the page on a wide sheet. On a narrow one it comes in over the cards, and stays over them as they scroll once a skin is chosen;
+    // the Christmas skins are many, so there it waits for a skin to be chosen, between the chips and the cards.
     el.replaceChildren(
-      ...present(
-        natal ? null : guest,
-        offers.length > 0 ? h('section', { class: 'gem-offers' }, h('span', { class: 'field-label' }, m.skinShop.offers), h('div', { class: 'gem-bundles' }, ...offers.map(bundleCard))) : null,
-        h(
-          'section',
-          { class: 'gem-catalog' },
+      tryEl,
+      h(
+        'div',
+        { class: 'gem-main' },
+        ...present(
+          natal ? null : guest,
+          offers.length > 0 ? h('section', { class: 'gem-offers' }, h('span', { class: 'field-label' }, m.skinShop.offers), h('div', { class: 'gem-bundles' }, ...offers.map(bundleCard))) : null,
           h('div', { class: 'gem-section-head' }, h('span', { class: 'field-label' }, natal ? xmasLookWords().skins.title : m.skinShop.lines), h('div', { class: 'shell-seg gem-currency', role: 'group' }, seg(false), seg(true))),
-          h(
-            'div',
-            { class: 'gem-catalog-main' },
-            // The Christmas skins are many: the stage comes in once one is chosen, between the chips and the cards, and stays over them.
-            ...(natal ? [filters, h('p', { class: 'gem-natal-note' }, h('b', {}, xmasUntil()), h('span', { class: 'gem-natal-pitch' }, ' ', m.skinShop.pitch)), ...(chosen || note ? [tryEl] : [])] : [tryEl]),
-            h(
-              'div',
-              { class: 'gem-browse' },
-              ...(natal ? present(xmasPacks({ day, status: () => status, signedIn, signIn: ctx.signIn, iconUrl, spend: confirm, say, buying: () => buying, short: offer.label })) : [filters]),
-              h('div', { class: 'gem-items gem-skin-grid' }, ...lineSkins.map(card)),
-              ...present(bundle ? h('div', { class: 'gem-bundles' }, bundleCard(bundle)) : null),
-              ...(natal ? [h('small', { class: 'gem-info-hint' }, m.skinShop.forms)] : []),
-            ),
-          ),
+          natal ? filters : null,
+          natal ? h('p', { class: 'gem-natal-note' }, h('b', {}, xmasUntil()), h('span', { class: 'gem-natal-pitch' }, ' ', m.skinShop.pitch)) : null,
+          after(natal ? xmasPacks({ day, status: () => status, signedIn, signIn: ctx.signIn, iconUrl, spend: confirm, say, buying: () => buying, short: offer.label }) : filters),
+          after(h('div', { class: 'gem-items gem-skin-grid' }, ...lineSkins.map(card))),
+          after(bundle ? h('div', { class: 'gem-bundles' }, bundleCard(bundle)) : null),
+          after(natal ? h('small', { class: 'gem-info-hint' }, m.skinShop.forms) : null),
+          after(natal ? guest : null),
         ),
-        natal ? guest : null,
       ),
     )
     if (el.parentElement) el.parentElement.scrollTop = scroll
-    filters.scrollLeft = chips
+    filters.scrollLeft = chipsLeft
     // The chosen card stays in view under the stage that just came in over it.
     if (reveal) {
       reveal = false
