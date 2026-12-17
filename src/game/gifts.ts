@@ -128,6 +128,8 @@ export type GiftReason =
   | { kind: 'season'; way: 'find' | 'research' | 'fishing' | 'safari' | 'dig' }
   /** A region's Pokédex complete, or every region's (`national`): made by the game too (`game/dexRegions.ts`). */
   | { kind: 'dex'; region: DexRegion | 'national' }
+  /** `percent` of the National Dex caught: made by the game too (`game/dexMilestones.ts`). */
+  | { kind: 'dexCaught'; percent: number }
   /** Every Ultra Wormhole's beast captured: Poipole (`game/ultraGifts.ts`), made by the game too. */
   | { kind: 'ultraBeasts' }
   /** The Era 1 Hall da Fama (`game/era1.ts`): the tier, and the board and place that earned it. Sent by the API from its own boards. */
@@ -263,6 +265,7 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'path' && isOneOf(v.path, PATH_IDS)) return { kind: 'path', path: v.path }
   if (v.kind === 'season' && (v.way === 'find' || v.way === 'research' || v.way === 'fishing' || v.way === 'safari' || v.way === 'dig')) return { kind: 'season', way: v.way }
   if (v.kind === 'dex' && (v.region === 'national' || isOneOf(v.region, DEX_REGIONS))) return { kind: 'dex', region: v.region }
+  if (v.kind === 'dexCaught') return { kind: 'dexCaught', percent: wholeNumber(v.percent, 100) }
   if (v.kind === 'rocket') return { kind: 'rocket' }
   if (v.kind === 'chalet') return { kind: 'chalet' }
   if (v.kind === 'bugContest') return { kind: 'bugContest', rank: wholeNumber(v.rank) }
