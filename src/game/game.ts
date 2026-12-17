@@ -19,7 +19,7 @@ import { abilityLuck, abilitySet, createAbilityState, grantAbility, updateAbilit
 import { BAG_ITEMS, type BagItem } from './bag'
 import { branchContext, evolutionOffers, playerForm } from './branch'
 import { createAlphaClock, updateAlphas } from './alphas'
-import { updateAttacks } from './attacks'
+import { holdsCarry, updateAttacks } from './attacks'
 import { updateBiomes } from './biomes'
 import { START_BIOME } from '../data/biomes'
 import { healPlayer, showDrain } from './combat'
@@ -547,6 +547,9 @@ export const walkPlayer = (g: Game, input: Vec, dt: number) => {
   return moving
 }
 
+/** Whether the acting player stands where a carry stops (`holdsCarry`): the special's dashes and chain jumps end there. */
+const heldHere = (g: Game) => holdsCarry(g, g.player)
+
 /** Walks the acting player with the stick `input`. */
 const updatePlayer = (g: Game, input: Vec, dt: number) => {
   const p = g.player
@@ -1036,7 +1039,7 @@ export const stepPlayer = (g: Game, input: StepInput, dt: number) => {
   updateMega(g, !asleep && input.mega === true, dt)
   updateTera(g, !asleep && input.tera === true, dt)
   if (updateAbility(g, dt)) recomputeStats(g)
-  updateSpecial(g, !asleep && input.special, dt)
+  updateSpecial(g, !asleep && input.special, dt, heldHere)
 }
 
 /** A player's moves: their kit's running state, signatures, shop TMs, legendary move, the casts and duo moves. */

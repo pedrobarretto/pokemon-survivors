@@ -117,7 +117,7 @@ describe('golden runs', () => {
   it('Charmander evolves and picks its Ability', () => {
     const { live, replayed, branch } = golden('charmander', 42, 240)
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@240s L13 S1 563k 6d6ccaaf', null])
+    expect([live, branch]).toEqual(['playing@240s L14 S1 558k 4883b4e3', null])
   }, SLOW)
 
   it('Honedge switches stances', () => {

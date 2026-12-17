@@ -150,11 +150,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: 'Lucky Egg 和 Exp. Share 在對局後段不再是累贅：所有招式和道具都滿級時，Lucky Egg 每級還會讓傷害+5%，Exp. Share 則讓傷害+50%，持續 20 秒。',
       },
       {
-        pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta.',
-        en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door.',
-        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta.',
-        fr: 'Les Pokémon sauvages ne restent plus coincés derrière l’entrée de la grotte (ni du cimetière, de la grotte cachée, du Souterrain ou du Repaire) : ils en font le tour et te rejoignent à la porte.',
-        zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
+        pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta. E as investidas e os ataques especiais que avançam param nos pontos do Natal, como o pinheiro de luzes e a troca do Delibird, em vez de passar direto.',
+        en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door. And lunges and special attacks that rush ahead stop at the Christmas spots, like the pine with its lights out and Delibird’s trade, instead of rushing past.',
+        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta. Y las embestidas y los ataques especiales que avanzan se detienen en los puntos de Navidad, como el pino de luces apagado y el trueque de Delibird, en vez de pasar de largo.',
+        fr: 'Les Pokémon sauvages ne restent plus coincés derrière l’entrée de la grotte (ni du cimetière, de la grotte cachée, du Souterrain ou du Repaire) : ils en font le tour et te rejoignent à la porte. Et les charges et les attaques spéciales qui foncent s’arrêtent aux points de Noël, comme le sapin éteint et l’échange de Delibird, au lieu de passer tout droit.',
+        zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。另外，突進招式和向前衝的特殊攻擊會停在聖誕地點（例如還沒點亮的聖誕松樹和 Delibird 的交換處），不再直接衝過去。',
       },
       {
         pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽. Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
@@ -200,6 +200,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Quien venía por detrás de la entrada de un lugar en el mapa (la colina de la cueva, el portón y la cerca del cementerio, la maleza de la gruta, las rocas del Subsuelo, la escotilla del Escondite) se atascaba contra ella y se volvía un blanco fácil mientras esperabas en la puerta. Ahora los Pokémon salvajes rodean la entrada por el lado más corto hasta verte. ¡Gracias a quien lo avisó en Discord, aunque el bug lo favorecía!',
             fr: 'Les ennemis qui arrivaient par derrière l’entrée d’un lieu sur la carte (la colline de la grotte, le portail et la clôture du cimetière, les fourrés de la grotte cachée, les rochers du Souterrain, la trappe du Repaire) restaient coincés contre elle et devenaient des cibles faciles pendant que tu attendais à la porte. Les Pokémon sauvages contournent maintenant l’entrée par le côté le plus court jusqu’à te voir. Merci à celui ou celle qui l’a signalé sur Discord, même si le bug jouait en sa faveur !',
             zh: '從地圖上某個地點入口後方過來的敵人（洞窟的小山、墓地的大門和圍欄、隱藏洞穴的樹叢、地下通道的岩石、秘密基地的艙門）會卡在入口上，在你於門口等待時變成活靶。現在野生寶可夢會從較短的一側繞過入口，直到看見你為止。感謝在 Discord 回報的玩家，即使這個錯誤對你有利！',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Investidas', en: 'Lunges', es: 'Embestidas', fr: 'Charges', zh: '突進' },
+        notes: [
+          {
+            pt: 'Golpes que carregam o Pokémon (Flame Charge, Aqua Step, Quick Attack…) passavam direto pelo pinheiro de luzes e pela troca do Delibird. Agora param no pinheiro enquanto ele está apagado, e no Delibird quando o saco tem os presentes da troca. O ataque especial que avança (Flare Blitz, Blast Burn e as investidas em cadeia, como Aerial Ace) também para nesses pontos e onde mais ficar parado enche algo: baús, a tenda do Move Tutor, a toca da Tera Raid, portas e portais.',
+            en: 'Moves that carry your Pokémon (Flame Charge, Aqua Step, Quick Attack…) rushed right past the Christmas pine and Delibird’s trade. Now they stop at the pine while its lights are out, and at Delibird when the sack has the presents for the trade. Special attacks that rush ahead (Flare Blitz, Blast Burn and chain dashes like Aerial Ace) also stop at those spots and wherever else standing fills something: chests, the Move Tutor’s tent, the Tera Raid den, doors and portals.',
+            es: 'Los movimientos que llevan a tu Pokémon (Flame Charge, Aqua Step, Quick Attack…) pasaban de largo por el pino de luces y el trueque de Delibird. Ahora se detienen en el pino mientras está apagado, y en Delibird cuando el saco tiene los regalos del trueque. El ataque especial que avanza (Flare Blitz, Blast Burn y las embestidas en cadena, como Aerial Ace) también se detiene en esos puntos y donde quedarse quieto llene algo: los cofres, la carpa del Move Tutor, la guarida de la Tera Raid, las puertas y los portales.',
+            fr: 'Les capacités qui emportent ton Pokémon (Flame Charge, Aqua Step, Quick Attack…) passaient tout droit devant le sapin de Noël et l’échange de Delibird. Elles s’arrêtent maintenant au sapin tant qu’il est éteint, et à Delibird quand le sac a les cadeaux de l’échange. L’attaque spéciale qui fonce (Flare Blitz, Blast Burn et les charges en chaîne, comme Aerial Ace) s’arrête aussi à ces points et partout où rester immobile remplit quelque chose : les coffres, la tente du Move Tutor, l’antre du Raid Téracristal, les portes et les portails.',
+            zh: '會帶著寶可夢移動的招式（Flame Charge、Aqua Step、Quick Attack…）以前會直接衝過聖誕松樹和 Delibird 的交換處。現在松樹還沒點亮時會停在松樹旁，袋子裡的禮物足夠交換時會停在 Delibird 旁。向前衝的特殊攻擊（Flare Blitz、Blast Burn，以及 Aerial Ace 這類連續突進）也會停在這些地點，以及其他站著不動就會累積的地方：寶箱、Move Tutor 的帳篷、太晶團體戰的巢穴、門和傳送門。',
           },
         ],
       },

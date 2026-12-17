@@ -987,15 +987,19 @@ const releaseRain = (g: Game, r: ResolvedSpecial, area: number, dmg: number) => 
   }
 }
 
-const dashTick = (g: Game, r: ResolvedSpecial, dt: number) => {
+/** One tick of a dash: a step along its aim, its trail, and its blast where it ends (at once where the player is held, `held`). */
+const dashTick = (g: Game, r: ResolvedSpecial, dt: number, held: boolean) => {
   const s = g.player.special
   const p = g.player
   const area = areaOf(g, r)
   const { dir, dx, dy, dist } = dashStep(s.angle, specialReach(g, r), dt)
-  p.x += dx
-  p.y += dy
+  if (held) s.active = 0
+  else {
+    p.x += dx
+    p.y += dy
+    s.trail += dist
+  }
   p.dir = dir8(dir.x, dir.y)
-  s.trail += dist
   for (; s.trail >= TRAIL_STEP; s.trail -= TRAIL_STEP) fireTrail(g, r, area, power(g, r))
   if (s.active <= 0) {
     explode(g, r, p.x + dir.x * 10, p.y - 6 + dir.y * 10, 52 * area, power(g, r) * 1.2)
@@ -1185,9 +1189,10 @@ const orbBurst = (g: Game, r: ResolvedSpecial, count: number) => {
 
 /**
  * Chain dash each tick: the window counts down between jumps, a (buffered)
- * press when ready or inside the window jumps, and the lunge runs its course.
+ * press when ready or inside the window jumps, and the lunge runs its course
+ * (landing at once where the player is held, `holds`).
  */
-const updateChain = (g: Game, r: ResolvedSpecial, pressed: boolean, dt: number) => {
+const updateChain = (g: Game, r: ResolvedSpecial, pressed: boolean, dt: number, holds: Holds) => {
   const s = g.player.special
   // A chain never charges: drop the wind-up of a charged special swapped out mid-charge (Mega Evolving during Hydro Cannon's).
   s.charge = 0
@@ -1195,6 +1200,7 @@ const updateChain = (g: Game, r: ResolvedSpecial, pressed: boolean, dt: number) 
   if (s.active <= 0) tickChain(s, dt, cooldown)
   if (triggerSpecial(s, pressed, dt)) startJump(g, r)
   if (s.active <= 0) return
+  if (holds(g)) s.active = 0
   const step = jumpStep(s.angle, s.reach, s.active, dt)
   s.active = Math.max(0, s.active - dt)
   lungeTick(g, r, step)
@@ -1229,13 +1235,23 @@ const swapStance = (g: Game) => {
   arrivalCombo(g)
 }
 
+/**
+ * Whether the acting player stands where a carry stops: in a portal, at a shut
+ * chest, a den's mouth, a Christmas pine (`holdsCarry` in `attacks.ts`, which
+ * the caller hands in: that module loads after this one). A dash or a chain
+ * jump ends there instead of carrying the player off a spot that fills by standing.
+ */
+export type Holds = (g: Game) => boolean
+
+const NEVER_HELD: Holds = () => false
+
 /** Runs the special each tick: trigger → charge → release → active phase. */
-export const updateSpecial = (g: Game, pressed: boolean, dt: number) => {
+export const updateSpecial = (g: Game, pressed: boolean, dt: number, holds: Holds = NEVER_HELD) => {
   const s = g.player.special
   const r = gameSpecial(g)
   syncStance(g, r)
   rechargeSpecial(s, g.player.stats.specialRecharge)
-  if (r.def.kind === 'chain') return updateChain(g, r, pressed, dt)
+  if (r.def.kind === 'chain') return updateChain(g, r, pressed, dt, holds)
   // An evolution can swap the chain out mid-window.
   if (s.chaining) endChain(s, specialCooldown(r.def, g.player.stats))
   if (triggerSpecial(s, pressed, dt)) {
@@ -1253,7 +1269,7 @@ export const updateSpecial = (g: Game, pressed: boolean, dt: number) => {
     }
   } else if (s.active > 0) {
     s.active = Math.max(0, s.active - dt)
-    if (r.def.kind === 'dash') dashTick(g, r, dt)
+    if (r.def.kind === 'dash') dashTick(g, r, dt, holds(g))
     else if (r.def.kind === 'beam') beamTick(g, r)
     else if (r.def.kind === 'trail') trailTick(g, r, dt)
   }
@@ -1270,7 +1286,7 @@ export const updateSpecial = (g: Game, pressed: boolean, dt: number) => {
  * sprite at once. It starts the hitstops the real one does (the release, a
  * dash's blast, a jump landing on a foe). Keep it in step with `updateSpecial`.
  */
-export const predictSpecial = (g: Game, pressed: boolean, dt: number) => {
+export const predictSpecial = (g: Game, pressed: boolean, dt: number, holds: Holds = NEVER_HELD) => {
   const s = g.player.special
   const p = g.player
   const r = gameSpecial(g)
@@ -1280,6 +1296,7 @@ export const predictSpecial = (g: Game, pressed: boolean, dt: number) => {
     if (s.active <= 0) tickChain(s, dt, cooldown)
     if (triggerSpecial(s, pressed, dt)) aimJump(g, r)
     if (s.active <= 0) return
+    if (holds(g)) s.active = 0
     const step = jumpStep(s.angle, s.reach, s.active, dt)
     s.active = Math.max(0, s.active - dt)
     p.x += step.dx
@@ -1310,8 +1327,11 @@ export const predictSpecial = (g: Game, pressed: boolean, dt: number) => {
   s.active = Math.max(0, s.active - dt)
   if (r.def.kind !== 'dash') return
   const step = dashStep(s.angle, specialReach(g, r), dt)
-  p.x += step.dx
-  p.y += step.dy
+  if (holds(g)) s.active = 0
+  else {
+    p.x += step.dx
+    p.y += step.dy
+  }
   p.dir = dir8(step.dir.x, step.dir.y)
   if (s.active <= 0) g.hitstop = Math.max(g.hitstop, BLAST_HITSTOP)
 }
