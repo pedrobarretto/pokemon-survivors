@@ -1,4 +1,4 @@
-import { context2d, createCanvas, fromStrings, lazy, type Palette, type PixelSprite } from '../engine/pixelart'
+import { context2d, createCanvas, fromStrings, lazy, packed3, type Palette, type PixelSprite } from '../engine/pixelart'
 
 /**
  * Pixel art of the fossil families (`game/fossilKitMoves.ts`): the sprites
@@ -63,7 +63,7 @@ const CLAW = ['1..1..1.', '21.21.21', '.21.21.2', '..3..3..']
 const BEAK = ['.11......', '1221.....', '123321...', '12344431.', '123321...', '1221.....', '.11......']
 
 /** An icicle falling point first (1 shade, 2 ice, 3 shine). */
-const ICICLE = ['11111', '12321', '12321', '12321', '.121.', '.121.', '.131.', '.121.', '..1..']
+const ICICLE = ['1112111', '1232221', '1232221', '1232221', '1232211', '.12321.', '.12221.', '.12321.', '.12211.', '..121..', '..121..', '..121..', '...1...', '...1...']
 
 /** Dracovish's jaws, pointing right: the top and bottom halves that open and snap (1 outline, 2 scales, 3 the pale jaw, 4 teeth). */
 const JAW_TOP = ['...1111111..', '..122222221.', '.12233332221', '122333333331', '14.4.4.4.41.']
@@ -86,10 +86,14 @@ export const FOSSIL_FX = {
   rootsRooted: lazy(() => sprite(ROOTS, { 1: '#4a3420', 2: '#7a5838', 3: '#a07850', 4: '#584020', 5: '#a8e070' })),
   claw: lazy(() => sprite(CLAW, { 1: '#405048', 2: '#e8f0e8', 3: '#ffffff' })),
   beak: lazy(() => outline(sprite(BEAK, { 1: '#806010', 2: '#f8d030', 3: '#fff090', 4: '#ffffff' }), '#302008')),
-  icicle: lazy(() => outline(sprite(ICICLE, { 1: '#3878a8', 2: '#a8e0f8', 3: '#ffffff' }), '#183048')),
   jawTop: lazy(() => sprite(JAW_TOP, { 1: '#183850', 2: '#4878a0', 3: '#a8d0e8', 4: '#ffffff' })),
   jawBottom: lazy(() => sprite(JAW_BOTTOM, { 1: '#183850', 2: '#4878a0', 3: '#a8d0e8', 4: '#ffffff' })),
 } as const
+
+const icicleArt = packed3((_a: 0, _b: 0, _c: 0) => outline(sprite(ICICLE, { 1: '#3878a8', 2: '#a8e0f8', 3: '#ffffff' }), '#183048'))
+
+/** Icicle Crash's icicle, on the shapes' atlas (no canvas of its own), its dark outline what shows it over snow. */
+export const icicle = () => icicleArt(0, 0, 0)
 
 /* ---------------- Move icons ---------------- */
 
