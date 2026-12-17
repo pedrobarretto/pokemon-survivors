@@ -408,7 +408,7 @@ const paintIsland = (id: IslandId): IslandArt => {
 }
 
 /** The islands painted so far; only the one in play and the next are kept. */
-const islandArts = canvasCache<IslandId, IslandArt>()
+const islandArts = canvasCache<IslandId, IslandArt>('shared', 'spared')
 
 const islandArt = (id: IslandId, keep: IslandId) => {
   let art = islandArts.get(id)

@@ -87,7 +87,7 @@ const fileOf = (biome: BiomeId, kind: string, variant: number, open: boolean): s
 export const hasScenery = (kind: string, biome: BiomeId, variant = 0) => fileOf(biome, kind, variant, false) !== null
 
 const pictures = artImages((file: string) => assetUrl(`scenery/${file}.png`))
-const pieces = canvasCache<string, ArtPiece>()
+const pieces = canvasCache<string, ArtPiece>('shared', 'owned')
 
 /** Rows at the bottom of the art that make its foot, the part that meets the ground. */
 const FOOT_ROWS = 6
