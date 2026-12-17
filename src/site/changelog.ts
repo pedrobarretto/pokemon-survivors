@@ -206,7 +206,7 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
-    date: '2026-12-15',
+    date: '2026-12-17',
     title: {
       pt: 'Investidas param nos pontos do Natal',
       en: 'Lunges stop at Christmas spots',
