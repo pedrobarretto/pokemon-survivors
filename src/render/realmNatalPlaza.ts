@@ -2,7 +2,7 @@ import { assetUrl } from '../assets'
 import type { Point } from '../data/realmMap'
 import { NATAL_TREE } from '../data/realmNatal'
 import type { Dir8 } from '../engine/math'
-import { artImages, context2d, createCanvas, onCanvasReset, readPixels } from '../engine/pixelart'
+import { artImages, canvasCache, context2d, createCanvas, readPixels } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 import type { Piece } from './plaza'
 import { detail } from './quality'
@@ -86,8 +86,8 @@ const beatOf = (time: number) => Math.floor(time * 2.2)
 
 const WIRE = '#174428'
 
-/** A string between two points in the air: its wire and resting bulbs baked on a sprite at (`left`, `top`), and where each bulb hangs (world px). */
-type Strung = { art: Canvas; left: number; top: number; bulbs: readonly Point[]; seed: number; y: number; steady: Canvas | null }
+/** A string between two points in the air: its sprite's corner (`left`, `top`) and size, its wire and where each bulb hangs (world px). Its sprites are `strungArt`'s. */
+type Strung = { left: number; top: number; w: number; h: number; wire: readonly Point[]; bulbs: readonly Point[]; seed: number; y: number }
 
 /** Strings a string from `a` to `b`, hanging `sag` px in its middle (negative: it arches up), a bulb every `every` px. */
 const string = (a: Point, b: Point, sag: number, y: number, seed: number, every = 8): Strung => {
@@ -95,45 +95,63 @@ const string = (a: Point, b: Point, sag: number, y: number, seed: number, every 
   const at = (k: number) => ({ x: Math.round(a.x + (b.x - a.x) * k), y: Math.round(a.y + (b.y - a.y) * k + Math.sin(k * Math.PI) * sag) })
   const left = Math.min(a.x, b.x) - 2
   const top = Math.min(a.y, b.y) - Math.max(0, -sag) - 2
-  const art = createCanvas(Math.abs(b.x - a.x) + 5, Math.abs(b.y - a.y) + Math.abs(sag) + 8)
+  const steps = Math.max(2, Math.ceil(length))
+  const n = Math.max(2, Math.round(length / every))
+  return {
+    left,
+    top,
+    w: Math.abs(b.x - a.x) + 5,
+    h: Math.abs(b.y - a.y) + Math.abs(sag) + 8,
+    wire: Array.from({ length: steps + 1 }, (_, i) => at(i / steps)),
+    bulbs: Array.from({ length: n - 1 }, (_, i) => at((i + 1) / n)),
+    seed,
+    y,
+  }
+}
+
+/** A string's wire with its bulbs at rest and, for a lean frame by night (`steady`), with every bulb lit: let go of with the plaza. */
+const strungArt = { rest: canvasCache<Strung, Canvas>(), steady: canvasCache<Strung, Canvas>() }
+
+const restArt = (s: Strung) => {
+  let art = strungArt.rest.get(s)
+  if (art) return art
+  art = createCanvas(s.w, s.h)
   const g = context2d(art)
   g.fillStyle = WIRE
-  const steps = Math.max(2, Math.ceil(length))
-  for (let i = 0; i <= steps; i++) {
-    const p = at(i / steps)
-    g.fillRect(p.x - left, p.y - top, 1, 1)
+  for (const p of s.wire) g.fillRect(p.x - s.left, p.y - s.top, 1, 1)
+  for (const [i, p] of s.bulbs.entries()) {
+    g.fillStyle = BULBS[(i + s.seed) % BULBS.length]!.rest
+    g.fillRect(p.x - s.left - 1, p.y - s.top + 1, 2, 3)
   }
-  const n = Math.max(2, Math.round(length / every))
-  const bulbs = Array.from({ length: n - 1 }, (_, i) => at((i + 1) / n))
-  for (const [i, p] of bulbs.entries()) {
-    g.fillStyle = BULBS[(i + seed) % BULBS.length]!.rest
-    g.fillRect(p.x - left - 1, p.y - top + 1, 2, 3)
+  strungArt.rest.set(s, art)
+  return art
+}
+
+const steadyArt = (s: Strung) => {
+  let art = strungArt.steady.get(s)
+  if (art) return art
+  art = createCanvas(s.w, s.h)
+  const g = context2d(art)
+  g.drawImage(restArt(s), 0, 0)
+  for (const [i, p] of s.bulbs.entries()) {
+    g.fillStyle = BULBS[(i + s.seed) % BULBS.length]!.lit
+    g.fillRect(p.x - s.left - 1, p.y - s.top + 1, 2, 3)
+    g.fillStyle = '#ffffff'
+    g.fillRect(p.x - s.left - 1, p.y - s.top + 1, 1, 1)
   }
-  return { art, left, top, bulbs, seed, y, steady: null }
+  strungArt.steady.set(s, art)
+  return art
 }
 
 /** Draws a string: its sprite, then the bulbs lit this beat (by day a few glint). */
 const drawString = (ctx: Ctx, s: Strung, camX: number, camY: number, time: number) => {
   const x = s.left - camX
   const y = s.top - camY
-  if (off(x, y, s.art.width, s.art.height)) return
+  if (off(x, y, s.w, s.h)) return
   const on = lit()
-  if (detail.lean) {
-    // A lean frame blits: the string as it rests by day, every bulb lit and steady by night.
-    if (on && !s.steady) {
-      s.steady = createCanvas(s.art.width, s.art.height)
-      const g = context2d(s.steady)
-      g.drawImage(s.art, 0, 0)
-      for (const [i, p] of s.bulbs.entries()) {
-        g.fillStyle = BULBS[(i + s.seed) % BULBS.length]!.lit
-        g.fillRect(p.x - s.left - 1, p.y - s.top + 1, 2, 3)
-        g.fillStyle = '#ffffff'
-        g.fillRect(p.x - s.left - 1, p.y - s.top + 1, 1, 1)
-      }
-    }
-    return void ctx.drawImage(on && s.steady ? s.steady : s.art, x, y)
-  }
-  ctx.drawImage(s.art, x, y)
+  // A lean frame blits: the string as it rests by day, every bulb lit and steady by night.
+  if (detail.lean) return void ctx.drawImage(on ? steadyArt(s) : restArt(s), x, y)
+  ctx.drawImage(restArt(s), x, y)
   const beat = beatOf(time)
   for (const [i, p] of s.bulbs.entries()) {
     const k = i + s.seed
@@ -340,16 +358,14 @@ const gateStrings = (north: readonly [Point, Point], south: readonly [Point, Poi
   return { sides, arches, mid }
 }
 
-/** Every string of the village, strung once (their sprites are let go with the pieces, `forget`). */
+/** Every string of the village, strung once. */
 let strung: { loose: Strung[]; gates: ReturnType<typeof gateStrings>[] } | null = null
 const strings = () => (strung ??= { loose: [...necklace(), ...LINES.map((l, i) => string(l.from, l.to, l.sag, l.y, i + 1, 9))], gates: GATES.map((g, n) => gateStrings(g.north, g.south, n * 4)) })
 
 const lightPieces = (): Piece[] => {
-  const pole = postSprite(POLE_TOP, false)
-  const post = postSprite(POST_TOP, true)
   const { loose, gates } = strings()
   const pieces: Piece[] = [
-    ...POLES.map((p): Piece => ({ y: p.y, draw: (ctx, camX, camY) => void put(ctx, pole, p.x, p.y, camX, camY) })),
+    ...POLES.map((p): Piece => ({ y: p.y, draw: (ctx, camX, camY) => void put(ctx, postSprite(POLE_TOP, false), p.x, p.y, camX, camY) })),
     ...loose.map((s): Piece => ({ y: s.y, draw: (ctx, camX, camY, time) => drawString(ctx, s, camX, camY, time) })),
   ]
   for (const [n, gate] of GATES.entries()) {
@@ -358,7 +374,7 @@ const lightPieces = (): Piece[] => {
       pieces.push({
         y: p.y,
         draw: (ctx, camX, camY) => {
-          if (!put(ctx, post, p.x, p.y, camX, camY)) return
+          if (!put(ctx, postSprite(POST_TOP, true), p.x, p.y, camX, camY)) return
           const star = starSprite(lit())
           ctx.drawImage(star, p.x - 3 - camX, p.y - POST_TOP - 7 - camY)
         },
@@ -503,7 +519,7 @@ const SHADOW_ALPHA = 0.3
 const SHADOW = '#1e281e'
 
 /** The layer under everyone: every shadow of the village, the little canes and, on the Festa de Natal, the luminárias. Baked again as the pictures arrive and when the Festa starts. */
-let ground: { key: string; canvas: Canvas } | null = null
+const grounds = canvasCache<'ground', { key: string; canvas: Canvas }>()
 
 const bakeGround = (w: number, h: number) => {
   const mask = createCanvas(w, h)
@@ -558,9 +574,10 @@ export const drawVillageGround = (ctx: Ctx, camX: number, camY: number, time: nu
   view.w = Math.ceil(ctx.canvas.width / scale)
   view.h = Math.ceil(ctx.canvas.height / scale)
   const key = `${picturesIn()}:${sculpturesIn()}:${realmWinter.eve}`
+  let ground = grounds.get('ground')
   if (ground?.key !== key) {
     if (ground) ground.canvas.width = ground.canvas.height = 0
-    ground = { key, canvas: bakeGround(w, h) }
+    grounds.set('ground', (ground = { key, canvas: bakeGround(w, h) }))
   }
   ctx.drawImage(ground.canvas, -camX, -camY)
   const roller = rollerAt(time)
@@ -578,17 +595,6 @@ export const drawVillageGround = (ctx: Ctx, camX: number, camY: number, time: nu
 /* ---------------- Among the walkers ---------------- */
 
 let pieces: readonly Piece[] | null = null
-
-// What's baked here is made again after the browser drops the canvases.
-onCanvasReset(
-  () => {
-    pieces = null
-    strung = null
-    ground = null
-    awnings.clear()
-  },
-  () => [ground?.canvas, strung, [...awnings.values()]],
-)
 
 /** The village's standing pieces, sorted by their feet among the walkers like the town's own. */
 export const villagePieces = (): readonly Piece[] =>

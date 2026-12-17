@@ -24,7 +24,8 @@ const EMBLEMS: Record<PlateEmblem, readonly string[]> = {
   tree: ['..2..', '..1..', '.121.', '.111.', '11211'],
 }
 
-const emblems = canvasCache<string, HTMLCanvasElement>()
+/** Spared: a plate is bought. */
+const emblems = canvasCache<string, HTMLCanvasElement>('shared', 'spared')
 
 const emblemOf = (style: PlateStyle) => {
   const key = `${style.emblem}:${style.ink[0]}:${style.ink[1]}`

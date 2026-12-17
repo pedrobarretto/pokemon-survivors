@@ -844,6 +844,7 @@ export const drawTownGround = (ctx: CanvasRenderingContext2D, room: TownRoomId, 
 
 /* ---------------- Pieces ---------------- */
 
+/** Each room's pieces: what to draw and where, never the art itself, which each draw asks for (`shown`) so a room left lets go of it. */
 const pieceCache = new Map<string, { count: number; pieces: Piece[] }>()
 
 /**
@@ -861,15 +862,17 @@ export const townPieces = (room: TownRoomId, exterior: BaseExterior = 'cave'): r
   if (cached?.count === count) return cached.pieces
   const pieces = TOWN_LAYOUT[room].props.flatMap((p): Piece[] => {
     const { art: id, x } = resolve(p, exterior)
-    const art = shown(id)
-    if (!art) return []
-    const frames = (TOWN_FRAMES[id] ?? []).map((f) => shown(f) ?? art)
+    if (!arts.has(id)) return []
+    const frames = TOWN_FRAMES[id] ?? []
     // The boat and the towel lie flat: they sort under everyone.
     return [
       {
         y: id === 'boat' || id === 'beachball' || id === 'rocketRug' ? -1 : p.y,
         draw: (ctx, camX, camY, time) => {
-          put(ctx, frames.length ? frames[Math.floor(time * TOWN_FPS) % frames.length]! : art, x - camX, p.y - camY, p.flip)
+          const art = shown(id)
+          if (!art) return
+          const frame = frames[Math.floor(time * TOWN_FPS) % frames.length]
+          put(ctx, (frame && shown(frame)) ?? art, x - camX, p.y - camY, p.flip)
           if (id === 'slotRed' || id === 'slotPurple') drawSlotLife(ctx, p, Math.round(x - camX - (art.minX + art.w / 2)), Math.round(p.y - camY - art.maxY - 1), time)
         },
       },

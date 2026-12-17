@@ -387,6 +387,24 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: {
+          pt: 'Partidas mais leves depois do Poké Realm',
+          en: 'Lighter runs after the Poké Realm',
+          es: 'Partidas más ligeras después del Poké Realm',
+          fr: 'Parties plus légères après le Poké Realm',
+          zh: '逛完 Poké Realm 後的對局更輕快',
+        },
+        notes: [
+          {
+            pt: 'O jogo guardava na memória os desenhos do Poké Realm, dos mini games, da Boutique e da Arena até você fechar a página, e eles acompanhavam todas as partidas seguintes. Agora eles saem da memória quando você começa uma partida ou um tempo depois de sair do lugar, e voltam quando você passar por lá de novo. Uma partida depois do passeio usa bem menos memória, o que ajuda principalmente em celulares e tablets.',
+            en: 'The game kept the art of the Poké Realm, the mini games, the Boutique and the Arena in memory until you closed the page, and carried it through every run after that. Now it leaves memory when you start a run, or a while after you leave the place, and comes back when you visit again. A run after a stroll uses far less memory, which helps most on phones and tablets.',
+            es: 'El juego guardaba en la memoria los dibujos del Poké Realm, los minijuegos, la Boutique y la Arena hasta que cerrabas la página, y los cargaba en todas las partidas siguientes. Ahora salen de la memoria cuando empiezas una partida o un rato después de irte del lugar, y vuelven cuando pasas por allí otra vez. Una partida después del paseo usa mucha menos memoria, lo que ayuda sobre todo en celulares y tablets.',
+            fr: 'Le jeu gardait en mémoire les dessins du Poké Realm, des mini-jeux, de la Boutique et de l’Arène jusqu’à la fermeture de la page, et les traînait dans toutes les parties suivantes. Désormais, ils quittent la mémoire quand tu lances une partie ou un moment après que tu as quitté le lieu, et reviennent quand tu y repasses. Une partie après la balade utilise bien moins de mémoire, ce qui aide surtout sur mobile et tablette.',
+            zh: '以前遊戲會把 Poké Realm、小遊戲、精品服飾店和競技場的圖像一直留在記憶體裡，直到你關閉頁面為止，之後的每場對局都得帶著它們。現在開始對局時，或離開那個地方一陣子後，這些圖像就會離開記憶體，等你再次造訪時才重新畫出來。逛完之後再玩的對局會少用很多記憶體，對手機和平板的幫助最大。',
+          },
+        ],
+      },
     ],
   },
   {

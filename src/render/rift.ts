@@ -409,7 +409,7 @@ const buildFloor = (legend: RiftLegend, look: FloorLook) => {
   return canvas
 }
 
-const floors = canvasCache<string, HTMLCanvasElement>()
+const floors = canvasCache<string, HTMLCanvasElement>('shared', 'owned')
 const lookKey = (legend: RiftLegend, l: FloorLook) => `${legend}:${l.crumble}:${l.tide}:${l.warn ? 1 : 0}:${l.collapse ? 1 : 0}`
 
 const floorOf = (legend: RiftLegend, look: FloorLook) => {

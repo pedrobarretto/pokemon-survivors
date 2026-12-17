@@ -288,9 +288,13 @@ const poleArt = (gate: boolean, lit: boolean) => {
 /** The fence's stretches and the poles, each sorted by its foot among the walkers. */
 const fencePieces = (): Piece[] => [
   ...fenceSpans().map(
-    (s): Piece => ({
-      y: s.foot,
-      draw: (ctx, camX, camY) => void ctx.drawImage(s.canvas, s.x - Math.round(camX), s.y - Math.round(camY)),
+    ({ foot }, i): Piece => ({
+      y: foot,
+      draw: (ctx, camX, camY) => {
+        // Asked for as it's drawn: the spans are let go of with the rest of the pier (`canvasCache`).
+        const s = fenceSpans()[i]!
+        ctx.drawImage(s.canvas, s.x - Math.round(camX), s.y - Math.round(camY))
+      },
     }),
   ),
   ...RINK_POLES.map(
@@ -312,22 +316,21 @@ const MARKS = { x: C.x - RINK.rx - 2, y: C.y - RINK.ry - 2, w: RINK.rx * 2 + 4, 
 /** A line's color, how strong a trainer's is cut and how strong one of the cast's (`soft`: they go round all day), how often the lines fade (s) and by how much of 255 each time: about 14 s from fresh to gone. */
 const LINE = { color: '#7fa9d2', alpha: 0.85, soft: 0.45, every: 0.4, fade: 6 }
 
-let marks: { canvas: HTMLCanvasElement; ctx: Ctx; fadedAt: number } | null = null
-const held = canvasCache<'marks', HTMLCanvasElement>()
+type Marks = { canvas: HTMLCanvasElement; ctx: Ctx; fadedAt: number }
+const held = canvasCache<'marks', Marks>()
 
+/** The ice's lines as they stand: clean ice after the browser took the canvas back, or once nobody was on the pier for a while. */
 const marksNow = (clock: number) => {
-  // A canvas the browser took back starts clean.
-  if (marks && held.get('marks') !== marks.canvas) marks = null
+  let marks = held.get('marks')
   if (!marks) {
     const canvas = createCanvas(MARKS.w, MARKS.h)
-    held.set('marks', canvas)
-    marks = { canvas, ctx: context2d(canvas), fadedAt: clock }
+    held.set('marks', (marks = { canvas, ctx: context2d(canvas), fadedAt: clock }))
   }
   return marks
 }
 
 /** Cuts a blade's line from `a` to `b` (world px). */
-const cut = (m: NonNullable<typeof marks>, a: Vec, b: Vec, alpha: number) => {
+const cut = (m: Marks, a: Vec, b: Vec, alpha: number) => {
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y))))
   m.ctx.globalAlpha = alpha
   m.ctx.fillStyle = LINE.color
@@ -340,7 +343,7 @@ const cut = (m: NonNullable<typeof marks>, a: Vec, b: Vec, alpha: number) => {
 }
 
 /** Fades every line a step, when it's time. */
-const fade = (m: NonNullable<typeof marks>, clock: number) => {
+const fade = (m: Marks, clock: number) => {
   if (clock - m.fadedAt < LINE.every) return
   m.fadedAt = clock
   const image = readPixels(m.ctx, 0, 0, MARKS.w, MARKS.h)
@@ -351,7 +354,7 @@ const fade = (m: NonNullable<typeof marks>, clock: number) => {
 }
 
 /** The smoother's pass: the lines under it are gone, and the ice behind it shines wet for a while. */
-const wipe = (m: NonNullable<typeof marks>, at: Vec) => {
+const wipe = (m: Marks, at: Vec) => {
   const r = SMOOTH_LANES.wipe
   const ry = Math.round(r * (RINK.ry / RINK.rx) + 6)
   for (let dy = -ry; dy <= ry; dy++) {
@@ -414,7 +417,7 @@ type Trail = { x: number; y: number; vx: number; vy: number; seen: number; spray
 const THROW = { speed: 34, turn: 0.3, stop: 20, ease: 0.22 } as const
 
 /** Follows a skater one frame: cuts its blades' lines and throws ice where it turns or stops. */
-const follow = (m: NonNullable<typeof marks>, tr: Trail, x: number, y: number, clock: number, alpha: number = LINE.alpha) => {
+const follow = (m: Marks, tr: Trail, x: number, y: number, clock: number, alpha: number = LINE.alpha) => {
   const dt = clock - tr.seen
   const was = { x: tr.x, y: tr.y }
   tr.seen = clock

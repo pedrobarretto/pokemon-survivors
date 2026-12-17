@@ -31,7 +31,7 @@ const fadeOut = (a: Attack, window: number) => Math.max(0, Math.min(1, (a.ttl - 
 type Cell = { sheet: PixelSprite; sx: number; sy: number; w: number; h: number }
 type Sheet = { cells: readonly Cell[]; painted: boolean[]; ctx: Ctx; paint: (ctx: Ctx, i: number) => void }
 
-const sheets = canvasCache<string, Sheet>()
+const sheets = canvasCache<string, Sheet>('shared', 'spared')
 /** The looks drawn since the canvas budget last pressed the sheets (`onCanvasPressure`). */
 const drawnLooks = new Set<string>()
 

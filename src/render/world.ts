@@ -430,7 +430,7 @@ const STYLES: Record<BiomeId, GroundStyle> = {
   },
 }
 
-const decorCache = canvasCache<BiomeId, (ctx: CanvasRenderingContext2D, s: Spot) => void>()
+const decorCache = canvasCache<BiomeId, (ctx: CanvasRenderingContext2D, s: Spot) => void>('shared', 'owned')
 
 const decorFor = (biome: BiomeId) => {
   let decorate = decorCache.get(biome)
@@ -711,7 +711,7 @@ const buildChunk = (map: GroundMap, cx: number, cy: number, canvas: HTMLCanvasEl
   return canvas
 }
 
-const chunks = canvasCache<string, HTMLCanvasElement>()
+const chunks = canvasCache<string, HTMLCanvasElement>('shared', 'owned')
 
 const chunkKey = (map: GroundMap, cx: number, cy: number) => `${map.key}:${cx},${cy}`
 
