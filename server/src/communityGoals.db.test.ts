@@ -1,4 +1,3 @@
-import postgres from 'postgres'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { XMAS_ECONOMY } from '../../src/data/christmasEconomy'
 import { HALLOWEEN } from '../../src/data/halloween'
@@ -100,6 +99,8 @@ describe.skipIf(!url)("Natal 2026's community goal (Postgres)", () => {
     await account('a', 1_200)
     let sums = 0
     // The API's pool (`connect`), seeing every query it sends.
+    // Imported here, like `./db` above: the root's install (CI's check) has no `postgres`, and this file is skipped there.
+    const { default: postgres } = await import('postgres')
     const pool = postgres(dbUrl, { max: 10, prepare: false, onnotice: () => {}, debug: (_c, query) => void (query.includes('sum(least(') && sums++) })
     try {
       const presents = presentGoalStore(pool, () => OPEN)
