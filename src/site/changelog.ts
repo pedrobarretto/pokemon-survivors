@@ -476,6 +476,31 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
+      {
+        title: {
+          pt: 'Servidor mais folgado nos horários de pico',
+          en: 'A roomier server at peak hours',
+          es: 'Servidor más holgado en las horas pico',
+          fr: 'Un serveur plus à l’aise aux heures de pointe',
+          zh: '尖峰時段伺服器更順暢',
+        },
+        notes: [
+          {
+            pt: 'Em algumas noites, o servidor ficou lento por vários minutos: o Safári parava, partidas demoravam a ser registradas e o Poké Realm dizia que estava cheio. Parte disso vinha da contagem da meta da comunidade, que o servidor refazia várias vezes ao mesmo tempo. Agora ele faz uma contagem por vez e mostra o último número enquanto a próxima termina.',
+            en: 'On some nights the server slowed down for several minutes: the Safari stalled, runs took a while to be recorded and the Poké Realm said it was full. Part of it came from counting the community goal, which the server redid many times at once. Now it counts once at a time and shows the last number while the next count finishes.',
+            es: 'Algunas noches el servidor se puso lento durante varios minutos: el Safari se detenía, las partidas tardaban en registrarse y el Poké Realm decía que estaba lleno. Parte de eso venía del conteo de la meta de la comunidad, que el servidor rehacía muchas veces a la vez. Ahora hace un conteo a la vez y muestra el último número mientras termina el siguiente.',
+            fr: 'Certains soirs, le serveur a ralenti pendant plusieurs minutes : le Safari se figeait, les parties mettaient du temps à être enregistrées et le Poké Realm se disait plein. Une partie venait du décompte de l’objectif communautaire, que le serveur refaisait plusieurs fois en même temps. Désormais, il compte une fois à la fois et affiche le dernier chiffre pendant que le suivant se termine.',
+            zh: '有幾個晚上，伺服器會變慢好幾分鐘：狩獵地帶卡住、對局要等很久才記錄，Poké Realm 還顯示人數已滿。部分原因是社群目標的計數，伺服器會同時重算好幾次。現在一次只算一次，下一次算完之前先顯示上一個數字。',
+          },
+          {
+            pt: 'Quando o Poké Realm não consegue confirmar sua conta a tempo, a mensagem agora diz isso e pede para tentar de novo em instantes, em vez de dizer que o servidor está cheio.',
+            en: 'When the Poké Realm can’t confirm your account in time, the message now says so and asks you to try again in a moment, instead of saying the server is full.',
+            es: 'Cuando el Poké Realm no logra confirmar tu cuenta a tiempo, el mensaje ahora lo dice y pide intentarlo de nuevo en un momento, en vez de decir que el servidor está lleno.',
+            fr: 'Quand le Poké Realm n’arrive pas à confirmer ton compte à temps, le message le dit maintenant et te demande de réessayer dans un instant, au lieu d’annoncer que le serveur est plein.',
+            zh: '當 Poké Realm 無法及時確認你的帳號時，訊息現在會直接說明，並請你稍後再試，而不是說伺服器已滿。',
+          },
+        ],
+      },
     ],
   },
   {

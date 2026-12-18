@@ -1058,7 +1058,7 @@ export const pt = {
       elsewhere: 'Você entrou no Poké Realm em outra aba ou aparelho.',
       afk: 'Você ficou parado por muito tempo e voltou para a escolha de cidade.',
       banned: 'Sua conta está suspensa do Poké Realm.',
-      busy: 'O servidor do Realm está cheio. Tente de novo em instantes.',
+      busy: 'Não deu para confirmar sua conta agora. Tente de novo em instantes.',
       roomFull: 'Essa sala está cheia agora. Tente de novo daqui a pouco.',
     } satisfies Record<RealmRefusal, string>,
     talk: 'Falar',

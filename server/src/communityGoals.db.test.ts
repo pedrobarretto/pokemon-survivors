@@ -1,3 +1,4 @@
+import postgres from 'postgres'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { XMAS_ECONOMY } from '../../src/data/christmasEconomy'
 import { HALLOWEEN } from '../../src/data/halloween'
@@ -28,6 +29,7 @@ const OVER = noon('2027-01-06')
 
 describe.skipIf(!url)("Natal 2026's community goal (Postgres)", () => {
   let sql: Sql
+  let dbUrl: string
 
   /** An account whose stored save earned `presents` (any JSON value: a save may be malformed). */
   const account = async (id: string, presents: unknown, banned = false) => {
@@ -45,7 +47,8 @@ describe.skipIf(!url)("Natal 2026's community goal (Postgres)", () => {
 
   beforeAll(async () => {
     const { connect, migrate } = await import('./db')
-    sql = connect(await ownTestDatabase(url!, 'natal_goal'), 4)
+    dbUrl = await ownTestDatabase(url!, 'natal_goal')
+    sql = connect(dbUrl, 4)
     await migrate(sql, new URL('../migrations/', import.meta.url))
   })
 
@@ -91,6 +94,25 @@ describe.skipIf(!url)("Natal 2026's community goal (Postgres)", () => {
     expect((await presentGoalStore(sql, () => OPEN).status()).presents).toBe(5_000)
     await sql`update saves set data = jsonb_set(data, '{christmas,presents}', '90000') where user_id = 'early'`
     expect(await presentGoalStore(sql, () => OVER).status()).toMatchObject({ presents: 5_000, day: '2027-01-06' })
+  })
+
+  it('sums each goal once for 50 asks at once (WAV-316)', async () => {
+    await account('a', 1_200)
+    let sums = 0
+    // The API's pool (`connect`), seeing every query it sends.
+    const pool = postgres(dbUrl, { max: 10, prepare: false, onnotice: () => {}, debug: (_c, query) => void (query.includes('sum(least(') && sums++) })
+    try {
+      const presents = presentGoalStore(pool, () => OPEN)
+      const goals = await Promise.all(Array.from({ length: 50 }, () => presents.status()))
+      expect(goals.every((g) => g.presents === 1_200)).toBe(true)
+      expect(sums).toBe(1)
+      sums = 0
+      const candies = candyGoalStore(pool)
+      await Promise.all(Array.from({ length: 50 }, () => candies.status()))
+      expect(sums).toBe(1)
+    } finally {
+      await pool.end()
+    }
   })
 
   it('leaves the Noite das Bruxas’ sum as it was', async () => {

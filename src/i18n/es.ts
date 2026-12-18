@@ -860,7 +860,7 @@ export const es: Messages = {
       elsewhere: 'Entraste al Poké Realm en otra pestaña o dispositivo.',
       afk: 'Estuviste quieto demasiado tiempo y volviste a la elección de ciudad.',
       banned: 'Tu cuenta está suspendida del Poké Realm.',
-      busy: 'El servidor del Realm está lleno. Inténtalo de nuevo en un momento.',
+      busy: 'No pudimos confirmar tu cuenta ahora. Inténtalo de nuevo en un momento.',
       roomFull: 'Esa sala está llena ahora. Inténtalo de nuevo en un rato.',
     },
     talk: 'Hablar',
