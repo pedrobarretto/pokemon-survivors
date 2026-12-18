@@ -126,7 +126,87 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
-    date: '2026-12-21',
+    date: '2026-12-19',
+    title: {
+      pt: 'Natal: Kyurem e a Catedral de Gelo',
+      en: 'Christmas: Kyurem and the Ice Cathedral',
+      es: 'Navidad: Kyurem y la Catedral de Hielo',
+      fr: 'Noël : Kyurem et la Cathédrale de Glace',
+      zh: '聖誕節：Kyurem 與冰之大教堂',
+    },
+    highlights: [
+      {
+        pt: 'Novo lendário de evento: Kyurem. Nas partidas de Natal, de 19/12 a 28/12, uma fenda pode levar à Catedral de Gelo em vez do lendário sorteado.',
+        en: 'A new event legend: Kyurem. In Christmas runs, from December 19 to 28, a rift may lead to the Ice Cathedral instead of the legendary it drew.',
+        es: 'Nuevo legendario de evento: Kyurem. En las partidas de Navidad, del 19/12 al 28/12, una grieta puede llevar a la Catedral de Hielo en vez del legendario sorteado.',
+        fr: 'Nouveau légendaire d’événement : Kyurem. Dans les parties de Noël, du 19/12 au 28/12, une faille peut mener à la Cathédrale de Glace à la place du légendaire tiré au sort.',
+        zh: '新的活動傳說寶可夢：Kyurem。12 月 19 日至 28 日的聖誕對局中，裂縫有機會通往冰之大教堂，而不是原本抽到的傳說寶可夢。',
+      },
+      {
+        pt: 'A Catedral de Gelo: corredores de gelo em que você escorrega, estalactites caindo e uma batalha em 3 fases, com paredes de gelo que se fecham e uma nevasca que esconde a sala.',
+        en: 'The Ice Cathedral: aisles of ice you slide on, falling stalactites and a 3-phase battle, with walls of ice closing in and a blizzard that hides the room.',
+        es: 'La Catedral de Hielo: pasillos de hielo en los que resbalas, estalactitas que caen y una batalla en 3 fases, con paredes de hielo que se cierran y una ventisca que esconde la sala.',
+        fr: 'La Cathédrale de Glace : des allées de glace où l’on glisse, des stalactites qui tombent et un combat en 3 phases, avec des murs de glace qui se referment et un blizzard qui cache la salle.',
+        zh: '冰之大教堂：會讓你滑行的冰走道、掉落的冰柱，以及一場三階段的戰鬥：冰牆逐漸合攏，暴風雪遮住整個房間。',
+      },
+      {
+        pt: 'Vença o Kyurem 2 vezes para capturá-lo e jogar com ele no Modo Lendário, com o golpe Ice Burn e a habilidade Pressure.',
+        en: 'Beat Kyurem twice to catch it and play as it in Legend Mode, with the move Ice Burn and the Pressure ability.',
+        es: 'Vence a Kyurem 2 veces para capturarlo y jugar con él en el Modo Legendario, con el movimiento Ice Burn y la habilidad Pressure.',
+        fr: 'Bats Kyurem 2 fois pour le capturer et le jouer en Mode Légendaire, avec la capacité Ice Burn et le talent Pressure.',
+        zh: '打倒 Kyurem 2 次就能收服牠，並在傳說模式中使用，帶著招式 Ice Burn 和特性 Pressure。',
+      },
+      {
+        pt: 'De 19/12 a 25/12, todo pacote de gemas vem com 40% a mais, pelo mesmo preço.',
+        en: 'From December 19 to 25, every gem pack comes with 40% more gems, for the same price.',
+        es: 'Del 19/12 al 25/12, cada paquete de gemas trae un 40% más, por el mismo precio.',
+        fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 40 % de gemmes en plus, au même prix.',
+        zh: '12 月 19 日至 25 日，每個寶石禮包都多送 40%，價格不變。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Kyurem e a Catedral de Gelo', en: 'Kyurem and the Ice Cathedral', es: 'Kyurem y la Catedral de Hielo', fr: 'Kyurem et la Cathédrale de Glace', zh: 'Kyurem 與冰之大教堂' },
+        notes: [
+          {
+            pt: 'A partir de 19/12, a nevasca aperta e o céu do lobby escurece. Nas partidas de Natal, cada fenda tem 35% de chance de ser a do Kyurem, no lugar do lendário sorteado. Ela não aparece para quem está jogando com o próprio Kyurem.',
+            en: 'From December 19, the blizzard picks up and the lobby’s sky darkens. In Christmas runs, each rift has a 35% chance of being Kyurem’s, in place of the legendary it drew. It doesn’t show up for someone playing as Kyurem itself.',
+            es: 'Desde el 19/12, la ventisca arrecia y el cielo del lobby se oscurece. En las partidas de Navidad, cada grieta tiene un 35% de probabilidad de ser la de Kyurem, en lugar del legendario sorteado. No aparece para quien juega con el propio Kyurem.',
+            fr: 'À partir du 19/12, le blizzard redouble et le ciel du lobby s’assombrit. Dans les parties de Noël, chaque faille a 35 % de chances d’être celle de Kyurem, à la place du légendaire tiré au sort. Elle n’apparaît pas pour qui joue Kyurem lui-même.',
+            zh: '從 12 月 19 日起，暴風雪越來越強，大廳的天空也暗了下來。在聖誕對局中，每道裂縫有 35% 的機率變成 Kyurem 的裂縫，取代原本抽到的傳說寶可夢。正在使用 Kyurem 的玩家不會遇到它。',
+          },
+          {
+            pt: 'A travessia é a Catedral de Gelo: o chão dos corredores é gelo, e estalactites caem pelo caminho. A batalha tem três fases: o Glaciate congela faixas do chão; as paredes de gelo se fecham, e você quebra pilares para abrir espaço; por fim a nevasca esconde a sala (os avisos dos golpes continuam aparecendo) e o Freeze Shock racha o chão.',
+            en: 'The crossing is the Ice Cathedral: the aisles’ floor is ice, and stalactites fall along the way. The battle has three phases: Glaciate freezes strips of the floor; the walls of ice close in, and you break pillars to make room; then the blizzard hides the room (the moves’ warnings still show) and Freeze Shock cracks the floor.',
+            es: 'La travesía es la Catedral de Hielo: el suelo de los pasillos es hielo, y caen estalactitas por el camino. La batalla tiene tres fases: Glaciate congela franjas del suelo; las paredes de hielo se cierran, y rompes pilares para abrir espacio; al final la ventisca esconde la sala (los avisos de los golpes siguen apareciendo) y Freeze Shock agrieta el suelo.',
+            fr: 'La traversée, c’est la Cathédrale de Glace : le sol des allées est en glace, et des stalactites tombent en chemin. Le combat a trois phases : Glaciate gèle des bandes du sol ; les murs de glace se referment, et tu brises des piliers pour te faire de la place ; enfin le blizzard cache la salle (les alertes des attaques restent visibles) et Freeze Shock fissure le sol.',
+            zh: '穿越的地方就是冰之大教堂：走道的地面是冰，一路上還有冰柱掉落。戰鬥分三個階段：Glaciate 會凍住一條條地面；冰牆逐漸合攏，你得打碎冰柱來騰出空間；最後暴風雪遮住整個房間（招式的預警仍然看得見），Freeze Shock 還會讓地面裂開。',
+          },
+          {
+            pt: 'Duas vitórias capturam o Kyurem para o Modo Lendário: ele começa com o Ice Burn, tem a habilidade Pressure e dois despertares. Quem o capturar fica com ele depois do evento.',
+            en: 'Two wins catch Kyurem for Legend Mode: it starts with Ice Burn, has the Pressure ability and two awakenings. Whoever catches it keeps it after the event.',
+            es: 'Dos victorias capturan a Kyurem para el Modo Legendario: empieza con Ice Burn, tiene la habilidad Pressure y dos despertares. Quien lo capture se lo queda después del evento.',
+            fr: 'Deux victoires capturent Kyurem pour le Mode Légendaire : il commence avec Ice Burn, a le talent Pressure et deux éveils. Qui le capture le garde après l’événement.',
+            zh: '贏兩次就能收服 Kyurem 並在傳說模式中使用：牠一開始就會 Ice Burn，特性是 Pressure，還有兩次覺醒。收服之後，活動結束牠也會留在你身邊。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Gemas', en: 'Gems', es: 'Gemas', fr: 'Gemmes', zh: '寶石' },
+        notes: [
+          {
+            pt: 'De 19/12 a 25/12 (horário de Brasília), todo pacote pago de gemas vem com 40% a mais pelo mesmo preço, menos o pacote de boas-vindas.',
+            en: 'From December 19 to 25 (Brasília time), every paid gem pack comes with 40% more gems for the same price, except the welcome pack.',
+            es: 'Del 19/12 al 25/12 (hora de Brasilia), cada paquete de gemas de pago trae un 40% más por el mismo precio, menos el paquete de bienvenida.',
+            fr: 'Du 19/12 au 25/12 (heure de Brasília), chaque pack de gemmes payant contient 40 % de gemmes en plus au même prix, sauf le pack de bienvenue.',
+            zh: '12 月 19 日至 25 日（巴西利亞時間），每個付費寶石禮包都多送 40%，價格不變，新手禮包除外。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-18',
     title: {
       pt: 'Direcional em controles genéricos e ovos sem shiny repetido',
       en: 'D-pad on generic controllers and no repeat shinies from eggs',
@@ -498,86 +578,6 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Cuando el Poké Realm no logra confirmar tu cuenta a tiempo, el mensaje ahora lo dice y pide intentarlo de nuevo en un momento, en vez de decir que el servidor está lleno.',
             fr: 'Quand le Poké Realm n’arrive pas à confirmer ton compte à temps, le message le dit maintenant et te demande de réessayer dans un instant, au lieu d’annoncer que le serveur est plein.',
             zh: '當 Poké Realm 無法及時確認你的帳號時，訊息現在會直接說明，並請你稍後再試，而不是說伺服器已滿。',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    date: '2026-12-19',
-    title: {
-      pt: 'Natal: Kyurem e a Catedral de Gelo',
-      en: 'Christmas: Kyurem and the Ice Cathedral',
-      es: 'Navidad: Kyurem y la Catedral de Hielo',
-      fr: 'Noël : Kyurem et la Cathédrale de Glace',
-      zh: '聖誕節：Kyurem 與冰之大教堂',
-    },
-    highlights: [
-      {
-        pt: 'Novo lendário de evento: Kyurem. Nas partidas de Natal, de 19/12 a 28/12, uma fenda pode levar à Catedral de Gelo em vez do lendário sorteado.',
-        en: 'A new event legend: Kyurem. In Christmas runs, from December 19 to 28, a rift may lead to the Ice Cathedral instead of the legendary it drew.',
-        es: 'Nuevo legendario de evento: Kyurem. En las partidas de Navidad, del 19/12 al 28/12, una grieta puede llevar a la Catedral de Hielo en vez del legendario sorteado.',
-        fr: 'Nouveau légendaire d’événement : Kyurem. Dans les parties de Noël, du 19/12 au 28/12, une faille peut mener à la Cathédrale de Glace à la place du légendaire tiré au sort.',
-        zh: '新的活動傳說寶可夢：Kyurem。12 月 19 日至 28 日的聖誕對局中，裂縫有機會通往冰之大教堂，而不是原本抽到的傳說寶可夢。',
-      },
-      {
-        pt: 'A Catedral de Gelo: corredores de gelo em que você escorrega, estalactites caindo e uma batalha em 3 fases, com paredes de gelo que se fecham e uma nevasca que esconde a sala.',
-        en: 'The Ice Cathedral: aisles of ice you slide on, falling stalactites and a 3-phase battle, with walls of ice closing in and a blizzard that hides the room.',
-        es: 'La Catedral de Hielo: pasillos de hielo en los que resbalas, estalactitas que caen y una batalla en 3 fases, con paredes de hielo que se cierran y una ventisca que esconde la sala.',
-        fr: 'La Cathédrale de Glace : des allées de glace où l’on glisse, des stalactites qui tombent et un combat en 3 phases, avec des murs de glace qui se referment et un blizzard qui cache la salle.',
-        zh: '冰之大教堂：會讓你滑行的冰走道、掉落的冰柱，以及一場三階段的戰鬥：冰牆逐漸合攏，暴風雪遮住整個房間。',
-      },
-      {
-        pt: 'Vença o Kyurem 2 vezes para capturá-lo e jogar com ele no Modo Lendário, com o golpe Ice Burn e a habilidade Pressure.',
-        en: 'Beat Kyurem twice to catch it and play as it in Legend Mode, with the move Ice Burn and the Pressure ability.',
-        es: 'Vence a Kyurem 2 veces para capturarlo y jugar con él en el Modo Legendario, con el movimiento Ice Burn y la habilidad Pressure.',
-        fr: 'Bats Kyurem 2 fois pour le capturer et le jouer en Mode Légendaire, avec la capacité Ice Burn et le talent Pressure.',
-        zh: '打倒 Kyurem 2 次就能收服牠，並在傳說模式中使用，帶著招式 Ice Burn 和特性 Pressure。',
-      },
-      {
-        pt: 'De 19/12 a 25/12, todo pacote de gemas vem com 40% a mais, pelo mesmo preço.',
-        en: 'From December 19 to 25, every gem pack comes with 40% more gems, for the same price.',
-        es: 'Del 19/12 al 25/12, cada paquete de gemas trae un 40% más, por el mismo precio.',
-        fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 40 % de gemmes en plus, au même prix.',
-        zh: '12 月 19 日至 25 日，每個寶石禮包都多送 40%，價格不變。',
-      },
-    ],
-    changes: [
-      {
-        title: { pt: 'Kyurem e a Catedral de Gelo', en: 'Kyurem and the Ice Cathedral', es: 'Kyurem y la Catedral de Hielo', fr: 'Kyurem et la Cathédrale de Glace', zh: 'Kyurem 與冰之大教堂' },
-        notes: [
-          {
-            pt: 'A partir de 19/12, a nevasca aperta e o céu do lobby escurece. Nas partidas de Natal, cada fenda tem 35% de chance de ser a do Kyurem, no lugar do lendário sorteado. Ela não aparece para quem está jogando com o próprio Kyurem.',
-            en: 'From December 19, the blizzard picks up and the lobby’s sky darkens. In Christmas runs, each rift has a 35% chance of being Kyurem’s, in place of the legendary it drew. It doesn’t show up for someone playing as Kyurem itself.',
-            es: 'Desde el 19/12, la ventisca arrecia y el cielo del lobby se oscurece. En las partidas de Navidad, cada grieta tiene un 35% de probabilidad de ser la de Kyurem, en lugar del legendario sorteado. No aparece para quien juega con el propio Kyurem.',
-            fr: 'À partir du 19/12, le blizzard redouble et le ciel du lobby s’assombrit. Dans les parties de Noël, chaque faille a 35 % de chances d’être celle de Kyurem, à la place du légendaire tiré au sort. Elle n’apparaît pas pour qui joue Kyurem lui-même.',
-            zh: '從 12 月 19 日起，暴風雪越來越強，大廳的天空也暗了下來。在聖誕對局中，每道裂縫有 35% 的機率變成 Kyurem 的裂縫，取代原本抽到的傳說寶可夢。正在使用 Kyurem 的玩家不會遇到它。',
-          },
-          {
-            pt: 'A travessia é a Catedral de Gelo: o chão dos corredores é gelo, e estalactites caem pelo caminho. A batalha tem três fases: o Glaciate congela faixas do chão; as paredes de gelo se fecham, e você quebra pilares para abrir espaço; por fim a nevasca esconde a sala (os avisos dos golpes continuam aparecendo) e o Freeze Shock racha o chão.',
-            en: 'The crossing is the Ice Cathedral: the aisles’ floor is ice, and stalactites fall along the way. The battle has three phases: Glaciate freezes strips of the floor; the walls of ice close in, and you break pillars to make room; then the blizzard hides the room (the moves’ warnings still show) and Freeze Shock cracks the floor.',
-            es: 'La travesía es la Catedral de Hielo: el suelo de los pasillos es hielo, y caen estalactitas por el camino. La batalla tiene tres fases: Glaciate congela franjas del suelo; las paredes de hielo se cierran, y rompes pilares para abrir espacio; al final la ventisca esconde la sala (los avisos de los golpes siguen apareciendo) y Freeze Shock agrieta el suelo.',
-            fr: 'La traversée, c’est la Cathédrale de Glace : le sol des allées est en glace, et des stalactites tombent en chemin. Le combat a trois phases : Glaciate gèle des bandes du sol ; les murs de glace se referment, et tu brises des piliers pour te faire de la place ; enfin le blizzard cache la salle (les alertes des attaques restent visibles) et Freeze Shock fissure le sol.',
-            zh: '穿越的地方就是冰之大教堂：走道的地面是冰，一路上還有冰柱掉落。戰鬥分三個階段：Glaciate 會凍住一條條地面；冰牆逐漸合攏，你得打碎冰柱來騰出空間；最後暴風雪遮住整個房間（招式的預警仍然看得見），Freeze Shock 還會讓地面裂開。',
-          },
-          {
-            pt: 'Duas vitórias capturam o Kyurem para o Modo Lendário: ele começa com o Ice Burn, tem a habilidade Pressure e dois despertares. Quem o capturar fica com ele depois do evento.',
-            en: 'Two wins catch Kyurem for Legend Mode: it starts with Ice Burn, has the Pressure ability and two awakenings. Whoever catches it keeps it after the event.',
-            es: 'Dos victorias capturan a Kyurem para el Modo Legendario: empieza con Ice Burn, tiene la habilidad Pressure y dos despertares. Quien lo capture se lo queda después del evento.',
-            fr: 'Deux victoires capturent Kyurem pour le Mode Légendaire : il commence avec Ice Burn, a le talent Pressure et deux éveils. Qui le capture le garde après l’événement.',
-            zh: '贏兩次就能收服 Kyurem 並在傳說模式中使用：牠一開始就會 Ice Burn，特性是 Pressure，還有兩次覺醒。收服之後，活動結束牠也會留在你身邊。',
-          },
-        ],
-      },
-      {
-        title: { pt: 'Gemas', en: 'Gems', es: 'Gemas', fr: 'Gemmes', zh: '寶石' },
-        notes: [
-          {
-            pt: 'De 19/12 a 25/12 (horário de Brasília), todo pacote pago de gemas vem com 40% a mais pelo mesmo preço, menos o pacote de boas-vindas.',
-            en: 'From December 19 to 25 (Brasília time), every paid gem pack comes with 40% more gems for the same price, except the welcome pack.',
-            es: 'Del 19/12 al 25/12 (hora de Brasilia), cada paquete de gemas de pago trae un 40% más por el mismo precio, menos el paquete de bienvenida.',
-            fr: 'Du 19/12 au 25/12 (heure de Brasília), chaque pack de gemmes payant contient 40 % de gemmes en plus au même prix, sauf le pack de bienvenue.',
-            zh: '12 月 19 日至 25 日（巴西利亞時間），每個付費寶石禮包都多送 40%，價格不變，新手禮包除外。',
           },
         ],
       },
