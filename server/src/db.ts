@@ -26,10 +26,15 @@ export type Sql = ReturnType<typeof connect>
 /**
  * Runs the `.sql` files in `dir` that haven't run yet, in name order, all in
  * one transaction. An advisory lock keeps two booting instances from racing.
+ * The role's `transaction_timeout` (WAV-316: it ends a transaction left open
+ * for good) is lifted for this one, which may rightly take longer; Postgres
+ * before 17 has no such setting, so it's only set from 17 on.
  */
 export const migrate = async (sql: Sql, dir: URL) => {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort()
   await sql.begin(async (tx) => {
+    const [pg] = await tx<{ v: number }[]>`select current_setting('server_version_num')::int as v`
+    if ((pg?.v ?? 0) >= 170000) await tx`set local transaction_timeout = 0`
     await tx`select pg_advisory_xact_lock(7428)`
     await tx`create table if not exists migrations (name text primary key, ran_at timestamptz not null default now())`
     const done = new Set((await tx<{ name: string }[]>`select name from migrations`).map((r) => r.name))
