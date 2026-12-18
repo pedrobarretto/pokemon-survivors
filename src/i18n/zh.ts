@@ -859,7 +859,7 @@ export const zh: Messages = {
       elsewhere: '你已在其他分頁或裝置進入 Poké Realm。',
       afk: '你太久沒有動作，已回到城市選擇。',
       banned: '你的帳號已被暫停使用 Poké Realm。',
-      busy: 'Realm 的伺服器已滿，請稍後再試。',
+      busy: '目前無法確認你的帳號，請稍後再試。',
       roomFull: '這個房間目前已滿，請稍後再試。',
     },
     talk: '說話',
