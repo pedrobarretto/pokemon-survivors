@@ -126,6 +126,61 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-20',
+    title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+    highlights: [
+      {
+        pt: 'Corrigido um erro raro do servidor que, enquanto ele estava instável, podia impedir a Boutique de mostrar suas gemas.',
+        en: 'Fixed a rare server error that, while the server was unstable, could keep the Boutique from showing your gems.',
+        es: 'Corregido un error raro del servidor que, mientras estaba inestable, podía impedir que la Boutique mostrara tus gemas.',
+        fr: 'Correction d’une erreur rare du serveur qui, pendant qu’il était instable, pouvait empêcher la Boutique d’afficher tes gemmes.',
+        zh: '修正一個罕見的伺服器錯誤：伺服器不穩定時，精品店可能無法顯示你的寶石。',
+      },
+      {
+        pt: 'O mesmo erro podia deixar seu visual de fora de uma sala co-op ou de uma partida da Arena.',
+        en: 'The same error could leave your look out of a co-op room or an Arena match.',
+        es: 'El mismo error podía dejar tu apariencia fuera de una sala co-op o de una partida de la Arena.',
+        fr: 'La même erreur pouvait laisser ton look de côté dans un salon coop ou une partie de l’Arène.',
+        zh: '同一個錯誤也可能讓你的外觀沒有出現在合作房間或競技場對戰中。',
+      },
+      {
+        pt: 'E podia fazer uma partida ou uma luta da Arena terminar sem creditar as gemas que ela rendia.',
+        en: 'It could also end a run or an Arena match without crediting the gems it earned.',
+        es: 'Y podía hacer que una partida o un combate de la Arena terminara sin acreditar las gemas que daba.',
+        fr: 'Elle pouvait aussi terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
+        zh: '它也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Gemas e visual', en: 'Gems and looks', es: 'Gemas y apariencia', fr: 'Gemmes et looks', zh: '寶石與外觀' },
+        notes: [
+          {
+            pt: 'Corrigido um erro raro do servidor que, enquanto ele estava instável, podia impedir a Boutique de mostrar suas gemas.',
+            en: 'Fixed a rare server error that, while the server was unstable, could keep the Boutique from showing your gems.',
+            es: 'Corregido un error raro del servidor que, mientras estaba inestable, podía impedir que la Boutique mostrara tus gemas.',
+            fr: 'Correction d’une erreur rare du serveur qui, pendant qu’il était instable, pouvait empêcher la Boutique d’afficher tes gemmes.',
+            zh: '修正一個罕見的伺服器錯誤：伺服器不穩定時，精品店可能無法顯示你的寶石。',
+          },
+          {
+            pt: 'O mesmo erro podia deixar seu visual de fora de uma sala co-op ou de uma partida da Arena.',
+            en: 'The same error could leave your look out of a co-op room or an Arena match.',
+            es: 'El mismo error podía dejar tu apariencia fuera de una sala co-op o de una partida de la Arena.',
+            fr: 'La même erreur pouvait laisser ton look de côté dans un salon coop ou une partie de l’Arène.',
+            zh: '同一個錯誤也可能讓你的外觀沒有出現在合作房間或競技場對戰中。',
+          },
+          {
+            pt: 'E podia fazer uma partida ou uma luta da Arena terminar sem creditar as gemas que ela rendia.',
+            en: 'It could also end a run or an Arena match without crediting the gems it earned.',
+            es: 'Y podía hacer que una partida o un combate de la Arena terminara sin acreditar las gemas que daba.',
+            fr: 'Elle pouvait aussi terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
+            zh: '它也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     title: {
       pt: 'Natal: Kyurem e a Catedral de Gelo',
