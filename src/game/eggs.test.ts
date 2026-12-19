@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRng } from '../engine/rng'
+import { createRng, weightedPick, type Rng } from '../engine/rng'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE } from '../data/hatchlings'
 import type { EvolutionStage } from '../data/starters'
 import { POKE_TYPES } from '../data/types'
@@ -13,6 +13,7 @@ import {
   EGG_SOURCES,
   EGG_TIERS,
   EGGS,
+  freshShinies,
   grantEgg,
   guaranteedNew,
   hatchEgg,
@@ -249,6 +250,79 @@ describe('hatching', () => {
     expect(Array.from({ length: 50 }, (_, seed) => draw('kecleonShiny', seed).shiny).every(Boolean)).toBe(true)
     // No egg dropped in runs is a Kecleon Egg.
     for (const rule of Object.values(EGG_SOURCES)) expect(Object.keys(rule.odds).filter((tier) => tier.startsWith('kecleon'))).toEqual([])
+  })
+
+  describe('a shiny hatch never repeats a shiny owned (WAV-306)', () => {
+    /** `createRng(seed)` with its second draw, the shiny roll, forced to a shiny. */
+    const shinyRng = (seed: number): Rng => {
+      const rng = createRng(seed)
+      let n = 0
+      return () => (++n === 2 ? 0 : rng())
+    }
+    const of = (tier: Egg['tier']) => HATCHLING_IDS.filter((id) => HATCHLINGS[id].egg === tier)
+    /** What the egg drew before WAV-306: the first draw, over the same pool. */
+    const drawnBefore = (tier: Egg['tier'], hatched: Save['hatched'], seed: number) => weightedPick(createRng(seed), hatchPool(tier, hatched))
+
+    it('brings out only a family whose shiny the save lacks, unlocked as a shiny', () => {
+      const common = of('common')
+      const [a, b, ...rest] = common
+      // Every shiny owned but two: one owned in normal colors, one never hatched.
+      const hatched = { ...Object.fromEntries(rest.map((id) => [id, { shiny: true }])), [a!]: { shiny: false } }
+      for (let seed = 0; seed < 300; seed++) {
+        const { save, hatch } = hatchEgg(withEggs([ready('common')], { hatched }), 0, shinyRng(seed))!
+        expect(hatch.shiny).toBe(true)
+        expect([a, b]).toContain(hatch.id)
+        expect(hatch.duplicate).toBe(false)
+        expect(save.hatched[hatch.id]).toEqual({ shiny: true })
+        expect(save.wallet).toBe(0)
+      }
+      const out = new Set(Array.from({ length: 300 }, (_, seed) => hatchEgg(withEggs([ready('common')], { hatched }), 0, shinyRng(seed))!.hatch.id))
+      expect(out).toEqual(new Set([a, b]))
+    })
+
+    it('two Feebas shinies in a row can’t happen: the second shiny is another family', () => {
+      const tier = HATCHLINGS.feebas.egg
+      for (let seed = 0; seed < 200; seed++) {
+        const hatch = hatchEgg(withEggs([ready(tier)], { hatched: { feebas: { shiny: true } } }), 0, shinyRng(seed))!.hatch
+        expect(hatch.id).not.toBe('feebas')
+      }
+    })
+
+    it('keeps the family drawn, a duplicate as before, once every shiny of the egg is owned', () => {
+      const hatched = Object.fromEntries(of('rare').map((id) => [id, { shiny: true }]))
+      for (let seed = 0; seed < 200; seed++) {
+        const { save, hatch } = hatchEgg(withEggs([ready('rare')], { hatched }), 0, shinyRng(seed))!
+        expect(hatch).toMatchObject({ id: drawnBefore('rare', hatched, seed), shiny: true, duplicate: true, refund: EGG_TIERS.rare.refund })
+        expect(save.hatched).toEqual(hatched)
+      }
+      expect(freshShinies('rare', hatchPool('rare', hatched), hatched)).toEqual([])
+    })
+
+    it('leaves the Ovo de Natal as it was: its shiny may repeat one owned', () => {
+      const [kept, ...owned] = of('christmas')
+      const hatched = Object.fromEntries(owned.map((id) => [id, { shiny: true }]))
+      expect(freshShinies('christmas', hatchPool('christmas', hatched), hatched)).toEqual([])
+      const hatches = Array.from({ length: 200 }, (_, seed) => [seed, hatchEgg(withEggs([ready('christmas')], { hatched }), 0, shinyRng(seed))!.hatch] as const)
+      for (const [seed, hatch] of hatches) expect(hatch.id).toBe(drawnBefore('christmas', hatched, seed))
+      expect(hatches.some(([, hatch]) => hatch.duplicate && hatch.id !== kept)).toBe(true)
+    })
+
+    it('never changes the odds of a shiny, nor any hatch that isn’t one', () => {
+      const hatched = Object.fromEntries(of('common').slice(1).map((id) => [id, { shiny: true }]))
+      for (let seed = 0; seed < 3000; seed++) {
+        const now = hatchEgg(withEggs([ready('common')], { hatched }), 0, createRng(seed))!.hatch
+        const bare = hatchEgg(withEggs([ready('common')]), 0, createRng(seed))!.hatch
+        expect(now.shiny).toBe(bare.shiny)
+        if (!now.shiny) expect(now.id).toBe(drawnBefore('common', hatched, seed))
+      }
+    })
+
+    it('draws the families left at their egg’s weights', () => {
+      // A new family stays `EGGS.newWeight` times likelier than one owned in normal colors.
+      const [owned, fresh, ...rest] = of('common')
+      const hatched = { ...Object.fromEntries(rest.map((id) => [id, { shiny: true }])), [owned!]: { shiny: false } }
+      expect(freshShinies('common', hatchPool('common', hatched), hatched)).toEqual([[owned, 1], [fresh, EGGS.newWeight]])
+    })
   })
 
   it('keeps starters always playable and egg families locked until hatched', () => {

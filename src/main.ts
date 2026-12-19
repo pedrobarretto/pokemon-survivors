@@ -30,7 +30,7 @@ import { partnerOf } from './data/domains'
 import { captureOutcome, setCaptureOutcome } from './render/capture'
 import { captureByGift, captureOutcome as savedCapture, isCaptured, legendWantIn } from './game/capture'
 import { hideoutCleared, holdsPass, usePass } from './game/hideoutPass'
-import { bankRoamer, wildOf } from './game/questSave'
+import { bankRoamer, bankShinyRoamer, wildOf } from './game/questSave'
 import { createQuests } from './game/quests'
 import { questNews } from './ui/quests'
 import { rushEnd, rushRingLine } from './ui/rush'
@@ -46,7 +46,7 @@ import { ITEMS } from './data/items'
 import type { AchievementId } from './data/achievements'
 import type { TraitId } from './data/traits'
 import { REGIONS, STARTER_IDS, STARTERS, type StarterId } from './data/starters'
-import { nextIsOfficial } from './game/attempt'
+import { nextIsOfficial, quitSpendsAttempt } from './game/attempt'
 import { challengeStart, type Challenge } from './game/challenge'
 import { HATCHLING_IDS, HATCHLINGS, PLAYABLE, PLAYABLE_IDS, type HatchlingId, type PlayableId } from './data/hatchlings'
 import { BEAST_BOOST, isForceLegend, isLegend, isRoamer, LEGEND_IDS, LEGENDS, legendSignature, ROAMER_IDS, type LegendId } from './data/legends'
@@ -71,6 +71,7 @@ import { runEvoItems } from './game/evoGate'
 import { EVO_ITEM_IDS, EVO_ITEMS, SHOP_LEVEL_IDS, SHOP_LEVELS, type EvoItemId } from './data/shop'
 import { shopIcon, tmPicture } from './ui/shopIcons'
 import { CONSUMABLES } from './game/consumables'
+import { BUFFS } from './data/consumables'
 import { depositEggs, EGG_TIERS, eggRoom, EGGS, freeSlots, grantEgg, hatchEgg, incubatorSlots, isReady, toSteps, type EggTier, type Hatch } from './game/eggs'
 import { useQuick } from './game/incubator'
 import { biomeDevTools } from './ui/biomeDev'
@@ -101,7 +102,7 @@ import { clearTrial, cosmogStage, giantAwake, kubfuJoined, openForms, retakeFloo
 import { FIELD, FIELD_MISSION_KINDS, TOGEPI_DEX, type FieldMissionKind } from './game/fieldMissionRules'
 import { advancePhase, banishOffer, chooseOffer, createGame, eraseMove, offerAbilities, pairDuo, playerDex, rerollOffers, skipLevelUp, step, takeBerryLevelUps } from './game/game'
 import { applyBuild, setDummies, setLens, startTraining } from './game/training'
-import { buildOf } from './game/builds'
+import { BUILDS, buildOf, deleteBuild, pickBuild, pickedBuild, renameBuild, saveBuild, withBuildSets, type BuildSets } from './game/builds'
 import { TRAINING } from './data/training'
 import { DOJO_DEX } from './render/dojo'
 import { STADIUM_DEX } from './render/stadium'
@@ -113,7 +114,7 @@ import { ABILITIES, type AbilityEffect, type AbilityId } from './data/abilities'
 import { BRANCHES, branchesAt, familyDex, MEGA_BRANCH, type BranchId } from './data/branches'
 import { abilityStacks, grantAbility } from './game/abilities'
 import { abilityIcon } from './render/abilityArt'
-import { berryReason, nothingToChoose, recomputeStats, xpFor } from './game/leveling'
+import { berryReason, maxedMight, nothingToChoose, recomputeStats, xpFor } from './game/leveling'
 import { atMegaBase, dropMegaStones, grantStone, heldMega, megaBaseName } from './game/mega'
 import { REAPER } from './game/endless'
 import { continueEndless } from './game/endlessSystem'
@@ -146,6 +147,7 @@ import { parsePattern, setSeatPatterns } from './render/gaHookLook'
 import { eggMoveDevTools } from './game/eggMovesDev'
 import { learnDevTools } from './game/learnDev'
 import { itemDropDevTools } from './game/itemDropDev'
+import { maxedBuildDevTools } from './game/maxedBuildDev'
 import { tmDevTools } from './game/tmDev'
 import { evoGateDevTools } from './game/evoGateDev'
 import { duoDevTools } from './game/duoDev'
@@ -161,7 +163,7 @@ import { clearSpot, featureAt, featuresNear, footOf, inSolid, runArchetype, setA
 import { TERRAIN, type SolidKind } from './data/terrain'
 import type { LandmarkId } from './data/landmarks'
 import { dexCounts, dexNews, dexStatus, mergeDex, recordRun, type Pokedex } from './game/dex'
-import { dexSee } from './ui/pokedexDev'
+import { dexCatch, dexSee } from './ui/pokedexDev'
 import type { DexRegion } from './data/nationalDex'
 import { runEarnings, wonRun, type ConvertedEggs, type Save } from './game/meta'
 import { equipStyle } from './game/style'
@@ -260,6 +262,9 @@ import { devPresentGoal, startPresentGoal } from './presentGoal'
 import { natalScreen } from './ui/natal'
 import { natalVideoPlaying } from './ui/natalVideo'
 import { pokedexScreen } from './ui/pokedex'
+import { comboAlbum } from './ui/comboAlbum'
+import { stageCombos } from './ui/comboAlbumDev'
+import { addCombo, comboCount, type ComboPair } from './game/combos'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
 import { confirmDialog, flashScreen, levelUp, onScreenFlash, pauseMenu, results, textBox, type Screen } from './ui/screens'
@@ -599,7 +604,7 @@ type RushRun = { difficulty: Difficulty; starter: PlayableId; banked: { record: 
 
 /** The shell's side of a Dojo session: its panel, when it began and whether a build was saved, for its `dojo_end`. */
 /** The Dojo's panel, or a Torre trial's screen in its place. */
-type DojoPanel = Screen & { refresh?: (clear: (() => void) | null) => void }
+type DojoPanel = Screen & { refresh?: () => void }
 type DojoRun = { panel: DojoPanel; startedAt: number; saved: boolean }
 
 /** Who trains at the Dojo when no trial plays: the Torre's Voltar comes back to them. */
@@ -965,6 +970,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
         }),
       discord: (focus) => discordScreen(ui, input, () => showTitle({ focus })),
       pokedex: (focus) => pokedexScreen(ui, input, () => showTitle({ focus }), showPcBox),
+      combos: (focus) => comboAlbum(ui, input, () => showTitle({ focus })),
       // Over the Kecleon plaza; closing it leaves `?loja` behind too.
       mart: openShop,
       // The camera leans to the plaza's fountain while the sheet is open.
@@ -2041,6 +2047,9 @@ const showDojo = (initial: PlayableId = loadSave().partner) => {
  * trial's Pokémon and loadout, its screen in the panel's place, and a win
  * banked into the save (`clearTrial`).
  */
+/** A new Dojo build's id: the time and a few random digits, in base 36 (`BUILD_ID` in `game/builds.ts`). */
+const newBuildId = () => Date.now().toString(36) + Math.floor(Math.random() * 36 ** 4).toString(36)
+
 const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
   if (launching) return
   launching = true
@@ -2058,7 +2067,7 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
     me.luckyShiny = false
     // The dummies stand left of the player, near enough to share the field the panel leaves open (the camera centers the player there: the panel's `lens`).
     startTraining(game, TRAINING.target, TRAINING.counts[0], { x: -1, y: 0, reach: Math.min(TRAINING.reach, Math.round(view.w * 0.28)) })
-    const build = trial ? undefined : save.builds[starter]
+    const build = trial ? undefined : pickedBuild(save.buildSets, starter)
     if (build) applyBuild(game, build)
     if (trial) startTrial(game, trial)
     // Opens quietly: no news of the build's ability being picked.
@@ -2100,15 +2109,37 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
     if (r.companion) r.sprites.always.push(r.companion.dex)
     wearOwnLook()
     const name = PLAYABLE[starter].name
-    const forget = () =>
-      loadSave().builds[starter]
-        ? () => {
-            updateSave((s) => ({ ...s, builds: Object.fromEntries(Object.entries(s.builds).filter(([id]) => id !== starter)) }))
-            void syncSave()
-            aside(rich(t().training.cleared(name)), 2600, 'dojo')
-            panel.refresh?.(null)
-          }
-        : null
+    // The build being worked on: the one the session opened with (the picked one), the last loaded or saved.
+    let current = trial ? null : (save.buildSets[starter]?.picked ?? null)
+    const builds = () => loadSave().buildSets[starter]
+    /** Writes the family's builds, syncs them and redraws the panel. */
+    const storeBuilds = (change: (sets: BuildSets) => BuildSets) => {
+      updateSave((s) => withBuildSets(s, change(s.buildSets)))
+      void syncSave()
+      panel.refresh?.()
+    }
+    const buildName = (id: string) => {
+      const list = builds()?.list ?? []
+      const i = list.findIndex((b) => b.id === id)
+      return list[i]?.name || t().training.buildName(i + 1)
+    }
+    /** Saves what the player carries now: over the build being worked on, or as a new one (`fresh`, or none to work on). */
+    const saveBuildNow = (fresh: boolean) => {
+      const sets = loadSave().buildSets
+      const over = !fresh && current !== null && sets[starter]?.list.some((b) => b.id === current)
+      const id = over ? current! : newBuildId()
+      const next = saveBuild(sets, starter, buildOf(localPlayer(game)), id, Date.now())
+      if (!next) {
+        playSfx('denied')
+        aside(rich(t().training.buildsFull(BUILDS.cap)), 2600, 'dojo')
+        return
+      }
+      current = id
+      storeBuilds(() => next)
+      dojo.saved = true
+      playSfx('buy')
+      news(rich(t().training.saved(buildName(id), name, next[starter]?.picked === id)), 3600, 'dojo')
+    }
     if (!trial) dojoPartner = starter
     const panel: DojoPanel = trial ? trialHud(ui, game, {
       ended: (won) => (won ? bankTrial(trial) : null),
@@ -2125,18 +2156,37 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
             if (run !== r) return
             if (!r.sprites.always.includes(dex)) r.sprites.always.push(dex)
             setDummies(game, target, count)
-            panel.refresh?.(forget())
+            panel.refresh?.()
           })
       },
-      save: () => {
-        updateSave((s) => ({ ...s, builds: { ...s.builds, [starter]: buildOf(localPlayer(game)) } }))
-        void syncSave()
-        dojo.saved = true
-        playSfx('buy')
-        news(rich(t().training.saved(name)), 3600, 'dojo')
-        panel.refresh?.(forget())
+      builds: {
+        set: () => builds(),
+        current: () => current,
+        save: () => saveBuildNow(false),
+        saveNew: () => saveBuildNow(true),
+        load: (id) => {
+          const b = builds()?.list.find((x) => x.id === id)
+          if (!b) return
+          applyBuild(game, b)
+          game.events.length = 0
+          current = id
+          playSfx('move')
+          aside(rich(t().training.loadedOne(buildName(id))), 2400, 'dojo')
+          panel.refresh?.()
+        },
+        pick: (id) => {
+          storeBuilds((sets) => pickBuild(sets, starter, id))
+          playSfx('buy')
+          aside(rich(t().training.picked(buildName(id), name)), 3000, 'dojo')
+        },
+        rename: (id, text) => storeBuilds((sets) => renameBuild(sets, starter, id, text, Date.now())),
+        remove: (id) => {
+          const gone = buildName(id)
+          storeBuilds((sets) => deleteBuild(sets, starter, id))
+          if (current === id) current = null
+          aside(rich(t().training.cleared(gone)), 2600, 'dojo')
+        },
       },
-      clear: forget(),
       leave: () => leaveDojo(),
       lens: (x, y) => setLens(game, x / cssScale, y / cssScale),
     })
@@ -2147,7 +2197,7 @@ const startDojo = async (starter: PlayableId, trial: TrialId | null = null) => {
     resetMemoryPeaks()
     resetRunFrames(frames)
     awaitFirstFrame()
-    if (build) aside(rich(t().training.loaded(name)), 3000, 'dojo')
+    if (build && current) aside(rich(t().training.loaded(buildName(current), name)), 3000, 'dojo')
   } finally {
     launching = false
   }
@@ -2268,7 +2318,7 @@ const startRushRun = async (starter: PlayableId, difficulty: Difficulty) => {
     const me = localPlayer(game)
     me.shiny = shiny
     me.luckyShiny = false
-    startRush(game, difficulty, lineup, save.builds[starter] ?? null)
+    startRush(game, difficulty, lineup, pickedBuild(save.buildSets, starter) ?? null)
     const dexes = lineup.map((id) => ENEMIES[id].dex)
     await loadRunSheets(familySheets(starter, shiny), dexes)
     loading.remove()
@@ -2311,7 +2361,7 @@ const startRushRun = async (starter: PlayableId, difficulty: Difficulty) => {
     resetMemoryPeaks()
     resetRunFrames(frames)
     awaitFirstFrame()
-    aside(rich(save.builds[starter] ? t().quests.rush.build(PLAYABLE[starter].name) : t().quests.rush.noBuild), 3200, 'rush')
+    aside(rich(pickedBuild(save.buildSets, starter) ? t().quests.rush.build(PLAYABLE[starter].name) : t().quests.rush.noBuild), 3200, 'rush')
   } finally {
     launching = false
   }
@@ -2622,6 +2672,7 @@ const syncOverlay = (r: Run) => {
         settings: (back) => runSettings(r, back),
         report: bugReportsEnabled ? (back) => bugReportForm(ui, input, back) : null,
         drop,
+        quitSpends: () => r.challenge !== null && quitSpendsAttempt(r.challenge, loadAttempt(), g.time),
         settingsFirst: takeFlashSettings(),
       })
       break
@@ -2854,6 +2905,20 @@ const showTeraBanner = (content: HTMLElement, ms: number) => {
   dressBanner(content)
 }
 
+/**
+ * A fusion goes into the combo album (`game/combos.ts`) the moment it happens, so a run that's never finished
+ * keeps it. Not from the Dojo, where a duo is picked off a shelf. The album's count when that duo is new to it, else null.
+ */
+const bankCombo = (g: Game, to: ComboPair[number], from: ComboPair) => {
+  if (g.training) return null
+  const before = loadSave().combos
+  const combos = addCombo(before, to, from)
+  if (combos === before) return null
+  updateSave((s) => ({ ...s, combos: addCombo(s.combos, to, from) }))
+  const count = comboCount(combos)
+  return count.made > comboCount(before).made ? count : null
+}
+
 /** The sounds and toasts of a simulation event, read off the game as shown (`shownGame`: this player's cries, form, special and Mega in co-op). */
 const handleEvent = (r: Run, e: GameEvent) => {
   const g = shownGame(r)
@@ -3023,6 +3088,9 @@ const handleEvent = (r: Run, e: GameEvent) => {
       return bankCapture(e.legend, e.shiny, g.endless !== null)
     case 'roam':
       if (e.moment === 'fled' || e.moment === 'caught') bankRoamerHp(g)
+      // A roamer that showed up shiny comes back shiny until it's caught (`shinyRoamers`, WAV-301).
+      if (g.coop === null && ((e.moment === 'sighted' && g.quests.roam?.shiny) || e.moment === 'caught'))
+        updateSave((s) => ({ ...s, shinyRoamers: bankShinyRoamer(s.shinyRoamers, e.legend, e.moment === 'sighted') }))
       // A lake legend back for its shiny may come shiny (a Force's entrance says so on its title card).
       if (e.moment === 'sighted' && g.quests.roam?.shiny && !isForceLegend(e.legend)) news(rich(t().toast.shiny(ENEMIES[e.legend].name)), 3600, 'roamShiny')
       return showQuest(e)
@@ -3076,13 +3144,21 @@ const handleEvent = (r: Run, e: GameEvent) => {
       playSfx('evolve')
       playCry(playerCry(g), 0.3)
       return aside(rich(t().toast.moveEvolved(MOVES[e.from].name, MOVES[e.to].name), { class: 'toast-evo' }), 3500)
-    case 'duoFused':
+    case 'duoFused': {
       playSfx('duoFuse')
       playCry(playerCry(g), 0.3)
+      const fresh = bankCombo(g, e.to, e.from)
       return aside(
-        h('span', { class: 'item-toast toast-duo' }, h('img', { src: moveIcon(e.to), alt: '' }), rich(t().duo.fused(MOVES[e.from[0]].name, MOVES[e.from[1]].name, MOVES[e.to].name))),
+        h(
+          'span',
+          { class: 'item-toast toast-duo' },
+          h('img', { src: moveIcon(e.to), alt: '' }),
+          rich(t().duo.fused(MOVES[e.from[0]].name, MOVES[e.from[1]].name, MOVES[e.to].name)),
+          fresh && h('span', { class: 'tag tag-duo' }, t().comboAlbum.fresh(fresh.made, fresh.total)),
+        ),
         3800,
       )
+    }
     case 'curse': {
       // The chest's choice has its own screen; Life Orb and Flame Orb bite quietly (the purple number says it).
       if (e.moment === 'found' || e.moment === 'recoil') return
@@ -3125,7 +3201,17 @@ const handleEvent = (r: Run, e: GameEvent) => {
     case 'consumable': {
       const def = CONSUMABLES[e.item]
       playSfx(def.sfx)
-      return aside(h('span', { class: 'item-toast' }, h('img', { src: consumableIcon(e.item), alt: '' }), h('b', {}, def.name), t().consumables[e.item]), 2200, e.item)
+      // An Exp. Share on a maxed build: the X Attack's boost it gave too.
+      const line = e.maxed ? rich(t().levelUp.maxedShare(Math.round(BUFFS.xAttack.stats.might * 100), BUFFS.xAttack.duration)) : t().consumables[e.item]
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: consumableIcon(e.item), alt: '' }), h('b', {}, def.name), line), e.maxed ? 3000 : 2200, e.item)
+    }
+    case 'maxedBuild': {
+      const me = localPlayer(g)
+      for (const id of e.items) {
+        const level = me.items.find((i) => i.id === id)?.level ?? 0
+        aside(h('span', { class: 'item-toast' }, h('img', { src: itemIcon(id), alt: '' }), rich(t().levelUp.maxedItem(ITEMS[id].name, Math.round(maxedMight(id, level) * 100)))), 3600, `maxed-${id}`)
+      }
+      return
     }
     case 'propBreak':
       return playSfx('break', 60)
@@ -4068,6 +4154,7 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
   c.versus?.controls.frame(shown, localPlayer(shown))
   if (shown.raid.arena) frameRaid(shown, t, shown.camera.y)
   const drawAt = performance.now()
+  tickArt()
   render(ctx, shown, t, { ...settings(), companion: null, mates: c.view.mates, shakeOffset: c.shake, arena: c.versus?.controls.overlay() })
   firstFrameDrawn()
   noteDraw(c.net, { renderMs: performance.now() - drawAt, dt, shake: shown.shake > 0, prediction: c.prediction })
@@ -5045,7 +5132,6 @@ let menuAcc = 0
  */
 const frame = (now: number) => {
   requestAnimationFrame(frame)
-  tickArt()
   const started = performance.now()
   recordFrame(frames, now - last, run?.game.phase === 'playing')
   detail.lean = drawsLean()
@@ -5121,6 +5207,7 @@ const frame = (now: number) => {
         runDrawnAt = now
         if (g.raid.arena) frameRaid(g, t, localPlayer(g).screen.y)
         if (g.rush) frameRush(g, t, localPlayer(g).screen.y)
+        tickArt()
         render(ctx, g, t, { ...settings(), companion: r.companion, shinyCore: shinyCoreOf(r) })
         firstFrameDrawn()
         if (!r.tutorial) firstRunClock(g.time)
@@ -5143,6 +5230,7 @@ const frame = (now: number) => {
   if (!run && menuFrame && !startingRun) {
     const mdt = Math.min(0.1, menuAcc)
     menuAcc = 0
+    tickArt()
     // The meadow holds the lobby and its trips; the Noite das Bruxas haunts it and the rest screen's stage.
     scene.haunted = halloweenToday()
     dressMeadow(scene)
@@ -6280,7 +6368,7 @@ if (import.meta.env.DEV) {
     ps: {
       run: () => run,
       startRun,
-      // The open map's roamers (`game/questSave.ts`): what the next run brings along (`wildOf`); `ps.wild('azelf')` deals the next unranked run a seed whose draw brings that roamer (`'shiny'`: a caught lake legend back shiny).
+      // The open map's roamers (`game/questSave.ts`): what the next run brings along (`wildOf`); `ps.wild('azelf')` deals the next unranked run a seed whose draw brings that roamer (`'shiny'`: a caught lake legend back shiny, or one the save keeps shiny, `shinyRoamers`).
       wild: (legend?: string, shiny?: 'shiny') => {
         const wild = wildOf(loadSave())
         if (legend === undefined) return wild
@@ -6559,6 +6647,19 @@ if (import.meta.env.DEV) {
       dexSee: (region?: DexRegion | 'all', missing?: number) => {
         const out = dexSee(region, missing)
         if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Catches species until the Pokédex holds `n` (`ps.dexCatch('25%')`: exactly that milestone), its milestones' gifts waiting in the lobby's box. */
+      dexCatch: (n?: Parameters<typeof dexCatch>[0]) => {
+        const out = dexCatch(n)
+        if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Opens the combo album; with a number, its first `n` pages filled first (`ps.combos(5, 12)`: 12 pairs each; 0 empties it), as saved. */
+      combos: (n?: number, pairs?: number) => {
+        endRun()
+        const out = n === undefined ? loadSave().combos : stageCombos(n, pairs)
+        setScreen(comboAlbum(ui, input, () => showTitle()))
         return out
       },
       /** Plays an error report's `replay` (the JSON string from PostHog) again: a simulation error throws here at the same tick. */
@@ -6878,6 +6979,7 @@ if (import.meta.env.DEV) {
       ...eggMoveDevTools(() => run?.game),
       ...learnDevTools(() => run?.game),
       ...itemDropDevTools(() => run?.game),
+      ...maxedBuildDevTools(() => run?.game),
       ...tmDevTools(() => run?.game),
       ...evoGateDevTools(() => run?.game),
       ...duoDevTools(() => run?.game),

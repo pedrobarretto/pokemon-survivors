@@ -16,7 +16,7 @@ import { timeoutSignal } from './net/timeout'
 import { hostApp, onboardingStep } from './onboarding'
 import { continueOnSite, framed, leaveTo, type Provider, type SignInWay } from './handoff'
 import { problemOf, type EmailProblem } from './emailCode'
-import { takesRevision } from './game/sync'
+import { answeredSave, takesRevision } from './game/sync'
 
 /**
  * Optional player accounts (Google, Discord or a code by email, through Clerk). Playing as a guest stays
@@ -269,10 +269,10 @@ export const sessionToken = async () => {
 
 /* ---------------- Sync ---------------- */
 
-/** The API's answer to a push: what the account stores now. */
-const parsePushed = (body: unknown) =>
+/** The API's answer to a push of `sent`: what the account stores now (`answeredSave`: the Dojo's builds and the combo album kept from an API too old to store them). */
+const parsePushed = (body: unknown, sent: Save) =>
   isRecord(body) && typeof body.revision === 'number' && isRecord(body.save)
-    ? { save: parseSaveData(body.save), revision: body.revision, merged: body.merged === true }
+    ? { save: answeredSave(body.save, parseSaveData(body.save), sent), revision: body.revision, merged: body.merged === true }
     : null
 
 /** The largest body a push sends `keepalive` (browsers allow 64 KB in flight for a page going away). */
@@ -294,7 +294,8 @@ let lastPushed: string | null = null
  * closed, an app switched) sends it `keepalive`, so it outlives the page.
  */
 const push = async (token: string, link: Link) => {
-  const sent = JSON.stringify(loadSave())
+  const local = loadSave()
+  const sent = JSON.stringify(local)
   const body = JSON.stringify({ save: JSON.parse(sent), base: link.revision, build: __GAME_BUILT__ })
   const res = await fetch(`${API_URL}/save`, {
     method: 'PUT',
@@ -303,7 +304,7 @@ const push = async (token: string, link: Link) => {
     keepalive: document.visibilityState === 'hidden' && new TextEncoder().encode(body).length <= KEEPALIVE_MAX,
     signal: timeoutSignal(TIMEOUT_MS),
   })
-  const pushed = res.ok ? parsePushed(await res.json()) : null
+  const pushed = res.ok ? parsePushed(await res.json(), local) : null
   if (!pushed) throw new Error(`push failed: ${res.status}`)
   const unchanged = JSON.stringify(loadSave()) === sent
   const kept = takesRevision(unchanged, unchanged && writeSave(pushed.save), pushed.merged)
@@ -732,7 +733,8 @@ const spendOnce = async (path: string, payload: Record<string, unknown>, amount:
   const link = readLink()
   const token = await sessionToken()
   if (!link || !token) return { ok: false, error: 'offline' }
-  const before = JSON.stringify(loadSave())
+  const local = loadSave()
+  const before = JSON.stringify(local)
   const res = await fetch(`${API_URL}${path}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -741,7 +743,7 @@ const spendOnce = async (path: string, payload: Record<string, unknown>, amount:
   })
   const body: unknown = await res.json().catch(() => null)
   if (!res.ok) return { ok: false, error: res.status === 429 ? 'rate' : isRecord(body) && typeof body.error === 'string' ? body.error : 'offline' }
-  const done = parsePushed(body)
+  const done = parsePushed(body, local)
   if (!done || !isRecord(body)) return { ok: false, error: 'offline' }
   // The stored save was this device's as of `base`: kept as is, unless the save changed meanwhile, which then spends the same ₽.
   // A write the storage refused keeps the old revision, so the next push merges the spending in (`push`).

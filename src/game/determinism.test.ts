@@ -111,30 +111,30 @@ describe('golden runs', () => {
   it('Eevee: the opening draft, level-ups, rerolls, skips and Esquecer', () => {
     const { live, replayed, branch } = golden('eevee', 41, 180)
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@180s L6 S0 342k 50c58ff0', null])
+    expect([live, branch]).toEqual(['playing@180s L6 S0 342k 26562522', null])
   }, SLOW)
 
   it('Charmander evolves and picks its Ability', () => {
     const { live, replayed, branch } = golden('charmander', 42, 240)
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@240s L13 S1 557k c2fcf213', null])
+    expect([live, branch]).toEqual(['playing@240s L14 S1 558k 4883b4e3', null])
   }, SLOW)
 
   it('Honedge switches stances', () => {
     const { live, replayed, branch } = golden('honedge', 43, 150)
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@150s L9 S0 297k d56f04ff', null])
+    expect([live, branch]).toEqual(['playing@150s L9 S0 297k 63d96894', null])
   }, SLOW)
 
   it('Kyogre in the Legend mode on a haunted night: Pressure, its innate, an awakening, candies and jack-o\'-lanterns', () => {
     const { live, replayed, branch } = golden('kyogre', 44, 240, { halloween: true })
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@240s L14 S0 742k 92c803f1', null])
+    expect([live, branch]).toEqual(['playing@240s L11 S0 741k ea334ecb', null])
   }, SLOW)
 
   it('Bulbasaur with Bag items, armed shop TMs and Bottle Caps', () => {
     const { live, replayed, branch } = golden('bulbasaur', 45, 240, { bag: ['rareCandy', 'luckyEgg', 'xAttack', 'maxRevive'], tms: ['payDay', 'thief'], caps: 2 })
     expect(replayed).toBe(live)
-    expect([live, branch]).toEqual(['playing@240s L18 S1 643k eda9a5ba', null])
+    expect([live, branch]).toEqual(['playing@240s L14 S1 634k 9bd6a394', null])
   }, SLOW)
 })

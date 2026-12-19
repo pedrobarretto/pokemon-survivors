@@ -17,8 +17,8 @@ import type { Save } from './meta'
  * of hundreds could ask. Pure; shared with the API.
  */
 
-// Iron Bundle (`data/winterFamiliesC.ts`) is an event's own too: only Natal brings it, so Paldea never asks for it.
-const EVENT_DEX: ReadonlySet<number> = new Set([...EVENT_LEGENDS.map((id) => ENEMIES[id].dex), IRON_BUNDLE_DEX])
+/** The event Pokémon: the event legends, and Iron Bundle (`data/winterFamiliesC.ts`), only Natal's, so Paldea never asks for it. */
+export const EVENT_DEX: ReadonlySet<number> = new Set([...EVENT_LEGENDS.map((id) => ENEMIES[id].dex), IRON_BUNDLE_DEX])
 
 /** Whether a species counts towards its region's Pokédex. */
 export const inDexGoal = (n: number) => GAME_SPECIES.has(n) && !MYTHICAL_DEX.has(n) && !EVENT_DEX.has(n)

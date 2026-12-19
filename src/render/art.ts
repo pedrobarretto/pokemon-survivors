@@ -34,6 +34,7 @@ import { SIGNATURE_ICONS } from './signatureArt'
 import { TM_ICONS } from './tmArt'
 import { SHOP_TM_ICONS } from './shopTmFx'
 import { SHOP_TM_ICONS_2 } from './shopTmFx2'
+import { SHOP_TM_ICONS_3 } from './shopTmFx3'
 import { VERB_EVOLVED_ICONS } from './verbEvolvedArt'
 import { cursedIcon, DUO_ICONS } from './duoArt'
 import type { CurseId } from '../data/curses'
@@ -746,6 +747,7 @@ const MOVE_ICON_ART: Record<MoveId, () => PixelSprite> = {
   ...TM_ICONS,
   ...SHOP_TM_ICONS,
   ...SHOP_TM_ICONS_2,
+  ...SHOP_TM_ICONS_3,
   ...VERB_EVOLVED_ICONS,
   ...LEGENDARY_ICONS,
   ...LEGENDARY_ICONS_2,
@@ -1398,6 +1400,26 @@ const BULB = [
 
 export const bulbIcon = () =>
   toIconUrl('bulb', () => art(BULB, { 1: '#101010', 2: '#fbe281', 3: '#fbda58', 4: '#f2ba38', 5: '#585858', 6: '#6e6e6e', 7: '#808080', 8: '#9e9e9e' }))
+
+/** The combo album: two orbs, a fire and a water one, meeting in a spark. 1 outline, 2-4 the left orb, 5-7 the right, 8-9 the spark. */
+const COMBOS = [
+  '......99........',
+  '......99........',
+  '....99889.......',
+  '....998899......',
+  '..1111881111....',
+  '.122231155671...',
+  '12222331556671..',
+  '12233341566771..',
+  '12333341566771..',
+  '13333441667771..',
+  '13334441667771..',
+  '.133441.16771...',
+  '..1111...111....',
+]
+
+export const combosIcon = () =>
+  toIconUrl('combos', () => art(COMBOS, { 1: '#101010', 2: '#ffb060', 3: '#f07028', 4: '#b84010', 5: '#90d0ff', 6: '#3f8fe8', 7: '#2258b0', 8: '#ffffff', 9: '#fbda58' }))
 
 /** Passear (the lobby's free walk): a paw print. 1 outline, 2 pad, 3 shine. */
 const PAW = [

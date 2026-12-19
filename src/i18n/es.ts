@@ -4,6 +4,8 @@ import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
+import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -858,7 +860,7 @@ export const es: Messages = {
       elsewhere: 'Entraste al Poké Realm en otra pestaña o dispositivo.',
       afk: 'Estuviste quieto demasiado tiempo y volviste a la elección de ciudad.',
       banned: 'Tu cuenta está suspendida del Poké Realm.',
-      busy: 'El servidor del Realm está lleno. Inténtalo de nuevo en un momento.',
+      busy: 'No pudimos confirmar tu cuenta ahora. Inténtalo de nuevo en un momento.',
       roomFull: 'Esa sala está llena ahora. Inténtalo de nuevo en un rato.',
     },
     talk: 'Hablar',
@@ -1180,6 +1182,8 @@ export const es: Messages = {
   itemDrop: ITEM_DROP_WORDS.es,
   moveDeleter: MOVE_DELETER_WORDS.es,
   duoPair: DUO_PAIR_WORDS.es,
+  comboAlbum: COMBO_ALBUM_WORDS.es,
+  dexMilestones: DEX_MILESTONE_WORDS.es,
   support: SUPPORT_WORDS.es,
   welcome: WELCOME_WORDS.es,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1198,6 +1202,8 @@ export const es: Messages = {
     autoBerry: (level, count) => `¡Nv ${level}! Todo al máximo: *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
     autoBerryForgotten: (level, count) => `¡Nv ${level}! Nada que elegir (lo que olvidaste ya no sube): *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
     autoBerryNothingNew: (level, count) => `¡Nv ${level}! Nada nuevo que aprender: *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
+    maxedItem: (name, pct) => `¡Todo al máximo: tu *${name}* ahora también da +${pct}% de daño!`,
+    maxedShare: (pct, seconds) => `¡Todo al máximo: +${pct}% de daño durante ${seconds}s!`,
     reroll: (n) => `Cambiar (${n})`,
     skip: (n) => `Saltar (${n})`,
     hintKeys: '↑ ↓ elegir · ENTER confirmar · 1-3 atajo',
@@ -2124,6 +2130,7 @@ export const es: Messages = {
     started: (date) => `*Desafío del ${date}*`,
     startedOfficial: 'Intento oficial: ¡buena suerte!',
     startedPractice: 'Práctica: no entra al ranking del desafío.',
+    quitOfficial: { title: '¿Rendirte en tu intento oficial?', note: 'Es tu intento oficial del desafío de hoy. Si te rindes ahora, se gasta: las próximas partidas de hoy serán solo práctica.', yes: 'Rendirse', no: 'Volver' },
     tabs: { solo: 'Solo', coop: 'Co-op' },
     coopDay: (date) => `Desafío co-op del ${date}`,
     coopName: 'Equipo contra la horda',
@@ -2331,6 +2338,7 @@ export const es: Messages = {
     allShiny: '¡Ya tienes todos los shinies que se pueden elegir!',
     picked: (name) => `¡*${name}* _shiny_ es tuyo!`,
     pickedNote: 'Elige Shiny en la pantalla de selección para jugar con él.',
+    pickLater: { title: '¿Elegir tu shiny más tarde?', note: 'Tu elección de shiny queda guardada. Vuelve cuando quieras desde el Salón de la Fama, en el lobby.', yes: 'Elegir después', no: 'Seguir eligiendo' },
     play: (name) => `Jugar con ${name}`,
     ok: 'OK',
 
@@ -2776,7 +2784,7 @@ export const es: Messages = {
     insomnia: 'Velocidad +5 y regeneras 0,3 HP/s.',
     innerFocus: 'Cada derrota del especial adelanta su recarga 0,25\u00a0s.',
     stanceChange: 'El especial cambia entre la Forma Escudo y la Forma Filo.',
-    pressure: 'Los enemigos a menos de 64 px pierden 20% de velocidad.',
+    pressure: 'Los enemigos a menos de 72 px hacen 30% menos daño al tocarte.',
     regenerator: 'Cada 8 s, cura el 5% del HP máximo.',
     drizzle: 'Llama a la lluvia al empezar y en cada bioma nuevo (fuera de las grietas): Agua ×1,5.',
     airLock: 'El clima no potencia a los enemigos ni te desgasta, y los ataques del mundo no te alcanzan.',
@@ -3232,7 +3240,7 @@ export const es: Messages = {
     noTitle: 'ninguno',
     titleTag: 'TÍTULO',
     equipped: 'EN USO',
-    giftTitles: { ambassador: 'Ha traído 3 amigos al juego', supporter: 'Apoyó el proyecto con una donación', pumpkinKing: 'Llenó el frasco de dulces de la Noche de Brujas', exorcist: 'Venció a todos los jefes de la Cacería de Fantasmas', vipCustomer: 'Juntó 30 sellos en la tarjeta de cliente de Kecleon', tycoon: 'Convirtió la tienda de Kecleon en Gran Almacén', patron: 'Donó ₽50.000 o más en un Festival de la Plaza', ogSupporter: 'Apoyó el juego antes de Patreon', arenaPoke: 'Terminó una temporada clasificatoria de la Arena en Poké Ball', arenaGreat: 'Llegó a Great Ball en una temporada clasificatoria de la Arena', arenaUltra: 'Llegó a Ultra Ball en una temporada clasificatoria de la Arena', arenaMaster: 'Llegó a Master Ball en una temporada clasificatoria de la Arena', creator: 'Hace videos y directos de Pokémon Survivors', friendLegend: 'Ha traído 10 amigos al juego', stampCollector: 'Reunió 30 Estampas en el Poké Realm', era1Legend: 'Quedó en lo más alto de un ranking de la Era 1', era1Champion: 'Fue el n.º 1 de un ranking de la Era 1', spaceTime: 'Capturó a Dialga y a Palkia', bugChampion: 'Ganó una semana del Concurso de Bichos', safariWarden: 'Completó la Pokédex de todos los hábitats de la Zona Safari', ...ROCKET_WORDS.es.giftTitles, ...SC_WAVE_WORDS.es.giftTitles, kantoDex: 'Vio todos los Pokémon de Kanto en la Pokédex', johtoDex: 'Vio todos los Pokémon de Johto en la Pokédex', hoennDex: 'Vio todos los Pokémon de Hoenn en la Pokédex', sinnohDex: 'Vio todos los Pokémon de Sinnoh en la Pokédex', unovaDex: 'Vio todos los Pokémon de Unova en la Pokédex', kalosDex: 'Vio todos los Pokémon de Kalos en la Pokédex', alolaDex: 'Vio todos los Pokémon de Alola en la Pokédex', galarDex: 'Vio todos los Pokémon de Galar en la Pokédex', paldeaDex: 'Vio todos los Pokémon de Paldea en la Pokédex' },
+    giftTitles: { ambassador: 'Ha traído 3 amigos al juego', supporter: 'Apoyó el proyecto con una donación', pumpkinKing: 'Llenó el frasco de dulces de la Noche de Brujas', exorcist: 'Venció a todos los jefes de la Cacería de Fantasmas', vipCustomer: 'Juntó 30 sellos en la tarjeta de cliente de Kecleon', tycoon: 'Convirtió la tienda de Kecleon en Gran Almacén', patron: 'Donó ₽50.000 o más en un Festival de la Plaza', ogSupporter: 'Apoyó el juego antes de Patreon', arenaPoke: 'Terminó una temporada clasificatoria de la Arena en Poké Ball', arenaGreat: 'Llegó a Great Ball en una temporada clasificatoria de la Arena', arenaUltra: 'Llegó a Ultra Ball en una temporada clasificatoria de la Arena', arenaMaster: 'Llegó a Master Ball en una temporada clasificatoria de la Arena', creator: 'Hace videos y directos de Pokémon Survivors', friendLegend: 'Ha traído 10 amigos al juego', stampCollector: 'Reunió 30 Estampas en el Poké Realm', era1Legend: 'Quedó en lo más alto de un ranking de la Era 1', era1Champion: 'Fue el n.º 1 de un ranking de la Era 1', spaceTime: 'Capturó a Dialga y a Palkia', bugChampion: 'Ganó una semana del Concurso de Bichos', safariWarden: 'Completó la Pokédex de todos los hábitats de la Zona Safari', ...ROCKET_WORDS.es.giftTitles, ...SC_WAVE_WORDS.es.giftTitles, kantoDex: 'Vio todos los Pokémon de Kanto en la Pokédex', johtoDex: 'Vio todos los Pokémon de Johto en la Pokédex', hoennDex: 'Vio todos los Pokémon de Hoenn en la Pokédex', sinnohDex: 'Vio todos los Pokémon de Sinnoh en la Pokédex', unovaDex: 'Vio todos los Pokémon de Unova en la Pokédex', kalosDex: 'Vio todos los Pokémon de Kalos en la Pokédex', alolaDex: 'Vio todos los Pokémon de Alola en la Pokédex', galarDex: 'Vio todos los Pokémon de Galar en la Pokédex', paldeaDex: 'Vio todos los Pokémon de Paldea en la Pokédex', dexMaster: DEX_MILESTONE_WORDS.es.titleHow },
     newMedals: 'Nuevas medallas',
     names: {
       ...TERA_WORDS.es.achievementNames,
@@ -3345,6 +3353,7 @@ export const es: Messages = {
       alolaDex: 'Investigador(a) de Alola',
       galarDex: 'Investigador(a) de Galar',
       paldeaDex: 'Investigador(a) de Paldea',
+      dexMaster: DEX_MILESTONE_WORDS.es.title,
       ...ROCKET_WORDS.es.titles,
       ...SC_WAVE_WORDS.es.titles,
       bugChampion: 'Campeón(a) de Bichos',
@@ -3547,7 +3556,7 @@ export const es: Messages = {
       ],
     },
     needleArm: {
-      description: 'Tus púas se erizan: agujas salen hacia todos lados y, durante 1.5s (como máximo la mitad de la recarga), quien te toque no te hace daño y además sale herido y despedido.',
+      description: 'Tus púas se erizan: agujas salen hacia todos lados y, durante 1.5s (como máximo el 60% de la recarga), quien te toque no te hace daño y además sale herido y despedido.',
       upgrades: [
         '+3 de daño',
         '+2 agujas',
@@ -3655,7 +3664,7 @@ export const es: Messages = {
       ],
     },
     waterGun: {
-      description: 'Chorro de agua que atraviesa enemigos en la dirección en que te mueves.',
+      description: 'Chorro de agua que apunta al enemigo más cercano y atraviesa a quien esté en el camino.',
       upgrades: [
         '+1 chorro',
         '+3 de daño',
@@ -4501,7 +4510,7 @@ export const es: Messages = {
       ],
     },
     hydroPump: {
-      description: 'Dos chorros de agua a alta presión hacia donde caminas: atraviesan todo y terminan en un estallido que lanza lejos a los enemigos.',
+      description: 'Dos chorros de agua a alta presión hacia el enemigo más cercano: atraviesan todo y terminan en un estallido que lanza lejos a los enemigos.',
       upgrades: [
         '+8 de daño',
         'Chorros más gruesos y largos',
@@ -5059,13 +5068,13 @@ export const es: Messages = {
       ],
     },
     ironHead: {
-      description: 'Tu cuerpo se vuelve de hierro por 2.5s: +2 de defensa, quien te toca recibe daño y puede retroceder, y el primer golpe que recibas se bloquea y vuelve como esquirlas de acero.',
+      description: 'Tu cuerpo se vuelve de hierro por 1.5s: +2 de defensa, quien te toca recibe daño y puede retroceder, y el primer golpe que recibas se bloquea y vuelve como esquirlas de acero.',
       upgrades: [
         '+6 de daño',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Metralla', desc: '+4 esquirlas; quien es derrotado por el hierro estalla' }, { name: 'Reflejo de acero', desc: 'Recarga −0.8s y se endurece otra vez; -4 de daño' }] },
         '+8 de daño',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Cabeza dura', desc: '+8 de daño; el impacto salta a 2 enemigos' }, { name: 'Intimidar', desc: '+25% de retroceso; deja un rastro de acero' }] },
         '+10 de daño y recarga 0.5s más rápida',
       ],
@@ -5107,7 +5116,7 @@ export const es: Messages = {
       ],
     },
     protect: {
-      description: 'Cada 12s una burbuja te protege 1s: ningún golpe pasa, y lo que la toca sale empujado. Dura como máximo la mitad de la recarga, así que Light Clay y Quick Claw nunca encadenan una burbuja con la siguiente.',
+      description: 'Cada 12s una burbuja te protege 1s: ningún golpe pasa, y lo que la toca sale empujado. Dura como máximo el 60% de la recarga, así que Light Clay y Quick Claw nunca encadenan una burbuja con la siguiente.',
       upgrades: [
         'Dura +0.2s',
         'Recarga 1s más rápida',
@@ -5224,6 +5233,42 @@ export const es: Messages = {
         'Recarga 0.7s más rápida',
         { fork: [{ name: 'Golpe aéreo', desc: '+10 de daño y +15% de área; más fuerte contra élites y jefes' }, { name: 'Rasante', desc: 'Recarga 1s más rápida; el impacto salta a los enemigos cercanos' }] },
         '+10 de daño',
+      ],
+    },
+    shadowBall: {
+      description: 'Una bola de sombra lenta persigue al enemigo más cercano y atraviesa a 2 enemigos. Puede marcarlos: los enemigos marcados reciben más daño de todos los golpes.',
+      upgrades: [
+        '+4 de daño',
+        'Atraviesa +1 enemigo',
+        { fork: [{ name: 'Sombra doble', desc: '+1 bola; se parten al golpear' }, { name: 'Pesadilla', desc: '+20% de probabilidad de marcar; pega más a quien tiene un estado' }] },
+        'Recarga 0.15s más rápida',
+        '+5 de daño',
+        { fork: [{ name: 'Eco sombrío', desc: '+1 bola y +20% de área; lanza otra vez enseguida (50%)' }, { name: 'Cacería', desc: '+6 de daño; más fuerte contra élites y jefes' }] },
+        '+6 de daño y atraviesa +1 enemigo',
+      ],
+    },
+    energyBall: {
+      description: 'Una bola de luz verde vuela hacia el enemigo más cercano y estalla en el primero que golpea, hiriendo también a los que están alrededor.',
+      upgrades: [
+        '+4 de daño',
+        '+20% de área',
+        { fork: [{ name: 'Rebote', desc: '+1 bola; rebotan' }, { name: 'Fotosíntesis', desc: '+3 de daño; te cura con parte del daño' }] },
+        'Recarga 0.12s más rápida',
+        '+5 de daño',
+        { fork: [{ name: 'Florecer', desc: '+30% de área; los que caen explotan' }, { name: 'Bola guiada', desc: '+1 bola y +2 de daño; persiguen al enemigo' }] },
+        '+6 de daño y +15% de área',
+      ],
+    },
+    clearSmog: {
+      description: 'Una nube de humo tóxico se posa sobre el grupo de enemigos más grande a tu alcance y se queda 3s, hiriendo a quien está dentro. Puede envenenar. El veneno se acumula.',
+      upgrades: [
+        '+2 de daño',
+        'La nube dura +0.8s',
+        { fork: [{ name: 'Humo denso', desc: '+1 nube; suelta otra enseguida (50%)' }, { name: 'Remolino', desc: '+20% de área; atrae a los enemigos' }] },
+        'Recarga 0.3s más rápida',
+        '+2 de daño y veneno más fuerte',
+        { fork: [{ name: 'Corrosión', desc: '+2 de daño; pega más a quien tiene un estado' }, { name: 'Nube tóxica', desc: '+1 nube y dura +0.5s; los que caen explotan' }] },
+        '+3 de daño y +20% de área',
       ],
     },
     ragingFury: {
@@ -5843,13 +5888,13 @@ export const es: Messages = {
 
   items: {
     muscleBand: '+10% de daño a todos los movimientos.',
-    quickClaw: 'Los movimientos recargan 8% más rápido. Una protección (Protect, Needle Arm, Fly, Dig) dura como máximo la mitad de su recarga, así que también puede acortarse.',
+    quickClaw: 'Los movimientos recargan 8% más rápido. Una protección (Protect, Needle Arm) dura como máximo el 60% de su recarga, y Fly y Dig como máximo la mitad, así que también puede acortarse.',
     wideLens: '+10% de área de los movimientos.',
-    lightClay: 'Los efectos duran 12% más. Una protección (Protect, Needle Arm, Fly, Dig) sigue durando como máximo la mitad de la recarga del movimiento.',
+    lightClay: 'Los efectos duran 12% más. Una protección (Protect, Needle Arm) sigue durando como máximo el 60% de la recarga del movimiento, y Fly y Dig como máximo la mitad.',
     loadedDice: '+1 proyectil en movimientos de varios golpes.',
     leftovers: 'Recupera 0.3 HP por segundo.',
     choiceScarf: '+8% de velocidad de movimiento.',
-    luckyEgg: '+10% de EXP obtenida.',
+    luckyEgg: '+10% de EXP obtenida. Con todos los movimientos e ítems al máximo, también +5% de daño.',
     dowsingMachine: 'Atrae Exp. Candies desde más lejos.',
     kingsRock: '+6% de prob. de causar estados (quemar, envenenar, paralizar).',
     toxicOrb: 'Quemadura y veneno hacen +20% de daño.',
@@ -6209,7 +6254,7 @@ export const es: Messages = {
   training: {
     title: 'Dojo',
     pickGo: 'Entrenar',
-    tabs: { moves: 'Movimientos', items: 'Objetos', form: 'Forma', targets: 'Blancos' },
+    tabs: { moves: 'Movimientos', items: 'Objetos', form: 'Forma', targets: 'Blancos', builds: 'Builds' },
     dps: 'DPS',
     dpsHint: (s) => `daño por segundo en los últimos ${s} s`,
     average: 'Promedio',
@@ -6250,13 +6295,27 @@ export const es: Messages = {
     boss: 'jefe',
     reset: 'Reiniciar',
     save: 'Guardar build',
-    clear: 'Borrar build',
+    clear: 'Borrar',
+    confirmClear: '¿Borrarla?',
+    saveNew: 'Guardar como nueva',
+    load: 'Cargar',
+    pick: 'Usar en partidas',
+    pickedTag: '★ En partidas',
+    buildName: (n) => `Build ${n}`,
+    rename: 'Nombre de la build',
+    buildsCount: (n, max) => `${n}/${max} builds`,
+    noBuilds: 'Todavía no guardaste ninguna build. Arma una en las otras pestañas y toca *Guardar build*.',
+    buildsFull: (n) => `Máximo de ${n} builds: borra una para guardar otra.`,
+    buildsNote: 'La build con ★ es la de tus partidas: sus cartas llevan ★ BUILD. *Cargar* trae una build para probarla aquí, y *Guardar build* sobrescribe la que está cargada.',
     leave: 'Salir',
     hide: 'Ocultar',
     show: 'Mostrar',
-    saved: (name) => `¡Build de *${name}* guardada! En tus partidas, sus cartas llevan ★ BUILD.`,
-    loaded: (name) => `La build guardada de *${name}* ya está equipada.`,
-    cleared: (name) => `Build de *${name}* borrada.`,
+    saved: (build, name, picked) =>
+      picked ? `¡*${build}* de *${name}* guardada! En tus partidas, sus cartas llevan ★ BUILD.` : `*${build}* de *${name}* guardada. Toca ★ en la pestaña Builds para usarla en tus partidas.`,
+    loaded: (build, name) => `La build de las partidas de *${name}*, *${build}*, ya está equipada.`,
+    loadedOne: (build) => `*${build}* cargada.`,
+    picked: (build, name) => `En tus partidas, *${name}* ahora sigue *${build}*.`,
+    cleared: (build) => `*${build}* borrada.`,
     buildTag: 'BUILD',
     buildHint: 'Es parte de la build que armaste en el Dojo',
     first: ['¡Bienvenido al Dojo! Aquí nadie se debilita: elige un Pokémon y prueba movimientos, objetos y formas cuanto quieras.', '¿Te gustó una combinación? Guarda la build. En tus partidas, sus cartas tendrán una ★.'],

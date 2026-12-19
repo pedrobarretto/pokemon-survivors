@@ -101,9 +101,11 @@ export type ArtBox = { img: CanvasImageSource & { width: number; height: number 
 
 const pictures = artImages((file: string) => assetUrl(`${file}.png`))
 const twins = canvasCache<TownArt, { of: ArtBox; twin: ArtBox }>()
+/** The pieces whose twin has been made, whether it's kept now or was let go of (`canvasCache`). */
+const landed = new Set<TownArt>()
 
 /** How many twins are in, for a cache of pieces to know it's stale (0 outside the winter). */
-export const winterArtCount = () => (realmWinter.on ? 1 + twins.size : 0)
+export const winterArtCount = () => (realmWinter.on ? 1 + landed.size : 0)
 
 /** The painted box of a canvas (pixels over a faint alpha). */
 const boxOf = (canvas: HTMLCanvasElement) => {
@@ -202,6 +204,7 @@ export const winterArt = (id: TownArt, art: ArtBox): ArtBox | null => {
   }
   if (!made) return null
   twins.set(id, { of: art, twin: made })
+  landed.add(id)
   return made
 }
 

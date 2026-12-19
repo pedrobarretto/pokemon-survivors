@@ -4,6 +4,8 @@ import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
+import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -857,7 +859,7 @@ export const en: Messages = {
       elsewhere: 'You entered the Poké Realm in another tab or device.',
       afk: 'You stood still for too long and went back to the city picker.',
       banned: 'Your account is suspended from the Poké Realm.',
-      busy: 'The Realm’s server is full. Try again in a moment.',
+      busy: 'We couldn’t confirm your account just now. Try again in a moment.',
       roomFull: 'That room is full right now. Try again in a bit.',
     },
     talk: 'Talk',
@@ -1179,6 +1181,8 @@ export const en: Messages = {
   itemDrop: ITEM_DROP_WORDS.en,
   moveDeleter: MOVE_DELETER_WORDS.en,
   duoPair: DUO_PAIR_WORDS.en,
+  comboAlbum: COMBO_ALBUM_WORDS.en,
+  dexMilestones: DEX_MILESTONE_WORDS.en,
   support: SUPPORT_WORDS.en,
   welcome: WELCOME_WORDS.en,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1197,6 +1201,8 @@ export const en: Messages = {
     autoBerry: (level, count) => `Lv ${level}! All maxed out: *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
     autoBerryForgotten: (level, count) => `Lv ${level}! Nothing to pick (what you forgot stops growing): *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
     autoBerryNothingNew: (level, count) => `Lv ${level}! Nothing new to learn: *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
+    maxedItem: (name, pct) => `All maxed out: your *${name}* now also gives +${pct}% damage!`,
+    maxedShare: (pct, seconds) => `All maxed out: +${pct}% damage for ${seconds}s!`,
     reroll: (n) => `Reroll (${n})`,
     skip: (n) => `Skip (${n})`,
     hintKeys: '↑ ↓ choose · ENTER confirm · 1-3 shortcut',
@@ -2123,6 +2129,7 @@ export const en: Messages = {
     started: (date) => `*Challenge of ${date}*`,
     startedOfficial: 'Official attempt: good luck!',
     startedPractice: "Practice: it won't go on the challenge ranking.",
+    quitOfficial: { title: 'Give up your official attempt?', note: "This is today's official challenge attempt. Giving up now uses it up: your next runs today will be practice only.", yes: 'Give up', no: 'Back' },
     tabs: { solo: 'Solo', coop: 'Co-op' },
     coopDay: (date) => `Co-op challenge of ${date}`,
     coopName: 'Team vs. the horde',
@@ -2330,6 +2337,7 @@ export const en: Messages = {
     allShiny: 'You already have every shiny you can pick!',
     picked: (name) => `_Shiny_ *${name}* is yours!`,
     pickedNote: 'Pick Shiny on the select screen to play it.',
+    pickLater: { title: 'Choose your shiny later?', note: 'Your shiny pick will be saved. You can come back anytime through the Hall of Fame in the lobby.', yes: 'Choose later', no: 'Keep choosing' },
     play: (name) => `Play ${name}`,
     ok: 'OK',
 
@@ -2774,7 +2782,7 @@ export const en: Messages = {
     insomnia: 'Speed +5 and 0.3 HP/s regen.',
     innerFocus: 'Each knockout by the special cuts 0.25\u00a0s off its cooldown.',
     stanceChange: 'The special swaps between Shield Forme and Blade Forme.',
-    pressure: 'Foes within 64 px lose 20% of their speed.',
+    pressure: 'Foes within 72 px deal 30% less damage when they touch you.',
     regenerator: 'Every 8 s, heals 5% of max HP.',
     drizzle: 'Calls rain at the start and in every new biome (outside rifts): Water ×1.5.',
     airLock: 'The weather neither boosts foes nor wears you down, and the world’s attacks can’t hit you.',
@@ -3230,7 +3238,7 @@ export const en: Messages = {
     noTitle: 'none',
     titleTag: 'TITLE',
     equipped: 'SHOWN',
-    giftTitles: { ambassador: 'Brought 3 friends to the game', supporter: 'Supported the project with a donation', pumpkinKing: 'Filled the Halloween Night candy jar', exorcist: 'Beat every Ghost Hunt boss', vipCustomer: "Collected 30 stamps on Kecleon's loyalty card", tycoon: "Grew Kecleon's shop into a Department Store", patron: 'Gave ₽50,000 or more to a Plaza Festival', ogSupporter: 'Supported the game before Patreon', arenaPoke: 'Finished an Arena ranked season in Poké Ball', arenaGreat: 'Reached Great Ball in an Arena ranked season', arenaUltra: 'Reached Ultra Ball in an Arena ranked season', arenaMaster: 'Reached Master Ball in an Arena ranked season', creator: 'Makes videos and streams of Pokémon Survivors', friendLegend: 'Brought 10 friends to the game', stampCollector: 'Collected 30 Stamps in the Poké Realm', era1Legend: 'Finished near the top of an Era 1 board', era1Champion: 'Finished #1 on an Era 1 board', spaceTime: 'Caught Dialga and Palkia', bugChampion: 'Won a week of the Bug-Catching Contest', safariWarden: 'Filled the Pokédex of every Safari Zone habitat', ...ROCKET_WORDS.en.giftTitles, ...SC_WAVE_WORDS.en.giftTitles, kantoDex: 'Saw every Pokémon from Kanto in the Pokédex', johtoDex: 'Saw every Pokémon from Johto in the Pokédex', hoennDex: 'Saw every Pokémon from Hoenn in the Pokédex', sinnohDex: 'Saw every Pokémon from Sinnoh in the Pokédex', unovaDex: 'Saw every Pokémon from Unova in the Pokédex', kalosDex: 'Saw every Pokémon from Kalos in the Pokédex', alolaDex: 'Saw every Pokémon from Alola in the Pokédex', galarDex: 'Saw every Pokémon from Galar in the Pokédex', paldeaDex: 'Saw every Pokémon from Paldea in the Pokédex' },
+    giftTitles: { ambassador: 'Brought 3 friends to the game', supporter: 'Supported the project with a donation', pumpkinKing: 'Filled the Halloween Night candy jar', exorcist: 'Beat every Ghost Hunt boss', vipCustomer: "Collected 30 stamps on Kecleon's loyalty card", tycoon: "Grew Kecleon's shop into a Department Store", patron: 'Gave ₽50,000 or more to a Plaza Festival', ogSupporter: 'Supported the game before Patreon', arenaPoke: 'Finished an Arena ranked season in Poké Ball', arenaGreat: 'Reached Great Ball in an Arena ranked season', arenaUltra: 'Reached Ultra Ball in an Arena ranked season', arenaMaster: 'Reached Master Ball in an Arena ranked season', creator: 'Makes videos and streams of Pokémon Survivors', friendLegend: 'Brought 10 friends to the game', stampCollector: 'Collected 30 Stamps in the Poké Realm', era1Legend: 'Finished near the top of an Era 1 board', era1Champion: 'Finished #1 on an Era 1 board', spaceTime: 'Caught Dialga and Palkia', bugChampion: 'Won a week of the Bug-Catching Contest', safariWarden: 'Filled the Pokédex of every Safari Zone habitat', ...ROCKET_WORDS.en.giftTitles, ...SC_WAVE_WORDS.en.giftTitles, kantoDex: 'Saw every Pokémon from Kanto in the Pokédex', johtoDex: 'Saw every Pokémon from Johto in the Pokédex', hoennDex: 'Saw every Pokémon from Hoenn in the Pokédex', sinnohDex: 'Saw every Pokémon from Sinnoh in the Pokédex', unovaDex: 'Saw every Pokémon from Unova in the Pokédex', kalosDex: 'Saw every Pokémon from Kalos in the Pokédex', alolaDex: 'Saw every Pokémon from Alola in the Pokédex', galarDex: 'Saw every Pokémon from Galar in the Pokédex', paldeaDex: 'Saw every Pokémon from Paldea in the Pokédex', dexMaster: DEX_MILESTONE_WORDS.en.titleHow },
     newMedals: 'New medals',
     names: {
       ...TERA_WORDS.en.achievementNames,
@@ -3343,6 +3351,7 @@ export const en: Messages = {
       alolaDex: 'Alola Researcher',
       galarDex: 'Galar Researcher',
       paldeaDex: 'Paldea Researcher',
+      dexMaster: DEX_MILESTONE_WORDS.en.title,
       ...ROCKET_WORDS.en.titles,
       ...SC_WAVE_WORDS.en.titles,
       bugChampion: 'Bug Champion',
@@ -3545,7 +3554,7 @@ export const en: Messages = {
       ],
     },
     needleArm: {
-      description: 'Your quills bristle: needles fly every way, and for 1.5s (at most half the cooldown) any foe that touches you deals no damage and gets hurt and thrown back instead.',
+      description: 'Your quills bristle: needles fly every way, and for 1.5s (at most 60% of the cooldown) any foe that touches you deals no damage and gets hurt and thrown back instead.',
       upgrades: [
         '+3 damage',
         '+2 needles',
@@ -3653,7 +3662,7 @@ export const en: Messages = {
       ],
     },
     waterGun: {
-      description: 'A water jet that pierces foes in the direction you move.',
+      description: 'A water jet aimed at the nearest foe that pierces whatever is in its way.',
       upgrades: [
         '+1 jet',
         '+3 damage',
@@ -4499,7 +4508,7 @@ export const en: Messages = {
       ],
     },
     hydroPump: {
-      description: 'Twin high-pressure water jets the way you walk: they cut through everything and end in a splash that sends foes flying.',
+      description: 'Twin high-pressure water jets at the nearest foe: they cut through everything and end in a splash that sends foes flying.',
       upgrades: [
         '+8 damage',
         'Thicker, longer jets',
@@ -5057,13 +5066,13 @@ export const en: Messages = {
       ],
     },
     ironHead: {
-      description: 'Your body turns to iron for 2.5s: +2 defense, foes that touch you take damage and may flinch, and the first hit you take is blocked and comes back as steel shards.',
+      description: 'Your body turns to iron for 1.5s: +2 defense, foes that touch you take damage and may flinch, and the first hit you take is blocked and comes back as steel shards.',
       upgrades: [
         '+6 damage',
-        'Lasts +0.5s',
+        'Lasts +0.2s',
         { fork: [{ name: 'Shrapnel', desc: '+4 shards; foes felled by the iron burst' }, { name: 'Steel reflex', desc: 'Cooldown −0.8s and hardens again; -4 damage' }] },
         '+8 damage',
-        'Lasts +0.5s',
+        'Lasts +0.2s',
         { fork: [{ name: 'Hard head', desc: '+8 damage; the impact jumps to 2 neighbors' }, { name: 'Intimidate', desc: '+25% flinch chance; leaves a steel trail' }] },
         '+10 damage and cooldown 0.5s faster',
       ],
@@ -5105,7 +5114,7 @@ export const en: Messages = {
       ],
     },
     protect: {
-      description: 'Every 12s a bubble shields you for 1s: no hit gets through, and whatever touches it gets shoved away. It lasts at most half the cooldown, so Light Clay and Quick Claw never chain one bubble into the next.',
+      description: 'Every 12s a bubble shields you for 1s: no hit gets through, and whatever touches it gets shoved away. It lasts at most 60% of the cooldown, so Light Clay and Quick Claw never chain one bubble into the next.',
       upgrades: [
         'Lasts +0.2s',
         'Cooldown 1s faster',
@@ -5222,6 +5231,42 @@ export const en: Messages = {
         'Cooldown 0.7s faster',
         { fork: [{ name: 'Aerial Ace', desc: '+10 damage and +15% area; stronger on elites and bosses' }, { name: 'Swoop', desc: 'Cooldown 1s faster; the impact jumps to neighbors' }] },
         '+10 damage',
+      ],
+    },
+    shadowBall: {
+      description: 'A slow ball of shadow homes in on the nearest foe and goes through 2 foes. May mark them: marked foes take more damage from every hit.',
+      upgrades: [
+        '+4 damage',
+        'Pierces +1 foe',
+        { fork: [{ name: 'Twin Shade', desc: '+1 ball; they split on hit' }, { name: 'Bad Dream', desc: '+20% mark chance; hits afflicted foes harder' }] },
+        '0.15s faster cooldown',
+        '+5 damage',
+        { fork: [{ name: 'Dark Echo', desc: '+1 ball and +20% area; throws again right after (50%)' }, { name: 'Hunt', desc: '+6 damage; stronger on elites and bosses' }] },
+        '+6 damage and pierces +1 foe',
+      ],
+    },
+    energyBall: {
+      description: 'A ball of green light flies at the nearest foe and bursts on the first one it hits, hurting the foes around it too.',
+      upgrades: [
+        '+4 damage',
+        '+20% area',
+        { fork: [{ name: 'Ricochet', desc: '+1 ball; they bounce' }, { name: 'Photosynthesis', desc: '+3 damage; heals you for part of its damage' }] },
+        '0.12s faster cooldown',
+        '+5 damage',
+        { fork: [{ name: 'Bloom', desc: '+30% area; fainted foes burst' }, { name: 'Guided Ball', desc: '+1 ball and +2 damage; they home in on foes' }] },
+        '+6 damage and +15% area',
+      ],
+    },
+    clearSmog: {
+      description: 'A cloud of toxic smog settles on the biggest crowd of foes in reach and lingers for 3s, hurting whoever is inside. May poison. Poison stacks.',
+      upgrades: [
+        '+2 damage',
+        'The cloud lasts +0.8s',
+        { fork: [{ name: 'Thick Smog', desc: '+1 cloud; puffs again right after (50%)' }, { name: 'Swirl', desc: '+20% area; pulls foes in' }] },
+        '0.3s faster cooldown',
+        '+2 damage and stronger poison',
+        { fork: [{ name: 'Corrosion', desc: '+2 damage; hits afflicted foes harder' }, { name: 'Toxic Cloud', desc: '+1 cloud and lasts +0.5s; fainted foes burst' }] },
+        '+3 damage and +20% area',
       ],
     },
     ragingFury: {
@@ -5841,13 +5886,13 @@ export const en: Messages = {
 
   items: {
     muscleBand: '+10% damage to all moves.',
-    quickClaw: 'Moves cool down 8% faster. A protection (Protect, Needle Arm, Fly, Dig) lasts at most half its cooldown, so it can get shorter too.',
+    quickClaw: 'Moves cool down 8% faster. A protection (Protect, Needle Arm) lasts at most 60% of its cooldown, and Fly and Dig at most half, so it can get shorter too.',
     wideLens: '+10% move area.',
-    lightClay: 'Effects last 12% longer. A protection (Protect, Needle Arm, Fly, Dig) still lasts at most half its move’s cooldown.',
+    lightClay: 'Effects last 12% longer. A protection (Protect, Needle Arm) still lasts at most 60% of its move’s cooldown, and Fly and Dig at most half.',
     loadedDice: '+1 projectile for multi-hit moves.',
     leftovers: 'Restores 0.3 HP per second.',
     choiceScarf: '+8% movement speed.',
-    luckyEgg: '+10% EXP gained.',
+    luckyEgg: '+10% EXP gained. With every move and item maxed out, +5% damage too.',
     dowsingMachine: 'Pulls in Exp. Candies from farther away.',
     kingsRock: '+6% chance to inflict status (burn, poison, paralysis).',
     toxicOrb: 'Burn and poison deal +20% damage.',
@@ -6207,7 +6252,7 @@ export const en: Messages = {
   training: {
     title: 'Dojo',
     pickGo: 'Train',
-    tabs: { moves: 'Moves', items: 'Items', form: 'Form', targets: 'Targets' },
+    tabs: { moves: 'Moves', items: 'Items', form: 'Form', targets: 'Targets', builds: 'Builds' },
     dps: 'DPS',
     dpsHint: (s) => `damage per second over the last ${s} s`,
     average: 'Average',
@@ -6248,13 +6293,27 @@ export const en: Messages = {
     boss: 'boss',
     reset: 'Reset',
     save: 'Save build',
-    clear: 'Delete build',
+    clear: 'Delete',
+    confirmClear: 'Delete it?',
+    saveNew: 'Save as new',
+    load: 'Load',
+    pick: 'Use in runs',
+    pickedTag: '★ In runs',
+    buildName: (n) => `Build ${n}`,
+    rename: 'Build name',
+    buildsCount: (n, max) => `${n}/${max} builds`,
+    noBuilds: 'No builds saved yet. Put one together in the other tabs and tap *Save build*.',
+    buildsFull: (n) => `Up to ${n} builds: delete one to save another.`,
+    buildsNote: 'The build with the ★ is the one for your runs: its cards get a ★ BUILD tag. *Load* brings a build here to test, and *Save build* writes over the one loaded.',
     leave: 'Leave',
     hide: 'Hide',
     show: 'Show',
-    saved: (name) => `*${name}*'s build saved! In your runs, its cards get a ★ BUILD tag.`,
-    loaded: (name) => `*${name}*'s saved build is equipped.`,
-    cleared: (name) => `*${name}*'s build deleted.`,
+    saved: (build, name, picked) =>
+      picked ? `*${name}*'s *${build}* saved! In your runs, its cards get a ★ BUILD tag.` : `*${name}*'s *${build}* saved. Tap ★ in the Builds tab to use it in your runs.`,
+    loaded: (build, name) => `*${name}*'s build for runs, *${build}*, is equipped.`,
+    loadedOne: (build) => `*${build}* loaded.`,
+    picked: (build, name) => `In your runs, *${name}* now follows *${build}*.`,
+    cleared: (build) => `*${build}* deleted.`,
     buildTag: 'BUILD',
     buildHint: 'Part of the build you put together at the Dojo',
     first: ['Welcome to the Dojo! Nobody faints here: pick a Pokémon and try moves, items and forms as much as you like.', 'Like a combo? Save the build. In your runs, its cards will wear a ★.'],

@@ -67,7 +67,7 @@ export type AbilityEffect =
    * `status` (drawn at random) and takes `damage` × the contact power (Static, Rough Skin).
    */
   | { kind: 'contact'; status: readonly StatusSpec[]; damage: number }
-  /** Every `every` s, foes within `radius` px get `status` (Unnerve). */
+  /** Every `every` s, foes within `radius` px get `status` (Unnerve's slow, Pressure's weaken). */
   | { kind: 'aura'; radius: number; every: number; status: StatusSpec }
   /**
    * Every `every` s (on the never-paused clock, so it keeps no state), each
@@ -269,7 +269,8 @@ export const ABILITIES = {
   stanceChange: { name: 'Stance Change', effects: [] },
 
   /* ---------- The legends' innates (`data/legends.ts`) ---------- */
-  pressure: { name: 'Pressure', effects: [{ kind: 'aura', radius: 64, every: 1, status: { kind: 'slow', chance: 1, duration: 1.2, power: 0.2 } }] },
+  // Pressure wears foes down instead of slowing them (Unnerve's job): they hit softer up close, as PP drains in the games.
+  pressure: { name: 'Pressure', effects: [{ kind: 'aura', radius: 72, every: 1, status: { kind: 'weaken', chance: 1, duration: 1.2, power: 0.3 } }] },
   regenerator: { name: 'Regenerator', effects: [{ kind: 'heal', every: 8, heal: 0.05 }] },
   drizzle: { name: 'Drizzle', effects: [{ kind: 'summon', weather: 'rain' }] },
   airLock: { name: 'Air Lock', effects: [{ kind: 'immune', to: ['chip', 'weather', 'world'] }] },
@@ -362,7 +363,7 @@ export const FAMILY_ABILITIES = {
   togepi: ['sereneGrace', 'hustle', 'naturalCure'],
   spheal: ['thickFat', 'iceBody', 'unaware'],
   starly: ['keenEye', 'intimidate', 'reckless'],
-  budew: ['naturalCure', 'poisonPoint', 'leafGuard'],
+  budew: ['naturalCure', 'chlorophyll', 'leafGuard'],
   rockruff: ['keenEye', 'vitalSpirit', 'steadfast'],
   grubbin: ['swarm', 'levitate', 'lightningRod'],
   pidgey: ['keenEye', 'steadfast', 'longReach'],

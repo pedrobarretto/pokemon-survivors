@@ -874,7 +874,7 @@ export const footShadow = (foot: readonly Blob[], grow = 1): Piece => {
 
 /* ---------------- Drawing ---------------- */
 
-const sets = canvasCache<BiomeId, TerrainSet>()
+const sets = canvasCache<BiomeId, TerrainSet>('shared', 'owned')
 const setOf = (biome: BiomeId) => {
   let set = sets.get(biome)
   if (!set) sets.set(biome, (set = SKINS[biome]()))
@@ -951,13 +951,13 @@ const groupOf = (biome: BiomeId | 'arena') => `terrain:${biome}`
 /** Hands a freshly built piece over to its biome's pages. */
 const keepPiece = (biome: BiomeId | 'arena', p: Piece): KeptPiece => ({ packed: keepPacked(groupOf(biome), p.sprite), ax: p.ax, ay: p.ay })
 
-const pieces = canvasCache<string, KeptPiece>()
+const pieces = canvasCache<string, KeptPiece>('shared', 'owned')
 
 /** How thick Natal's snow lies on the scenery this frame (`snowCapLevel`, set by `drawTerrainGround`); 0 outside a Christmas run and inside a room. */
 let snowCap = 0
 
 /** The pieces under snow, by piece and thickness, each with the painted piece it was made from (null: sculpted, snow and all). */
-const snowed = canvasCache<string, { from: KeptPiece | null; piece: KeptPiece }>()
+const snowed = canvasCache<string, { from: KeptPiece | null; piece: KeptPiece }>('shared', 'owned')
 
 /** Whether a piece wears Natal's snow this frame: on the open map, but for the lakes, Mt. Silver (snow already) and the arenas' own scenery. */
 const snowy = (biome: BiomeId, kind: AnyPiece) => snowCap > 0 && biome !== 'snow' && kind !== 'lake' && !isArenaPiece(kind)
@@ -1030,7 +1030,7 @@ const pieceOf = (biome: BiomeId, kind: AnyPiece, variant: number, open = false):
   return piece
 }
 
-const frozenLakes = canvasCache<string, KeptPiece>()
+const frozenLakes = canvasCache<string, KeptPiece>('shared', 'owned')
 
 /** A lake a Christmas run froze over (`lakeFreezes`): Mt. Silver's ice in its shape, kept with the biome it lies in. */
 const frozenLakeOf = (biome: BiomeId, variant: number) => {
@@ -1040,7 +1040,7 @@ const frozenLakeOf = (biome: BiomeId, variant: number) => {
   return piece
 }
 
-const grounds = canvasCache<string, KeptPiece>()
+const grounds = canvasCache<string, KeptPiece>('shared', 'owned')
 
 /** A landmark's ground art, built once per biome. */
 const groundOf = (biome: BiomeId, kind: LandmarkGround, variant: number) => {
@@ -1231,7 +1231,7 @@ const skirt = (biome: BiomeId, look: number): Piece => {
   return piece(g, 24, 9)
 }
 
-const skirts = canvasCache<string, KeptPiece>()
+const skirts = canvasCache<string, KeptPiece>('shared', 'owned')
 
 const skirtOf = (biome: BiomeId, look: number) => {
   const key = `${biome}:${look}`

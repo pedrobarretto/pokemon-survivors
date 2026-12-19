@@ -1,0 +1,342 @@
+/* The combo album (ui/comboAlbum.ts): the Pokédex's box, a page per duo move and the one on show beside them. */
+
+.dialog.combo {
+  width: min(820px, 100%);
+  max-height: 100%;
+  height: min(560px, 100%);
+  padding: 16px;
+  gap: 10px;
+}
+
+.combo-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 10px;
+}
+
+.combo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+  background: #283048;
+  border-radius: 6px;
+}
+
+.combo-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 4px;
+  color: #e8e8f8;
+  background: #48527a;
+  border: 3px solid transparent;
+  border-radius: 6px;
+}
+
+.combo-cell > img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.combo-cell .dex-unknown {
+  height: 48px;
+  font-size: 40px;
+  line-height: 48px;
+}
+
+.combo-cell-name {
+  max-width: 100%;
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+}
+
+.combo-cell.unseen {
+  color: #8e95b4;
+  background: #1c2238;
+}
+
+.combo-cell.selected {
+  border-color: #a8b0d0;
+}
+
+.combo-grid.focused .combo-cell.selected {
+  border-color: #f8d030;
+}
+
+.combo-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: var(--dk-surface-2, #e8e8f0);
+  border-radius: 6px;
+}
+
+.combo-detail > * {
+  flex: none;
+}
+
+/* The art over the name and the types; beside them on phones. */
+.combo-top,
+.combo-id {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.combo-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  background: #283048;
+  border: 3px solid #e0a020;
+  border-radius: 8px;
+}
+
+.combo-art img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.combo-art.unseen {
+  background: #1c2238;
+  border-color: #48527a;
+}
+
+.combo-art .dex-unknown {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.combo-name {
+  font-family: var(--title);
+  font-size: 26px;
+  line-height: 1;
+  text-align: center;
+}
+
+.combo-missing {
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--dk-ink-2, #404058);
+}
+
+.combo-types {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.combo-text {
+  align-self: stretch;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.05;
+}
+
+.combo-detail .dex-tip {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.combo-from {
+  align-self: stretch;
+  margin: 2px 0 0;
+  padding-top: 8px;
+  font-family: var(--title);
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 1;
+  border-top: 2px solid var(--dk-line, #c0c4d8);
+}
+
+.combo-pairs {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combo-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 5px 6px;
+  font-size: 17px;
+  line-height: 1;
+  background: var(--dk-surface-1, #fff);
+  border-radius: 5px;
+}
+
+.combo-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.combo-move img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.combo-plus {
+  color: var(--dk-ink-3, #707088);
+}
+
+/* The fusion's toast the first time that duo enters the album. */
+.toast-duo .tag-duo {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+/* Upright phones: the pages on top, two short rows of four, the one on show under them. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .dialog.combo {
+    height: 100%;
+    padding: 10px;
+    gap: 8px;
+  }
+  .combo .dex-head {
+    flex-wrap: wrap;
+  }
+  .combo-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  .combo-grid {
+    grid-auto-rows: 92px;
+    gap: 5px;
+  }
+  .combo-cell {
+    gap: 6px;
+    padding: 4px 2px;
+  }
+  .combo-cell-name {
+    font-size: 15px;
+  }
+  .combo-top {
+    align-self: stretch;
+    flex-direction: row;
+    gap: 12px;
+  }
+  .combo-id {
+    align-items: flex-start;
+  }
+  .combo-art {
+    width: 64px;
+    height: 64px;
+  }
+  .combo-art img {
+    width: 48px;
+    height: 48px;
+  }
+  .combo-art .dex-unknown {
+    font-size: 40px;
+  }
+  .combo .buttons .btn {
+    flex: 1;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+/* Phones on their side: the pages on the left, the one on show on the right, the rest on thin rows. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dialog.combo {
+    height: 100%;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  /* The Pokédex drops its head this short; the album's counter stays. */
+  .combo .dex-head {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+  .combo-body {
+    grid-template-columns: minmax(0, 1fr) clamp(230px, 42vw, 330px);
+    gap: 8px;
+  }
+  .combo-cell {
+    gap: 4px;
+    padding: 3px 2px;
+  }
+  .combo-cell > img {
+    width: 40px;
+    height: 40px;
+  }
+  .combo-cell-name {
+    font-size: 15px;
+  }
+  .combo-detail {
+    gap: 6px;
+    padding: 8px;
+  }
+  .combo-top {
+    align-self: stretch;
+    flex-direction: row;
+    gap: 10px;
+  }
+  .combo-id {
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .combo-art {
+    width: 56px;
+    height: 56px;
+  }
+  .combo-art img {
+    width: 48px;
+    height: 48px;
+  }
+  .combo-art .dex-unknown {
+    font-size: 36px;
+  }
+  .combo-name {
+    font-size: 22px;
+  }
+  .combo-text,
+  .combo-detail .dex-tip {
+    font-size: 16px;
+  }
+  .combo .buttons .btn {
+    min-height: 36px;
+    padding: 4px 24px;
+  }
+  .combo-hints {
+    display: none;
+  }
+}

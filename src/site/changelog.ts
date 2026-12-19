@@ -163,6 +163,20 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 40 % de gemmes en plus, au même prix.',
         zh: '12 月 19 日至 25 日，每個寶石禮包都多送 40%，價格不變。',
       },
+      {
+        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão, e anda nos menus como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard, and moves through the menus as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar, y recorre los menús como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard, et parcourt les menus comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了，也能像一般手把一樣在選單中移動。原本就能用的手把和類比搖桿，操作都和以前一樣。',
+      },
+      {
+        pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽. Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
+        en: 'When an egg hatches a shiny, at the same odds as before, it’s now one you don’t have yet from that egg; if you have them all, the repeat turns into ₽. A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
+        es: 'Cuando un huevo sale shiny, con la misma probabilidad de antes, ahora es uno que todavía no tienes de ese huevo; si ya los tienes todos, el repetido se vuelve ₽. Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
+        fr: 'Quand un œuf éclot en chromatique, avec la même chance qu’avant, c’est maintenant un chromatique de cet œuf que tu n’as pas encore ; si tu les as tous, le doublon devient des ₽. Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
+        zh: '蛋孵出異色時（機率和以前一樣），現在一定是你還沒有的那顆蛋的異色；如果已經全部擁有，重複的異色會換成 ₽。在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
+      },
     ],
     changes: [
       {
@@ -200,6 +214,340 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Del 19/12 al 25/12 (hora de Brasilia), cada paquete de gemas de pago trae un 40% más por el mismo precio, menos el paquete de bienvenida.',
             fr: 'Du 19/12 au 25/12 (heure de Brasília), chaque pack de gemmes payant contient 40 % de gemmes en plus au même prix, sauf le pack de bienvenue.',
             zh: '12 月 19 日至 25 日（巴西利亞時間），每個付費寶石禮包都多送 40%，價格不變，新手禮包除外。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
+        notes: [
+          {
+            pt: 'Alguns controles genéricos mandam a cruz direcional inteira num eixo só, e nela o Pokémon não andava. Agora o jogo lê esse eixo como a cruz: as oito direções andam na partida e na Arena, e a cruz navega pelos menus.',
+            en: 'Some generic controllers send the whole D-pad on a single axis, and there the Pokémon didn’t move. The game now reads that axis as the D-pad: all eight directions walk in runs and in the Arena, and the D-pad moves through the menus.',
+            es: 'Algunos mandos genéricos envían toda la cruceta en un solo eje, y con ella el Pokémon no se movía. Ahora el juego lee ese eje como la cruceta: las ocho direcciones caminan en la partida y en la Arena, y la cruceta recorre los menús.',
+            fr: 'Certaines manettes génériques envoient toute la croix directionnelle sur un seul axe, et le Pokémon ne bougeait pas. Le jeu lit désormais cet axe comme la croix : les huit directions marchent en partie et dans l’Arène, et la croix parcourt les menus.',
+            zh: '部分副廠手把會把整個十字鍵放在同一個軸上，用它時寶可夢不會移動。現在遊戲會把這個軸當成十字鍵讀取：對局和競技場中八個方向都能走，選單也能用十字鍵操作。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Entradas dos lugares', en: 'Place entrances', es: 'Entradas de los lugares', fr: 'Entrées des lieux', zh: '地點入口' },
+        notes: [
+          {
+            pt: 'Quem vinha por trás da entrada de um lugar no mapa (a colina da caverna, o portão e a cerca do cemitério, o mato da gruta, as pedras do Subterrâneo, a escotilha do Esconderijo) empacava contra ela e virava alvo fácil enquanto você esperava na porta. Agora os Pokémon selvagens contornam a entrada pelo lado mais curto até ver você. Obrigado a quem avisou no Discord, mesmo sendo a favor do bug!',
+            en: 'Foes coming from behind a place’s entrance on the map (the cave’s hill, the graveyard’s gate and fence, the grotto’s thicket, the Underground’s rocks, the Hideout’s hatch) got stuck against it and became easy targets while you waited at the door. Wild Pokémon now go round the entrance the shorter way until they see you. Thanks to the player who reported it on Discord, even though the bug was on their side!',
+            es: 'Quien venía por detrás de la entrada de un lugar en el mapa (la colina de la cueva, el portón y la cerca del cementerio, la maleza de la gruta, las rocas del Subsuelo, la escotilla del Escondite) se atascaba contra ella y se volvía un blanco fácil mientras esperabas en la puerta. Ahora los Pokémon salvajes rodean la entrada por el lado más corto hasta verte. ¡Gracias a quien lo avisó en Discord, aunque el bug lo favorecía!',
+            fr: 'Les ennemis qui arrivaient par derrière l’entrée d’un lieu sur la carte (la colline de la grotte, le portail et la clôture du cimetière, les fourrés de la grotte cachée, les rochers du Souterrain, la trappe du Repaire) restaient coincés contre elle et devenaient des cibles faciles pendant que tu attendais à la porte. Les Pokémon sauvages contournent maintenant l’entrée par le côté le plus court jusqu’à te voir. Merci à celui ou celle qui l’a signalé sur Discord, même si le bug jouait en sa faveur !',
+            zh: '從地圖上某個地點入口後方過來的敵人（洞窟的小山、墓地的大門和圍欄、隱藏洞穴的樹叢、地下通道的岩石、秘密基地的艙門）會卡在入口上，在你於門口等待時變成活靶。現在野生寶可夢會從較短的一側繞過入口，直到看見你為止。感謝在 Discord 回報的玩家，即使這個錯誤對你有利！',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Investidas', en: 'Lunges', es: 'Embestidas', fr: 'Charges', zh: '突進' },
+        notes: [
+          {
+            pt: 'Golpes que carregam o Pokémon (Flame Charge, Aqua Step, Quick Attack…) passavam direto pelo pinheiro de luzes e pela troca do Delibird. Agora param no pinheiro enquanto ele está apagado, e no Delibird quando o saco tem os presentes da troca. O ataque especial que avança (Flare Blitz, Blast Burn e as investidas em cadeia, como Aerial Ace) também para nesses pontos e onde mais ficar parado enche algo: baús, a tenda do Move Tutor, a toca da Tera Raid, portas e portais.',
+            en: 'Moves that carry your Pokémon (Flame Charge, Aqua Step, Quick Attack…) rushed right past the Christmas pine and Delibird’s trade. Now they stop at the pine while its lights are out, and at Delibird when the sack has the presents for the trade. Special attacks that rush ahead (Flare Blitz, Blast Burn and chain dashes like Aerial Ace) also stop at those spots and wherever else standing fills something: chests, the Move Tutor’s tent, the Tera Raid den, doors and portals.',
+            es: 'Los movimientos que llevan a tu Pokémon (Flame Charge, Aqua Step, Quick Attack…) pasaban de largo por el pino de luces y el trueque de Delibird. Ahora se detienen en el pino mientras está apagado, y en Delibird cuando el saco tiene los regalos del trueque. El ataque especial que avanza (Flare Blitz, Blast Burn y las embestidas en cadena, como Aerial Ace) también se detiene en esos puntos y donde quedarse quieto llene algo: los cofres, la carpa del Move Tutor, la guarida de la Tera Raid, las puertas y los portales.',
+            fr: 'Les capacités qui emportent ton Pokémon (Flame Charge, Aqua Step, Quick Attack…) passaient tout droit devant le sapin de Noël et l’échange de Delibird. Elles s’arrêtent maintenant au sapin tant qu’il est éteint, et à Delibird quand le sac a les cadeaux de l’échange. L’attaque spéciale qui fonce (Flare Blitz, Blast Burn et les charges en chaîne, comme Aerial Ace) s’arrête aussi à ces points et partout où rester immobile remplit quelque chose : les coffres, la tente du Move Tutor, l’antre du Raid Téracristal, les portes et les portails.',
+            zh: '會帶著寶可夢移動的招式（Flame Charge、Aqua Step、Quick Attack…）以前會直接衝過聖誕松樹和 Delibird 的交換處。現在松樹還沒點亮時會停在松樹旁，袋子裡的禮物足夠交換時會停在 Delibird 旁。向前衝的特殊攻擊（Flare Blitz、Blast Burn，以及 Aerial Ace 這類連續突進）也會停在這些地點，以及其他站著不動就會累積的地方：寶箱、Move Tutor 的帳篷、太晶團體戰的巢穴、門和傳送門。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Ovos', en: 'Eggs', es: 'Huevos', fr: 'Œufs', zh: '蛋' },
+        notes: [
+          {
+            pt: 'Um ovo que choca shiny não repete mais um shiny que você já tem: ele sorteia entre os Pokémon daquele ovo cujo shiny ainda falta na sua coleção, com as mesmas chances de antes entre eles (os que você nunca chocou continuam mais prováveis). Se você tem todos, nada muda: sai qualquer um, e o repetido vale o ₽ do ovo. O Ovo de Natal fica como está até o fim do evento.',
+            en: 'An egg that hatches a shiny no longer repeats one you already have: it draws among that egg’s Pokémon whose shiny your collection still lacks, at the same odds among them as before (the ones you never hatched stay likelier). If you have them all, nothing changes: any of them can come out, and a repeat is worth the egg’s ₽. The Christmas Egg stays as it is until the event ends.',
+            es: 'Un huevo que sale shiny ya no repite un shiny que ya tienes: sortea entre los Pokémon de ese huevo cuyo shiny todavía le falta a tu colección, con las mismas probabilidades de antes entre ellos (los que nunca eclosionaste siguen siendo más probables). Si los tienes todos, nada cambia: sale cualquiera, y el repetido vale los ₽ del huevo. El Huevo de Navidad queda como está hasta el final del evento.',
+            fr: 'Un œuf qui éclot en chromatique ne répète plus un chromatique que tu as déjà : il tire parmi les Pokémon de cet œuf dont le chromatique manque encore à ta collection, avec les mêmes chances qu’avant entre eux (ceux que tu n’as jamais fait éclore restent plus probables). Si tu les as tous, rien ne change : n’importe lequel peut sortir, et le doublon vaut les ₽ de l’œuf. L’Œuf de Noël reste tel quel jusqu’à la fin de l’événement.',
+            zh: '孵出異色的蛋不會再重複你已經有的異色：它會從那顆蛋裡你還缺異色的寶可夢中抽選，彼此之間的機率和以前一樣（從沒孵過的依然比較容易出現）。如果你全都有了，就沒有任何改變：哪一隻都可能出現，重複的會換成那顆蛋的 ₽。聖誕蛋在活動結束前維持原樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Boutique', en: 'Boutique', es: 'Boutique', fr: 'Boutique', zh: '精品服飾店' },
+        notes: [
+          {
+            pt: 'A Boutique ganhou um novo layout, menos comprido: no computador, no tablet e no celular deitado ela ocupa quase a tela toda, com o provador fixo à esquerda (o Pokémon, a peça escolhida e o botão de comprar) e a loja rolando ao lado, com mais cards por linha. No celular em pé, as abas sobem para o topo, os filtros viram uma fila só e o provador fica no alto enquanto você rola os cards. Na aba Skins, voltar de outra aba encontra a lista onde você parou, com a skin escolhida à vista. Preços, pacotes e a coleção de Natal continuam iguais.',
+            en: 'The Boutique has a new, shorter layout: on a computer, a tablet or a phone on its side it takes almost the whole screen, with the fitting room fixed on the left (your Pokémon, the chosen piece and the buy button) and the shop scrolling beside it, with more cards per row. On an upright phone, the tabs move up into the header, the filters become a single row and the fitting room stays at the top while you scroll the cards. In the Skins tab, coming back from another tab finds the list where you left it, with the chosen skin in view. Prices, packs and the Christmas collection are unchanged.',
+            es: 'La Boutique tiene un nuevo diseño, menos largo: en la computadora, la tableta o el celular en horizontal ocupa casi toda la pantalla, con el probador fijo a la izquierda (tu Pokémon, la pieza elegida y el botón de comprar) y la tienda desplazándose al lado, con más tarjetas por fila. En el celular en vertical, las pestañas suben a la cabecera, los filtros quedan en una sola fila y el probador se queda arriba mientras recorres las tarjetas. En la pestaña Skins, volver de otra pestaña encuentra la lista donde la dejaste, con la skin elegida a la vista. Los precios, los paquetes y la colección de Navidad siguen iguales.',
+            fr: 'La Boutique a une nouvelle mise en page, moins longue : sur ordinateur, sur tablette ou sur un téléphone à l’horizontale, elle prend presque tout l’écran, avec la cabine d’essayage fixe à gauche (ton Pokémon, la pièce choisie et le bouton d’achat) et la boutique qui défile à côté, avec plus de cartes par ligne. Sur un téléphone à la verticale, les onglets montent dans l’en-tête, les filtres tiennent sur une seule ligne et la cabine reste en haut pendant que tu fais défiler les cartes. Dans l’onglet Skins, revenir d’un autre onglet retrouve la liste là où tu l’avais laissée, avec le skin choisi en vue. Les prix, les packs et la collection de Noël ne changent pas.',
+            zh: '精品服飾店換上了更緊湊的新版面：在電腦、平板或橫放的手機上，它幾乎佔滿整個螢幕，左邊是固定的試衣間（你的寶可夢、選中的單品和購買按鈕），右邊是可以捲動的商店，每排能放更多卡片。直立的手機上，分頁移到標題列，篩選變成一排，捲動卡片時試衣間會留在上方。在皮膚分頁，從其他分頁回來時清單會停在你離開的位置，選中的皮膚也還在畫面上。價格、組合包和聖誕系列都沒有改變。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Itens de EXP no fim da partida', en: 'EXP items late in a run', es: 'Ítems de EXP al final de la partida', fr: 'Les objets d’EXP en fin de partie', zh: '對局後段的經驗值道具' },
+        notes: [
+          {
+            pt: 'Com os seis golpes e os seis itens no máximo (e nenhuma evolução de golpe ou golpe em dupla para pegar), a EXP só virava Oran Berry. Agora o Lucky Egg soma +5% de dano por nível (+25% no nível 5) à EXP que já dava, e um aviso aparece quando isso liga. O Exp. Share pego nessa hora ainda puxa os Exp. Candies e também dá o bônus de um X Attack: +50% de dano por 20s. Antes do máximo, os dois funcionam como sempre.',
+            en: 'With all six moves and six items maxed out (and no move evolution or duo move left to take), EXP only turned into Oran Berries. Now the Lucky Egg adds +5% damage per level (+25% at level 5) on top of the EXP it already gave, and a notice shows when it kicks in. An Exp. Share picked up then still pulls the Exp. Candies and also gives an X Attack’s boost: +50% damage for 20s. Before everything is maxed, both work as always.',
+            es: 'Con los seis movimientos y los seis ítems al máximo (y ninguna evolución de movimiento ni ataque en dúo por tomar), la EXP solo se convertía en Oran Berry. Ahora el Lucky Egg suma +5% de daño por nivel (+25% en el nivel 5) a la EXP que ya daba, y aparece un aviso cuando se activa. El Exp. Share recogido entonces sigue atrayendo los Exp. Candies y también da el bono de un X Attack: +50% de daño durante 20s. Antes del máximo, los dos funcionan como siempre.',
+            fr: 'Avec les six capacités et les six objets au max (et aucune évolution de capacité ni capacité duo à prendre), l’EXP ne donnait plus que des Oran Berries. Désormais, le Lucky Egg ajoute +5 % de dégâts par niveau (+25 % au niveau 5) à l’EXP qu’il donnait déjà, et un avis s’affiche quand ça s’active. Un Exp. Share ramassé à ce moment attire toujours les Bonbons Exp. et donne aussi le bonus d’un X Attack : +50 % de dégâts pendant 20 s. Avant le max, les deux fonctionnent comme toujours.',
+            zh: '六個招式和六個道具都滿級（而且沒有招式進化或合體招式可選）時，經驗值只會變成 Oran Berry。現在 Lucky Egg 在原本的經驗值加成之外，每級還會讓傷害+5%（5 級時+25%），啟動時會跳出提示。這時撿到的 Exp. Share 依然會吸來 Exp. Candy，還會給予和 X Attack 一樣的加成：傷害+50%，持續 20 秒。滿級之前，兩者的效果和以前一樣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Aviso ao desistir do Desafio do dia', en: 'A warning before giving up the Daily Challenge', es: 'Aviso al rendirse en el Desafío del día', fr: 'Un avertissement avant d’abandonner le Défi du jour', zh: '放棄每日挑戰前的提醒' },
+        notes: [
+          {
+            pt: 'Desistir da tentativa oficial depois do primeiro minuto gasta a tentativa do dia, e o jogo não avisava. Agora o Desistir da pausa pergunta antes (Desistir ou Voltar). No primeiro minuto, e nos treinos, nada muda.',
+            en: 'Giving up your official attempt after its first minute uses up the day’s attempt, and the game didn’t say so. Now the pause’s Give up asks first (Give up or Back). In the first minute, and in practice runs, nothing changes.',
+            es: 'Rendirse en el intento oficial después del primer minuto gasta el intento del día, y el juego no avisaba. Ahora el Rendirse de la pausa pregunta antes (Rendirse o Volver). En el primer minuto, y en las prácticas, nada cambia.',
+            fr: 'Abandonner la tentative officielle après sa première minute utilise la tentative du jour, et le jeu ne le disait pas. Désormais, Abandonner dans la pause demande d’abord (Abandonner ou Retour). Pendant la première minute, et à l’entraînement, rien ne change.',
+            zh: '正式挑戰進行超過一分鐘後放棄，會用掉當天的機會，而遊戲之前沒有提醒。現在暫停選單的「放棄」會先詢問（放棄或返回）。第一分鐘內以及練習時都不變。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Shiny à sua escolha', en: 'Shiny of your choice', es: 'Shiny a tu elección', fr: 'Chromatique au choix', zh: '自選異色' },
+        notes: [
+          {
+            pt: 'Sair da tela de escolha do shiny sem escolher um Pokémon nunca gastou a recompensa, mas o jogo não dizia isso. Agora ele avisa que a escolha fica guardada e pergunta se você quer continuar escolhendo ou escolher depois. Para voltar, é só abrir o Hall da Fama no lobby: o botão Shiny agora aparece lá para todo mundo que tem uma escolha guardada, apoiador ou não.',
+            en: 'Leaving the shiny picker without choosing a Pokémon never used up the reward, but the game didn’t say so. Now it tells you your pick is saved and asks whether to keep choosing or choose later. To come back, open the Hall of Fame in the lobby: its Shiny button now shows for everyone with a saved pick, supporter or not.',
+            es: 'Salir de la pantalla para elegir el shiny sin escoger un Pokémon nunca gastó la recompensa, pero el juego no lo decía. Ahora avisa que tu elección queda guardada y pregunta si quieres seguir eligiendo o elegir después. Para volver, abre el Salón de la Fama en el lobby: el botón Shiny ahora aparece ahí para todos los que tienen una elección guardada, sean patrocinadores o no.',
+            fr: 'Quitter l’écran de choix du chromatique sans choisir de Pokémon n’a jamais consommé la récompense, mais le jeu ne le disait pas. Il précise maintenant que ton choix est gardé et demande si tu veux continuer à choisir ou choisir plus tard. Pour y revenir, ouvre le Panthéon à l’accueil : son bouton Shiny s’affiche désormais pour tous ceux qui ont un choix en attente, soutien ou non.',
+            zh: '沒選寶可夢就離開自選異色畫面，其實從來不會用掉獎勵，只是遊戲沒有說明。現在會告訴你自選異色已保留，並詢問要繼續選擇還是稍後再選。想回來選時，打開大廳的名人堂即可：只要還有保留的自選異色，不論是不是贊助者，都會看到「異色」按鈕。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Pressure e Unnerve', en: 'Pressure and Unnerve', es: 'Pressure y Unnerve', fr: 'Pressure et Unnerve', zh: 'Pressure 與 Unnerve' },
+        notes: [
+          {
+            pt: 'As duas habilidades deixavam os inimigos próximos mais lentos, e no Rookidee a Pressure (a oculta) era só uma Unnerve mais fraca. Agora a Pressure tem um efeito só dela: inimigos a até 72 px causam 30% menos dano ao encostar em você, como a pressão que gasta o PP dos golpes nos jogos. A Unnerve continua como era (25% de velocidade a menos até 70 px). Isso vale para todo Pokémon com Pressure, inclusive os lendários que a têm como inata. Obrigado pela sugestão no Discord!',
+            en: 'Both abilities slowed the foes nearby, and on Rookidee Pressure (the Hidden one) was just a weaker Unnerve. Pressure now has an effect of its own: foes within 72 px deal 30% less damage when they touch you, like the pressure that drains moves’ PP in the games. Unnerve stays as it was (25% less speed within 70 px). This holds for every Pokémon with Pressure, the legends that have it as their innate included. Thanks for the suggestion on Discord!',
+            es: 'Las dos habilidades volvían más lentos a los enemigos cercanos, y en Rookidee la Pressure (la oculta) era solo una Unnerve más débil. Ahora la Pressure tiene un efecto propio: los enemigos a menos de 72 px hacen 30% menos daño al tocarte, como la presión que gasta los PP de los movimientos en los juegos. La Unnerve sigue como era (25% menos de velocidad a menos de 70 px). Vale para todo Pokémon con Pressure, incluidos los legendarios que la tienen como innata. ¡Gracias por la sugerencia en Discord!',
+            fr: 'Les deux talents ralentissaient les ennemis proches, et chez Rookidee, Pressure (le talent caché) n’était qu’un Unnerve plus faible. Pressure a maintenant un effet à lui : les ennemis à moins de 72 px infligent 30% de dégâts en moins quand ils te touchent, comme la pression qui use les PP des capacités dans les jeux. Unnerve ne change pas (25% de vitesse en moins à moins de 70 px). C’est valable pour tout Pokémon avec Pressure, y compris les légendaires qui l’ont en inné. Merci pour la suggestion sur Discord !',
+            zh: '這兩個特性原本都會讓附近的敵人變慢，在 Rookidee 身上，隱藏特性 Pressure 只是較弱的 Unnerve。現在 Pressure 有了自己的效果：72 px 內的敵人碰到你時造成的傷害降低30%，就像原作中消耗招式 PP 的壓迫感。Unnerve 維持原樣（70 px 內速度降低25%）。所有擁有 Pressure 的寶可夢都適用，包括以它為固有特性的傳說寶可夢。感謝在 Discord 提出建議！',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Lendários errantes', en: 'Roaming legendaries', es: 'Legendarios errantes', fr: 'Légendaires errants', zh: '遊蕩的傳說寶可夢' },
+        notes: [
+          {
+            pt: 'Se Uxie, Mesprit, Azelf ou uma Força da Natureza (Tornadus, Thundurus, Landorus, Enamorus) aparecer shiny e escapar, ele volta shiny em qualquer partida em que aparecer de novo, até você capturá-lo. Depois da captura, a chance de shiny volta a ser a de sempre. Vale também sem conta, no aparelho.',
+            en: 'If Uxie, Mesprit, Azelf or a Force of Nature (Tornadus, Thundurus, Landorus, Enamorus) shows up shiny and gets away, it comes back shiny in any run where it shows up again, until you catch it. Once caught, the shiny odds are back to the usual. It works without an account too, on the device.',
+            es: 'Si Uxie, Mesprit, Azelf o una Fuerza de la Naturaleza (Tornadus, Thundurus, Landorus, Enamorus) aparece shiny y escapa, vuelve shiny en cualquier partida en la que aparezca de nuevo, hasta que lo captures. Después de la captura, la probabilidad de shiny vuelve a ser la de siempre. También funciona sin cuenta, en el dispositivo.',
+            fr: 'Si Uxie, Mesprit, Azelf ou une Force de la Nature (Tornadus, Thundurus, Landorus, Enamorus) apparaît chromatique et s’enfuit, il revient chromatique dans toute partie où il réapparaît, jusqu’à ce que tu le captures. Une fois capturé, la chance de chromatique redevient la même qu’avant. Ça marche aussi sans compte, sur l’appareil.',
+            zh: '如果 Uxie、Mesprit、Azelf 或自然力量（Tornadus、Thundurus、Landorus、Enamorus）以異色現身後逃走，之後只要牠再出現，在任何對局中都會是異色，直到你捕捉牠為止。捕捉之後，異色機率就回到平常。沒有帳號也一樣，記錄在裝置上。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Golpes pedidos no Discord', en: 'Moves you asked for on Discord', es: 'Movimientos pedidos en Discord', fr: 'Capacités demandées sur Discord', zh: '在 Discord 許願的招式' },
+        notes: [
+          {
+            pt: 'Water Gun e Hydro Pump miram sozinhos no inimigo mais próximo, como o Ember. Sem ninguém por perto, continuam saindo para onde você olha.',
+            en: 'Water Gun and Hydro Pump aim at the nearest foe on their own, like Ember. With nobody in reach, they still go the way you face.',
+            es: 'Water Gun e Hydro Pump apuntan solos al enemigo más cercano, como Ember. Si no hay nadie cerca, siguen saliendo hacia donde miras.',
+            fr: 'Water Gun et Hydro Pump visent tout seuls l’ennemi le plus proche, comme Ember. Sans personne à portée, ils partent toujours dans la direction où tu regardes.',
+            zh: 'Water Gun 和 Hydro Pump 會像 Ember 一樣自動瞄準最近的敵人。附近沒有敵人時，依然朝你面向的方向發射。',
+          },
+          {
+            pt: 'Gardevoir aprende Hyper Voice, um golpe Normal para o Pixilate do Mega Gardevoir turbinar.',
+            en: 'Gardevoir learns Hyper Voice, a Normal move for Mega Gardevoir’s Pixilate to power up.',
+            es: 'Gardevoir aprende Hyper Voice, un movimiento Normal para que el Pixilate de Mega Gardevoir lo potencie.',
+            fr: 'Gardevoir apprend Hyper Voice, une capacité Normal que le Pixilate de Mega Gardevoir renforce.',
+            zh: 'Gardevoir 現在能學會 Hyper Voice，一招讓 Mega Gardevoir 的 Pixilate 強化的一般系招式。',
+          },
+          {
+            pt: 'Roselia aprende Solar Beam, para combinar com o Weather Ball e o sol, e a linha da Budew pode escolher Chlorophyll no lugar de Poison Point.',
+            en: 'Roselia learns Solar Beam, to go with Weather Ball and the sun, and Budew’s line can pick Chlorophyll in place of Poison Point.',
+            es: 'Roselia aprende Solar Beam, para combinar con Weather Ball y el sol, y la línea de Budew puede elegir Chlorophyll en lugar de Poison Point.',
+            fr: 'Roselia apprend Solar Beam, pour aller avec Weather Ball et le soleil, et la lignée de Budew peut choisir Chlorophyll à la place de Poison Point.',
+            zh: 'Roselia 現在能學會 Solar Beam，搭配 Weather Ball 與晴天；Budew 一族的特性可以選 Chlorophyll，取代 Poison Point。',
+          },
+          {
+            pt: 'Zygarde aprende Bonemerang, que evolui em Thousand Arrows com a Soft Sand: agora ele também é um golpe, não só o especial do Mega. E no Mega Zygarde o Core Enforcer sai como Nihil Light, um raio de luz até a multidão que atravessa tudo, até as proteções.',
+            en: 'Zygarde learns Bonemerang, which evolves into Thousand Arrows with Soft Sand: it’s now a move too, not only the Mega’s special. And as Mega Zygarde, Core Enforcer comes out as Nihil Light, a beam of light at the crowd that goes through everything, wards included.',
+            es: 'Zygarde aprende Bonemerang, que evoluciona en Thousand Arrows con la Soft Sand: ahora también es un movimiento, no solo el especial de la Mega. Y en Mega Zygarde, Core Enforcer sale como Nihil Light, un rayo de luz hacia la multitud que lo atraviesa todo, incluso las protecciones.',
+            fr: 'Zygarde apprend Bonemerang, qui évolue en Thousand Arrows avec le Soft Sand : c’est maintenant aussi une capacité, pas seulement le spécial de la Méga. Et en Mega Zygarde, Core Enforcer part en Nihil Light, un rayon de lumière vers la foule qui traverse tout, protections comprises.',
+            zh: 'Zygarde 現在能學會 Bonemerang，帶著 Soft Sand 會進化成 Thousand Arrows：它不再只是超級進化的必殺技，也是一般招式。Mega Zygarde 的 Core Enforcer 會改為 Nihil Light：射向敵群的光束，貫穿一切，連防護也擋不住。',
+          },
+          {
+            pt: 'Os golpes de proteção (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) agora duram até 60% da recarga, e não 40%: cada upgrade de duração deles vale de verdade. Iron Head começa mais curto (1.5s, +0.2s em dois upgrades), mas no máximo dura mais que antes. Light Clay e Quick Claw continuam sem emendar uma proteção na outra.',
+            en: 'Protection moves (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) now last up to 60% of their cooldown, not 40%: each of their duration upgrades really counts. Iron Head starts shorter (1.5s, +0.2s in two upgrades), but lasts longer than before at its max. Light Clay and Quick Claw still never chain one protection into the next.',
+            es: 'Los movimientos de protección (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) ahora duran hasta el 60% de su recarga, no el 40%: cada mejora de duración cuenta de verdad. Iron Head empieza más corto (1.5s, +0.2s en dos mejoras), pero al máximo dura más que antes. Light Clay y Quick Claw siguen sin encadenar una protección con la siguiente.',
+            fr: 'Les capacités de protection (Protect, Needle Arm, Magic Coat, Iron Defense, Iron Head, Obstruct) durent maintenant jusqu’à 60% de leur recharge, et non 40% : chacune de leurs améliorations de durée compte vraiment. Iron Head commence plus court (1.5s, +0.2s en deux améliorations), mais dure plus longtemps qu’avant à son maximum. Light Clay et Quick Claw n’enchaînent toujours pas une protection sur la suivante.',
+            zh: '保護類招式（Protect、Needle Arm、Magic Coat、Iron Defense、Iron Head、Obstruct）現在最多持續冷卻時間的60%，而不是40%：每次延長持續時間的升級都真的有用。Iron Head 一開始較短（1.5秒，兩次升級各+0.2秒），但滿級時比以前更久。Light Clay 和 Quick Claw 依然無法讓保護接連不斷。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'TMs de Ghost, Grass e Poison', en: 'Ghost, Grass and Poison TMs', es: 'MT de Ghost, Grass y Poison', fr: 'CT Ghost, Grass et Poison', zh: 'Ghost、Grass 和 Poison 的招式學習器' },
+        notes: [
+          {
+            pt: 'Três TMs novas na prateleira do Kecleon, exclusivas da loja e sempre à venda pelo mesmo preço das outras exclusivas: Shadow Ball (Ghost), uma bola de sombra que persegue os inimigos e pode marcá-los; Energy Ball (Grass), que explode no primeiro inimigo e fere quem está em volta; e Clear Smog (Poison), uma nuvem que pousa no maior grupo e envenena. Com elas dá para planejar Nightmare, Grass Pledge e Water Pledge sem depender da sorte.',
+            en: 'Three new TMs on Kecleon’s shelf, shop exclusives always on sale at the same price as the other exclusives: Shadow Ball (Ghost), a ball of shadow that homes in on foes and may mark them; Energy Ball (Grass), which bursts on the first foe and hurts the ones around it; and Clear Smog (Poison), a cloud that settles on the biggest crowd and poisons. With them you can plan Nightmare, Grass Pledge and Water Pledge without leaving it to luck.',
+            es: 'Tres MT nuevas en el estante de Kecleon, exclusivas de la tienda y siempre a la venta al mismo precio que las demás exclusivas: Shadow Ball (Ghost), una bola de sombra que persigue a los enemigos y puede marcarlos; Energy Ball (Grass), que estalla en el primer enemigo y hiere a los que están alrededor; y Clear Smog (Poison), una nube que se posa sobre el grupo más grande y envenena. Con ellas puedes planear Nightmare, Grass Pledge y Water Pledge sin depender de la suerte.',
+            fr: 'Trois nouvelles CT sur l’étagère de Kecleon, exclusives à la boutique et toujours en vente au même prix que les autres exclusives : Shadow Ball (Ghost), une boule d’ombre qui poursuit les ennemis et peut les marquer ; Energy Ball (Grass), qui éclate sur le premier ennemi et blesse ceux qui l’entourent ; et Clear Smog (Poison), un nuage qui se pose sur le plus grand groupe et empoisonne. Avec elles, tu peux prévoir Nightmare, Grass Pledge et Water Pledge sans compter sur la chance.',
+            zh: 'Kecleon 的貨架上新增三張商店限定的招式學習器，一直都有賣，價格和其他限定招式學習器一樣：Shadow Ball（Ghost），會追蹤敵人並可能標記牠們的暗影球；Energy Ball（Grass），在第一個敵人身上爆開並傷害周圍的敵人；以及 Clear Smog（Poison），落在最大一群敵人身上並使其中毒的毒煙。有了它們，就能計畫 Nightmare、Grass Pledge 和 Water Pledge，不必再靠運氣。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Várias builds no Dojo', en: 'Several builds at the Dojo', es: 'Varias builds en el Dojo', fr: 'Plusieurs builds au Dojo', zh: '道場可存多個配置' },
+        notes: [
+          {
+            pt: 'O Dojo agora guarda até 5 builds por Pokémon, cada uma com o nome que você quiser (Ofensiva, Defensiva, Co-op…). Na nova aba Builds, carregue uma para comparar o dano nos alvos, escolha com ★ a que vale nas partidas, renomeie ou apague. A ★ BUILD nas cartas segue a escolhida. A build que você já tinha salva continua lá, como a escolhida.',
+            en: 'The Dojo now keeps up to 5 builds per Pokémon, each named as you like (Offense, Defense, Co-op…). In the new Builds tab, load one to compare its damage on the dummies, pick with ★ the one your runs follow, rename or delete them. The ★ BUILD tag on cards follows the one picked. The build you already had saved is still there, as the picked one.',
+            es: 'El Dojo ahora guarda hasta 5 builds por Pokémon, cada una con el nombre que quieras (Ofensiva, Defensiva, Co-op…). En la nueva pestaña Builds, carga una para comparar el daño en los blancos, elige con ★ la que vale en tus partidas, renómbralas o bórralas. La ★ BUILD de las cartas sigue la elegida. La build que ya tenías guardada sigue ahí, como la elegida.',
+            fr: 'Le Dojo garde maintenant jusqu’à 5 builds par Pokémon, chacun avec le nom que tu veux (Offensif, Défensif, Coop…). Dans le nouvel onglet Builds, charge-en un pour comparer ses dégâts sur les cibles, choisis avec ★ celui de tes parties, renomme-les ou efface-les. Le ★ BUILD sur les cartes suit celui choisi. Le build que tu avais déjà sauvegardé est toujours là, comme celui choisi.',
+            zh: '道場現在每隻寶可夢最多可存 5 個配置，名稱隨你取（進攻、防守、合作……）。在新的「配置」分頁中，可以載入一個配置在靶子上比較傷害，用 ★ 選出對局要用的那個，也能重新命名或刪除。卡片上的 ★ BUILD 會依照選中的配置。原本存好的配置仍然保留，並設為選中的那個。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Lopunny aprende High Jump Kick', en: 'Lopunny learns High Jump Kick', es: 'Lopunny aprende High Jump Kick', fr: 'Lopunny apprend High Jump Kick', zh: 'Lopunny 學會 High Jump Kick' },
+        notes: [
+          {
+            pt: 'A Mega Lopunny dá +30% de dano aos golpes Lutadores, mas a linha da Buneary não tinha nenhum. Agora a Lopunny pode aprender High Jump Kick, que salta até o inimigo mais próximo e cai num chute, e o bônus da Mega vale para ele. Na Lopunny, um chute que não acerta ninguém não vira queda. Obrigado pelo pedido!',
+            en: 'Mega Lopunny gives Fighting moves +30% damage, but Buneary’s line had none. Lopunny can now learn High Jump Kick, which leaps onto the nearest foe and lands in a kick, and the Mega’s bonus applies to it. On Lopunny, a kick that lands on nothing doesn’t crash. Thanks for the request!',
+            es: 'La Mega Lopunny da +30% de daño a los movimientos de tipo Lucha, pero la línea de Buneary no tenía ninguno. Ahora Lopunny puede aprender High Jump Kick, que salta hacia el enemigo más cercano y cae con una patada, y el bonus de la Mega se aplica a él. En Lopunny, una patada que no le da a nadie no se estrella. ¡Gracias por el pedido!',
+            fr: 'Mega Lopunny donne +30% de dégâts aux capacités de type Combat, mais la lignée de Buneary n’en avait aucune. Lopunny peut maintenant apprendre High Jump Kick, qui bondit sur l’ennemi le plus proche et retombe en coup de pied, et le bonus de la Méga s’y applique. Chez Lopunny, un coup de pied qui ne touche personne ne s’écrase pas. Merci pour la demande !',
+            zh: 'Mega Lopunny 讓格鬥屬性招式的傷害提高30%，但 Buneary 一族原本沒有任何格鬥招式。現在 Lopunny 可以學會 High Jump Kick：跳向最近的敵人並以飛踢落下，Mega 的加成也適用於這一招。Lopunny 踢空時不會摔落。感謝玩家的提議！',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Aqua Cutter', en: 'Aqua Cutter', es: 'Aqua Cutter', fr: 'Aqua Cutter', zh: 'Aqua Cutter' },
+        notes: [
+          {
+            pt: 'Evoluir o Water Shuriken com o Quick Claw deixava o golpe mais fraco: as lâminas do Aqua Cutter saíam em leque sem mirar em ninguém e erravam quem estava sozinho. Agora cada lâmina escolhe um inimigo, persegue e corta ele por um instante antes de voltar, e o golpe ficou mais rápido (1 s) e com 4 lâminas desde o nível 1. No nível 1 ele já causa mais dano que o Water Shuriken no máximo, em qualquer um dos caminhos, tanto num chefe quanto na horda. Obrigado a quem avisou!',
+            en: 'Evolving Water Shuriken with the Quick Claw made the move weaker: Aqua Cutter’s blades fanned out without aiming at anyone and missed a lone foe. Now each blade picks a foe, chases it and cuts it for a moment before spinning back, and the move is faster (1 s) with 4 blades from level 1. At level 1 it already deals more damage than a maxed Water Shuriken on any of its paths, against a boss and against the horde. Thanks to the player who reported it!',
+            es: 'Evolucionar el Water Shuriken con la Quick Claw dejaba el movimiento más débil: las cuchillas del Aqua Cutter salían en abanico sin apuntar a nadie y fallaban a quien estaba solo. Ahora cada cuchilla elige un enemigo, lo persigue y lo corta un instante antes de volver, y el movimiento es más rápido (1 s) y tiene 4 cuchillas desde el nivel 1. En el nivel 1 ya hace más daño que el Water Shuriken al máximo, en cualquiera de sus caminos, tanto contra un jefe como contra la horda. ¡Gracias a quien lo avisó!',
+            fr: 'Faire évoluer Water Shuriken avec la Quick Claw rendait la capacité plus faible : les lames d’Aqua Cutter partaient en éventail sans viser personne et rataient un ennemi seul. Désormais, chaque lame choisit un ennemi, le poursuit et le découpe un instant avant de revenir, et la capacité est plus rapide (1 s) avec 4 lames dès le niveau 1. Au niveau 1, elle inflige déjà plus de dégâts qu’un Water Shuriken au max, quel que soit son chemin, contre un boss comme contre la horde. Merci à celui ou celle qui l’a signalé !',
+            zh: '用 Quick Claw 讓 Water Shuriken 進化後，招式反而變弱：Aqua Cutter 的刀刃呈扇形飛出，沒有瞄準任何人，打不中落單的敵人。現在每片刀刃都會選定一個敵人，追上去切割片刻再飛回來，招式也變得更快（1 秒），從 1 級起就有 4 片刀刃。1 級時，無論 Water Shuriken 走的是哪條路線，它的傷害都已經超過滿級的 Water Shuriken，對頭目和對大群敵人都一樣。感謝回報的玩家！',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Pingentes do Icicle Crash à vista', en: 'Icicle Crash’s icicles in sight', es: 'Los carámbanos de Icicle Crash a la vista', fr: 'Les stalactites d’Icicle Crash bien visibles', zh: '看得見的 Icicle Crash 冰柱' },
+        notes: [
+          {
+            pt: 'O Icicle Crash do Eiscue, do Beartic e do Arctozolt acertava os inimigos sem mostrar os pingentes caindo, no celular e no computador. Agora eles caem do alto e ficam cravados no chão por um instante, com contorno escuro, para aparecer também sobre a neve. O dano e a área do golpe não mudaram.',
+            en: 'Eiscue’s, Beartic’s and Arctozolt’s Icicle Crash hit foes without showing the icicles fall, on phones and computers. Now they drop from above and stay stuck in the ground for a moment, with a dark outline so they show over snow too. The move’s damage and area haven’t changed.',
+            es: 'El Icicle Crash de Eiscue, Beartic y Arctozolt golpeaba a los enemigos sin mostrar la caída de los carámbanos, en el celular y en la computadora. Ahora caen desde lo alto y quedan clavados en el suelo un instante, con un contorno oscuro para que también se vean sobre la nieve. El daño y el área del movimiento no cambiaron.',
+            fr: 'L’Icicle Crash d’Eiscue, de Beartic et d’Arctozolt touchait les ennemis sans montrer la chute des stalactites, sur mobile et sur ordinateur. Désormais, elles tombent d’en haut et restent plantées dans le sol un instant, avec un contour foncé pour se voir aussi sur la neige. Les dégâts et la zone de la capacité n’ont pas changé.',
+            zh: 'Eiscue、Beartic 和 Arctozolt 的 Icicle Crash 打中敵人時，畫面上看不到冰柱落下，手機和電腦都一樣。現在冰柱會從高處落下，並在地面上插一會兒，還加上了深色輪廓，在雪地上也看得清楚。招式的傷害和範圍沒有改變。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Escolha do golpe em dupla', en: 'Picking a duo move', es: 'Elegir el movimiento dúo', fr: 'Choisir la capacité duo', zh: '選擇合體招式' },
+        notes: [
+          {
+            pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto.',
+            en: 'When picking which moves become a duo move, each pair now says whether the new move will heal, and how much.',
+            es: 'Al elegir qué movimientos se vuelven el movimiento dúo, cada par ahora dice si el nuevo movimiento curará, y cuánto.',
+            fr: 'Au choix des capacités qui deviennent la capacité duo, chaque paire indique maintenant si la nouvelle capacité soignera, et de combien.',
+            zh: '選擇用哪兩招合成合體招式時，每組現在都會顯示新招式會不會回復、回復多少。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Álbum de combinações', en: 'Combo album', es: 'Álbum de combinaciones', fr: 'Album des combinaisons', zh: '合體招式圖鑑' },
+        notes: [
+          {
+            pt: 'Um pedido de vocês: um álbum com todos os golpes em dupla que você já montou. Cada página mostra o nome, o desenho, o que o golpe faz e todos os pares de golpes que você já uniu para chegar nele.',
+            en: 'You asked for it: an album of every duo move you’ve made. Each page shows its name, its art, what the move does and every pair of moves you’ve fused to get there.',
+            es: 'Ustedes lo pidieron: un álbum con todos los ataques en dúo que ya armaste. Cada página muestra el nombre, el dibujo, lo que hace el ataque y todos los pares de ataques que uniste para llegar a él.',
+            fr: 'Vous l’avez demandé : un album de toutes les capacités duo que tu as réussies. Chaque page montre le nom, le dessin, l’effet de la capacité et toutes les paires de capacités que tu as fusionnées pour l’obtenir.',
+            zh: '應大家的要求：一本收錄你融合過的所有合體招式的圖鑑。每一頁都會顯示名稱、圖案、招式效果，以及你用過的每一組招式。',
+          },
+          {
+            pt: 'As combinações que faltam ficam escondidas: são 8 para descobrir, e o contador mostra quantas você já fez. O álbum abre pela Pokédex e, no celular, também pela aba Coleção.',
+            en: 'The combos you’re missing stay hidden: there are 8 to discover, and a counter shows how many you’ve made. The album opens from the Pokédex and, on phones, from the Collection tab too.',
+            es: 'Las combinaciones que faltan quedan ocultas: hay 8 por descubrir, y un contador muestra cuántas ya hiciste. El álbum se abre desde la Pokédex y, en el celular, también desde la pestaña Colección.',
+            fr: 'Les combinaisons qui te manquent restent cachées : il y en a 8 à découvrir, et un compteur indique combien tu en as réussi. L’album s’ouvre depuis le Pokédex et, sur mobile, aussi depuis l’onglet Collection.',
+            zh: '還沒做出的組合會保持隱藏：共有 8 個等你發現，計數器會顯示你已完成幾個。圖鑑可從寶可夢圖鑑打開，手機上也能從「收藏」分頁打開。',
+          },
+          {
+            pt: 'A combinação entra no álbum na hora em que os golpes se unem, em qualquer partida, sozinho ou em co-op, mesmo que você não chegue ao fim. No Dojo não conta.',
+            en: 'A combo enters the album the moment the moves fuse, in any run, solo or co-op, even if you never finish it. The Dojo doesn’t count.',
+            es: 'La combinación entra en el álbum en el momento en que los ataques se unen, en cualquier partida, en solitario o en co-op, aunque no llegues al final. El Dojo no cuenta.',
+            fr: 'Une combinaison entre dans l’album dès que les capacités fusionnent, dans n’importe quelle partie, en solo ou en coop, même si tu ne la termines pas. Le Dojo ne compte pas.',
+            zh: '招式融合的那一刻，組合就會記入圖鑑：單人或合作對局都算，就算沒打完也算。道場不計入。',
+          },
+          {
+            pt: 'O álbum começa vazio, porque o jogo não guardava as combinações das partidas antigas. Com uma conta, ele acompanha você em todos os aparelhos.',
+            en: 'The album starts empty, since the game never kept the combos of past runs. With an account, it follows you on every device.',
+            es: 'El álbum empieza vacío, porque el juego no guardaba las combinaciones de las partidas anteriores. Con una cuenta, te acompaña en todos tus dispositivos.',
+            fr: 'L’album commence vide, car le jeu ne gardait pas les combinaisons des anciennes parties. Avec un compte, il te suit sur tous tes appareils.',
+            zh: '圖鑑從空白開始，因為遊戲以前沒有記錄過去對局的組合。登入帳號後，它會在你的所有裝置上同步。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Prêmios por capturar na Pokédex', en: 'Rewards for catching in the Pokédex', es: 'Premios por capturar en la Pokédex', fr: 'Récompenses de capture du Pokédex', zh: '圖鑑捕捉獎勵' },
+        notes: [
+          {
+            pt: 'Um pedido de vocês: cada marco de captura da Pokédex Nacional dá um Presente Misterioso. Com 10%, 3 Lures; com 25%, ₽10.000; com 50%, 3 Quick Incubators; com 75%, ₽50.000; com 100%, o título Mestre da Pokédex.',
+            en: 'You asked for it: each catch milestone of the National Dex gives a Mystery Gift. At 10%, 3 Lures; at 25%, ₽10,000; at 50%, 3 Quick Incubators; at 75%, ₽50,000; at 100%, the Pokédex Master title.',
+            es: 'Ustedes lo pidieron: cada meta de captura de la Pokédex Nacional da un Regalo Misterioso. Con el 10%, 3 Lures; con el 25%, ₽10.000; con el 50%, 3 Quick Incubators; con el 75%, ₽50.000; con el 100%, el título Maestro(a) de la Pokédex.',
+            fr: 'Vous l’avez demandé : chaque palier de capture du Pokédex National offre un Cadeau Mystère. À 10 %, 3 Lures ; à 25 %, ₽10 000 ; à 50 %, 3 Quick Incubators ; à 75 %, ₽50 000 ; à 100 %, le titre Maître du Pokédex.',
+            zh: '應大家的要求：全國圖鑑的每個捕捉里程碑都會送出一份神秘禮物。10% 是 3 個 Lure；25% 是 ₽10,000；50% 是 3 個 Quick Incubator；75% 是 ₽50,000；100% 是稱號「圖鑑大師」。',
+          },
+          {
+            pt: 'Se você já passou de algum marco, o presente dele já está esperando no lobby. Cada um vem uma vez só, mesmo que a Pokédex cresça depois.',
+            en: 'If you’re already past a milestone, its gift is waiting in the lobby. Each one comes only once, even if the Pokédex grows later.',
+            es: 'Si ya pasaste alguna meta, su regalo te espera en el lobby. Cada uno llega una sola vez, aunque la Pokédex crezca después.',
+            fr: 'Si tu as déjà dépassé un palier, son cadeau t’attend dans le lobby. Chacun n’arrive qu’une fois, même si le Pokédex s’agrandit plus tard.',
+            zh: '如果你已經超過某個里程碑，它的禮物就在大廳等你。每份禮物只會送一次，即使圖鑑之後變大也一樣。',
+          },
+          {
+            pt: 'A Pokédex mostra quanto falta para o próximo marco e o que ele dá. Os Pokémon exclusivos de eventos contam se você tiver, mas não são necessários para os 100%.',
+            en: 'The Pokédex shows how far the next milestone is and what it gives. Event-only Pokémon count if you have them, but you don’t need them for 100%.',
+            es: 'La Pokédex muestra cuánto falta para la próxima meta y qué da. Los Pokémon exclusivos de eventos cuentan si los tienes, pero no hacen falta para el 100%.',
+            fr: 'Le Pokédex indique où en est le prochain palier et ce qu’il offre. Les Pokémon exclusifs aux événements comptent si tu les as, mais ils ne sont pas nécessaires pour les 100 %.',
+            zh: '圖鑑會顯示距離下一個里程碑還差多少，以及獎勵內容。活動限定的寶可夢如果你有也算，但達成 100% 不需要牠們。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Partidas mais leves depois do Poké Realm',
+          en: 'Lighter runs after the Poké Realm',
+          es: 'Partidas más ligeras después del Poké Realm',
+          fr: 'Parties plus légères après le Poké Realm',
+          zh: '逛完 Poké Realm 後的對局更輕快',
+        },
+        notes: [
+          {
+            pt: 'O jogo guardava na memória os desenhos do Poké Realm, dos mini games, da Boutique e da Arena até você fechar a página, e eles acompanhavam todas as partidas seguintes. Agora eles saem da memória quando você começa uma partida ou um tempo depois de sair do lugar, e voltam quando você passar por lá de novo. Uma partida depois do passeio usa bem menos memória, o que ajuda principalmente em celulares e tablets.',
+            en: 'The game kept the art of the Poké Realm, the mini games, the Boutique and the Arena in memory until you closed the page, and carried it through every run after that. Now it leaves memory when you start a run, or a while after you leave the place, and comes back when you visit again. A run after a stroll uses far less memory, which helps most on phones and tablets.',
+            es: 'El juego guardaba en la memoria los dibujos del Poké Realm, los minijuegos, la Boutique y la Arena hasta que cerrabas la página, y los cargaba en todas las partidas siguientes. Ahora salen de la memoria cuando empiezas una partida o un rato después de irte del lugar, y vuelven cuando pasas por allí otra vez. Una partida después del paseo usa mucha menos memoria, lo que ayuda sobre todo en celulares y tablets.',
+            fr: 'Le jeu gardait en mémoire les dessins du Poké Realm, des mini-jeux, de la Boutique et de l’Arène jusqu’à la fermeture de la page, et les traînait dans toutes les parties suivantes. Désormais, ils quittent la mémoire quand tu lances une partie ou un moment après que tu as quitté le lieu, et reviennent quand tu y repasses. Une partie après la balade utilise bien moins de mémoire, ce qui aide surtout sur mobile et tablette.',
+            zh: '以前遊戲會把 Poké Realm、小遊戲、精品服飾店和競技場的圖像一直留在記憶體裡，直到你關閉頁面為止，之後的每場對局都得帶著它們。現在開始對局時，或離開那個地方一陣子後，這些圖像就會離開記憶體，等你再次造訪時才重新畫出來。逛完之後再玩的對局會少用很多記憶體，對手機和平板的幫助最大。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Servidor mais folgado nos horários de pico',
+          en: 'A roomier server at peak hours',
+          es: 'Servidor más holgado en las horas pico',
+          fr: 'Un serveur plus à l’aise aux heures de pointe',
+          zh: '尖峰時段伺服器更順暢',
+        },
+        notes: [
+          {
+            pt: 'Em algumas noites, o servidor ficou lento por vários minutos: o Safári parava, partidas demoravam a ser registradas e o Poké Realm dizia que estava cheio. Parte disso vinha da contagem da meta da comunidade, que o servidor refazia várias vezes ao mesmo tempo. Agora ele faz uma contagem por vez e mostra o último número enquanto a próxima termina.',
+            en: 'On some nights the server slowed down for several minutes: the Safari stalled, runs took a while to be recorded and the Poké Realm said it was full. Part of it came from counting the community goal, which the server redid many times at once. Now it counts once at a time and shows the last number while the next count finishes.',
+            es: 'Algunas noches el servidor se puso lento durante varios minutos: el Safari se detenía, las partidas tardaban en registrarse y el Poké Realm decía que estaba lleno. Parte de eso venía del conteo de la meta de la comunidad, que el servidor rehacía muchas veces a la vez. Ahora hace un conteo a la vez y muestra el último número mientras termina el siguiente.',
+            fr: 'Certains soirs, le serveur a ralenti pendant plusieurs minutes : le Safari se figeait, les parties mettaient du temps à être enregistrées et le Poké Realm se disait plein. Une partie venait du décompte de l’objectif communautaire, que le serveur refaisait plusieurs fois en même temps. Désormais, il compte une fois à la fois et affiche le dernier chiffre pendant que le suivant se termine.',
+            zh: '有幾個晚上，伺服器會變慢好幾分鐘：狩獵地帶卡住、對局要等很久才記錄，Poké Realm 還顯示人數已滿。部分原因是社群目標的計數，伺服器會同時重算好幾次。現在一次只算一次，下一次算完之前先顯示上一個數字。',
+          },
+          {
+            pt: 'Quando o Poké Realm não consegue confirmar sua conta a tempo, a mensagem agora diz isso e pede para tentar de novo em instantes, em vez de dizer que o servidor está cheio.',
+            en: 'When the Poké Realm can’t confirm your account in time, the message now says so and asks you to try again in a moment, instead of saying the server is full.',
+            es: 'Cuando el Poké Realm no logra confirmar tu cuenta a tiempo, el mensaje ahora lo dice y pide intentarlo de nuevo en un momento, en vez de decir que el servidor está lleno.',
+            fr: 'Quand le Poké Realm n’arrive pas à confirmer ton compte à temps, le message le dit maintenant et te demande de réessayer dans un instant, au lieu d’annoncer que le serveur est plein.',
+            zh: '當 Poké Realm 無法及時確認你的帳號時，訊息現在會直接說明，並請你稍後再試，而不是說伺服器已滿。',
           },
         ],
       },

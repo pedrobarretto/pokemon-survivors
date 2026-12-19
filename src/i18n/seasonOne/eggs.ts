@@ -43,7 +43,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+1 de dano', '+15% de área', { fork: [{ name: 'Gás Volátil', desc: 'Inimigos derrotados explodem; +20% de dano de status' }, { name: 'Rastro Ácido', desc: 'Deixa chão corrosivo; 0,3 s a menos de recarga' }] }, '+2 de dano', '0,3 s a menos de recarga', { fork: [{ name: 'Toxina Fina', desc: '×1,5 em elites e chefes; +0,4 s de duração e +10% de dano de status' }, { name: 'Redemoinho Tóxico', desc: 'A nuvem puxa inimigos; +20% de área' }] }, '+3 de dano e +15% de dano de status'],
       },
       magicCoat: {
-        description: 'Solta um pulso psíquico e cobre você com um espelho curto (até metade da recarga) que manda os tiros inimigos de volta.',
+        description: 'Solta um pulso psíquico e cobre você com um espelho curto (até 60% da recarga) que manda os tiros inimigos de volta.',
         upgrades: ['+3 de dano', '+0,2 s de espelho', { fork: [{ name: 'Espelho Partido', desc: 'Inimigos derrotados explodem; +4 de dano' }, { name: 'Reflexo em Arco', desc: 'Faíscas saltam do pulso; +20% de área' }] }, '0,4 s a menos de recarga', '+4 de dano', { fork: [{ name: 'Olhar Fixo', desc: '×1,5 em elites e chefes; +0,2 s de espelho e +15% de área' }, { name: 'Maldade Refletida', desc: '×1,35 em inimigos afligidos; +3 de dano e 0,3 s a menos de recarga' }] }, '+5 de dano e +0,2 s de espelho'],
       },
       appleAcid: {
@@ -59,7 +59,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+7 de dano', '+20% de área', { fork: [{ name: 'Crânio Explosivo', desc: 'Inimigos derrotados explodem; +8 de dano' }, { name: 'Rastro de Pedra', desc: 'Deixa pedras no caminho; 0,4 s a menos de recarga' }] }, '+8 de dano', '0,3 s a menos de recarga', { fork: [{ name: 'Crânio Caçador', desc: '×1,5 em elites e chefes; +10 de dano' }, { name: 'Abalo', desc: 'Faíscas saltam ao redor; +20% de área e +4 de dano' }] }, '+12 de dano e +20% de área'],
       },
       ironDefense: {
-        description: 'Um escudo que bate em quem encosta e anula o próximo golpe (até metade da recarga), respondendo com uma onda. A armadura aumenta a resposta.',
+        description: 'Um escudo que bate em quem encosta e anula o próximo golpe (até 60% da recarga), respondendo com uma onda. A armadura aumenta a resposta.',
         upgrades: ['+5 de dano', '+0,2 s de escudo', { fork: [{ name: 'Escudo Bomba', desc: 'Inimigos derrotados explodem; +6 de dano' }, { name: 'Escudo Rápido', desc: 'Faíscas na onda; 0,5 s a menos de recarga' }] }, '+6 de dano', '0,4 s a menos de recarga', { fork: [{ name: 'Muralha Caçadora', desc: '×1,5 em elites e chefes; +25% de área' }, { name: 'Muralha Vital', desc: 'Parte do dano cura você; +8 de dano' }] }, '+8 de dano e +0,2 s de escudo'],
       },
       dualWingbeat: {
@@ -115,7 +115,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+1 damage', '+15% area', { fork: [{ name: 'Volatile Gas', desc: 'Defeated foes explode; +20% status damage' }, { name: 'Acid Trail', desc: 'Leaves corrosive ground; 0.3s faster cooldown' }] }, '+2 damage', '0.3s faster cooldown', { fork: [{ name: 'Fine Toxin', desc: '×1.5 on elites and bosses; +0.4s duration and +10% status damage' }, { name: 'Toxic Whirl', desc: 'The cloud pulls foes in; +20% area' }] }, '+3 damage and +15% status damage'],
       },
       magicCoat: {
-        description: 'Fires a psychic pulse and wraps you in a brief mirror (at most half its cooldown) that sends enemy shots back.',
+        description: 'Fires a psychic pulse and wraps you in a brief mirror (at most 60% of its cooldown) that sends enemy shots back.',
         upgrades: ['+3 damage', '+0.2s mirror', { fork: [{ name: 'Shattered Mirror', desc: 'Defeated foes explode; +4 damage' }, { name: 'Arcing Reflection', desc: 'Sparks jump off the pulse; +20% area' }] }, '0.4s faster cooldown', '+4 damage', { fork: [{ name: 'Fixed Stare', desc: '×1.5 on elites and bosses; +0.2s mirror and +15% area' }, { name: 'Reflected Spite', desc: '×1.35 on afflicted foes; +3 damage and 0.3s faster cooldown' }] }, '+5 damage and +0.2s mirror'],
       },
       appleAcid: {
@@ -131,7 +131,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+7 damage', '+20% area', { fork: [{ name: 'Blast Skull', desc: 'Defeated foes explode; +8 damage' }, { name: 'Stone Trail', desc: 'Leaves rocks in its wake; 0.4s faster cooldown' }] }, '+8 damage', '0.3s faster cooldown', { fork: [{ name: 'Hunter Skull', desc: '×1.5 on elites and bosses; +10 damage' }, { name: 'Shockwave', desc: 'Sparks jump around; +20% area and +4 damage' }] }, '+12 damage and +20% area'],
       },
       ironDefense: {
-        description: 'A shield that bashes what touches it and negates the next hit (at most half its cooldown), answering with a shockwave. Armor makes the answer stronger.',
+        description: 'A shield that bashes what touches it and negates the next hit (at most 60% of its cooldown), answering with a shockwave. Armor makes the answer stronger.',
         upgrades: ['+5 damage', '+0.2s shield', { fork: [{ name: 'Bomb Shield', desc: 'Defeated foes explode; +6 damage' }, { name: 'Quick Shield', desc: 'Sparks on the wave; 0.5s faster cooldown' }] }, '+6 damage', '0.4s faster cooldown', { fork: [{ name: 'Hunter Wall', desc: '×1.5 on elites and bosses; +25% area' }, { name: 'Vital Wall', desc: 'Some of the damage heals you; +8 damage' }] }, '+8 damage and +0.2s shield'],
       },
       dualWingbeat: {
@@ -187,7 +187,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+1 de daño', '+15% de área', { fork: [{ name: 'Gas Volátil', desc: 'Los enemigos derrotados explotan; +20% de daño de estado' }, { name: 'Rastro Ácido', desc: 'Deja suelo corrosivo; 0,3 s menos de recarga' }] }, '+2 de daño', '0,3 s menos de recarga', { fork: [{ name: 'Toxina Fina', desc: '×1,5 contra élites y jefes; +0,4 s de duración y +10% de daño de estado' }, { name: 'Remolino Tóxico', desc: 'La nube atrae enemigos; +20% de área' }] }, '+3 de daño y +15% de daño de estado'],
       },
       magicCoat: {
-        description: 'Lanza un pulso psíquico y te cubre con un espejo breve (como mucho la mitad de su recarga) que devuelve los disparos enemigos.',
+        description: 'Lanza un pulso psíquico y te cubre con un espejo breve (como mucho el 60% de su recarga) que devuelve los disparos enemigos.',
         upgrades: ['+3 de daño', '+0,2 s de espejo', { fork: [{ name: 'Espejo Roto', desc: 'Los enemigos derrotados explotan; +4 de daño' }, { name: 'Reflejo en Arco', desc: 'Saltan chispas del pulso; +20% de área' }] }, '0,4 s menos de recarga', '+4 de daño', { fork: [{ name: 'Mirada Fija', desc: '×1,5 contra élites y jefes; +0,2 s de espejo y +15% de área' }, { name: 'Maldad Reflejada', desc: '×1,35 contra enemigos afectados; +3 de daño y 0,3 s menos de recarga' }] }, '+5 de daño y +0,2 s de espejo'],
       },
       appleAcid: {
@@ -203,7 +203,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+7 de daño', '+20% de área', { fork: [{ name: 'Cráneo Explosivo', desc: 'Los enemigos derrotados explotan; +8 de daño' }, { name: 'Rastro de Piedra', desc: 'Deja rocas en el camino; 0,4 s menos de recarga' }] }, '+8 de daño', '0,3 s menos de recarga', { fork: [{ name: 'Cráneo Cazador', desc: '×1,5 contra élites y jefes; +10 de daño' }, { name: 'Sacudida', desc: 'Saltan chispas alrededor; +20% de área y +4 de daño' }] }, '+12 de daño y +20% de área'],
       },
       ironDefense: {
-        description: 'Un escudo que golpea a quien lo toca y anula el siguiente golpe (como mucho la mitad de su recarga), respondiendo con una onda. La armadura la hace más fuerte.',
+        description: 'Un escudo que golpea a quien lo toca y anula el siguiente golpe (como mucho el 60% de su recarga), respondiendo con una onda. La armadura la hace más fuerte.',
         upgrades: ['+5 de daño', '+0,2 s de escudo', { fork: [{ name: 'Escudo Bomba', desc: 'Los enemigos derrotados explotan; +6 de daño' }, { name: 'Escudo Rápido', desc: 'Chispas en la onda; 0,5 s menos de recarga' }] }, '+6 de daño', '0,4 s menos de recarga', { fork: [{ name: 'Muralla Cazadora', desc: '×1,5 contra élites y jefes; +25% de área' }, { name: 'Muralla Vital', desc: 'Parte del daño te cura; +8 de daño' }] }, '+8 de daño y +0,2 s de escudo'],
       },
       dualWingbeat: {
@@ -259,7 +259,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+1 dégât', '+15 % de zone', { fork: [{ name: 'Gaz Volatil', desc: 'Les ennemis vaincus explosent ; +20 % de dégâts de statut' }, { name: 'Traînée Acide', desc: 'Laisse un sol corrosif ; recharge -0,3 s' }] }, '+2 dégâts', 'Recharge -0,3 s', { fork: [{ name: 'Toxine Fine', desc: '×1,5 sur les élites et les boss ; +0,4 s de durée et +10 % de dégâts de statut' }, { name: 'Tourbillon Toxique', desc: 'Le nuage attire les ennemis ; +20 % de zone' }] }, '+3 dégâts et +15 % de dégâts de statut'],
       },
       magicCoat: {
-        description: 'Lance une onde psychique et vous couvre d’un bref miroir (au plus la moitié de sa recharge) qui renvoie les tirs ennemis.',
+        description: 'Lance une onde psychique et vous couvre d’un bref miroir (au plus 60% de sa recharge) qui renvoie les tirs ennemis.',
         upgrades: ['+3 dégâts', '+0,2 s de miroir', { fork: [{ name: 'Miroir Brisé', desc: 'Les ennemis vaincus explosent ; +4 dégâts' }, { name: 'Reflet en Arc', desc: 'Des étincelles jaillissent de l’onde ; +20 % de zone' }] }, 'Recharge -0,4 s', '+4 dégâts', { fork: [{ name: 'Regard Fixe', desc: '×1,5 sur les élites et les boss ; +0,2 s de miroir et +15 % de zone' }, { name: 'Malice Renvoyée', desc: '×1,35 sur les ennemis affligés ; +3 dégâts et recharge -0,3 s' }] }, '+5 dégâts et +0,2 s de miroir'],
       },
       appleAcid: {
@@ -275,7 +275,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['+7 dégâts', '+20 % de zone', { fork: [{ name: 'Crâne Explosif', desc: 'Les ennemis vaincus explosent ; +8 dégâts' }, { name: 'Traînée de Pierre', desc: 'Laisse des rochers derrière ; recharge -0,4 s' }] }, '+8 dégâts', 'Recharge -0,3 s', { fork: [{ name: 'Crâne Chasseur', desc: '×1,5 sur les élites et les boss ; +10 dégâts' }, { name: 'Onde de Choc', desc: 'Des étincelles sautent autour ; +20 % de zone et +4 dégâts' }] }, '+12 dégâts et +20 % de zone'],
       },
       ironDefense: {
-        description: 'Un bouclier qui frappe ce qui le touche et annule le prochain coup (au plus la moitié de sa recharge), en répondant par une onde. L’armure la renforce.',
+        description: 'Un bouclier qui frappe ce qui le touche et annule le prochain coup (au plus 60% de sa recharge), en répondant par une onde. L’armure la renforce.',
         upgrades: ['+5 dégâts', '+0,2 s de bouclier', { fork: [{ name: 'Bouclier Bombe', desc: 'Les ennemis vaincus explosent ; +6 dégâts' }, { name: 'Bouclier Vif', desc: 'Des étincelles sur l’onde ; recharge -0,5 s' }] }, '+6 dégâts', 'Recharge -0,4 s', { fork: [{ name: 'Rempart Chasseur', desc: '×1,5 sur les élites et les boss ; +25 % de zone' }, { name: 'Rempart Vital', desc: 'Une partie des dégâts vous soigne ; +8 dégâts' }] }, '+8 dégâts et +0,2 s de bouclier'],
       },
       dualWingbeat: {
@@ -331,7 +331,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['傷害 +1', '範圍 +15%', { fork: [{ name: '揮發毒氣', desc: '被擊敗的敵人爆炸；狀態傷害 +20%' }, { name: '酸蝕軌跡', desc: '留下腐蝕地面；冷卻 -0.3 秒' }] }, '傷害 +2', '冷卻 -0.3 秒', { fork: [{ name: '精煉毒素', desc: '對精英與頭目 ×1.5；持續 +0.4 秒、狀態傷害 +10%' }, { name: '劇毒漩渦', desc: '毒雲吸引敵人；範圍 +20%' }] }, '傷害 +3、狀態傷害 +15%'],
       },
       magicCoat: {
-        description: '放出超能脈衝，並以短暫的鏡面包覆自己（最多為冷卻的一半），將敵方射擊送回去。',
+        description: '放出超能脈衝，並以短暫的鏡面包覆自己（最多為冷卻的60%），將敵方射擊送回去。',
         upgrades: ['傷害 +3', '鏡面 +0.2 秒', { fork: [{ name: '碎鏡', desc: '被擊敗的敵人爆炸；傷害 +4' }, { name: '弧光反射', desc: '脈衝迸出火花；範圍 +20%' }] }, '冷卻 -0.4 秒', '傷害 +4', { fork: [{ name: '凝視', desc: '對精英與頭目 ×1.5；鏡面 +0.2 秒、範圍 +15%' }, { name: '惡意反射', desc: '對異常狀態敵人 ×1.4；傷害 +3、冷卻 -0.3 秒' }] }, '傷害 +5、鏡面 +0.2 秒'],
       },
       appleAcid: {
@@ -347,7 +347,7 @@ export const SEASON_ONE_EGGS_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Wor
         upgrades: ['傷害 +7', '範圍 +20%', { fork: [{ name: '爆裂頭骨', desc: '被擊敗的敵人爆炸；傷害 +8' }, { name: '岩石軌跡', desc: '路徑留下岩石；冷卻 -0.4 秒' }] }, '傷害 +8', '冷卻 -0.3 秒', { fork: [{ name: '獵殺頭骨', desc: '對精英與頭目 ×1.5；傷害 +10' }, { name: '震波', desc: '四周迸出火花；範圍 +20%、傷害 +4' }] }, '傷害 +12、範圍 +20%'],
       },
       ironDefense: {
-        description: '盾牌撞擊接觸者，並抵銷下一次攻擊（最多為冷卻的一半），以衝擊波回敬。護甲越高，回敬越強。',
+        description: '盾牌撞擊接觸者，並抵銷下一次攻擊（最多為冷卻的60%），以衝擊波回敬。護甲越高，回敬越強。',
         upgrades: ['傷害 +5', '護盾 +0.2 秒', { fork: [{ name: '爆炸護盾', desc: '被擊敗的敵人爆炸；傷害 +6' }, { name: '迅捷護盾', desc: '衝擊波帶火花；冷卻 -0.5 秒' }] }, '傷害 +6', '冷卻 -0.4 秒', { fork: [{ name: '獵殺之牆', desc: '對精英與頭目 ×1.5；範圍 +25%' }, { name: '生命之牆', desc: '部分傷害治療自己；傷害 +8' }] }, '傷害 +8、護盾 +0.2 秒'],
       },
       dualWingbeat: {

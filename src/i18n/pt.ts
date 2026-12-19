@@ -4,6 +4,8 @@ import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
+import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1056,7 +1058,7 @@ export const pt = {
       elsewhere: 'Você entrou no Poké Realm em outra aba ou aparelho.',
       afk: 'Você ficou parado por muito tempo e voltou para a escolha de cidade.',
       banned: 'Sua conta está suspensa do Poké Realm.',
-      busy: 'O servidor do Realm está cheio. Tente de novo em instantes.',
+      busy: 'Não deu para confirmar sua conta agora. Tente de novo em instantes.',
       roomFull: 'Essa sala está cheia agora. Tente de novo daqui a pouco.',
     } satisfies Record<RealmRefusal, string>,
     talk: 'Falar',
@@ -1395,6 +1397,8 @@ export const pt = {
   itemDrop: ITEM_DROP_WORDS.pt,
   moveDeleter: MOVE_DELETER_WORDS.pt,
   duoPair: DUO_PAIR_WORDS.pt,
+  comboAlbum: COMBO_ALBUM_WORDS.pt,
+  dexMilestones: DEX_MILESTONE_WORDS.pt,
   support: SUPPORT_WORDS.pt,
   welcome: WELCOME_WORDS.pt,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1416,6 +1420,10 @@ export const pt = {
     autoBerryForgotten: (level: number, count: number) => `Nv ${level}! Nada a escolher (o que você esqueceu não sobe mais): *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
     /** The same, with a slot still free and nothing new to fill it. */
     autoBerryNothingNew: (level: number, count: number) => `Nv ${level}! Nada novo para aprender: *Oran Berry*${count > 1 ? ` ×${count}` : ''}`,
+    /** Toast as the build gets maxed with an item whose maxed bonus comes on (`ItemDef.maxed`, the Lucky Egg's damage): its name and the bonus at its level. */
+    maxedItem: (name: string, pct: number) => `Tudo no máximo: o *${name}* agora também dá +${pct}% de dano!`,
+    /** Toast of an Exp. Share picked up on a maxed build: the X Attack's boost it gives too. */
+    maxedShare: (pct: number, seconds: number) => `Tudo no máximo: +${pct}% de dano por ${seconds}s!`,
     reroll: (n: number) => `Trocar (${n})`,
     skip: (n: number) => `Pular (${n})`,
     hintKeys: '↑ ↓ escolher · ENTER confirmar · 1-3 atalho',
@@ -2442,6 +2450,8 @@ export const pt = {
     started: (date: string) => `*Desafio de ${date}*`,
     startedOfficial: 'Tentativa oficial: boa sorte!',
     startedPractice: 'Treino: não entra no ranking do desafio.',
+    /** Giving up the official attempt after its first minute (the pause's quit asks first). */
+    quitOfficial: { title: 'Desistir da tentativa oficial?', note: 'Esta é sua tentativa oficial do Desafio de hoje. Desistindo agora, ela é gasta: as próximas partidas de hoje serão só treino.', yes: 'Desistir', no: 'Voltar' },
     /** The screen's two sides: the solo challenge and the Desafio co-op do dia (one seed and difficulty for every team). */
     tabs: { solo: 'Solo', coop: 'Co-op' },
     coopDay: (date: string) => `Desafio co-op de ${date}`,
@@ -2673,6 +2683,8 @@ export const pt = {
     allShiny: 'Você já tem todos os shinies que dá para escolher!',
     picked: (name: string) => `*${name}* _shiny_ é seu!`,
     pickedNote: 'Escolha Shiny na tela de seleção para jogar com ele.',
+    /** Asked on leaving the picker without a pick: the ticket waits in the Hall. */
+    pickLater: { title: 'Escolher seu shiny depois?', note: 'Sua escolha de shiny fica guardada. Volte quando quiser pelo Hall da Fama, no lobby.', yes: 'Escolher depois', no: 'Continuar escolhendo' },
     play: (name: string) => `Jogar com ${name}`,
     ok: 'OK',
 
@@ -3134,7 +3146,7 @@ export const pt = {
     insomnia: 'Velocidade +5 e regenera 0,3 HP/s.',
     innerFocus: 'Cada nocaute do especial adianta a recarga dele em 0,25\u00a0s.',
     stanceChange: 'O especial troca entre a Forma Escudo e a Forma Lâmina.',
-    pressure: 'Inimigos a até 64 px perdem 20% da velocidade.',
+    pressure: 'Inimigos a até 72 px causam 30% menos dano ao encostar em você.',
     regenerator: 'A cada 8 s, cura 5% do HP máximo.',
     drizzle: 'Chama a chuva ao começar e a cada bioma novo (fora das fendas): Água ×1,5.',
     airLock: 'O clima não fortalece os inimigos nem te desgasta, e os ataques do mundo não te atingem.',
@@ -3629,7 +3641,7 @@ export const pt = {
     titleTag: 'TÍTULO',
     equipped: 'EM USO',
     /** Titles that come as a Mystery Gift, with how they were earned. */
-    giftTitles: { ambassador: 'Trouxe 3 amigos para o jogo', supporter: 'Apoiou o projeto com uma doação', pumpkinKing: 'Encheu o pote de doces da Noite das Bruxas', exorcist: 'Venceu todos os chefes da Caça aos Fantasmas', vipCustomer: 'Juntou 30 carimbos no cartão fidelidade do Kecleon', tycoon: 'Transformou a loja do Kecleon em Loja de Departamento', patron: 'Doou ₽50.000 ou mais num Festival da Praça', ogSupporter: 'Apoiou o jogo antes do Patreon', arenaPoke: 'Fechou uma temporada ranqueada da Arena em Poké Ball', arenaGreat: 'Chegou a Great Ball numa temporada ranqueada da Arena', arenaUltra: 'Chegou a Ultra Ball numa temporada ranqueada da Arena', arenaMaster: 'Chegou a Master Ball numa temporada ranqueada da Arena', creator: 'Faz vídeos e lives de Pokémon Survivors', friendLegend: 'Trouxe 10 amigos para o jogo', stampCollector: 'Juntou 30 Estampas no Poké Realm', era1Legend: 'Ficou no topo de um quadro da Era 1', era1Champion: 'Foi o nº 1 de um quadro da Era 1', spaceTime: 'Capturou Dialga e Palkia', bugChampion: 'Venceu uma semana do Concurso de Insetos', safariWarden: 'Completou a Pokédex de todos os habitats da Zona Safári', ...ROCKET_WORDS.pt.giftTitles, ...SC_WAVE_WORDS.pt.giftTitles, kantoDex: 'Viu todos os Pokémon de Kanto no Pokédex', johtoDex: 'Viu todos os Pokémon de Johto no Pokédex', hoennDex: 'Viu todos os Pokémon de Hoenn no Pokédex', sinnohDex: 'Viu todos os Pokémon de Sinnoh no Pokédex', unovaDex: 'Viu todos os Pokémon de Unova no Pokédex', kalosDex: 'Viu todos os Pokémon de Kalos no Pokédex', alolaDex: 'Viu todos os Pokémon de Alola no Pokédex', galarDex: 'Viu todos os Pokémon de Galar no Pokédex', paldeaDex: 'Viu todos os Pokémon de Paldea no Pokédex' } satisfies Record<GiftTitleId, string>,
+    giftTitles: { ambassador: 'Trouxe 3 amigos para o jogo', supporter: 'Apoiou o projeto com uma doação', pumpkinKing: 'Encheu o pote de doces da Noite das Bruxas', exorcist: 'Venceu todos os chefes da Caça aos Fantasmas', vipCustomer: 'Juntou 30 carimbos no cartão fidelidade do Kecleon', tycoon: 'Transformou a loja do Kecleon em Loja de Departamento', patron: 'Doou ₽50.000 ou mais num Festival da Praça', ogSupporter: 'Apoiou o jogo antes do Patreon', arenaPoke: 'Fechou uma temporada ranqueada da Arena em Poké Ball', arenaGreat: 'Chegou a Great Ball numa temporada ranqueada da Arena', arenaUltra: 'Chegou a Ultra Ball numa temporada ranqueada da Arena', arenaMaster: 'Chegou a Master Ball numa temporada ranqueada da Arena', creator: 'Faz vídeos e lives de Pokémon Survivors', friendLegend: 'Trouxe 10 amigos para o jogo', stampCollector: 'Juntou 30 Estampas no Poké Realm', era1Legend: 'Ficou no topo de um quadro da Era 1', era1Champion: 'Foi o nº 1 de um quadro da Era 1', spaceTime: 'Capturou Dialga e Palkia', bugChampion: 'Venceu uma semana do Concurso de Insetos', safariWarden: 'Completou a Pokédex de todos os habitats da Zona Safári', ...ROCKET_WORDS.pt.giftTitles, ...SC_WAVE_WORDS.pt.giftTitles, kantoDex: 'Viu todos os Pokémon de Kanto no Pokédex', johtoDex: 'Viu todos os Pokémon de Johto no Pokédex', hoennDex: 'Viu todos os Pokémon de Hoenn no Pokédex', sinnohDex: 'Viu todos os Pokémon de Sinnoh no Pokédex', unovaDex: 'Viu todos os Pokémon de Unova no Pokédex', kalosDex: 'Viu todos os Pokémon de Kalos no Pokédex', alolaDex: 'Viu todos os Pokémon de Alola no Pokédex', galarDex: 'Viu todos os Pokémon de Galar no Pokédex', paldeaDex: 'Viu todos os Pokémon de Paldea no Pokédex', dexMaster: DEX_MILESTONE_WORDS.pt.titleHow } satisfies Record<GiftTitleId, string>,
     newMedals: 'Novas medalhas',
     names: {
       ...TERA_WORDS.pt.achievementNames,
@@ -3742,6 +3754,7 @@ export const pt = {
       alolaDex: 'Pesquisador(a) de Alola',
       galarDex: 'Pesquisador(a) de Galar',
       paldeaDex: 'Pesquisador(a) de Paldea',
+      dexMaster: DEX_MILESTONE_WORDS.pt.title,
       ...ROCKET_WORDS.pt.titles,
       ...SC_WAVE_WORDS.pt.titles,
       bugChampion: 'Campeão(ã) dos Insetos',
@@ -3944,7 +3957,7 @@ export const pt = {
       ],
     },
     needleArm: {
-      description: 'Seus espinhos se eriçam: agulhas voam para todos os lados e, por 1.5s (no máximo metade da recarga), quem encostar em você não causa dano e ainda é ferido e arremessado.',
+      description: 'Seus espinhos se eriçam: agulhas voam para todos os lados e, por 1.5s (no máximo 60% da recarga), quem encostar em você não causa dano e ainda é ferido e arremessado.',
       upgrades: [
         '+3 de dano',
         '+2 agulhas',
@@ -4052,7 +4065,7 @@ export const pt = {
       ],
     },
     waterGun: {
-      description: 'Jato d’água que atravessa inimigos na direção em que você anda.',
+      description: 'Jato d’água que mira no inimigo mais próximo e atravessa quem estiver no caminho.',
       upgrades: [
         '+1 jato',
         '+3 de dano',
@@ -4898,7 +4911,7 @@ export const pt = {
       ],
     },
     hydroPump: {
-      description: 'Dois jatos d’água de alta pressão na direção em que você anda: atravessam tudo e terminam num estouro que arremessa os inimigos.',
+      description: 'Dois jatos d’água de alta pressão no inimigo mais próximo: atravessam tudo e terminam num estouro que arremessa os inimigos.',
       upgrades: [
         '+8 de dano',
         'Jatos mais grossos e mais longos',
@@ -5456,13 +5469,13 @@ export const pt = {
       ],
     },
     ironHead: {
-      description: 'Seu corpo vira ferro por 2.5s: +2 de defesa, quem encosta leva dano e pode ficar atordoado, e o primeiro golpe que você levar é bloqueado e volta como estilhaços de aço.',
+      description: 'Seu corpo vira ferro por 1.5s: +2 de defesa, quem encosta leva dano e pode ficar atordoado, e o primeiro golpe que você levar é bloqueado e volta como estilhaços de aço.',
       upgrades: [
         '+6 de dano',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Estilhaços', desc: '+4 estilhaços; quem cai no ferro explode' }, { name: 'Reflexo de aço', desc: 'Recarga −0.8s e endurece de novo; -4 de dano' }] },
         '+8 de dano',
-        'Dura +0.5s',
+        'Dura +0.2s',
         { fork: [{ name: 'Cabeça dura', desc: '+8 de dano; o impacto salta para 2 vizinhos' }, { name: 'Intimidar', desc: '+25% de atordoar; deixa um rastro de aço' }] },
         '+10 de dano e recarga 0.5s mais rápida',
       ],
@@ -5504,7 +5517,7 @@ export const pt = {
       ],
     },
     protect: {
-      description: 'A cada 12s uma bolha te protege por 1s: nenhum golpe passa, e quem encosta é empurrado para longe. Ela dura no máximo metade da recarga, então Light Clay e Quick Claw nunca emendam uma bolha na seguinte.',
+      description: 'A cada 12s uma bolha te protege por 1s: nenhum golpe passa, e quem encosta é empurrado para longe. Ela dura no máximo 60% da recarga, então Light Clay e Quick Claw nunca emendam uma bolha na seguinte.',
       upgrades: [
         'Dura +0.2s',
         'Recarga 1s mais rápida',
@@ -5621,6 +5634,42 @@ export const pt = {
         'Recarga 0.7s mais rápida',
         { fork: [{ name: 'Ataque aéreo', desc: '+10 de dano e +15% de área; mais forte em elites e chefes' }, { name: 'Rasante', desc: 'Recarga 1s mais rápida; o impacto salta para vizinhos' }] },
         '+10 de dano',
+      ],
+    },
+    shadowBall: {
+      description: 'Uma bola de sombra lenta persegue o inimigo mais próximo e atravessa 2 inimigos. Pode marcá-los: inimigos marcados recebem mais dano de todos os golpes.',
+      upgrades: [
+        '+4 de dano',
+        'Atravessa +1 inimigo',
+        { fork: [{ name: 'Sombra dupla', desc: '+1 bola; racham ao acertar' }, { name: 'Pesadelo', desc: '+20% de chance de marcar; bate mais em quem tem condição' }] },
+        'Recarga 0.15s mais rápida',
+        '+5 de dano',
+        { fork: [{ name: 'Eco sombrio', desc: '+1 bola e +20% de área; joga de novo logo após (50%)' }, { name: 'Caçada', desc: '+6 de dano; mais forte em elites e chefes' }] },
+        '+6 de dano e atravessa +1 inimigo',
+      ],
+    },
+    energyBall: {
+      description: 'Uma bola de luz verde voa até o inimigo mais próximo e explode no primeiro que acerta, ferindo também quem está em volta.',
+      upgrades: [
+        '+4 de dano',
+        '+20% de área',
+        { fork: [{ name: 'Ricochete', desc: '+1 bola; ricocheteiam' }, { name: 'Fotossíntese', desc: '+3 de dano; cura com parte do dano' }] },
+        'Recarga 0.12s mais rápida',
+        '+5 de dano',
+        { fork: [{ name: 'Florescer', desc: '+30% de área; quem cai explode' }, { name: 'Bola guiada', desc: '+1 bola e +2 de dano; perseguem o alvo' }] },
+        '+6 de dano e +15% de área',
+      ],
+    },
+    clearSmog: {
+      description: 'Uma nuvem de fumaça tóxica pousa no maior grupo de inimigos ao seu alcance e fica 3s no lugar, ferindo quem está dentro. Pode envenenar. O veneno acumula.',
+      upgrades: [
+        '+2 de dano',
+        'A nuvem dura +0.8s',
+        { fork: [{ name: 'Fumaça densa', desc: '+1 nuvem; solta de novo logo após (50%)' }, { name: 'Redemoinho', desc: '+20% de área; puxa os inimigos' }] },
+        'Recarga 0.3s mais rápida',
+        '+2 de dano e veneno mais forte',
+        { fork: [{ name: 'Corrosão', desc: '+2 de dano; bate mais em quem tem condição' }, { name: 'Nuvem tóxica', desc: '+1 nuvem e dura +0.5s; quem cai explode' }] },
+        '+3 de dano e +20% de área',
       ],
     },
     ragingFury: {
@@ -6240,13 +6289,13 @@ export const pt = {
 
   items: {
     muscleBand: '+10% de dano em todos os golpes.',
-    quickClaw: 'Golpes recarregam 8% mais rápido. Uma proteção (Protect, Needle Arm, Fly, Dig) dura no máximo metade da recarga, então pode ficar mais curta também.',
+    quickClaw: 'Golpes recarregam 8% mais rápido. Uma proteção (Protect, Needle Arm) dura no máximo 60% da recarga, e Fly e Dig no máximo metade, então pode ficar mais curta também.',
     wideLens: '+10% de área dos golpes.',
-    lightClay: 'Efeitos duram 12% a mais. Uma proteção (Protect, Needle Arm, Fly, Dig) continua durando no máximo metade da recarga do golpe.',
+    lightClay: 'Efeitos duram 12% a mais. Uma proteção (Protect, Needle Arm) continua durando no máximo 60% da recarga do golpe, e Fly e Dig no máximo metade.',
     loadedDice: '+1 projétil em golpes com múltiplos acertos.',
     leftovers: 'Recupera 0.3 HP por segundo.',
     choiceScarf: '+8% de velocidade de movimento.',
-    luckyEgg: '+10% de EXP recebida.',
+    luckyEgg: '+10% de EXP recebida. Com todos os golpes e itens no máximo, também +5% de dano.',
     dowsingMachine: 'Atrai Exp. Candies de mais longe.',
     kingsRock: '+6% de chance de causar status (queimar, envenenar, paralisar).',
     toxicOrb: 'Queimadura e veneno causam +20% de dano.',
@@ -6623,7 +6672,7 @@ export const pt = {
     title: 'Dojo',
     /** The partner select's button when picking who trains. */
     pickGo: 'Treinar',
-    tabs: { moves: 'Golpes', items: 'Itens', form: 'Forma', targets: 'Alvos' },
+    tabs: { moves: 'Golpes', items: 'Itens', form: 'Forma', targets: 'Alvos', builds: 'Builds' },
     dps: 'DPS',
     dpsHint: (s: number) => `dano por segundo nos últimos ${s} s`,
     average: 'Média',
@@ -6669,13 +6718,30 @@ export const pt = {
     boss: 'chefe',
     reset: 'Zerar',
     save: 'Salvar build',
-    clear: 'Apagar build',
+    clear: 'Apagar',
+    /** The delete button's second press. */
+    confirmClear: 'Apagar mesmo?',
+    saveNew: 'Salvar como nova',
+    load: 'Carregar',
+    /** A build's button that makes it the one runs follow, and its tag once it is. */
+    pick: 'Usar nas partidas',
+    pickedTag: '★ Nas partidas',
+    /** A build's name until the player gives it one. */
+    buildName: (n: number) => `Build ${n}`,
+    rename: 'Nome da build',
+    buildsCount: (n: number, max: number) => `${n}/${max} builds`,
+    noBuilds: 'Nenhuma build salva ainda. Monte uma nas outras abas e toque em *Salvar build*.',
+    buildsFull: (n: number) => `Limite de ${n} builds: apague uma para salvar outra.`,
+    buildsNote: 'A build com ★ é a das partidas: as cartas dela ganham ★ BUILD. *Carregar* traz uma build para testar aqui, e *Salvar build* grava por cima da que está carregada.',
     leave: 'Sair',
     hide: 'Esconder',
     show: 'Mostrar',
-    saved: (name: string) => `Build de *${name}* salva! Nas partidas, as cartas dela ganham ★ BUILD.`,
-    loaded: (name: string) => `A build salva de *${name}* já está equipada.`,
-    cleared: (name: string) => `Build de *${name}* apagada.`,
+    saved: (build: string, name: string, picked: boolean) =>
+      picked ? `*${build}* de *${name}* salva! Nas partidas, as cartas dela ganham ★ BUILD.` : `*${build}* de *${name}* salva. Toque em ★ na aba Builds para usá-la nas partidas.`,
+    loaded: (build: string, name: string) => `A build das partidas de *${name}*, *${build}*, já está equipada.`,
+    loadedOne: (build: string) => `*${build}* carregada.`,
+    picked: (build: string, name: string) => `Nas partidas, *${name}* agora segue *${build}*.`,
+    cleared: (build: string) => `*${build}* apagada.`,
     /** The tag on a level-up card that follows the build (keep it short). */
     buildTag: 'BUILD',
     buildHint: 'Faz parte da build que você montou no Dojo',

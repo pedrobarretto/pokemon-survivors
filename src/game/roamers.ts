@@ -60,7 +60,7 @@ export type RoamState = {
   /** Its draws (spots, blinks), from the seed apart from the run's rng. */
   draws: number
   seed: number
-  /** Whether it comes shiny this run (a Force's drawn at its first visit; a lake legend's only when `again`, from the seed), the phase its HP has reached (`FORCE_PHASE_AT`), and the hits it took this visit (Enamorus's Contrary). */
+  /** Whether it comes shiny this run (sure when it showed up shiny before and got away, `WildStart.shiny`; else a Force's drawn at its first visit and a lake legend's only when `again`, from the seed), the phase its HP has reached (`FORCE_PHASE_AT`), and the hits it took this visit (Enamorus's Contrary). */
   shiny: boolean
   phase: number
   hits: number
@@ -82,8 +82,10 @@ export const forcePhase = (left: number) => FORCE_PHASE_AT.filter((at) => left <
  * caught and back for its shiny, so a lake legend comes shiny one time in
  * `WAVE_LEGEND_SHINY` as the Forces do (drawn from the seed apart from the
  * roamer's other draws); a first hunt's lake legend never comes shiny.
+ * `kept`: it showed up shiny in an earlier run and got away, so it comes
+ * shiny for sure (`WildStart.shiny`) until it's caught.
  */
-export const createRoam = (seed: number, legend: RoamerId, left: number, again = false): RoamState => ({
+export const createRoam = (seed: number, legend: RoamerId, left: number, again = false, kept = false): RoamState => ({
   legend,
   left,
   next: rulesOf(legend).first[0] + hash2(seed, 5, 4421) * (rulesOf(legend).first[1] - rulesOf(legend).first[0]),
@@ -98,7 +100,7 @@ export const createRoam = (seed: number, legend: RoamerId, left: number, again =
   caught: false,
   draws: 0,
   seed,
-  shiny: again && !isForceLegend(legend) && hash2(seed, 9, 4421) < WAVE_LEGEND_SHINY,
+  shiny: kept || (again && !isForceLegend(legend) && hash2(seed, 9, 4421) < WAVE_LEGEND_SHINY),
   phase: forcePhase(left),
   hits: 0,
   ...(again ? { again: true as const } : {}),
@@ -162,13 +164,17 @@ const FORCE_COLORS = {
 /**
  * A Force arrives: its weather rolls in for the visit, and the first visit of
  * a run plays its entrance (the camera's trip, its title card) with the world
- * held, shiny one time in `WAVE_LEGEND_SHINY` as the wave legendaries.
+ * held, shiny one time in `WAVE_LEGEND_SHINY` as the wave legendaries (or
+ * for sure, `kept` in `createRoam`).
  */
 const arrive = (g: Game, r: RoamState, e: Enemy, rng: () => number) => {
   const legend = r.legend
   if (!isForceLegend(legend)) return
   callWeather(g, FORCE_WEATHER[legend], FORCE_ROAM.stay + 3)
-  if (r.visits === 1) r.shiny = rng() < WAVE_LEGEND_SHINY
+  if (r.visits === 1) {
+    const rolled = rng() < WAVE_LEGEND_SHINY
+    r.shiny = r.shiny || rolled
+  }
   e.shiny = r.shiny
   r.clock = FORCE_QUIRKS[legend].every * 0.6
   burst(g, e.x, e.y - 14, { colors: [...FORCE_COLORS[legend]], count: 40, speed: 130, ttl: 0.7 })

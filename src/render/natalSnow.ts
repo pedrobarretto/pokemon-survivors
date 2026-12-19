@@ -181,7 +181,7 @@ const buildChunk = (look: SnowLook, cx: number, cy: number, canvas: HTMLCanvasEl
   return canvas
 }
 
-const chunks = canvasCache<string, HTMLCanvasElement>('lobby')
+const chunks = canvasCache<string, HTMLCanvasElement>('lobby', 'owned')
 
 /** Chunks kept for a `w`×`h` view: what it can touch and a few spare, the oldest's canvas painted over past that. */
 const capFor = (w: number, h: number) => (Math.ceil(w / CHUNK) + 1) * (Math.ceil(h / CHUNK) + 1) + 4

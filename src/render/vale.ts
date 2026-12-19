@@ -908,14 +908,14 @@ const bake = (P: Painter | null, S: Scenery, ox: number, oy: number, depth = 0) 
 }
 
 /** The baked tiles of one map (`tilesOf`) under one depth of Natal's snow (`tilesSnow`, 0 outside the winter): a match on another map, or under another snow, drops them first. */
-const tiles = canvasCache<number, HTMLCanvasElement>()
+const tiles = canvasCache<number, HTMLCanvasElement>('shared', 'owned')
 let tilesOf: MapId | null = null
 let tilesSnow = 0
 const keyOf = (tx: number, ty: number) => (tx + 512) * 1024 + (ty + 512)
 /** Each scenery's tile with no floor near it: the same everywhere, baked once. */
 const WALL_TILES = { meadow: lazy(() => bake(null, MEADOW, 0, 0)), coast: lazy(() => bake(null, COAST, 0, 0)) } satisfies Record<MapTheme, () => HTMLCanvasElement>
 /** The same tile under the snow lying now, by scenery and depth: one at a time. */
-const snowWalls = canvasCache<string, HTMLCanvasElement>()
+const snowWalls = canvasCache<string, HTMLCanvasElement>('shared', 'owned')
 
 const wallTile = (theme: MapTheme) => {
   const depth = arenaSnow.depth

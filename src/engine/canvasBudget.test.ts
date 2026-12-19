@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { blitEllipse, blitRing, CANVAS_BUDGETS, canvasCache, createCanvas, heldCanvases, holdCanvasBudget, lazy, setCanvasBudget, sweepArt, tickArt } from './pixelart'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { blitEllipse, blitRing, CANVAS_BUDGETS, canvasCache, createCanvas, heldCanvases, holdCanvasBudget, lazy, resetCanvases, setCanvasBudget, sweepArt, tickArt, type ArtHold } from './pixelart'
 
 /** What a frame drew onto the screen: an image (by its canvas) or a filled path. */
 type Drawn = { image: unknown; w: number; h: number } | 'fill'
@@ -86,5 +86,87 @@ describe('the canvas budget in a nightmare boss wave', () => {
     expect(worst.canvases).toBeLessThan(cap.canvases)
     expect(worst.bytes).toBeLessThan(cap.bytes)
     expect(trailBuilds).toBe(1)
+  })
+})
+
+describe('caches of drawn canvases (`canvasCache`) after a session in the Poké Realm, the mini games and the Arena', () => {
+  /** A place's art: `n` pieces asked for by key, each painted when it isn't held. */
+  const place = (n: number, hold?: ArtHold) => {
+    const cache = canvasCache<number, HTMLCanvasElement>('shared', hold)
+    let painted = 0
+    const draw = () => {
+      for (let i = 0; i < n; i++) if (!cache.get(i)) (cache.set(i, createCanvas(32, 32)), painted++)
+    }
+    return { cache, draw, painted: () => painted }
+  }
+  /** Draws `frames` frames of `on`. */
+  const show = (on: readonly { draw: () => void }[], frames: number) => {
+    for (let f = 0; f < frames; f++) {
+      tickArt()
+      for (const p of on) p.draw()
+    }
+  }
+
+  beforeEach(() => {
+    resetCanvases()
+    setCanvasBudget(CANVAS_BUDGETS.compact, true)
+  })
+
+  it('lets go of every place as a run starts, so the run never carries them', () => {
+    const rooms = Array.from({ length: 7 }, () => place(60))
+    for (const room of rooms) show([room], 60)
+    // What `loadRunSheets` does before a run.
+    sweepArt(0)
+    expect(heldCanvases().canvases).toBe(0)
+  })
+
+  it('holds the cap walking from room to room, the room on screen painted once', () => {
+    const rooms = Array.from({ length: 7 }, () => place(60))
+    for (const room of rooms) {
+      for (let second = 0; second < 10; second++) {
+        show([room], 60)
+        if (second % 2) holdCanvasBudget()
+        if (second % 3 === 2) sweepArt(40)
+      }
+      expect(heldCanvases().canvases).toBeLessThan(CANVAS_BUDGETS.compact.canvases)
+      expect(room.painted()).toBe(60)
+    }
+  })
+
+  it('lets go of what nobody asked for in a while, even far from the cap', () => {
+    const [left, here] = [place(5), place(5)]
+    show([left], 60)
+    for (let sweep = 0; sweep < 45; sweep++) {
+      show([here], 10)
+      sweepArt(40)
+    }
+    expect(left.cache.size).toBe(0)
+    expect(here.painted()).toBe(5)
+  })
+
+  it('keeps what is on screen, however far over the cap, and while a paused frame is held', () => {
+    const crowd = place(200)
+    show([crowd], 60)
+    // Paused: no frame is drawn, and the checks and sweeps go on.
+    for (let i = 0; i < 20; i++) {
+      holdCanvasBudget()
+      sweepArt(40)
+    }
+    expect(crowd.cache.size).toBe(200)
+    show([crowd], 60)
+    expect(crowd.painted()).toBe(200)
+  })
+
+  it('never lets go early of what was bought, nor at all of what its owner drops', () => {
+    const [bought, terrain, menus] = [place(20, 'spared'), place(20, 'owned'), place(200)]
+    show([bought, terrain, menus], 60)
+    show([], 60)
+    sweepArt(40)
+    sweepArt(40)
+    holdCanvasBudget()
+    expect([menus.cache.size, bought.cache.size, terrain.cache.size]).toEqual([0, 20, 20])
+    sweepArt(0)
+    expect([bought.cache.size, terrain.cache.size]).toEqual([0, 20])
+    terrain.cache.clear()
   })
 })

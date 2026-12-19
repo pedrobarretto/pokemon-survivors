@@ -4,19 +4,23 @@ import type { Input } from '../engine/input'
 import { CLEARABLE, clearCount } from '../game/clears'
 import { dexCounts, dexStatus, type DexStatus } from '../game/dex'
 import { regionDone, regionProgress } from '../game/dexRegions'
+import { milestoneNeed, milestoneProgress, type DexMilestone } from '../game/dexMilestones'
 import { isLegend } from '../data/legends'
 import { DEX_REGIONS, dexRegionOf, NATIONAL_LAST, SHEETLESS, SPRITECOLLAB_URL, type DexRegion } from '../data/nationalDex'
 import { defeatable, dexTotals, regionCounts, type DexEntry } from '../site/pokedex'
 import { todayDex } from './dexToday'
-import { pencilIcon, pencilSprite, PICKUPS, pokeballIcon, sparkleIcon, trophyIcon } from '../render/art'
+import { combosIcon, giftIcon, pencilIcon, pencilSprite, PICKUPS, pokeballIcon, sparkleIcon, trophyIcon } from '../render/art'
 import { purifiedIcon, shadowIcon } from '../render/shadowAura'
+import { BAG_ITEMS } from '../data/shop'
 import { PLAYABLE, type PlayableId } from '../data/hatchlings'
 import { cryUrl, drawPokemon, hasShiny, loadedSprites, loadSpecies, portraitUrl } from '../render/sprites'
-import { locale, t } from '../i18n'
+import { formatPokeDollars, locale, t } from '../i18n'
 import { h, later, rich } from './dom'
 import { loadSave } from './save'
 import { nationalDex, regionOf, REGIONS } from '../data/regionalForms'
+import { contentLine } from './gifts'
 import { hint, typeBadge, type Screen } from './screens'
+import { comboAlbum } from './comboAlbum'
 import { dexRegionPaths } from '../site/routes'
 
 /** Whether the save owns `dex`'s family as a Shadow or a Purified Pokémon (`game/shadow.ts`), by its first form's number. */
@@ -76,6 +80,20 @@ const regionTag = (dex: number) => {
   return region ? h('b', { class: 'dex-region-tag', style: `background:${REGIONS[region].color}` }, t().travel.regions[region].charAt(0)) : false
 }
 
+/** What a catch milestone brings, in a few words ("3×", "Lure"; phones show the item's icon for its name); `contentLine` says it whole as the gift opens. */
+const milestonePrize = ({ gift }: DexMilestone): { text: string; name?: string } => {
+  switch (gift.kind) {
+    case 'bag':
+      return { text: `${gift.count}×`, name: BAG_ITEMS[gift.item].name }
+    case 'coins':
+      return { text: formatPokeDollars(gift.amount) }
+    case 'quick':
+      return { text: `${gift.count}×`, name: 'Quick Incubator' }
+    case 'title':
+      return { text: t().dexMilestones.prizeTitle(t().achievements.titles[gift.title]) }
+  }
+}
+
 /** Focus zones: the region tabs, the filter tabs, the grid and the footer buttons. ↑/↓ move between them at the grid's edges. */
 type Zone = 'regions' | 'tabs' | 'grid' | 'footer'
 
@@ -88,13 +106,14 @@ type Zone = 'regions' | 'tabs' | 'grid' | 'footer'
  * the game yet say they're coming. A trophy marks every form of a family that
  * beat Mewtwo (`game/clears.ts`), in the metal of the hardest difficulty.
  * Keyboard and pad: arrows move, Q/E switch region, ↑ from the top row
- * reaches the filter and the regions, Esc/B goes back. Touch: tap a cell.
+ * reaches the filter and the regions, Esc/B goes back. Touch: tap a cell. The
+ * footer (and C) opens the combo album (`ui/comboAlbum.ts`) over it, as P does the PC.
  */
 export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => void, openPc?: (back: () => void) => Screen): Screen => {
   const m = t().dex
   const levels = t().difficulty.names
   const titles = t().achievements.titles
-  const { dex: save, clears } = loadSave()
+  const { dex: save, clears, gifts } = loadSave()
   const entries = todayDex()
   const status = entries.map((e) => dexStatus(save, e.dex))
   const slots = nationalSlots(entries, status)
@@ -142,6 +161,30 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
   })
   const tabs = DEX_FILTERS.map((f) => h('button', { class: 'region-tab dex-tab', onclick: () => (setZone('tabs'), setFilter(f)) }, m.filters[f]))
 
+  /** The next catch milestone (`game/dexMilestones.ts`): how far it is, what it brings and the gifts already waiting in the lobby. */
+  const milestone = (() => {
+    const w = t().dexMilestones
+    const { caught, next, waiting } = milestoneProgress({ dex: save, gifts })
+    // Phones show how many wait beside the box, without the words.
+    const gift = waiting > 0 && h('span', { class: 'dex-milestone-waiting', title: w.waiting(waiting) }, h('img', { src: giftIcon(), alt: '' }), h('span', {}, w.waiting(waiting)), h('b', { 'aria-hidden': 'true' }, waiting))
+    if (!next) return h('div', { class: 'dex-milestone done' }, h('span', { class: 'dex-milestone-label' }, w.done), gift)
+    const need = milestoneNeed(next)
+    const prize = milestonePrize(next)
+    return h(
+      'div',
+      { class: 'dex-milestone' },
+      rich(w.next(next.percent), { class: 'dex-milestone-label' }),
+      h(
+        'span',
+        { class: 'dex-milestone-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(need), 'aria-valuenow': String(caught) },
+        h('i', { style: `width:${Math.floor((caught / need) * 100)}%` }),
+        h('b', {}, w.caught(caught, need)),
+      ),
+      h('span', { class: 'dex-milestone-prize' }, h('img', { src: contentLine({ content: next.gift }).src, alt: prize.name ?? '' }), prize.text, prize.name !== undefined && h('span', {}, prize.name)),
+      gift,
+    )
+  })()
+
   const goal = h('div', { class: 'dex-goal' })
   const renderGoal = () => {
     const { seen, total } = regionProgress(save, region)
@@ -187,24 +230,28 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
   const facts = h('div', { class: 'dex-facts' })
   const detail = h('div', { class: 'dex-detail' }, sprite, h('div', { class: 'inspect-id' }, name, types, facts))
 
-  /** The Caixa do PC, open over the Pokédex until it closes. */
+  /** The Caixa do PC or the combo album, open over the Pokédex until it closes. */
   let sub: Screen | null = null
-  const showPc = () => {
-    if (!openPc || sub) return
+  const showSub = (open: (back: () => void) => Screen) => {
+    if (sub) return
     playSfx('select')
     later(() => {
+      if (sub) return
       el.classList.add('hidden')
-      sub = openPc(() => {
+      sub = open(() => {
         sub = null
         el.classList.remove('hidden')
       })
     })
   }
+  const showPc = () => openPc && showSub(openPc)
+  const showCombos = () => showSub((close) => comboAlbum(root, input, close))
 
   const back = h('button', { class: 'btn', onclick: close }, m.back)
   const pc = openPc ? h('button', { class: 'btn dex-pc', onclick: showPc }, h('img', { src: sparkleIcon(), alt: '' }), m.pc, h('span', { class: 'key-hint' }, 'P')) : null
   const site = h('a', { class: 'btn dex-site', href: dexRegionPaths(region)[locale()] }, m.site)
-  const footer = [back, ...(pc ? [pc] : []), site]
+  const combos = h('button', { class: 'btn dex-pc', onclick: showCombos }, h('img', { src: combosIcon(), alt: '' }), t().comboAlbum.open, h('span', { class: 'key-hint' }, 'C'))
+  const footer = [back, ...(pc ? [pc] : []), combos, site]
 
   /** A caught shiny shows off its shiny form, when the species has one. */
   const shinyForm = (s: Slot) => s.kind === 'game' && s.status.shiny && hasShiny(s.dex)
@@ -340,7 +387,8 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
 
   const off = input.onKey((key) => {
     if (sub) return
-    if (key === 'KeyP') return showPc()
+    if (key === 'KeyP') return void showPc()
+    if (key === 'KeyC') return showCombos()
     const left = key === 'ArrowLeft' || key === 'KeyA'
     const right = key === 'ArrowRight' || key === 'KeyD'
     const up = key === 'ArrowUp' || key === 'KeyW'
@@ -363,7 +411,7 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
         return
       case 'footer':
         if (left || right) {
-          footerIndex = (footerIndex + 1) % footer.length
+          footerIndex = (footerIndex + (left ? -1 : 1) + footer.length) % footer.length
           playSfx('move')
           syncFocus()
         } else if (up) hop(visible.length > 0 ? 'grid' : 'tabs')
@@ -389,7 +437,7 @@ export const pokedexScreen = (root: HTMLElement, input: Input, onClose: () => vo
       { class: 'dialog box pop dex' },
       h('div', { class: 'dex-head' }, h('div', { class: 'dialog-title' }, 'POKéDEX'), progress),
       h('div', { class: 'region-tabs dex-regions', role: 'tablist' }, ...regionTabs),
-      h('div', { class: 'dex-bar' }, h('div', { class: 'region-tabs dex-tabs', role: 'tablist' }, ...tabs), goal),
+      h('div', { class: 'dex-bar' }, h('div', { class: 'region-tabs dex-tabs', role: 'tablist' }, ...tabs), goal, milestone),
       h('div', { class: 'dex-body' }, h('div', { class: 'dex-list' }, grid, empty), detail),
       h('div', { class: 'buttons' }, ...footer),
       hint(m.hintKeys, m.hintTouch),

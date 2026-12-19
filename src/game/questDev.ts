@@ -9,7 +9,8 @@ import { createStorm } from './zeraora'
  * Dev console helpers for the open map's legends (`quests.ts`):
  * `ps.roam('uxie', 0.4)` brings a roaming legend (a lake legend or a Force of
  * Nature: `ps.roam('thundurus', 0.5)`, its weather and, on its first visit,
- * its entrance) with 40% of its HP now,
+ * its entrance) with 40% of its HP now (a third `'shiny'`: shiny, as one that
+ * got away before comes back, `WildStart.shiny`),
  * `ps.duel('cobalion')` puts a Sword waiting 70 px ahead of the player (whatever
  * the biome), `ps.duel('cobalion', 'now')` starts its duel at once,
  * `ps.storm()` gathers Zeraora's storm 110 px ahead of the player now
@@ -24,13 +25,13 @@ export const questDevTools = (game: () => Game | undefined) => {
     return fn(g)
   }
   return {
-    roam: (legend: RoamerId = 'uxie', left = 1) => {
+    roam: (legend: RoamerId = 'uxie', left = 1, shiny?: 'shiny') => {
       if (!ROAMER_IDS.includes(legend)) return `Roamers: ${ROAMER_IDS.join(', ')}`
       return playing((g) => {
         const body = roamerBody(g)
         if (body) body.hp = 0
-        g.quests.roam = { ...createRoam(g.terrain.seed, legend, Math.min(1, Math.max(0.01, left))), next: g.time }
-        return `${legend} comes now with ${Math.round(left * 100)}% of its HP`
+        g.quests.roam = { ...createRoam(g.terrain.seed, legend, Math.min(1, Math.max(0.01, left)), false, shiny === 'shiny'), next: g.time }
+        return `${legend} comes now with ${Math.round(left * 100)}% of its HP${shiny === 'shiny' ? ', shiny' : ''}`
       })()
     },
     /** `ps.duel('cobalion')` puts a Sword waiting 70 px ahead (`'now'` starts its duel at once); a third `'shiny'` stages one caught, back shiny for its shiny hunt. */

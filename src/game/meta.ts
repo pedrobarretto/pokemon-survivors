@@ -1,8 +1,9 @@
 import { chance, type Rng } from '../engine/rng'
-import { NO_ROAMERS, NO_RUSH, parseRoamers, parseRushBest, type Roamers, type RushBest } from './questSave'
+import { NO_ROAMERS, NO_RUSH, NO_SHINY_ROAMERS, parseRoamers, parseRushBest, parseShinyRoamers, type Roamers, type RushBest, type ShinyRoamers } from './questSave'
 import { ACHIEVEMENTS, MEDAL_EGG, MEDAL_REWARD, type AchievementId, type GiftTitleId, type TitleId } from '../data/achievements'
 import { parseAttempt, type Attempt } from './attempt'
-import { NO_ACHIEVEMENTS, parseAchievements, parseGiftTitles, parseTitle, recordAchievements, recordHatchAchievements, type AchievementsSave } from './achievements'
+import { milestoneTitles } from './dexMilestones'
+import { NO_ACHIEVEMENTS, mergeGiftTitles, parseAchievements, parseGiftTitles, parseTitle, recordAchievements, recordHatchAchievements, type AchievementsSave } from './achievements'
 import { addClear, mergeClears, parseClears, pastClears, type Clears } from './clears'
 import { EMPTY_DEX, parseDex, type Pokedex } from './dex'
 import { DEFAULT_DIFFICULTY, parseDifficulty, type Difficulty } from './difficulty'
@@ -21,7 +22,7 @@ import { NO_SHOP, parseShop, type ShopSave } from './shop'
 import { learnTms, NO_TMS, parseTms, type TmCase } from './tmShelf'
 import { parseCaps, parseEvoItems, type Caps } from './evoItems'
 import { parseCaravan, type CaravanSave } from './caravan'
-import { parseBuilds, type Builds } from './builds'
+import { fromLegacy, legacyBuilds, parseBuilds, parseBuildSets, type Builds, type BuildSets } from './builds'
 import type { FindId } from '../data/seasonOneUnlocks'
 import { NO_RESEARCH, parseFinds, parseResearch, recordResearch, type ResearchSave } from './seasonOneUnlocks'
 import { NO_PATHS, parsePaths, recordCosmog, type PathsSave } from './legendPaths'
@@ -47,6 +48,7 @@ import { NO_HIDEOUT, parseHideout, type HideoutSave } from './hideoutPass'
 import { parseGuideSeen } from './arenaGuideSeen'
 import { parsePromosSeen } from './promoSeen'
 import { parseRealmForms, type RealmForms } from './realmForms'
+import { parseCombos, type Combos } from './combos'
 
 /**
  * Meta progression: Poké Dollars (₽) earned across runs and the Poké Mart's
@@ -184,6 +186,8 @@ export type Save = {
   legends: Captures
   /** Each roaming lake legend's share of HP left, carried from run to run (`game/questSave.ts`). */
   roamers: Roamers
+  /** The roamers that showed up shiny and got away: they come back shiny until caught (`game/questSave.ts`). */
+  shinyRoamers: ShinyRoamers
   /** Hoopa's Rings: each level's best time (`game/questSave.ts`). */
   rush: RushBest
   /** Finales played and how many had been when a mythical last fell (`game/mythicalHunt.ts`). */
@@ -198,7 +202,12 @@ export type Save = {
   caravan: CaravanSave
   /** The last official Desafio do dia attempt finished (`game/attempt.ts`): synced, so every device of the account shows practice after it. */
   attempt: Attempt | null
-  /** Builds planned at the Dojo (`game/builds.ts`), one per family: the level-up screen marks the cards that follow one. */
+  /**
+   * Builds planned at the Dojo (`game/builds.ts`), up to `BUILDS.cap` per family, one of them picked:
+   * the level-up screen marks the cards that follow it.
+   */
+  buildSets: BuildSets
+  /** Each family's picked build in the shape games from before several builds read (`legacyBuilds`): always derived from `buildSets`. */
   builds: Builds
   /** Temporada 1's map encounters ever made (`game/seasonOneFinds.ts`): each brings its family as a gift. */
   finds: readonly FindId[]
@@ -218,6 +227,8 @@ export type Save = {
   arenaGuide: boolean
   /** The form each line walks the Poké Realm as (`game/realmForms.ts`): looks only, a form the Pokédex unlocked. */
   realmForms: RealmForms
+  /** The combo album (`game/combos.ts`): the duo moves fused in runs, each with the pairs of moves it was fused from. */
+  combos: Combos
 }
 
 /** The branch each branching family took in its latest run that got there. */
@@ -266,6 +277,7 @@ export const EMPTY_SAVE: Save = {
   christmas: NO_CHRISTMAS,
   legends: NO_CAPTURES,
   roamers: NO_ROAMERS,
+  shinyRoamers: NO_SHINY_ROAMERS,
   rush: NO_RUSH,
   mythicalPity: NO_MYTHICAL_PITY,
   tms: NO_TMS,
@@ -274,6 +286,7 @@ export const EMPTY_SAVE: Save = {
   // Spelled out (not `NO_CARAVAN`): `game/caravan.ts` reaches this module back through the save's helpers.
   caravan: { week: '', bought: [], haggled: false },
   attempt: null,
+  buildSets: {},
   builds: {},
   finds: [],
   shinyFinds: [],
@@ -284,6 +297,7 @@ export const EMPTY_SAVE: Save = {
   promos: [],
   arenaGuide: false,
   realmForms: {},
+  combos: {},
 }
 
 /** Brings any older save shape up to the current version. Add a case per schema bump. */
@@ -319,10 +333,13 @@ export const parseSaveData = (json: unknown): Save => {
   if (!data) return EMPTY_SAVE
   const ranks = isRecord(data.ranks) ? data.ranks : {}
   const achievements = parseAchievements(data.achievements)
-  const titles = parseGiftTitles(data.titles)
+  const gifts = parseClaimedGifts(data.gifts)
+  const titles = mergeGiftTitles(parseGiftTitles(data.titles), milestoneTitles(gifts))
   const dex = parseDex(data.dex)
   const legends = parseCaptures(data.legends)
   const incubator = parseIncubator(data.incubator)
+  // A save from before several builds per family brings its one build each.
+  const buildSets = data.buildSets === undefined ? fromLegacy(parseBuilds(data.builds)) : parseBuildSets(data.buildSets)
   return {
     version: SAVE_VERSION,
     wallet: wholeNumber(data.wallet),
@@ -345,7 +362,7 @@ export const parseSaveData = (json: unknown): Save => {
     style: parseStyle(data.style),
     spent: wholeNumber(data.spent),
     titles,
-    gifts: parseClaimedGifts(data.gifts),
+    gifts,
     ribbons: parseRibbons(data.ribbons),
     shinyPicks: parseShinyPicks(data.shinyPicks),
     companion: parseCompanion(data.companion),
@@ -357,6 +374,7 @@ export const parseSaveData = (json: unknown): Save => {
     christmas: parseChristmas(data.christmas),
     legends,
     roamers: parseRoamers(data.roamers),
+    shinyRoamers: parseShinyRoamers(data.shinyRoamers),
     rush: parseRushBest(data.rush),
     mythicalPity: parseMythicalPity(data.mythicalPity),
     tms: parseTms(data.tms),
@@ -364,7 +382,8 @@ export const parseSaveData = (json: unknown): Save => {
     caps: parseCaps(data.caps),
     caravan: parseCaravan(data.caravan),
     attempt: parseAttempt(data.attempt),
-    builds: parseBuilds(data.builds),
+    buildSets,
+    builds: legacyBuilds(buildSets),
     finds: parseFinds(data.finds),
     shinyFinds: parseFinds(data.shinyFinds),
     research: parseResearch(data.research),
@@ -374,6 +393,7 @@ export const parseSaveData = (json: unknown): Save => {
     promos: parsePromosSeen(data.promos),
     arenaGuide: parseGuideSeen(data.arenaGuide),
     realmForms: parseRealmForms(data.realmForms),
+    combos: parseCombos(data.combos),
   }
 }
 

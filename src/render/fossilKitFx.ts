@@ -1,10 +1,10 @@
-import { blitCentered, blitEllipse, blitRotated } from '../engine/pixelart'
+import { beginRects, blitEllipse, blitPacked, blitRotated } from '../engine/pixelart'
 import { TAU } from '../engine/math'
 import { hash2 } from '../engine/rng'
 import { atStage, diveEvery, KIT_F } from '../game/fossilKitRules'
 import { localPlayer } from '../game/players'
 import type { Attack, Game } from '../game/types'
-import { FOSSIL_FX } from './fossilKitArt'
+import { FOSSIL_FX, icicle } from './fossilKitArt'
 import { detail } from './quality'
 import { dashedRing } from './strokes'
 
@@ -67,12 +67,39 @@ const tendril = (ctx: Ctx, x0: number, y0: number, x1: number, y1: number, bow: 
   }
 }
 
-export const drawKitFAttack = (ctx: Ctx, a: Attack, t: number) => {
-  if (a.visual === 'kitFIcicle' && a.age < 0) {
-    // The icicle drops point first onto its ring, faster as it falls.
-    const k = Math.max(0, Math.min(1, 1 + a.age / 0.4))
-    return blitCentered(ctx, FOSSIL_FX.icicle(), a.x, a.y - 8 - (1 - k * k) * 70)
+/** The streak behind a falling icicle: light for the grass, blue for the snow. */
+const STREAKS = [[-2, '#3878a8'], [0, '#e0f8ff'], [2, '#3878a8']] as const
+
+/** A shard off an icicle: its blue side, then its lit corner. */
+const SHARDS = [['#3878a8', 3], ['#e0f8ff', 2]] as const
+
+/** Seconds an icicle takes to come down, how high it comes from and how far over the ground its middle stands once stuck in (px). */
+const ICICLE = { fall: 0.4, height: 70, stands: 6 } as const
+
+/** How high over its mark an icicle landing in `wait` seconds is now, faster as it falls: null until its turn comes. */
+export const icicleHeight = (wait: number) => {
+  const k = 1 - wait / ICICLE.fall
+  return k <= 0 ? null : (1 - Math.min(1, k) ** 2) * ICICLE.height
+}
+
+/** The hitboxes still waiting to land (`age < 0`, which `drawAttack` skips): Icicle Crash's icicles dropping point first onto their rings, a streak of cold behind each. */
+export const drawKitFPending = (ctx: Ctx, g: Game, visible: (x: number, y: number, margin: number) => boolean) => {
+  for (const a of g.attacks) {
+    if (a.age >= 0 || a.visual !== 'kitFIcicle' || !visible(a.x, a.y, 100)) continue
+    const up = icicleHeight(-a.age)
+    if (up === null) continue
+    const y = a.y - ICICLE.stands - up
+    const x = Math.round(a.x)
+    for (const [dx, color] of STREAKS) {
+      beginRects(ctx, color)
+      ctx.rect(x + dx, Math.round(y) - 18, 1, 9)
+      ctx.fill()
+    }
+    blitPacked(ctx, icicle(), a.x, y)
   }
+}
+
+export const drawKitFAttack = (ctx: Ctx, a: Attack, t: number) => {
   if (a.age < 0) return
   switch (a.visual) {
     case 'kitFWing':
@@ -155,15 +182,22 @@ export const drawKitFAttack = (ctx: Ctx, a: Attack, t: number) => {
       return
     }
     case 'kitFIcicle': {
-      // Shattered on landing: ice shards splayed out of the ring.
-      ring(ctx, a, ['#a8e0f8', '#ffffff'], 0.55)
+      // Stuck in the ground where it landed, ice shards splaying out of the ring: a blue under the light ones, so both show over snow too.
+      ring(ctx, a, ['#3878a8', '#e0f8ff'], 0.55)
       const r = radiusOf(a, 12)
       const k = Math.min(1, a.age / a.ttl)
-      ctx.fillStyle = '#e0f8ff'
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * TAU + a.id
-        const d = r * (0.3 + 0.7 * k)
-        ctx.fillRect(Math.round(a.x + Math.cos(ang) * d), Math.round(a.y + Math.sin(ang) * d * 0.55 - Math.sin(k * Math.PI) * 6), 2, 1)
+      ctx.globalAlpha = fadeOut(a, 0.16)
+      blitPacked(ctx, icicle(), a.x, a.y - ICICLE.stands)
+      ctx.globalAlpha = 1
+      const d = r * (0.3 + 0.7 * k)
+      const up = Math.sin(k * Math.PI) * 6
+      for (const [color, size] of SHARDS) {
+        beginRects(ctx, color)
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * TAU + a.id
+          ctx.rect(Math.round(a.x + Math.cos(ang) * d), Math.round(a.y + Math.sin(ang) * d * 0.55 - up), size, size)
+        }
+        ctx.fill()
       }
       return
     }

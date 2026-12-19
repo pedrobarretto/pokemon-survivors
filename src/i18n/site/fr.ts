@@ -755,7 +755,7 @@ export const siteFr: SiteMessages = {
         potion: 'Rend 30 PV.',
         superPotion: 'Rend 60 PV.',
         rareCandy: 'Te fait monter d’un niveau sur-le-champ.',
-        expShare: 'Attire vers toi tous les Bonbons Exp. de la carte.',
+        expShare: 'Attire vers toi tous les Bonbons Exp. de la carte. Avec toutes les capacités et tous les objets au max, donne aussi +50% de dégâts pendant 20 s, comme un X Attack.',
         coinCase: 'Attire vers toi tous les ₽ de la carte.',
         berryPouch: 'Attire vers toi toutes les Oran Berries de la carte.',
         superRod: 'Pêche tout ce qui traîne au sol sur la carte : objets, Exp. Candies, ₽, baies et Poké Balls.',
