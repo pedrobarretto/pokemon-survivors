@@ -47,6 +47,7 @@ import { creditRun } from './gems'
 import { runEarnsGems, type RunGems } from '../../src/game/gems'
 import type { TokenRules } from './rulesGrace'
 import { boardFrom, frozenBoards } from './era1Board'
+import { lockedTx, type Watch } from './lockWait'
 
 /** Which board: a mode (regular or Legend), a difficulty and a period, optionally one Pokémon or only the friends of `viewer`. */
 export type BoardQuery = { mode: RunMode; difficulty: Difficulty; period: BoardPeriod; starter: PlayableId | null; friends: boolean; viewer: string | null }
@@ -151,10 +152,14 @@ const isUniqueViolation = (err: unknown) => typeof err === 'object' && err !== n
  * handle and never a banned one. A run counts as soon as it's reported: only one whose re-simulation
  * failed (`checks.ts`), or that an admin took off (`moderation.ts`), counts nowhere, and one kept off for its
  * stream (`unlisted`, with `streamEnforce`) only counts for its player. Day and week start at midnight and on Monday in `BOARD_TIME_ZONE`,
- * and a run counts for the period it started in.
+ * and a run counts for the period it started in. Every write of a run waits on a lock at most
+ * `LOCK_WAIT.timeout` (`lockedTx`), then rolls back whole with 55P03 (`isLockTimeout`); `watch` (`blockerWatch`)
+ * reads who blocks one that waits.
  */
-export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforce?: boolean } = {}) => {
-  const touchUser = (userId: string) => sql`insert into users (id) values (${userId}) on conflict (id) do update set seen_at = now()`
+export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { streamEnforce?: boolean; watch?: Watch } = {}) => {
+  /** A transaction writing a run (`lockedTx`), watched. */
+  const runTx = <T>(what: string, fn: (tx: TransactionSql) => Promise<T>) => lockedTx(sql, what, fn, watch)
+  const touchUser = (userId: string, q: Q = sql) => q`insert into users (id) values (${userId}) on conflict (id) do update set seen_at = now()`
 
   /**
    * Every player's best run on a board, ranked, with how many players it holds
@@ -314,8 +319,8 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * next API can take its run on these rules if it straddles a deploy (`rulesGrace.ts`).
      */
     startRun: async (userId: string, challenge: DayKey | null = null) => {
-      await touchUser(userId)
-      return sql.begin(async (tx) => {
+      await runTx('touchUser', (tx) => touchUser(userId, tx))
+      return runTx('startRun', async (tx) => {
         // Two starts at once take turns, so neither misses the other's token (nor the rate limit).
         await tx`select pg_advisory_xact_lock(hashtextextended(${`runs:${userId}`}, 0))`
         const [recent] = await tx<{ n: number }[]>`
@@ -348,10 +353,10 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      */
     stampRun: async (userId: string, token: string): Promise<'ok' | 'unknown' | 'replaced'> => {
       if (!UUID.test(token)) return 'unknown'
-      const [row] = await sql<{ replaced: boolean }[]>`
+      const [row] = await runTx('stampRun', (tx) => tx<{ replaced: boolean }[]>`
         update runs set started_at = case when replaced_at is null then now() else started_at end
         where id = ${token} and user_id = ${userId} and finished_at is null
-        returning replaced_at is not null as replaced`
+        returning replaced_at is not null as replaced`)
       return !row ? 'unknown' : row.replaced ? 'replaced' : 'ok'
     },
 
@@ -363,7 +368,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * those past `STREAM.lagTolerance` (`stream_late`).
      */
     putChunk: (userId: string, token: string, seq: number, chunk: ReplayChunk): Promise<{ ok: true; lag: number | null } | { ok: false; error: ChunkError }> =>
-      sql.begin(async (tx) => {
+      runTx('putChunk', async (tx) => {
         if (!UUID.test(token)) return { ok: false, error: 'unknown' } as const
         const [run] = await tx<
           { finished: boolean; replaced: boolean; challenge: boolean; outcome: RunResult['outcome'] | null; seq: number; ticks: number; base: number; elapsed: number; arrived: number; last: number | null }[]
@@ -421,7 +426,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * run gems (`creditRun`).
      */
     finishRun: (userId: string, token: string, result: RunResult, replay: Replay): Promise<Finished | { ok: false; error: FinishError }> =>
-      sql.begin(async (tx) => {
+      runTx('finishRun', async (tx) => {
         if (!UUID.test(token)) return { ok: false, error: 'unknown' } as const
         const [run] = await tx<
           {
@@ -506,7 +511,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * the same one), and a claim whose verifier died runs out. Each claim counts an attempt (`check_attempts`).
      * Returns whose it is, what it reported, when it started, how many seconds ago it last reported (`age`),
      * whether it's a Desafio do dia's, its replay, whether it's a determinism sample and which attempt this is;
-     * null when nothing waits.
+     * null when nothing waits. It never waits on a run's lock (`skip locked`), so it needs no `lockedTx`.
      */
     claimCheck: async (leaseSeconds: number) => {
       const [row] = await sql<
@@ -564,9 +569,9 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * run takes the branch its replay took over the one the game reported.
      */
     setVerified: async (id: string, time: number, verdict: { ok: true; branch: BranchId | null } | { ok: false }, ms: number | null) => {
-      await sql`
-        update runs set verified = ${verdict.ok}, checked_at = now(), check_ms = ${ms}${verdict.ok ? sql`, replay = null, branch = ${verdict.branch}` : sql``}
-        where id = ${id} and abs(survived - ${time}) < ${TIME_EPSILON} and verified is null`
+      await runTx('setVerified', (tx) => tx`
+        update runs set verified = ${verdict.ok}, checked_at = now(), check_ms = ${ms}${verdict.ok ? tx`, replay = null, branch = ${verdict.branch}` : tx``}
+        where id = ${id} and abs(survived - ${time}) < ${TIME_EPSILON} and verified is null`)
     },
 
     /**
@@ -575,19 +580,19 @@ export const rankingStore = (sql: Sql, { streamEnforce = false }: { streamEnforc
      * unless the run grew since (endless mode sent it again: that report gets its own check).
      */
     setUnbacked: async (id: string, time: number, fields: readonly LoadoutField[]) => {
-      await sql`
-        update runs set unlisted = true, unbacked = ${sql.array([...fields])}::text[]
-        where id = ${id} and abs(survived - ${time}) < ${TIME_EPSILON} and verified is null`
+      await runTx('setUnbacked', (tx) => tx`
+        update runs set unlisted = true, unbacked = ${tx.array([...fields])}::text[]
+        where id = ${id} and abs(survived - ${time}) < ${TIME_EPSILON} and verified is null`)
     },
 
     /** Takes back the attempt a claim counted (`claimCheck`), for a check that couldn't start through no fault of the run's (a replay of newer rules than the verifier's). */
     giveBackAttempt: async (id: string) => {
-      await sql`update runs set check_attempts = greatest(check_attempts - 1, 0) where id = ${id}`
+      await runTx('giveBackAttempt', (tx) => tx`update runs set check_attempts = greatest(check_attempts - 1, 0) where id = ${id}`)
     },
 
     /** Forgets the replay of a run that won't be checked (not on show, or recorded under older rules): it stays unverified, like a run sent without one. */
     dropReplay: async (id: string) => {
-      await sql`update runs set replay = null where id = ${id} and verified is null`
+      await runTx('dropReplay', (tx) => tx`update runs set replay = null where id = ${id} and verified is null`)
     },
 
     /**

@@ -42,15 +42,21 @@ import { supporterStore } from './supporters'
 import { suggestionStore } from './suggestions'
 import { loadEnv } from './env'
 import { errorReports } from './errors'
+import { blockerWatch, HEALTH_MS, pingWithin, sideConnection } from './lockWait'
 
 const env = loadEnv()
 const errors = errorReports(env.posthogKey)
 const sql = await retrying('database', () => openPool(env.databaseUrl))
 await retrying('migrations', () => migrate(sql, new URL('../migrations/', import.meta.url)))
 
+// Two connections beside the pool's 10 (WAV-316), so neither waits for it: `/health`'s, kept open, and the one
+// that reads who blocks a run's write waiting on a lock (`blockerWatch`), opened when needed and closed once idle.
+const health = sideConnection(env.databaseUrl)
+const diagnosis = sideConnection(env.databaseUrl, 30)
+
 const clerk = createClerkClient({ secretKey: env.clerkSecretKey })
 // With STREAM_ENFORCE on, runs not streamed in time stay off the boards; off, the API only measures (`replayStream.ts`).
-const ranking = rankingStore(sql, { streamEnforce: env.streamEnforce })
+const ranking = rankingStore(sql, { streamEnforce: env.streamEnforce, watch: blockerWatch(diagnosis) })
 // Chunks of runs that never reported, once an hour.
 setInterval(() => void ranking.sweepChunks().catch((err) => console.error('chunk sweep failed', err)), 3600_000).unref()
 // The player's Discord account: linking joins them to the server (with a gift); a donation that raises their tier updates their role.
@@ -146,7 +152,7 @@ const app = createApp({
     patreonCurrency: env.patreonCurrency,
   },
   allowedOrigin: env.allowedOrigin,
-  ping: () => sql`select 1`.then(() => true, () => false),
+  ping: () => pingWithin(health, HEALTH_MS),
   report: errors.report,
   revenue: errors.revenue,
 })
@@ -177,7 +183,7 @@ const shutdown = () => {
     .then(() => {
       clearInterval(idle)
       http?.closeAllConnections()
-      return Promise.all([sql.end({ timeout: STOP.poolSeconds }), errors.flush()])
+      return Promise.all([sql.end({ timeout: STOP.poolSeconds }), health.end({ timeout: 1 }), diagnosis.end({ timeout: 1 }), errors.flush()])
     })
     .finally(() => process.exit(0))
 }
