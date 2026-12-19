@@ -40,7 +40,7 @@ export const snowCapped = (src: Packed, level: number, seed: number): HTMLCanvas
   const canvas = createCanvas(w, h)
   const ctx = context2d(canvas)
   ctx.drawImage(src.canvas, src.x, src.y, w, h, 0, 0, w, h)
-  // Pixels the browser won't hand back (`readPixels`: Chrome's taint, WebKit's canvas memory): the piece stays bare.
+  // Pixels the browser won't hand back (`readPixels`: Chrome's `SecurityError`, WebKit's canvas memory): the piece stays bare.
   const img = readPixels(ctx, 0, 0, w, h)
   if (!img) return canvas
   const data = img.data
