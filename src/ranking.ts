@@ -16,6 +16,7 @@ import { cutReplay, STREAM, STREAM_START, type ReplayChunk } from './game/replay
 import { ROUTES, SITE_URL } from './site/routes'
 import { locale } from './i18n'
 import { timeoutSignal } from './net/timeout'
+import { backoff, BUSY, chunkWaits } from './net/busy'
 import { TEAM_SIZE_KEYS, type CoopBoard, type CoopBoardEntry, type CoopChallengeBoard, type TeamSize } from './game/coopBoard'
 import { fakeCoopBoard, fakeCoopChallengeBoard } from './coopBoardFakes'
 import { fakeEra1Board, fakeEra1CoopBoard } from './era1Fakes'
@@ -176,7 +177,7 @@ const parseRanks = (body: unknown): RunRanks | null => {
 
 /* ---------------- Replay streaming ---------------- */
 
-/** The first wait before sending a chunk again, doubled on each failure up to `RETRY_MAX_MS`. */
+/** The first wait before sending a chunk again, doubled on each failure up to `RETRY_MAX_MS`, drawn between half and all of it (`backoff`). */
 const RETRY_MS = 2000
 const RETRY_MAX_MS = 30_000
 
@@ -184,7 +185,10 @@ const RETRY_MAX_MS = 30_000
  * A ranked run's replay on its way to the API while it plays
  * (`game/replayStream.ts`): once `STREAM.ticks` ticks were recorded since the
  * last chunk, they become the next one, sent in order and sent again while
- * the network is down. Any other failure ends the stream (the result still
+ * the network is down or the API is busy (`chunkWaits`, WAV-316), one at a
+ * time and in order: a chunk leaves the queue only once the API answered it
+ * for good, and the same chunk sent twice (an answer lost after the API took
+ * it) is taken as once. Any other failure ends the stream (the result still
  * reports, and the API decides what it's worth).
  */
 type Stream = {
@@ -204,7 +208,7 @@ const createStream = (token: string, live: Promise<boolean>): Stream => {
   let stopped = false
   let sending: Promise<boolean> = Promise.resolve(true)
   let retry: ReturnType<typeof setTimeout> | null = null
-  let backoff = RETRY_MS
+  let failures = 0
   let taken = false
 
   const stop = () => {
@@ -218,25 +222,25 @@ const createStream = (token: string, live: Promise<boolean>): Stream => {
       const session = await sessionToken()
       if (!session) return false
       const { seq: n, chunk } = waiting[0]!
-      const { status } = await read(`/runs/${token}/chunks/${n}`, session, { method: 'PUT', body: JSON.stringify(chunk) })
-      // Only what stops the result too (no connection, an expired session) keeps a chunk waiting: a result never waits on a broken chunk route.
-      if (status === 0 || status === 401) return false
+      const { status } = await read(`/runs/${token}/chunks/${n}?${BUSY.query}`, session, { method: 'PUT', body: JSON.stringify(chunk) })
+      // Only what stops the result too (no connection, an expired session, a busy API) keeps a chunk waiting: a result never waits on a broken chunk route.
+      if (chunkWaits(status)) return false
       waiting.shift()
       if (status >= 300) stop()
       else taken = true
     }
-    backoff = RETRY_MS
+    failures = 0
     return true
   }
 
   /** Tries again later, while this is the latest run's stream; once they're through, a result that waited behind them goes too. */
   const later = () => {
     if (retry !== null || streaming?.token !== token) return
+    failures++
     retry = setTimeout(() => {
       retry = null
       void flush().then((ok) => ok && void flushRuns())
-    }, backoff)
-    backoff = Math.min(backoff * 2, RETRY_MAX_MS)
+    }, backoff(failures, RETRY_MS, RETRY_MAX_MS, Math.random(), BUSY.retryAfterS * 1000))
   }
 
   const flush = (): Promise<boolean> =>
@@ -262,13 +266,41 @@ const createStream = (token: string, live: Promise<boolean>): Stream => {
 /** The stream of the ranked run playing now, or of the last one (its result may still be on its way). */
 let streaming: Stream | null = null
 
+/** The first wait before sending a queued result again (`resendRuns`), doubled up to `RESEND_MAX_MS`, for at most `RESEND_TRIES` tries in a row. */
+const RESEND_MS = 4000
+const RESEND_MAX_MS = 120_000
+const RESEND_TRIES = 10
+
+const resend: { timer: ReturnType<typeof setTimeout> | null; failures: number } = { timer: null, failures: 0 }
+
+/**
+ * Sends the queued results again later, backing off (`backoff`), after a try the API refused for now (busy,
+ * a deploy, no connection: WAV-316). Past `RESEND_TRIES` in a row it waits for the next boot or run, as before.
+ */
+const resendRuns = () => {
+  if (resend.timer !== null || resend.failures >= RESEND_TRIES) return
+  resend.failures++
+  resend.timer = setTimeout(() => {
+    resend.timer = null
+    void flushRuns()
+  }, backoff(resend.failures, RESEND_MS, RESEND_MAX_MS, Math.random(), BUSY.retryAfterS * 1000))
+}
+
+/** Sends a pending resend now: the tab came back (a sleeping tab's timers lag). */
+const resendNow = () => {
+  if (resend.timer === null) return
+  clearTimeout(resend.timer)
+  resend.timer = null
+  void flushRuns()
+}
+
 /**
  * Sends the queued results of the signed-in player, oldest first. An answer
  * takes a result off the queue, whatever it says (a banned account's 403
  * too: it's `rejected`, never sent again); no connection, an expired
- * session or the rate limit keep it (and the rest) for next time, as do
- * chunks of its stream still waiting, which go first. Returns what the API
- * said, by token.
+ * session, the rate limit or a busy API keep it (and the rest) for the next
+ * try (`resendRuns`), as do chunks of its stream still waiting, which go
+ * first. Returns what the API said, by token.
  */
 const flushOnce = async () => {
   const done = new Map<string, RankOutcome>()
@@ -280,7 +312,11 @@ const flushOnce = async () => {
     if (streaming?.token === p.token && !(await streaming.flush())) break
     const sent = JSON.stringify({ ...p.result, replay: p.replay })
     const { status, body, error } = await read(`/runs/${p.token}`, token, { method: 'PUT', body: sent }, reportTimeout(sent.length))
-    if (status === 0 || status === 401 || status === 429 || status >= 500) break
+    if (status === 0 || status === 401 || status === 429 || status >= 500) {
+      resendRuns()
+      break
+    }
+    resend.failures = 0
     const ranks = parseRanks(body)
     const listed = !isRecord(body) || body.listed !== false
     const outdated = status === 400 && error === 'outdated'
@@ -450,7 +486,8 @@ const askNow = () => {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('online', askNow)
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && askNow())
+  window.addEventListener('online', resendNow)
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && (askNow(), resendNow()))
 }
 
 /**

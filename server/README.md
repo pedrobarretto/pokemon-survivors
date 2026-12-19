@@ -8,7 +8,7 @@ The merge rules are not here: `mergeSaves` and `applyPush` live in `src/game/syn
 
 | Route | |
 | --- | --- |
-| `GET /health` | 200 while Postgres answers, else 503 |
+| `GET /health` | 200 while Postgres answers `select 1` within 2 s on a connection of its own (never the pool's), else 503 |
 | `GET /save` | The player's `{ save, revision }`, 404 before the first push |
 | `PUT /save` | Body `{ save, base }`: the device's save and the revision it last got (`null` if it never synced). Stores the save as is when `base` is the latest revision, else merges both (also when the save lacks progress the stored one has, `behind`: fewer lifetime runs, a capture, a path's progress or any of its collection, such as a family hatched, a species caught or a gift applied; a device that lost its save, wrote an older copy over the synced one or runs a build too old to read it all keeps the account's progress). Either way the player's ranked wins add their clears (`wonClears`), and gift-only rewards (gift titles, ribbons, shiny tickets, styles never sold, the companion) stay only if the player's gifts brought them (`keepGiven`). After a [reset](#resetting-a-save), a push from a device that hasn't seen it stores nothing and gets the reset save back. Returns `{ save, revision, merged }` |
 | `GET /me` | `{ profile }`: the player's `{ handle, name }`, `null` before they pick them |
