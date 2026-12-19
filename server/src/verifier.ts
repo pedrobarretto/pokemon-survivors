@@ -4,8 +4,9 @@ import { Hono } from 'hono'
 // First: src/game's import cycles resolve by load order, and entering it through ranking.ts is an order that works (under tsx too).
 import { rankingStore } from './ranking'
 import { startChecks } from './checks'
-import { connect, saveStore } from './db'
+import { openPool, saveStore } from './db'
 import { loadChecksEnv } from './env'
+import { retrying } from './retrying'
 
 /**
  * The verifier (`ROLE=checks`, `index.ts`): the same image as the API, running
@@ -24,7 +25,7 @@ try {
 
 const env = loadChecksEnv()
 // One claim and a check's board queries at a time.
-const sql = connect(env.databaseUrl, 3)
+const sql = await retrying('database', () => openPool(env.databaseUrl, 3))
 const checks = startChecks(rankingStore(sql), saveStore(sql), { paused: env.checksPaused })
 console.log(env.checksPaused ? 'verifier paused (CHECKS=off)' : 'verifier checking ranked runs')
 
