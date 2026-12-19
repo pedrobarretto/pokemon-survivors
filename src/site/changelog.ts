@@ -157,6 +157,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'La même erreur pouvait terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
         zh: '同一個錯誤也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
       },
+      {
+        pt: 'O servidor não cai mais sozinho quando o banco de dados demora a responder ao abrir uma conexão. Cada queda deixava fora do ar por alguns segundos o Poké Realm, o envio das partidas e o salvamento na nuvem.',
+        en: 'The server no longer goes down on its own when the database is slow to answer as it opens a connection. Each time, the Poké Realm, run reports and cloud saves were out for a few seconds.',
+        es: 'El servidor ya no se cae solo cuando la base de datos tarda en responder al abrir una conexión. Cada caída dejaba sin servicio por unos segundos el Poké Realm, el envío de partidas y el guardado en la nube.',
+        fr: 'Le serveur ne tombe plus tout seul quand la base de données tarde à répondre à l’ouverture d’une connexion. Chaque chute coupait quelques secondes le Poké Realm, l’envoi des parties et la sauvegarde en ligne.',
+        zh: '開啟連線時就算資料庫回應較慢，伺服器也不會再自己停擺。以前每次停擺，Poké Realm、對局上傳和雲端存檔都會中斷幾秒。',
+      },
     ],
     changes: [
       {
@@ -194,6 +201,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Y podía hacer que una partida o un combate de la Arena terminara sin acreditar las gemas que daba.',
             fr: 'Elle pouvait aussi terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
             zh: '它也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Quedas do servidor', en: 'Server outages', es: 'Caídas del servidor', fr: 'Coupures du serveur', zh: '伺服器停擺' },
+        notes: [
+          {
+            pt: 'Às vezes ele caía logo depois de ligar e caía de novo segundos depois. Agora, se a primeira resposta do banco de dados atrasa, ele espera e tenta outra vez.',
+            en: 'Sometimes it went down right after starting and again a few seconds later. Now, if the database’s first answer is late, it waits and tries again.',
+            es: 'A veces se caía justo después de encenderse y otra vez segundos después. Ahora, si la primera respuesta de la base de datos se retrasa, espera y lo intenta de nuevo.',
+            fr: 'Parfois, il tombait juste après son démarrage, puis de nouveau quelques secondes plus tard. Désormais, si la première réponse de la base de données tarde, il attend et réessaie.',
+            zh: '以前它有時剛啟動就停擺，幾秒後又再停一次。現在資料庫的第一個回應如果延遲，它會等一下再試一次。',
           },
         ],
       },

@@ -13,7 +13,7 @@ import { createApp } from './app'
 import { bugReportStore, createBugReports, discordBugForum } from './bugReports'
 import { clerkVerifier } from './auth'
 import { coopBeta } from './coopBeta'
-import { connect, migrate, saveStore } from './db'
+import { migrate, openPool, saveStore } from './db'
 import { retrying } from './retrying'
 import { createRibbons } from './challenge'
 import { createChristmasSupport } from './christmasSupport'
@@ -45,7 +45,7 @@ import { errorReports } from './errors'
 
 const env = loadEnv()
 const errors = errorReports(env.posthogKey)
-const sql = connect(env.databaseUrl)
+const sql = await retrying('database', () => openPool(env.databaseUrl))
 await retrying('migrations', () => migrate(sql, new URL('../migrations/', import.meta.url)))
 
 const clerk = createClerkClient({ secretKey: env.clerkSecretKey })
