@@ -23,6 +23,7 @@ import {
 } from '../../src/game/gems'
 import { addDays, DAY_TIME_ZONE, weekStart, type DayKey } from '../../src/game/day'
 import type { Sql } from './db'
+import { textArray } from './pgArray'
 import { rateLimiter } from './rateLimit'
 import type { Revenue } from './revenue'
 
@@ -61,7 +62,7 @@ const statusRows = (q: Q, userIds: readonly string[]) => q<StatusRow[]>`
     coalesce((select json_agg(json_build_object('id', c.cosmetic, 'source', c.source, 'at', extract(epoch from c.at) * 1000)) from cosmetics_owned c where c.user_id = u.id), '[]') as owned,
     (select extract(epoch from min(p.paid_at)) * 1000 from gem_purchases p
       where p.user_id = u.id and p.taken_back > 0 and p.state in ('refunded', 'disputed'))::float8 as since
-  from users u where u.id = any(${userIds}::text[])`
+  from users u where u.id = any(${textArray(userIds)}::text[])`
 
 /**
  * An account's gems as `GET /gems` answers them: the locked cosmetics
@@ -135,9 +136,9 @@ export type PlaySeat = { userId: string; won: boolean }
 export const creditPlay = async (tx: TransactionSql, seats: readonly PlaySeat[], room: string, run: number, day: DayKey) => {
   const ids = [...new Set(seats.map((s) => s.userId))].sort()
   if (ids.length === 0) return
-  await tx`select id from users where id = any(${ids}::text[]) order by id for update`
+  await tx`select id from users where id = any(${textArray(ids)}::text[]) order by id for update`
   const earned = await tx<{ user_id: string; n: number }[]>`
-    select user_id, sum(amount)::int as n from gem_ledger where reason = 'play' and day = ${day} and user_id = any(${ids}::text[]) group by user_id`
+    select user_id, sum(amount)::int as n from gem_ledger where reason = 'play' and day = ${day} and user_id = any(${textArray(ids)}::text[]) group by user_id`
   for (const s of seats) {
     const n = playGems(s.won, earned.find((e) => e.user_id === s.userId)?.n ?? 0)
     await moveGems(tx, s.userId, n, 'play', `play:${room}:${run}:${s.userId}`, day)
@@ -158,7 +159,7 @@ export const creditRun = async (tx: TransactionSql, userIds: readonly string[], 
   const ids = [...new Set(userIds)].sort()
   const credited = new Map<string, RunGems>()
   if (ids.length === 0) return credited
-  await tx`select id from users where id = any(${ids}::text[]) order by id for update`
+  await tx`select id from users where id = any(${textArray(ids)}::text[]) order by id for update`
   const monday = weekStart(day)
   for (const id of ids) {
     if (!(await moveGems(tx, id, GEM_PLAY.run.gems, 'run', `run:${id}:${day}`, day))) continue
