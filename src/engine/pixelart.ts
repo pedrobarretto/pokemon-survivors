@@ -41,7 +41,8 @@ export const context2d = (canvas: HTMLCanvasElement) => {
 /**
  * A canvas' pixels, or null when the browser won't read them back: WebKit throws `InvalidStateError`
  * from `getImageData` on a canvas it gave no pixels to (past iOS' canvas memory budget, or after
- * its GPU process let them go). Callers go on without the readback instead of failing every frame.
+ * its GPU process let them go), and Chrome `SecurityError` on one it counts as tainted. Callers go
+ * on without the readback instead of failing every frame.
  */
 export const readPixels = (ctx: Pick<CanvasRenderingContext2D, 'getImageData'>, x: number, y: number, w: number, h: number) => {
   try {
@@ -106,6 +107,10 @@ const ART_RETRY_MS = [3_000, 15_000, 60_000] as const
  * Asset pictures (`assetUrl`) loaded by key, once each, that a cache copies to canvases as they land (`copy`). One that
  * fails to load, or that the browser calls broken even after it loaded, is fetched again a few times
  * (`?retry=n`, past the HTTP cache, which may hold the bad copy); the caller's stand-in shows meanwhile.
+ * Asked for with CORS (`/assets/` answers `Access-Control-Allow-Origin: *`; a same-origin picture
+ * loads the same, from the HTTP cache too): Chrome on Android tablets refused to read back canvases
+ * drawn from these pictures (`SecurityError`, "tainted by cross-origin data") on the site's own
+ * origin, for reasons not known, and a picture fetched with CORS is readable wherever it comes from.
  */
 export const artImages = <K>(src: (key: K) => string) => {
   const images = new Map<K, HTMLImageElement>()
@@ -118,6 +123,7 @@ export const artImages = <K>(src: (key: K) => string) => {
     if (failed && (failed.tries > ART_RETRY_MS.length || performance.now() - failed.at < ART_RETRY_MS[failed.tries - 1]!)) return null
     const url = src(key)
     const img = new Image()
+    img.crossOrigin = 'anonymous'
     img.src = failed ? `${url}${url.includes('?') ? '&' : '?'}retry=${failed.tries}` : url
     images.set(key, img)
     return img

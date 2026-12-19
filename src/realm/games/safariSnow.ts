@@ -1,5 +1,5 @@
 import { MAP_H, MAP_W, TERRAIN, TILE } from '../../data/safariMaps'
-import { context2d, createCanvas } from '../../engine/pixelart'
+import { context2d, createCanvas, readPixels } from '../../engine/pixelart'
 import { hash2 } from '../../engine/rng'
 import { art, toIconUrl } from '../../render/art'
 import { detail } from '../../render/quality'
@@ -71,7 +71,9 @@ export const snowGround = (ground: HTMLCanvasElement, world: SafariWorld, depth:
   const w = ground.width
   const h = ground.height
   const g = context2d(ground)
-  const img = g.getImageData(0, 0, w, h)
+  // A ground that won't read back (`readPixels`) stays as it was, without snow.
+  const img = readPixels(g, 0, 0, w, h)
+  if (!img) return
   const data = img.data
   const cover = coverOf(depth)
   /** How much of a vertex is ground snow can lie on: all of the open ground and the forest's floor, none of a path or the water. */
