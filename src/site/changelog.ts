@@ -163,6 +163,20 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 40 % de gemmes en plus, au même prix.',
         zh: '12 月 19 日至 25 日，每個寶石禮包都多送 40%，價格不變。',
       },
+      {
+        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão, e anda nos menus como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
+        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard, and moves through the menus as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
+        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar, y recorre los menús como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
+        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard, et parcourt les menus comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
+        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了，也能像一般手把一樣在選單中移動。原本就能用的手把和類比搖桿，操作都和以前一樣。',
+      },
+      {
+        pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽. Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
+        en: 'When an egg hatches a shiny, at the same odds as before, it’s now one you don’t have yet from that egg; if you have them all, the repeat turns into ₽. A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
+        es: 'Cuando un huevo sale shiny, con la misma probabilidad de antes, ahora es uno que todavía no tienes de ese huevo; si ya los tienes todos, el repetido se vuelve ₽. Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
+        fr: 'Quand un œuf éclot en chromatique, avec la même chance qu’avant, c’est maintenant un chromatique de cet œuf que tu n’as pas encore ; si tu les as tous, le doublon devient des ₽. Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
+        zh: '蛋孵出異色時（機率和以前一樣），現在一定是你還沒有的那顆蛋的異色；如果已經全部擁有，重複的異色會換成 ₽。在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
+      },
     ],
     changes: [
       {
@@ -203,62 +217,6 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
-    ],
-  },
-  {
-    date: '2026-12-18',
-    title: {
-      pt: 'Direcional em controles genéricos e ovos sem shiny repetido',
-      en: 'D-pad on generic controllers and no repeat shinies from eggs',
-      es: 'Cruceta en mandos genéricos y huevos sin shiny repetido',
-      fr: 'Croix directionnelle sur les manettes génériques et plus de chromatique en double dans les œufs',
-      zh: '副廠手把的十字鍵，蛋不再孵出重複的異色',
-    },
-    highlights: [
-      {
-        pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão, e anda nos menus como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
-        en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard, and moves through the menus as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
-        es: 'La cruceta vuelve a mover al Pokémon en mandos genéricos, los que el navegador no reconoce como estándar, y recorre los menús como en cualquier otro mando. Los mandos que ya funcionaban, y el analógico, siguen igual.',
-        fr: 'La croix directionnelle déplace de nouveau le Pokémon sur les manettes génériques, celles que le navigateur ne reconnaît pas comme standard, et parcourt les menus comme sur n’importe quelle autre manette. Les manettes qui fonctionnaient déjà, et le joystick analogique, ne changent pas.',
-        zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了，也能像一般手把一樣在選單中移動。原本就能用的手把和類比搖桿，操作都和以前一樣。',
-      },
-      {
-        pt: 'Lucky Egg e Exp. Share não viram mais peso morto no fim da partida: com todos os golpes e itens no máximo, o Lucky Egg também dá +5% de dano por nível, e o Exp. Share dá +50% de dano por 20s.',
-        en: 'Lucky Egg and Exp. Share are no longer dead weight late in a run: with every move and item maxed out, the Lucky Egg also gives +5% damage per level, and an Exp. Share gives +50% damage for 20s.',
-        es: 'El Lucky Egg y el Exp. Share ya no son peso muerto al final de la partida: con todos los movimientos e ítems al máximo, el Lucky Egg también da +5% de daño por nivel, y el Exp. Share da +50% de daño durante 20s.',
-        fr: 'Le Lucky Egg et l’Exp. Share ne sont plus des poids morts en fin de partie : avec toutes les capacités et tous les objets au max, le Lucky Egg donne aussi +5 % de dégâts par niveau, et un Exp. Share +50 % de dégâts pendant 20 s.',
-        zh: 'Lucky Egg 和 Exp. Share 在對局後段不再是累贅：所有招式和道具都滿級時，Lucky Egg 每級還會讓傷害+5%，Exp. Share 則讓傷害+50%，持續 20 秒。',
-      },
-      {
-        pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta. E as investidas e os ataques especiais que avançam param nos pontos do Natal, como o pinheiro de luzes e a troca do Delibird, em vez de passar direto.',
-        en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door. And lunges and special attacks that rush ahead stop at the Christmas spots, like the pine with its lights out and Delibird’s trade, instead of rushing past.',
-        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta. Y las embestidas y los ataques especiales que avanzan se detienen en los puntos de Navidad, como el pino de luces apagado y el trueque de Delibird, en vez de pasar de largo.',
-        fr: 'Les Pokémon sauvages ne restent plus coincés derrière l’entrée de la grotte (ni du cimetière, de la grotte cachée, du Souterrain ou du Repaire) : ils en font le tour et te rejoignent à la porte. Et les charges et les attaques spéciales qui foncent s’arrêtent aux points de Noël, comme le sapin éteint et l’échange de Delibird, au lieu de passer tout droit.',
-        zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。另外，突進招式和向前衝的特殊攻擊會停在聖誕地點（例如還沒點亮的聖誕松樹和 Delibird 的交換處），不再直接衝過去。',
-      },
-      {
-        pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽. Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
-        en: 'When an egg hatches a shiny, at the same odds as before, it’s now one you don’t have yet from that egg; if you have them all, the repeat turns into ₽. A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
-        es: 'Cuando un huevo sale shiny, con la misma probabilidad de antes, ahora es uno que todavía no tienes de ese huevo; si ya los tienes todos, el repetido se vuelve ₽. Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
-        fr: 'Quand un œuf éclot en chromatique, avec la même chance qu’avant, c’est maintenant un chromatique de cet œuf que tu n’as pas encore ; si tu les as tous, le doublon devient des ₽. Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
-        zh: '蛋孵出異色時（機率和以前一樣），現在一定是你還沒有的那顆蛋的異色；如果已經全部擁有，重複的異色會換成 ₽。在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
-      },
-      {
-        pt: 'Desistir do Desafio do dia depois do primeiro minuto da tentativa oficial agora pede confirmação: ela seria gasta, e as próximas partidas do dia viram treino.',
-        en: 'Giving up the Daily Challenge after the first minute of your official attempt now asks first: it would be used up, and your next runs that day become practice.',
-        es: 'Rendirse en el Desafío del día después del primer minuto del intento oficial ahora pide confirmación: se gastaría, y las siguientes partidas del día pasan a ser práctica.',
-        fr: 'Abandonner le Défi du jour après la première minute de ta tentative officielle demande maintenant confirmation : elle serait utilisée, et tes parties suivantes du jour deviennent de l’entraînement.',
-        zh: '正式挑戰進行超過一分鐘後要放棄每日挑戰，現在會先請你確認：這次機會會被用掉，當天之後的對局都只算練習。',
-      },
-      {
-        pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto. E cada golpe em dupla que você monta entra no novo Álbum de combinações, na Pokédex.',
-        en: 'When picking which moves become a duo move, each pair now says whether the new move will heal, and how much. And every duo move you make goes into the new Combo album, in the Pokédex.',
-        es: 'Al elegir qué movimientos se vuelven el movimiento dúo, cada par ahora dice si el nuevo movimiento curará, y cuánto. Y cada movimiento dúo que armas entra en el nuevo Álbum de combinaciones, en la Pokédex.',
-        fr: 'Au choix des capacités qui deviennent la capacité duo, chaque paire indique maintenant si la nouvelle capacité soignera, et de combien. Et chaque capacité duo que tu réussis entre dans le nouvel Album des combinaisons, dans le Pokédex.',
-        zh: '選擇用哪兩招合成合體招式時，每組現在都會顯示新招式會不會回復、回復多少。你融合出的每個合體招式也會收進寶可夢圖鑑裡全新的「合體招式圖鑑」。',
-      },
-    ],
-    changes: [
       {
         title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
         notes: [
@@ -476,6 +434,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El Icicle Crash de Eiscue, Beartic y Arctozolt golpeaba a los enemigos sin mostrar la caída de los carámbanos, en el celular y en la computadora. Ahora caen desde lo alto y quedan clavados en el suelo un instante, con un contorno oscuro para que también se vean sobre la nieve. El daño y el área del movimiento no cambiaron.',
             fr: 'L’Icicle Crash d’Eiscue, de Beartic et d’Arctozolt touchait les ennemis sans montrer la chute des stalactites, sur mobile et sur ordinateur. Désormais, elles tombent d’en haut et restent plantées dans le sol un instant, avec un contour foncé pour se voir aussi sur la neige. Les dégâts et la zone de la capacité n’ont pas changé.',
             zh: 'Eiscue、Beartic 和 Arctozolt 的 Icicle Crash 打中敵人時，畫面上看不到冰柱落下，手機和電腦都一樣。現在冰柱會從高處落下，並在地面上插一會兒，還加上了深色輪廓，在雪地上也看得清楚。招式的傷害和範圍沒有改變。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Escolha do golpe em dupla', en: 'Picking a duo move', es: 'Elegir el movimiento dúo', fr: 'Choisir la capacité duo', zh: '選擇合體招式' },
+        notes: [
+          {
+            pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto.',
+            en: 'When picking which moves become a duo move, each pair now says whether the new move will heal, and how much.',
+            es: 'Al elegir qué movimientos se vuelven el movimiento dúo, cada par ahora dice si el nuevo movimiento curará, y cuánto.',
+            fr: 'Au choix des capacités qui deviennent la capacité duo, chaque paire indique maintenant si la nouvelle capacité soignera, et de combien.',
+            zh: '選擇用哪兩招合成合體招式時，每組現在都會顯示新招式會不會回復、回復多少。',
           },
         ],
       },
