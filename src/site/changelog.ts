@@ -126,6 +126,47 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-20',
+    title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+    highlights: [
+      {
+        pt: 'Em alguns tablets Android, as partidas de Natal podiam parar de mostrar o Pokémon e o cenário, deixando só a neve. Corrigido.',
+        en: 'On some Android tablets, Christmas runs could stop showing your Pokémon and the scenery, leaving only the snow. Fixed.',
+        es: 'En algunas tablets Android, las partidas de Navidad podían dejar de mostrar al Pokémon y el escenario, dejando solo la nieve. Corregido.',
+        fr: 'Sur certaines tablettes Android, les parties de Noël pouvaient cesser d’afficher le Pokémon et le décor, ne laissant que la neige. Corrigé.',
+        zh: '在部分 Android 平板上，聖誕對局可能不再顯示寶可夢和場景，只剩下雪。已修正。',
+      },
+      {
+        pt: 'No iPhone, no iPad e no Mac, o mesmo podia acontecer com o aparelho sem memória: agora a árvore ou pedra aparece sem neve e a partida segue.',
+        en: 'On iPhone, iPad and Mac, the same could happen with the device short of memory: now the tree or rock shows without snow and the run goes on.',
+        es: 'En iPhone, iPad y Mac, lo mismo podía pasar con el dispositivo sin memoria: ahora el árbol o la roca aparece sin nieve y la partida sigue.',
+        fr: 'Sur iPhone, iPad et Mac, la même chose pouvait arriver quand l’appareil manquait de mémoire : l’arbre ou le rocher s’affiche maintenant sans neige et la partie continue.',
+        zh: '在 iPhone、iPad 和 Mac 上，裝置記憶體不足時也可能發生同樣的情況：現在那棵樹或那塊岩石會以沒有積雪的樣子出現，對局照常進行。',
+      },
+      {
+        pt: 'Nesses aparelhos, um tiro inimigo sem memória para a borda vermelha aparece sem ela, em vez de travar a tela.',
+        en: 'On those devices, an enemy shot with no memory left for its red rim shows without it, instead of freezing the screen.',
+        es: 'En esos dispositivos, un disparo enemigo sin memoria para su borde rojo aparece sin él, en vez de congelar la pantalla.',
+        fr: 'Sur ces appareils, un tir ennemi sans mémoire pour son contour rouge s’affiche sans lui, au lieu de figer l’écran.',
+        zh: '在這些裝置上，敵人的射擊若沒有記憶體畫出紅色外框，會直接不帶外框顯示，而不會讓畫面卡住。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Partidas de Natal', en: 'Christmas runs', es: 'Partidas de Navidad', fr: 'Parties de Noël', zh: '聖誕對局' },
+        notes: [
+          {
+            pt: 'Em alguns tablets e iPhones, as partidas de Natal podiam parar de mostrar o Pokémon e o cenário, deixando só a neve na tela. Agora tudo aparece; se a neve não puder cobrir uma árvore ou pedra, ela aparece sem neve.',
+            en: 'On some tablets and iPhones, Christmas runs could stop showing your Pokémon and the scenery, leaving only the snow on screen. Everything shows now; if the snow can’t settle on a tree or rock, it shows bare.',
+            es: 'En algunas tablets y iPhones, las partidas de Navidad podían dejar de mostrar al Pokémon y el escenario, dejando solo la nieve en pantalla. Ahora todo aparece; si la nieve no puede cubrir un árbol o una roca, aparece sin nieve.',
+            fr: 'Sur certaines tablettes et certains iPhone, les parties de Noël pouvaient cesser d’afficher le Pokémon et le décor, ne laissant que la neige à l’écran. Tout s’affiche désormais ; si la neige ne peut pas se poser sur un arbre ou un rocher, il s’affiche sans neige.',
+            zh: '在部分平板和 iPhone 上，聖誕對局可能會不再顯示寶可夢和場景，畫面只剩下雪。現在一切都會正常顯示；如果雪無法落在某棵樹或某塊岩石上，它就會以沒有積雪的樣子出現。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     title: {
       pt: 'Natal: Kyurem e a Catedral de Gelo',
