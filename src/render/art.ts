@@ -1,5 +1,5 @@
 import { assetUrl } from '../assets'
-import { canvasCache, context2d, createCanvas, fromStrings, lazy, type Palette, type PixelSprite } from '../engine/pixelart'
+import { canvasCache, context2d, createCanvas, fromStrings, lazy, readPixels, type Palette, type PixelSprite } from '../engine/pixelart'
 import { PENCIL, PENCIL_PALETTE } from './pencilArt'
 import type { Medal } from '../data/achievements'
 import { ITEMS, type ItemId } from '../data/items'
@@ -641,6 +641,7 @@ const rimmed = new WeakMap<PixelSprite, PixelSprite>()
  * outline), so enemy shots read against the player's effects on a busy screen.
  * Built once per sprite: a frame only looks it up. Hard-edged, as the rim
  * comes from the pixels themselves (a see-through bubble isn't tinted inside).
+ * A sprite whose pixels won't read back is drawn as it is.
  */
 export const hostile = (sprite: PixelSprite): PixelSprite => {
   const cached = rimmed.get(sprite)
@@ -650,7 +651,13 @@ export const hostile = (sprite: PixelSprite): PixelSprite => {
   const canvas = createCanvas(w, h)
   const ctx = context2d(canvas)
   ctx.drawImage(sprite, 1, 1)
-  const { data } = ctx.getImageData(0, 0, w, h)
+  const px = readPixels(ctx, 0, 0, w, h)
+  // WebKit gave the canvas no pixels to read back (`readPixels`): the shot goes bare rather than end the frame.
+  if (!px) {
+    rimmed.set(sprite, sprite)
+    return sprite
+  }
+  const { data } = px
   const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3]! > 0
   ctx.fillStyle = HOSTILE_RIM
   for (let y = 0; y < h; y++) {
