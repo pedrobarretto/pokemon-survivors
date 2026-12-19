@@ -158,11 +158,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '同一個錯誤也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
       },
       {
-        pt: 'O servidor não cai mais sozinho quando o banco de dados demora a responder ao abrir uma conexão. Cada queda deixava fora do ar por alguns segundos o Poké Realm, o envio das partidas e o salvamento na nuvem.',
-        en: 'The server no longer goes down on its own when the database is slow to answer as it opens a connection. Each time, the Poké Realm, run reports and cloud saves were out for a few seconds.',
-        es: 'El servidor ya no se cae solo cuando la base de datos tarda en responder al abrir una conexión. Cada caída dejaba sin servicio por unos segundos el Poké Realm, el envío de partidas y el guardado en la nube.',
-        fr: 'Le serveur ne tombe plus tout seul quand la base de données tarde à répondre à l’ouverture d’une connexion. Chaque chute coupait quelques secondes le Poké Realm, l’envoi des parties et la sauvegarde en ligne.',
-        zh: '開啟連線時就算資料庫回應較慢，伺服器也不會再自己停擺。以前每次停擺，Poké Realm、對局上傳和雲端存檔都會中斷幾秒。',
+        pt: 'Corrigida uma causa de quedas do servidor. Cada queda deixava fora do ar por alguns segundos o Poké Realm, o envio das partidas e o salvamento na nuvem.',
+        en: 'Fixed one cause of server outages. Each time, the Poké Realm, run reports and cloud saves were out for a few seconds.',
+        es: 'Corregida una causa de caídas del servidor. Cada caída dejaba sin servicio por unos segundos el Poké Realm, el envío de partidas y el guardado en la nube.',
+        fr: 'Correction d’une cause de chutes du serveur. Chaque chute coupait quelques secondes le Poké Realm, l’envoi des parties et la sauvegarde en ligne.',
+        zh: '修正一個造成伺服器停擺的原因。以前每次停擺，Poké Realm、對局上傳和雲端存檔都會中斷幾秒。',
       },
     ],
     changes: [
