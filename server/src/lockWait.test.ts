@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { queryLabel, runTurns } from './lockWait'
+import { describe, expect, it, vi } from 'vitest'
+import type { Sql } from './db'
+import { queryLabel, runTurns, SIDE_DROPPING, sideLink } from './lockWait'
 
 describe('the label of a blocker\'s query (WAV-316)', () => {
   it('keeps its verb and table, and none of its values', () => {
@@ -39,5 +40,36 @@ describe('a run\'s turns', () => {
     turns.leave(null)
     expect(turns.enter('b\nU')).toBe(true)
     expect(turns.writing()).toBe(2)
+  })
+})
+
+describe('a side connection that never answers', () => {
+  /** A connection whose queries never settle and whose end never finishes: a network path gone dead. */
+  const deadPath = () => {
+    const ends = { count: 0 }
+    const sql = Object.assign(() => new Promise(() => {}), { end: () => (ends.count++, new Promise(() => {})) })
+    return { sql: sql as unknown as Sql, ends }
+  }
+
+  it('throws each one away past its deadline, and stops opening new ones while so many are still closing', async () => {
+    vi.useFakeTimers()
+    try {
+      const opened: ReturnType<typeof deadPath>[] = []
+      const link = sideLink(() => {
+        const path = deadPath()
+        opened.push(path)
+        return path.sql
+      })
+      const ask = () => link.ask((sql) => sql`select 1`, 500, () => true, false)
+      for (let i = 0; i < SIDE_DROPPING + 3; i++) {
+        const answer = ask()
+        await vi.advanceTimersByTimeAsync(500)
+        await expect(answer).resolves.toBe(false)
+      }
+      expect(opened).toHaveLength(SIDE_DROPPING)
+      expect(opened.every((path) => path.ends.count === 1)).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

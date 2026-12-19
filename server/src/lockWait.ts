@@ -18,7 +18,7 @@ import type { Sql } from './db'
  * - while one has waited `LOCK_WAIT.watchMs`, the blockers are read once on a
  *   connection of their own (`blockerWatch`), so the log says who held it,
  *   without any player's data;
- * - `/health` asks on a connection of its own too (`sideConnection`, `pingWithin`).
+ * - `/health` asks on a connection of its own too (`sideLink`, `healthPing`), which throws away a connection whose query outlived its deadline instead of cancelling it.
  */
 export const LOCK_WAIT = {
   /** Postgres's `lock_timeout` inside a run's write. */
@@ -56,32 +56,109 @@ export const lockedTx = <T>(sql: Sql, what: string, fn: (tx: TransactionSql) => 
 
 /**
  * A connection of its own beside the pool (`max: 1`), for what must never
- * wait for the pool: `/health` and the blockers' read. It skips postgres.js's
- * array types lookup (`fetch_types`), whose failure on a fresh connection
- * nobody could catch (`openPool`): these queries send no lists. `idle` closes
- * it after that many idle seconds (0: kept open).
+ * wait for the pool: `/health` and the blockers' read, through `sideLink`. It
+ * skips postgres.js's array types lookup (`fetch_types`), whose failure on a
+ * fresh connection nobody could catch (`openPool`): these queries send no
+ * lists. `idle` closes it after that many idle seconds (0: kept open).
  */
 export const sideConnection = (url: string, idle = 0) =>
   postgres(url, { max: 1, prepare: false, fetch_types: false, connect_timeout: 2, idle_timeout: idle, onnotice: () => {} })
 
-/** Settles with `fallback` once `ms` passed (cancelling `query`), or with what it gave. */
-const within = <T>(query: postgres.PendingQuery<postgres.Row[]>, ms: number, then: (rows: postgres.Row[]) => T, fallback: T): Promise<T> =>
-  new Promise<T>((resolve) => {
-    const timer = setTimeout(() => {
-      resolve(fallback)
-      query.cancel()
-    }, ms)
-    query.then(
-      (rows) => resolve(then(rows)),
-      () => resolve(fallback),
-    ).finally(() => clearTimeout(timer))
-  })
+/** How many thrown-away side connections may still be closing before a `sideLink` waits for one to close. */
+export const SIDE_DROPPING = 2
+
+export type SideLink = {
+  /** Settles with `fallback` once `ms` passed, or with what the query gave (`fallback` if it failed). Never rejects. */
+  ask: <T>(query: (sql: Sql) => postgres.PendingQuery<postgres.Row[]>, ms: number, then: (rows: postgres.Row[]) => T, fallback: T) => Promise<T>
+  end: () => Promise<void>
+}
+
+/**
+ * A side connection (`open`, `sideConnection`) that a query left unanswered
+ * never wedges: past its deadline the connection is thrown away (ended at
+ * once, its query rejected into the void) and the next ask opens a fresh one.
+ * It never cancels: postgres.js's `cancel()` opens a connection of its own
+ * whose failure (the database gone) nobody can catch, and the process would
+ * end on it. While `most` thrown-away connections are still closing, an ask
+ * waits for one to close (within its own deadline, else `fallback`), so a
+ * database that never answers can't pile up connections.
+ */
+export const sideLink = (open: () => Sql, most = SIDE_DROPPING): SideLink => {
+  let live: Sql | null = null
+  const closing = new Set<Promise<void>>()
+  const drop = (sql: Sql) => {
+    if (live === sql) live = null
+    const closed: Promise<void> = sql
+      .end({ timeout: 0 })
+      .catch(() => {})
+      .then(() => void closing.delete(closed))
+    closing.add(closed)
+  }
+  /** The live connection, opening one once fewer than `most` are closing; null if none could open by `until`. */
+  const take = async (until: number): Promise<Sql | null> => {
+    while (live === null && closing.size >= most) {
+      const left = until - Date.now()
+      if (left <= 0) return null
+      let timer: ReturnType<typeof setTimeout> | undefined
+      await Promise.race([...closing, new Promise<void>((resolve) => (timer = setTimeout(resolve, left)))])
+      clearTimeout(timer)
+    }
+    return (live ??= open())
+  }
+  return {
+    ask: (query, ms, then, fallback) =>
+      new Promise((resolve) => {
+        let sql: Sql | null = null
+        let settled = false
+        const timer = setTimeout(() => {
+          settled = true
+          resolve(fallback)
+          if (sql) drop(sql)
+        }, ms)
+        const done = (value: typeof fallback) => {
+          if (settled) return
+          settled = true
+          clearTimeout(timer)
+          resolve(value)
+        }
+        take(Date.now() + ms)
+          .then((taken) => {
+            if (settled) return
+            if (taken === null) return done(fallback)
+            sql = taken
+            query(taken).then(
+              (rows) => {
+                try {
+                  done(then(rows))
+                } catch {
+                  done(fallback)
+                }
+              },
+              () => done(fallback),
+            )
+          })
+          .catch(() => done(fallback))
+      }),
+    end: async () => {
+      const sql = live
+      live = null
+      await Promise.all([sql?.end({ timeout: 1 }).catch(() => {}), ...closing])
+    },
+  }
+}
 
 /** How long `/health` waits for the database's answer: well under the image's HEALTHCHECK timeout (5 s). */
 export const HEALTH_MS = 2000
 
-/** Whether the database answers `select 1` on `side` within `ms`: what `/health` says. */
-export const pingWithin = (side: Sql, ms: number) => within(side`select 1`, ms, () => true, false)
+/**
+ * Whether the database answers `select 1` on `side` within `ms`: what `/health`
+ * says. Asks made while one is on its way share its answer, so health checks
+ * never stack queries.
+ */
+export const healthPing = (side: SideLink, ms = HEALTH_MS) => {
+  let flight: Promise<boolean> | null = null
+  return () => (flight ??= side.ask((sql) => sql`select 1`, ms, () => true, false).finally(() => { flight = null }))
+}
 
 /**
  * A label for a query's text safe to log: its verb, the first table it names
@@ -142,7 +219,7 @@ export const blockerLine = (r: BlockerRow) => ({
  * nothing left to see. Whatever goes wrong here is only logged; the write
  * never waits on it.
  */
-export const blockerWatch = (side: Sql, log: (line: string) => void = console.warn, now = () => Date.now()): Watch => {
+export const blockerWatch = (side: SideLink, log: (line: string) => void = console.warn, now = () => Date.now()): Watch => {
   let lastLog = -Infinity
   let skipped = 0
   let reading = false
@@ -150,8 +227,8 @@ export const blockerWatch = (side: Sql, log: (line: string) => void = console.wa
     if (reading || now() - lastLog < LOCK_WAIT.logEveryMs) return void skipped++
     reading = true
     try {
-      const rows = await within(
-        side`
+      const rows = await side.ask(
+        (sql) => sql`
           select b.pid, b.state, extract(epoch from now() - b.xact_start)::float8 as xact_age, extract(epoch from now() - b.state_change)::float8 as state_age,
             b.application_name, b.wait_event_type, b.wait_event, b.backend_type, b.query,
             (select w.wait_event from pg_stat_activity w where w.pid = ${pid}::int) as waiting_on

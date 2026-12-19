@@ -6,7 +6,7 @@ import { RULES_VERSION, type Replay } from '../../src/game/replay'
 import type { ReplayChunk } from '../../src/game/replayStream'
 import { createApp, type AppDeps } from './app'
 import type { Sql } from './db'
-import { blockerWatch, HEALTH_MS, pingWithin, sideConnection } from './lockWait'
+import { blockerWatch, healthPing, sideConnection, sideLink, type SideLink } from './lockWait'
 import { moderationStore } from './moderation'
 import { rankingStore } from './ranking'
 import { ownTestDatabase } from './testDatabase'
@@ -57,8 +57,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 describe.skipIf(!url)('a run\'s writes while its row is held (Postgres)', () => {
   let db: string
   let sql: Sql
-  let health: Sql
-  let side: Sql
+  let health: SideLink
+  let side: SideLink
   let stuck: Sql
   let logs: string[] = []
   let app: ReturnType<typeof createApp>
@@ -98,8 +98,8 @@ describe.skipIf(!url)('a run\'s writes while its row is held (Postgres)', () => 
     db = await ownTestDatabase(url!, 'runlocks')
     sql = connect(db, 10)
     await migrate(sql, new URL('../migrations/', import.meta.url))
-    health = sideConnection(db)
-    side = sideConnection(db, 30)
+    health = sideLink(() => sideConnection(db))
+    side = sideLink(() => sideConnection(db, 30))
     const { default: postgres } = await import('postgres')
     stuck = postgres(db, { max: 1, onnotice: () => {}, connection: { application_name: 'stuck-test' } })
   }, 60_000)
@@ -119,7 +119,7 @@ describe.skipIf(!url)('a run\'s writes while its row is held (Postgres)', () => 
       gifts: { credit: async () => {} } as unknown as AppDeps['gifts'],
       verify: async (token) => token,
       allowedOrigin: () => true,
-      ping: () => pingWithin(health, HEALTH_MS),
+      ping: healthPing(health),
       report: () => {},
       webhooks: { stripePaymentLink: null, patreonCurrency: 'USD' },
     })

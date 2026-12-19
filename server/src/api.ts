@@ -42,7 +42,7 @@ import { supporterStore } from './supporters'
 import { suggestionStore } from './suggestions'
 import { loadEnv } from './env'
 import { errorReports } from './errors'
-import { blockerWatch, HEALTH_MS, pingWithin, sideConnection } from './lockWait'
+import { blockerWatch, healthPing, sideConnection, sideLink } from './lockWait'
 
 const env = loadEnv()
 const errors = errorReports(env.posthogKey)
@@ -51,8 +51,9 @@ await retrying('migrations', () => migrate(sql, new URL('../migrations/', import
 
 // Two connections beside the pool's 10 (WAV-316), so neither waits for it: `/health`'s, kept open, and the one
 // that reads who blocks a run's write waiting on a lock (`blockerWatch`), opened when needed and closed once idle.
-const health = sideConnection(env.databaseUrl)
-const diagnosis = sideConnection(env.databaseUrl, 30)
+// A query that outlives its deadline throws its connection away (`sideLink`), and the next ask opens another.
+const health = sideLink(() => sideConnection(env.databaseUrl))
+const diagnosis = sideLink(() => sideConnection(env.databaseUrl, 30))
 
 const clerk = createClerkClient({ secretKey: env.clerkSecretKey })
 // With STREAM_ENFORCE on, runs not streamed in time stay off the boards; off, the API only measures (`replayStream.ts`).
@@ -152,7 +153,7 @@ const app = createApp({
     patreonCurrency: env.patreonCurrency,
   },
   allowedOrigin: env.allowedOrigin,
-  ping: () => pingWithin(health, HEALTH_MS),
+  ping: healthPing(health),
   report: errors.report,
   revenue: errors.revenue,
 })
@@ -183,7 +184,7 @@ const shutdown = () => {
     .then(() => {
       clearInterval(idle)
       http?.closeAllConnections()
-      return Promise.all([sql.end({ timeout: STOP.poolSeconds }), health.end({ timeout: 1 }), diagnosis.end({ timeout: 1 }), errors.flush()])
+      return Promise.all([sql.end({ timeout: STOP.poolSeconds }), health.end(), diagnosis.end(), errors.flush()])
     })
     .finally(() => process.exit(0))
 }
