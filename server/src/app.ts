@@ -35,6 +35,8 @@ import { isGameBoardPeriod, type GameBoard } from '../../src/realm/boards'
 import { isBoardPeriod, isPlayable, isRunMode, parseDisplayName, parseHandle, parseRunResult } from '../../src/game/ranking'
 import { parseReplay, RULES_VERSION, rulesStanding } from '../../src/game/replay'
 import { parseChunk } from '../../src/game/replayStream'
+import { BUSY, busyStatus } from '../../src/net/busy'
+import { isLockTimeout, runTurns } from './lockWait'
 import { banGated, parseModeration, parseReport } from '../../src/game/reports'
 import { CREATOR_REVIEWS, parseCreatorRequest } from '../../src/net/creatorTag'
 import { parseCode } from '../../src/game/supporters'
@@ -130,7 +132,7 @@ export type AppDeps = {
   /** Webhook secrets: Stripe's signing secret and Payment Link, AbacatePay's URL secret, Patreon's secret and campaign currency. Unset ones answer 503. */
   webhooks: { stripeSecret?: string; stripePaymentLink: string | null; abacatePaySecret?: string; patreonSecret?: string; patreonCurrency: string }
   allowedOrigin: (origin: string) => boolean
-  /** Whether the database answers, for `/health`. */
+  /** Whether the database answers, for `/health`: on a connection of its own, never the pool's, and within a deadline (`pingWithin`). */
   ping: () => Promise<boolean>
   /** Error tracking for the 500s (`errors.ts`). */
   report: Report
@@ -196,6 +198,9 @@ const FINISH_ERRORS = { unknown: 404, replaced: 409, mismatch: 409, seed: 400, c
 /** What a replay chunk answers when it's refused, by `ChunkError`. */
 const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, clock: 422 } as const
 
+/** How many requests may write runs at once in this process (`runTurns`): half the pool, so the other routes keep the rest. */
+const RUN_WRITERS = 5
+
 /**
  * The HTTP API. Routes marked (auth) need a Clerk session token
  * (`Authorization: Bearer …`) and act on that player; the public ones read it
@@ -204,7 +209,14 @@ const CHUNK_ERRORS = { unknown: 404, replaced: 409, committed: 409, gap: 409, cl
  * get 403 `{ error: 'banned' }`, and banned players are left off every board,
  * profile and list.
  *
- * - `GET /health`: 200 while the database answers, else 503.
+ * - `GET /health`: 200 while the database answers `select 1` within `HEALTH_MS` on a connection of its own
+ *   (never the pool's: runs waiting on a lock don't make it late), else 503.
+ *
+ * A run's writes (`POST /runs`, `POST /runs/:token/start`, `PUT /runs/:token/chunks/:seq`, `PUT /runs/:token`)
+ * take turns (`runTurns`): one request per run at a time, at most `RUN_WRITERS` at once. One that finds its
+ * turn taken, or whose transaction waited on a lock past `LOCK_WAIT.timeout` (rolled back whole), is refused
+ * as busy (`{ error: 'busy' }`, `Retry-After`), and the game sends it again later: 503, but 401 for a chunk
+ * of a game that doesn't say it knows (`busyStatus`: an older build drops a chunk on any other refusal).
  * - `GET /save` (auth): the stored save and its revision, 404 before the first push.
  * - `PUT /save` (auth) `{ save, base, build? }`: pushes the device's save on top of
  *   revision `base` (null if it never synced) from game build `build` (its commit's
@@ -391,15 +403,61 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
 
   const bearer = (header: string | undefined) => header?.match(/^Bearer (.+)$/)?.[1]
 
-  const auth = createMiddleware<Auth>(async (c, next) => {
+  const asker = (c: Context) => {
     const token = bearer(c.req.header('Authorization'))
-    const userId = token ? await verify(token) : null
+    return token ? verify(token) : Promise.resolve(null)
+  }
+
+  // Only the writes ask: a banned account still reads its save, boards and gifts.
+  const bannedWrite = (c: Context, userId: string) => banGated(c.req.method, c.req.path) && moderation.banned(userId)
+
+  const auth = createMiddleware<Auth>(async (c, next) => {
+    const userId = await asker(c)
     if (!userId) return c.json({ error: 'unauthorized' }, 401)
     c.set('userId', userId)
-    // Only the writes ask: a banned account still reads its save, boards and gifts.
-    if (banGated(c.req.method, c.req.path) && (await moderation.banned(userId))) return c.json({ error: 'banned' }, 403)
+    if (await bannedWrite(c, userId)) return c.json({ error: 'banned' }, 403)
     await next()
   })
+
+  /** `auth` in two steps, for a run's write to take its turn between them (`runWrite`): who's asking… */
+  const signedIn = createMiddleware<Auth>(async (c, next) => {
+    const userId = await asker(c)
+    if (!userId) return c.json({ error: 'unauthorized' }, 401)
+    c.set('userId', userId)
+    await next()
+  })
+
+  /** …and the ban check. */
+  const notBanned = createMiddleware<Auth>(async (c, next) => {
+    if (await bannedWrite(c, c.var.userId)) return c.json({ error: 'banned' }, 403)
+    await next()
+  })
+
+  /** A temporary refusal the game sends again (`busyStatus`): a run's turn taken, or a lock waited on too long. */
+  const busy = (c: Context) => {
+    c.header('Retry-After', String(BUSY.retryAfterS))
+    return c.json({ error: 'busy' }, busyStatus(c.req.routePath === '/runs/:token/chunks/:seq', c.req.query('busy') !== undefined))
+  }
+
+  const turns = runTurns(RUN_WRITERS)
+
+  /**
+   * A run's write takes its turn (`runTurns`) before anything touches the pool (the ban check included), and
+   * gives it back however it ends. Keyed by the account and the token: nobody else's request can hold it.
+   */
+  const runTurn = createMiddleware<Auth>(async (c, next) => {
+    const token = c.req.param('token')
+    const key = token === undefined ? null : `${c.var.userId}\n${token}`
+    if (!turns.enter(key)) return busy(c)
+    try {
+      await next()
+    } finally {
+      turns.leave(key)
+    }
+  })
+
+  /** What a run's write goes through: who's asking, its turn, then the ban check. */
+  const runWrite = [signedIn, runTurn, notBanned] as const
 
   /** Public routes: a valid token says who's asking, anything else reads as a guest. */
   const maybeAuth = createMiddleware<MaybeAuth>(async (c, next) => {
@@ -437,7 +495,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     return set.ok ? c.json({ profile: { handle, name } }) : c.json({ error: 'taken', suggestion: set.suggestion }, 409)
   })
 
-  app.post('/runs', auth, smallBody, async (c) => {
+  app.post('/runs', ...runWrite, smallBody, async (c) => {
     // An older game sends no body: a run like any other.
     const body = await json(c)
     const challenge = isRecord(body) && body.challenge !== undefined ? body.challenge : null
@@ -448,13 +506,13 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     return started ? c.json({ ...started, outbreak: outbreakAt(now), halloween: halloweenAt(now), ultra: ultraAt(now), christmas: christmasAt(now) ?? false, rules: RULES_VERSION }, 201) : c.json({ error: 'too many runs' }, 429)
   })
 
-  app.post('/runs/:token/start', auth, async (c) => {
+  app.post('/runs/:token/start', ...runWrite, async (c) => {
     const stamped = await ranking.stampRun(c.var.userId, c.req.param('token'))
     return stamped === 'ok' ? c.body(null, 204) : c.json({ error: stamped }, stamped === 'replaced' ? 409 : 404)
   })
 
   // 15 s of play is ~2 KB of JSON; the limits of `STREAM` keep a chunk far below this.
-  app.put('/runs/:token/chunks/:seq', auth, bodyLimit({ maxSize: 64 * 1024 }), async (c) => {
+  app.put('/runs/:token/chunks/:seq', ...runWrite, bodyLimit({ maxSize: 64 * 1024 }), async (c) => {
     const seq = Number(c.req.param('seq'))
     const chunk = parseChunk(await json(c))
     if (!Number.isSafeInteger(seq) || seq < 0 || !chunk) return c.json({ error: 'invalid chunk' }, 400)
@@ -463,7 +521,7 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   })
 
   // A 30-minute replay is ~60 KB of JSON.
-  app.put('/runs/:token', auth, runBody, async (c) => {
+  app.put('/runs/:token', ...runWrite, runBody, async (c) => {
     const body = await json(c)
     const result = parseRunResult(body)
     if (!result) return c.json({ error: 'implausible result' }, 400)
@@ -1420,6 +1478,11 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
   app.route('/admin', desk)
 
   app.onError((err, c) => {
+    // A lock waited on past `LOCK_WAIT.timeout`: the transaction rolled back whole, and the game sends it again.
+    if (isLockTimeout(err)) {
+      console.warn(`lock timeout: ${c.req.method} ${c.req.routePath}`)
+      return busy(c)
+    }
     console.error(err)
     report(err, { userId: c.var.userId, method: c.req.method, route: c.req.routePath })
     return c.json({ error: 'internal error' }, 500)
