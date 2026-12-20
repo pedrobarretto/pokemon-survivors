@@ -41,6 +41,8 @@ export const loadAssetBitmap = async (url: string) => {
 export const loadAssetImage = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image()
+    // With CORS, as `artImages` does, so the canvases it's drawn on stay readable.
+    img.crossOrigin = 'anonymous'
     const timer = setTimeout(() => {
       img.removeAttribute('src')
       reject(new Error(`Timed out loading ${url}`))

@@ -126,6 +126,99 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-20',
+    title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+    highlights: [
+      {
+        pt: 'Em alguns tablets Android, as partidas de Natal podiam parar de mostrar o Pokémon e o cenário, deixando só a neve. Corrigido.',
+        en: 'On some Android tablets, Christmas runs could stop showing your Pokémon and the scenery, leaving only the snow. Fixed.',
+        es: 'En algunas tablets Android, las partidas de Navidad podían dejar de mostrar al Pokémon y el escenario, dejando solo la nieve. Corregido.',
+        fr: 'Sur certaines tablettes Android, les parties de Noël pouvaient cesser d’afficher le Pokémon et le décor, ne laissant que la neige. Corrigé.',
+        zh: '在部分 Android 平板上，聖誕對局可能不再顯示寶可夢和場景，只剩下雪。已修正。',
+      },
+      {
+        pt: 'No iPhone, no iPad e no Mac, o mesmo podia acontecer com o aparelho sem memória, e também com os tiros inimigos: agora a árvore ou a pedra aparece sem neve, o tiro sem a borda vermelha, e a partida segue.',
+        en: 'On iPhone, iPad and Mac, the same could happen with the device short of memory, and with enemy shots too: now the tree or rock shows without snow, the shot without its red rim, and the run goes on.',
+        es: 'En iPhone, iPad y Mac, lo mismo podía pasar con el dispositivo sin memoria, y también con los disparos enemigos: ahora el árbol o la roca aparece sin nieve, el disparo sin su borde rojo, y la partida sigue.',
+        fr: 'Sur iPhone, iPad et Mac, la même chose pouvait arriver quand l’appareil manquait de mémoire, et aussi avec les tirs ennemis : l’arbre ou le rocher s’affiche maintenant sans neige, le tir sans son contour rouge, et la partie continue.',
+        zh: '在 iPhone、iPad 和 Mac 上，裝置記憶體不足時也可能發生同樣的情況，敵人的射擊也是：現在樹或岩石會以沒有積雪的樣子出現，射擊不帶紅色外框，對局照常進行。',
+      },
+      {
+        pt: 'Corrigido um erro raro do servidor que, enquanto ele estava instável, podia impedir a Boutique de mostrar suas gemas e deixar seu visual de fora de uma sala co-op ou de uma partida da Arena.',
+        en: 'Fixed a rare server error that, while the server was unstable, could keep the Boutique from showing your gems and leave your look out of a co-op room or an Arena match.',
+        es: 'Corregido un error raro del servidor que, mientras estaba inestable, podía impedir que la Boutique mostrara tus gemas y dejar tu apariencia fuera de una sala co-op o de una partida de la Arena.',
+        fr: 'Correction d’une erreur rare du serveur qui, pendant qu’il était instable, pouvait empêcher la Boutique d’afficher tes gemmes et laisser ton look de côté dans un salon coop ou une partie de l’Arène.',
+        zh: '修正一個罕見的伺服器錯誤：伺服器不穩定時，精品店可能無法顯示你的寶石，你的外觀也可能沒有出現在合作房間或競技場對戰中。',
+      },
+      {
+        pt: 'O mesmo erro podia fazer uma partida ou uma luta da Arena terminar sem creditar as gemas que ela rendia.',
+        en: 'The same error could end a run or an Arena match without crediting the gems it earned.',
+        es: 'El mismo error podía hacer que una partida o un combate de la Arena terminara sin acreditar las gemas que daba.',
+        fr: 'La même erreur pouvait terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
+        zh: '同一個錯誤也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
+      },
+      {
+        pt: 'Corrigida uma causa de quedas do servidor. Cada queda deixava fora do ar por alguns segundos o Poké Realm, o envio das partidas e o salvamento na nuvem.',
+        en: 'Fixed one cause of server outages. Each time, the Poké Realm, run reports and cloud saves were out for a few seconds.',
+        es: 'Corregida una causa de caídas del servidor. Cada caída dejaba sin servicio por unos segundos el Poké Realm, el envío de partidas y el guardado en la nube.',
+        fr: 'Correction d’une cause de chutes du serveur. Chaque chute coupait quelques secondes le Poké Realm, l’envoi des parties et la sauvegarde en ligne.',
+        zh: '修正一個造成伺服器停擺的原因。以前每次停擺，Poké Realm、對局上傳和雲端存檔都會中斷幾秒。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Partidas de Natal', en: 'Christmas runs', es: 'Partidas de Navidad', fr: 'Parties de Noël', zh: '聖誕對局' },
+        notes: [
+          {
+            pt: 'Em alguns tablets e iPhones, as partidas de Natal podiam parar de mostrar o Pokémon e o cenário, deixando só a neve na tela. Agora tudo aparece; se a neve não puder cobrir uma árvore ou pedra, ela aparece sem neve.',
+            en: 'On some tablets and iPhones, Christmas runs could stop showing your Pokémon and the scenery, leaving only the snow on screen. Everything shows now; if the snow can’t settle on a tree or rock, it shows bare.',
+            es: 'En algunas tablets y iPhones, las partidas de Navidad podían dejar de mostrar al Pokémon y el escenario, dejando solo la nieve en pantalla. Ahora todo aparece; si la nieve no puede cubrir un árbol o una roca, aparece sin nieve.',
+            fr: 'Sur certaines tablettes et certains iPhone, les parties de Noël pouvaient cesser d’afficher le Pokémon et le décor, ne laissant que la neige à l’écran. Tout s’affiche désormais ; si la neige ne peut pas se poser sur un arbre ou un rocher, il s’affiche sans neige.',
+            zh: '在部分平板和 iPhone 上，聖誕對局可能會不再顯示寶可夢和場景，畫面只剩下雪。現在一切都會正常顯示；如果雪無法落在某棵樹或某塊岩石上，它就會以沒有積雪的樣子出現。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Gemas e visual', en: 'Gems and looks', es: 'Gemas y apariencia', fr: 'Gemmes et looks', zh: '寶石與外觀' },
+        notes: [
+          {
+            pt: 'Corrigido um erro raro do servidor que, enquanto ele estava instável, podia impedir a Boutique de mostrar suas gemas.',
+            en: 'Fixed a rare server error that, while the server was unstable, could keep the Boutique from showing your gems.',
+            es: 'Corregido un error raro del servidor que, mientras estaba inestable, podía impedir que la Boutique mostrara tus gemas.',
+            fr: 'Correction d’une erreur rare du serveur qui, pendant qu’il était instable, pouvait empêcher la Boutique d’afficher tes gemmes.',
+            zh: '修正一個罕見的伺服器錯誤：伺服器不穩定時，精品店可能無法顯示你的寶石。',
+          },
+          {
+            pt: 'O mesmo erro podia deixar seu visual de fora de uma sala co-op ou de uma partida da Arena.',
+            en: 'The same error could leave your look out of a co-op room or an Arena match.',
+            es: 'El mismo error podía dejar tu apariencia fuera de una sala co-op o de una partida de la Arena.',
+            fr: 'La même erreur pouvait laisser ton look de côté dans un salon coop ou une partie de l’Arène.',
+            zh: '同一個錯誤也可能讓你的外觀沒有出現在合作房間或競技場對戰中。',
+          },
+          {
+            pt: 'E podia fazer uma partida ou uma luta da Arena terminar sem creditar as gemas que ela rendia.',
+            en: 'It could also end a run or an Arena match without crediting the gems it earned.',
+            es: 'Y podía hacer que una partida o un combate de la Arena terminara sin acreditar las gemas que daba.',
+            fr: 'Elle pouvait aussi terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
+            zh: '它也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Quedas do servidor', en: 'Server outages', es: 'Caídas del servidor', fr: 'Coupures du serveur', zh: '伺服器停擺' },
+        notes: [
+          {
+            pt: 'Às vezes ele caía logo depois de ligar e caía de novo segundos depois. Agora, se a primeira resposta do banco de dados atrasa, ele espera e tenta outra vez.',
+            en: 'Sometimes it went down right after starting and again a few seconds later. Now, if the database’s first answer is late, it waits and tries again.',
+            es: 'A veces se caía justo después de encenderse y otra vez segundos después. Ahora, si la primera respuesta de la base de datos se retrasa, espera y lo intenta de nuevo.',
+            fr: 'Parfois, il tombait juste après son démarrage, puis de nouveau quelques secondes plus tard. Désormais, si la première réponse de la base de données tarde, il attend et réessaie.',
+            zh: '以前它有時剛啟動就停擺，幾秒後又再停一次。現在資料庫的第一個回應如果延遲，它會等一下再試一次。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     title: {
       pt: 'Natal: Kyurem e a Catedral de Gelo',
