@@ -26,10 +26,11 @@ jobs:
             package-lock.json
             server/package-lock.json
       - run: npm ci
+      # Before the tests: the API's tests run in the same `npm test` and need its own packages (postgres, hono, tsx).
+      - run: npm ci --prefix server
       - run: npm test
       - run: npm run build
       # The accounts API typechecks with the shared game code it bundles.
-      - run: npm ci --prefix server
       - run: npm run typecheck --prefix server
       - run: npm run build --prefix server
 

@@ -126,6 +126,54 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-21',
+    title: { pt: 'Servidor mais estável', en: 'A steadier server', es: 'Servidor más estable', fr: 'Un serveur plus stable', zh: '伺服器更穩定' },
+    highlights: [
+      {
+        pt: 'Quando o banco de dados fica travado, o servidor agora sofre menos: ele continua respondendo e as outras partes do jogo seguem funcionando.',
+        en: 'When the database gets stuck, the server now suffers less: it keeps answering and the rest of the game keeps working.',
+        es: 'Cuando la base de datos se traba, el servidor ahora sufre menos: sigue respondiendo y el resto del juego sigue funcionando.',
+        fr: 'Quand la base de données se bloque, le serveur en souffre moins : il continue de répondre et le reste du jeu fonctionne toujours.',
+        zh: '資料庫卡住時，伺服器受到的影響變小了：它會繼續回應，遊戲的其他部分也照常運作。',
+      },
+      {
+        pt: 'Se o envio de uma partida não passar na hora, o jogo tenta de novo sozinho, esperando um pouco mais a cada vez, e nada da partida se perde.',
+        en: 'If a run’s upload doesn’t get through right away, the game tries again on its own, waiting a little longer each time, and nothing of the run is lost.',
+        es: 'Si el envío de una partida no pasa en el momento, el juego lo intenta de nuevo solo, esperando un poco más cada vez, y no se pierde nada de la partida.',
+        fr: 'Si l’envoi d’une partie ne passe pas tout de suite, le jeu réessaie tout seul, en attendant un peu plus à chaque fois, et rien de la partie n’est perdu.',
+        zh: '如果對局上傳沒有馬上成功，遊戲會自己再試，每次等得久一點，對局內容不會遺失。',
+      },
+      {
+        pt: 'O servidor agora anota o que está travando o banco quando isso acontece, para encontrarmos a causa.',
+        en: 'The server now notes what is holding up the database when it happens, so we can find the cause.',
+        es: 'El servidor ahora anota qué está trabando la base de datos cuando pasa, para que encontremos la causa.',
+        fr: 'Le serveur note désormais ce qui bloque la base de données quand cela arrive, pour que nous trouvions la cause.',
+        zh: '現在伺服器會在資料庫卡住時記下是什麼卡住了它，方便我們找出原因。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Envio das partidas', en: 'Run uploads', es: 'Envío de partidas', fr: 'Envoi des parties', zh: '對局上傳' },
+        notes: [
+          {
+            pt: 'Correção que reduz o efeito de travas no banco de dados: uma partida esperando o banco não segura mais o servidor inteiro. Isso diminui as quedas, mas não deve acabar com todas.',
+            en: 'A fix that softens the effect of locks in the database: a run waiting on the database no longer holds up the whole server. This should mean fewer outages, though not none.',
+            es: 'Corrección que reduce el efecto de los bloqueos en la base de datos: una partida que espera a la base de datos ya no retiene todo el servidor. Esto reduce las caídas, aunque no debería acabar con todas.',
+            fr: 'Une correction qui atténue l’effet des verrous dans la base de données : une partie qui attend la base ne bloque plus tout le serveur. Il devrait y avoir moins de coupures, mais pas zéro.',
+            zh: '這項修正減輕了資料庫鎖定的影響：等待資料庫的對局不會再拖住整個伺服器。停擺應該會變少，但不一定完全消失。',
+          },
+          {
+            pt: 'Quando o servidor pede para esperar, o jogo guarda cada trecho da partida e manda de novo depois, na ordem, sem repetir nem perder nenhum.',
+            en: 'When the server asks it to wait, the game keeps each piece of the run and sends it again later, in order, with none repeated or lost.',
+            es: 'Cuando el servidor pide esperar, el juego guarda cada trozo de la partida y lo envía de nuevo después, en orden, sin repetir ni perder ninguno.',
+            fr: 'Quand le serveur demande d’attendre, le jeu garde chaque morceau de la partie et le renvoie plus tard, dans l’ordre, sans en répéter ni en perdre aucun.',
+            zh: '伺服器要求稍等時，遊戲會保留對局的每一段，之後按順序重新送出，不會重複也不會遺失。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-20',
     title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
     highlights: [
