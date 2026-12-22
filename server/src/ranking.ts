@@ -68,11 +68,14 @@ export type FinishError = 'unknown' | 'replaced' | 'mismatch' | 'seed' | 'clock'
 /** `gems`: the run gems this report brought (`creditRun`), null when none. */
 export type Finished = { ok: true; challenge: DayKey | null; official: boolean | null; listed: boolean; ranks: RunRanks; gems: RunGems | null }
 
+/** A board that still takes runs. */
+type LivePeriod = (typeof LIVE_PERIODS)[number]
+
 /** A query of the pool, or of a transaction. */
 type Q = Sql | TransactionSql
 
 /** A run's `Standing` (`checkRank.ts`), each line with its board's period, and whether its player has a handle (`named`: only then are they listed). */
-type Placed = { official: boolean; lines: readonly (BoardLine & { period: BoardPeriod })[]; named: boolean }
+type Placed = { official: boolean; lines: readonly (BoardLine & { period: LivePeriod })[]; named: boolean }
 
 /**
  * Why a chunk was refused. `unknown`: no such run of the player's still playing (a finished one only takes
@@ -148,7 +151,7 @@ const isUniqueViolation = (err: unknown) => typeof err === 'object' && err !== n
 
 /**
  * Ranked runs, boards, profiles and follows. Boards rank each player once, by
- * their best run (ties go to who did it first), and only list players with a
+ * their best run (ties go to who started it first), and only list players with a
  * handle and never a banned one. A run counts as soon as it's reported: only one whose re-simulation
  * failed (`checks.ts`), or that an admin took off (`moderation.ts`), counts nowhere, and one kept off for its
  * stream (`unlisted`, with `streamEnforce`) only counts for its player. Day and week start at midnight and on Monday in `BOARD_TIME_ZONE`,
@@ -161,25 +164,46 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
   const runTx = <T>(what: string, fn: (tx: TransactionSql) => Promise<T>) => lockedTx(sql, what, fn, watch)
   const touchUser = (userId: string, q: Q = sql) => q`insert into users (id) values (${userId}) on conflict (id) do update set seen_at = now()`
 
+  /** The moment a live board's runs start from, as a fragment. */
+  const since = (period: LivePeriod, q: Q) =>
+    period === 'all' ? q`${SEASON_ONE.start}::timestamptz` : q`(date_trunc(${period}, now() at time zone ${BOARD_TIME_ZONE}) at time zone ${BOARD_TIME_ZONE})`
+
   /**
-   * Every player's best run on a board, ranked, with how many players it holds
-   * (`total`), as a fragment to select from. `self` ranks that player too before
-   * they pick a handle (where their run would stand once they do), for the checks.
+   * The runs `r` that count on the boards of a mode and difficulty, as a
+   * fragment. It repeats the predicate of the index `runs_board`
+   * (`051_board_index.sql`), so a board that reads only its columns never
+   * touches the table: keep the two in step.
    */
-  const ranked = ({ mode, difficulty, period, starter, friends, viewer }: BoardQuery, q: Q = sql, self: string | null = null) => q`
+  const counts = ({ mode, difficulty }: Pick<BoardQuery, 'mode' | 'difficulty'>, q: Q) =>
+    q`r.finished_at is not null and r.verified is not false and not r.unlisted and r.mode = ${mode} and r.difficulty = ${difficulty}`
+
+  /**
+   * Every player's best run on a board (`id`), ranked, with how many players it
+   * holds (`total`), as a fragment to select from. Only ids and places: what a
+   * line shows is read for the lines asked (`boardLines`), not for the whole board.
+   * The ids only need grouping, so they sort by bytes (`collate "C"`), several times faster than by a language's rules.
+   */
+  const ranked = ({ mode, difficulty, period, starter, friends, viewer }: BoardQuery) => sql`
     with best as (
-      select distinct on (r.user_id) r.id, r.user_id, r.starter, r.stage, r.branch, r.difficulty, r.survived, r.outcome, r.started_at, r.bag
+      select distinct on (r.user_id collate "C") r.id, r.user_id, r.survived, r.started_at
       from runs r
-      where r.finished_at is not null and r.verified is not false and not r.unlisted and r.mode = ${mode} and r.difficulty = ${difficulty}
-        ${period === 'all' ? q`and r.started_at >= ${SEASON_ONE.start}::timestamptz` : period === 'era1' ? q`and r.started_at < ${SEASON_ONE.start}::timestamptz` : q`and r.started_at >= (date_trunc(${period}, now() at time zone ${BOARD_TIME_ZONE}) at time zone ${BOARD_TIME_ZONE})`}
-        ${starter ? q`and r.starter = ${starter}` : q``}
-        ${friends && viewer ? q`and (r.user_id = ${viewer} or r.user_id in (select followee_id from follows where follower_id = ${viewer}))` : q``}
-      order by r.user_id, r.survived desc, r.started_at
+      where ${counts({ mode, difficulty }, sql)}
+        ${period === 'era1' ? sql`and r.started_at < ${SEASON_ONE.start}::timestamptz` : sql`and r.started_at >= ${since(period, sql)}`}
+        ${starter ? sql`and r.starter = ${starter}` : sql``}
+        ${friends && viewer ? sql`and (r.user_id = ${viewer} or r.user_id in (select followee_id from follows where follower_id = ${viewer}))` : sql``}
+      order by r.user_id collate "C", r.survived desc, r.started_at, r.id
     )
-    select b.*, u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since, ${snowSeal(q)} as snow, (row_number() over (order by b.survived desc, b.started_at))::int as rank,
-      (count(*) over ())::int as total
+    select b.id, b.user_id, (row_number() over (order by b.survived desc, b.started_at, b.id))::int as rank, (count(*) over ())::int as total
     from best b join users u on u.id = b.user_id
-    where (u.handle is not null ${self ? q`or u.id = ${self}` : q``}) and u.banned_at is null`
+    where u.handle is not null and u.banned_at is null`
+
+  /** A board's lines in order, with what they show: every one, or only the top `BOARD_SIZE` and the viewer's own. */
+  const boardLines = (query: BoardQuery, whole = false) => sql<(EntryRow & { total: number })[]>`
+    select b.rank, b.total, r.id, r.user_id, r.starter, r.stage, r.branch, r.difficulty, r.survived, r.outcome, r.started_at, r.bag,
+      u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since, ${snowSeal(sql)} as snow
+    from (${ranked(query)}) b join runs r on r.id = b.id join users u on u.id = b.user_id
+    ${whole ? sql`` : sql`where b.rank <= ${BOARD_SIZE} or b.user_id = ${query.viewer ?? ''}`}
+    order by b.rank`
 
   /**
    * A day's challenge board as a fragment: every player's official attempt
@@ -205,14 +229,35 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
       select r.user_id, r.mode, r.starter, r.difficulty, r.official is true as official, u.handle is not null as named
       from runs r join users u on u.id = r.user_id where r.id = ${id} and r.finished_at is not null`
     if (!run) return null
-    const lines = await Promise.all(
-      LIVE_PERIODS.flatMap((period) =>
-        (['global', 'starter'] as const).map(async (board): Promise<BoardLine & { period: BoardPeriod }> => {
-          const query = { mode: run.mode, difficulty: run.difficulty, period, starter: board === 'starter' ? run.starter : null, friends: false, viewer: null }
-          const [line] = await q<{ rank: number; id: string }[]>`select rank, id from (${ranked(query, q, run.user_id)}) board where user_id = ${run.user_id}`
-          return { period, board, rank: line?.rank ?? null, mine: line?.id === id }
-        }),
-      ),
+    // One pass over the runs that could be ahead of the player on any of the boards, then a count per board.
+    const rows = await q<{ period: LivePeriod; board: BoardLine['board']; id: string; rank: number }[]>`
+      with boards (period, board, since) as (
+        select p.period, s.board, p.since
+        from (values ${LIVE_PERIODS.map((period, i) => q`${i > 0 ? q`,` : q``} (${period}, ${since(period, q)})`)}) p (period, since), (values ('global'), ('starter')) s (board)
+      ), own as materialized (
+        select r.id, r.starter, r.survived, r.started_at from runs r where r.user_id = ${run.user_id} and ${counts(run, q)} and r.started_at >= (select min(since) from boards)
+      ), mine as materialized (
+        select distinct on (b.period, b.board) b.*, o.id, o.survived, o.started_at
+        from boards b join own o on o.started_at >= b.since and (b.board = 'global' or o.starter = ${run.starter})
+        order by b.period, b.board, o.survived desc, o.started_at, o.id
+      ), ahead as materialized (
+        select r.id, r.user_id, r.starter, r.survived, r.started_at
+        from runs r join users u on u.id = r.user_id
+        where ${counts(run, q)} and r.started_at >= (select min(since) from mine) and r.survived >= (select min(survived) from mine)
+          and r.user_id <> ${run.user_id} and u.handle is not null and u.banned_at is null
+      )
+      select m.period, m.board, m.id, 1 + (
+        select count(distinct a.user_id collate "C")::int from ahead a
+        where a.started_at >= m.since and (m.board = 'global' or a.starter = ${run.starter})
+          and (a.survived > m.survived or (a.survived = m.survived and (a.started_at, a.id) < (m.started_at, m.id)))
+      ) as rank
+      from mine m
+      where exists (select 1 from users where id = ${run.user_id} and banned_at is null)`
+    const lines = LIVE_PERIODS.flatMap((period) =>
+      (['global', 'starter'] as const).map((board) => {
+        const line = rows.find((r) => r.period === period && r.board === board)
+        return { period, board, rank: line?.rank ?? null, mine: line?.id === id }
+      }),
     )
     return { official: run.official, lines, named: run.named }
   }
@@ -276,9 +321,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
   const era1Board = frozenBoards(
     ({ mode, difficulty, starter }: Pick<BoardQuery, 'mode' | 'difficulty' | 'starter'>) => `${mode}:${difficulty}:${starter ?? ''}`,
     async ({ mode, difficulty, starter }) => {
-      const rows = await sql<EntryRow[]>`
-        select * from (${ranked({ mode, difficulty, period: 'era1', starter, friends: false, viewer: null })}) board
-        order by rank`
+      const rows = await boardLines({ mode, difficulty, period: 'era1', starter, friends: false, viewer: null }, true)
       return { entries: rows.map(toEntry), users: rows.map((r) => r.user_id) }
     },
   )
@@ -496,7 +539,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
         const rank = checkRank(standing, rankOnShow(standing) === null && (await sampleDue(tx, token)))
         await tx`update runs set check_rank = ${rank}${rank === null ? tx`, replay = null` : tx``} where id = ${token}`
         // The result screen's places, on the boards as they list players (with a handle).
-        const placeOn = (period: BoardPeriod) => (standing.named ? (standing.lines.find((l) => l.board === 'global' && l.period === period)?.rank ?? null) : null)
+        const placeOn = (period: LivePeriod) => (standing.named ? (standing.lines.find((l) => l.board === 'global' && l.period === period)?.rank ?? null) : null)
         const ranks: RunRanks = { day: placeOn('day'), week: placeOn('week'), all: placeOn('all') }
         const late = stream.lag === null ? '-' : `${stream.lag.toFixed(1)} s`
         const kept = rank === null ? '' : `, replay kept for its check (rank ${rank})`
@@ -665,10 +708,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
         ])
         return boardFrom(whole, query.viewer, follows)
       }
-      const rows = await sql<(EntryRow & { total: number })[]>`
-        select * from (${ranked(query)}) board
-        where rank <= ${BOARD_SIZE} or user_id = ${query.viewer ?? ''}
-        order by rank`
+      const rows = await boardLines(query)
       const mine = rows.find((r) => r.user_id === query.viewer)
       return { entries: rows.filter((r) => r.rank <= BOARD_SIZE).map(toEntry), me: mine ? toEntry(mine) : null, total: rows[0]?.total ?? 0 }
     },
