@@ -448,6 +448,20 @@ New versions roll out with no downtime:
 - Every change must work with the previous version of the API, since both run side by side during a rollout. For example, add a nullable column first, and drop the old one only in a later PR.
 - All pending migrations run in one transaction, so a failure leaves nothing half applied.
 
+#### Indexes on big tables
+
+`create index` blocks every write to its table until the migrations' transaction ends, and `create index concurrently` can't run inside one. So an index on a big, busy table (`runs`) is made by hand first, on a direct or session connection (not the transaction pooler) at a quiet hour, and its migration (`create index if not exists`) then finds it there. For `051_board_index.sql`:
+
+```sql
+set statement_timeout = 0;
+create index concurrently if not exists runs_board on runs (mode, difficulty, started_at) include (user_id, survived, id, starter)
+  where finished_at is not null and verified is not false and not unlisted;
+-- Must say true. A build that failed leaves an invalid index the migration would take for a good one: drop it (`drop index concurrently runs_board`) and build again.
+select indisvalid from pg_index where indexrelid = 'runs_board'::regclass;
+```
+
+Use a session of its own for it and close it after (its `set` must not reach a pooled connection). The boards read `runs_board` alone only on pages vacuum has seen since they last changed; `explain (analyze, buffers)` shows the rest as `Heap Fetches`.
+
 ### Environment
 
 | Variable | Where | |
