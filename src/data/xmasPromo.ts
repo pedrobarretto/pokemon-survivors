@@ -3,9 +3,8 @@ import { CHRISTMAS } from './christmas'
 
 /**
  * The lobby's Christmas advertisement (`ui/xmasPromo.ts`; its rules in
- * `ui/xmasPromoRules.ts`, its words in `i18n/natal/promo.ts`): a labelled ad,
- * for adults, of a site that makes a picture of Santa in the player's living
- * room. It is no part of the game: nothing in `src/game` knows it, it gives
+ * `ui/xmasPromoRules.ts`, its words in `i18n/natal/promo.ts`): an ad of a site
+ * that makes a picture of Santa in the player's living room. It is no part of the game: nothing in `src/game` knows it, it gives
  * nothing and it changes nothing of the event. Everything about it that may
  * have to change in a hurry is a constant here.
  */
@@ -16,8 +15,8 @@ export const XMAS_PROMO_ON = true
 /** Brazil's offer. False: the code, the 10%, the Copy button and the line on where to paste it go away together. */
 export const BR_COUPON_ON = true
 
-/** The United States' offer, waiting for the site to confirm it: while false no screen says it. */
-export const US_COUPON_ON = false
+/** Every other country's offer, on the English site. False: SANTA10 and all that comes with it go away together. */
+export const INTL_COUPON_ON = true
 
 /**
  * When it shows: the Christmas Night's days (`CHRISTMAS.phases.night`; the
@@ -41,11 +40,19 @@ export const XMAS_PROMO_SITES = {
 export type PromoSite = keyof typeof XMAS_PROMO_SITES
 
 /**
- * The coupons, by the country of access. `field` is what the checkout there
+ * The sheet's copies (their words in `i18n/natal/promo.ts`): each opening
+ * shows the next one (`nextPromoCopy`), and the analytics say which.
+ */
+export const XMAS_PROMO_COPIES = ['surprise', 'proof', 'camera', 'faces'] as const
+
+export type PromoCopy = (typeof XMAS_PROMO_COPIES)[number]
+
+/**
+ * The coupons, by the site that takes them. `field` is what the checkout there
  * calls the place to paste it, never translated: it's what the player reads on
  * the site. The sites read no coupon from a link, so none ever goes in one.
  */
 export const XMAS_PROMO_COUPONS = {
-  BR: { code: 'NATAL10', percent: 10, field: 'Adicionar código promocional', on: BR_COUPON_ON },
-  US: { code: 'SANTA10', percent: 10, field: 'Add promotion code', on: US_COUPON_ON },
-} as const satisfies Record<string, { code: string; percent: number; field: string; on: boolean }>
+  br: { code: 'NATAL10', percent: 10, field: 'Adicionar código promocional', on: BR_COUPON_ON },
+  intl: { code: 'SANTA10', percent: 10, field: 'Add promotion code', on: INTL_COUPON_ON },
+} as const satisfies Record<PromoSite, { code: string; percent: number; field: string; on: boolean }>

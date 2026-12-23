@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { BR_COUPON_ON, US_COUPON_ON, XMAS_PROMO_COUPONS, XMAS_PROMO_WINDOW } from '../data/xmasPromo'
+import { BR_COUPON_ON, INTL_COUPON_ON, XMAS_PROMO_COPIES, XMAS_PROMO_COUPONS, XMAS_PROMO_WINDOW } from '../data/xmasPromo'
 import {
   mergePromoSeen,
+  nextPromoCopy,
   parsePromoSeen,
   parseTraceCountry,
   promoAutoDue,
@@ -139,21 +140,32 @@ describe('where it leads', () => {
 
 describe('the coupons', () => {
   const NATAL10 = { code: 'NATAL10', percent: 10, field: 'Adicionar código promocional' }
+  const SANTA10 = { code: 'SANTA10', percent: 10, field: 'Add promotion code' }
 
-  it('gives NATAL10 in Brazil alone', () => {
-    expect(BR_COUPON_ON).toBe(true)
-    expect(promoCoupon('BR')).toEqual(NATAL10)
-    for (const country of ['PT', 'AR', 'toString', '']) expect(promoCoupon(country)).toBeNull()
+  it('gives each site its own', () => {
+    expect([BR_COUPON_ON, INTL_COUPON_ON]).toEqual([true, true])
+    expect(promoCoupon(promoSite('BR'))).toEqual(NATAL10)
+    for (const country of ['US', 'PT', 'AR', 'FR', 'TW']) expect(promoCoupon(promoSite(country))).toEqual(SANTA10)
   })
 
-  it('hides all of Brazil’s offer with its switch', () => {
-    const coupons = (on: boolean) => ({ ...XMAS_PROMO_COUPONS, BR: { ...XMAS_PROMO_COUPONS.BR, on } })
-    expect(promoCoupon('BR', coupons(true))).toEqual(NATAL10)
-    expect(promoCoupon('BR', coupons(false))).toBeNull()
+  it('hides all of a site’s offer with its switch, the other’s staying', () => {
+    const { br, intl } = XMAS_PROMO_COUPONS
+    expect(promoCoupon('br', { br: { ...br, on: false }, intl })).toBeNull()
+    expect(promoCoupon('intl', { br: { ...br, on: false }, intl })).toEqual(SANTA10)
+    expect(promoCoupon('intl', { br, intl: { ...intl, on: false } })).toBeNull()
+  })
+})
+
+describe('the copies', () => {
+  it('shows them one after the other, round and round', () => {
+    const seen = [nextPromoCopy(null, 0)]
+    while (seen.length < XMAS_PROMO_COPIES.length) seen.push(nextPromoCopy(seen.at(-1)!, 0.9))
+    expect(seen).toEqual([...XMAS_PROMO_COPIES])
+    expect(nextPromoCopy(seen.at(-1)!, 0.9)).toBe(seen[0])
   })
 
-  it('keeps SANTA10 off, the United States included', () => {
-    expect(US_COUPON_ON).toBe(false)
-    expect(promoCoupon('US')).toBeNull()
+  it('starts anywhere on a browser that saw none, or kept something else', () => {
+    expect([0, 0.3, 0.6, 0.999].map((roll) => nextPromoCopy(null, roll))).toEqual([...XMAS_PROMO_COPIES])
+    expect(nextPromoCopy('{', 0)).toBe(XMAS_PROMO_COPIES[0])
   })
 })

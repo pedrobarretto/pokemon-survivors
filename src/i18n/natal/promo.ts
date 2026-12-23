@@ -1,3 +1,4 @@
+import type { PromoCopy } from '../../data/xmasPromo'
 import { natalWords } from './words'
 
 /**
@@ -6,14 +7,31 @@ import { natalWords } from './words'
  * and stays in the site's language.
  */
 const pt = {
-  /** The sheet's label: it's an advertisement, and who for. */
-  label: 'Publicidade · para adultos',
-  /** The label on the lobby's button. */
-  tag: 'Publicidade',
-  /** What Santa says. */
-  bubble: 'Quer surpreender seu filho ou sobrinho? Flague o Papai Noel deixando presentes na sua sala!',
-  body: 'Envie uma foto da sala sem pessoas. Veja a imagem grátis e só pague se quiser o vídeo de 8 segundos feito com IA.',
-  go: 'Ver prévia grátis',
+  /** What Santa and Delibird say in the lobby, one line at a time. */
+  calls: ['Toque aqui!', 'Dá um toque!', 'Toque na gente!'],
+  /** The sheet's copies, one an opening: what Santa says, the line under it and the link. */
+  copies: {
+    surprise: {
+      bubble: 'Quer surpreender seu filho ou sobrinho? Flague o Papai Noel deixando presentes na sua sala!',
+      body: 'Envie uma foto da sala sem pessoas. Veja a imagem grátis e só pague se quiser o vídeo de 8 segundos feito com IA.',
+      go: 'Ver prévia grátis',
+    },
+    proof: {
+      bubble: 'Prove que o Papai Noel passou na sua casa!',
+      body: 'Envie uma foto da sala sem ninguém nela. A imagem com o Papai Noel é grátis. Você só paga se quiser o vídeo feito com IA.',
+      go: 'Ver prévia grátis',
+    },
+    camera: {
+      bubble: 'E se a câmera da sua sala me flagrasse de madrugada, na ponta dos pés?',
+      body: 'Mande uma foto da sala sem ninguém nela. Veja a imagem grátis e só pague se quiser o vídeo de 8 segundos feito com IA.',
+      go: 'Ver prévia grátis',
+    },
+    faces: {
+      bubble: 'Imagina a cara da família toda quando me virem e alguém soltar um “Ué, essa é a nossa sala!”',
+      body: 'Envie uma foto da sala sem ninguém nela. A imagem é grátis. Você só paga se quiser o vídeo de 8 segundos criado com IA.',
+      go: 'Ver prévia grátis',
+    },
+  } satisfies Record<PromoCopy, { bubble: string; body: string; go: string }>,
   later: 'Agora não',
   close: 'Fechar',
   /** Asked when the country is unknown. */
@@ -33,11 +51,29 @@ const pt = {
 
 export const promoWords = natalWords(pt, {
   en: {
-    label: 'Advertisement · for grown-ups',
-    tag: 'Ad',
-    bubble: 'Want to surprise the kids in your family? Catch Santa leaving presents in your own living room!',
-    body: 'Send a photo of your living room with no people in it. See the picture for free, and pay only if you want the 8-second video made with AI.',
-    go: 'See a free preview',
+    calls: ['Tap us!', 'Psst! Tap here!', 'Tap my hat!'],
+    copies: {
+      surprise: {
+        bubble: 'Want to surprise the kids in your family? Catch Santa leaving presents in your own living room!',
+        body: 'Send a photo of your living room with no people in it. See the picture for free, and pay only if you want the 8-second video made with AI.',
+        go: 'See a free preview',
+      },
+      proof: {
+        bubble: 'Want proof Santa stopped by? Show the kids a picture of me in your living room!',
+        body: 'Upload a photo of your living room with no one in it. The picture with Santa is free. You only pay if you want the video made with AI.',
+        go: 'See a free preview',
+      },
+      camera: {
+        bubble: 'What if your living room camera caught me tiptoeing in with presents at midnight?',
+        body: 'Send a photo of your living room with nobody in it. See the picture for free. You only pay if you want the 8-second video made with AI.',
+        go: 'See a free preview',
+      },
+      faces: {
+        bubble: 'Imagine everyone’s faces when the kids spot me and yell, “Hey, that’s our couch!”',
+        body: 'Upload a photo of your living room with no people in it. The picture is free. You only pay if you want the 8-second video made with AI.',
+        go: 'See a free preview',
+      },
+    },
     later: 'Not now',
     close: 'Close',
     where: 'Where are you?',
@@ -52,11 +88,29 @@ export const promoWords = natalWords(pt, {
     newTab: 'opens in a new tab',
   },
   es: {
-    label: 'Publicidad · para adultos',
-    tag: 'Publicidad',
-    bubble: '¿Quieres sorprender a tu hijo o sobrino? ¡Atrapa a Papá Noel dejando regalos en tu propia sala!',
-    body: 'Envía una foto de la sala sin personas. Mira la imagen gratis y paga solo si quieres el video de 8 segundos hecho con IA.',
-    go: 'Ver muestra gratis',
+    calls: ['¡Toca aquí!', '¡Tócanos!', '¡Toca mi gorro!'],
+    copies: {
+      surprise: {
+        bubble: '¿Quieres sorprender a tu hijo o sobrino? ¡Atrapa a Papá Noel dejando regalos en tu propia sala!',
+        body: 'Envía una foto de la sala sin personas. Mira la imagen gratis y paga solo si quieres el video de 8 segundos hecho con IA.',
+        go: 'Ver muestra gratis',
+      },
+      proof: {
+        bubble: '¿Cómo demostrar que Santa pasó por tu casa? ¡Con una foto mía en tu sala!',
+        body: 'Sube una foto de tu sala sin personas. La imagen con Santa es gratis. Solo pagas si quieres el video hecho con IA.',
+        go: 'Vista previa gratis',
+      },
+      camera: {
+        bubble: '¿Y si la cámara de tu sala me grabara entrando de puntitas a medianoche?',
+        body: 'Envía una foto de tu sala sin nadie en ella. La imagen es gratis. Solo pagas si quieres el video de 8 segundos creado con IA.',
+        go: 'Vista previa gratis',
+      },
+      faces: {
+        bubble: '¡Imagínate las caras de todos cuando los niños me vean y griten “Esa es nuestra sala”!',
+        body: 'Sube una foto de tu sala sin que salga nadie. La imagen es gratis y solo pagas si quieres el video de 8 segundos hecho con IA.',
+        go: 'Vista previa gratis',
+      },
+    },
     later: 'Ahora no',
     close: 'Cerrar',
     where: '¿Dónde estás?',
@@ -72,11 +126,29 @@ export const promoWords = natalWords(pt, {
   },
   // French puts a space before ? ! and %: one that never breaks the line.
   fr: {
-    label: 'Publicité · pour les adultes',
-    tag: 'Publicité',
-    bubble: 'Envie d’épater les enfants de la famille\u00a0? Surprenez le Père Noël en train de déposer des cadeaux dans votre salon\u00a0!',
-    body: 'Envoyez une photo du salon sans personne dessus. Voyez l’image gratuitement et ne payez que si vous voulez la vidéo de 8 secondes faite avec l’IA.',
-    go: 'Voir un aperçu gratuit',
+    calls: ['Touchez ici\u00a0!', 'Psst, un clic\u00a0?', 'Touchez-nous\u00a0!'],
+    copies: {
+      surprise: {
+        bubble: 'Envie d’épater les enfants de la famille\u00a0? Surprenez le Père Noël en train de déposer des cadeaux dans votre salon\u00a0!',
+        body: 'Envoyez une photo du salon sans personne dessus. Voyez l’image gratuitement et ne payez que si vous voulez la vidéo de 8 secondes faite avec l’IA.',
+        go: 'Voir un aperçu gratuit',
+      },
+      proof: {
+        bubble: 'Une preuve que le Père Noël est passé chez vous\u00a0? Une photo de moi dans votre salon\u00a0!',
+        body: 'Envoyez une photo du salon sans personne dessus. L’image avec le Père Noël est gratuite. Seule la vidéo créée par IA est payante.',
+        go: 'Voir l’aperçu gratuit',
+      },
+      camera: {
+        bubble: 'Et si la caméra du salon me filmait en pleine nuit, sur la pointe des pieds\u00a0?',
+        body: 'Envoyez une photo du salon sans personne dessus. L’image est gratuite. Seule la vidéo de 8 secondes réalisée avec l’IA est payante.',
+        go: 'Voir l’aperçu gratuit',
+      },
+      faces: {
+        bubble: 'Imaginez la tête de toute la famille en me voyant\u00a0: «\u00a0Mais c’est notre salon\u00a0!\u00a0»',
+        body: 'Envoyez une photo du salon sans personne dessus. L’image est gratuite. Vous ne payez que si vous voulez la vidéo créée par IA.',
+        go: 'Voir l’aperçu gratuit',
+      },
+    },
     later: 'Pas maintenant',
     close: 'Fermer',
     where: 'Où êtes-vous\u00a0?',
@@ -91,11 +163,29 @@ export const promoWords = natalWords(pt, {
     newTab: 's’ouvre dans un nouvel onglet',
   },
   zh: {
-    label: '廣告 · 給大人看的',
-    tag: '廣告',
-    bubble: '想給家裡的孩子一個驚喜嗎？來捕捉聖誕老人在你家客廳放禮物的瞬間吧！',
-    body: '上傳一張沒有人的客廳照片，就能免費看到圖片；想要用 AI 製作的 8 秒影片時才需要付費。',
-    go: '免費預覽',
+    calls: ['點我一下！', '噓，點這裡！', '點點我的帽子！'],
+    copies: {
+      surprise: {
+        bubble: '想給家裡的孩子一個驚喜嗎？來捕捉聖誕老人在你家客廳放禮物的瞬間吧！',
+        body: '上傳一張沒有人的客廳照片，就能免費看到圖片；想要用 AI 製作的 8 秒影片時才需要付費。',
+        go: '免費預覽',
+      },
+      proof: {
+        bubble: '想證明聖誕老公公來過你家？給孩子看我在你家客廳的照片吧！',
+        body: '上傳一張沒有人入鏡的客廳照，就能免費看到有聖誕老公公的圖片。只有 AI 生成的影片需要付費。',
+        go: '免費看預覽圖',
+      },
+      camera: {
+        bubble: '想像一下，半夜客廳的監視器拍到我踮著腳尖送禮物！',
+        body: '上傳客廳照片，記得別讓任何人入鏡。圖片免費，只有 AI 製作的 8 秒影片要付費。',
+        go: '免費預覽圖片',
+      },
+      faces: {
+        bubble: '想像全家人看到我時的表情：「咦，這不是我們家的沙發嗎？」',
+        body: '上傳一張沒有人入鏡的客廳照。圖片免費，想要 AI 生成的 8 秒影片才需要付費。',
+        go: '免費看預覽圖',
+      },
+    },
     later: '下次再說',
     close: '關閉',
     where: '你在哪裡？',

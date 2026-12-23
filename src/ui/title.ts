@@ -1319,7 +1319,7 @@ export const titleScreen = (
     const next = arrow('next')
     const castHit = pressable(h('button', { class: 'lobby-cast-hit', type: 'button', 'aria-label': m.change }), 'partner')
     navs = navs.filter((n) => n.el !== castHit)
-    // The Christmas advertisement's place: Santa in the stage's corner, leaving on his own as its days end.
+    // The Christmas advertisement's place: Santa and Delibird in the stage's corner, leaving on their own as its days end.
     stopAd?.()
     const ad = promoShows() ? promoButton(kind === 'wide', () => current === 'xmasPromo' && select('play', false)) : null
     stopAd = ad?.stop ?? null

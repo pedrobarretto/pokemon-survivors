@@ -1,17 +1,20 @@
 import { track } from '../analytics'
-import type { PromoSite } from '../data/xmasPromo'
+import type { PromoCopy, PromoSite } from '../data/xmasPromo'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { context2d } from '../engine/pixelart'
 import { formatNumber, locale, t } from '../i18n'
 import { promoWords } from '../i18n/natal/promo'
 import { drawSanta, drawSantaRoom, SANTA, SANTA_ROOM, SANTA_STILL, santaShadow } from '../render/santaArt'
+import { SLEIGH_KEEPER } from '../render/sleighStop'
+import { drawPokemon, loadedSprites, loadSpecies } from '../render/sprites'
 import { h, later } from './dom'
 import { today } from './save'
 import { hint, type Screen } from './screens'
 import { uiDpr } from './uiScale'
 import {
   mergePromoSeen,
+  nextPromoCopy,
   parsePromoSeen,
   parseTraceCountry,
   promoAutoDue,
@@ -32,9 +35,9 @@ import './xmasPromo.css'
 
 /**
  * The lobby's Christmas advertisement (switches and dates in
- * `data/xmasPromo.ts`, rules in `xmasPromoRules.ts`): a labelled ad, for
- * adults, with a Santa of its own (`render/santaArt.ts`). `promoButton` is its
- * place in the lobby, `xmasPromoScreen` its sheet, `promoAutoOpen` what opens
+ * `data/xmasPromo.ts`, rules in `xmasPromoRules.ts`), with a Santa of its own
+ * (`render/santaArt.ts`). `promoButton` is its place in the lobby, where
+ * Delibird helps him call the player over, `xmasPromoScreen` its sheet, `promoAutoOpen` what opens
  * the sheet by itself in a lobby at rest. Everything goes by the missions'
  * clock (`today()`) and leaves on its own the moment its days end.
  */
@@ -102,13 +105,36 @@ const writeSeen = (s: PromoSeen) => {
   return readStored() === text
 }
 
+const COPY_KEY = 'ps:xmasPromoCopy'
+/** The last copy this page showed, for a browser that keeps nothing. */
+let pageCopy: PromoCopy | null = null
+
+/** The copy this opening shows, the one after the last (`nextPromoCopy`). */
+const takeCopy = () => {
+  let last: string | null = pageCopy
+  try {
+    last = localStorage.getItem(COPY_KEY) ?? last
+  } catch {
+    // The page's own, then.
+  }
+  pageCopy = nextPromoCopy(last, Math.random())
+  try {
+    localStorage.setItem(COPY_KEY, pageCopy)
+  } catch {
+    // Kept on the page alone.
+  }
+  return pageCopy
+}
+
 /** Dev (`ps.xmasPromo('reset')`): as a browser that never saw it. */
 export const forgetPromo = () => {
   pageSeen = parsePromoSeen(null)
   openedHere = false
   picked = null
+  pageCopy = null
   try {
     localStorage.removeItem(SEEN_KEY)
+    localStorage.removeItem(COPY_KEY)
   } catch {
     // Nothing kept there anyway.
   }
@@ -191,15 +217,25 @@ const animated = (canvas: HTMLCanvasElement, scale: () => number, draw: (ctx: Ca
 
 /* ---------------- The lobby's button ---------------- */
 
+/** The two in the lobby (art px): Delibird on the left, Santa's middle on the right. */
+const PAIR = { w: 54, h: SANTA.h + 4, bird: 13, santa: 38 } as const
+
+/** How long each call stays up (s), and Delibird's two hops as it changes: how long each takes and how high (art px). */
+const CALL = { stay: 3.6, hop: 0.34, lift: 6 } as const
+
 /**
- * Santa standing in the lobby's snow with the ad's label beside him: a press
- * (`open`, the lobby's own) brings the sheet back any time. `gone` hears that
- * its days ended, once it took itself away.
+ * Santa and Delibird standing in the lobby's snow, calling the player over in
+ * a bubble that changes its line, Delibird hopping at each: a press (`open`,
+ * the lobby's own) brings the sheet back any time. `gone` hears that its days
+ * ended, once it took itself away.
  */
 export const promoButton = (wide: boolean, gone: () => void) => {
   const w = promoWords()
-  const canvas = h('canvas', { width: SANTA.w + 2, height: SANTA.h + 4, 'aria-hidden': 'true' })
-  const el = h('button', { class: 'xmas-ad', type: 'button', 'aria-label': `${w.tag}: ${w.bubble}` }, canvas, h('span', { class: 'xmas-ad-tag' }, w.tag))
+  void loadSpecies(SLEIGH_KEEPER.dex).catch(() => {})
+  const canvas = h('canvas', { width: PAIR.w, height: PAIR.h, 'aria-hidden': 'true' })
+  // Every line is laid out, one on top of the other, so the bubble keeps its size as they take turns.
+  const calls = w.calls.map((line, i) => h('span', { class: i === 0 ? 'on' : '' }, line))
+  const el = h('button', { class: 'xmas-ad', type: 'button', 'aria-label': `${w.calls[0]} ${w.copies.surprise.bubble}` }, h('span', { class: 'xmas-ad-call', 'aria-hidden': 'true' }, ...calls), canvas)
   askCountry()
   const stop = onPromoOver(() => {
     if (!el.isConnected) return
@@ -207,7 +243,7 @@ export const promoButton = (wide: boolean, gone: () => void) => {
     gone()
     el.remove()
   })
-  // On a short phone the stage has no room under the arrow: he stands beside it, smaller on a narrow one (`.tight`).
+  // On a short phone the stage has no room under the arrow: upright they stand beside it at their smallest (`.tight`), the shortest with no room for the bubble (`.tiny`).
   let scale = wide ? 2 : 1.5
   let looks = 0
   const fit = () => {
@@ -215,11 +251,21 @@ export const promoButton = (wide: boolean, gone: () => void) => {
     if (wide || !stage || looks++ % FPS !== 0) return
     const tight = stage.clientHeight < 200
     el.classList.toggle('tight', tight)
-    scale = tight && stage.clientWidth < 330 ? 1 : 1.5
+    el.classList.toggle('tiny', stage.clientHeight < 140)
+    scale = tight && el.closest('.lobby-narrow') ? 1 : 1.5
   }
   const tick = animated(canvas, () => (fit(), scale), (ctx, time, still) => {
-    ctx.drawImage(santaShadow(), SANTA.mid + 1 - 10, SANTA.h)
-    drawSanta(ctx, SANTA.mid + 1, SANTA.h + 2, still ? SANTA_STILL : time)
+    const turn = still ? 0 : Math.floor(time / CALL.stay)
+    calls.forEach((line, i) => line.classList.toggle('on', i === turn % calls.length))
+    const feet = SANTA.h + 2
+    ctx.drawImage(santaShadow(), PAIR.bird - 10, SANTA.h)
+    ctx.drawImage(santaShadow(), PAIR.santa - 10, SANTA.h)
+    drawSanta(ctx, PAIR.santa, feet, still ? SANTA_STILL : time)
+    const bird = loadedSprites(SLEIGH_KEEPER.dex)
+    if (!bird) return
+    const hop = (time % CALL.stay) / CALL.hop
+    const lift = still || hop >= 2 ? 0 : Math.round(Math.sin(Math.PI * (hop % 1)) * CALL.lift)
+    drawPokemon(ctx, bird, 'Idle', 0, still ? 0 : time, PAIR.bird, feet - lift)
   })
   return { el, tick, stop }
 }
@@ -323,13 +369,15 @@ const couponCard = (coupon: { code: string; percent: number; field: string }) =>
 }
 
 /**
- * The advertisement's sheet over the lobby. Ver prévia grátis is a real link
+ * The advertisement's sheet over the lobby, with the next of its copies. Its button is a real link
  * to the site for where the player is, in a new tab (when nobody can tell, the
  * player says it first); the sheet stays, for the coupon. The ×, Agora não,
  * Esc, Backspace and the backdrop close it, and so does the end of its days.
  */
 export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOrigin, close: () => void): Screen => {
   const w = promoWords()
+  const copyId = takeCopy()
+  const said = w.copies[copyId]
   const born = performance.now()
   askCountry()
 
@@ -339,14 +387,14 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
   const elsewhere = h('button', { class: 'btn', type: 'button' }, w.elsewhere)
   const where = h('section', { class: 'xmas-promo-where', role: 'group', 'aria-label': w.where }, h('b', {}, w.where), h('div', {}, inBrazil, elsewhere))
   const offer = h('div', { class: 'xmas-promo-offer' })
-  const go = h('a', { class: 'btn confirm xmas-promo-go', target: '_blank', rel: 'noopener noreferrer' }, w.go, h('span', { class: 'sr-only' }, ` (${w.newTab})`))
+  const go = h('a', { class: 'btn confirm xmas-promo-go', target: '_blank', rel: 'noopener noreferrer' }, said.go, h('span', { class: 'sr-only' }, ` (${w.newTab})`))
   const site = h('small', { class: 'xmas-promo-site' })
   const no = h('button', { class: 'btn', type: 'button' }, w.later)
-  const body = h('div', { class: 'xmas-promo-body' }, h('div', { class: 'xmas-promo-scene' }, canvas, h('p', { class: 'xmas-promo-bubble' }, w.bubble)), h('p', { class: 'xmas-promo-text' }, w.body), where, offer)
+  const body = h('div', { class: 'xmas-promo-body' }, h('div', { class: 'xmas-promo-scene' }, canvas, h('p', { class: 'xmas-promo-bubble' }, said.bubble)), h('p', { class: 'xmas-promo-text' }, said.body), where, offer)
   const box = h(
     'div',
-    { class: 'dialog box pop xmas-promo', role: 'dialog', 'aria-modal': 'true', 'aria-label': w.label },
-    h('header', { class: 'xmas-promo-head' }, h('span', { class: 'xmas-promo-label' }, w.label), x),
+    { class: 'dialog box pop xmas-promo', role: 'dialog', 'aria-modal': 'true', 'aria-label': said.bubble },
+    x,
     body,
     site,
     h('div', { class: 'buttons xmas-promo-buttons' }, go, no),
@@ -391,8 +439,7 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
     where.hidden = picked === null && country !== null
     inBrazil.setAttribute('aria-pressed', String(picked === 'br'))
     elsewhere.setAttribute('aria-pressed', String(picked === 'intl'))
-    const place = picked ? (picked === 'br' ? 'BR' : null) : country
-    const coupon = place ? promoCoupon(place) : null
+    const coupon = to && promoCoupon(to)
     const card = coupon && couponCard(coupon)
     copy = card?.copy ?? null
     offer.replaceChildren(...(card ? [card.el] : []))
@@ -417,7 +464,7 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
   elsewhere.addEventListener('click', pick('intl'))
 
   type How = 'x' | 'later' | 'key' | 'backdrop' | 'expired' | 'other'
-  const say = (action: 'shown' | 'closed' | 'cta', how?: How) => track('xmas_promo', { action, origin, destination: destination() ?? 'unknown', ...(how ? { how } : {}) })
+  const say = (action: 'shown' | 'closed' | 'cta', how?: How) => track('xmas_promo', { action, origin, copy: copyId, destination: destination() ?? 'unknown', ...(how ? { how } : {}) })
 
   /* The link: a press right as the sheet came up, or after its last day, goes nowhere. */
   const follow = (e: MouseEvent) => {
