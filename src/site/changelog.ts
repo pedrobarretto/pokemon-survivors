@@ -24,6 +24,66 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-23',
+    title: {
+      pt: 'Anúncio de Natal no lobby',
+      en: 'A Christmas ad in the lobby',
+      es: 'Un anuncio de Navidad en el lobby',
+      fr: 'Une publicité de Noël dans le lobby',
+      zh: '大廳裡的聖誕廣告',
+    },
+    highlights: [
+      {
+        pt: 'Até o fim de 25/12 (horário de Brasília), o Papai Noel e o Delibird ficam no lobby com um anúncio de um site de fora do jogo, que cria uma imagem do Papai Noel na sua sala.',
+        en: 'Until the end of December 25 (Brasília time), Santa and Delibird stand in the lobby with an ad for a site outside the game, which makes a picture of Santa in your living room.',
+        es: 'Hasta el final del 25/12 (hora de Brasilia), Papá Noel y Delibird están en el lobby con un anuncio de un sitio externo al juego, que crea una imagen de Papá Noel en tu sala.',
+        fr: 'Jusqu’à la fin du 25/12 (heure de Brasília), le Père Noël et Delibird sont dans le lobby avec une publicité pour un site extérieur au jeu, qui crée une image du Père Noël dans ton salon.',
+        zh: '到 12 月 25 日結束前（巴西利亞時間），聖誕老人和 Delibird 會在大廳帶來一則廣告，介紹一個遊戲以外的網站：它能製作聖誕老人出現在你家客廳的圖片。',
+      },
+      {
+        pt: 'Nesse site, a imagem é grátis. O vídeo, feito com IA, é pago.',
+        en: 'On that site, the picture is free. The video, made with AI, is paid.',
+        es: 'En ese sitio, la imagen es gratis. El video, hecho con IA, es de pago.',
+        fr: 'Sur ce site, l’image est gratuite. La vidéo, faite avec l’IA, est payante.',
+        zh: '在那個網站上，圖片免費；用 AI 製作的影片需要付費。',
+      },
+      {
+        pt: 'O anúncio não muda nada nas partidas nem no evento de Natal, e não dá nada no jogo.',
+        en: 'The ad changes nothing in your runs or in the Christmas event, and gives nothing in the game.',
+        es: 'El anuncio no cambia nada en las partidas ni en el evento de Navidad, y no da nada en el juego.',
+        fr: 'La publicité ne change rien aux parties ni à l’événement de Noël, et ne donne rien dans le jeu.',
+        zh: '這則廣告不會影響對局或聖誕活動，也不會給你任何遊戲內的東西。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Papai Noel e Delibird no lobby',
+          en: 'Santa and Delibird in the lobby',
+          es: 'Papá Noel y Delibird en el lobby',
+          fr: 'Le Père Noël et Delibird dans le lobby',
+          zh: '大廳裡的聖誕老人和 Delibird',
+        },
+        notes: [
+          {
+            pt: 'Toque nos dois para abrir o anúncio. O site é de fora do jogo: a imagem do Papai Noel na sua sala é grátis, e o vídeo, feito com IA, é pago.',
+            en: 'Tap the two of them to open the ad. The site is outside the game: the picture of Santa in your living room is free, and the video, made with AI, is paid.',
+            es: 'Toca a los dos para abrir el anuncio. El sitio es externo al juego: la imagen de Papá Noel en tu sala es gratis, y el video, hecho con IA, es de pago.',
+            fr: 'Touche-les pour ouvrir la publicité. Le site est extérieur au jeu : l’image du Père Noël dans ton salon est gratuite, et la vidéo, faite avec l’IA, est payante.',
+            zh: '點一下他們就會打開廣告。那個網站不屬於遊戲：聖誕老人在你家客廳的圖片免費，用 AI 製作的影片需要付費。',
+          },
+          {
+            pt: 'O anúncio aparece só no lobby, nunca durante uma partida, e fecha com um toque. Sozinho, ele abre no máximo duas vezes por dia.',
+            en: 'The ad only shows in the lobby, never during a run, and closes with one tap. It opens by itself at most twice a day.',
+            es: 'El anuncio solo aparece en el lobby, nunca durante una partida, y se cierra con un toque. Por sí solo, se abre como máximo dos veces al día.',
+            fr: 'La publicité n’apparaît que dans le lobby, jamais pendant une partie, et se ferme d’un seul geste. Elle s’ouvre d’elle-même deux fois par jour au maximum.',
+            zh: '廣告只會在大廳出現，對局中絕不會出現，點一下就能關閉。它每天最多自動打開兩次。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-22',
     title: { pt: 'Festa de Natal', en: 'Christmas Party', es: 'Fiesta de Navidad', fr: 'Fête de Noël', zh: '聖誕派對' },
     highlights: [
