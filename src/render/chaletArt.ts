@@ -2,7 +2,7 @@ import { assetUrl } from '../assets'
 import { CHALET_BOX_IDS, GOLDEN_BOX, type ChaletBoxId } from '../data/chaletGifts'
 import { CHALET_FLOOR as F, type ChaletEggId } from '../data/chaletRoom'
 import type { Point } from '../data/realmMap'
-import { context2d, createCanvas, drawable, readPixels } from '../engine/pixelart'
+import { canvasCache, context2d, createCanvas, drawable, lazy, readPixels } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 import { hearthIn } from './chaletHearth'
 import type { Piece } from './plaza'
@@ -88,10 +88,8 @@ const PANE = { y: 30, w: 34, h: 28 }
 const BULB_COLORS = ['#ff5a5a', '#ffd84a', '#5ae07a', '#5ab4ff', '#ff8ad0']
 const BULBS = Array.from({ length: 24 }, (_, i) => ({ x: 14 + i * 16.2, y: 11 + Math.round(Math.sin((i / 23) * Math.PI * 6) * 2 + 2), color: BULB_COLORS[i % BULB_COLORS.length]! }))
 
-let ground: HTMLCanvasElement | null = null
-
 /** The room's shell, painted once: the log wall and its windows' frames, the beam, the plank floor, the big rug, the doormat and the fire's light on the boards. */
-const paintGround = () => {
+const groundOf = lazy(() => {
   const { w, h, wall } = F
   const canvas = createCanvas(w, h)
   const ctx = context2d(canvas)
@@ -196,7 +194,7 @@ const paintGround = () => {
   }
   ctx.putImageData(image, 0, 0)
   return canvas
-}
+})
 
 /* ---------------- The fire ---------------- */
 
@@ -261,8 +259,7 @@ const shade = (ctx: Ctx, x: number, y: number, rx: number, ry = Math.max(2, Math
 /** Under everyone: the painted room, the snow outside its windows, the lights along the beam, the fire's flicker on the boards, the small rug before the hearth and every piece's shadow. */
 export const drawChaletGround = (ctx: Ctx, camX: number, camY: number, time: number, view: ChaletView) => {
   load()
-  ground ??= paintGround()
-  ctx.drawImage(ground, -Math.round(camX), -Math.round(camY))
+  ctx.drawImage(groundOf(), -Math.round(camX), -Math.round(camY))
   // Snow outside, behind the cross bars.
   ctx.fillStyle = '#eef4ff'
   for (const mid of F.windows) {
@@ -369,7 +366,7 @@ export const chaletOpenedFx = (box: ChaletBoxId, time: number) => void fx.opened
 /* ---------------- Pieces ---------------- */
 
 /** The cookies' picture with some eaten: the plate's cookie pixels gone left to right as the event goes (`eaten`, 0 to 1), a few crumbs left. Cached per step. */
-const plates = new Map<number, HTMLCanvasElement>()
+const plates = canvasCache<number, HTMLCanvasElement>()
 
 const cookiesArt = (eaten: number) => {
   const img = art('cookies')
@@ -567,12 +564,9 @@ const TREE_LIGHTS = Array.from({ length: 16 }, (_, i) => {
   return { dx: (hash2(i, 2, 51) - 0.5) * 2 * spread, up, color: BULB_COLORS[i % BULB_COLORS.length]!, phase: hash2(i, 3, 51) * 6 }
 })
 
-let dusk: HTMLCanvasElement | null = null
-
 /** The room's warm dusk: darker toward the corners, so the fire and the lights carry the room. Painted once. */
-const duskOf = () => {
-  if (dusk) return dusk
-  dusk = createCanvas(F.w, F.h)
+const duskOf = lazy(() => {
+  const dusk = createCanvas(F.w, F.h)
   const ctx = context2d(dusk)
   const g = ctx.createRadialGradient(F.w / 2, F.h * 0.45, 60, F.w / 2, F.h * 0.45, 260)
   g.addColorStop(0, 'rgba(40,16,30,0)')
@@ -580,7 +574,7 @@ const duskOf = () => {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, F.w, F.h)
   return dusk
-}
+})
 
 /** Over everyone: the room's dusk, the tree's twinkling lights and its star, and the golden present's glints while it waits. */
 export const drawChaletOverhead = (ctx: Ctx, camX: number, camY: number, time: number, view: ChaletView) => {

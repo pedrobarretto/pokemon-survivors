@@ -4,6 +4,7 @@ import type { Difficulty } from '../../src/game/difficulty'
 import type { RunOutcome } from '../../src/game/ranking'
 import { groupReports, REPORT, type Moderation, type OpenReport, type ReportDraft, type ReportGroup, type ReportReason } from '../../src/game/reports'
 import type { Sql } from './db'
+import { lockedTx } from './lockWait'
 
 /** Open reports the Denúncias tab reads at most (before grouping). */
 const OPEN_LIST = 500
@@ -128,7 +129,8 @@ export const moderationStore = (sql: Sql) => ({
    * server/README "Resetting a save" does by hand. Null for an unknown player or run.
    */
   act: (adminId: string, m: Moderation): Promise<{ resolved: number } | null> =>
-    sql.begin(async (tx) => {
+    // It writes runs and players' rows: its lock waits end like a run's write (`lockedTx`), answered as a temporary refusal.
+    lockedTx(sql, 'moderation', async (tx) => {
       await tx`insert into users (id) values (${adminId}) on conflict (id) do nothing`
       switch (m.action) {
         case 'remove': {

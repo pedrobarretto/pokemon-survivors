@@ -2,7 +2,8 @@ import { chance, type Rng } from '../engine/rng'
 import { NO_ROAMERS, NO_RUSH, NO_SHINY_ROAMERS, parseRoamers, parseRushBest, parseShinyRoamers, type Roamers, type RushBest, type ShinyRoamers } from './questSave'
 import { ACHIEVEMENTS, MEDAL_EGG, MEDAL_REWARD, type AchievementId, type GiftTitleId, type TitleId } from '../data/achievements'
 import { parseAttempt, type Attempt } from './attempt'
-import { NO_ACHIEVEMENTS, parseAchievements, parseGiftTitles, parseTitle, recordAchievements, recordHatchAchievements, type AchievementsSave } from './achievements'
+import { milestoneTitles } from './dexMilestones'
+import { NO_ACHIEVEMENTS, mergeGiftTitles, parseAchievements, parseGiftTitles, parseTitle, recordAchievements, recordHatchAchievements, type AchievementsSave } from './achievements'
 import { addClear, mergeClears, parseClears, pastClears, type Clears } from './clears'
 import { EMPTY_DEX, parseDex, type Pokedex } from './dex'
 import { DEFAULT_DIFFICULTY, parseDifficulty, type Difficulty } from './difficulty'
@@ -332,7 +333,8 @@ export const parseSaveData = (json: unknown): Save => {
   if (!data) return EMPTY_SAVE
   const ranks = isRecord(data.ranks) ? data.ranks : {}
   const achievements = parseAchievements(data.achievements)
-  const titles = parseGiftTitles(data.titles)
+  const gifts = parseClaimedGifts(data.gifts)
+  const titles = mergeGiftTitles(parseGiftTitles(data.titles), milestoneTitles(gifts))
   const dex = parseDex(data.dex)
   const legends = parseCaptures(data.legends)
   const incubator = parseIncubator(data.incubator)
@@ -360,7 +362,7 @@ export const parseSaveData = (json: unknown): Save => {
     style: parseStyle(data.style),
     spent: wholeNumber(data.spent),
     titles,
-    gifts: parseClaimedGifts(data.gifts),
+    gifts,
     ribbons: parseRibbons(data.ribbons),
     shinyPicks: parseShinyPicks(data.shinyPicks),
     companion: parseCompanion(data.companion),

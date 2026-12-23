@@ -41,7 +41,8 @@ export const context2d = (canvas: HTMLCanvasElement) => {
 /**
  * A canvas' pixels, or null when the browser won't read them back: WebKit throws `InvalidStateError`
  * from `getImageData` on a canvas it gave no pixels to (past iOS' canvas memory budget, or after
- * its GPU process let them go). Callers go on without the readback instead of failing every frame.
+ * its GPU process let them go), and Chrome `SecurityError` on one it counts as tainted. Callers go
+ * on without the readback instead of failing every frame.
  */
 export const readPixels = (ctx: Pick<CanvasRenderingContext2D, 'getImageData'>, x: number, y: number, w: number, h: number) => {
   try {
@@ -106,6 +107,10 @@ const ART_RETRY_MS = [3_000, 15_000, 60_000] as const
  * Asset pictures (`assetUrl`) loaded by key, once each, that a cache copies to canvases as they land (`copy`). One that
  * fails to load, or that the browser calls broken even after it loaded, is fetched again a few times
  * (`?retry=n`, past the HTTP cache, which may hold the bad copy); the caller's stand-in shows meanwhile.
+ * Asked for with CORS (`/assets/` answers `Access-Control-Allow-Origin: *`; a same-origin picture
+ * loads the same, from the HTTP cache too): Chrome on Android tablets refused to read back canvases
+ * drawn from these pictures (`SecurityError`, "tainted by cross-origin data") on the site's own
+ * origin, for reasons not known, and a picture fetched with CORS is readable wherever it comes from.
  */
 export const artImages = <K>(src: (key: K) => string) => {
   const images = new Map<K, HTMLImageElement>()
@@ -118,6 +123,7 @@ export const artImages = <K>(src: (key: K) => string) => {
     if (failed && (failed.tries > ART_RETRY_MS.length || performance.now() - failed.at < ART_RETRY_MS[failed.tries - 1]!)) return null
     const url = src(key)
     const img = new Image()
+    img.crossOrigin = 'anonymous'
     img.src = failed ? `${url}${url.includes('?') ? '&' : '?'}retry=${failed.tries}` : url
     images.set(key, img)
     return img
@@ -435,30 +441,90 @@ export const heldCanvasesBy = () =>
     .filter((h) => h.canvases > 0)
     .sort((a, b) => b.bytes - a.bytes)
 
-/** A Map holding drawn canvases, emptied on a GPU reset (and, the lobby's, as a run starts; a fight's, as it ends). */
-export const canvasCache = <K, V>(scope: ArtScope = 'shared') => {
-  const cache = new Map<K, V>()
-  onCanvasReset(
-    () => cache.clear(),
-    () => cache,
-    scope,
-  )
-  return cache
-}
-
 /** Sweeps so far (`sweepArt`): the clock `lazy` art is stamped with when asked for. */
 let artSweeps = 0
 const idleArt: Array<(before: number) => void> = []
 /** Frames drawn so far (`tickArt`): when `lazy` art was last asked for, finer than the sweeps. */
 let artFrames = 0
 
-/** Counts a frame drawn, for the canvas budget to tell the art on screen (asked for every frame) from the rest. The shell calls it once a frame. */
+/** Counts a frame drawn, for the canvas budget to tell the art on screen (asked for every frame) from the rest. The shell calls it as it draws one: a paused run's held frame asks for nothing, and still shows its art. */
 export const tickArt = () => {
   artFrames++
 }
 
-/** The `lazy` art the canvas budget may let go of early (`holdCanvasBudget`), all of it but the `spared`: each drops if last asked for before sweep `sweep` or frame `frame`. */
+/** The `lazy` art and the caches' entries the canvas budget may let go of early (`holdCanvasBudget`), all but the `spared`: each drops if last asked for before sweep `sweep` or frame `frame`. */
 const budgetedArt: Array<(sweep: number, frame: number) => void> = []
+
+/**
+ * When a cache's own entries may go (`canvasCache`), besides all of them at once on a GPU reset or at its scope's end:
+ * - `idle`: each one on its own, as `lazy` art does: nobody asked for it lately (`sweepArt`), or the canvas budget needs the room (`holdCanvasBudget`);
+ * - `spared`: only once nobody asked for it lately, never early for the budget: what a player paid for, art slow to make again, a cache that keeps to a size of its own;
+ * - `owned`: never: its owner drops them (the terrain's, which point into pages kept with their biome, `keepPacked`).
+ */
+export type ArtHold = 'idle' | 'spared' | 'owned'
+
+/**
+ * A Map holding drawn canvases, emptied on a GPU reset (and, the lobby's, as a run starts; a fight's, as it ends).
+ * Its entries are let go of one by one once nobody asks for them (`hold`): a Map that only ever grew held every
+ * place a session went through (the Poké Realm's rooms, its mini games, the Arena) all through the runs after it.
+ * So ask for an entry (`get`) each time it's drawn instead of keeping what it gave, and expect to build it again.
+ */
+export const canvasCache = <K, V>(scope: ArtScope = 'shared', hold: ArtHold = 'idle') => {
+  const cache = new Map<K, V>()
+  onCanvasReset(
+    () => cache.clear(),
+    () => cache,
+    scope,
+  )
+  if (hold === 'owned') return cache
+  /** When each entry was last asked for: the sweep and the frame. */
+  const asked = new Map<K, { sweep: number; frame: number }>()
+  const stamp = (key: K) => {
+    const at = asked.get(key)
+    if (!at) return void asked.set(key, { sweep: artSweeps, frame: artFrames })
+    at.sweep = artSweeps
+    at.frame = artFrames
+  }
+  // The Map's own methods, stamping on the way: whoever holds the cache uses it as any Map.
+  const read = cache.get.bind(cache)
+  const holds = cache.has.bind(cache)
+  const write = cache.set.bind(cache)
+  const drop = cache.delete.bind(cache)
+  const empty = cache.clear.bind(cache)
+  cache.get = (key) => {
+    const value = read(key)
+    if (value !== undefined) stamp(key)
+    return value
+  }
+  cache.has = (key) => {
+    if (!holds(key)) return false
+    stamp(key)
+    return true
+  }
+  cache.set = (key, value) => {
+    stamp(key)
+    return write(key, value)
+  }
+  cache.delete = (key) => {
+    asked.delete(key)
+    return drop(key)
+  }
+  cache.clear = () => {
+    asked.clear()
+    empty()
+  }
+  // Only forgotten, never sized to 0×0: a frame may be drawing from it still, and the collector frees it after.
+  idleArt.push((before) => {
+    for (const [key, at] of asked) if (at.sweep < before) cache.delete(key)
+  })
+  if (hold === 'idle')
+    budgetedArt.push((sweep, frame) => {
+      // Never what the last half second drew, whichever way it's asked: a room's ground or a tile costs far more to make again than a move's sprite.
+      const unseen = artFrames - UNSEEN_FRAMES
+      for (const [key, at] of asked) if (at.frame < unseen && (at.sweep < sweep || at.frame < frame)) cache.delete(key)
+    })
+  return cache
+}
 
 /**
  * Builds a value holding canvases on first use, and again after a GPU reset, once `sweepArt` let it go or (the lobby's) as a run starts (a fight's, as it ends).
@@ -489,8 +555,8 @@ export const lazy = <T>(build: () => T, scope: ArtScope = 'shared', spared = fal
 }
 
 /**
- * Lets go of the `lazy` art not asked for in the last `idle` sweeps: the moves of runs gone by,
- * the lobby's art during a run. A session would otherwise keep every sprite it ever drew, a
+ * Lets go of the `lazy` art and the caches' entries (`canvasCache`) not asked for in the last `idle` sweeps: the
+ * moves of runs gone by, the lobby's art during a run, the Poké Realm's rooms. A session would otherwise keep every sprite it ever drew, a
  * canvas each. Whatever asks again builds it again; the collector frees the old one meanwhile.
  */
 export const sweepArt = (idle: number) => {

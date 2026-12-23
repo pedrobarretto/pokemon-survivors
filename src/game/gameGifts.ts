@@ -7,6 +7,7 @@ import { festivalGiftsVouched, isFestivalGift, type FestivalTotals } from './fes
 import type { Gift, GiftContent } from './gifts'
 import { hiddenGiftList, hiddenGifts, isHiddenGift } from './hiddenGifts'
 import { dexGiftContents, dexGifts, isDexGift } from './dexRegions'
+import { milestoneGiftContents, milestoneGifts } from './dexMilestones'
 import { HALLOWEEN_REWARDS, halloweenGiftId, halloweenGifts, HUNT_REWARDS, huntDone, huntGiftId, PUMPKABOO_GIFT } from './halloween'
 import { shopGiftList, shopGifts } from './loyalty'
 import type { Save } from './meta'
@@ -21,14 +22,14 @@ import { isLateGift, LATE_GIFT, lateGifts } from './christmasLate'
  * Gifts the game makes itself, for guests too, worked out from the save so
  * they never touch the API: the Noite das Bruxas candy jar's and Caça aos
  * Fantasmas' rewards, and the Kecleon Shop's loyalty card and Department
- * Store rewards, the hidden zones' finds (`game/hiddenGifts.ts`), Temporada 1's families found outside an egg (`game/seasonOneUnlocks.ts`), Poipole for the Ultra Beasts (`game/ultraGifts.ts`), the regional Pokédexes' titles and frame (`game/dexRegions.ts`), the legend paths' legends (`game/legendPaths.ts`) and Natal 2026's Caça da Nevasca (`game/blizzardHunt.ts`), Saco do Delibird (`game/christmasSack.ts`) and apology egg (`game/christmasLate.ts`). Their ids are the game's own (`isGameGift`), never claimed
+ * Store rewards, the hidden zones' finds (`game/hiddenGifts.ts`), Temporada 1's families found outside an egg (`game/seasonOneUnlocks.ts`), Poipole for the Ultra Beasts (`game/ultraGifts.ts`), the regional Pokédexes' titles and frame (`game/dexRegions.ts`), the National Dex's catch milestones (`game/dexMilestones.ts`), the legend paths' legends (`game/legendPaths.ts`) and Natal 2026's Caça da Nevasca (`game/blizzardHunt.ts`), Saco do Delibird (`game/christmasSack.ts`) and apology egg (`game/christmasLate.ts`). Their ids are the game's own (`isGameGift`), never claimed
  * in the API. A Festival da Praça's gifts are the game's too, but follow the
  * pot the API sums (`festivalGifts` in `game/festival.ts`), as Natal 2026's Meta da comunidade's follow the presents it
  * sums (`goalGifts` in `game/christmasGoal.ts`). Pure; shared with the API.
  */
 
 /** The game's gifts waiting to be opened on `day`. */
-export const gameGifts = (save: Save, day: DayKey): Gift[] => [...halloweenGifts(save, day), ...shopGifts(save), ...hiddenGifts(save), ...seasonGifts(save), ...dexGifts(save), ...ultraGifts(save), ...pathGifts(save), ...questGifts(save), ...blizzardGifts(save), ...sackGifts(save), ...lateGifts(save, day)]
+export const gameGifts = (save: Save, day: DayKey): Gift[] => [...halloweenGifts(save, day), ...shopGifts(save), ...hiddenGifts(save), ...seasonGifts(save), ...dexGifts(save), ...milestoneGifts(save), ...ultraGifts(save), ...pathGifts(save), ...questGifts(save), ...blizzardGifts(save), ...sackGifts(save), ...lateGifts(save, day)]
 
 /** Whether a gift id is one of the game's own (not the API's to claim). */
 export const isGameGift = (id: string) => id.startsWith('halloween2026:') || id.startsWith('loyalty:') || id.startsWith('shop:') || isHiddenGift(id) || isSeasonGift(id) || isFestivalGift(id) || isDexGift(id) || isUltraGift(id) || isPathGift(id) || isQuestGift(id) || isBlizzardGift(id) || isGoalGift(id) || isSackGift(id) || isLateGift(id)
@@ -46,6 +47,7 @@ const gameGiftContents = (save: Save): ReadonlyMap<string, GiftContent> =>
     ...shopGiftList().map((g) => [g.id, g.content] as const),
     ...hiddenGiftList(save).map((g) => [g.id, g.content] as const),
     ...dexGiftContents(),
+    ...milestoneGiftContents(),
     ...ultraGiftList(save).map((g) => [g.id, g.content] as const),
     ...pathGiftList(save).map((g) => [g.id, g.content] as const),
     ...questGiftList(save).map((g) => [g.id, g.content] as const),

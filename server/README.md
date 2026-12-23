@@ -8,7 +8,7 @@ The merge rules are not here: `mergeSaves` and `applyPush` live in `src/game/syn
 
 | Route | |
 | --- | --- |
-| `GET /health` | 200 while Postgres answers, else 503 |
+| `GET /health` | 200 while Postgres answers `select 1` within 2 s on a connection of its own (never the pool's), else 503 |
 | `GET /save` | The player's `{ save, revision }`, 404 before the first push |
 | `PUT /save` | Body `{ save, base }`: the device's save and the revision it last got (`null` if it never synced). Stores the save as is when `base` is the latest revision, else merges both (also when the save lacks progress the stored one has, `behind`: fewer lifetime runs, a capture, a path's progress or any of its collection, such as a family hatched, a species caught or a gift applied; a device that lost its save, wrote an older copy over the synced one or runs a build too old to read it all keeps the account's progress). Either way the player's ranked wins add their clears (`wonClears`), and gift-only rewards (gift titles, ribbons, shiny tickets, styles never sold, the companion) stay only if the player's gifts brought them (`keepGiven`). After a [reset](#resetting-a-save), a push from a device that hasn't seen it stores nothing and gets the reset save back. Returns `{ save, revision, merged }` |
 | `GET /me` | `{ profile }`: the player's `{ handle, name }`, `null` before they pick them |
@@ -438,7 +438,8 @@ New versions roll out with no downtime:
 
 - The new container starts before the old one stops (start-first).
 - If its `HEALTHCHECK` (`/health`) doesn't pass within 30 s, Swarm rolls back to the previous version on its own. That includes a migration that breaks the boot.
-- A boot step that fails on the database (the migrations) tries again a few times before giving up (`retrying` in `src/db.ts`), so a passing pooler error doesn't crash the new container.
+- A boot step that fails on the database (the migrations) tries again a few times before giving up (`retrying` in `src/retrying.ts`), so a passing pooler error doesn't crash the new container.
+- The first boot step, in the API and the verifier, opens the pool with the database's array types looked up once (`openPool` in `src/db.ts`, a fresh pool on each try) and turns off postgres.js's own lookup on every new connection: postgres.js 3.4.9 runs it in a callback that drops its promise, so a lookup that failed (a cancel handed over by the pooler) ended the process with an unhandled rejection, at boot or whenever the pool opened a connection.
 - The old container gets SIGTERM and is killed 10 s later. Its shutdown (`src/api.ts`) fits in that window: it drops idle keep-alive connections, gives requests in flight 4 s, then ends the Postgres pool so every query already sent finishes. Without `prepare`, postgres.js sends a query with parameters in two steps, and a connection killed between them leaves its pooler backend mid-statement: 2 minutes later, that statement's timeout cancels whatever query the backend is serving then (the `statement timeout` errors of 2026-10-22 and 23).
 
 ### Migrations
@@ -446,6 +447,20 @@ New versions roll out with no downtime:
 - The files are numbered and only move forward. Never edit a migration that already ran: add the next file.
 - Every change must work with the previous version of the API, since both run side by side during a rollout. For example, add a nullable column first, and drop the old one only in a later PR.
 - All pending migrations run in one transaction, so a failure leaves nothing half applied.
+
+#### Indexes on big tables
+
+`create index` blocks every write to its table until the migrations' transaction ends, and `create index concurrently` can't run inside one. So an index on a big, busy table (`runs`) is made by hand first, on a direct or session connection (not the transaction pooler) at a quiet hour, and its migration (`create index if not exists`) then finds it there. For `051_board_index.sql`:
+
+```sql
+set statement_timeout = 0;
+create index concurrently if not exists runs_board on runs (mode, difficulty, started_at) include (user_id, survived, id, starter)
+  where finished_at is not null and verified is not false and not unlisted;
+-- Must say true. A build that failed leaves an invalid index the migration would take for a good one: drop it (`drop index concurrently runs_board`) and build again.
+select indisvalid from pg_index where indexrelid = 'runs_board'::regclass;
+```
+
+Use a session of its own for it and close it after (its `set` must not reach a pooled connection). The boards read `runs_board` alone only on pages vacuum has seen since they last changed; `explain (analyze, buffers)` shows the rest as `Heap Fetches`.
 
 ### Environment
 

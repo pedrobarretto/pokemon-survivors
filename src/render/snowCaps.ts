@@ -1,4 +1,4 @@
-import { context2d, createCanvas, type Packed } from '../engine/pixelart'
+import { context2d, createCanvas, readPixels, type Packed } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 
 /**
@@ -32,14 +32,17 @@ const lying = (slope: number) => (slope < 0.6 ? 2.2 : slope < 1.3 ? 1.5 : slope 
  * The snow lies thick where the shape is flat on top and thin down its sides
  * (a tree's crown gets a cap, not a rim), thicker on a big piece than on a
  * small one, and its lower edge is ragged (`seed` varies it between pieces).
- * Thin bits (a twig, a blade) stay bare.
+ * Thin bits (a twig, a blade) stay bare, and so does a piece whose pixels
+ * won't read back (a copy of it as it is).
  */
 export const snowCapped = (src: Packed, level: number, seed: number): HTMLCanvasElement => {
   const { w, h } = src
   const canvas = createCanvas(w, h)
   const ctx = context2d(canvas)
   ctx.drawImage(src.canvas, src.x, src.y, w, h, 0, 0, w, h)
-  const img = ctx.getImageData(0, 0, w, h)
+  // Pixels the browser won't hand back (`readPixels`: Chrome's `SecurityError`, WebKit's canvas memory): the piece stays bare.
+  const img = readPixels(ctx, 0, 0, w, h)
+  if (!img) return canvas
   const data = img.data
   const solid = (x: number, y: number) => data[(y * w + x) * 4 + 3]! > 127
   // The silhouette's top in each column (`h` for an empty one), for the slope the snow lies on.

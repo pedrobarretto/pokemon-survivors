@@ -11547,6 +11547,75 @@ button {
   color: var(--dk-ink-3, #707088);
 }
 
+/* The next catch milestone (`game/dexMilestones.ts`): its share, how far it is, its prize and the gifts waiting, a row of its own. */
+.dex-milestone {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--dk-ink-2, #404058);
+}
+
+.dex-milestone-label b {
+  color: color-mix(in srgb, #c83030 var(--dk-lift, 100%), #fff);
+}
+
+.dex-milestone.done .dex-milestone-label {
+  color: color-mix(in srgb, #2f8a4a var(--dk-lift, 100%), #fff);
+}
+
+.dex-milestone-bar {
+  position: relative;
+  flex: 1 1 130px;
+  height: 20px;
+  background: #283048;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dex-milestone-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #2f8a4a;
+}
+
+.dex-milestone-bar b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: normal;
+  font-size: 16px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.dex-milestone-prize,
+.dex-milestone-waiting {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dex-milestone img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.dex-milestone-waiting b {
+  display: none;
+}
+
+.dex-milestone-waiting {
+  color: color-mix(in srgb, #c83030 var(--dk-lift, 100%), #fff);
+}
+
 /* A species SpriteCollab's artists are still drawing: a pencil on paper, a thank-you rather than a gap. */
 .dex-cell.drawing {
   background: #e8dcc0;
@@ -11878,6 +11947,24 @@ a.btn.dex-site {
     gap: 3px;
     font-size: 16px;
   }
+  .dex-milestone {
+    font-size: 16px;
+    gap: 4px 6px;
+  }
+  .dex-milestone-bar {
+    flex-basis: 112px;
+  }
+  .dex-milestone-bar b {
+    font-size: 14px;
+  }
+  /* One line where it fits: the prize's icon for its name, a count for the gifts waiting. */
+  .dex-milestone-prize span,
+  .dex-milestone-waiting span {
+    display: none;
+  }
+  .dex-milestone-waiting b {
+    display: inline;
+  }
   .dex-body {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
@@ -11957,13 +12044,14 @@ a.btn.dex-site {
     padding: 8px 10px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(200px, 34vw, 270px);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
     grid-template-areas:
       'head head'
       'regions regions'
       'tabs detail'
       'list detail'
       'list goal'
+      'list milestone'
       'list buttons';
     gap: 6px 8px;
   }
@@ -12019,6 +12107,26 @@ a.btn.dex-site {
     flex-wrap: nowrap;
     gap: 3px;
     font-size: 14px;
+  }
+  .dex-milestone {
+    grid-area: milestone;
+    gap: 3px 8px;
+    font-size: 14px;
+  }
+  .dex-milestone-bar {
+    flex-basis: 112px;
+    height: 16px;
+  }
+  .dex-milestone-bar b {
+    font-size: 14px;
+  }
+  /* One line where it fits: the prize's icon for its name, a count for the gifts waiting. */
+  .dex-milestone-prize span,
+  .dex-milestone-waiting span {
+    display: none;
+  }
+  .dex-milestone-waiting b {
+    display: inline;
   }
   .dex-list {
     grid-area: list;
@@ -12117,8 +12225,9 @@ a.btn.dex-site {
       'tabs detail'
       'list detail'
       'list goal'
+      'list milestone'
       'list buttons';
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
   }
   .dex-head {
     display: none;

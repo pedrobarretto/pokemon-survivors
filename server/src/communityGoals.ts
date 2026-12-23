@@ -10,10 +10,11 @@ import { isRecord } from '../../src/game/parse'
 import { stallOn } from '../../src/game/stalls'
 import type { Sql } from './db'
 import { rateLimiter } from './rateLimit'
+import { sharedRead } from './sharedRead'
 
 type Q = Sql | TransactionSql
 
-/** How long a goal's sum is kept per instance: it reads every stored save (about 350 ms), and the bar needn't move faster. */
+/** How long a goal's sum is kept per instance: it reads every stored save (seconds at peak), and the bar needn't move faster. One sum runs at a time (`sharedRead`). */
 export const GOAL_CACHE_MS = 120_000
 
 /**
@@ -71,7 +72,6 @@ const BUY_LIMIT = { n: 20, ms: 60_000 } as const
  * from this answer and vouched for on every push (`presentGoalKept`).
  */
 export const presentGoalStore = (sql: Sql, now = () => new Date()) => {
-  let cached: { at: number; goal: PresentGoal } | null = null
   const buys = rateLimiter(BUY_LIMIT.n, BUY_LIMIT.ms)
 
   /** The day each stage was reached, as stored. */
@@ -102,17 +102,19 @@ export const presentGoalStore = (sql: Sql, now = () => new Date()) => {
     /**
      * `GET /present-goal`: the presents counted, the API's Brasília day and
      * the day each stage was reached. Nothing is counted before the opening
-     * day; after the grace the stored sum stands.
+     * day; after the grace the stored sum stands. Kept `GOAL_CACHE_MS`, one
+     * count at a time, the last answer served while the next is counted (`sharedRead`).
      */
-    status: async (): Promise<PresentGoal> => {
-      const at = now().getTime()
-      if (cached && at - cached.at < GOAL_CACHE_MS) return cached.goal
-      const day = brasiliaDay(now())
-      const presents = day < CHRISTMAS.from ? 0 : day > CHRISTMAS.grace ? (await presentGoalKept(sql, now())).presents : await count()
-      const goal: PresentGoal = { presents, day, reached: day < CHRISTMAS.from ? Array.from({ length: GOAL_STAGES }, () => null) : await reachedDays() }
-      cached = { at, goal }
-      return goal
-    },
+    status: sharedRead(
+      async (): Promise<PresentGoal> => {
+        const day = brasiliaDay(now())
+        const presents = day < CHRISTMAS.from ? 0 : day > CHRISTMAS.grace ? (await presentGoalKept(sql, now())).presents : await count()
+        return { presents, day, reached: day < CHRISTMAS.from ? Array.from({ length: GOAL_STAGES }, () => null) : await reachedDays() }
+      },
+      GOAL_CACHE_MS,
+      () => now().getTime(),
+      'present goal',
+    ),
 
     /** Whether `userId` may try a stall purchase now (`BUY_LIMIT`). */
     takeBuy: (userId: string) => buys.take([userId], now().getTime()),

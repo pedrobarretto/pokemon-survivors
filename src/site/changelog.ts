@@ -24,61 +24,6 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
-    date: '2026-12-28',
-    title: { pt: 'Álbum de combinações', en: 'Combo album', es: 'Álbum de combinaciones', fr: 'Album des combinaisons', zh: '合體招式圖鑑' },
-    highlights: [
-      {
-        pt: 'Álbum de combinações: cada golpe em dupla que você monta numa partida ganha uma página, com o desenho e os golpes que você uniu.',
-        en: 'Combo album: every duo move you make in a run gets a page, with its art and the moves you fused.',
-        es: 'Álbum de combinaciones: cada ataque en dúo que armas en una partida gana una página, con su dibujo y los ataques que uniste.',
-        fr: 'Album des combinaisons : chaque capacité duo réussie en partie a sa page, avec son dessin et les capacités que tu as fusionnées.',
-        zh: '合體招式圖鑑：你在對局中融合出的每個合體招式都有自己的一頁，附上圖案和你用掉的招式。',
-      },
-      {
-        pt: 'As combinações que faltam ficam escondidas: são 8 para descobrir, e o contador mostra quantas você já fez.',
-        en: 'The combos you’re missing stay hidden: there are 8 to discover, and a counter shows how many you’ve made.',
-        es: 'Las combinaciones que faltan quedan ocultas: hay 8 por descubrir, y un contador muestra cuántas ya hiciste.',
-        fr: 'Les combinaisons qui te manquent restent cachées : il y en a 8 à découvrir, et un compteur indique combien tu en as réussi.',
-        zh: '還沒做出的組合會保持隱藏：共有 8 個等你發現，計數器會顯示你已完成幾個。',
-      },
-      {
-        pt: 'O álbum abre pela Pokédex e, no celular, também pela aba Coleção. Ele começa vazio para todo mundo.',
-        en: 'The album opens from the Pokédex and, on phones, from the Collection tab too. It starts empty for everyone.',
-        es: 'El álbum se abre desde la Pokédex y, en el celular, también desde la pestaña Colección. Empieza vacío para todos.',
-        fr: 'L’album s’ouvre depuis le Pokédex et, sur mobile, aussi depuis l’onglet Collection. Il commence vide pour tout le monde.',
-        zh: '圖鑑可從寶可夢圖鑑打開，手機上也能從「收藏」分頁打開。所有人的圖鑑都從空白開始。',
-      },
-    ],
-    changes: [
-      {
-        title: { pt: 'Álbum de combinações', en: 'Combo album', es: 'Álbum de combinaciones', fr: 'Album des combinaisons', zh: '合體招式圖鑑' },
-        notes: [
-          {
-            pt: 'Um pedido de vocês: um álbum com todos os golpes em dupla que você já montou. Cada página mostra o nome, o desenho, o que o golpe faz e todos os pares de golpes que você já uniu para chegar nele.',
-            en: 'You asked for it: an album of every duo move you’ve made. Each page shows its name, its art, what the move does and every pair of moves you’ve fused to get there.',
-            es: 'Ustedes lo pidieron: un álbum con todos los ataques en dúo que ya armaste. Cada página muestra el nombre, el dibujo, lo que hace el ataque y todos los pares de ataques que uniste para llegar a él.',
-            fr: 'Vous l’avez demandé : un album de toutes les capacités duo que tu as réussies. Chaque page montre le nom, le dessin, l’effet de la capacité et toutes les paires de capacités que tu as fusionnées pour l’obtenir.',
-            zh: '應大家的要求：一本收錄你融合過的所有合體招式的圖鑑。每一頁都會顯示名稱、圖案、招式效果，以及你用過的每一組招式。',
-          },
-          {
-            pt: 'A combinação entra no álbum na hora em que os golpes se unem, em qualquer partida, sozinho ou em co-op, mesmo que você não chegue ao fim. No Dojo não conta.',
-            en: 'A combo enters the album the moment the moves fuse, in any run, solo or co-op, even if you never finish it. The Dojo doesn’t count.',
-            es: 'La combinación entra en el álbum en el momento en que los ataques se unen, en cualquier partida, en solitario o en co-op, aunque no llegues al final. El Dojo no cuenta.',
-            fr: 'Une combinaison entre dans l’album dès que les capacités fusionnent, dans n’importe quelle partie, en solo ou en coop, même si tu ne la termines pas. Le Dojo ne compte pas.',
-            zh: '招式融合的那一刻，組合就會記入圖鑑：單人或合作對局都算，就算沒打完也算。道場不計入。',
-          },
-          {
-            pt: 'O álbum começa vazio, porque o jogo não guardava as combinações das partidas antigas. Com uma conta, ele acompanha você em todos os aparelhos.',
-            en: 'The album starts empty, since the game never kept the combos of past runs. With an account, it follows you on every device.',
-            es: 'El álbum empieza vacío, porque el juego no guardaba las combinaciones de las partidas anteriores. Con una cuenta, te acompaña en todos tus dispositivos.',
-            fr: 'L’album commence vide, car le jeu ne gardait pas les combinaisons des anciennes parties. Avec un compte, il te suit sur tous tes appareils.',
-            zh: '圖鑑從空白開始，因為遊戲以前沒有記錄過去對局的組合。登入帳號後，它會在你的所有裝置上同步。',
-          },
-        ],
-      },
-    ],
-  },
-  {
     date: '2026-12-22',
     title: { pt: 'Festa de Natal', en: 'Christmas Party', es: 'Fiesta de Navidad', fr: 'Fête de Noël', zh: '聖誕派對' },
     highlights: [
@@ -182,14 +127,183 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
   },
   {
     date: '2026-12-21',
+    title: { pt: 'Servidor mais estável', en: 'A steadier server', es: 'Servidor más estable', fr: 'Un serveur plus stable', zh: '伺服器更穩定' },
+    highlights: [
+      {
+        pt: 'Quando o banco de dados fica travado, o servidor agora sofre menos: ele continua respondendo e as outras partes do jogo seguem funcionando.',
+        en: 'When the database gets stuck, the server now suffers less: it keeps answering and the rest of the game keeps working.',
+        es: 'Cuando la base de datos se traba, el servidor ahora sufre menos: sigue respondiendo y el resto del juego sigue funcionando.',
+        fr: 'Quand la base de données se bloque, le serveur en souffre moins : il continue de répondre et le reste du jeu fonctionne toujours.',
+        zh: '資料庫卡住時，伺服器受到的影響變小了：它會繼續回應，遊戲的其他部分也照常運作。',
+      },
+      {
+        pt: 'Se o envio de uma partida não passar na hora, o jogo tenta de novo sozinho, esperando um pouco mais a cada vez, e nada da partida se perde.',
+        en: 'If a run’s upload doesn’t get through right away, the game tries again on its own, waiting a little longer each time, and nothing of the run is lost.',
+        es: 'Si el envío de una partida no pasa en el momento, el juego lo intenta de nuevo solo, esperando un poco más cada vez, y no se pierde nada de la partida.',
+        fr: 'Si l’envoi d’une partie ne passe pas tout de suite, le jeu réessaie tout seul, en attendant un peu plus à chaque fois, et rien de la partie n’est perdu.',
+        zh: '如果對局上傳沒有馬上成功，遊戲會自己再試，每次等得久一點，對局內容不會遺失。',
+      },
+      {
+        pt: 'O servidor agora anota o que está travando o banco quando isso acontece, para encontrarmos a causa.',
+        en: 'The server now notes what is holding up the database when it happens, so we can find the cause.',
+        es: 'El servidor ahora anota qué está trabando la base de datos cuando pasa, para que encontremos la causa.',
+        fr: 'Le serveur note désormais ce qui bloque la base de données quand cela arrive, pour que nous trouvions la cause.',
+        zh: '現在伺服器會在資料庫卡住時記下是什麼卡住了它，方便我們找出原因。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Envio das partidas', en: 'Run uploads', es: 'Envío de partidas', fr: 'Envoi des parties', zh: '對局上傳' },
+        notes: [
+          {
+            pt: 'Correção que reduz o efeito de travas no banco de dados: uma partida esperando o banco não segura mais o servidor inteiro. Isso diminui as quedas, mas não deve acabar com todas.',
+            en: 'A fix that softens the effect of locks in the database: a run waiting on the database no longer holds up the whole server. This should mean fewer outages, though not none.',
+            es: 'Corrección que reduce el efecto de los bloqueos en la base de datos: una partida que espera a la base de datos ya no retiene todo el servidor. Esto reduce las caídas, aunque no debería acabar con todas.',
+            fr: 'Une correction qui atténue l’effet des verrous dans la base de données : une partie qui attend la base ne bloque plus tout le serveur. Il devrait y avoir moins de coupures, mais pas zéro.',
+            zh: '這項修正減輕了資料庫鎖定的影響：等待資料庫的對局不會再拖住整個伺服器。停擺應該會變少，但不一定完全消失。',
+          },
+          {
+            pt: 'Quando o servidor pede para esperar, o jogo guarda cada trecho da partida e manda de novo depois, na ordem, sem repetir nem perder nenhum.',
+            en: 'When the server asks it to wait, the game keeps each piece of the run and sends it again later, in order, with none repeated or lost.',
+            es: 'Cuando el servidor pide esperar, el juego guarda cada trozo de la partida y lo envía de nuevo después, en orden, sin repetir ni perder ninguno.',
+            fr: 'Quand le serveur demande d’attendre, le jeu garde chaque morceau de la partie et le renvoie plus tard, dans l’ordre, sans en répéter ni en perdre aucun.',
+            zh: '伺服器要求稍等時，遊戲會保留對局的每一段，之後按順序重新送出，不會重複也不會遺失。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-20',
+    title: { pt: 'Correções', en: 'Fixes', es: 'Correcciones', fr: 'Corrections', zh: '修正' },
+    highlights: [
+      {
+        pt: 'Em alguns tablets Android, as partidas de Natal podiam parar de mostrar o Pokémon e o cenário, deixando só a neve. Corrigido.',
+        en: 'On some Android tablets, Christmas runs could stop showing your Pokémon and the scenery, leaving only the snow. Fixed.',
+        es: 'En algunas tablets Android, las partidas de Navidad podían dejar de mostrar al Pokémon y el escenario, dejando solo la nieve. Corregido.',
+        fr: 'Sur certaines tablettes Android, les parties de Noël pouvaient cesser d’afficher le Pokémon et le décor, ne laissant que la neige. Corrigé.',
+        zh: '在部分 Android 平板上，聖誕對局可能不再顯示寶可夢和場景，只剩下雪。已修正。',
+      },
+      {
+        pt: 'No iPhone, no iPad e no Mac, o mesmo podia acontecer com o aparelho sem memória, e também com os tiros inimigos: agora a árvore ou a pedra aparece sem neve, o tiro sem a borda vermelha, e a partida segue.',
+        en: 'On iPhone, iPad and Mac, the same could happen with the device short of memory, and with enemy shots too: now the tree or rock shows without snow, the shot without its red rim, and the run goes on.',
+        es: 'En iPhone, iPad y Mac, lo mismo podía pasar con el dispositivo sin memoria, y también con los disparos enemigos: ahora el árbol o la roca aparece sin nieve, el disparo sin su borde rojo, y la partida sigue.',
+        fr: 'Sur iPhone, iPad et Mac, la même chose pouvait arriver quand l’appareil manquait de mémoire, et aussi avec les tirs ennemis : l’arbre ou le rocher s’affiche maintenant sans neige, le tir sans son contour rouge, et la partie continue.',
+        zh: '在 iPhone、iPad 和 Mac 上，裝置記憶體不足時也可能發生同樣的情況，敵人的射擊也是：現在樹或岩石會以沒有積雪的樣子出現，射擊不帶紅色外框，對局照常進行。',
+      },
+      {
+        pt: 'Corrigido um erro raro do servidor que, enquanto ele estava instável, podia impedir a Boutique de mostrar suas gemas e deixar seu visual de fora de uma sala co-op ou de uma partida da Arena.',
+        en: 'Fixed a rare server error that, while the server was unstable, could keep the Boutique from showing your gems and leave your look out of a co-op room or an Arena match.',
+        es: 'Corregido un error raro del servidor que, mientras estaba inestable, podía impedir que la Boutique mostrara tus gemas y dejar tu apariencia fuera de una sala co-op o de una partida de la Arena.',
+        fr: 'Correction d’une erreur rare du serveur qui, pendant qu’il était instable, pouvait empêcher la Boutique d’afficher tes gemmes et laisser ton look de côté dans un salon coop ou une partie de l’Arène.',
+        zh: '修正一個罕見的伺服器錯誤：伺服器不穩定時，精品店可能無法顯示你的寶石，你的外觀也可能沒有出現在合作房間或競技場對戰中。',
+      },
+      {
+        pt: 'O mesmo erro podia fazer uma partida ou uma luta da Arena terminar sem creditar as gemas que ela rendia.',
+        en: 'The same error could end a run or an Arena match without crediting the gems it earned.',
+        es: 'El mismo error podía hacer que una partida o un combate de la Arena terminara sin acreditar las gemas que daba.',
+        fr: 'La même erreur pouvait terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
+        zh: '同一個錯誤也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
+      },
+      {
+        pt: 'Corrigida uma causa de quedas do servidor. Cada queda deixava fora do ar por alguns segundos o Poké Realm, o envio das partidas e o salvamento na nuvem.',
+        en: 'Fixed one cause of server outages. Each time, the Poké Realm, run reports and cloud saves were out for a few seconds.',
+        es: 'Corregida una causa de caídas del servidor. Cada caída dejaba sin servicio por unos segundos el Poké Realm, el envío de partidas y el guardado en la nube.',
+        fr: 'Correction d’une cause de chutes du serveur. Chaque chute coupait quelques secondes le Poké Realm, l’envoi des parties et la sauvegarde en ligne.',
+        zh: '修正一個造成伺服器停擺的原因。以前每次停擺，Poké Realm、對局上傳和雲端存檔都會中斷幾秒。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Partidas de Natal', en: 'Christmas runs', es: 'Partidas de Navidad', fr: 'Parties de Noël', zh: '聖誕對局' },
+        notes: [
+          {
+            pt: 'Em alguns tablets e iPhones, as partidas de Natal podiam parar de mostrar o Pokémon e o cenário, deixando só a neve na tela. Agora tudo aparece; se a neve não puder cobrir uma árvore ou pedra, ela aparece sem neve.',
+            en: 'On some tablets and iPhones, Christmas runs could stop showing your Pokémon and the scenery, leaving only the snow on screen. Everything shows now; if the snow can’t settle on a tree or rock, it shows bare.',
+            es: 'En algunas tablets y iPhones, las partidas de Navidad podían dejar de mostrar al Pokémon y el escenario, dejando solo la nieve en pantalla. Ahora todo aparece; si la nieve no puede cubrir un árbol o una roca, aparece sin nieve.',
+            fr: 'Sur certaines tablettes et certains iPhone, les parties de Noël pouvaient cesser d’afficher le Pokémon et le décor, ne laissant que la neige à l’écran. Tout s’affiche désormais ; si la neige ne peut pas se poser sur un arbre ou un rocher, il s’affiche sans neige.',
+            zh: '在部分平板和 iPhone 上，聖誕對局可能會不再顯示寶可夢和場景，畫面只剩下雪。現在一切都會正常顯示；如果雪無法落在某棵樹或某塊岩石上，它就會以沒有積雪的樣子出現。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Gemas e visual', en: 'Gems and looks', es: 'Gemas y apariencia', fr: 'Gemmes et looks', zh: '寶石與外觀' },
+        notes: [
+          {
+            pt: 'Corrigido um erro raro do servidor que, enquanto ele estava instável, podia impedir a Boutique de mostrar suas gemas.',
+            en: 'Fixed a rare server error that, while the server was unstable, could keep the Boutique from showing your gems.',
+            es: 'Corregido un error raro del servidor que, mientras estaba inestable, podía impedir que la Boutique mostrara tus gemas.',
+            fr: 'Correction d’une erreur rare du serveur qui, pendant qu’il était instable, pouvait empêcher la Boutique d’afficher tes gemmes.',
+            zh: '修正一個罕見的伺服器錯誤：伺服器不穩定時，精品店可能無法顯示你的寶石。',
+          },
+          {
+            pt: 'O mesmo erro podia deixar seu visual de fora de uma sala co-op ou de uma partida da Arena.',
+            en: 'The same error could leave your look out of a co-op room or an Arena match.',
+            es: 'El mismo error podía dejar tu apariencia fuera de una sala co-op o de una partida de la Arena.',
+            fr: 'La même erreur pouvait laisser ton look de côté dans un salon coop ou une partie de l’Arène.',
+            zh: '同一個錯誤也可能讓你的外觀沒有出現在合作房間或競技場對戰中。',
+          },
+          {
+            pt: 'E podia fazer uma partida ou uma luta da Arena terminar sem creditar as gemas que ela rendia.',
+            en: 'It could also end a run or an Arena match without crediting the gems it earned.',
+            es: 'Y podía hacer que una partida o un combate de la Arena terminara sin acreditar las gemas que daba.',
+            fr: 'Elle pouvait aussi terminer une partie ou un combat de l’Arène sans créditer les gemmes gagnées.',
+            zh: '它也可能讓一場對局或競技場對戰結束後，沒有發放應得的寶石。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Quedas do servidor', en: 'Server outages', es: 'Caídas del servidor', fr: 'Coupures du serveur', zh: '伺服器停擺' },
+        notes: [
+          {
+            pt: 'Às vezes ele caía logo depois de ligar e caía de novo segundos depois. Agora, se a primeira resposta do banco de dados atrasa, ele espera e tenta outra vez.',
+            en: 'Sometimes it went down right after starting and again a few seconds later. Now, if the database’s first answer is late, it waits and tries again.',
+            es: 'A veces se caía justo después de encenderse y otra vez segundos después. Ahora, si la primera respuesta de la base de datos se retrasa, espera y lo intenta de nuevo.',
+            fr: 'Parfois, il tombait juste après son démarrage, puis de nouveau quelques secondes plus tard. Désormais, si la première réponse de la base de données tarde, il attend et réessaie.',
+            zh: '以前它有時剛啟動就停擺，幾秒後又再停一次。現在資料庫的第一個回應如果延遲，它會等一下再試一次。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-19',
     title: {
-      pt: 'Direcional em controles genéricos e ovos sem shiny repetido',
-      en: 'D-pad on generic controllers and no repeat shinies from eggs',
-      es: 'Cruceta en mandos genéricos y huevos sin shiny repetido',
-      fr: 'Croix directionnelle sur les manettes génériques et plus de chromatique en double dans les œufs',
-      zh: '副廠手把的十字鍵，蛋不再孵出重複的異色',
+      pt: 'Natal: Kyurem e a Catedral de Gelo',
+      en: 'Christmas: Kyurem and the Ice Cathedral',
+      es: 'Navidad: Kyurem y la Catedral de Hielo',
+      fr: 'Noël : Kyurem et la Cathédrale de Glace',
+      zh: '聖誕節：Kyurem 與冰之大教堂',
     },
     highlights: [
+      {
+        pt: 'Novo lendário de evento: Kyurem. Nas partidas de Natal, de 19/12 a 28/12, uma fenda pode levar à Catedral de Gelo em vez do lendário sorteado.',
+        en: 'A new event legend: Kyurem. In Christmas runs, from December 19 to 28, a rift may lead to the Ice Cathedral instead of the legendary it drew.',
+        es: 'Nuevo legendario de evento: Kyurem. En las partidas de Navidad, del 19/12 al 28/12, una grieta puede llevar a la Catedral de Hielo en vez del legendario sorteado.',
+        fr: 'Nouveau légendaire d’événement : Kyurem. Dans les parties de Noël, du 19/12 au 28/12, une faille peut mener à la Cathédrale de Glace à la place du légendaire tiré au sort.',
+        zh: '新的活動傳說寶可夢：Kyurem。12 月 19 日至 28 日的聖誕對局中，裂縫有機會通往冰之大教堂，而不是原本抽到的傳說寶可夢。',
+      },
+      {
+        pt: 'A Catedral de Gelo: corredores de gelo em que você escorrega, estalactites caindo e uma batalha em 3 fases, com paredes de gelo que se fecham e uma nevasca que esconde a sala.',
+        en: 'The Ice Cathedral: aisles of ice you slide on, falling stalactites and a 3-phase battle, with walls of ice closing in and a blizzard that hides the room.',
+        es: 'La Catedral de Hielo: pasillos de hielo en los que resbalas, estalactitas que caen y una batalla en 3 fases, con paredes de hielo que se cierran y una ventisca que esconde la sala.',
+        fr: 'La Cathédrale de Glace : des allées de glace où l’on glisse, des stalactites qui tombent et un combat en 3 phases, avec des murs de glace qui se referment et un blizzard qui cache la salle.',
+        zh: '冰之大教堂：會讓你滑行的冰走道、掉落的冰柱，以及一場三階段的戰鬥：冰牆逐漸合攏，暴風雪遮住整個房間。',
+      },
+      {
+        pt: 'Vença o Kyurem 2 vezes para capturá-lo e jogar com ele no Modo Lendário, com o golpe Ice Burn e a habilidade Pressure.',
+        en: 'Beat Kyurem twice to catch it and play as it in Legend Mode, with the move Ice Burn and the Pressure ability.',
+        es: 'Vence a Kyurem 2 veces para capturarlo y jugar con él en el Modo Legendario, con el movimiento Ice Burn y la habilidad Pressure.',
+        fr: 'Bats Kyurem 2 fois pour le capturer et le jouer en Mode Légendaire, avec la capacité Ice Burn et le talent Pressure.',
+        zh: '打倒 Kyurem 2 次就能收服牠，並在傳說模式中使用，帶著招式 Ice Burn 和特性 Pressure。',
+      },
+      {
+        pt: 'De 19/12 a 25/12, todo pacote de gemas vem com 40% a mais, pelo mesmo preço.',
+        en: 'From December 19 to 25, every gem pack comes with 40% more gems, for the same price.',
+        es: 'Del 19/12 al 25/12, cada paquete de gemas trae un 40% más, por el mismo precio.',
+        fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 40 % de gemmes en plus, au même prix.',
+        zh: '12 月 19 日至 25 日，每個寶石禮包都多送 40%，價格不變。',
+      },
       {
         pt: 'A cruz direcional volta a mover o Pokémon em controles genéricos, os que o navegador não reconhece como padrão, e anda nos menus como num controle comum. Controles que já funcionavam, e o analógico, continuam do mesmo jeito.',
         en: 'The D-pad moves your Pokémon again on generic controllers, the ones the browser doesn’t recognize as standard, and moves through the menus as on any other controller. Controllers that already worked, and the analog stick, behave just as before.',
@@ -198,42 +312,52 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '副廠手把（瀏覽器認不出是標準手把的那些）的十字鍵又能移動寶可夢了，也能像一般手把一樣在選單中移動。原本就能用的手把和類比搖桿，操作都和以前一樣。',
       },
       {
-        pt: 'Lucky Egg e Exp. Share não viram mais peso morto no fim da partida: com todos os golpes e itens no máximo, o Lucky Egg também dá +5% de dano por nível, e o Exp. Share dá +50% de dano por 20s.',
-        en: 'Lucky Egg and Exp. Share are no longer dead weight late in a run: with every move and item maxed out, the Lucky Egg also gives +5% damage per level, and an Exp. Share gives +50% damage for 20s.',
-        es: 'El Lucky Egg y el Exp. Share ya no son peso muerto al final de la partida: con todos los movimientos e ítems al máximo, el Lucky Egg también da +5% de daño por nivel, y el Exp. Share da +50% de daño durante 20s.',
-        fr: 'Le Lucky Egg et l’Exp. Share ne sont plus des poids morts en fin de partie : avec toutes les capacités et tous les objets au max, le Lucky Egg donne aussi +5 % de dégâts par niveau, et un Exp. Share +50 % de dégâts pendant 20 s.',
-        zh: 'Lucky Egg 和 Exp. Share 在對局後段不再是累贅：所有招式和道具都滿級時，Lucky Egg 每級還會讓傷害+5%，Exp. Share 則讓傷害+50%，持續 20 秒。',
-      },
-      {
-        pt: 'Os Pokémon selvagens não ficam mais presos atrás da entrada da caverna (nem do cemitério, da gruta, do Subterrâneo e do Esconderijo): eles dão a volta e chegam até você na porta.',
-        en: 'Wild Pokémon no longer get stuck behind the cave’s entrance (nor the graveyard’s, the grotto’s, the Underground’s or the Hideout’s): they go round it and reach you at the door.',
-        es: 'Los Pokémon salvajes ya no se quedan atascados detrás de la entrada de la cueva (ni del cementerio, la gruta, el Subsuelo o el Escondite): la rodean y te alcanzan en la puerta.',
-        fr: 'Les Pokémon sauvages ne restent plus coincés derrière l’entrée de la grotte (ni du cimetière, de la grotte cachée, du Souterrain ou du Repaire) : ils en font le tour et te rejoignent à la porte.',
-        zh: '野生寶可夢不會再卡在洞窟入口後面了（墓地、隱藏洞穴、地下通道和秘密基地的入口也一樣）：牠們會繞過去，走到門口找你。',
-      },
-      {
         pt: 'Quando um ovo choca shiny, com a mesma chance de antes, agora sai um shiny que você ainda não tem daquele ovo; se já tem todos, o repetido vira ₽. Um lendário errante que apareceu shiny para você e escapou volta shiny nas próximas partidas, até ser capturado.',
         en: 'When an egg hatches a shiny, at the same odds as before, it’s now one you don’t have yet from that egg; if you have them all, the repeat turns into ₽. A roaming legendary that showed up shiny for you and got away comes back shiny in your next runs, until you catch it.',
         es: 'Cuando un huevo sale shiny, con la misma probabilidad de antes, ahora es uno que todavía no tienes de ese huevo; si ya los tienes todos, el repetido se vuelve ₽. Un legendario errante que te apareció shiny y escapó vuelve shiny en tus próximas partidas, hasta que lo captures.',
         fr: 'Quand un œuf éclot en chromatique, avec la même chance qu’avant, c’est maintenant un chromatique de cet œuf que tu n’as pas encore ; si tu les as tous, le doublon devient des ₽. Un légendaire errant qui t’est apparu chromatique et s’est enfui revient chromatique dans tes prochaines parties, jusqu’à ce que tu le captures.',
         zh: '蛋孵出異色時（機率和以前一樣），現在一定是你還沒有的那顆蛋的異色；如果已經全部擁有，重複的異色會換成 ₽。在你面前以異色現身卻逃走的遊蕩傳說寶可夢，之後的對局都會以異色回來，直到你捕捉牠為止。',
       },
-      {
-        pt: 'Desistir do Desafio do dia depois do primeiro minuto da tentativa oficial agora pede confirmação: ela seria gasta, e as próximas partidas do dia viram treino.',
-        en: 'Giving up the Daily Challenge after the first minute of your official attempt now asks first: it would be used up, and your next runs that day become practice.',
-        es: 'Rendirse en el Desafío del día después del primer minuto del intento oficial ahora pide confirmación: se gastaría, y las siguientes partidas del día pasan a ser práctica.',
-        fr: 'Abandonner le Défi du jour après la première minute de ta tentative officielle demande maintenant confirmation : elle serait utilisée, et tes parties suivantes du jour deviennent de l’entraînement.',
-        zh: '正式挑戰進行超過一分鐘後要放棄每日挑戰，現在會先請你確認：這次機會會被用掉，當天之後的對局都只算練習。',
-      },
-      {
-        pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto.',
-        en: 'When picking which moves become a duo move, each pair now says whether the new move will heal, and how much.',
-        es: 'Al elegir qué movimientos se vuelven el movimiento dúo, cada par ahora dice si el nuevo movimiento curará, y cuánto.',
-        fr: 'Au choix des capacités qui deviennent la capacité duo, chaque paire indique maintenant si la nouvelle capacité soignera, et de combien.',
-        zh: '選擇用哪兩招合成合體招式時，每組現在都會顯示新招式會不會回復、回復多少。',
-      },
     ],
     changes: [
+      {
+        title: { pt: 'Kyurem e a Catedral de Gelo', en: 'Kyurem and the Ice Cathedral', es: 'Kyurem y la Catedral de Hielo', fr: 'Kyurem et la Cathédrale de Glace', zh: 'Kyurem 與冰之大教堂' },
+        notes: [
+          {
+            pt: 'A partir de 19/12, a nevasca aperta e o céu do lobby escurece. Nas partidas de Natal, cada fenda tem 35% de chance de ser a do Kyurem, no lugar do lendário sorteado. Ela não aparece para quem está jogando com o próprio Kyurem.',
+            en: 'From December 19, the blizzard picks up and the lobby’s sky darkens. In Christmas runs, each rift has a 35% chance of being Kyurem’s, in place of the legendary it drew. It doesn’t show up for someone playing as Kyurem itself.',
+            es: 'Desde el 19/12, la ventisca arrecia y el cielo del lobby se oscurece. En las partidas de Navidad, cada grieta tiene un 35% de probabilidad de ser la de Kyurem, en lugar del legendario sorteado. No aparece para quien juega con el propio Kyurem.',
+            fr: 'À partir du 19/12, le blizzard redouble et le ciel du lobby s’assombrit. Dans les parties de Noël, chaque faille a 35 % de chances d’être celle de Kyurem, à la place du légendaire tiré au sort. Elle n’apparaît pas pour qui joue Kyurem lui-même.',
+            zh: '從 12 月 19 日起，暴風雪越來越強，大廳的天空也暗了下來。在聖誕對局中，每道裂縫有 35% 的機率變成 Kyurem 的裂縫，取代原本抽到的傳說寶可夢。正在使用 Kyurem 的玩家不會遇到它。',
+          },
+          {
+            pt: 'A travessia é a Catedral de Gelo: o chão dos corredores é gelo, e estalactites caem pelo caminho. A batalha tem três fases: o Glaciate congela faixas do chão; as paredes de gelo se fecham, e você quebra pilares para abrir espaço; por fim a nevasca esconde a sala (os avisos dos golpes continuam aparecendo) e o Freeze Shock racha o chão.',
+            en: 'The crossing is the Ice Cathedral: the aisles’ floor is ice, and stalactites fall along the way. The battle has three phases: Glaciate freezes strips of the floor; the walls of ice close in, and you break pillars to make room; then the blizzard hides the room (the moves’ warnings still show) and Freeze Shock cracks the floor.',
+            es: 'La travesía es la Catedral de Hielo: el suelo de los pasillos es hielo, y caen estalactitas por el camino. La batalla tiene tres fases: Glaciate congela franjas del suelo; las paredes de hielo se cierran, y rompes pilares para abrir espacio; al final la ventisca esconde la sala (los avisos de los golpes siguen apareciendo) y Freeze Shock agrieta el suelo.',
+            fr: 'La traversée, c’est la Cathédrale de Glace : le sol des allées est en glace, et des stalactites tombent en chemin. Le combat a trois phases : Glaciate gèle des bandes du sol ; les murs de glace se referment, et tu brises des piliers pour te faire de la place ; enfin le blizzard cache la salle (les alertes des attaques restent visibles) et Freeze Shock fissure le sol.',
+            zh: '穿越的地方就是冰之大教堂：走道的地面是冰，一路上還有冰柱掉落。戰鬥分三個階段：Glaciate 會凍住一條條地面；冰牆逐漸合攏，你得打碎冰柱來騰出空間；最後暴風雪遮住整個房間（招式的預警仍然看得見），Freeze Shock 還會讓地面裂開。',
+          },
+          {
+            pt: 'Duas vitórias capturam o Kyurem para o Modo Lendário: ele começa com o Ice Burn, tem a habilidade Pressure e dois despertares. Quem o capturar fica com ele depois do evento.',
+            en: 'Two wins catch Kyurem for Legend Mode: it starts with Ice Burn, has the Pressure ability and two awakenings. Whoever catches it keeps it after the event.',
+            es: 'Dos victorias capturan a Kyurem para el Modo Legendario: empieza con Ice Burn, tiene la habilidad Pressure y dos despertares. Quien lo capture se lo queda después del evento.',
+            fr: 'Deux victoires capturent Kyurem pour le Mode Légendaire : il commence avec Ice Burn, a le talent Pressure et deux éveils. Qui le capture le garde après l’événement.',
+            zh: '贏兩次就能收服 Kyurem 並在傳說模式中使用：牠一開始就會 Ice Burn，特性是 Pressure，還有兩次覺醒。收服之後，活動結束牠也會留在你身邊。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Gemas', en: 'Gems', es: 'Gemas', fr: 'Gemmes', zh: '寶石' },
+        notes: [
+          {
+            pt: 'De 19/12 a 25/12 (horário de Brasília), todo pacote pago de gemas vem com 40% a mais pelo mesmo preço, menos o pacote de boas-vindas.',
+            en: 'From December 19 to 25 (Brasília time), every paid gem pack comes with 40% more gems for the same price, except the welcome pack.',
+            es: 'Del 19/12 al 25/12 (hora de Brasilia), cada paquete de gemas de pago trae un 40% más por el mismo precio, menos el paquete de bienvenida.',
+            fr: 'Du 19/12 au 25/12 (heure de Brasília), chaque pack de gemmes payant contient 40 % de gemmes en plus au même prix, sauf le pack de bienvenue.',
+            zh: '12 月 19 日至 25 日（巴西利亞時間），每個付費寶石禮包都多送 40%，價格不變，新手禮包除外。',
+          },
+        ],
+      },
       {
         title: { pt: 'Direcional em controles genéricos', en: 'D-pad on generic controllers', es: 'Cruceta en mandos genéricos', fr: 'Croix directionnelle sur les manettes génériques', zh: '副廠手把的十字鍵' },
         notes: [
@@ -255,6 +379,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Quien venía por detrás de la entrada de un lugar en el mapa (la colina de la cueva, el portón y la cerca del cementerio, la maleza de la gruta, las rocas del Subsuelo, la escotilla del Escondite) se atascaba contra ella y se volvía un blanco fácil mientras esperabas en la puerta. Ahora los Pokémon salvajes rodean la entrada por el lado más corto hasta verte. ¡Gracias a quien lo avisó en Discord, aunque el bug lo favorecía!',
             fr: 'Les ennemis qui arrivaient par derrière l’entrée d’un lieu sur la carte (la colline de la grotte, le portail et la clôture du cimetière, les fourrés de la grotte cachée, les rochers du Souterrain, la trappe du Repaire) restaient coincés contre elle et devenaient des cibles faciles pendant que tu attendais à la porte. Les Pokémon sauvages contournent maintenant l’entrée par le côté le plus court jusqu’à te voir. Merci à celui ou celle qui l’a signalé sur Discord, même si le bug jouait en sa faveur !',
             zh: '從地圖上某個地點入口後方過來的敵人（洞窟的小山、墓地的大門和圍欄、隱藏洞穴的樹叢、地下通道的岩石、秘密基地的艙門）會卡在入口上，在你於門口等待時變成活靶。現在野生寶可夢會從較短的一側繞過入口，直到看見你為止。感謝在 Discord 回報的玩家，即使這個錯誤對你有利！',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Investidas', en: 'Lunges', es: 'Embestidas', fr: 'Charges', zh: '突進' },
+        notes: [
+          {
+            pt: 'Golpes que carregam o Pokémon (Flame Charge, Aqua Step, Quick Attack…) passavam direto pelo pinheiro de luzes e pela troca do Delibird. Agora param no pinheiro enquanto ele está apagado, e no Delibird quando o saco tem os presentes da troca. O ataque especial que avança (Flare Blitz, Blast Burn e as investidas em cadeia, como Aerial Ace) também para nesses pontos e onde mais ficar parado enche algo: baús, a tenda do Move Tutor, a toca da Tera Raid, portas e portais.',
+            en: 'Moves that carry your Pokémon (Flame Charge, Aqua Step, Quick Attack…) rushed right past the Christmas pine and Delibird’s trade. Now they stop at the pine while its lights are out, and at Delibird when the sack has the presents for the trade. Special attacks that rush ahead (Flare Blitz, Blast Burn and chain dashes like Aerial Ace) also stop at those spots and wherever else standing fills something: chests, the Move Tutor’s tent, the Tera Raid den, doors and portals.',
+            es: 'Los movimientos que llevan a tu Pokémon (Flame Charge, Aqua Step, Quick Attack…) pasaban de largo por el pino de luces y el trueque de Delibird. Ahora se detienen en el pino mientras está apagado, y en Delibird cuando el saco tiene los regalos del trueque. El ataque especial que avanza (Flare Blitz, Blast Burn y las embestidas en cadena, como Aerial Ace) también se detiene en esos puntos y donde quedarse quieto llene algo: los cofres, la carpa del Move Tutor, la guarida de la Tera Raid, las puertas y los portales.',
+            fr: 'Les capacités qui emportent ton Pokémon (Flame Charge, Aqua Step, Quick Attack…) passaient tout droit devant le sapin de Noël et l’échange de Delibird. Elles s’arrêtent maintenant au sapin tant qu’il est éteint, et à Delibird quand le sac a les cadeaux de l’échange. L’attaque spéciale qui fonce (Flare Blitz, Blast Burn et les charges en chaîne, comme Aerial Ace) s’arrête aussi à ces points et partout où rester immobile remplit quelque chose : les coffres, la tente du Move Tutor, l’antre du Raid Téracristal, les portes et les portails.',
+            zh: '會帶著寶可夢移動的招式（Flame Charge、Aqua Step、Quick Attack…）以前會直接衝過聖誕松樹和 Delibird 的交換處。現在松樹還沒點亮時會停在松樹旁，袋子裡的禮物足夠交換時會停在 Delibird 旁。向前衝的特殊攻擊（Flare Blitz、Blast Burn，以及 Aerial Ace 這類連續突進）也會停在這些地點，以及其他站著不動就會累積的地方：寶箱、Move Tutor 的帳篷、太晶團體戰的巢穴、門和傳送門。',
           },
         ],
       },
@@ -430,83 +566,129 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
           },
         ],
       },
-    ],
-  },
-  {
-    date: '2026-12-19',
-    title: {
-      pt: 'Natal: Kyurem e a Catedral de Gelo',
-      en: 'Christmas: Kyurem and the Ice Cathedral',
-      es: 'Navidad: Kyurem y la Catedral de Hielo',
-      fr: 'Noël : Kyurem et la Cathédrale de Glace',
-      zh: '聖誕節：Kyurem 與冰之大教堂',
-    },
-    highlights: [
       {
-        pt: 'Novo lendário de evento: Kyurem. Nas partidas de Natal, de 19/12 a 28/12, uma fenda pode levar à Catedral de Gelo em vez do lendário sorteado.',
-        en: 'A new event legend: Kyurem. In Christmas runs, from December 19 to 28, a rift may lead to the Ice Cathedral instead of the legendary it drew.',
-        es: 'Nuevo legendario de evento: Kyurem. En las partidas de Navidad, del 19/12 al 28/12, una grieta puede llevar a la Catedral de Hielo en vez del legendario sorteado.',
-        fr: 'Nouveau légendaire d’événement : Kyurem. Dans les parties de Noël, du 19/12 au 28/12, une faille peut mener à la Cathédrale de Glace à la place du légendaire tiré au sort.',
-        zh: '新的活動傳說寶可夢：Kyurem。12 月 19 日至 28 日的聖誕對局中，裂縫有機會通往冰之大教堂，而不是原本抽到的傳說寶可夢。',
-      },
-      {
-        pt: 'A Catedral de Gelo: corredores de gelo em que você escorrega, estalactites caindo e uma batalha em 3 fases, com paredes de gelo que se fecham e uma nevasca que esconde a sala.',
-        en: 'The Ice Cathedral: aisles of ice you slide on, falling stalactites and a 3-phase battle, with walls of ice closing in and a blizzard that hides the room.',
-        es: 'La Catedral de Hielo: pasillos de hielo en los que resbalas, estalactitas que caen y una batalla en 3 fases, con paredes de hielo que se cierran y una ventisca que esconde la sala.',
-        fr: 'La Cathédrale de Glace : des allées de glace où l’on glisse, des stalactites qui tombent et un combat en 3 phases, avec des murs de glace qui se referment et un blizzard qui cache la salle.',
-        zh: '冰之大教堂：會讓你滑行的冰走道、掉落的冰柱，以及一場三階段的戰鬥：冰牆逐漸合攏，暴風雪遮住整個房間。',
-      },
-      {
-        pt: 'Vença o Kyurem 2 vezes para capturá-lo e jogar com ele no Modo Lendário, com o golpe Ice Burn e a habilidade Pressure.',
-        en: 'Beat Kyurem twice to catch it and play as it in Legend Mode, with the move Ice Burn and the Pressure ability.',
-        es: 'Vence a Kyurem 2 veces para capturarlo y jugar con él en el Modo Legendario, con el movimiento Ice Burn y la habilidad Pressure.',
-        fr: 'Bats Kyurem 2 fois pour le capturer et le jouer en Mode Légendaire, avec la capacité Ice Burn et le talent Pressure.',
-        zh: '打倒 Kyurem 2 次就能收服牠，並在傳說模式中使用，帶著招式 Ice Burn 和特性 Pressure。',
-      },
-      {
-        pt: 'De 19/12 a 25/12, todo pacote de gemas vem com 40% a mais, pelo mesmo preço.',
-        en: 'From December 19 to 25, every gem pack comes with 40% more gems, for the same price.',
-        es: 'Del 19/12 al 25/12, cada paquete de gemas trae un 40% más, por el mismo precio.',
-        fr: 'Du 19/12 au 25/12, chaque pack de gemmes contient 40 % de gemmes en plus, au même prix.',
-        zh: '12 月 19 日至 25 日，每個寶石禮包都多送 40%，價格不變。',
-      },
-    ],
-    changes: [
-      {
-        title: { pt: 'Kyurem e a Catedral de Gelo', en: 'Kyurem and the Ice Cathedral', es: 'Kyurem y la Catedral de Hielo', fr: 'Kyurem et la Cathédrale de Glace', zh: 'Kyurem 與冰之大教堂' },
+        title: { pt: 'Pingentes do Icicle Crash à vista', en: 'Icicle Crash’s icicles in sight', es: 'Los carámbanos de Icicle Crash a la vista', fr: 'Les stalactites d’Icicle Crash bien visibles', zh: '看得見的 Icicle Crash 冰柱' },
         notes: [
           {
-            pt: 'A partir de 19/12, a nevasca aperta e o céu do lobby escurece. Nas partidas de Natal, cada fenda tem 35% de chance de ser a do Kyurem, no lugar do lendário sorteado. Ela não aparece para quem está jogando com o próprio Kyurem.',
-            en: 'From December 19, the blizzard picks up and the lobby’s sky darkens. In Christmas runs, each rift has a 35% chance of being Kyurem’s, in place of the legendary it drew. It doesn’t show up for someone playing as Kyurem itself.',
-            es: 'Desde el 19/12, la ventisca arrecia y el cielo del lobby se oscurece. En las partidas de Navidad, cada grieta tiene un 35% de probabilidad de ser la de Kyurem, en lugar del legendario sorteado. No aparece para quien juega con el propio Kyurem.',
-            fr: 'À partir du 19/12, le blizzard redouble et le ciel du lobby s’assombrit. Dans les parties de Noël, chaque faille a 35 % de chances d’être celle de Kyurem, à la place du légendaire tiré au sort. Elle n’apparaît pas pour qui joue Kyurem lui-même.',
-            zh: '從 12 月 19 日起，暴風雪越來越強，大廳的天空也暗了下來。在聖誕對局中，每道裂縫有 35% 的機率變成 Kyurem 的裂縫，取代原本抽到的傳說寶可夢。正在使用 Kyurem 的玩家不會遇到它。',
-          },
-          {
-            pt: 'A travessia é a Catedral de Gelo: o chão dos corredores é gelo, e estalactites caem pelo caminho. A batalha tem três fases: o Glaciate congela faixas do chão; as paredes de gelo se fecham, e você quebra pilares para abrir espaço; por fim a nevasca esconde a sala (os avisos dos golpes continuam aparecendo) e o Freeze Shock racha o chão.',
-            en: 'The crossing is the Ice Cathedral: the aisles’ floor is ice, and stalactites fall along the way. The battle has three phases: Glaciate freezes strips of the floor; the walls of ice close in, and you break pillars to make room; then the blizzard hides the room (the moves’ warnings still show) and Freeze Shock cracks the floor.',
-            es: 'La travesía es la Catedral de Hielo: el suelo de los pasillos es hielo, y caen estalactitas por el camino. La batalla tiene tres fases: Glaciate congela franjas del suelo; las paredes de hielo se cierran, y rompes pilares para abrir espacio; al final la ventisca esconde la sala (los avisos de los golpes siguen apareciendo) y Freeze Shock agrieta el suelo.',
-            fr: 'La traversée, c’est la Cathédrale de Glace : le sol des allées est en glace, et des stalactites tombent en chemin. Le combat a trois phases : Glaciate gèle des bandes du sol ; les murs de glace se referment, et tu brises des piliers pour te faire de la place ; enfin le blizzard cache la salle (les alertes des attaques restent visibles) et Freeze Shock fissure le sol.',
-            zh: '穿越的地方就是冰之大教堂：走道的地面是冰，一路上還有冰柱掉落。戰鬥分三個階段：Glaciate 會凍住一條條地面；冰牆逐漸合攏，你得打碎冰柱來騰出空間；最後暴風雪遮住整個房間（招式的預警仍然看得見），Freeze Shock 還會讓地面裂開。',
-          },
-          {
-            pt: 'Duas vitórias capturam o Kyurem para o Modo Lendário: ele começa com o Ice Burn, tem a habilidade Pressure e dois despertares. Quem o capturar fica com ele depois do evento.',
-            en: 'Two wins catch Kyurem for Legend Mode: it starts with Ice Burn, has the Pressure ability and two awakenings. Whoever catches it keeps it after the event.',
-            es: 'Dos victorias capturan a Kyurem para el Modo Legendario: empieza con Ice Burn, tiene la habilidad Pressure y dos despertares. Quien lo capture se lo queda después del evento.',
-            fr: 'Deux victoires capturent Kyurem pour le Mode Légendaire : il commence avec Ice Burn, a le talent Pressure et deux éveils. Qui le capture le garde après l’événement.',
-            zh: '贏兩次就能收服 Kyurem 並在傳說模式中使用：牠一開始就會 Ice Burn，特性是 Pressure，還有兩次覺醒。收服之後，活動結束牠也會留在你身邊。',
+            pt: 'O Icicle Crash do Eiscue, do Beartic e do Arctozolt acertava os inimigos sem mostrar os pingentes caindo, no celular e no computador. Agora eles caem do alto e ficam cravados no chão por um instante, com contorno escuro, para aparecer também sobre a neve. O dano e a área do golpe não mudaram.',
+            en: 'Eiscue’s, Beartic’s and Arctozolt’s Icicle Crash hit foes without showing the icicles fall, on phones and computers. Now they drop from above and stay stuck in the ground for a moment, with a dark outline so they show over snow too. The move’s damage and area haven’t changed.',
+            es: 'El Icicle Crash de Eiscue, Beartic y Arctozolt golpeaba a los enemigos sin mostrar la caída de los carámbanos, en el celular y en la computadora. Ahora caen desde lo alto y quedan clavados en el suelo un instante, con un contorno oscuro para que también se vean sobre la nieve. El daño y el área del movimiento no cambiaron.',
+            fr: 'L’Icicle Crash d’Eiscue, de Beartic et d’Arctozolt touchait les ennemis sans montrer la chute des stalactites, sur mobile et sur ordinateur. Désormais, elles tombent d’en haut et restent plantées dans le sol un instant, avec un contour foncé pour se voir aussi sur la neige. Les dégâts et la zone de la capacité n’ont pas changé.',
+            zh: 'Eiscue、Beartic 和 Arctozolt 的 Icicle Crash 打中敵人時，畫面上看不到冰柱落下，手機和電腦都一樣。現在冰柱會從高處落下，並在地面上插一會兒，還加上了深色輪廓，在雪地上也看得清楚。招式的傷害和範圍沒有改變。',
           },
         ],
       },
       {
-        title: { pt: 'Gemas', en: 'Gems', es: 'Gemas', fr: 'Gemmes', zh: '寶石' },
+        title: { pt: 'Escolha do golpe em dupla', en: 'Picking a duo move', es: 'Elegir el movimiento dúo', fr: 'Choisir la capacité duo', zh: '選擇合體招式' },
         notes: [
           {
-            pt: 'De 19/12 a 25/12 (horário de Brasília), todo pacote pago de gemas vem com 40% a mais pelo mesmo preço, menos o pacote de boas-vindas.',
-            en: 'From December 19 to 25 (Brasília time), every paid gem pack comes with 40% more gems for the same price, except the welcome pack.',
-            es: 'Del 19/12 al 25/12 (hora de Brasilia), cada paquete de gemas de pago trae un 40% más por el mismo precio, menos el paquete de bienvenida.',
-            fr: 'Du 19/12 au 25/12 (heure de Brasília), chaque pack de gemmes payant contient 40 % de gemmes en plus au même prix, sauf le pack de bienvenue.',
-            zh: '12 月 19 日至 25 日（巴西利亞時間），每個付費寶石禮包都多送 40%，價格不變，新手禮包除外。',
+            pt: 'Na escolha de quais golpes viram o golpe em dupla, cada par agora diz se o golpe novo vai curar, e quanto.',
+            en: 'When picking which moves become a duo move, each pair now says whether the new move will heal, and how much.',
+            es: 'Al elegir qué movimientos se vuelven el movimiento dúo, cada par ahora dice si el nuevo movimiento curará, y cuánto.',
+            fr: 'Au choix des capacités qui deviennent la capacité duo, chaque paire indique maintenant si la nouvelle capacité soignera, et de combien.',
+            zh: '選擇用哪兩招合成合體招式時，每組現在都會顯示新招式會不會回復、回復多少。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Álbum de combinações', en: 'Combo album', es: 'Álbum de combinaciones', fr: 'Album des combinaisons', zh: '合體招式圖鑑' },
+        notes: [
+          {
+            pt: 'Um pedido de vocês: um álbum com todos os golpes em dupla que você já montou. Cada página mostra o nome, o desenho, o que o golpe faz e todos os pares de golpes que você já uniu para chegar nele.',
+            en: 'You asked for it: an album of every duo move you’ve made. Each page shows its name, its art, what the move does and every pair of moves you’ve fused to get there.',
+            es: 'Ustedes lo pidieron: un álbum con todos los ataques en dúo que ya armaste. Cada página muestra el nombre, el dibujo, lo que hace el ataque y todos los pares de ataques que uniste para llegar a él.',
+            fr: 'Vous l’avez demandé : un album de toutes les capacités duo que tu as réussies. Chaque page montre le nom, le dessin, l’effet de la capacité et toutes les paires de capacités que tu as fusionnées pour l’obtenir.',
+            zh: '應大家的要求：一本收錄你融合過的所有合體招式的圖鑑。每一頁都會顯示名稱、圖案、招式效果，以及你用過的每一組招式。',
+          },
+          {
+            pt: 'As combinações que faltam ficam escondidas: são 8 para descobrir, e o contador mostra quantas você já fez. O álbum abre pela Pokédex e, no celular, também pela aba Coleção.',
+            en: 'The combos you’re missing stay hidden: there are 8 to discover, and a counter shows how many you’ve made. The album opens from the Pokédex and, on phones, from the Collection tab too.',
+            es: 'Las combinaciones que faltan quedan ocultas: hay 8 por descubrir, y un contador muestra cuántas ya hiciste. El álbum se abre desde la Pokédex y, en el celular, también desde la pestaña Colección.',
+            fr: 'Les combinaisons qui te manquent restent cachées : il y en a 8 à découvrir, et un compteur indique combien tu en as réussi. L’album s’ouvre depuis le Pokédex et, sur mobile, aussi depuis l’onglet Collection.',
+            zh: '還沒做出的組合會保持隱藏：共有 8 個等你發現，計數器會顯示你已完成幾個。圖鑑可從寶可夢圖鑑打開，手機上也能從「收藏」分頁打開。',
+          },
+          {
+            pt: 'A combinação entra no álbum na hora em que os golpes se unem, em qualquer partida, sozinho ou em co-op, mesmo que você não chegue ao fim. No Dojo não conta.',
+            en: 'A combo enters the album the moment the moves fuse, in any run, solo or co-op, even if you never finish it. The Dojo doesn’t count.',
+            es: 'La combinación entra en el álbum en el momento en que los ataques se unen, en cualquier partida, en solitario o en co-op, aunque no llegues al final. El Dojo no cuenta.',
+            fr: 'Une combinaison entre dans l’album dès que les capacités fusionnent, dans n’importe quelle partie, en solo ou en coop, même si tu ne la termines pas. Le Dojo ne compte pas.',
+            zh: '招式融合的那一刻，組合就會記入圖鑑：單人或合作對局都算，就算沒打完也算。道場不計入。',
+          },
+          {
+            pt: 'O álbum começa vazio, porque o jogo não guardava as combinações das partidas antigas. Com uma conta, ele acompanha você em todos os aparelhos.',
+            en: 'The album starts empty, since the game never kept the combos of past runs. With an account, it follows you on every device.',
+            es: 'El álbum empieza vacío, porque el juego no guardaba las combinaciones de las partidas anteriores. Con una cuenta, te acompaña en todos tus dispositivos.',
+            fr: 'L’album commence vide, car le jeu ne gardait pas les combinaisons des anciennes parties. Avec un compte, il te suit sur tous tes appareils.',
+            zh: '圖鑑從空白開始，因為遊戲以前沒有記錄過去對局的組合。登入帳號後，它會在你的所有裝置上同步。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Prêmios por capturar na Pokédex', en: 'Rewards for catching in the Pokédex', es: 'Premios por capturar en la Pokédex', fr: 'Récompenses de capture du Pokédex', zh: '圖鑑捕捉獎勵' },
+        notes: [
+          {
+            pt: 'Um pedido de vocês: cada marco de captura da Pokédex Nacional dá um Presente Misterioso. Com 10%, 3 Lures; com 25%, ₽10.000; com 50%, 3 Quick Incubators; com 75%, ₽50.000; com 100%, o título Mestre da Pokédex.',
+            en: 'You asked for it: each catch milestone of the National Dex gives a Mystery Gift. At 10%, 3 Lures; at 25%, ₽10,000; at 50%, 3 Quick Incubators; at 75%, ₽50,000; at 100%, the Pokédex Master title.',
+            es: 'Ustedes lo pidieron: cada meta de captura de la Pokédex Nacional da un Regalo Misterioso. Con el 10%, 3 Lures; con el 25%, ₽10.000; con el 50%, 3 Quick Incubators; con el 75%, ₽50.000; con el 100%, el título Maestro(a) de la Pokédex.',
+            fr: 'Vous l’avez demandé : chaque palier de capture du Pokédex National offre un Cadeau Mystère. À 10 %, 3 Lures ; à 25 %, ₽10 000 ; à 50 %, 3 Quick Incubators ; à 75 %, ₽50 000 ; à 100 %, le titre Maître du Pokédex.',
+            zh: '應大家的要求：全國圖鑑的每個捕捉里程碑都會送出一份神秘禮物。10% 是 3 個 Lure；25% 是 ₽10,000；50% 是 3 個 Quick Incubator；75% 是 ₽50,000；100% 是稱號「圖鑑大師」。',
+          },
+          {
+            pt: 'Se você já passou de algum marco, o presente dele já está esperando no lobby. Cada um vem uma vez só, mesmo que a Pokédex cresça depois.',
+            en: 'If you’re already past a milestone, its gift is waiting in the lobby. Each one comes only once, even if the Pokédex grows later.',
+            es: 'Si ya pasaste alguna meta, su regalo te espera en el lobby. Cada uno llega una sola vez, aunque la Pokédex crezca después.',
+            fr: 'Si tu as déjà dépassé un palier, son cadeau t’attend dans le lobby. Chacun n’arrive qu’une fois, même si le Pokédex s’agrandit plus tard.',
+            zh: '如果你已經超過某個里程碑，它的禮物就在大廳等你。每份禮物只會送一次，即使圖鑑之後變大也一樣。',
+          },
+          {
+            pt: 'A Pokédex mostra quanto falta para o próximo marco e o que ele dá. Os Pokémon exclusivos de eventos contam se você tiver, mas não são necessários para os 100%.',
+            en: 'The Pokédex shows how far the next milestone is and what it gives. Event-only Pokémon count if you have them, but you don’t need them for 100%.',
+            es: 'La Pokédex muestra cuánto falta para la próxima meta y qué da. Los Pokémon exclusivos de eventos cuentan si los tienes, pero no hacen falta para el 100%.',
+            fr: 'Le Pokédex indique où en est le prochain palier et ce qu’il offre. Les Pokémon exclusifs aux événements comptent si tu les as, mais ils ne sont pas nécessaires pour les 100 %.',
+            zh: '圖鑑會顯示距離下一個里程碑還差多少，以及獎勵內容。活動限定的寶可夢如果你有也算，但達成 100% 不需要牠們。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Partidas mais leves depois do Poké Realm',
+          en: 'Lighter runs after the Poké Realm',
+          es: 'Partidas más ligeras después del Poké Realm',
+          fr: 'Parties plus légères après le Poké Realm',
+          zh: '逛完 Poké Realm 後的對局更輕快',
+        },
+        notes: [
+          {
+            pt: 'O jogo guardava na memória os desenhos do Poké Realm, dos mini games, da Boutique e da Arena até você fechar a página, e eles acompanhavam todas as partidas seguintes. Agora eles saem da memória quando você começa uma partida ou um tempo depois de sair do lugar, e voltam quando você passar por lá de novo. Uma partida depois do passeio usa bem menos memória, o que ajuda principalmente em celulares e tablets.',
+            en: 'The game kept the art of the Poké Realm, the mini games, the Boutique and the Arena in memory until you closed the page, and carried it through every run after that. Now it leaves memory when you start a run, or a while after you leave the place, and comes back when you visit again. A run after a stroll uses far less memory, which helps most on phones and tablets.',
+            es: 'El juego guardaba en la memoria los dibujos del Poké Realm, los minijuegos, la Boutique y la Arena hasta que cerrabas la página, y los cargaba en todas las partidas siguientes. Ahora salen de la memoria cuando empiezas una partida o un rato después de irte del lugar, y vuelven cuando pasas por allí otra vez. Una partida después del paseo usa mucha menos memoria, lo que ayuda sobre todo en celulares y tablets.',
+            fr: 'Le jeu gardait en mémoire les dessins du Poké Realm, des mini-jeux, de la Boutique et de l’Arène jusqu’à la fermeture de la page, et les traînait dans toutes les parties suivantes. Désormais, ils quittent la mémoire quand tu lances une partie ou un moment après que tu as quitté le lieu, et reviennent quand tu y repasses. Une partie après la balade utilise bien moins de mémoire, ce qui aide surtout sur mobile et tablette.',
+            zh: '以前遊戲會把 Poké Realm、小遊戲、精品服飾店和競技場的圖像一直留在記憶體裡，直到你關閉頁面為止，之後的每場對局都得帶著它們。現在開始對局時，或離開那個地方一陣子後，這些圖像就會離開記憶體，等你再次造訪時才重新畫出來。逛完之後再玩的對局會少用很多記憶體，對手機和平板的幫助最大。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Servidor mais folgado nos horários de pico',
+          en: 'A roomier server at peak hours',
+          es: 'Servidor más holgado en las horas pico',
+          fr: 'Un serveur plus à l’aise aux heures de pointe',
+          zh: '尖峰時段伺服器更順暢',
+        },
+        notes: [
+          {
+            pt: 'Em algumas noites, o servidor ficou lento por vários minutos: o Safári parava, partidas demoravam a ser registradas e o Poké Realm dizia que estava cheio. Parte disso vinha da contagem da meta da comunidade, que o servidor refazia várias vezes ao mesmo tempo. Agora ele faz uma contagem por vez e mostra o último número enquanto a próxima termina.',
+            en: 'On some nights the server slowed down for several minutes: the Safari stalled, runs took a while to be recorded and the Poké Realm said it was full. Part of it came from counting the community goal, which the server redid many times at once. Now it counts once at a time and shows the last number while the next count finishes.',
+            es: 'Algunas noches el servidor se puso lento durante varios minutos: el Safari se detenía, las partidas tardaban en registrarse y el Poké Realm decía que estaba lleno. Parte de eso venía del conteo de la meta de la comunidad, que el servidor rehacía muchas veces a la vez. Ahora hace un conteo a la vez y muestra el último número mientras termina el siguiente.',
+            fr: 'Certains soirs, le serveur a ralenti pendant plusieurs minutes : le Safari se figeait, les parties mettaient du temps à être enregistrées et le Poké Realm se disait plein. Une partie venait du décompte de l’objectif communautaire, que le serveur refaisait plusieurs fois en même temps. Désormais, il compte une fois à la fois et affiche le dernier chiffre pendant que le suivant se termine.',
+            zh: '有幾個晚上，伺服器會變慢好幾分鐘：狩獵地帶卡住、對局要等很久才記錄，Poké Realm 還顯示人數已滿。部分原因是社群目標的計數，伺服器會同時重算好幾次。現在一次只算一次，下一次算完之前先顯示上一個數字。',
+          },
+          {
+            pt: 'Quando o Poké Realm não consegue confirmar sua conta a tempo, a mensagem agora diz isso e pede para tentar de novo em instantes, em vez de dizer que o servidor está cheio.',
+            en: 'When the Poké Realm can’t confirm your account in time, the message now says so and asks you to try again in a moment, instead of saying the server is full.',
+            es: 'Cuando el Poké Realm no logra confirmar tu cuenta a tiempo, el mensaje ahora lo dice y pide intentarlo de nuevo en un momento, en vez de decir que el servidor está lleno.',
+            fr: 'Quand le Poké Realm n’arrive pas à confirmer ton compte à temps, le message le dit maintenant et te demande de réessayer dans un instant, au lieu d’annoncer que le serveur est plein.',
+            zh: '當 Poké Realm 無法及時確認你的帳號時，訊息現在會直接說明，並請你稍後再試，而不是說伺服器已滿。',
           },
         ],
       },

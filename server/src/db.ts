@@ -23,13 +23,62 @@ export const connect = (url: string, max = 10) => postgres(url, { max, prepare: 
 
 export type Sql = ReturnType<typeof connect>
 
+/** postgres.js's own lookup of the array types (`fetch_types`), told apart by its text. */
+const isTypeLookup = (err: unknown) => err instanceof Error && 'query' in err && typeof err.query === 'string' && err.query.includes('b.typarray')
+
+/**
+ * A pool (`connect`) that has looked up the database's array types once and
+ * won't look them up again on the connections it opens later (WAV-316).
+ * postgres.js 3.4.9 runs that lookup as each connection opens, from a callback
+ * that drops its promise: when the lookup fails, its rejection reaches no
+ * one, and Node (with posthog-node's handler) ends the process. Through the
+ * transaction pooler it fails often enough: a backend a dead client left in
+ * the middle of a statement hands that statement's timeout to whoever it
+ * serves next, so a fresh process died within a second of booting, and so
+ * could a running one each time its pool opened a connection. The types are
+ * the database's, kept on the pool's shared options, so after one lookup the
+ * connections opened later need none.
+ *
+ * The first query of a fresh pool runs the lookup. If it fails, that query
+ * fails too, and the lookup's own rejection, which no one can catch, is let go
+ * here; the pool is closed, since the connection it opened stays without the
+ * types (it sends a list as plain text: "malformed array literal"), and the
+ * error goes to the caller (`retrying`, for a fresh pool). Any other rejection
+ * nobody handled still ends the process as before.
+ */
+export const openPool = async (url: string, max = 10): Promise<Sql> => {
+  const sql = connect(url, max)
+  const letGo = (err: unknown) => {
+    if (!isTypeLookup(err)) throw err
+    console.error('database types: the lookup failed', err)
+  }
+  process.on('unhandledRejection', letGo)
+  try {
+    await sql`select 1`
+  } catch (err) {
+    await sql.end({ timeout: 1 }).catch(() => {})
+    throw err
+  } finally {
+    // Node reports an unhandled rejection once the tick that made it ends: wait that out before letting go.
+    await new Promise((resolve) => setImmediate(resolve))
+    process.off('unhandledRejection', letGo)
+  }
+  sql.options.fetch_types = false
+  return sql
+}
+
 /**
  * Runs the `.sql` files in `dir` that haven't run yet, in name order, all in
  * one transaction. An advisory lock keeps two booting instances from racing.
+ * The role's `transaction_timeout` (WAV-316: it ends a transaction left open
+ * for good) is lifted for this one, which may rightly take longer; Postgres
+ * before 17 has no such setting, so it's only set from 17 on.
  */
 export const migrate = async (sql: Sql, dir: URL) => {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort()
   await sql.begin(async (tx) => {
+    const [pg] = await tx<{ v: number }[]>`select current_setting('server_version_num')::int as v`
+    if ((pg?.v ?? 0) >= 170000) await tx`set local transaction_timeout = 0`
     await tx`select pg_advisory_xact_lock(7428)`
     await tx`create table if not exists migrations (name text primary key, ran_at timestamptz not null default now())`
     const done = new Set((await tx<{ name: string }[]>`select name from migrations`).map((r) => r.name))

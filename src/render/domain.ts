@@ -201,7 +201,7 @@ const bakeChunk = (p: Painter, cx: number, cy: number) => {
  * Baked chunks by `legend:cx:cy` (null: nothing there), least recently drawn first. Dropped when the
  * domain is left (`warmDomain`).
  */
-const chunks = canvasCache<string, HTMLCanvasElement | null>()
+const chunks = canvasCache<string, HTMLCanvasElement | null>('shared', 'owned')
 const chunkKey = (legend: RiftLegend, cx: number, cy: number) => `${legend}:${cx}:${cy}`
 
 /** Chunks kept past what the view and the screen ahead `warmDomain` bakes touch, so turning back doesn't bake again. */

@@ -163,7 +163,7 @@ import { clearSpot, featureAt, featuresNear, footOf, inSolid, runArchetype, setA
 import { TERRAIN, type SolidKind } from './data/terrain'
 import type { LandmarkId } from './data/landmarks'
 import { dexCounts, dexNews, dexStatus, mergeDex, recordRun, type Pokedex } from './game/dex'
-import { dexSee } from './ui/pokedexDev'
+import { dexCatch, dexSee } from './ui/pokedexDev'
 import type { DexRegion } from './data/nationalDex'
 import { runEarnings, wonRun, type ConvertedEggs, type Save } from './game/meta'
 import { equipStyle } from './game/style'
@@ -4154,6 +4154,7 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
   c.versus?.controls.frame(shown, localPlayer(shown))
   if (shown.raid.arena) frameRaid(shown, t, shown.camera.y)
   const drawAt = performance.now()
+  tickArt()
   render(ctx, shown, t, { ...settings(), companion: null, mates: c.view.mates, shakeOffset: c.shake, arena: c.versus?.controls.overlay() })
   firstFrameDrawn()
   noteDraw(c.net, { renderMs: performance.now() - drawAt, dt, shake: shown.shake > 0, prediction: c.prediction })
@@ -5131,7 +5132,6 @@ let menuAcc = 0
  */
 const frame = (now: number) => {
   requestAnimationFrame(frame)
-  tickArt()
   const started = performance.now()
   recordFrame(frames, now - last, run?.game.phase === 'playing')
   detail.lean = drawsLean()
@@ -5207,6 +5207,7 @@ const frame = (now: number) => {
         runDrawnAt = now
         if (g.raid.arena) frameRaid(g, t, localPlayer(g).screen.y)
         if (g.rush) frameRush(g, t, localPlayer(g).screen.y)
+        tickArt()
         render(ctx, g, t, { ...settings(), companion: r.companion, shinyCore: shinyCoreOf(r) })
         firstFrameDrawn()
         if (!r.tutorial) firstRunClock(g.time)
@@ -5229,6 +5230,7 @@ const frame = (now: number) => {
   if (!run && menuFrame && !startingRun) {
     const mdt = Math.min(0.1, menuAcc)
     menuAcc = 0
+    tickArt()
     // The meadow holds the lobby and its trips; the Noite das Bruxas haunts it and the rest screen's stage.
     scene.haunted = halloweenToday()
     dressMeadow(scene)
@@ -6644,6 +6646,12 @@ if (import.meta.env.DEV) {
       dex: () => loadSave().dex,
       dexSee: (region?: DexRegion | 'all', missing?: number) => {
         const out = dexSee(region, missing)
+        if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Catches species until the Pokédex holds `n` (`ps.dexCatch('25%')`: exactly that milestone), its milestones' gifts waiting in the lobby's box. */
+      dexCatch: (n?: Parameters<typeof dexCatch>[0]) => {
+        const out = dexCatch(n)
         if (screen?.el.classList.contains('title-home')) showTitle()
         return out
       },

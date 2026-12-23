@@ -29,6 +29,8 @@ export type Standing = { canvas: Canvas; fx: number; fy: number }
 
 const pictures = artImages((id: VillageArt) => assetUrl(`realm/natal/plaza/${VILLAGE_ART[id]}.png`))
 const stands = canvasCache<VillageArt, Standing>()
+/** The pictures and the sculptures in so far, whether their canvases are kept or were let go of (`canvasCache`): what's baked from them only goes stale when one more lands. */
+const landed = { pictures: new Set<VillageArt>(), sculptures: new Set<string>() }
 
 /** Starts the village's pictures loading. */
 export const loadVillagePictures = () => {
@@ -36,7 +38,7 @@ export const loadVillagePictures = () => {
 }
 
 /** How many of the pictures are in, for what's baked from them to know it's stale. */
-export const picturesIn = () => stands.size
+export const picturesIn = () => landed.pictures.size
 
 /** A picture standing on the bottom middle of what it paints; null until it's in. */
 export const standing = (id: VillageArt): Standing | null => {
@@ -59,6 +61,7 @@ export const standing = (id: VillageArt): Standing | null => {
   }
   const made = maxX < 0 ? { canvas, fx: w >> 1, fy: h } : { canvas, fx: Math.round((minX + maxX + 1) / 2), fy: maxY + 1 }
   stands.set(id, made)
+  landed.pictures.add(id)
   return made
 }
 
@@ -414,6 +417,7 @@ export const sculpture = (dex: number, facing: Dir8): Standing | null => {
   frame.width = frame.height = 0
   const out = { canvas, fx: w >> 1, fy: canvas.height }
   carved.set(key, out)
+  landed.sculptures.add(key)
   return out
 }
 
@@ -423,7 +427,7 @@ export const loadSculptures = (dexes: readonly number[]) => {
 }
 
 /** How many sculptures are carved, for what's baked from them. */
-export const sculpturesIn = () => carved.size
+export const sculpturesIn = () => landed.sculptures.size
 
 /* ---------------- Shadows ---------------- */
 
