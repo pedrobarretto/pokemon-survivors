@@ -60,6 +60,8 @@ import { hallFace, hallPortrait, type HallOpen } from './supporters'
 import { designSurveyOffered, noteDesignSeen, surveyLabel, takeSurveyOffer, waitingSurvey, type SurveyId } from './survey'
 import { takeInstallNudge } from './install'
 import { takeSupportAsk } from './supportAsk'
+import { promoAutoOpen, promoButton, promoShows } from './xmasPromo'
+import type { PromoOrigin } from './xmasPromoRules'
 import { campaignCard, campaignShownHere, takeCampaign } from './promoCampaign'
 import { livePromo } from '../gems'
 import type { GemPromo } from '../data/gems'
@@ -95,6 +97,7 @@ export type LobbyFocus =
   | 'natalSack'
   | 'natalTrailer'
   | 'campaign'
+  | 'xmasPromo'
   | 'festival'
   | 'outbreak'
   | 'raid'
@@ -194,6 +197,8 @@ export type TitleActions = {
   supportAsk: (milestone: SupportMilestone, focus: LobbyFocus) => Screen
   /** Opens a gem promotion's campaign (`ui/promoCampaign.ts`) over the title, like `settings`: the lobby opens it by itself once per promotion (`takeCampaign`), and its Hoje card again (`card`). */
   campaign: (promo: GemPromo, how: 'auto' | 'card', focus: LobbyFocus) => Screen
+  /** Opens the Christmas advertisement's sheet (`ui/xmasPromo.ts`) over the title, like `settings`: the lobby opens it by itself now and then (`modal`), and its button any time (`banner`). */
+  xmasPromo: (origin: PromoOrigin, focus: LobbyFocus) => Screen
   /** Opens the Discord screen (the community server, linking a Discord account) over the title, like `settings`. */
   discord: (focus: LobbyFocus) => Screen
   /** Opens the in-game Pokédex over the title; closing it rebuilds the title on `focus`, like `settings`. */
@@ -736,7 +741,7 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLEle
 /* ---------------- What covers the meadow ---------------- */
 
 /** What the lobby puts over the meadow, top bar included. Hoje's row scrolls sideways on a phone: its whole strip counts there. */
-const COVERING = '.shell-slot > *, .lobby-col-head, .lobby-wide .lobby-today-cards > *, .lobby-narrow .lobby-today-cards, .lobby-landscape .lobby-today-cards, .lobby-plaza > :not(header), .lobby-notice > *, .lobby-mode-title, .lobby-pills > *, .lobby-arrow, .lobby-modes, .lobby-bottom > *, .lobby-play, .lobby-tabs, .lobby-present-tag'
+const COVERING = '.shell-slot > *, .lobby-col-head, .lobby-wide .lobby-today-cards > *, .lobby-narrow .lobby-today-cards, .lobby-landscape .lobby-today-cards, .lobby-plaza > :not(header), .lobby-notice > *, .lobby-mode-title, .lobby-pills > *, .lobby-arrow, .lobby-modes, .lobby-bottom > *, .lobby-play, .lobby-tabs, .lobby-present-tag, .xmas-ad'
 
 /** The boxes of the lobby's blocks and of its cast (view px), for the wild in the meadow to keep clear of. */
 const lobbyCovers = (screen: HTMLElement, slot: DOMRect, cast: { half: number; tall: number }, zoom: number, scale: number): Cover[] => {
@@ -781,6 +786,9 @@ const WIPE_STEP = 14
 /** The trip sound's own length and a little (ms): a leg turned back at once doesn't stack a second one on it. */
 const TRIP_SOUND_GAP = 420
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+/** The last lobby opened something by itself (`askSomething`): the one its closing brings back stays quiet. */
+let askedLast = false
 
 /** The press behind a mode's chip or a keyboard pick. */
 type NavKey = LobbyFocus | `mode-${GameModeId}` | `tab-${TabId}` | 'prev' | 'next'
@@ -869,6 +877,9 @@ export const titleScreen = (
   let sackCard: HTMLElement | null = null
   /** A sheet open over the lobby (Comunidade, a bottom tab's). */
   let sheet: Screen | null = null
+  /** The Christmas advertisement: stops watching for its last day, and its looks at whether to open by itself (null in a lobby where it doesn't). */
+  let stopAd: (() => void) | null = null
+  let autoAd: ((time: number) => void) | null = null
   /** Which of Natal's ways in was pressed last: its Hoje card or the present at the door. */
   let natalFrom: NatalFrom = 'card'
 
@@ -982,6 +993,7 @@ export const titleScreen = (
       const promo = livePromo()
       if (promo) openOver((focus) => actions.campaign(promo, 'card', focus))
     },
+    xmasPromo: () => promoShows() && openOver((focus) => actions.xmasPromo('banner', focus)),
     festival: () => visitShop('festival'),
     discord: () => openOver(actions.discord),
     outbreak: () => toast(root, rich(`*${ENEMIES[outbreakToday()].name}*: ${t().outbreak.blurb}`), 3600, 'outbreak'),
@@ -1307,7 +1319,11 @@ export const titleScreen = (
     const next = arrow('next')
     const castHit = pressable(h('button', { class: 'lobby-cast-hit', type: 'button', 'aria-label': m.change }), 'partner')
     navs = navs.filter((n) => n.el !== castHit)
-    stageEl.append(castCanvas, castHit, ...(present ? [present] : []), prev.button, next.button)
+    // The Christmas advertisement's place: Santa in the stage's corner, leaving on his own as its days end.
+    stopAd?.()
+    const ad = promoShows() ? promoButton(kind === 'wide', () => current === 'xmasPromo' && select('play', false)) : null
+    stopAd = ad?.stop ?? null
+    stageEl.append(castCanvas, castHit, ...(present ? [present] : []), prev.button, next.button, ...(ad ? [pressable(ad.el, 'xmasPromo')] : []))
     const center = h('section', { class: 'lobby-center' }, title, pills, stageEl)
 
     /* The modes bar and JOGAR. */
@@ -1406,7 +1422,7 @@ export const titleScreen = (
     }
     paintMode()
 
-    tickers = [outbreak.tick, raid.tick, painter.tick, ...(cosmog ? [cosmog.tick] : [])]
+    tickers = [outbreak.tick, raid.tick, painter.tick, ...(cosmog ? [cosmog.tick] : []), ...(ad ? [ad.tick] : [])]
     castBox = painter.box
 
     ;(lobby ?? intro).replaceWith(lobbyEl)
@@ -1704,34 +1720,47 @@ export const titleScreen = (
     met = null
   }
 
+  /**
+   * What the lobby asks by itself as it comes up, one thing at most: true when it opened something.
+   * First a gem promotion's campaign, once per player while it runs (it only lasts days).
+   */
+  const askSomething = () => {
+    const promo = takeCampaign()
+    if (promo) return openOver((focus) => actions.campaign(promo, 'auto', focus)), true
+    // Closing it rebuilt the lobby: nothing else asks on this page load (one ask per visit is plenty).
+    if (campaignShownHere()) return false
+    // Otherwise a survey asks by itself, at most one per page load; closed unanswered, its clipboard in the top bar keeps asking.
+    const survey = takeSurveyOffer()
+    if (survey) return openOver(survey === 'design' ? actions.designSurvey : actions.survey), true
+    // Or the app's install, once per device, after a few runs or a second visit (not right after the design survey: enough asking for one visit).
+    // Or, past both, the ask for support at a milestone (25 runs, Nightmare, 100 runs), once per device each.
+    if (designSurveyOffered()) return false
+    const offer = takeInstallNudge()
+    if (offer) return openOver((focus) => actions.install(offer, focus)), true
+    const milestone = takeSupportAsk()
+    if (milestone) return openOver((focus) => actions.supportAsk(milestone, focus)), true
+    return false
+  }
+
   const enterLobby = () => {
     noteDesignSeen()
     buildLobby()
     const spoken = actions.ready()
+    const rested = !askedLast
+    askedLast = false
     // `?loja` (and the dev's `ps.plaza()`) head for the shop once the lobby is laid out.
     const trip = opts.shop
     if (trip) requestAnimationFrame(() => visitShop(trip, opts.instant, opts.shelf))
     // The lobby tour holds the lobby (a tour due, or running): its pop-ups wait for another visit.
     else if (!spoken && !tourRunning()) {
-      // First a gem promotion's campaign, once per player while it runs (it only lasts days).
-      const promo = takeCampaign()
-      if (promo) openOver((focus) => actions.campaign(promo, 'auto', focus))
-      // Closing it rebuilt the lobby: nothing else asks on this page load (one ask per visit is plenty).
-      else if (!campaignShownHere()) {
-        // Otherwise a survey asks by itself, at most one per page load; closed unanswered, its clipboard in the top bar keeps asking.
-        const survey = takeSurveyOffer()
-        if (survey) openOver(survey === 'design' ? actions.designSurvey : actions.survey)
-        // Or the app's install, once per device, after a few runs or a second visit (not right after the design survey: enough asking for one visit).
-        // Or, past both, the ask for support at a milestone (25 runs, Nightmare, 100 runs), once per device each.
-        else if (!designSurveyOffered()) {
-          const offer = takeInstallNudge()
-          const milestone = offer ? null : takeSupportAsk()
-          if (offer) openOver((focus) => actions.install(offer, focus))
-          else if (milestone) openOver((focus) => actions.supportAsk(milestone, focus))
-        }
-      }
+      askedLast = askSomething()
+      // The Christmas advertisement comes last: only in a lobby nothing else asked in (nor in the one closing an ask came back to), past the first run.
+      if (!askedLast && rested && promoShows() && loadSave().achievements.lifetime.runs > 0) autoAd = promoAutoOpen(root, el, atRest, () => openOver((focus) => actions.xmasPromo('modal', focus)))
     }
   }
+
+  /** The lobby at home with nothing of its own open or on the way. */
+  const atRest = () => lobby !== null && !visit && !overScreen && !sheet && !chat && !wipe && !pressing && !tourRunning() && !el.classList.contains('hidden')
 
   /**
    * A sync brought another device's progress (₽, the challenge, missions…):
@@ -1795,8 +1824,9 @@ export const titleScreen = (
       chat?.tick?.(time)
       if (visit) travel()
       for (const tick of tickers) tick(time)
+      autoAd?.(time)
       if (logo.width > 1 && lobby === null) fitLogo(logo)
     },
-    dispose: () => (overScreen?.dispose(), sheet?.dispose(), chat?.dispose(), offIntro?.(), offKeys?.(), closeChip?.(), offSynced(), offLayouts(), leaveMeadow(), el.remove()),
+    dispose: () => (overScreen?.dispose(), sheet?.dispose(), chat?.dispose(), offIntro?.(), offKeys?.(), closeChip?.(), stopAd?.(), offSynced(), offLayouts(), leaveMeadow(), el.remove()),
   }
 }

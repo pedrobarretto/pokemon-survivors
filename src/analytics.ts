@@ -26,6 +26,8 @@ import type { InAppApp, OnboardingStep } from './onboarding'
 import type { Arm, TourOutcome, TutorialOutcome } from './firstTime'
 import { analyticsLive } from './liveHosts'
 import type { SupportMilestone } from './ui/supportAskRules'
+import type { PromoSite } from './data/xmasPromo'
+import type { PromoOrigin } from './ui/xmasPromoRules'
 
 /**
  * Analytics and error reports. Events go to PostHog (product analytics and
@@ -258,6 +260,12 @@ type AnalyticsEvents = {
   patreon_card: { action: 'join' | 'link' | 'manage' }
   /** A gem promotion's lobby campaign (`ui/promoCampaign.ts`): how its sheet opened (by itself once, or from the Hoje card) and what the player chose. */
   promo_campaign: { promo: string; how: 'auto' | 'card'; choice: 'offers' | 'patreon' | 'later' }
+  /**
+   * The lobby's Christmas advertisement (`ui/xmasPromo.ts`): its sheet shown, closed (`how`: `expired` as its last day ended,
+   * `other` when another screen took its place) or its link followed; opened by itself (`modal`) or from the lobby's button
+   * (`banner`); where it leads. Never the country, only which of the two sites.
+   */
+  xmas_promo: { action: 'shown' | 'closed' | 'cta'; origin: PromoOrigin; destination: PromoSite | 'unknown'; how?: 'x' | 'later' | 'key' | 'backdrop' | 'expired' | 'other' }
   /** The lobby's survey (`ui/survey.ts`): how each difficulty feels, with the runs and wins the player had when answering. */
   survey_difficulty: Record<Difficulty, SurveyAnswer> & { runs: number; wins: number }
   /**
