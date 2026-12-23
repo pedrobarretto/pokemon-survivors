@@ -1,11 +1,11 @@
-import { XMAS_PROMO_AUTO, XMAS_PROMO_COUPONS, XMAS_PROMO_ON, XMAS_PROMO_SITES, XMAS_PROMO_WINDOW, type PromoSite } from '../data/xmasPromo'
+import { XMAS_PROMO_AUTO, XMAS_PROMO_COPIES, XMAS_PROMO_COUPONS, XMAS_PROMO_ON, XMAS_PROMO_SITES, XMAS_PROMO_WINDOW, type PromoCopy, type PromoSite } from '../data/xmasPromo'
 import { brasiliaDay, isDayKey, type DayKey } from '../game/day'
 import type { Locale } from '../i18n'
 
 /**
  * The Christmas advertisement's rules (`data/xmasPromo.ts`), apart from its
  * screen (`ui/xmasPromo.ts`): when it shows, when it may open by itself, what
- * the country of access says and where it leads. Pure; the caller hands the
+ * the country of access says, where it leads and which copy it shows. Pure; the caller hands the
  * clock (the missions', `today()`).
  */
 
@@ -117,14 +117,27 @@ export const promoUrl = (site: PromoSite, origin: PromoOrigin) => {
 
 export type PromoCoupon = { code: string; percent: number; field: string }
 
-/** The coupon to show in `country`, or null: none there, or its offer is switched off. The screen shows no other. */
-export const promoCoupon = (country: string, coupons: Readonly<Record<string, PromoCoupon & { on: boolean }>> = XMAS_PROMO_COUPONS): PromoCoupon | null => {
-  const c = Object.hasOwn(coupons, country) ? coupons[country] : undefined
-  return c?.on ? { code: c.code, percent: c.percent, field: c.field } : null
+/** The coupon of `site`, or null while its offer is switched off. The screen shows no other. */
+export const promoCoupon = (site: PromoSite, coupons: Readonly<Record<PromoSite, PromoCoupon & { on: boolean }>> = XMAS_PROMO_COUPONS): PromoCoupon | null => {
+  const { on, ...coupon } = coupons[site]
+  return on ? coupon : null
 }
 
 /** The site's language when the player reads another one in the game, for the note on it; null when it's the same. */
 export const promoForeign = (site: PromoSite, locale: Locale) => {
   const { language } = XMAS_PROMO_SITES[site]
   return language === locale ? null : language
+}
+
+/* ---------------- What it says ---------------- */
+
+/**
+ * The copy after `last` (what the browser kept, whatever it is), round and
+ * round; a browser that saw none starts anywhere (`roll`, 0..1), so each copy
+ * is somebody's first.
+ */
+export const nextPromoCopy = (last: string | null, roll: number): PromoCopy => {
+  const at = XMAS_PROMO_COPIES.findIndex((id) => id === last)
+  const next = at < 0 ? Math.floor(roll * XMAS_PROMO_COPIES.length) : at + 1
+  return XMAS_PROMO_COPIES[next % XMAS_PROMO_COPIES.length]!
 }

@@ -1,4 +1,4 @@
-/* The lobby's Christmas advertisement (ui/xmasPromo.ts): Santa in the lobby's snow, and the sheet. */
+/* The lobby's Christmas advertisement (ui/xmasPromo.ts): Santa and Delibird in the lobby's snow, and the sheet. */
 
 /* ---------- The lobby's button: in the stage's left corner, under the arrow, over nothing and pushing nothing ---------- */
 
@@ -30,21 +30,47 @@
   image-rendering: pixelated;
 }
 
-.xmas-ad-tag {
-  padding: 0 6px 1px;
-  color: #3a2740;
+.xmas-ad-call {
+  position: relative;
+  display: grid;
+  margin-bottom: 7px;
+  padding: 1px 7px 3px;
+  color: #2b1428;
   font-family: var(--kit-body);
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.1;
+  text-align: center;
   white-space: nowrap;
   background: #fff;
-  border: 2px solid #3a2740;
-  border-radius: 5px;
+  border: 2px solid #2b1428;
+  border-radius: 7px;
 }
 
-:root[data-cursor='pointer'] .xmas-ad:hover .xmas-ad-tag,
-:root[data-cursor='keys'] .xmas-ad.selected .xmas-ad-tag,
-.xmas-ad:focus-visible .xmas-ad-tag {
+/* The lines take turns in one place. */
+.xmas-ad-call > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.xmas-ad-call > span.on {
+  visibility: visible;
+}
+
+/* The tail, stepped as the rest of the pixels, towards the two. */
+.xmas-ad-call::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 5px);
+  bottom: -8px;
+  width: 10px;
+  height: 8px;
+  background: linear-gradient(#fff, #fff) 2px 0 / 6px 2px no-repeat, linear-gradient(#fff, #fff) 4px 2px / 2px 2px no-repeat, #2b1428;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 80% 50%, 80% 75%, 60% 75%, 60% 100%, 40% 100%, 40% 75%, 20% 75%, 20% 50%, 0 50%);
+}
+
+:root[data-cursor='pointer'] .xmas-ad:hover .xmas-ad-call,
+:root[data-cursor='keys'] .xmas-ad.selected .xmas-ad-call,
+.xmas-ad:focus-visible .xmas-ad-call {
   background: #ffe98a;
 }
 
@@ -53,66 +79,67 @@
   bottom: -26px;
 }
 
-/* A short phone: he stands between the arrow and the cast, the label at his side, under the arrow's name. */
+/* A short phone: right under the arrow's name. */
 .lobby-narrow .xmas-ad.tight {
   bottom: -25px;
-  flex-direction: row-reverse;
-  align-items: flex-end;
-  padding: 0;
+  padding: 0 4px;
 }
 
-/* A phone on its side has little under the arrow: the label stands beside him. */
+/* The shortest phones: the two alone, beside the arrow's name, with no room for the bubble. */
+.lobby-narrow .xmas-ad.tiny {
+  left: 88px;
+  justify-content: flex-end;
+}
+
+.lobby-narrow .tiny > .xmas-ad-call {
+  display: none;
+}
+
+/* A phone on its side has little under the arrow: the bubble stands beside them, its tail to the left. */
 .lobby-landscape .xmas-ad {
   left: 0;
   bottom: -44px;
-  flex-direction: row;
-  align-items: flex-end;
+  flex-direction: row-reverse;
 }
 
-/* ---------- The sheet: the middle scrolls, the × and the buttons never leave ---------- */
+.lobby-landscape .xmas-ad-call {
+  margin: 0 0 0 7px;
+}
+
+.lobby-landscape .xmas-ad-call::after {
+  left: -9px;
+  bottom: calc(50% - 4px);
+  transform: rotate(90deg);
+}
+
+/* ---------- The sheet: the middle scrolls, the × (on its corner) and the buttons never leave ---------- */
 
 .dialog.xmas-promo {
   position: relative;
   width: min(520px, 94 * var(--vw));
-  max-height: 100%;
+  max-height: calc(100% - 20px);
   min-height: 0;
   flex-shrink: 1;
   gap: 10px;
-  padding: 8px 14px 12px;
-}
-
-.xmas-promo-head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-right: -8px;
-}
-
-.xmas-promo-label {
-  padding: 2px 8px 3px;
-  color: #3a2740;
-  font-family: var(--title);
-  font-size: 18px;
-  line-height: 1.1;
-  background: #ffe98a;
-  border: 2px solid #3a2740;
-  border-radius: 6px;
+  margin-top: 12px;
+  padding: 30px 14px 12px;
 }
 
 .xmas-promo-close {
-  flex: none;
+  position: absolute;
+  top: -16px;
+  right: -8px;
+  z-index: 1;
   width: 46px;
   height: 46px;
-  padding: 0;
+  padding: 0 0 4px;
   color: var(--kit-ink);
   font-family: var(--title);
   font-size: 34px;
   line-height: 1;
-  background: none;
-  border: 0;
-  border-radius: 10px;
+  background: #fff;
+  border: 3px solid var(--kit-tinta);
+  border-radius: 50%;
   cursor: pointer;
 }
 
@@ -299,7 +326,7 @@
   .dialog.xmas-promo {
     width: min(680px, 94 * var(--vw));
     gap: 6px;
-    padding: 4px 12px 8px;
+    padding: 26px 12px 8px;
   }
 
   .xmas-promo-body.split {
@@ -349,9 +376,5 @@
   .xmas-promo-bubble {
     padding: 6px 8px 7px;
     font-size: 18px;
-  }
-
-  .xmas-promo-label {
-    font-size: 17px;
   }
 }
