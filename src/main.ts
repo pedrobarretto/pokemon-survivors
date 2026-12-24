@@ -288,6 +288,7 @@ import { invitesScreen, resultsInvite } from './ui/invites'
 import { forgetInstallNudge, installNudgeScreen, runningInstalled } from './ui/install'
 import { forgetSupportAsk, supportAskScreen, takeSupportAsk } from './ui/supportAsk'
 import { campaignScreen, forgetCampaigns } from './ui/promoCampaign'
+import { forgetPromo, xmasPromoScreen } from './ui/xmasPromo'
 import { SUPPORT_MILESTONES, type SupportMilestone } from './ui/supportAskRules'
 import { titleScreen, type LobbyFocus, type Meadow, type ShopTrip } from './ui/title'
 import { creditsLine, supportersScreen } from './ui/supporters'
@@ -957,6 +958,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
       // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
+      xmasPromo: (origin, focus) => xmasPromoScreen(ui, input, origin, () => showTitle({ focus })),
       natal: (focus, from) => openNatal(ui, input, () => showTitle({ focus }), from),
       sleigh: (close, from) => openNatal(ui, input, close, from),
       natalTrailer: (focus) => natalScreen(ui, input, () => showTitle({ focus })),
@@ -6892,6 +6894,16 @@ if (import.meta.env.DEV) {
         if (!promo) return 'No gem promotion runs on this day'
         endRun()
         setScreen(campaignScreen(ui, input, promo, 'card', { offers: () => showBoutique('shop'), close: () => showTitle() }))
+      },
+      /**
+       * The Christmas advertisement (`ui/xmasPromo.ts`, its switches in `data/xmasPromo.ts`): `ps.xmasPromo()` opens its sheet now
+       * on any day it runs (`ps.natal('2026-12-23')`), `ps.xmasPromo('reset')` forgets what the browser remembers of it, so the
+       * next lobby at rest opens it by itself. The dev server answers no country: the sheet asks for it.
+       */
+      xmasPromo: (cmd?: 'reset') => {
+        if (cmd === 'reset') return forgetPromo()
+        endRun()
+        setScreen(xmasPromoScreen(ui, input, 'banner', () => showTitle()))
       },
       /** The Caixa do PC over the title; `ps.card()` opens the Trainer Card's share preview. */
       pc: () => (endRun(), setScreen(showPcBox(() => showTitle()))),

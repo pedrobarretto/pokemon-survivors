@@ -1,0 +1,380 @@
+/* The lobby's Christmas advertisement (ui/xmasPromo.ts): Santa and Delibird in the lobby's snow, and the sheet. */
+
+/* ---------- The lobby's button: in the stage's left corner, under the arrow, over nothing and pushing nothing ---------- */
+
+.xmas-ad {
+  position: absolute;
+  left: 2%;
+  bottom: -52px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 6px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xmas-ad[hidden] {
+  display: none;
+}
+
+.xmas-ad canvas,
+.xmas-promo-scene canvas {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.xmas-ad-call {
+  position: relative;
+  display: grid;
+  margin-bottom: 7px;
+  padding: 1px 7px 3px;
+  color: #2b1428;
+  font-family: var(--kit-body);
+  font-size: 17px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  background: #fff;
+  border: 2px solid #2b1428;
+  border-radius: 7px;
+}
+
+/* The lines take turns in one place. */
+.xmas-ad-call > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.xmas-ad-call > span.on {
+  visibility: visible;
+}
+
+/* The tail, stepped as the rest of the pixels, towards the two. */
+.xmas-ad-call::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 5px);
+  bottom: -8px;
+  width: 10px;
+  height: 8px;
+  background: linear-gradient(#fff, #fff) 2px 0 / 6px 2px no-repeat, linear-gradient(#fff, #fff) 4px 2px / 2px 2px no-repeat, #2b1428;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 80% 50%, 80% 75%, 60% 75%, 60% 100%, 40% 100%, 40% 75%, 20% 75%, 20% 50%, 0 50%);
+}
+
+:root[data-cursor='pointer'] .xmas-ad:hover .xmas-ad-call,
+:root[data-cursor='keys'] .xmas-ad.selected .xmas-ad-call,
+.xmas-ad:focus-visible .xmas-ad-call {
+  background: #ffe98a;
+}
+
+.lobby-narrow .xmas-ad {
+  left: 0;
+  bottom: -26px;
+}
+
+/* A short phone: right under the arrow's name. */
+.lobby-narrow .xmas-ad.tight {
+  bottom: -25px;
+  padding: 0 4px;
+}
+
+/* The shortest phones: the two alone, beside the arrow's name, with no room for the bubble. */
+.lobby-narrow .xmas-ad.tiny {
+  left: 88px;
+  justify-content: flex-end;
+}
+
+.lobby-narrow .tiny > .xmas-ad-call {
+  display: none;
+}
+
+/* A phone on its side has little under the arrow: the bubble stands beside them, its tail to the left. */
+.lobby-landscape .xmas-ad {
+  left: 0;
+  bottom: -44px;
+  flex-direction: row-reverse;
+}
+
+.lobby-landscape .xmas-ad-call {
+  margin: 0 0 0 7px;
+}
+
+.lobby-landscape .xmas-ad-call::after {
+  left: -9px;
+  bottom: calc(50% - 4px);
+  transform: rotate(90deg);
+}
+
+/* ---------- The sheet: the middle scrolls, the × (on its corner) and the buttons never leave ---------- */
+
+.dialog.xmas-promo {
+  position: relative;
+  width: min(520px, 94 * var(--vw));
+  max-height: calc(100% - 20px);
+  min-height: 0;
+  flex-shrink: 1;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 30px 14px 12px;
+}
+
+.xmas-promo-close {
+  position: absolute;
+  top: -16px;
+  right: -8px;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  padding: 0 0 4px;
+  color: var(--kit-ink);
+  font-family: var(--title);
+  font-size: 34px;
+  line-height: 1;
+  background: #fff;
+  border: 3px solid var(--kit-tinta);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.xmas-promo-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.xmas-promo-scene {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.xmas-promo-scene canvas {
+  border: 3px solid var(--kit-tinta);
+  border-radius: 8px;
+}
+
+.xmas-promo-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 0 3px 4px 0;
+  padding: 8px 10px 9px;
+  color: #2b1428;
+  font-size: 20px;
+  line-height: 1.1;
+  background: #fff;
+  border: 3px solid #2b1428;
+  border-radius: 10px;
+}
+
+/* Its tail, stepped as the rest of the pixels, towards Santa. */
+.xmas-promo-bubble::before,
+.xmas-promo-bubble::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  left: -15px;
+  width: 15px;
+  height: 15px;
+  background: #2b1428;
+  clip-path: polygon(100% 0, 100% 100%, 60% 100%, 60% 80%, 30% 80%, 30% 60%, 0 60%, 0 40%, 30% 40%, 30% 20%, 60% 20%, 60% 0);
+}
+
+.xmas-promo-bubble::after {
+  top: calc(50% - 3px);
+  left: -7px;
+  width: 8px;
+  height: 7px;
+  background: #fff;
+  clip-path: none;
+}
+
+.xmas-promo-text {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.xmas-promo-where[hidden],
+.xmas-promo-offer[hidden],
+.xmas-promo-site[hidden],
+.btn.xmas-promo-go[hidden] {
+  display: none;
+}
+
+.xmas-promo-where,
+.xmas-promo-coupon {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xmas-promo-where b,
+.xmas-promo-coupon b {
+  font-family: var(--title);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.xmas-promo-where > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* Room for the buttons' own shadow inside the scroller. */
+  padding-bottom: 5px;
+}
+
+.xmas-promo-where .btn {
+  flex: 1 1 130px;
+  font-size: 19px;
+}
+
+.xmas-promo-where .btn[aria-pressed='true'] {
+  color: #1b2040;
+  background: #ffe98a;
+}
+
+.xmas-promo-coupon {
+  padding: 8px 10px 9px;
+  color: #143a26;
+  background: #e2f6e6;
+  border: 2px dashed #2f8a58;
+  border-radius: 8px;
+}
+
+.xmas-promo-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding-bottom: 4px;
+}
+
+.xmas-promo-code {
+  padding: 3px 8px;
+  color: #143a26;
+  font-family: var(--title);
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  background: #fff;
+  border: 2px solid #2f8a58;
+  border-radius: 6px;
+  -webkit-user-select: all;
+  user-select: all;
+  cursor: text;
+}
+
+.xmas-promo-copy {
+  font-size: 20px;
+}
+
+.xmas-promo-said {
+  font-size: 18px;
+  line-height: 1.05;
+}
+
+.xmas-promo-said.bad {
+  flex-basis: 100%;
+  color: #a02838;
+}
+
+.xmas-promo-coupon p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.xmas-promo-site {
+  flex: none;
+  margin-bottom: -4px;
+  color: var(--dk-ink-2, #505870);
+  font-size: 17px;
+  line-height: 1;
+  text-align: center;
+}
+
+.xmas-promo-buttons {
+  flex: none;
+  padding-bottom: 4px;
+}
+
+.btn.xmas-promo-go {
+  --mode: #c8323c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* A phone on its side: the coupon (or the question) stands beside the picture and its text, the key hints go. */
+@media (max-height: 520px) {
+  .dialog.xmas-promo {
+    width: min(680px, 94 * var(--vw));
+    gap: 6px;
+    padding: 26px 12px 8px;
+  }
+
+  .xmas-promo-body.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    gap: 6px 14px;
+  }
+
+  .split > .xmas-promo-scene,
+  .split > .xmas-promo-text {
+    grid-column: 1;
+  }
+
+  .split > .xmas-promo-where,
+  .split > .xmas-promo-offer {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  /* Asked and answered: the coupon under the question. */
+  .split > .xmas-promo-where:not([hidden]) + .xmas-promo-offer {
+    grid-row: 2 / span 2;
+  }
+
+  .split > .xmas-promo-where:not([hidden]):has(+ .xmas-promo-offer:not([hidden])) {
+    grid-row: 1;
+  }
+
+  .split .xmas-promo-bubble {
+    padding: 5px 8px 6px;
+    font-size: 17px;
+  }
+
+  .split .xmas-promo-text {
+    font-size: 17px;
+  }
+}
+
+@media (max-height: 600px) {
+  .dialog.xmas-promo .hint {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .xmas-promo-bubble {
+    padding: 6px 8px 7px;
+    font-size: 18px;
+  }
+}
