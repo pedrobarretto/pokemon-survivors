@@ -7,8 +7,14 @@ import { natalWords } from './words'
  * and stays in the site's language.
  */
 const pt = {
-  /** What Santa and Delibird say in the lobby, one line at a time. */
-  calls: ['Toque aqui!', 'Dá um toque!', 'Toque na gente!'],
+  /** What Santa types in the lobby beside his video, one line at a time. */
+  calls: ['Psst! A câmera da sala me pegou!', 'Quer me flagrar na SUA sala?', 'Manda uma foto: a prévia é grátis!', 'Fica pronto em minutos. Dá tempo!'],
+  /** The banner's button: it opens the sheet with the video. */
+  watch: 'Ver o flagra',
+  /** On the camera's picture, as a security camera writes it. */
+  cam: 'SALA',
+  soundOn: 'Ligar o som',
+  soundOff: 'Desligar o som',
   /** The sheet's copies, one an opening: what Santa says, the line under it and the link. */
   copies: {
     surprise: {
@@ -51,7 +57,11 @@ const pt = {
 
 export const promoWords = natalWords(pt, {
   en: {
-    calls: ['Tap us!', 'Psst! Tap here!', 'Tap my hat!'],
+    calls: ['Psst! The living room cam caught me!', 'Want to catch me in YOUR living room?', 'Send a photo: the preview is free!', 'Ready in minutes. There’s still time!'],
+    watch: 'See the video',
+    cam: 'ROOM',
+    soundOn: 'Turn the sound on',
+    soundOff: 'Turn the sound off',
     copies: {
       surprise: {
         bubble: 'Want to surprise the kids in your family? Catch Santa leaving presents in your own living room!',
@@ -88,7 +98,11 @@ export const promoWords = natalWords(pt, {
     newTab: 'opens in a new tab',
   },
   es: {
-    calls: ['¡Toca aquí!', '¡Tócanos!', '¡Toca mi gorro!'],
+    calls: ['¡Psst! ¡La cámara de la sala me pilló!', '¿Quieres pillarme en TU sala?', 'Manda una foto: ¡la muestra es gratis!', 'Listo en minutos. ¡Aún hay tiempo!'],
+    watch: 'Ver el video',
+    cam: 'SALA',
+    soundOn: 'Activar el sonido',
+    soundOff: 'Quitar el sonido',
     copies: {
       surprise: {
         bubble: '¿Quieres sorprender a tu hijo o sobrino? ¡Atrapa a Papá Noel dejando regalos en tu propia sala!',
@@ -126,7 +140,11 @@ export const promoWords = natalWords(pt, {
   },
   // French puts a space before ? ! and %: one that never breaks the line.
   fr: {
-    calls: ['Touchez ici\u00a0!', 'Psst, un clic\u00a0?', 'Touchez-nous\u00a0!'],
+    calls: ['Psst\u00a0! La caméra du salon m’a eu\u00a0!', 'Envie de me surprendre chez VOUS\u00a0?', 'Une photo suffit\u00a0: l’aperçu est gratuit\u00a0!', 'Prêt en quelques minutes\u00a0!'],
+    watch: 'Voir la vidéo',
+    cam: 'SALON',
+    soundOn: 'Activer le son',
+    soundOff: 'Couper le son',
     copies: {
       surprise: {
         bubble: 'Envie d’épater les enfants de la famille\u00a0? Surprenez le Père Noël en train de déposer des cadeaux dans votre salon\u00a0!',
@@ -163,7 +181,11 @@ export const promoWords = natalWords(pt, {
     newTab: 's’ouvre dans un nouvel onglet',
   },
   zh: {
-    calls: ['點我一下！', '噓，點這裡！', '點點我的帽子！'],
+    calls: ['噓！客廳的監視器拍到我了！', '想在你家客廳捕捉到我嗎？', '上傳一張照片，免費看預覽！', '幾分鐘就好，還來得及！'],
+    watch: '看影片',
+    cam: '客廳',
+    soundOn: '開啟聲音',
+    soundOff: '關閉聲音',
     copies: {
       surprise: {
         bubble: '想給家裡的孩子一個驚喜嗎？來捕捉聖誕老人在你家客廳放禮物的瞬間吧！',

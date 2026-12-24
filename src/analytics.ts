@@ -263,9 +263,9 @@ type AnalyticsEvents = {
   /**
    * The lobby's Christmas advertisement (`ui/xmasPromo.ts`): its sheet shown, closed (`how`: `expired` as its last day ended,
    * `other` when another screen took its place) or its link followed; opened by itself (`modal`) or from the lobby's button
-   * (`banner`); which copy it showed; where it leads. Never the country, only which of the two sites.
+   * (`banner`); which copy it showed; where it leads; the link followed (`spot`): the button or the video. Never the country, only which of the two sites.
    */
-  xmas_promo: { action: 'shown' | 'closed' | 'cta'; origin: PromoOrigin; copy: PromoCopy; destination: PromoSite | 'unknown'; how?: 'x' | 'later' | 'key' | 'backdrop' | 'expired' | 'other' }
+  xmas_promo: { action: 'shown' | 'closed' | 'cta'; origin: PromoOrigin; copy: PromoCopy; destination: PromoSite | 'unknown'; how?: 'x' | 'later' | 'key' | 'backdrop' | 'expired' | 'other'; spot?: 'button' | 'video' }
   /** The lobby's survey (`ui/survey.ts`): how each difficulty feels, with the runs and wins the player had when answering. */
   survey_difficulty: Record<Difficulty, SurveyAnswer> & { runs: number; wins: number }
   /**

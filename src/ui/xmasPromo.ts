@@ -1,16 +1,19 @@
 import { track } from '../analytics'
-import type { PromoCopy, PromoSite } from '../data/xmasPromo'
+import { assetUrl } from '../assets'
+import { XMAS_PROMO_SITES, type PromoCopy, type PromoSite } from '../data/xmasPromo'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { context2d } from '../engine/pixelart'
 import { formatNumber, locale, t } from '../i18n'
 import { promoWords } from '../i18n/natal/promo'
-import { drawSanta, drawSantaRoom, SANTA, SANTA_ROOM, SANTA_STILL, santaShadow } from '../render/santaArt'
+import { detail } from '../render/quality'
+import { drawSanta, SANTA, SANTA_STILL, santaShadow } from '../render/santaArt'
 import { SLEIGH_KEEPER } from '../render/sleighStop'
 import { drawPokemon, loadedSprites, loadSpecies } from '../render/sprites'
 import { h, later } from './dom'
 import { today } from './save'
 import { hint, type Screen } from './screens'
+import { settings } from './settings'
 import { uiDpr } from './uiScale'
 import {
   mergePromoSeen,
@@ -20,6 +23,7 @@ import {
   promoAutoDue,
   promoClicked,
   promoCoupon,
+  promoFit,
   promoForeign,
   promoLeftMs,
   promoLive,
@@ -27,7 +31,9 @@ import {
   promoSeenNow,
   promoSite,
   promoUrl,
+  promoVideo,
   type Country,
+  type PromoFit,
   type PromoOrigin,
   type PromoSeen,
 } from './xmasPromoRules'
@@ -35,10 +41,11 @@ import './xmasPromo.css'
 
 /**
  * The lobby's Christmas advertisement (switches and dates in
- * `data/xmasPromo.ts`, rules in `xmasPromoRules.ts`), with a Santa of its own
- * (`render/santaArt.ts`). `promoButton` is its place in the lobby, where
- * Delibird helps him call the player over, `xmasPromoScreen` its sheet, `promoAutoOpen` what opens
- * the sheet by itself in a lobby at rest. Everything goes by the missions'
+ * `data/xmasPromo.ts`, rules in `xmasPromoRules.ts`). `promoButton` is its
+ * banner in the lobby: a living room's camera that caught Santa, who types to
+ * the player beside it. `xmasPromoScreen` is its sheet, with the ad's video for
+ * where the player is (Portuguese in Brazil, English anywhere else), and
+ * `promoAutoOpen` what opens the sheet by itself in a lobby at rest. Everything goes by the missions'
  * clock (`today()`) and leaves on its own the moment its days end.
  */
 
@@ -182,7 +189,7 @@ const destination = (): PromoSite | null => picked ?? (country ? promoSite(count
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
-/** Santa moves on twelfths of a second: between them there's nothing to draw. */
+/** The two move on twelfths of a second: between them there's nothing to draw. */
 const FPS = 12
 
 /** Sizes a pixel-art canvas to about `scale` CSS px per art px, whole device px, so its pixels stay square. */
@@ -215,48 +222,17 @@ const animated = (canvas: HTMLCanvasElement, scale: () => number, draw: (ctx: Ca
   }
 }
 
-/* ---------------- The lobby's button ---------------- */
-
-/** The two in the lobby (art px): Delibird on the left, Santa's middle on the right. */
+/** Santa and Delibird side by side (art px): Delibird on the left, Santa's middle on the right. */
 const PAIR = { w: 54, h: SANTA.h + 4, bird: 13, santa: 38 } as const
 
-/** How long each call stays up (s), and Delibird's two hops as it changes: how long each takes and how high (art px). */
-const CALL = { stay: 3.6, hop: 0.34, lift: 6 } as const
+/** How long each of Santa's lines stays up (s), and Delibird's two hops as it changes: how long each takes and how high (art px). */
+const CALL = { stay: 5, hop: 0.34, lift: 6 } as const
 
-/**
- * Santa and Delibird standing in the lobby's snow, calling the player over in
- * a bubble that changes its line, Delibird hopping at each: a press (`open`,
- * the lobby's own) brings the sheet back any time. `gone` hears that its days
- * ended, once it took itself away.
- */
-export const promoButton = (wide: boolean, gone: () => void) => {
-  const w = promoWords()
+/** The two of them, breathing and hopping, at `scale`. */
+const pairArt = (scale: () => number) => {
   void loadSpecies(SLEIGH_KEEPER.dex).catch(() => {})
-  const canvas = h('canvas', { width: PAIR.w, height: PAIR.h, 'aria-hidden': 'true' })
-  // Every line is laid out, one on top of the other, so the bubble keeps its size as they take turns.
-  const calls = w.calls.map((line, i) => h('span', { class: i === 0 ? 'on' : '' }, line))
-  const el = h('button', { class: 'xmas-ad', type: 'button', 'aria-label': `${w.calls[0]} ${w.copies.surprise.bubble}` }, h('span', { class: 'xmas-ad-call', 'aria-hidden': 'true' }, ...calls), canvas)
-  askCountry()
-  const stop = onPromoOver(() => {
-    if (!el.isConnected) return
-    el.hidden = true
-    gone()
-    el.remove()
-  })
-  // On a short phone the stage has no room under the arrow: upright they stand beside it at their smallest (`.tight`), the shortest with no room for the bubble (`.tiny`).
-  let scale = wide ? 2 : 1.5
-  let looks = 0
-  const fit = () => {
-    const stage = el.parentElement
-    if (wide || !stage || looks++ % FPS !== 0) return
-    const tight = stage.clientHeight < 200
-    el.classList.toggle('tight', tight)
-    el.classList.toggle('tiny', stage.clientHeight < 140)
-    scale = tight && el.closest('.lobby-narrow') ? 1 : 1.5
-  }
-  const tick = animated(canvas, () => (fit(), scale), (ctx, time, still) => {
-    const turn = still ? 0 : Math.floor(time / CALL.stay)
-    calls.forEach((line, i) => line.classList.toggle('on', i === turn % calls.length))
+  const canvas = h('canvas', { class: 'xmas-pair', width: PAIR.w, height: PAIR.h, 'aria-hidden': 'true' })
+  const tick = animated(canvas, scale, (ctx, time, still) => {
     const feet = SANTA.h + 2
     ctx.drawImage(santaShadow(), PAIR.bird - 10, SANTA.h)
     ctx.drawImage(santaShadow(), PAIR.santa - 10, SANTA.h)
@@ -267,7 +243,202 @@ export const promoButton = (wide: boolean, gone: () => void) => {
     const lift = still || hop >= 2 ? 0 : Math.round(Math.sin(Math.PI * (hop % 1)) * CALL.lift)
     drawPokemon(ctx, bird, 'Idle', 0, still ? 0 : time, PAIR.bird, feet - lift)
   })
-  return { el, tick, stop }
+  return { canvas, tick }
+}
+
+/** Letters a second Santa types. */
+const CPS = 32
+
+/** A line typed out letter by letter from when `say` gave it, with a block cursor while it goes. The rest keeps its room, so nothing moves; all at once with reduced motion. */
+const typedLine = (cls: string) => {
+  const typed = h('span')
+  const cursor = h('i', { class: 'xmas-cursor' })
+  const rest = h('span', { class: 'xmas-rest' })
+  const el = h('p', { class: cls, 'aria-hidden': 'true' }, typed, cursor, rest)
+  let letters: string[] = []
+  let start: number | null = null
+  let shown = -1
+  const put = (n: number) => {
+    if (n === shown) return
+    shown = n
+    typed.textContent = letters.slice(0, n).join('')
+    rest.textContent = letters.slice(n).join('')
+    el.classList.toggle('done', n === letters.length)
+  }
+  const say = (text: string) => {
+    letters = [...text]
+    start = null
+    shown = -1
+    put(reducedMotion.matches ? letters.length : 0)
+  }
+  /** Types up to `time`; whether it's all there. */
+  const tick = (time: number) => {
+    start ??= time
+    if (shown < letters.length) put(Math.min(letters.length, Math.floor((time - start) * CPS)))
+    return shown === letters.length
+  }
+  return { el, say, tick }
+}
+
+/* ---------------- The videos ---------------- */
+
+/** The files in `public/assets/promo`: the lobby's silent loop, and the ad of each site. Each has a still (`.jpg`) of its name. */
+type Clip = 'cam' | `ad-${PromoSite}`
+
+const clips = new Map<Clip, Promise<string>>()
+
+/**
+ * A clip as an address of this page's own. Safari only plays a file from a
+ * server that answers a part of it, which the site's doesn't, so it's
+ * downloaded whole (they're small) and played from memory.
+ */
+const clipUrl = (name: Clip) => {
+  const known = clips.get(name)
+  if (known) return known
+  const loading = fetch(assetUrl(`promo/${name}.mp4`)).then(async (res) => {
+    if (!res.ok) throw new Error(`Failed to load the ad's ${name} (${res.status})`)
+    return URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: 'video/mp4' }))
+  })
+  clips.set(name, loading)
+  loading.catch(() => clips.delete(name))
+  return loading
+}
+
+/** The player asked their browser to spare data. */
+const sparing = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
+
+/** A video that loops with no controls, silent until told otherwise: its still shows until it plays, and for good where it can't. */
+const looping = (cls: string) => {
+  const el = h('video', { class: cls, muted: true, loop: true, playsinline: true, disablepictureinpicture: true, tabindex: -1, 'aria-hidden': 'true' })
+  el.muted = true
+  let now: Clip | null = null
+  /** Shows `name`'s still, and plays it when `play`. */
+  const show = (name: Clip, play: boolean) => {
+    if (now === name) return
+    now = name
+    el.poster = assetUrl(`promo/${name}.jpg`)
+    if (play) load(name)
+  }
+  const load = (name: Clip) =>
+    void clipUrl(name).then(
+      (url) => {
+        if (now !== name) return
+        el.src = url
+        run()
+      },
+      () => {},
+    )
+  /** Plays; refused with sound (no press behind it), goes on without. */
+  const run = () => {
+    if (!el.src) return
+    el.play().catch(() => {
+      if (el.muted) return
+      el.muted = true
+      el.play().catch(() => {})
+    })
+  }
+  /** Asked to by hand: fetches it too, where only its still was showing. */
+  const play = () => (el.src || now === null ? run() : load(now))
+  const drop = () => {
+    now = null
+    el.pause()
+    el.removeAttribute('src')
+    el.load()
+  }
+  return { el, show, run, play, drop }
+}
+
+/** What the camera writes over its picture: the red dot, the room and its clock, which runs from the ad's hour. */
+const camera = () => {
+  const clock = h('span', { class: 'xmas-clock' })
+  const el = h('span', { class: 'xmas-osd', 'aria-hidden': 'true' }, h('span', { class: 'xmas-rec' }, 'REC'), h('span', { class: 'xmas-room' }, promoWords().cam), h('i', { class: 'xmas-aim' }), clock)
+  let shown = -1
+  const tick = (time: number) => {
+    const second = 41 + (Math.floor(time) % 19)
+    if (second !== shown) clock.textContent = `03:07:${(shown = second)}`
+  }
+  tick(0)
+  return { el, tick }
+}
+
+/* ---------------- The lobby's banner ---------------- */
+
+/** What the full banner leaves between itself and the cast's heads (CSS px). */
+const UNDER = 8
+
+/**
+ * The banner over the lobby's cast: the camera that caught Santa, playing, and
+ * his lines typed beside it one after the other. A press (`open`, the lobby's
+ * own) brings the sheet. `headroom` is what the cast leaves it at the top of
+ * the stage; `gone` hears that its days ended, once it took itself away.
+ */
+export const promoButton = (layout: 'wide' | 'narrow' | 'landscape', gone: () => void) => {
+  const w = promoWords()
+  const cam = looping('xmas-cam-video')
+  const osd = camera()
+  const line = typedLine('xmas-line')
+  const pair = layout === 'wide' ? pairArt(() => 2) : null
+  const el = h(
+    'button',
+    { class: 'xmas-ad', type: 'button', 'aria-label': `${w.calls.join(' ')} ${w.watch}` },
+    h('span', { class: 'xmas-cam' }, cam.el, osd.el),
+    h('span', { class: 'xmas-talk' }, line.el),
+    pair?.canvas,
+    h('span', { class: 'xmas-go', 'aria-hidden': 'true' }, h('i', { class: 'xmas-play' }), h('b', {}, w.watch)),
+  )
+  askCountry()
+  cam.show('cam', !sparing() && !detail.lean && detail.safe === 0 && !reducedMotion.matches)
+  // Out of sight (a sheet over the lobby, a trip) the camera stops.
+  const seen = new IntersectionObserver(([entry]) => (entry?.isIntersecting ? cam.run() : cam.el.pause()))
+  seen.observe(cam.el)
+
+  let fit: PromoFit = { shape: 'strip', height: 0 }
+  let stage: HTMLElement | null = null
+  let measured = -1
+  const measure = () => {
+    stage = el.parentElement
+    if (!stage || stage.clientHeight === measured || stage.clientHeight === 0) return
+    measured = stage.clientHeight
+    fit = promoFit(layout, measured)
+    el.dataset.shape = fit.shape
+    el.classList.toggle('roomy', fit.height >= 112)
+    el.style.setProperty('--ad-h', `${fit.height}px`)
+    stage.style.setProperty('--ad-room', `${room()}px`)
+    stage.classList.toggle('with-ad', fit.shape !== 'strip')
+    stage.classList.toggle('ad-mini', fit.shape === 'mini')
+  }
+  const room = () => (fit.height > 0 ? fit.height + UNDER : 0)
+  // On the shortest phones the cast stands lower (`ad-mini`), and what it leaves over its heads goes under the banner.
+  const headroom = () => (fit.shape === 'mini' ? room() - 32 : room())
+
+  const end = onPromoOver(() => {
+    if (!el.isConnected) return
+    fit = { shape: 'strip', height: 0 }
+    stage?.classList.remove('with-ad', 'ad-mini')
+    el.hidden = true
+    gone()
+    stop()
+    el.remove()
+  })
+  const stop = () => {
+    end()
+    seen.disconnect()
+    cam.drop()
+  }
+
+  let turn = -1
+  let since = 0
+  const tick = (time: number) => {
+    measure()
+    pair?.tick(time)
+    osd.tick(time)
+    if (turn < 0 || (!reducedMotion.matches && time - since >= CALL.stay)) {
+      since = time
+      line.say(w.calls[++turn % w.calls.length]!)
+    }
+    line.tick(time)
+  }
+  return { el, tick, stop, headroom }
 }
 
 /* ---------------- Opening by itself ---------------- */
@@ -368,10 +539,17 @@ const couponCard = (coupon: { code: string; percent: number; field: string }) =>
   return { el, copy }
 }
 
+/** The sheet's video is playing with its sound: the game's music waits (`main.ts`). */
+export const promoVideoLoud = () => onAir !== null && !onAir.muted && !onAir.paused
+let onAir: HTMLVideoElement | null = null
+
 /**
- * The advertisement's sheet over the lobby, with the next of its copies. Its button is a real link
- * to the site for where the player is, in a new tab (when nobody can tell, the
- * player says it first); the sheet stays, for the coupon. The ×, Agora não,
+ * The advertisement's sheet over the lobby: the ad's video for where the
+ * player is, Santa typing the next of its copies, the coupon. Its button and
+ * its video are real links to that site, in a new tab (when nobody can tell
+ * the country, the player says it first); the sheet stays, for the coupon.
+ * Opened by a press, the video starts with its sound (the game's music waits)
+ * unless the game is muted; by itself, silent. The ×, Agora não,
  * Esc, Backspace and the backdrop close it, and so does the end of its days.
  */
 export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOrigin, close: () => void): Screen => {
@@ -381,30 +559,36 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
   const born = performance.now()
   askCountry()
 
-  const canvas = h('canvas', { width: SANTA_ROOM.w, height: SANTA_ROOM.h, 'aria-hidden': 'true' })
+  const film = looping('xmas-film')
+  const domain = h('span', { class: 'xmas-domain' })
+  const watch = h('a', { class: 'xmas-hero', target: '_blank', rel: 'noopener noreferrer', tabindex: -1, 'aria-hidden': 'true' }, film.el, domain)
+  const sound = h('button', { class: 'xmas-sound', type: 'button' }, h('i'), h('span'))
+  const pair = pairArt(() => (Math.min(root.clientWidth, root.clientHeight) < 340 ? 1 : 1.5))
+  const bubble = typedLine('xmas-promo-bubble')
+  bubble.say(said.bubble)
   const x = h('button', { class: 'xmas-promo-close', type: 'button', 'aria-label': w.close, title: w.close }, '×')
   const inBrazil = h('button', { class: 'btn', type: 'button' }, w.inBrazil)
   const elsewhere = h('button', { class: 'btn', type: 'button' }, w.elsewhere)
   const where = h('section', { class: 'xmas-promo-where', role: 'group', 'aria-label': w.where }, h('b', {}, w.where), h('div', {}, inBrazil, elsewhere))
   const offer = h('div', { class: 'xmas-promo-offer' })
-  const go = h('a', { class: 'btn confirm xmas-promo-go', target: '_blank', rel: 'noopener noreferrer' }, said.go, h('span', { class: 'sr-only' }, ` (${w.newTab})`))
+  const go = h('a', { class: 'btn confirm xmas-promo-go', target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'xmas-promo-go-text' }, said.go), h('span', { class: 'sr-only' }, ` (${w.newTab})`))
   const site = h('small', { class: 'xmas-promo-site' })
   const no = h('button', { class: 'btn', type: 'button' }, w.later)
-  const body = h('div', { class: 'xmas-promo-body' }, h('div', { class: 'xmas-promo-scene' }, canvas, h('p', { class: 'xmas-promo-bubble' }, said.bubble)), h('p', { class: 'xmas-promo-text' }, said.body), where, offer)
+  const body = h('div', { class: 'xmas-promo-body' }, h('div', { class: 'xmas-promo-scene' }, pair.canvas, bubble.el), h('p', { class: 'xmas-promo-text' }, said.body), where, offer)
   const box = h(
     'div',
     { class: 'dialog box pop xmas-promo', role: 'dialog', 'aria-modal': 'true', 'aria-label': said.bubble },
-    x,
+    h('div', { class: 'xmas-tv' }, watch, sound),
     body,
-    site,
-    h('div', { class: 'buttons xmas-promo-buttons' }, go, no),
+    h('div', { class: 'xmas-promo-foot' }, h('div', { class: 'buttons xmas-promo-buttons' }, go, no), site),
     hint(t().account.hintKeys, t().account.hintTouch),
+    x,
   )
   const el = h('div', { class: 'screen dim xmas-promo-screen' }, box)
 
   /* The keys and the pad move the page's own focus; Enter, Space and A press what has it, once. */
   let copy: HTMLElement | null = null
-  const stops = (): HTMLElement[] => [x, ...(where.hidden ? [] : [inBrazil, elsewhere]), ...(copy ? [copy] : []), ...(go.hidden ? [] : [go]), no]
+  const stops = (): HTMLElement[] => [x, sound, ...(where.hidden ? [] : [inBrazil, elsewhere]), ...(copy ? [copy] : []), ...(go.hidden ? [] : [go]), no]
   const mark = (on: Element | null) => stops().forEach((s) => s.classList.toggle('selected', s === on))
   const step = (by: number) => {
     const list = stops()
@@ -444,11 +628,15 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
     copy = card?.copy ?? null
     offer.replaceChildren(...(card ? [card.el] : []))
     offer.hidden = card === null
-    // On a phone on its side they stand beside the picture.
-    body.classList.toggle('split', !where.hidden || !offer.hidden)
     go.hidden = to === null
-    if (to) go.href = promoUrl(to, origin)
-    else go.removeAttribute('href')
+    for (const link of [go, watch]) {
+      if (to) link.href = promoUrl(to, origin)
+      else link.removeAttribute('href')
+    }
+    domain.hidden = to === null
+    domain.textContent = to ? new URL(XMAS_PROMO_SITES[to].url).host : ''
+    // While the country is on its way there's no choosing the video yet.
+    if (to || !asking) film.show(`ad-${promoVideo(to, locale())}`, (origin === 'banner' || !sparing()) && !reducedMotion.matches)
     const foreign = to && promoForeign(to, locale())
     site.hidden = !foreign
     site.textContent = foreign ? w.site[foreign] : ''
@@ -464,21 +652,42 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
   elsewhere.addEventListener('click', pick('intl'))
 
   type How = 'x' | 'later' | 'key' | 'backdrop' | 'expired' | 'other'
-  const say = (action: 'shown' | 'closed' | 'cta', how?: How) => track('xmas_promo', { action, origin, copy: copyId, destination: destination() ?? 'unknown', ...(how ? { how } : {}) })
+  const say = (action: 'shown' | 'closed' | 'cta', more: { how?: How; spot?: 'button' | 'video' } = {}) => track('xmas_promo', { action, origin, copy: copyId, destination: destination() ?? 'unknown', ...more })
 
   /* The link: a press right as the sheet came up, or after its last day, goes nowhere. */
-  const follow = (e: MouseEvent) => {
+  const follow = (spot: 'button' | 'video') => (e: MouseEvent) => {
     if (e.type === 'auxclick' && e.button !== 1) return
     if (closed || !promoShows()) {
       e.preventDefault()
       return shut('expired')
     }
-    if (performance.now() - born < GUARD) return e.preventDefault()
+    if (performance.now() - born < GUARD || !destination()) return e.preventDefault()
     writeSeen(promoClicked(readSeen(), today()))
-    say('cta')
+    // They're off to the site: its own sound shouldn't fight the ad's.
+    setLoud(false)
+    say('cta', { spot })
   }
-  go.addEventListener('click', follow)
-  go.addEventListener('auxclick', follow)
+  for (const [link, spot] of [[go, 'button'], [watch, 'video']] as const) {
+    link.addEventListener('click', follow(spot))
+    link.addEventListener('auxclick', follow(spot))
+  }
+
+  /* The video's sound. The browser may still refuse it (`looping`), which `volumechange` tells. */
+  const paintSound = () => {
+    const loud = !film.el.muted
+    sound.classList.toggle('on', loud)
+    sound.setAttribute('aria-label', loud ? w.soundOff : w.soundOn)
+    sound.lastElementChild!.textContent = loud ? w.soundOff : w.soundOn
+  }
+  const setLoud = (on: boolean) => {
+    film.el.muted = !on
+    paintSound()
+  }
+  film.el.addEventListener('volumechange', paintSound)
+  sound.addEventListener('click', () => {
+    setLoud(film.el.muted)
+    film.play()
+  })
 
   x.addEventListener('click', () => shut('x'))
   no.addEventListener('click', () => shut('later'))
@@ -497,11 +706,13 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
     if (closed) return
     closed = true
     beat()
-    say('closed', how)
+    say('closed', { how })
     clearInterval(beats)
     window.removeEventListener('pagehide', beat)
     stopWatch()
     offKeys()
+    film.drop()
+    onAir = null
     el.remove()
   }
   function shut(how: How) {
@@ -512,6 +723,8 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
   }
   const stopWatch = onPromoOver(() => shut('expired'))
 
+  onAir = film.el
+  setLoud(origin === 'banner' && !settings().muted && !reducedMotion.matches)
   paint()
   // Opened from the button before the answer came: the sheet fills in as it does.
   const waiting = asking
@@ -519,6 +732,9 @@ export const xmasPromoScreen = (root: HTMLElement, input: Input, origin: PromoOr
   root.append(el)
   no.focus({ preventScroll: true })
   say('shown')
-  const draw = animated(canvas, () => (Math.min(root.clientWidth, root.clientHeight) < 340 ? 1.5 : 2), drawSantaRoom)
-  return { el, tick: draw, dispose: () => end('other'), dim: 0.5 }
+  const tick = (time: number) => {
+    pair.tick(time)
+    bubble.tick(time)
+  }
+  return { el, tick, dispose: () => end('other'), dim: 0.5 }
 }
