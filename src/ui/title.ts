@@ -653,8 +653,9 @@ const GIFT_GAP = 6
  * bottom, each with its shadow on the grass. `gift` (Natal's countdown,
  * `presentButton`): a wrapped present stands on the grass right of a cast of
  * Pokémon where the slot has room for it, and the button is laid over it.
+ * `headroom` is what something over the cast keeps at the slot's top (CSS px).
  */
-const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLElement | null = null) => {
+const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLElement | null = null, headroom: () => number = () => 0) => {
   let cast: Cast = { figures: [] }
   let picture: HTMLImageElement | null = null
   /** The cast's half width and height (local CSS px), which the meadow's wild keep clear of. */
@@ -683,7 +684,7 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLEle
     const sprites = cast.figures.map((f) => loadedSprites(f.dex, f.shiny))
     const half = Math.max(16, picture?.complete ? (picture.naturalWidth / 2 + Math.abs(cast.img!.x)) : 0, ...sprites.map((s, i) => Math.abs(cast.figures[i]!.x) + (s ? s.bodyW / 2 + 6 : 16)))
     const tall = Math.max(40, picture?.complete ? picture.naturalHeight + 4 : 0, ...sprites.map((s) => (s ? s.bodyH + 18 : 40)))
-    const k = Math.max(1, Math.min(want, Math.floor((slotW * dpr) / (half * 2)), Math.floor((slotH * dpr) / tall)))
+    const k = Math.max(1, Math.min(want, Math.floor((slotW * dpr) / (half * 2)), Math.floor(((slotH - headroom()) * dpr) / tall)))
     const wrapped = gift && !cast.shrink ? presentSprite() : null
     const giftAt = half + GIFT_GAP
     const giftFits = wrapped !== null && (giftAt + wrapped.width + 2) * 2 * k <= slotW * dpr
@@ -1307,7 +1308,11 @@ export const titleScreen = (
     // Natal's countdown leaves a wrapped present beside the cast; a press opens the preview, like its Hoje card.
     const present = natalPresent()
     if (present) natalWay(present, 'present').addEventListener('click', press('natal'))
-    const painter = castPainter(castCanvas, stageEl, present)
+    // The Christmas advertisement's banner over the cast, leaving on its own as its days end.
+    stopAd?.()
+    const ad = promoShows() ? promoButton(kind, () => current === 'xmasPromo' && select('play', false)) : null
+    stopAd = ad?.stop ?? null
+    const painter = castPainter(castCanvas, stageEl, present, ad?.headroom)
     const arrow = (side: 'prev' | 'next') => {
       const label = h('span', { class: 'lobby-arrow-name' })
       const icon = iconImg(chevronIcon(side === 'prev' ? 'left' : 'right'), 'lobby-arrow-icon')
@@ -1319,10 +1324,6 @@ export const titleScreen = (
     const next = arrow('next')
     const castHit = pressable(h('button', { class: 'lobby-cast-hit', type: 'button', 'aria-label': m.change }), 'partner')
     navs = navs.filter((n) => n.el !== castHit)
-    // The Christmas advertisement's place: Santa and Delibird in the stage's corner, leaving on their own as its days end.
-    stopAd?.()
-    const ad = promoShows() ? promoButton(kind === 'wide', () => current === 'xmasPromo' && select('play', false)) : null
-    stopAd = ad?.stop ?? null
     stageEl.append(castCanvas, castHit, ...(present ? [present] : []), prev.button, next.button, ...(ad ? [pressable(ad.el, 'xmasPromo')] : []))
     const center = h('section', { class: 'lobby-center' }, title, pills, stageEl)
 

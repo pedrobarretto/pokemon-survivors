@@ -8,6 +8,7 @@ import {
   promoAutoDue,
   promoClicked,
   promoCoupon,
+  promoFit,
   promoForeign,
   promoLeftMs,
   promoLive,
@@ -15,6 +16,7 @@ import {
   promoSeenNow,
   promoSite,
   promoUrl,
+  promoVideo,
 } from './xmasPromoRules'
 
 const at = (iso: string) => new Date(iso)
@@ -124,10 +126,10 @@ describe('where it leads', () => {
 
   it('links to the home page with the UTMs alone', () => {
     const utm = 'utm_source=pokemon_survivors&utm_medium=referral&utm_campaign=natal_2026&utm_content='
-    expect(promoUrl('br', 'modal')).toBe(`https://noelnoflagra.com.br/?${utm}modal`)
-    expect(promoUrl('br', 'banner')).toBe(`https://noelnoflagra.com.br/?${utm}banner`)
-    expect(promoUrl('intl', 'modal')).toBe(`https://spottedsanta.com/?${utm}modal`)
-    expect(promoUrl('intl', 'banner')).toBe(`https://spottedsanta.com/?${utm}banner`)
+    expect(promoUrl('br', 'modal')).toBe(`https://noelnoflagra.com.br/?${utm}modal-video`)
+    expect(promoUrl('br', 'banner')).toBe(`https://noelnoflagra.com.br/?${utm}banner-video`)
+    expect(promoUrl('intl', 'modal')).toBe(`https://spottedsanta.com/?${utm}modal-video`)
+    expect(promoUrl('intl', 'banner')).toBe(`https://spottedsanta.com/?${utm}banner-video`)
   })
 
   it('notes a site in another language than the game’s', () => {
@@ -135,6 +137,35 @@ describe('where it leads', () => {
     expect(promoForeign('br', 'en')).toBe('pt')
     expect(promoForeign('intl', 'en')).toBeNull()
     expect(promoForeign('intl', 'zhHans')).toBe('en')
+  })
+})
+
+describe('its video', () => {
+  it('is the site’s own, whatever language the game is in', () => {
+    expect(promoVideo(promoSite('BR'), 'en')).toBe('br')
+    for (const country of ['US', 'PT', 'AR', 'TW']) expect(promoVideo(promoSite(country), 'pt')).toBe('intl')
+  })
+
+  it('goes by the game’s language while the country is unknown', () => {
+    expect(promoVideo(null, 'pt')).toBe('br')
+    for (const locale of ['en', 'es', 'fr', 'zh', 'zhHans'] as const) expect(promoVideo(null, locale)).toBe('intl')
+  })
+})
+
+describe('the banner’s size', () => {
+  it('leaves the cast most of the stage', () => {
+    for (const layout of ['wide', 'narrow'] as const)
+      for (const tall of [150, 188, 302, 554, 900]) {
+        const { shape, height } = promoFit(layout, tall)
+        expect(shape).toBe('full')
+        expect(height).toBeLessThan(tall / 2)
+        expect(height).toBeGreaterThanOrEqual(58)
+      }
+  })
+
+  it('is a thin one on the shortest phones, and a strip on one held sideways', () => {
+    expect(promoFit('narrow', 92).shape).toBe('mini')
+    expect(promoFit('landscape', 123).shape).toBe('strip')
   })
 })
 

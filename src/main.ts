@@ -288,7 +288,7 @@ import { invitesScreen, resultsInvite } from './ui/invites'
 import { forgetInstallNudge, installNudgeScreen, runningInstalled } from './ui/install'
 import { forgetSupportAsk, supportAskScreen, takeSupportAsk } from './ui/supportAsk'
 import { campaignScreen, forgetCampaigns } from './ui/promoCampaign'
-import { forgetPromo, xmasPromoScreen } from './ui/xmasPromo'
+import { forgetPromo, promoVideoLoud, xmasPromoScreen } from './ui/xmasPromo'
 import { SUPPORT_MILESTONES, type SupportMilestone } from './ui/supportAskRules'
 import { titleScreen, type LobbyFocus, type Meadow, type ShopTrip } from './ui/title'
 import { creditsLine, supportersScreen } from './ui/supporters'
@@ -5259,8 +5259,8 @@ const frame = (now: number) => {
     tickToasts(ui, mdt, false, !ui.querySelector(':scope > .title-home:not(.hidden)') || ui.querySelector(':scope > .screen.dim:not(.hidden)') !== null)
   }
   if (run || menuFrame) screen?.tick?.(t)
-  // Natal's video plays with its own sound.
-  playTheme(natalVideoPlaying() ? null : themeFor(run))
+  // Natal's video and the Christmas advertisement's play with their own sound.
+  playTheme(natalVideoPlaying() || promoVideoLoud() ? null : themeFor(run))
   // Ducked under the pause menu, but at full level while the player tunes the volume.
   duckMusic(run?.game.phase === 'paused' && !isSettingsOpen())
 }

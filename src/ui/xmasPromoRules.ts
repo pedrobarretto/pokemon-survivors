@@ -107,10 +107,14 @@ export type PromoOrigin = 'modal' | 'banner'
 
 export const promoSite = (country: string): PromoSite => (country === 'BR' ? 'br' : 'intl')
 
-/** The site's home with where the player came from, and nothing more: no coupon, nothing of the player's. */
+/**
+ * The site's home with where the player came from, and nothing more: no
+ * coupon, nothing of the player's. `utm_content` is how the sheet opened and
+ * its version (`-video`), so the sites tell its orders from the first sheet's.
+ */
 export const promoUrl = (site: PromoSite, origin: PromoOrigin) => {
   const url = new URL(XMAS_PROMO_SITES[site].url)
-  const utm = { utm_source: 'pokemon_survivors', utm_medium: 'referral', utm_campaign: 'natal_2026', utm_content: origin }
+  const utm = { utm_source: 'pokemon_survivors', utm_medium: 'referral', utm_campaign: 'natal_2026', utm_content: `${origin}-video` }
   for (const [key, value] of Object.entries(utm)) url.searchParams.set(key, value)
   return url.href
 }
@@ -127,6 +131,25 @@ export const promoCoupon = (site: PromoSite, coupons: Readonly<Record<PromoSite,
 export const promoForeign = (site: PromoSite, locale: Locale) => {
   const { language } = XMAS_PROMO_SITES[site]
   return language === locale ? null : language
+}
+
+/**
+ * The ad's video: the one of the site it leads to. While nobody can tell where
+ * the player is, the language they read in the game picks it.
+ */
+export const promoVideo = (site: PromoSite | null, locale: Locale): PromoSite => site ?? (locale === 'pt' ? 'br' : 'intl')
+
+/* ---------------- How big ---------------- */
+
+/** How the lobby's banner stands in a stage: `full` across its top, `strip` under the cast (a phone on its side), `mini` a thin one (the shortest phones). `height` in CSS px (0: the stylesheet's). */
+export type PromoFit = { shape: 'full' | 'strip' | 'mini'; height: number }
+
+/** The banner for a stage `tall` CSS px high: as big as it gets with the cast still standing under it. */
+export const promoFit = (layout: 'wide' | 'narrow' | 'landscape', tall: number): PromoFit => {
+  if (layout === 'landscape') return { shape: 'strip', height: 0 }
+  if (tall < 150) return { shape: 'mini', height: 46 }
+  const [share, most] = layout === 'wide' ? [0.46, 176] : [tall < 240 ? 0.39 : 0.43, 148]
+  return { shape: 'full', height: Math.min(most, Math.round(tall * share)) }
 }
 
 /* ---------------- What it says ---------------- */
