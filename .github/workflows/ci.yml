@@ -41,13 +41,38 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
+      unchanged: ${{ steps.compare.outputs.unchanged }}
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: package-lock.json
+          fetch-depth: 2
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /scripts/compare-determinism.sh
+            /scripts/determinism.mjs
+            /src/
+            /tsconfig.json
           sparse-checkout-cone-mode: false
       - id: version
         run: echo "version=$(jq -r '.packages["node_modules/playwright"].version' package-lock.json)" >> "$GITHUB_OUTPUT"
+
+      # Compare the actual JS (including split chunks) before allocating four browser runners.
+      # Pushes to main always exercise all engines. If the comparison fails, run them too.
+      - uses: actions/setup-node@v7
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: 24
+          cache: npm
+      - id: compare
+        timeout-minutes: 2
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm ci --no-audit --no-fund
+          bash scripts/compare-determinism.sh "$BASE"
 
   # The same scripted runs in Node, Chromium, Firefox and WebKit must hash the
   # same every 60 ticks (`npm run determinism`): co-op peers and the ranked
@@ -56,6 +81,7 @@ jobs:
   # in, so no apt or browser download to stall on).
   determinism:
     needs: playwright
+    if: needs.playwright.outputs.unchanged != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
