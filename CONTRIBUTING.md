@@ -16,6 +16,12 @@ Thanks for wanting to help! Pokémon Survivors is a hobby project, so the best c
 4. Before opening the PR, make sure `npm test` and `npm run build` pass. CI runs both.
 5. Add screenshots or a short clip for anything visual, including how it looks on a phone.
 
+### Working in parallel
+
+For a quick iteration, pass a test path to Vitest, for example `npm test -- src/game/replay.test.ts`. On macOS or Linux with Python 3, use `npm run check:local` for the full check before a PR. It queues behind other copies of that command in the same Git clone, runs the full suite with up to four isolated worker threads and then runs the production build. A failed suite stops the check. Ctrl+C cancels it.
+
+Direct calls to `npm test` and `npm run build` still work independently and bypass the queue. The build already includes the client typecheck. The server and relay have their own checks.
+
 ## Code conventions
 
 - **Functional TypeScript.** Plain data (types/records) and functions. No classes or `this`, and never `any`. Prefer inferred types and `as const satisfies` data tables. Content is data-driven (`src/data/*`, `MOVES` in `src/game/moves.ts`).

@@ -10,6 +10,7 @@
     "site:dev": "CHOKIDAR_USEPOLLING=true npx --yes wrangler@4.154.0 dev --config worker/wrangler.jsonc --port 8797",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check:local": "python3 scripts/check-local.py",
     "roster": "node scripts/roster.mjs",
     "assets": "node scripts/fetch-assets.mjs && node scripts/fetch-emotes.mjs",
     "credits": "node scripts/credits.mjs",
