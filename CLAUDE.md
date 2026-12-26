@@ -83,7 +83,9 @@ Browser survivors-like (Vampire Survivors–style) with Pokémon. Vite + TypeScr
 ## Commands
 
 ```bash
-npm run dev        # vite dev server
+npm run dev        # vite dev server (stop your own server when finished)
+npm test -- src/game/replay.test.ts  # iterate with the relevant test file
+npm run check:local # full tests then build, queued across worktrees (macOS/Linux with Python 3). Prefer this for parallel work. The build includes the client typecheck.
 npm test           # vitest
 npm run build      # tsc --noEmit + vite build (must pass before any PR)
 npm run roster     # rebuild the wild horde (every regular species with full SpriteCollab sheets, scripts/roster.mjs) and nationalDex.generated.json from PokeAPI's CSVs + SpriteCollab
