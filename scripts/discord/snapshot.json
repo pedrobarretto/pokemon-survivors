@@ -8,22 +8,22 @@
     "splash": null,
     "discovery_splash": null,
     "features": [
+      "TIERLESS_BOOSTING",
+      "NEWS",
+      "VIDEO_QUALITY_720_60FPS",
+      "GUILD_ONBOARDING_EVER_ENABLED",
+      "VIDEO_BITRATE_ENHANCED",
+      "AUDIO_BITRATE_128_KBPS",
+      "AUTO_MODERATION",
+      "COMMUNITY",
+      "GUILD_ONBOARDING",
+      "WELCOME_SCREEN_ENABLED",
+      "INVITE_SPLASH",
       "STAGE_CHANNEL_VIEWERS_50",
       "GUILD_ONBOARDING_HAS_PROMPTS",
-      "COMMUNITY",
-      "WELCOME_SCREEN_ENABLED",
-      "GUILD_ONBOARDING",
-      "AUTO_MODERATION",
-      "INVITE_SPLASH",
-      "AGE_VERIFICATION_LARGE_GUILD",
-      "VIDEO_QUALITY_720_60FPS",
       "ANIMATED_ICON",
-      "VIDEO_BITRATE_ENHANCED",
-      "TIERLESS_BOOSTING",
       "GUILD_SERVER_GUIDE",
-      "NEWS",
-      "AUDIO_BITRATE_128_KBPS",
-      "GUILD_ONBOARDING_EVER_ENABLED"
+      "AGE_VERIFICATION_LARGE_GUILD"
     ],
     "banner": null,
     "owner_id": "639620117239562251",
@@ -70,7 +70,7 @@
       "name": "Pokémon Survivors",
       "description": null,
       "permissions": "8",
-      "position": 15,
+      "position": 19,
       "color": 0,
       "colors": {
         "primary_color": 0,
@@ -92,7 +92,7 @@
       "name": "『👑』Owner",
       "description": null,
       "permissions": "5892853606918",
-      "position": 14,
+      "position": 18,
       "color": 16306224,
       "colors": {
         "primary_color": 16306224,
@@ -111,7 +111,7 @@
       "name": "Dev",
       "description": null,
       "permissions": "5903322589878",
-      "position": 13,
+      "position": 17,
       "color": 16306224,
       "colors": {
         "primary_color": 16306224,
@@ -130,7 +130,7 @@
       "name": "『🛡️』Moderator",
       "description": null,
       "permissions": "14699415612086",
-      "position": 12,
+      "position": 16,
       "color": 11607906,
       "colors": {
         "primary_color": 11607906,
@@ -149,7 +149,7 @@
       "name": "『💎』Diamond Supporter",
       "description": null,
       "permissions": "0",
-      "position": 11,
+      "position": 15,
       "color": 9559549,
       "colors": {
         "primary_color": 9559549,
@@ -168,7 +168,7 @@
       "name": "『💛』Gold Supporter",
       "description": null,
       "permissions": "0",
-      "position": 10,
+      "position": 14,
       "color": 15762176,
       "colors": {
         "primary_color": 15762176,
@@ -187,7 +187,7 @@
       "name": "『🩷』Supporter",
       "description": null,
       "permissions": "0",
-      "position": 9,
+      "position": 13,
       "color": 16275592,
       "colors": {
         "primary_color": 16275592,
@@ -206,7 +206,7 @@
       "name": "『🏆』OG Supporter",
       "description": null,
       "permissions": "0",
-      "position": 8,
+      "position": 12,
       "color": 10514672,
       "colors": {
         "primary_color": 10514672,
@@ -221,11 +221,30 @@
       "flags": 0
     },
     {
+      "id": "1575617232787218452",
+      "name": "『📷』Creator",
+      "description": null,
+      "permissions": "0",
+      "position": 11,
+      "color": 15284023,
+      "colors": {
+        "primary_color": 15284023,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": false,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "flags": 0
+    },
+    {
       "id": "1561835328057245756",
       "name": "『🌲』Team Grass",
       "description": null,
       "permissions": "0",
-      "position": 7,
+      "position": 10,
       "color": 7915600,
       "colors": {
         "primary_color": 7915600,
@@ -244,7 +263,7 @@
       "name": "『🔥』Team Fire",
       "description": null,
       "permissions": "0",
-      "position": 6,
+      "position": 9,
       "color": 15761456,
       "colors": {
         "primary_color": 15761456,
@@ -263,7 +282,7 @@
       "name": "『💧』Team Water",
       "description": null,
       "permissions": "0",
-      "position": 5,
+      "position": 8,
       "color": 4629957,
       "colors": {
         "primary_color": 4629957,
@@ -282,7 +301,7 @@
       "name": "『💥』Trainer",
       "description": null,
       "permissions": "4776006781440",
-      "position": 4,
+      "position": 7,
       "color": 16412268,
       "colors": {
         "primary_color": 16412268,
@@ -301,7 +320,7 @@
       "name": "Patch Notes Ping",
       "description": null,
       "permissions": "0",
-      "position": 3,
+      "position": 6,
       "color": 0,
       "colors": {
         "primary_color": 0,
@@ -320,7 +339,7 @@
       "name": "Daily Challenge Ping",
       "description": null,
       "permissions": "0",
-      "position": 2,
+      "position": 5,
       "color": 0,
       "colors": {
         "primary_color": 0,
@@ -339,7 +358,7 @@
       "name": "Events Ping",
       "description": null,
       "permissions": "0",
-      "position": 1,
+      "position": 4,
       "color": 0,
       "colors": {
         "primary_color": 0,
@@ -358,7 +377,7 @@
       "name": "Server Booster",
       "description": null,
       "permissions": "2217309179855937",
-      "position": 1,
+      "position": 3,
       "color": 16023551,
       "colors": {
         "primary_color": 16023551,
@@ -380,7 +399,7 @@
       "name": "Feature Organizer",
       "description": null,
       "permissions": "274877975616",
-      "position": 1,
+      "position": 2,
       "color": 0,
       "colors": {
         "primary_color": 0,
@@ -394,6 +413,28 @@
       "unicode_emoji": null,
       "tags": {
         "bot_id": "1575249104550895727"
+      },
+      "flags": 0
+    },
+    {
+      "id": "1575335007948636193",
+      "name": "OpenBot",
+      "description": null,
+      "permissions": "274878024768",
+      "position": 1,
+      "color": 0,
+      "colors": {
+        "primary_color": 0,
+        "secondary_color": null,
+        "tertiary_color": null
+      },
+      "hoist": false,
+      "managed": true,
+      "mentionable": false,
+      "icon": null,
+      "unicode_emoji": null,
+      "tags": {
+        "bot_id": "1555558172234752090"
       },
       "flags": 0
     },
@@ -536,7 +577,7 @@
       "position": 3,
       "permission_overwrites": [
         {
-          "id": "1561829008507928587",
+          "id": "1562199946545991730",
           "type": 0,
           "allow": "377957124096",
           "deny": "0"
@@ -554,7 +595,7 @@
           "deny": "0"
         },
         {
-          "id": "1562199946545991730",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "377957124096",
           "deny": "0"
@@ -610,7 +651,7 @@
       "position": 1,
       "permission_overwrites": [
         {
-          "id": "1562199946545991730",
+          "id": "1561829006846730414",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -622,7 +663,7 @@
           "deny": "1024"
         },
         {
-          "id": "1561829006846730414",
+          "id": "1562199946545991730",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -653,7 +694,7 @@
       "position": 5,
       "permission_overwrites": [
         {
-          "id": "1561829008507928587",
+          "id": "1562199946545991730",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -677,7 +718,7 @@
           "deny": "0"
         },
         {
-          "id": "1562199946545991730",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -709,7 +750,7 @@
           "deny": "1024"
         },
         {
-          "id": "1561829008507928587",
+          "id": "1562199946545991730",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -721,7 +762,7 @@
           "deny": "0"
         },
         {
-          "id": "1562199946545991730",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -753,7 +794,7 @@
           "deny": "1024"
         },
         {
-          "id": "1561829008507928587",
+          "id": "1561829006846730414",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -765,7 +806,7 @@
           "deny": "0"
         },
         {
-          "id": "1561829006846730414",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -785,7 +826,7 @@
       "position": 8,
       "permission_overwrites": [
         {
-          "id": "1562199946545991730",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -797,7 +838,7 @@
           "deny": "1024"
         },
         {
-          "id": "1561829008507928587",
+          "id": "1562199946545991730",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -829,22 +870,22 @@
       "position": 9,
       "permission_overwrites": [
         {
-          "id": "1561829006846730414",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "1024",
           "deny": "0"
-        },
-        {
-          "id": "1561824253559709777",
-          "type": 0,
-          "allow": "0",
-          "deny": "1024"
         },
         {
           "id": "1575249104550895727",
           "type": 1,
           "allow": "66624",
           "deny": "377957124096"
+        },
+        {
+          "id": "1561824253559709777",
+          "type": 0,
+          "allow": "0",
+          "deny": "1024"
         },
         {
           "id": "1562199946545991730",
@@ -859,7 +900,7 @@
           "deny": "0"
         },
         {
-          "id": "1561829008507928587",
+          "id": "1561829006846730414",
           "type": 0,
           "allow": "1024",
           "deny": "0"
@@ -895,7 +936,7 @@
           "deny": "0"
         },
         {
-          "id": "1561829010953207861",
+          "id": "1564342411793277029",
           "type": 0,
           "allow": "4776006782464",
           "deny": "0"
@@ -913,7 +954,7 @@
           "deny": "0"
         },
         {
-          "id": "1564342411793277029",
+          "id": "1561829010953207861",
           "type": 0,
           "allow": "4776006782464",
           "deny": "0"
@@ -1015,13 +1056,13 @@
           "deny": "0"
         },
         {
-          "id": "1561829008507928587",
+          "id": "1564342411793277029",
           "type": 0,
           "allow": "4776006782464",
           "deny": "0"
         },
         {
-          "id": "1564342411793277029",
+          "id": "1561829010953207861",
           "type": 0,
           "allow": "4776006782464",
           "deny": "0"
@@ -1039,7 +1080,7 @@
           "deny": "0"
         },
         {
-          "id": "1561829010953207861",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "4776006782464",
           "deny": "0"
@@ -1149,7 +1190,7 @@
       "position": 15,
       "permission_overwrites": [
         {
-          "id": "1561829006846730414",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "377957173248",
           "deny": "0"
@@ -1161,7 +1202,7 @@
           "deny": "377957173248"
         },
         {
-          "id": "1561829008507928587",
+          "id": "1561829006846730414",
           "type": 0,
           "allow": "377957173248",
           "deny": "0"
@@ -1193,7 +1234,7 @@
       "position": 16,
       "permission_overwrites": [
         {
-          "id": "1561829008507928587",
+          "id": "1561829006846730414",
           "type": 0,
           "allow": "377957173248",
           "deny": "0"
@@ -1217,7 +1258,7 @@
           "deny": "0"
         },
         {
-          "id": "1561829006846730414",
+          "id": "1561829008507928587",
           "type": 0,
           "allow": "377957173248",
           "deny": "0"
@@ -1659,6 +1700,228 @@
       ],
       "nsfw": false,
       "application_id": null
+    },
+    {
+      "id": "1578888069497487553",
+      "type": 4,
+      "flags": 0,
+      "guild_id": "1561824253559709777",
+      "name": "NoxKingVT Gym",
+      "parent_id": null,
+      "position": 8,
+      "permission_overwrites": [
+        {
+          "id": "1562199946545991730",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        },
+        {
+          "id": "417512326284181504",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "132264242471501824",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "1091792375346642947",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "251533811165298690",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "1561829008507928587",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        },
+        {
+          "id": "1561824253559709777",
+          "type": 0,
+          "allow": "0",
+          "deny": "1024"
+        },
+        {
+          "id": "428385781527216128",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "937090832366993488",
+          "type": 1,
+          "allow": "2256593298206480",
+          "deny": "0"
+        },
+        {
+          "id": "1561829006846730414",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        }
+      ]
+    },
+    {
+      "id": "1578888077294706828",
+      "type": 2,
+      "flags": 0,
+      "guild_id": "1561824253559709777",
+      "name": "NoxKingVT Voice",
+      "parent_id": "1578888069497487553",
+      "rate_limit_per_user": 0,
+      "bitrate": 64000,
+      "user_limit": 0,
+      "rtc_region": null,
+      "position": 3,
+      "permission_overwrites": [
+        {
+          "id": "1561829006846730414",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        },
+        {
+          "id": "417512326284181504",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "132264242471501824",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "1091792375346642947",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "251533811165298690",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "1561829008507928587",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        },
+        {
+          "id": "1561824253559709777",
+          "type": 0,
+          "allow": "0",
+          "deny": "1024"
+        },
+        {
+          "id": "428385781527216128",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "937090832366993488",
+          "type": 1,
+          "allow": "2256593298206480",
+          "deny": "0"
+        },
+        {
+          "id": "1562199946545991730",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        }
+      ],
+      "nsfw": false,
+      "application_id": null
+    },
+    {
+      "id": "1578888072828027132",
+      "type": 0,
+      "flags": 0,
+      "guild_id": "1561824253559709777",
+      "name": "noxkingvt-gym",
+      "parent_id": "1578888069497487553",
+      "rate_limit_per_user": 0,
+      "topic": null,
+      "position": 29,
+      "permission_overwrites": [
+        {
+          "id": "1561829006846730414",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        },
+        {
+          "id": "417512326284181504",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "1091792375346642947",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "132264242471501824",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "251533811165298690",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "1561829008507928587",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        },
+        {
+          "id": "1561824253559709777",
+          "type": 0,
+          "allow": "0",
+          "deny": "1024"
+        },
+        {
+          "id": "428385781527216128",
+          "type": 1,
+          "allow": "4776006848000",
+          "deny": "0"
+        },
+        {
+          "id": "937090832366993488",
+          "type": 1,
+          "allow": "2256593298206480",
+          "deny": "0"
+        },
+        {
+          "id": "1562199946545991730",
+          "type": 0,
+          "allow": "66560",
+          "deny": "0"
+        }
+      ],
+      "nsfw": false
     }
   ],
   "onboarding": {
