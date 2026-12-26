@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/sourcemaps.mjs && node worker/site.mjs",
     "preview": "vite preview",
-    "site:dev": "CHOKIDAR_USEPOLLING=true npx --yes wrangler@4.154.0 dev --config worker/wrangler.jsonc --port 8797",
+    "site:dev": "sh worker/dev.sh",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "roster": "node scripts/roster.mjs",
