@@ -34,6 +34,7 @@ const ORIGIN = 'http://music.lab'
 /** Bundles the lab (`src/musicLab.ts`) once, so the page runs the game's own synth. */
 const bundle = async () => {
   await build({
+    publicDir: false,
     configFile: false,
     logLevel: 'warn',
     root,
