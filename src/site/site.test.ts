@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CHANGELOG, updatesBy } from './changelog'
 import { changelogPage } from './pages/changelog'
-import { SITE_PAGES, sitemap } from '.'
+import { SITE_ASSETS, SITE_PAGES, sitemap } from '.'
 import { LOCALE_IDS } from '../i18n'
 import { absolute, HREFLANG, ROUTE_IDS, ROUTES } from './routes'
 import { dexPages, siteLegends, slugOf } from './pokedex'
@@ -14,6 +14,9 @@ describe('site pages', () => {
   it('render with their own canonical and hreflang links to every language', () => {
     for (const page of SITE_PAGES) {
       const doc = page.render()
+      // All static pages use exactly the one entry Vite builds, and have extensionless routes.
+      expect(doc.split(SITE_ASSETS.__html)).toHaveLength(2)
+      expect(page.path.slice(0, -1)).not.toMatch(/\.[a-z0-9]+$/i)
       expect(doc).toContain(`<link rel="canonical" href="${absolute(page.path)}" />`)
       for (const l of LOCALE_IDS) expect(doc).toContain(`hreflang="${HREFLANG[l]}" href="${absolute(page.paths[l])}"`)
       expect(doc.match(/<h1>/g)).toHaveLength(1)
