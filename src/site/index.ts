@@ -18,6 +18,8 @@ import { dexPages } from './pokedex'
 import { hansGamePage } from './hansPage'
 import { dexPaths, dexRegionPaths, PAGE_IDS, ROUTE_IDS, ROUTES, sitemap as routesSitemap, type PageId, type Paths, type RouteId } from './routes'
 
+export { SITE_ASSETS } from './layout'
+
 const RENDER: Record<PageId, (locale: Locale) => string> = {
   pokedex: pokedexPage,
   tierList: tierListPage,
