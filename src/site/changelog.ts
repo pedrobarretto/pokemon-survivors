@@ -24,6 +24,73 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-27',
+    title: {
+      pt: 'Avisos falsos de que o jogo fechou',
+      en: 'False notices that the game closed',
+      es: 'Avisos falsos de que el juego se cerró',
+      fr: 'De faux avis de fermeture du jeu',
+      zh: '遊戲關閉的誤報',
+    },
+    highlights: [
+      {
+        pt: 'O jogo não avisa mais que fechou sozinho quando foi você que fechou a aba ou o navegador.',
+        en: 'The game no longer says it closed by itself when you were the one who closed the tab or the browser.',
+        es: 'El juego ya no avisa que se cerró solo cuando fuiste tú quien cerró la pestaña o el navegador.',
+        fr: 'Le jeu ne dit plus qu’il s’est fermé tout seul quand c’est toi qui as fermé l’onglet ou le navigateur.',
+        zh: '由你自己關閉分頁或瀏覽器時，遊戲不會再說它自行關閉了。',
+      },
+      {
+        pt: 'O Modo leve não liga mais por causa desses avisos falsos.',
+        en: 'Lite mode no longer turns on because of those false notices.',
+        es: 'El Modo ligero ya no se activa por esos avisos falsos.',
+        fr: 'Le Mode léger ne s’active plus à cause de ces faux avis.',
+        zh: '輕量模式不會再因為這些誤報而開啟。',
+      },
+      {
+        pt: 'O relato de fechamento traz mais detalhes técnicos. Ainda estamos investigando os fechamentos de verdade.',
+        en: 'The report about a closed game carries more technical details. We’re still looking into the real closings.',
+        es: 'El reporte de cierre trae más detalles técnicos. Seguimos investigando los cierres de verdad.',
+        fr: 'Le rapport de fermeture contient plus de détails techniques. On cherche encore la cause des vraies fermetures.',
+        zh: '遊戲關閉的回報會附上更多技術資訊。真正的異常關閉仍在調查中。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Aviso de que o jogo fechou sozinho',
+          en: 'The notice that the game closed by itself',
+          es: 'Aviso de que el juego se cerró solo',
+          fr: 'L’avis que le jeu s’est fermé tout seul',
+          zh: '「遊戲自行關閉」的提示',
+        },
+        notes: [
+          {
+            pt: 'O aviso aparecia sem o jogo ter fechado sozinho em três casos: ao abrir o jogo em outra aba com uma partida em andamento, ao fechar a aba logo antes de o navegador ser encerrado, e ao sair de uma partida que seguiu normal depois de um erro pequeno.',
+            en: 'The notice came up without the game having closed by itself in three cases: opening the game in another tab with a run going, closing the tab right before the browser was shut down, and leaving a run that had played on normally after a small error.',
+            es: 'El aviso aparecía sin que el juego se hubiera cerrado solo en tres casos: al abrir el juego en otra pestaña con una partida en curso, al cerrar la pestaña justo antes de que se cerrara el navegador, y al salir de una partida que siguió normal después de un error pequeño.',
+            fr: 'L’avis apparaissait sans que le jeu se soit fermé tout seul dans trois cas : en ouvrant le jeu dans un autre onglet avec une partie en cours, en fermant l’onglet juste avant l’arrêt du navigateur, et en quittant une partie qui avait continué normalement après une petite erreur.',
+            zh: '有三種情況會在遊戲並未自行關閉時跳出提示：對局進行中又在另一個分頁開啟遊戲、關閉分頁後瀏覽器隨即結束，以及離開一場發生小錯誤後仍正常進行的對局。',
+          },
+          {
+            pt: 'Na tela de abertura, tocar em um botão do aviso começava uma partida em vez de responder ao aviso. Agora o botão de relatar abre o relato.',
+            en: 'On the opening screen, pressing a button of the notice started a run instead of answering it. Now the report button opens the report.',
+            es: 'En la pantalla de inicio, tocar un botón del aviso empezaba una partida en vez de responder al aviso. Ahora el botón de reportar abre el reporte.',
+            fr: 'Sur l’écran d’ouverture, toucher un bouton de l’avis lançait une partie au lieu de répondre à l’avis. Le bouton de signalement ouvre maintenant le rapport.',
+            zh: '在開頭畫面按下提示中的按鈕時，會直接開始對局而不是回應提示。現在按下回報按鈕會開啟回報表單。',
+          },
+          {
+            pt: 'O relato, que só vai se você enviar, agora diz também quanto tempo você jogou contando as fendas, quanta memória os Pokémon usavam e se a mesma aba voltou. Nada disso identifica você, e dá para ler tudo antes de enviar.',
+            en: 'The report, which only goes if you send it, now also says how long you had played, rifts included, how much memory the Pokémon were using and whether the same tab came back. None of it identifies you, and you can read it all before sending.',
+            es: 'El reporte, que solo sale si tú lo envías, ahora también dice cuánto tiempo jugaste contando las grietas, cuánta memoria usaban los Pokémon y si volvió la misma pestaña. Nada de eso te identifica, y puedes leerlo todo antes de enviarlo.',
+            fr: 'Le rapport, qui ne part que si tu l’envoies, dit maintenant aussi combien de temps tu as joué, failles comprises, combien de mémoire les Pokémon utilisaient et si le même onglet est revenu. Rien de tout cela ne t’identifie, et tu peux tout lire avant l’envoi.',
+            zh: '回報只有在你送出時才會傳送，現在也會說明你實際玩了多久（包含裂縫中的時間）、寶可夢用了多少記憶體，以及是否回到同一個分頁。這些都無法識別你的身分，送出前也可以全部看過。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-23',
     title: {
       pt: 'Anúncio de Natal no lobby',
