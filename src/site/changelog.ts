@@ -24,6 +24,73 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-27',
+    title: {
+      pt: 'Entrega Expressa igual em pé e deitado',
+      en: 'Express Delivery, the same upright and sideways',
+      es: 'Entrega Exprés, igual en vertical y en horizontal',
+      fr: 'Livraison Express, pareil à la verticale et à l’horizontale',
+      zh: '「特快配送」直放橫放都一樣',
+    },
+    highlights: [
+      {
+        pt: 'Na Entrega Expressa, a chaminé agora fica à mesma distância do Delibird com o celular em pé ou deitado, e em qualquer tamanho de tela.',
+        en: 'In Express Delivery, the chimney now stands at the same distance from Delibird with the phone upright or sideways, and on any screen size.',
+        es: 'En Entrega Exprés, la chimenea ahora queda a la misma distancia de Delibird con el celular en vertical o en horizontal, y en cualquier tamaño de pantalla.',
+        fr: 'Dans Livraison Express, la cheminée est maintenant à la même distance de Delibird que le téléphone soit à la verticale ou à l’horizontale, et sur toutes les tailles d’écran.',
+        zh: '在「特快配送」中，無論手機直放還是橫放、螢幕多大，煙囪與 Delibird 的距離現在都一樣。',
+      },
+      {
+        pt: 'Girar o celular no meio da rodada não muda mais a posição das chaminés nem faz você errar uma entrega.',
+        en: 'Turning the phone mid-round no longer moves the chimneys or makes you miss a delivery.',
+        es: 'Girar el celular en plena ronda ya no mueve las chimeneas ni te hace fallar una entrega.',
+        fr: 'Tourner le téléphone en pleine manche ne déplace plus les cheminées et ne te fait plus rater une livraison.',
+        zh: '在回合途中轉動手機，煙囪的位置不會再改變，也不會害你送錯禮物。',
+      },
+      {
+        pt: 'Pontos, prêmios e recordes da Entrega Expressa continuam os mesmos.',
+        en: 'Express Delivery’s points, prizes and records stay the same.',
+        es: 'Los puntos, premios y récords de Entrega Exprés siguen igual.',
+        fr: 'Les points, les récompenses et les records de Livraison Express restent les mêmes.',
+        zh: '「特快配送」的分數、獎勵和紀錄都維持不變。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Entrega Expressa igual em pé e deitado',
+          en: 'Express Delivery, the same upright and sideways',
+          es: 'Entrega Exprés, igual en vertical y en horizontal',
+          fr: 'Livraison Express, pareil à la verticale et à l’horizontale',
+          zh: '「特快配送」直放橫放都一樣',
+        },
+        notes: [
+          {
+            pt: 'Na Entrega Expressa, a chaminé agora fica à mesma distância do Delibird com o celular em pé ou deitado, e em qualquer tamanho de tela.',
+            en: 'In Express Delivery, the chimney now stands at the same distance from Delibird with the phone upright or sideways, and on any screen size.',
+            es: 'En Entrega Exprés, la chimenea ahora queda a la misma distancia de Delibird con el celular en vertical o en horizontal, y en cualquier tamaño de pantalla.',
+            fr: 'Dans Livraison Express, la cheminée est maintenant à la même distance de Delibird que le téléphone soit à la verticale ou à l’horizontale, et sur toutes les tailles d’écran.',
+            zh: '在「特快配送」中，無論手機直放還是橫放、螢幕多大，煙囪與 Delibird 的距離現在都一樣。',
+          },
+          {
+            pt: 'Girar o celular no meio da rodada não muda mais a posição das chaminés nem faz você errar uma entrega.',
+            en: 'Turning the phone mid-round no longer moves the chimneys or makes you miss a delivery.',
+            es: 'Girar el celular en plena ronda ya no mueve las chimeneas ni te hace fallar una entrega.',
+            fr: 'Tourner le téléphone en pleine manche ne déplace plus les cheminées et ne te fait plus rater une livraison.',
+            zh: '在回合途中轉動手機，煙囪的位置不會再改變，也不會害你送錯禮物。',
+          },
+          {
+            pt: 'Com o celular em pé, nada muda. Deitado, no tablet ou no computador, o Delibird voa mais à direita e a próxima chaminé aparece um pouco mais tarde do que antes, igual ao celular em pé.',
+            en: 'With the phone upright, nothing changes. Sideways, on a tablet or on a computer, Delibird flies further to the right and the next chimney shows up a little later than before, just like on an upright phone.',
+            es: 'Con el celular en vertical, nada cambia. En horizontal, en tablet o en computadora, Delibird vuela más a la derecha y la próxima chimenea aparece un poco más tarde que antes, igual que con el celular en vertical.',
+            fr: 'Avec le téléphone à la verticale, rien ne change. À l’horizontale, sur tablette ou sur ordinateur, Delibird vole plus à droite et la prochaine cheminée apparaît un peu plus tard qu’avant, comme sur un téléphone à la verticale.',
+            zh: '手機直放時沒有任何改變。橫放手機，或使用平板、電腦時，Delibird 會飛在更靠右的位置，下一個煙囪會比以前稍晚出現，和手機直放時一樣。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-23',
     title: {
       pt: 'Anúncio de Natal no lobby',
