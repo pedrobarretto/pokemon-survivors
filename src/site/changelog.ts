@@ -24,6 +24,66 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-27',
+    title: {
+      pt: 'Correções de fim de ano',
+      en: 'Year-end fixes',
+      es: 'Correcciones de fin de año',
+      fr: 'Corrections de fin d’année',
+      zh: '年末修正',
+    },
+    highlights: [
+      {
+        pt: 'Se você joga dentro de outro site e o navegador bloqueia a nova aba do login, o jogo agora mostra um link para entrar pelo site oficial.',
+        en: 'If you play inside another site and your browser blocks the sign-in tab, the game now shows a link to sign in on the official site.',
+        es: 'Si juegas dentro de otro sitio y el navegador bloquea la pestaña de inicio de sesión, el juego ahora muestra un enlace para entrar por el sitio oficial.',
+        fr: 'Si tu joues depuis un autre site et que ton navigateur bloque l’onglet de connexion, le jeu affiche maintenant un lien pour te connecter sur le site officiel.',
+        zh: '如果你在其他網站裡玩，而瀏覽器封鎖了登入用的新分頁，遊戲現在會顯示連結，讓你到官方網站登入。',
+      },
+      {
+        pt: 'Ao tocar nesse link, o progresso que você fez ali vai junto para o site oficial.',
+        en: 'When you tap that link, the progress you made there comes along to the official site.',
+        es: 'Al tocar ese enlace, el progreso que hiciste ahí te acompaña al sitio oficial.',
+        fr: 'Quand tu touches ce lien, la progression faite là-bas te suit sur le site officiel.',
+        zh: '點那個連結時，你在那裡累積的進度會一起帶到官方網站。',
+      },
+      {
+        pt: 'Quando o navegador permite a nova aba, o login continua como sempre foi.',
+        en: 'When your browser allows the new tab, signing in works as it always has.',
+        es: 'Cuando el navegador permite la pestaña nueva, el inicio de sesión sigue igual que siempre.',
+        fr: 'Quand ton navigateur autorise le nouvel onglet, la connexion se passe comme avant.',
+        zh: '如果瀏覽器允許開啟新分頁，登入方式和以前一樣。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Entrar na conta dentro de outro site',
+          en: 'Signing in from inside another site',
+          es: 'Iniciar sesión dentro de otro sitio',
+          fr: 'Se connecter depuis un autre site',
+          zh: '在其他網站裡登入',
+        },
+        notes: [
+          {
+            pt: 'Alguns navegadores, como o Firefox, bloqueavam a nova aba do login quando o jogo estava dentro de outro site, e nada aparecia na tela. Agora aparece um aviso com o link do site oficial.',
+            en: 'Some browsers, such as Firefox, blocked the sign-in tab when the game was inside another site, and nothing showed on the screen. Now a notice shows up with the link to the official site.',
+            es: 'Algunos navegadores, como Firefox, bloqueaban la pestaña de inicio de sesión cuando el juego estaba dentro de otro sitio, y no aparecía nada en la pantalla. Ahora aparece un aviso con el enlace al sitio oficial.',
+            fr: 'Certains navigateurs, comme Firefox, bloquaient l’onglet de connexion quand le jeu était dans un autre site, et rien ne s’affichait à l’écran. Maintenant, un message apparaît avec le lien du site officiel.',
+            zh: '有些瀏覽器（例如 Firefox）會在遊戲嵌入其他網站時封鎖登入用的新分頁，畫面上卻什麼都沒有顯示。現在會出現提示，並附上官方網站的連結。',
+          },
+          {
+            pt: 'Se o site onde você joga também bloquear o toque no link, segure o link e abra em nova aba. Nesse caso, o progresso feito ali não vai junto.',
+            en: 'If the site you play on also blocks a tap on the link, hold the link and open it in a new tab. In that case, the progress you made there doesn’t come along.',
+            es: 'Si el sitio donde juegas también bloquea el toque en el enlace, mantén presionado el enlace y ábrelo en una pestaña nueva. En ese caso, el progreso que hiciste ahí no se transfiere.',
+            fr: 'Si le site où tu joues bloque aussi le lien, garde le doigt dessus et ouvre-le dans un nouvel onglet. Dans ce cas, la progression faite là-bas ne suit pas.',
+            zh: '如果你玩遊戲的網站連點擊連結都會封鎖，請長按連結，選擇在新分頁中開啟。這種情況下，在那裡累積的進度不會一起帶過去。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-23',
     title: {
       pt: 'Anúncio de Natal no lobby',

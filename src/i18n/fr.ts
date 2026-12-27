@@ -1467,6 +1467,8 @@ export const fr: Messages = {
     inAppIos: 'Touche *...* puis *Ouvrir dans le navigateur*',
     inAppSignIn: "Google refuse la connexion depuis cette appli. Ouvre le jeu dans ton navigateur pour te connecter.",
     framedSignIn: "On a ouvert le jeu dans un nouvel onglet pour que tu te connectes, avec ta progression. Continue d'y jouer.",
+    framedBlocked: 'Ton navigateur a bloqué le nouvel onglet. Connecte-toi sur le site officiel :',
+    framedBlockedHold: "S'il ne s'ouvre pas, garde le doigt sur le lien (clic droit sur ordinateur) et ouvre-le dans un nouvel onglet. Dans ce cas, ta progression d'ici ne suit pas.",
     close: 'Fermer',
   },
 
