@@ -24,6 +24,53 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-27',
+    title: {
+      pt: 'Correções de fim de ano',
+      en: 'Year-end fixes',
+      es: 'Correcciones de fin de año',
+      fr: 'Corrections de fin d’année',
+      zh: '年末修正',
+    },
+    highlights: [
+      {
+        pt: 'Na Escavação, o fóssil garantido agora vem sempre na parede prometida, mesmo quando ela também traz a Mystery Box do Meltan ou o Pink Diamond da Diancie.',
+        en: 'In the Mine Dig, the guaranteed fossil now always comes in the wall it was promised for, even when that wall also holds Meltan’s Mystery Box or Diancie’s Pink Diamond.',
+        es: 'En la Excavación, el fósil garantizado ahora siempre viene en la pared prometida, incluso cuando también trae la Mystery Box de Meltan o el Pink Diamond de Diancie.',
+        fr: 'À l’Excavation, le fossile garanti se trouve maintenant toujours dans la paroi promise, même quand elle contient aussi la Mystery Box de Meltan ou le Pink Diamond de Diancie.',
+        zh: '在礦坑挖掘中，保證出現的化石現在一定會埋在該出現的那面牆裡，就算同一面牆還藏著 Meltan 的 Mystery Box 或 Diancie 的 Pink Diamond 也一樣。',
+      },
+      {
+        pt: 'Antes, às vezes o fóssil não achava espaço ao lado deles e só vinha em outra parede.',
+        en: 'Before, the fossil sometimes found no room beside them and only came in a later wall.',
+        es: 'Antes, a veces el fósil no encontraba espacio junto a ellos y solo llegaba en otra pared.',
+        fr: 'Avant, le fossile manquait parfois de place à côté d’eux et n’arrivait que dans une autre paroi.',
+        zh: '以前化石有時會因為旁邊擠不下，要等到之後的牆才出現。',
+      },
+      {
+        pt: 'As chances, os preços e os prêmios da Escavação continuam os mesmos.',
+        en: 'The Mine Dig’s odds, prices and prizes stay the same.',
+        es: 'Las probabilidades, los precios y los premios de la Excavación siguen igual.',
+        fr: 'Les chances, les prix et les récompenses de l’Excavation restent les mêmes.',
+        zh: '礦坑挖掘的機率、價格和獎勵都維持不變。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Escavação', en: 'Mine Dig', es: 'Excavación', fr: 'Excavation', zh: '礦坑挖掘' },
+        notes: [
+          {
+            pt: 'Depois de 10 paredes sem um fóssil que falta a você, a próxima traz um. Quando a Mystery Box ou o Pink Diamond caía nessa mesma parede, o fóssil podia ficar de fora por falta de espaço. Agora os tesouros são arrumados para que ele sempre caiba. Ainda é preciso desenterrar o fóssil inteiro antes que a parede desabe; se não der, a próxima parede traz outro.',
+            en: 'After 10 walls without a fossil you’re missing, the next one holds one. When the Mystery Box or the Pink Diamond landed in that same wall, the fossil could be left out for lack of room. Now the treasures are arranged so it always fits. You still have to dig the whole fossil out before the wall comes down; if you don’t, the next wall holds another.',
+            es: 'Después de 10 paredes sin un fósil que te falte, la siguiente trae uno. Cuando la Mystery Box o el Pink Diamond caía en esa misma pared, el fósil podía quedar fuera por falta de espacio. Ahora los tesoros se acomodan para que siempre quepa. Aún tienes que desenterrar el fósil entero antes de que la pared se derrumbe; si no lo logras, la siguiente trae otro.',
+            fr: 'Après 10 parois sans un fossile qui te manque, la suivante en contient un. Quand la Mystery Box ou le Pink Diamond tombait dans cette même paroi, le fossile pouvait être laissé de côté, faute de place. Désormais, les trésors sont disposés pour qu’il tienne toujours. Il faut encore dégager le fossile en entier avant que la paroi s’effondre ; sinon, la suivante en contient un autre.',
+            zh: '連續 10 面牆都沒有你缺少的化石時，下一面牆就會有一個。以前如果 Mystery Box 或 Pink Diamond 剛好也在那面牆裡，化石可能會因為空間不夠而沒有出現。現在寶物會重新排列，讓化石一定放得下。你仍然要在牆壁崩塌前把整個化石挖出來；沒挖出來的話，下一面牆還會有。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-23',
     title: {
       pt: 'Anúncio de Natal no lobby',
