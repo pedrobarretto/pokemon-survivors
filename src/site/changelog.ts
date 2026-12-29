@@ -26,13 +26,20 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
     date: '2026-12-27',
     title: {
-      pt: 'Entrega Expressa igual em pé e deitado',
-      en: 'Express Delivery, the same upright and sideways',
-      es: 'Entrega Exprés, igual en vertical y en horizontal',
-      fr: 'Livraison Express, pareil à la verticale et à l’horizontale',
-      zh: '「特快配送」直放橫放都一樣',
+      pt: 'Correções de fim de ano',
+      en: 'Year-end fixes',
+      es: 'Correcciones de fin de año',
+      fr: 'Corrections de fin d’année',
+      zh: '年末修正',
     },
     highlights: [
+      {
+        pt: 'Uma tela de escolha que abre enquanto você passa por um fragmento Tera não troca mais o seu tipo Tera.',
+        en: 'A choice screen that opens while you walk over a Tera Shard no longer switches your Tera type.',
+        es: 'Una pantalla de elección que se abre mientras pasas sobre un teralito ya no cambia tu teratipo.',
+        fr: 'Un écran de choix qui s’ouvre pendant que tu passes sur un Téra-Éclat ne change plus ton type Téra.',
+        zh: '經過太晶碎塊時如果跳出選擇畫面，不會再換掉你的太晶屬性。',
+      },
       {
         pt: 'Na Entrega Expressa, a chaminé agora fica à mesma distância do Delibird com o celular em pé ou deitado, e em qualquer tamanho de tela.',
         en: 'In Express Delivery, the chimney now stands at the same distance from Delibird with the phone upright or sideways, and on any screen size.',
@@ -47,15 +54,20 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Tourner le téléphone en pleine manche ne déplace plus les cheminées et ne te fait plus rater une livraison.',
         zh: '在回合途中轉動手機，煙囪的位置不會再改變，也不會害你送錯禮物。',
       },
-      {
-        pt: 'Pontos, prêmios e recordes da Entrega Expressa continuam os mesmos.',
-        en: 'Express Delivery’s points, prizes and records stay the same.',
-        es: 'Los puntos, premios y récords de Entrega Exprés siguen igual.',
-        fr: 'Les points, les récompenses et les records de Livraison Express restent les mêmes.',
-        zh: '「特快配送」的分數、獎勵和紀錄都維持不變。',
-      },
     ],
     changes: [
+      {
+        title: { pt: 'Fragmentos Tera', en: 'Tera Shards', es: 'Teralitos', fr: 'Téra-Éclats', zh: '太晶碎塊' },
+        notes: [
+          {
+            pt: 'Se a tela de escolha de golpe abria enquanto você passava por cima de um fragmento, o tempo já contado continuava valendo quando ela fechava, e o tipo Tera podia mudar sem você ter parado ali. Agora a contagem recomeça depois de qualquer tela de escolha ou evolução, com um instante a mais para você voltar a andar. Para trocar o tipo, é só ficar parado sobre o fragmento até o anel encher.',
+            en: 'If the move choice screen opened while you were walking over a shard, the time already counted still held when it closed, and your Tera type could change without you stopping there. Now the count starts over after any choice screen or evolution, with an extra moment for you to start walking again. To switch your type, just stand still on the shard until the ring fills.',
+            es: 'Si la pantalla de elección de movimiento se abría mientras pasabas sobre un teralito, el tiempo ya contado seguía valiendo al cerrarse, y tu teratipo podía cambiar sin que te detuvieras ahí. Ahora la cuenta vuelve a empezar después de cualquier pantalla de elección o evolución, con un momento extra para que vuelvas a caminar. Para cambiar el tipo, solo quédate quieto sobre el teralito hasta que se llene el anillo.',
+            fr: 'Si l’écran de choix de capacité s’ouvrait pendant que tu passais sur un éclat, le temps déjà compté restait acquis à sa fermeture, et ton type Téra pouvait changer sans que tu t’y arrêtes. Désormais, le compte repart de zéro après tout écran de choix ou toute évolution, avec un instant de plus pour te remettre à marcher. Pour changer de type, reste simplement immobile sur l’éclat jusqu’à ce que l’anneau soit plein.',
+            zh: '以前經過碎塊時如果跳出招式選擇畫面，關閉後先前累積的時間仍然算數，就算沒有停在上面，太晶屬性也可能改變。現在每次選擇畫面或進化結束後都會重新計時，並多留一點時間讓你重新走動。想更換屬性時，只要在碎塊上站著不動，直到圓環填滿。',
+          },
+        ],
+      },
       {
         title: {
           pt: 'Entrega Expressa igual em pé e deitado',
