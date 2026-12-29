@@ -47,6 +47,15 @@ describe('parseBugReport', () => {
     expect(parseBugReport({ text: 'Older client', tech: {} })!.tech!.input).toBeNull()
   })
 
+  it("rebuilds a crash's trail: known values only, and null from an older client", () => {
+    const trail = { up: 312.4, moment: 'rift', momentAt: 246, launch: 'running', sheetMb: 41.234, peakSheetMb: -1, sheets: 30, quality: 'lean', safeLevel: 1, gap: 4, entry: 'reload', sameTab: true, discarded: 'yes', page: 'abc' }
+    const crash = parseBugReport({ text: 'It closed by itself', tech: { crash: { run: { time: 246, played: 341.9, place: 'rift:kyurem', act: 'battle' }, trail } } })!.tech!.crash!
+    expect(crash.trail).toEqual({ up: 312, moment: 'rift', momentAt: 246, launch: 'running', sheetMb: 41.23, peakSheetMb: 0, sheets: 30, quality: 'lean', safeLevel: 1, gap: 4, entry: 'reload', sameTab: true, discarded: false })
+    expect(crash.run).toMatchObject({ time: 246, played: 341, act: 'battle' })
+    expect(parseBugReport({ text: 'Odd entry', tech: { crash: { trail: { entry: 'teleport' } } } })!.tech!.crash!.trail!.entry).toBe('')
+    expect(parseBugReport({ text: 'Older client', tech: { crash: {} } })!.tech!.crash!.trail).toBeNull()
+  })
+
   it('drops a tech that is not an object', () => {
     expect(parseBugReport({ text: 'No tech here', tech: 'lots' })).toEqual({ text: 'No tech here', tech: null })
   })

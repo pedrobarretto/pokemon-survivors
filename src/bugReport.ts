@@ -1,10 +1,12 @@
 import { accountState, API_URL } from './account'
 import { isExpectedFailure, isOwnError } from './analytics'
 import { apiCall } from './api'
-import { BUG_REPORT, clip, parseBugCrash, type BugCrash, type BugError, type BugPerf, type BugInput, type BugReport, type BugRun, type BugTech } from './game/bugReport'
+import { BUG_REPORT, clip, parseBugCrash, type BugCrash, type BugError, type PageEntry, type BugPerf, type BugInput, type BugReport, type BugRun, type BugTech } from './game/bugReport'
 import { isRecord } from './game/parse'
 import { parseCrumb, type Crumb, type CrumbMoment, type LaunchStep, type Memory } from './crumb'
 import { locale } from './i18n'
+import { detail } from './render/quality'
+import { dropRunLock, errorBrokeIt, holdRunLock, latestWatch, mirrorWatch, readMirror, runAlive } from './runWatch'
 
 /**
  * What a bug report carries besides the player's words, gathered on the
@@ -21,6 +23,8 @@ import { locale } from './i18n'
  *   A page that went away while the player was away from it (in the background,
  *   or the window out of focus) isn't a crash: Android's Recents swipe kills
  *   Chrome with only a `blur` before it, no `visibilitychange` nor `pagehide`.
+ *   Nor is a run still open in another tab, nor one a killed browser remembers from before it was
+ *   closed (`runWatch.ts`: the lock, and the copy in IndexedDB).
  */
 
 /** Whether reports can go anywhere: they need the API. */
@@ -42,12 +46,37 @@ type Context = { view: string; run: BugRun | null; perf: BugPerf | null; memory:
 let describe = (): Context => ({ view: '', run: null, perf: null, memory: null, input: null })
 
 /**
- * The crash watch as stored: the run, the session's last error, whether the page was in the
- * background or the window had lost focus (`blurred`), and the breadcrumb.
+ * The crash watch as stored: the run, the session's last error and what the run had played when it
+ * came (`errorSince`), whether the page was in the background or the window had lost focus
+ * (`blurred`), the breadcrumb, the page that wrote it (`id`), its age in seconds (`up`) and the safe mode's level.
  */
-type Watch = BugCrash & { hidden: boolean; blurred: boolean; crumb: Crumb | null }
+type Watch = Omit<BugCrash, 'trail'> & {
+  hidden: boolean
+  blurred: boolean
+  crumb: Crumb | null
+  errorSince: number | null
+  id: string
+  up: number
+  safeLevel: number
+}
 
 let watch: Watch | null = null
+
+/** This page, for the lock and for `sameTab`: a random name, new on every load, never sent. */
+const PAGE = Math.random().toString(36).slice(2)
+/** The last page of this tab with a run: a tab's own storage, which outlives a crash and a reload but not the tab. */
+const TAB_KEY = 'ps:watchPage'
+
+const tabPage = () => {
+  try {
+    return sessionStorage.getItem(TAB_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** Set as the page goes away: nothing after `pagehide` writes the watch back. */
+let leaving = false
 
 /**
  * Whether the window lost focus and the player hasn't come back to it: set by `blur`, cleared by
@@ -56,21 +85,39 @@ let watch: Watch | null = null
  */
 let blurred = false
 
-const readWatch = (): Watch | null => {
+const parseWatch = (v: unknown): Watch | null => {
+  const crash = parseBugCrash(v)
+  if (!crash || !isRecord(v)) return null
+  return {
+    ...crash,
+    hidden: v.hidden === true,
+    blurred: v.blurred === true,
+    crumb: parseCrumb(v.crumb),
+    errorSince: numberOf(v.errorSince),
+    id: typeof v.id === 'string' ? v.id : '',
+    up: numberOf(v.up) ?? 0,
+    safeLevel: numberOf(v.safeLevel) ?? 0,
+  }
+}
+
+const storedWatch = (): unknown => {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(WATCH_KEY) ?? 'null')
-    const crash = parseBugCrash(v)
-    return crash && isRecord(v) ? { ...crash, hidden: v.hidden === true, blurred: v.blurred === true, crumb: parseCrumb(v.crumb) } : null
+    return JSON.parse(localStorage.getItem(WATCH_KEY) ?? 'null')
   } catch {
     return null
   }
 }
 
 const writeWatch = (next: Watch | null) => {
+  const began = watch === null && next !== null
   watch = next
+  if (next) holdRunLock(PAGE)
+  else dropRunLock()
+  mirrorWatch(next ?? { at: new Date().toISOString(), gone: true })
   try {
     if (next) localStorage.setItem(WATCH_KEY, JSON.stringify(next))
     else localStorage.removeItem(WATCH_KEY)
+    if (began) sessionStorage.setItem(TAB_KEY, PAGE)
   } catch {
     // Private mode or a full storage: the watch is best effort.
   }
@@ -104,6 +151,7 @@ const launching = () => launch === 'ticket' || launch === 'sheets'
  * over. `main.ts` calls it as a run starts and ends; a timer keeps it fresh in between.
  */
 export const syncRunWatch = () => {
+  if (leaving) return
   const { run, perf, memory } = describe()
   if (!run && !launching()) {
     moment = null
@@ -114,7 +162,21 @@ export const syncRunWatch = () => {
   pendingMoment = null
   wroteAt = performance.now()
   const crumb = memory && { ...memory, moment: moment?.kind ?? null, momentAt: moment?.at ?? null, launch }
-  writeWatch({ at: new Date().toISOString(), version: __GAME_VERSION__, run, heapMb: heapMb(), perf, error: watch?.error ?? null, hidden: document.hidden, blurred, crumb })
+  writeWatch({
+    at: new Date().toISOString(),
+    version: __GAME_VERSION__,
+    run,
+    heapMb: heapMb(),
+    perf,
+    error: watch?.error ?? null,
+    errorSince: watch?.errorSince ?? null,
+    hidden: document.hidden,
+    blurred,
+    crumb,
+    id: PAGE,
+    up: Math.round(performance.now() / 1000),
+    safeLevel: detail.safe,
+  })
 }
 
 /**
@@ -146,13 +208,13 @@ export const launchStep = (step: LaunchStep | null) => {
 
 /**
  * Keeps an error for the reports and, when it's the game's own (`ours`), in the crash watch: a page
- * closed after one counts as a crash (a frozen game reloaded). An in-app browser's script failing
+ * closed after one that froze the game counts as a crash (`errorBrokeIt`). An in-app browser's script failing
  * (Instagram's `iabjs://` "Java object is gone"), a blocked Clerk or a dropped request can't freeze the game.
  */
 const record = (e: BugError, ours: boolean) => {
   errors.push(e)
   if (errors.length > BUG_REPORT.errors) errors.shift()
-  if (watch && ours) writeWatch({ ...watch, error: e })
+  if (watch && ours && !leaving) writeWatch({ ...watch, error: e, errorSince: describe().run?.played ?? 0 })
 }
 
 window.addEventListener('error', (e) => {
@@ -201,13 +263,31 @@ window.addEventListener('focus', () => setBlurred(false))
 window.addEventListener('pointerdown', () => setBlurred(false), { capture: true, passive: true })
 window.addEventListener('keydown', () => setBlurred(false), { capture: true, passive: true })
 
-// Closing or reloading on purpose isn't a crash either, unless an error came first (a frozen game reloaded).
-window.addEventListener('pagehide', () => watch && !watch.error && writeWatch(null))
+// Closing or reloading on purpose isn't a crash either, unless an error had frozen the game (`errorBrokeIt`).
+window.addEventListener('pagehide', () => {
+  syncRunWatch()
+  leaving = true
+  if (watch && !brokenWatch(watch)) writeWatch(null)
+  else dropRunLock()
+})
 
 // Back from the back/forward cache, the run is still there.
-window.addEventListener('pageshow', (e) => e.persisted && syncRunWatch())
+window.addEventListener('pageshow', (e) => {
+  leaving = false
+  if (e.persisted) syncRunWatch()
+})
 
 setInterval(syncRunWatch, WATCH_MS)
+
+/** Whether the watch's error is why its page went away. */
+const brokenWatch = (w: Watch) => errorBrokeIt(w.error, w.at, w.errorSince, w.run?.played ?? 0)
+
+/** How this page was opened, where the browser says. */
+const pageEntry = (): PageEntry => {
+  const [nav] = performance.getEntriesByType('navigation')
+  const type = nav && Reflect.get(nav, 'type')
+  return type === 'reload' || type === 'back_forward' || type === 'navigate' ? type : ''
+}
 
 /**
  * Where the player was when a page went away mid-run without an error of the game's: elsewhere
@@ -218,16 +298,37 @@ export type Away = 'hidden' | 'blur' | null
 
 /**
  * The run the page went away in last time and its breadcrumb, once: the watch is
- * cleared as it's read. Null when the last session ended cleanly. `away` tells a
- * crash (null) from a page the player had left, which isn't one; an error of the game's first makes it a crash anyway.
+ * cleared as it's read. Null when the last session ended cleanly, or its run is still on in another tab. `away` tells a
+ * crash (null) from a page the player had left, which isn't one; an error that froze the game makes it a crash anyway.
  */
-export const takeCrash = (): { crash: BugCrash; crumb: Crumb | null; away: Away } | null => {
-  const found = readWatch()
+export const takeCrash = async (): Promise<{ crash: BugCrash; crumb: Crumb | null; away: Away } | null> => {
+  const stored = storedWatch()
+  const tab = tabPage()
+  const now = Date.now()
+  const found = parseWatch(latestWatch(stored, await readMirror()))
+  if (found && (await runAlive(found.id))) return null
+  // A run started here while the browser answered has the watch now.
+  if (!watch && (found || stored)) writeWatch(null)
   if (!found) return null
-  writeWatch(null)
-  const { hidden, blurred, crumb, ...crash } = found
-  const away: Away = crash.error ? null : hidden ? 'hidden' : blurred ? 'blur' : null
-  return { crash, crumb, away }
+  const { hidden, blurred, crumb, errorSince: _, id, up, safeLevel, ...crash } = found
+  const away: Away = brokenWatch(found) ? null : hidden ? 'hidden' : blurred ? 'blur' : null
+  const trail = {
+    up,
+    moment: crumb?.moment ?? '',
+    momentAt: crumb?.momentAt ?? null,
+    launch: crumb?.launch ?? '',
+    sheetMb: crumb?.sheetMb ?? 0,
+    peakSheetMb: crumb?.peakSheetMb ?? 0,
+    sheets: crumb?.sheets ?? 0,
+    quality: crumb?.quality ?? '',
+    safeLevel,
+    gap: Math.max(0, Math.round((now - Date.parse(crash.at)) / 1000)),
+    entry: pageEntry(),
+    sameTab: id !== '' && tab === id,
+    discarded: Reflect.get(document, 'wasDiscarded') === true,
+  }
+  // A watch from a build before the trail has none of it to tell.
+  return { crash: { ...crash, trail: id ? trail : null }, crumb, away }
 }
 
 /** Tells the reports what's on screen: `main.ts` hands in the run (plain numbers and ids), the top screen's name and the device's load. */

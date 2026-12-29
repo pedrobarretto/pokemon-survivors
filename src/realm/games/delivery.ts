@@ -5,7 +5,7 @@ import { detail } from '../../render/quality'
 import { drawPokemon, loadSpecies, sprites } from '../../render/sprites'
 import { h } from '../../ui/dom'
 import { COUNT_IN, burst, drawCount, drawFx, drawIcon, drawText, plate, secondsLeft, stepFx, textWidth, type Particle, type Popup } from './arcadeKit'
-import { DELIVERY, DELIVERY_FEATS, comboMult, deliveryFeats, deliveryPoints, deliverySpeed, fallen, goldEvery, landing, lead, nextChimney, type ChimneyKind } from './delivery.rules'
+import { DELIVERY, DELIVERY_FEATS, bandOf, comboMult, deliveryFeats, deliveryPoints, deliverySpeed, fallen, goldEvery, landing, lead, nextChimney, type ChimneyKind } from './delivery.rules'
 import type { GameInput, GameRun, SoloCtx, SoloGame } from './frame'
 import { gameSheet } from './gameSheet'
 import { natalGamesDev } from './natalGames'
@@ -20,24 +20,27 @@ import { natalGamesDev } from './natalGames'
  * without one, drops. A golden chimney is narrower and worth triple.
  *
  * The night is drawn whole on a canvas that follows the stage (`fluid`): the
- * same street upright (a tall sky over it) and sideways. Only numbers and
- * capitals are drawn; the words are the kit's banner at the foot, over the
- * houses' fronts, where nothing is played.
+ * same street upright (a tall sky over it) and sideways, as much of it ahead
+ * of Delibird either way (`bandOf`): a wide screen only shows more behind.
+ * Only numbers and capitals are drawn; the words are the kit's banner at the
+ * foot, over the houses' fronts, where nothing is played.
  *
  * Touch: tap anywhere. Keys: Space, Enter or ↓.
  */
 
 const DELIBIRD = 225
 
-/** How far below the canvas's play band Delibird's present starts, and how tall a chimney stands on its roof. */
-const HOLD = 34
+/** How tall a chimney stands on its roof. */
 const STACK = { min: 9, more: 5 } as const
 
-/** How much street a phone held upright shows ahead of Delibird (px); a wide screen shows more, never less. */
-const AHEAD = 150
-
-/** How far behind the round's first chimney the last house already served stands (px): behind Delibird, however wide the screen. */
-const BEHIND = 150
+/**
+ * The street, measured from Delibird (px) and never from the screen, so a
+ * phone turned mid-round changes nothing of it: the round's first chimney
+ * stands `first` ahead, houses are built `margin` past what the screen shows
+ * and kept `behind` (what the widest screens show there). The last house
+ * already served stands `served` before the first chimney, the others `lot` apart.
+ */
+const STREET = { first: 130, margin: 80, behind: 720, served: 150, lot: 76 } as const
 
 /** How long into the round the next chimney wears the marker that says when to let go (s). */
 const TEACH = 10
@@ -193,7 +196,7 @@ type House = {
   at: number
 }
 
-/** A present in the air: seconds since it left, how far it has fallen, its wrapping; `out` once it bounced off a roof (it tumbles away with the street). */
+/** A present in the air: seconds since it left, how far it has fallen, its wrapping; `out` once it bounced off a roof (it tumbles away with the street, `x` px from Delibird). */
 type Falling = { t: number; y: number; wrap: number; out: { vx: number; vy: number; x: number } | null }
 
 /** Paints a house (walls, eaves, snow on the roof, the chimney) with its chimney's mouth on row 0 and its walls from column 2: `wide` across, `tall` down, the chimney `at` px along the roof, its windows `lit` once served. */
@@ -269,14 +272,6 @@ const paintHouse = (g: CanvasRenderingContext2D, wide: number, tall: number, sta
   g.fillRect(cx - half + 1, 0, half * 2 - 2, 2)
 }
 
-/** Where the street's play band stands on a canvas `w` × `hgt`: Delibird's x, the row its present starts on, and the canvas's own top of it. */
-const bandOf = (w: number, hgt: number) => {
-  const need = HOLD + DELIVERY.fall.max + 30
-  // Upright, the band sits low under a tall sky; sideways it takes the whole height.
-  const top = Math.max(2, Math.floor((hgt - need) * 0.5))
-  return { bird: Math.round(Math.min(w * 0.35, Math.max(40, w - AHEAD))), top, hold: top + HOLD }
-}
-
 const start = (ctx: SoloCtx): GameRun => {
   const w$ = natalGamesWords().delivery
   void loadSpecies(DELIBIRD).catch(() => {})
@@ -290,7 +285,7 @@ const start = (ctx: SoloCtx): GameRun => {
 
   let clock = 0
   let played = 0
-  /** How far the street has gone by (px). */
+  /** How far Delibird has flown (px): where it is on the street, whatever the screen shows round it. */
   let road = 0
   let score = 0
   let combo = 0
@@ -314,6 +309,7 @@ const start = (ctx: SoloCtx): GameRun => {
   let goldAt = goldEvery(Math.random())
   const street: House[] = []
   const falling: Falling[] = []
+  /** The bursts and the numbers off a hit, from where Delibird holds its present. */
   const parts: Particle[] = []
   const pops: Popup[] = []
   const flakes = Array.from({ length: 34 }, (_, i) => ({ x: noise(i, 31), y: noise(i, 32), v: 0.22 + noise(i, 33) * 0.3 }))
@@ -339,14 +335,15 @@ const start = (ctx: SoloCtx): GameRun => {
   }
 
   /**
-   * Builds the street ahead up to `until`: a house per chimney, the first at
-   * `firstAt`. Behind it stand the houses Delibird has already been to,
-   * their windows lit, so the round doesn't open on an empty lot.
+   * Builds the street ahead of Delibird, a house per chimney. Behind the
+   * first stand the houses it has already been to, their windows lit,
+   * so the round doesn't open on an empty lot.
    */
-  const build = (until: number, firstAt: number) => {
+  const build = () => {
+    const until = road + DELIVERY.ahead + STREET.margin
     if (street.length === 0) {
       const fall = () => DELIVERY.fall.min + Math.floor(Math.random() * (DELIVERY.fall.max - DELIVERY.fall.min + 1))
-      for (let back = 4; back >= 0; back--) stand(firstAt - BEHIND - back * 76, fall(), 'brick', 'served')
+      for (let back = Math.ceil(STREET.behind / STREET.lot); back >= 0; back--) stand(STREET.first - STREET.served - back * STREET.lot, fall(), 'brick', 'served')
     }
     for (;;) {
       const last = street.at(-1)!
@@ -356,7 +353,7 @@ const start = (ctx: SoloCtx): GameRun => {
         sinceGold = 0
         goldAt = goldEvery(Math.random())
       } else sinceGold += 1
-      stand(last.state === 'served' && last.at < 0 ? firstAt : last.x + next.gap, next.dy, next.kind, 'open')
+      stand(last.state === 'served' && last.at < 0 ? STREET.first : last.x + next.gap, next.dy, next.kind, 'open')
     }
   }
 
@@ -418,6 +415,7 @@ const start = (ctx: SoloCtx): GameRun => {
   }
 
   let band = bandOf(view.w, view.h)
+  build()
 
   const step = (dt: number, input: GameInput) => {
     clock += dt
@@ -434,14 +432,15 @@ const start = (ctx: SoloCtx): GameRun => {
     }
     played += dt
     road += deliverySpeed(played) * dt
+    build()
     reload = Math.max(0, reload - dt)
     early = Math.max(0, early - dt)
 
     if (input.pointer.pressed || input.pressed('Space') || input.pressed('Enter') || input.pressed('ArrowDown')) early = reload > 0 ? (reload <= EARLY ? EARLY : 0) : EARLY
     // Dev: the autopilot lets go when the next chimney is as far ahead as its fall needs, give or take a pixel or two.
     if (natalGamesDev.autopilot && reload <= 0) {
-      const next = street.find((s) => s.state === 'open' && s.x - road > band.bird)
-      if (next && next.x - road - band.bird <= lead(played, next.dy) + aim) {
+      const next = street.find((s) => s.state === 'open' && s.x > road)
+      if (next && next.x - road <= lead(played, next.dy) + aim) {
         early = EARLY
         aim = (Math.random() - 0.5) * 7
       }
@@ -449,7 +448,6 @@ const start = (ctx: SoloCtx): GameRun => {
     if (early > 0 && reload <= 0) drop()
 
     // The presents in the air: each falls on Delibird's line while the street slides by under it.
-    const mine = road + band.bird
     let k = 0
     for (const f of falling) {
       f.t += dt
@@ -463,34 +461,34 @@ const start = (ctx: SoloCtx): GameRun => {
       }
       const before = f.y
       f.y = fallen(f.t)
-      const under = street.find((s) => mine >= s.left - 2 && mine <= s.right + 2)
+      const under = street.find((s) => road >= s.left - 2 && road <= s.right + 2)
       if (under) {
-        const dx = mine - under.x
+        const dx = road - under.x
         if (under.state === 'open' && before < under.dy && f.y >= under.dy) {
           const how = landing(dx, under.kind)
           if (how !== 'miss') {
-            serve(under, how, band.bird, band.hold + under.dy)
+            serve(under, how, 0, under.dy)
             continue
           }
         }
         if (before > under.dy + under.stack + 3) {
           // Fell down the alley and the next wall caught it.
-          miss(band.bird, band.hold + f.y)
+          miss(0, f.y)
           continue
         }
         if (f.y >= under.dy + under.stack - 2) {
           // On the roof: a puff of snow, and the present skids off.
-          burst(parts, band.bird, band.hold + under.dy + under.stack, ['#ffffff', C.snowLo], 7, 40, 120)
-          miss(band.bird, band.hold + under.dy + under.stack)
-          f.out = { vx: -30 + Math.random() * 20, vy: -70, x: band.bird }
+          burst(parts, 0, under.dy + under.stack, ['#ffffff', C.snowLo], 7, 40, 120)
+          miss(0, under.dy + under.stack)
+          f.out = { vx: -30 + Math.random() * 20, vy: -70, x: 0 }
           f.y = under.dy + under.stack - 3
           f.t = 0
           falling[k++] = f
           continue
         }
-      } else if (f.y > view.h) {
+      } else if (f.y > DELIVERY.fall.max * 2) {
         // Down an alley.
-        miss(band.bird, view.h - 30)
+        miss(0, f.y)
         continue
       }
       falling[k++] = f
@@ -499,14 +497,14 @@ const start = (ctx: SoloCtx): GameRun => {
 
     // A house Delibird has flown past without a present: the combo drops (a golden one is only a chance missed).
     for (const s of street) {
-      if (s.state !== 'open' || s.x - road > band.bird - 16) continue
+      if (s.state !== 'open' || s.x - road > -16) continue
       // A present still on its way down to it counts as on time.
       if (falling.some((f) => !f.out && f.y < s.dy)) continue
       s.state = 'missed'
       seen += 1
-      if (s.kind === 'brick') miss(s.x - road, band.hold + s.dy - 4)
+      if (s.kind === 'brick') miss(s.x - road, s.dy - 4)
     }
-    while (street.length && street[0]!.right - road < -40) street.shift()
+    while (street.length && street[0]!.right - road < -STREET.behind) street.shift()
 
     const left = secondsLeft(played, DELIVERY.round)
     if (left <= 10 && left !== lastTick && left > 0) {
@@ -530,8 +528,8 @@ const start = (ctx: SoloCtx): GameRun => {
     band = bandOf(w, hgt)
     foot = Math.max(foot, hgt - sheet.free().h)
     say(hgt)
-    // The street is built here, once the canvas's size is known (the first step comes before the first frame): the first chimney stands where this screen shows it coming.
-    if (ended === null) build(road + w + 80, band.bird + Math.min(AHEAD - 20, w - band.bird - 20))
+    /** The street's px at the canvas's left edge. */
+    const edge = road - band.bird
     const horizon = band.hold + 40
     g.drawImage(skyArt(w, hgt, horizon), 0, 0)
     // The far town, slow.
@@ -543,7 +541,7 @@ const start = (ctx: SoloCtx): GameRun => {
 
     // The street's houses.
     for (const s of street) {
-      const x = Math.round(s.left - road)
+      const x = Math.round(s.left - edge)
       const wide = s.right - s.left
       if (x > w || x + wide + 4 < 0) continue
       const mouth = band.hold + s.dy
@@ -554,7 +552,7 @@ const start = (ctx: SoloCtx): GameRun => {
       g.restore()
       if (s.kind === 'gold' && s.state === 'open' && Math.floor(clock * 6 + s.x) % 3 === 0) {
         g.fillStyle = '#ffffff'
-        g.fillRect(Math.round(s.x - road) - 5 + (Math.floor(clock * 6) % 10), mouth + 3 + (Math.floor(clock * 4 + s.x) % Math.max(1, s.stack - 4)), 1, 1)
+        g.fillRect(Math.round(s.x - edge) - 5 + (Math.floor(clock * 6) % 10), mouth + 3 + (Math.floor(clock * 4 + s.x) % Math.max(1, s.stack - 4)), 1, 1)
       }
       if (s.state === 'served' && !detail.lean && clock - s.at < 1.4) {
         // A puff of smoke: someone's home.
@@ -562,14 +560,14 @@ const start = (ctx: SoloCtx): GameRun => {
         g.globalAlpha = 0.6 * (1 - life)
         g.fillStyle = '#e8eef8'
         const size = 2 + Math.round(life * 3)
-        g.fillRect(Math.round(s.x - road - size / 2 + life * 6), Math.round(mouth - 4 - life * 16), size, size)
+        g.fillRect(Math.round(s.x - edge - size / 2 + life * 6), Math.round(mouth - 4 - life * 16), size, size)
         g.globalAlpha = 1
       }
     }
 
     // The first chimneys wear a marker: let go when the chimney is under it (how far ahead it stands is the fall's lead).
     if (ended === null && clock >= COUNT_IN && played < TEACH) {
-      const next = street.find((s) => s.state === 'open' && s.x - road > band.bird - 4)
+      const next = street.find((s) => s.state === 'open' && s.x - road > -4)
       if (next && Math.floor(clock * 5) % 2 === 0) {
         const x = Math.round(band.bird + lead(played, next.dy))
         const y = band.hold + next.dy - 13
@@ -593,9 +591,12 @@ const start = (ctx: SoloCtx): GameRun => {
     if (reload <= 0 && ended === null) g.drawImage(PRESENTS()[wrap]!, band.bird - 4, band.hold - 4 + bob)
     for (const f of falling) {
       const art = PRESENTS()[f.wrap]!
-      g.drawImage(art, Math.round((f.out ? f.out.x : band.bird) - 4), Math.round(band.hold + f.y - 4))
+      g.drawImage(art, Math.round(band.bird + (f.out?.x ?? 0) - 4), Math.round(band.hold + f.y - 4))
     }
+    g.save()
+    g.translate(band.bird, band.hold)
     drawFx(g, parts, pops)
+    g.restore()
 
     // Snow in the wind of the flight.
     const n = detail.lean ? flakes.length / 2 : flakes.length

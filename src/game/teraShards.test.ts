@@ -3,6 +3,7 @@ import { TERA, type TeraType } from '../data/tera'
 import { killEnemy } from './combat'
 import { chooseOffer, createCoopGame, step, type CoopLoadout } from './game'
 import { NO_RANKS } from './meta'
+import { setPhase } from './players'
 import { recordEvent, recordStep, resimulate, startGame, startRecording, TICK, type ReplayStart } from './replay'
 import { stateHash } from './snapshot'
 import { spawnWaveBoss } from './spawner'
@@ -178,6 +179,62 @@ describe('Tera Shards', () => {
   })
 })
 
+describe('Tera Shards under a pick screen', () => {
+  /** The stick unread this long after a screen closes: the hand going from the card back to the keys. */
+  const REACT = 0.6
+
+  /** Walks onto a shard until its ring is `share` full, then opens a level-up there, as the EXP of a candy on the way would. */
+  const crossing = (share: number) => {
+    const g = run()
+    const p = g.player
+    p.iframes = 999
+    dropShard(g, p.x + 30, p.y - 6, 'water', 1)
+    const shard = shards(g)[0]!
+    for (let i = 0; i < 300 && shard.hold < TERA.hold * share; i++) step(g, { move: { x: 1, y: 0 }, special: false }, TICK)
+    expect(onShard(p, shard)).toBe(true)
+    p.pendingLevelUps = 1
+    step(g, { move: { x: 1, y: 0 }, special: false }, TICK)
+    expect(g.phase).toBe('levelup')
+    return { g, p, shard }
+  }
+
+  it("don't count the time it's open, nor what was walked before it: passing by keeps the type", () => {
+    // Opened as the player steps on it, and halfway over it.
+    for (const share of [0.05, 0.3]) {
+      const { g, p } = crossing(share)
+      for (let i = 0; i < 300; i++) step(g, { move: STILL, special: false }, TICK)
+      expect(p.tera.type).toBe('stellar')
+      walk(g, STILL, REACT)
+      walk(g, { x: 1, y: 0 }, 1)
+      expect(p.tera.type).toBe('stellar')
+      expect(shards(g)).toHaveLength(1)
+      expect(shards(g)[0]!.hold).toBe(0)
+    }
+  })
+
+  it('still take the shard when the player stays on it once the screen closes', () => {
+    const { g, p } = crossing(0.3)
+    walk(g, STILL, TERA.settle + TERA.hold + 0.1)
+    expect(p.tera.type).toBe('water')
+    expect(shards(g)).toHaveLength(0)
+  })
+
+  it('are not taken on the tick a pickup opens a screen', () => {
+    const g = run()
+    const p = g.player
+    dropShard(g, p.x + 60, p.y - 6, 'water', 1)
+    walk(g, STILL, TICK)
+    const shard = shards(g)[0]!
+    standOn(p, shard)
+    // One tick short of taken, with a TM landing on the player.
+    shard.hold = TERA.hold - TICK / 2
+    g.pickups.unshift({ id: g.nextId++, x: p.x, y: p.y - 6, vx: 0, vy: 0, attracted: true, age: 1, kind: 'tm', move: 'iceBeam', source: 'boss' })
+    step(g, { move: STILL, special: false }, TICK)
+    expect(g.phase).toBe('tm')
+    expect(p.tera.type).toBe('stellar')
+  })
+})
+
 describe('Tera Shards in co-op', () => {
   const TEAM: CoopLoadout[] = [
     { starter: 'charmander', ranks: NO_RANKS, shiny: false, name: 'Ash' },
@@ -216,6 +273,32 @@ describe('Tera Shards in co-op', () => {
     expect(shards(g).filter((k) => k.owner === b.slot)).toHaveLength(0)
     expect(shards(g).filter((k) => k.owner === a.slot)).toHaveLength(2)
     expect(a.tera.type).toBe('stellar')
+  })
+
+  it("start over after a screen, the team's (a level-up) or the player's own (a TM), which the world plays on around", () => {
+    for (const phase of ['levelup', 'tm'] as const) {
+      const g = createCoopGame(42, TEAM, { draft: false })
+      g.enemies.length = 0
+      const [a, b] = g.players as [Player, Player]
+      a.tera.type = 'stellar'
+      Object.assign(b, { x: a.x + 200, y: a.y })
+      dropShard(g, a.x + 60, a.y - 6, 'water', 1)
+      const shard = shards(g)[0]!
+      shard.owner = a.slot
+      wait(g, TICK)
+      standOn(a, shard)
+      wait(g, TERA.hold * 0.8)
+      expect(shard.hold).toBeGreaterThan(0)
+      setPhase(g, phase, a)
+      expect(g.phase).toBe(phase === 'levelup' ? 'levelup' : 'playing')
+      wait(g, 0.05)
+      setPhase(g, 'playing', a)
+      // The key pressed again only now: still the type they had.
+      wait(g, TERA.hold)
+      expect(a.tera.type).toBe('stellar')
+      wait(g, TERA.settle + 0.1)
+      expect(a.tera.type).toBe('water')
+    }
   })
 })
 

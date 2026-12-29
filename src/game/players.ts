@@ -1,6 +1,7 @@
 import type { Attack, Game, Phase, Player, PlayerPhase } from './types'
 import * as dm from '../engine/dmath'
 import { COOP } from '../data/coop'
+import { TERA } from '../data/tera'
 
 /**
  * Who's in the run. Per-player code (walking, moves and their hitboxes,
@@ -221,6 +222,15 @@ export const phaseOf = (g: Game, p: Player = g.player): Phase =>
   worldPhase(g.phase) && !(g.phase === 'playing' && p.phase !== 'playing') ? g.phase : p.phase
 
 /**
+ * A screen opened or closed for `p`: the Tera Shards they may take start their
+ * hold over (`updateShards`), `TERA.settle` s short of zero, so neither the
+ * steps from before the screen nor the moment after it count as standing on one.
+ */
+const restartShards = (g: Game, p: Player) => {
+  for (const k of g.pickups) if (k.kind === 'teraShard' && (k.owner === undefined || k.owner === p.slot)) k.hold = -TERA.settle
+}
+
+/**
  * Sets `p`'s own phase (a pick screen, an evolution, back to playing) and the
  * world's: held on the first player in slot order who isn't playing, playing
  * once nobody is busy. Solo the world takes `phase` as is. In co-op only a
@@ -232,6 +242,7 @@ export const phaseOf = (g: Game, p: Player = g.player): Phase =>
 export const setPhase = (g: Game, phase: PlayerPhase, p: Player = g.player) => {
   // Co-op: back from a screen the world played on around them, a moment of i-frames to step out of the crowd that gathered.
   if (g.coop !== null && p.versus === undefined && phase === 'playing' && personal(p.phase)) p.iframes = Math.max(p.iframes, COOP.revive.iframes)
+  if (p.phase !== 'playing' || phase !== 'playing') restartShards(g, p)
   p.phase = phase
   let team: PlayerPhase = 'playing'
   for (const q of g.players) {
