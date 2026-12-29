@@ -1,6 +1,7 @@
 import { accountState } from '../account'
 import { RARITY_PRICE } from '../data/cosmetics'
 import { FURNITURE, type FurnitureCounts, type FurnitureId, type FurnitureSet } from '../data/furniture'
+import { PLAYABLE } from '../data/hatchlings'
 import { LEGENDS } from '../data/legends'
 import type { MinigameId } from '../data/minigames'
 import { playSfx } from '../engine/audio'
@@ -9,9 +10,10 @@ import { isCaptured } from '../game/capture'
 import { brasiliaDay } from '../game/day'
 import { formatNumber, t } from '../i18n'
 import { fetchMe, isFailure, realmFaked } from '../realm/api'
-import { collectionsOn, earnWayOf, filterPage, isFresh, pageOf, payOf, SHELVES, shelfOf, type PayFilter, type ShelfFilter } from '../realm/catalog'
+import { collectionsOn, earnWayOf, filterPage, isFresh, pageOf, payOf, SHELVES, shelfOf, statuesOwned, type PayFilter, type ShelfFilter } from '../realm/catalog'
 import { buyPiece, pieceName } from '../realm/furniture'
 import { dollLegend } from '../realm/placement'
+import { trophyFurniture } from '../realm/trophies'
 import { coinIcon } from '../render/art'
 import { pieceIcon, piecePreview } from '../render/base'
 import { gemIconUrl } from '../render/gemArt'
@@ -33,7 +35,7 @@ import { hint, type Screen } from './screens'
  * it opens it up close with its price, which buys it (₽ out of the stored
  * save, a ₽ sink, or gems). The earned pieces (the legends' dolls and
  * paintings, the mini games' and the Estampas' trophies) say what earns them
- * (`earnWayOf`): never sold. Guests browse; buying asks
+ * (`earnWayOf`): never sold. The trophies page ends on the mastery statues the player has. Guests browse; buying asks
  * them to sign in. Q E (or ← →) switch collections, ↑ ↓ scroll, Esc closes
  * the close-up, then goes back.
  */
@@ -177,19 +179,23 @@ export const openCarpentry = (root: HTMLElement, input: Input, opts: CarpentryOp
       : h('span', { class: 'carpentry-price' }, h('img', { src: coinIcon(0), alt: '' }), formatNumber(price.coins))
   }
 
-  /** Whether the account has an earned piece: the API's count, or, for a legend's piece, its legends captured on this device. */
+  /** A collection's page as the player sees it: the trophies end on their own mastery statues (the API's count and this device's). */
+  const pieces = (s: FurnitureSet) => (s === 'trophies' ? [...pageOf(s, day), ...statuesOwned({ ...trophyFurniture(loadSave()), ...owned })] : pageOf(s, day))
+
+  /** Whether the account has an earned piece: the API's count, or, for a legend's piece, its legends captured on this device (a statue only shows once it's in). */
   const earned = (id: FurnitureId) => {
     if ((owned[id] ?? 0) > 0) return true
     const way = earnWayOf(id)
-    return way?.kind === 'legends' && way.legends.every((l) => isCaptured(loadSave().legends, l))
+    return way?.kind === 'mastery' || (way?.kind === 'legends' && way.legends.every((l) => isCaptured(loadSave().legends, l)))
   }
 
-  /** What earns a piece that's never sold: capturing its legends, a mini game's goal or a number of Estampas. */
+  /** What earns a piece that's never sold: capturing its legends, runs with a Pokémon, a mini game's goal or a number of Estampas. */
   const earnLine = (id: FurnitureId) => {
     const way = earnWayOf(id)
     if (way === null) return ''
     if (way.kind === 'legends') return m.locked(way.legends.map((l) => LEGENDS[l].name).join(m.and))
     if (way.kind === 'stamps') return m.earn.stamps(way.at)
+    if (way.kind === 'mastery') return t().mastery.earn(way.at, PLAYABLE[way.id].name)
     const game = t().minigames.games[way.game].name
     return 'feat' in way.after ? m.earn.feat(game) : m.earn[way.after.stat](game, way.after.at)
   }
@@ -204,6 +210,7 @@ export const openCarpentry = (root: HTMLElement, input: Input, opts: CarpentryOp
   const earnNote = (id: FurnitureId) => {
     const way = earnWayOf(id)
     if (way?.kind === 'game' && 'feat' in way.after) return m.earn.featNote(featWords(way.game, way.after.feat))
+    if (way?.kind === 'mastery') return t().mastery.earnNote
     if (way?.kind !== 'legends') return m.earn.note
     return way.legends.length > 1 || !dollLegend(id) ? m.paintingNote : m.dollNote
   }
@@ -211,6 +218,7 @@ export const openCarpentry = (root: HTMLElement, input: Input, opts: CarpentryOp
   /** Under a card's name: how many the account has, or, for an earned piece, whether it's in or what earns it. */
   const status = (id: FurnitureId) => {
     if (FURNITURE[id].price) return (owned[id] ?? 0) > 0 ? m.owned(owned[id] ?? 0) : ''
+    if (earnWayOf(id)?.kind === 'mastery') return earnLine(id)
     return earned(id) ? m.captured : earnLine(id)
   }
 
@@ -267,7 +275,7 @@ export const openCarpentry = (root: HTMLElement, input: Input, opts: CarpentryOp
       b.classList.toggle('on', on)
       b.setAttribute('aria-selected', String(on))
     })
-    const page = pageOf(set, day)
+    const page = pieces(set)
     // Only the filters this page can use.
     shelfChips.forEach((c, i) => {
       const s = SHELF_FILTERS[i]!

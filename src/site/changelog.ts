@@ -24,6 +24,81 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Maestria de Pokémon',
+      en: 'Pokémon mastery',
+      es: 'Maestría de Pokémon',
+      fr: 'Maîtrise des Pokémon',
+      zh: '寶可夢熟練度',
+    },
+    highlights: [
+      {
+        pt: 'Jogar com o mesmo Pokémon agora rende prêmios: são cinco marcos por Pokémon, com 5, 10, 20, 40 e 50 partidas.',
+        en: 'Playing with the same Pokémon now pays off: five milestones for each Pokémon, at 5, 10, 20, 40 and 50 runs.',
+        es: 'Jugar con el mismo Pokémon ahora da premios: cinco metas por Pokémon, con 5, 10, 20, 40 y 50 partidas.',
+        fr: 'Jouer avec le même Pokémon rapporte maintenant des récompenses : cinq paliers par Pokémon, à 5, 10, 20, 40 et 50 parties.',
+        zh: '一直使用同一隻寶可夢現在有獎勵了：每隻寶可夢都有五個階段，分別是 5、10、20、40 和 50 場。',
+      },
+      {
+        pt: 'Com 40 e 50 partidas, o Pokémon ganha uma estátua de pedra e uma dourada para a sua Base Secreta.',
+        en: 'At 40 and 50 runs, the Pokémon gets a stone statue and a golden one for your Secret Base.',
+        es: 'Con 40 y 50 partidas, el Pokémon recibe una estatua de piedra y una dorada para tu Base Secreta.',
+        fr: 'À 40 et 50 parties, le Pokémon obtient une statue de pierre puis une statue dorée pour ta Base Secrète.',
+        zh: '達到 40 場和 50 場時，會獲得那隻寶可夢的石像和黃金雕像，可以擺在你的秘密基地。',
+      },
+      {
+        pt: 'As partidas que a sua conta já tinha registradas contam: os prêmios atrasados chegam quando você entrar.',
+        en: 'The runs your account already had on record count: the prizes you had coming arrive when you sign in.',
+        es: 'Las partidas que tu cuenta ya tenía registradas cuentan: los premios atrasados llegan cuando entras.',
+        fr: 'Les parties déjà enregistrées sur ton compte comptent : les récompenses en retard arrivent quand tu te connectes.',
+        zh: '帳號裡已有紀錄的場次也算數：登入後就會收到之前累積的獎勵。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Maestria', en: 'Mastery', es: 'Maestría', fr: 'Maîtrise', zh: '熟練度' },
+        notes: [
+          {
+            pt: 'Os prêmios de cada Pokémon: 5 partidas dão ₽3.000, 10 dão 3 Lures, 20 dão 2 Quick Incubators, 40 dão a estátua de pedra e 50 dão a estátua dourada.',
+            en: 'Each Pokémon’s prizes: 5 runs bring ₽3,000, 10 bring 3 Lures, 20 bring 2 Quick Incubators, 40 bring the stone statue and 50 bring the golden statue.',
+            es: 'Los premios de cada Pokémon: 5 partidas dan ₽3,000, 10 dan 3 Lures, 20 dan 2 Quick Incubators, 40 dan la estatua de piedra y 50 dan la estatua dorada.',
+            fr: 'Les récompenses de chaque Pokémon : 5 parties donnent ₽3 000, 10 donnent 3 Lures, 20 donnent 2 Quick Incubators, 40 donnent la statue de pierre et 50 la statue dorée.',
+            zh: '每隻寶可夢的獎勵：5 場 ₽3,000、10 場 3 個 Lure、20 場 2 個 Quick Incubator、40 場石像、50 場黃金雕像。',
+          },
+          {
+            pt: 'O seu primeiro Pokémon a chegar a 50 partidas também traz o título Parceiro de Verdade, no Presente Misterioso.',
+            en: 'Your first Pokémon to reach 50 runs also brings the True Partner title, as a Mystery Gift.',
+            es: 'Tu primer Pokémon en llegar a 50 partidas también trae el título Compañero de Verdad, como Regalo Misterioso.',
+            fr: 'Ton premier Pokémon à atteindre 50 parties apporte aussi le titre Vrai Partenaire, en Cadeau Mystère.',
+            zh: '第一隻達到 50 場的寶可夢還會帶來「真正的夥伴」稱號，以神秘禮物送達。',
+          },
+          {
+            pt: 'Conta toda partida de 5 minutos ou mais, ganhando ou não: normal, Desafio do dia, Modo Lendário e co-op. As evoluções, a versão shiny e a Shadow somam juntas.',
+            en: 'Every run of 5 minutes or more counts, won or lost: regular, Daily Challenge, Legend Mode and co-op. Evolutions, the shiny and the Shadow add up together.',
+            es: 'Cuenta toda partida de 5 minutos o más, ganes o no: normal, Desafío del día, Modo Legendario y cooperativo. Las evoluciones, la versión shiny y la Shadow suman juntas.',
+            fr: 'Toute partie de 5 minutes ou plus compte, gagnée ou perdue : normale, Défi du jour, Mode Légendaire et coop. Les évolutions, le shiny et la version Shadow s’additionnent.',
+            zh: '只要打滿 5 分鐘就算一場，不論輸贏：一般模式、每日挑戰、傳說模式和合作模式都算。進化型、異色和暗影形態 會合併計算。',
+          },
+          {
+            pt: 'Veja o progresso na escolha do parceiro: a linha Maestria mostra o próximo prêmio. Toque nela, aperte M ou, no controle, abra os Detalhes para ver todos.',
+            en: 'See your progress where you choose your partner: the Mastery line shows the next prize. Tap it, press M or, on a gamepad, open the Details to see them all.',
+            es: 'Mira tu progreso al elegir compañero: la línea Maestría muestra el próximo premio. Tócala, presiona M o, con el control, abre los Detalles para verlos todos.',
+            fr: 'Suis ta progression en choisissant ton partenaire : la ligne Maîtrise montre la prochaine récompense. Touche-la, appuie sur M ou, à la manette, ouvre les Détails pour toutes les voir.',
+            zh: '在選擇夥伴的畫面就能看到進度：「熟練度」這一行會顯示下一個獎勵。點一下、按 M，或用手把打開詳細資料，就能看到全部獎勵。',
+          },
+          {
+            pt: 'Sem conta, a contagem começa agora: o jogo não guardava as partidas antigas de cada Pokémon no aparelho.',
+            en: 'Without an account, the count starts now: the game didn’t keep each Pokémon’s older runs on the device.',
+            es: 'Sin cuenta, el conteo empieza ahora: el juego no guardaba en el dispositivo las partidas anteriores de cada Pokémon.',
+            fr: 'Sans compte, le compteur démarre maintenant : le jeu ne gardait pas les anciennes parties de chaque Pokémon sur l’appareil.',
+            zh: '沒有帳號的話，會從現在開始計算：遊戲之前沒有在裝置上保存每隻寶可夢的舊場次。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

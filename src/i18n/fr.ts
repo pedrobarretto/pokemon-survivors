@@ -6,6 +6,7 @@ import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
+import { MASTERY_WORDS } from './mastery'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1183,6 +1184,7 @@ export const fr: Messages = {
   duoPair: DUO_PAIR_WORDS.fr,
   comboAlbum: COMBO_ALBUM_WORDS.fr,
   dexMilestones: DEX_MILESTONE_WORDS.fr,
+  mastery: MASTERY_WORDS.fr,
   support: SUPPORT_WORDS.fr,
   welcome: WELCOME_WORDS.fr,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1368,6 +1370,7 @@ export const fr: Messages = {
       confirm: 'Confirmer',
       back: 'Retour',
       random: 'Partenaire : aléatoire',
+      details: 'Partenaire : détails',
       move1: 'Arène : Capacité 1',
       move2: 'Arène : Capacité 2',
       unite: 'Arène : Capacité Unite',
@@ -3238,7 +3241,7 @@ export const fr: Messages = {
     noTitle: 'aucun',
     titleTag: 'TITRE',
     equipped: 'AFFICHE',
-    giftTitles: { ambassador: 'A amené 3 amis dans le jeu', supporter: 'A soutenu le projet par un don', pumpkinKing: 'A rempli le bocal de bonbons de la Nuit des Sorcières', exorcist: 'A battu tous les boss de la Chasse aux Fantômes', vipCustomer: 'A réuni 30 tampons sur la carte de fidélité de Kecleon', tycoon: 'A fait de la boutique de Kecleon un Grand Magasin', patron: 'A donné ₽50 000 ou plus à un Festival de la Place', ogSupporter: 'A soutenu le jeu avant Patreon', arenaPoke: 'A fini une saison classée de l’Arène en Poké Ball', arenaGreat: 'A atteint Great Ball lors d’une saison classée de l’Arène', arenaUltra: 'A atteint Ultra Ball lors d’une saison classée de l’Arène', arenaMaster: 'A atteint Master Ball lors d’une saison classée de l’Arène', creator: 'Fait des vidéos et des lives de Pokémon Survivors', friendLegend: 'A amené 10 amis dans le jeu', stampCollector: 'A réuni 30 Estampes dans le Poké Realm', era1Legend: 'A fini en haut d’un classement de l’Ère 1', era1Champion: 'A fini n° 1 d’un classement de l’Ère 1', spaceTime: 'A capturé Dialga et Palkia', bugChampion: 'A gagné une semaine du Concours d’Insectes', safariWarden: 'A rempli le Pokédex de tous les habitats du Parc Safari', ...ROCKET_WORDS.fr.giftTitles, ...SC_WAVE_WORDS.fr.giftTitles, kantoDex: 'A vu tous les Pokémon de Kanto dans le Pokédex', johtoDex: 'A vu tous les Pokémon de Johto dans le Pokédex', hoennDex: 'A vu tous les Pokémon de Hoenn dans le Pokédex', sinnohDex: 'A vu tous les Pokémon de Sinnoh dans le Pokédex', unovaDex: 'A vu tous les Pokémon de Unova dans le Pokédex', kalosDex: 'A vu tous les Pokémon de Kalos dans le Pokédex', alolaDex: 'A vu tous les Pokémon de Alola dans le Pokédex', galarDex: 'A vu tous les Pokémon de Galar dans le Pokédex', paldeaDex: 'A vu tous les Pokémon de Paldea dans le Pokédex', dexMaster: DEX_MILESTONE_WORDS.fr.titleHow },
+    giftTitles: { ambassador: 'A amené 3 amis dans le jeu', supporter: 'A soutenu le projet par un don', pumpkinKing: 'A rempli le bocal de bonbons de la Nuit des Sorcières', exorcist: 'A battu tous les boss de la Chasse aux Fantômes', vipCustomer: 'A réuni 30 tampons sur la carte de fidélité de Kecleon', tycoon: 'A fait de la boutique de Kecleon un Grand Magasin', patron: 'A donné ₽50 000 ou plus à un Festival de la Place', ogSupporter: 'A soutenu le jeu avant Patreon', arenaPoke: 'A fini une saison classée de l’Arène en Poké Ball', arenaGreat: 'A atteint Great Ball lors d’une saison classée de l’Arène', arenaUltra: 'A atteint Ultra Ball lors d’une saison classée de l’Arène', arenaMaster: 'A atteint Master Ball lors d’une saison classée de l’Arène', creator: 'Fait des vidéos et des lives de Pokémon Survivors', friendLegend: 'A amené 10 amis dans le jeu', stampCollector: 'A réuni 30 Estampes dans le Poké Realm', era1Legend: 'A fini en haut d’un classement de l’Ère 1', era1Champion: 'A fini n° 1 d’un classement de l’Ère 1', spaceTime: 'A capturé Dialga et Palkia', bugChampion: 'A gagné une semaine du Concours d’Insectes', safariWarden: 'A rempli le Pokédex de tous les habitats du Parc Safari', ...ROCKET_WORDS.fr.giftTitles, ...SC_WAVE_WORDS.fr.giftTitles, kantoDex: 'A vu tous les Pokémon de Kanto dans le Pokédex', johtoDex: 'A vu tous les Pokémon de Johto dans le Pokédex', hoennDex: 'A vu tous les Pokémon de Hoenn dans le Pokédex', sinnohDex: 'A vu tous les Pokémon de Sinnoh dans le Pokédex', unovaDex: 'A vu tous les Pokémon de Unova dans le Pokédex', kalosDex: 'A vu tous les Pokémon de Kalos dans le Pokédex', alolaDex: 'A vu tous les Pokémon de Alola dans le Pokédex', galarDex: 'A vu tous les Pokémon de Galar dans le Pokédex', paldeaDex: 'A vu tous les Pokémon de Paldea dans le Pokédex', dexMaster: DEX_MILESTONE_WORDS.fr.titleHow, truePartner: MASTERY_WORDS.fr.titleHow },
     newMedals: 'Nouvelles médailles',
     names: {
       ...TERA_WORDS.fr.achievementNames,
@@ -3352,6 +3355,7 @@ export const fr: Messages = {
       galarDex: 'Chercheur de Galar',
       paldeaDex: 'Chercheur de Paldea',
       dexMaster: DEX_MILESTONE_WORDS.fr.title,
+      truePartner: MASTERY_WORDS.fr.title,
       ...ROCKET_WORDS.fr.titles,
       ...SC_WAVE_WORDS.fr.titles,
       bugChampion: 'Champion(ne) des Insectes',

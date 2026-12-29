@@ -7,16 +7,19 @@ import { fetchGems } from '../gems'
 import { t } from '../i18n'
 import { buyFurniture, buyWithCoins, isFailure } from './api'
 import { dollLegend } from './placement'
+import { statueForm, statuePiece } from './statues'
 
 /**
  * The secret bases' furniture on the device: a piece's name, and buying one
  * at the carpentry (`ui/carpentry.ts`). Where pieces go is `placement.ts`.
  */
 
-/** A piece's name in the player's language (a doll's is its legend's, a plush's its family's). */
+/** A piece's name in the player's language (a doll's is its legend's, a plush's its family's, a mastery statue's the form it shows). */
 export const pieceName = (id: FurnitureId): string => {
   const legend = dollLegend(id)
   if (legend) return t().furniture.doll(LEGENDS[legend].name)
+  const statue = statuePiece(id)
+  if (statue) return t().mastery.piece[statue.finish](statueForm(statue.id, statue.finish).name)
   const family = plushFamily(id)
   if (family) return isXmasPlush(family) ? realmNatalWords().plush(plushForm(family).name) : t().furniture.plush(plushForm(family).name)
   if ((DIG_PIECES as readonly string[]).includes(id)) return t().furniture.dig[id as DigPiece]

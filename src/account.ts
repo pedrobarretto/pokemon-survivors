@@ -17,6 +17,7 @@ import { hostApp, onboardingStep } from './onboarding'
 import { continueOnSite, framed, leaveTo, type Provider, type SignInWay } from './handoff'
 import { problemOf, type EmailProblem } from './emailCode'
 import { answeredSave, takesRevision } from './game/sync'
+import { paySyncedMastery } from './masteryNews'
 
 /**
  * Optional player accounts (Google, Discord or a code by email, through Clerk). Playing as a guest stays
@@ -311,7 +312,10 @@ const push = async (token: string, link: Link) => {
   if (unchanged && !kept) console.warn('account sync: storage refused the synced save; the next push merges')
   if (kept) writeLink({ ...link, revision: pushed.revision })
   lastPushed = kept && unchanged ? JSON.stringify(pushed.save) : sent
-  if (kept && unchanged && lastPushed !== sent) savedListeners.forEach((fn) => fn())
+  // The API raised the mastery's counts to the account's history: what they reached is paid here, once, and goes up again.
+  const paid = kept && paySyncedMastery()
+  if (paid) again = true
+  if (paid || (kept && unchanged && lastPushed !== sent)) savedListeners.forEach((fn) => fn())
 }
 
 /** Makes this device the signed-in user's, keeping its revision and profile if it was theirs already. */

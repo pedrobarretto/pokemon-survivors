@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FURNITURE_IDS } from '../data/furniture'
-import { collectionsOn, earnWayOf, filterPage, freshOn, isFresh, pageOf } from './catalog'
+import { collectionsOn, earnWayOf, filterPage, freshOn, isFresh, pageOf, statuesOwned } from './catalog'
 
 describe('freshOn', () => {
   it('marks a drop NOVO for two weeks from its day, and never before it', () => {
@@ -28,6 +28,12 @@ describe('pageOf', () => {
     expect(trophies).toContain('doll:kyogre')
     expect(trophies).toContain('rayquazaPainting')
     expect(trophies).not.toContain('woodChair')
+  })
+
+  it("leaves the mastery's statues to whoever earned them", () => {
+    expect(pageOf('trophies', '2026-12-29').filter((id) => id.startsWith('statue:'))).toEqual([])
+    expect(statuesOwned({ 'statue:gold:gastly': 1, 'doll:kyogre': 1, 'statue:stone:pichu': 0 })).toEqual(['statue:gold:gastly'])
+    expect(earnWayOf('statue:gold:gastly')).toEqual({ kind: 'mastery', id: 'gastly', at: 50 })
   })
 
   it('lists a dated trophy only on its days (the Guerra de Neve’s, with the game)', () => {

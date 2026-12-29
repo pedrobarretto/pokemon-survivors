@@ -1199,6 +1199,8 @@ type ResultsExtras = {
   badge: HTMLElement | null
   report: MissionReport | null
   medals: readonly HTMLElement[]
+  /** What the run did for its Pokémon's mastery (`masteryChips`). */
+  mastery?: readonly HTMLElement[]
   /** A Cosmog growing (the legend paths): whether the run counted, the runs left, its Sun and Moon (`cosmogChip`). */
   cosmog?: HTMLElement | null
   eggs: ResultEggs
@@ -1226,10 +1228,10 @@ const MEDALS_SHOWN = 2
 
 /**
  * Everything new a run brought, as one wrapping line of chips under the
- * numbers (Pokédex, eggs ready, missions, medals, candies, Cosmog), so the results
+ * numbers (Pokédex, eggs ready, missions, mastery, medals, candies, Cosmog), so the results
  * stay short on a phone held upright. Many medals fold into one chip.
  */
-const runNews = (g: Game, { eggs, news, medals, report, cosmog }: ResultsExtras) => {
+const runNews = (g: Game, { eggs, news, medals, report, mastery = [], cosmog }: ResultsExtras) => {
   const m = t().results
   const e = t().eggs
   const medalSum = medals.length > MEDALS_SHOWN ? h('span', { class: 'news-chip medal-chip' }, medals[0]?.querySelector('img')?.cloneNode() ?? null, m.medals(medals.length)) : null
@@ -1244,6 +1246,7 @@ const runNews = (g: Game, { eggs, news, medals, report, cosmog }: ResultsExtras)
       ),
     eggs.ready > 0 && h('span', { class: 'news-chip egg-ready' }, h('img', { src: eggIcon('common'), alt: '' }), e.readyBadge(eggs.ready)),
     report?.chip,
+    ...mastery,
     g.halloween && h('span', { class: 'news-chip treat-chip' }, h('img', { src: treatIcon(), alt: t().halloween.candies }), `+${formatNumber(g.candies)}`),
     presentsChip(g),
     cosmog,

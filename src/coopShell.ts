@@ -27,6 +27,9 @@ import { ROUTES } from './site/routes'
 import { locale } from './i18n'
 import { bankEggs, depositPokeDollars, recordRunProgress, updateSave } from './ui/save'
 import { addPresents } from './game/christmasSave'
+import { later } from './ui/dom'
+import { masteryToastContent } from './ui/masteryNote'
+import { toast } from './ui/toasts'
 
 /**
  * The browser's side of co-op that isn't drawing: the one client of this tab
@@ -290,7 +293,11 @@ export const bankCoopRun = (g: Game, room: string, run: number, slot: number, wi
     if (d.coins > 0) depositPokeDollars(d.coins)
     if (d.presents > 0) updateSave((save) => addPresents(save, d.presents))
     if (d.steps > 0 || d.eggs.length > 0) bankEggs(d.steps, d.eggs.slice(0, EGGS.perRun))
-    if (paysAnything(d) || d.before === null) recordRunProgress(d.summary, d.before, Math.max(0, EGGS.perRun - g.eggs.found.length))
+    if (paysAnything(d) || d.before === null) {
+      const record = recordRunProgress(d.summary, d.before, Math.max(0, EGGS.perRun - g.eggs.found.length))
+      const mastery = masteryToastContent(record.mastery)
+      if (mastery) later(() => toast(document.body, mastery, 5000, 'mastery'))
+    }
     // Their own Pokémon's forms only count as caught (`playerDexLog`), not the teammates'.
     updateSave((save) => ({ ...save, dex: mergeDex(save.dex, recordRun(dexBase, playerDexLog(g, slot))) }))
   })
