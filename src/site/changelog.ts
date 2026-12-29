@@ -26,13 +26,34 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
     date: '2026-12-27',
     title: {
-      pt: 'Avisos falsos de que o jogo fechou',
-      en: 'False notices that the game closed',
-      es: 'Avisos falsos de que el juego se cerró',
-      fr: 'De faux avis de fermeture du jeu',
-      zh: '遊戲關閉的誤報',
+      pt: 'Correções de fim de ano',
+      en: 'Year-end fixes',
+      es: 'Correcciones de fin de año',
+      fr: 'Corrections de fin d’année',
+      zh: '年末修正',
     },
     highlights: [
+      {
+        pt: 'Uma tela de escolha que abre enquanto você passa por um fragmento Tera não troca mais o seu tipo Tera.',
+        en: 'A choice screen that opens while you walk over a Tera Shard no longer switches your Tera type.',
+        es: 'Una pantalla de elección que se abre mientras pasas sobre un teralito ya no cambia tu teratipo.',
+        fr: 'Un écran de choix qui s’ouvre pendant que tu passes sur un Téra-Éclat ne change plus ton type Téra.',
+        zh: '經過太晶碎塊時如果跳出選擇畫面，不會再換掉你的太晶屬性。',
+      },
+      {
+        pt: 'Na Entrega Expressa, a chaminé agora fica à mesma distância do Delibird com o celular em pé ou deitado, e em qualquer tamanho de tela.',
+        en: 'In Express Delivery, the chimney now stands at the same distance from Delibird with the phone upright or sideways, and on any screen size.',
+        es: 'En Entrega Exprés, la chimenea ahora queda a la misma distancia de Delibird con el celular en vertical o en horizontal, y en cualquier tamaño de pantalla.',
+        fr: 'Dans Livraison Express, la cheminée est maintenant à la même distance de Delibird que le téléphone soit à la verticale ou à l’horizontale, et sur toutes les tailles d’écran.',
+        zh: '在「特快配送」中，無論手機直放還是橫放、螢幕多大，煙囪與 Delibird 的距離現在都一樣。',
+      },
+      {
+        pt: 'Girar o celular no meio da rodada não muda mais a posição das chaminés nem faz você errar uma entrega.',
+        en: 'Turning the phone mid-round no longer moves the chimneys or makes you miss a delivery.',
+        es: 'Girar el celular en plena ronda ya no mueve las chimeneas ni te hace fallar una entrega.',
+        fr: 'Tourner le téléphone en pleine manche ne déplace plus les cheminées et ne te fait plus rater une livraison.',
+        zh: '在回合途中轉動手機，煙囪的位置不會再改變，也不會害你送錯禮物。',
+      },
       {
         pt: 'O jogo não avisa mais que fechou sozinho quando foi você que fechou a aba ou o navegador.',
         en: 'The game no longer says it closed by itself when you were the one who closed the tab or the browser.',
@@ -40,22 +61,52 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Le jeu ne dit plus qu’il s’est fermé tout seul quand c’est toi qui as fermé l’onglet ou le navigateur.',
         zh: '由你自己關閉分頁或瀏覽器時，遊戲不會再說它自行關閉了。',
       },
-      {
-        pt: 'O Modo leve não liga mais por causa desses avisos falsos.',
-        en: 'Lite mode no longer turns on because of those false notices.',
-        es: 'El Modo ligero ya no se activa por esos avisos falsos.',
-        fr: 'Le Mode léger ne s’active plus à cause de ces faux avis.',
-        zh: '輕量模式不會再因為這些誤報而開啟。',
-      },
-      {
-        pt: 'O relato de fechamento traz mais detalhes técnicos. Ainda estamos investigando os fechamentos de verdade.',
-        en: 'The report about a closed game carries more technical details. We’re still looking into the real closings.',
-        es: 'El reporte de cierre trae más detalles técnicos. Seguimos investigando los cierres de verdad.',
-        fr: 'Le rapport de fermeture contient plus de détails techniques. On cherche encore la cause des vraies fermetures.',
-        zh: '遊戲關閉的回報會附上更多技術資訊。真正的異常關閉仍在調查中。',
-      },
     ],
     changes: [
+      {
+        title: { pt: 'Fragmentos Tera', en: 'Tera Shards', es: 'Teralitos', fr: 'Téra-Éclats', zh: '太晶碎塊' },
+        notes: [
+          {
+            pt: 'Se a tela de escolha de golpe abria enquanto você passava por cima de um fragmento, o tempo já contado continuava valendo quando ela fechava, e o tipo Tera podia mudar sem você ter parado ali. Agora a contagem recomeça depois de qualquer tela de escolha ou evolução, com um instante a mais para você voltar a andar. Para trocar o tipo, é só ficar parado sobre o fragmento até o anel encher.',
+            en: 'If the move choice screen opened while you were walking over a shard, the time already counted still held when it closed, and your Tera type could change without you stopping there. Now the count starts over after any choice screen or evolution, with an extra moment for you to start walking again. To switch your type, just stand still on the shard until the ring fills.',
+            es: 'Si la pantalla de elección de movimiento se abría mientras pasabas sobre un teralito, el tiempo ya contado seguía valiendo al cerrarse, y tu teratipo podía cambiar sin que te detuvieras ahí. Ahora la cuenta vuelve a empezar después de cualquier pantalla de elección o evolución, con un momento extra para que vuelvas a caminar. Para cambiar el tipo, solo quédate quieto sobre el teralito hasta que se llene el anillo.',
+            fr: 'Si l’écran de choix de capacité s’ouvrait pendant que tu passais sur un éclat, le temps déjà compté restait acquis à sa fermeture, et ton type Téra pouvait changer sans que tu t’y arrêtes. Désormais, le compte repart de zéro après tout écran de choix ou toute évolution, avec un instant de plus pour te remettre à marcher. Pour changer de type, reste simplement immobile sur l’éclat jusqu’à ce que l’anneau soit plein.',
+            zh: '以前經過碎塊時如果跳出招式選擇畫面，關閉後先前累積的時間仍然算數，就算沒有停在上面，太晶屬性也可能改變。現在每次選擇畫面或進化結束後都會重新計時，並多留一點時間讓你重新走動。想更換屬性時，只要在碎塊上站著不動，直到圓環填滿。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Entrega Expressa igual em pé e deitado',
+          en: 'Express Delivery, the same upright and sideways',
+          es: 'Entrega Exprés, igual en vertical y en horizontal',
+          fr: 'Livraison Express, pareil à la verticale et à l’horizontale',
+          zh: '「特快配送」直放橫放都一樣',
+        },
+        notes: [
+          {
+            pt: 'Na Entrega Expressa, a chaminé agora fica à mesma distância do Delibird com o celular em pé ou deitado, e em qualquer tamanho de tela.',
+            en: 'In Express Delivery, the chimney now stands at the same distance from Delibird with the phone upright or sideways, and on any screen size.',
+            es: 'En Entrega Exprés, la chimenea ahora queda a la misma distancia de Delibird con el celular en vertical o en horizontal, y en cualquier tamaño de pantalla.',
+            fr: 'Dans Livraison Express, la cheminée est maintenant à la même distance de Delibird que le téléphone soit à la verticale ou à l’horizontale, et sur toutes les tailles d’écran.',
+            zh: '在「特快配送」中，無論手機直放還是橫放、螢幕多大，煙囪與 Delibird 的距離現在都一樣。',
+          },
+          {
+            pt: 'Girar o celular no meio da rodada não muda mais a posição das chaminés nem faz você errar uma entrega.',
+            en: 'Turning the phone mid-round no longer moves the chimneys or makes you miss a delivery.',
+            es: 'Girar el celular en plena ronda ya no mueve las chimeneas ni te hace fallar una entrega.',
+            fr: 'Tourner le téléphone en pleine manche ne déplace plus les cheminées et ne te fait plus rater une livraison.',
+            zh: '在回合途中轉動手機，煙囪的位置不會再改變，也不會害你送錯禮物。',
+          },
+          {
+            pt: 'Com o celular em pé, nada muda. Deitado, no tablet ou no computador, o Delibird voa mais à direita e a próxima chaminé aparece um pouco mais tarde do que antes, igual ao celular em pé.',
+            en: 'With the phone upright, nothing changes. Sideways, on a tablet or on a computer, Delibird flies further to the right and the next chimney shows up a little later than before, just like on an upright phone.',
+            es: 'Con el celular en vertical, nada cambia. En horizontal, en tablet o en computadora, Delibird vuela más a la derecha y la próxima chimenea aparece un poco más tarde que antes, igual que con el celular en vertical.',
+            fr: 'Avec le téléphone à la verticale, rien ne change. À l’horizontale, sur tablette ou sur ordinateur, Delibird vole plus à droite et la prochaine cheminée apparaît un peu plus tard qu’avant, comme sur un téléphone à la verticale.',
+            zh: '手機直放時沒有任何改變。橫放手機，或使用平板、電腦時，Delibird 會飛在更靠右的位置，下一個煙囪會比以前稍晚出現，和手機直放時一樣。',
+          },
+        ],
+      },
       {
         title: {
           pt: 'Aviso de que o jogo fechou sozinho',
