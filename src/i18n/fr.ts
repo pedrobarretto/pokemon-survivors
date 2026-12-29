@@ -3,6 +3,7 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
@@ -1180,6 +1181,7 @@ export const fr: Messages = {
 
   itemDrop: ITEM_DROP_WORDS.fr,
   moveDeleter: MOVE_DELETER_WORDS.fr,
+  runChoices: RUN_CHOICES_WORDS.fr,
   duoPair: DUO_PAIR_WORDS.fr,
   comboAlbum: COMBO_ALBUM_WORDS.fr,
   dexMilestones: DEX_MILESTONE_WORDS.fr,
@@ -1832,7 +1834,7 @@ export const fr: Messages = {
       more: (name, n, max) => `Au Nv ${n} (${name}), tu emportes ${max} objets par partie.`,
     },
     tms: {
-      intro: (n, max) => `CT équipées : ${n}/${max} · ${max > 1 ? 'les premières CT de la partie sont à toi' : 'la première CT de la partie est à toi'}`,
+      intro: (n, max) => `CT équipées : ${n}/${max} · ${n > 1 ? 'la partie en tire une au sort' : 'la première CT de la partie est à toi'}`,
       groups: { exclusive: 'Exclusivités de la boutique', found: 'Trouvées en partie', today: 'En rayon aujourd’hui', owned: 'Dans ta mallette' },
       arm: 'Équiper',
       disarm: 'Retirer',
@@ -1843,7 +1845,7 @@ export const fr: Messages = {
       today: (on) => `Dans la rotation du jour : 3 CT par jour. ${on}`,
       back: (on) => `De retour en rayon ${on}.`,
       swap: (max) => (max === 1 ? 'Équiper celle-ci retire l’autre.' : `${max} équipées à la fois : équiper celle-ci retire la plus ancienne.`),
-      more: (name, n) => `Au Nv ${n} (${name}), tu équipes 2 CT.`,
+      more: (name, n) => `Au Nv ${n} (${name}), tu équipes 2 CT, et la partie en tire une au sort.`,
       blocks: { locked: 'Agrandis la boutique', owned: 'Déjà à toi', away: 'Pas aujourd’hui', poor: 'Pas assez de ₽' },
     },
     evolution: {
@@ -2529,7 +2531,7 @@ export const fr: Messages = {
     revive: 'Ton *Revive* t’a remis sur pied !',
     maxRevive: 'Ton *Max Revive* t’a relevé avec la moitié de tes PV !',
     stolen: 'Tu as volé l’objet qu’il tenait !',
-    armedTm: (name, order) => `CT équipée : *${name}*. C’est la ${order === 0 ? 'première' : 'deuxième'} CT de la partie !`,
+    armedTm: (names, level) => (names.length > 1 ? `CT équipées : *${names[0]}* ou *${names[1]}*. La partie en tire une au sort, déjà au Nv ${level} !` : `CT équipée : *${names[0]}*. C’est la première CT de la partie !`),
     safeMode: '*Mode léger* activé : moins d’effets, jeu plus fluide sur cet appareil.',
     safeModeHint: 'Tu peux le changer dans les Réglages.',
   },
@@ -5927,8 +5929,8 @@ export const fr: Messages = {
     ppUp: '+1 projectile pour chaque capacité.',
     expCharm: '+3% d’EXP gagnée par rang.',
     amuletCoin: '+10% de ₽ gagnés par rang.',
-    abilityCapsule: '+1 relance des choix de montée de niveau par partie.',
-    escapeRope: '+1 Passer et +1 Oublier à la montée de niveau, par partie.',
+    abilityCapsule: '+1 relance des choix de montée de niveau par partie. La 1re de chaque partie est gratuite ; les autres coûtent des ₽ de la partie.',
+    escapeRope: '+1 Passer et +1 Oublier à la montée de niveau, par partie. Le 1er Passer est gratuit ; les autres coûtent des ₽ de la partie.',
     shinyCharm: 'Chromatiques sauvages plus fréquents : +1/3 des chances par niveau (1/450 → 1/225 au max).',
   },
 

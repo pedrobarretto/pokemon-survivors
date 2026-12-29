@@ -3,6 +3,7 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
@@ -1180,6 +1181,7 @@ export const zh: Messages = {
 
   itemDrop: ITEM_DROP_WORDS.zh,
   moveDeleter: MOVE_DELETER_WORDS.zh,
+  runChoices: RUN_CHOICES_WORDS.zh,
   duoPair: DUO_PAIR_WORDS.zh,
   comboAlbum: COMBO_ALBUM_WORDS.zh,
   dexMilestones: DEX_MILESTONE_WORDS.zh,
@@ -1832,7 +1834,7 @@ export const zh: Messages = {
       more: (name, n, max) => `${name}（Lv ${n}）每局可帶上${max}個道具。`,
     },
     tms: {
-      intro: (n, max) => `已準備的招式學習器：${n}/${max} · ${max > 1 ? '對局中最先出現的幾個招式學習器會是這些' : '對局中最先出現的招式學習器會是這個'}`,
+      intro: (n, max) => `已準備的招式學習器：${n}/${max} · ${n > 1 ? '對局會從中抽出一個' : '對局中最先出現的招式學習器會是這個'}`,
       groups: { exclusive: '商店獨家', found: '在對局中找到', today: '今日上架', owned: '在你的收納盒中' },
       arm: '準備',
       disarm: '取消準備',
@@ -1843,7 +1845,7 @@ export const zh: Messages = {
       today: (on) => `今日輪替中：每天3個招式學習器。${on}`,
       back: (on) => `${on}會回到架上。`,
       swap: (max) => (max === 1 ? '準備這個會取消另一個。' : `一次可準備${max}個：準備這個會取消最早準備的那個。`),
-      more: (name, n) => `${name}（Lv ${n}）可準備2個招式學習器。`,
+      more: (name, n) => `${name}（Lv ${n}）可準備2個招式學習器，對局會從中抽出一個。`,
       blocks: { locked: '擴建商店', owned: '已經擁有', away: '今日沒有', poor: '₽不足' },
     },
     evolution: {
@@ -2529,7 +2531,7 @@ export const zh: Messages = {
     revive: '你的*Revive*讓你重新站了起來！',
     maxRevive: '你的*Max Revive*讓你以一半的HP重新站了起來！',
     stolen: '你偷走了牠攜帶的道具！',
-    armedTm: (name, order) => `已裝備TM：*${name}*。本局的${order === 0 ? '第一個' : '第二個'}TM就是它！`,
+    armedTm: (names, level) => (names.length > 1 ? `已裝備TM：*${names[0]}* 或 *${names[1]}*。本局會抽出其中一個，一學會就是 Lv ${level}！` : `已裝備TM：*${names[0]}*。本局的第一個TM就是它！`),
     safeMode: '*輕量模式*已開啟：減少特效，在這台裝置上更流暢。',
     safeModeHint: '你可以在設定中更改。',
   },
@@ -5927,8 +5929,8 @@ export const zh: Messages = {
     ppUp: '所有招式的投射物+1。',
     expCharm: '每階獲得的經驗值+3%。',
     amuletCoin: '每階獲得的₽+10%。',
-    abilityCapsule: '每局升級重抽次數+1。',
-    escapeRope: '每局升級跳過次數+1，遺忘次數+1。',
+    abilityCapsule: '每局升級重抽次數+1。每局第一次免費，之後要花費對局中的₽。',
+    escapeRope: '每局升級跳過次數+1，遺忘次數+1。第一次跳過免費，之後要花費對局中的₽。',
     shinyCharm: '野生異色寶可夢更常出現：每級機率提高1/3（最多從1/450變成1/225）。',
   },
 

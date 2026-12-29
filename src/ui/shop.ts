@@ -12,6 +12,7 @@ import { addDays, brasiliaDay, dayNumber, msToNextDay, type DayKey } from '../ga
 import { canPlay } from '../game/capture'
 import { branchNeeds, buyCap, buyEvoItem, capBlock, capLevel, capPrice, evoBlock, evoItemSteps } from '../game/evoItems'
 import { MOVES } from '../game/moves'
+import { ARMED_DRAW } from '../game/runChoices'
 import { armedTms, armTm, buyTm, isRegularTm, nextTmDay, shelfOf, tmBlock, tmLimit, tmListing, tmPrice, type ShelfTm, type TmBlock } from '../game/tmShelf'
 import { EGG_TIERS, EGGS, hatchOdds, incubatorSlots, MAX_SLOTS, type EggTier } from '../game/eggs'
 import { buyTravelEgg, nextTrip, regionProgress, travelEggBlock } from '../game/travel'
@@ -477,7 +478,7 @@ const tmCard = (id: ShelfTm, day: DayKey): Card => {
       return {
         icon: tmPicture(id),
         title: `TM · ${name}`,
-        text: [t().moves[id].description, why, owned(save) ? '' : sh.tms.text, full].filter((l) => l !== '').join(' '),
+        text: [t().moves[id].description, why, owned(save) ? '' : sh.tms.text, full, limit > 1 ? t().runChoices.drawn(ARMED_DRAW.level) : ''].filter((l) => l !== '').join(' '),
         action: owned(save) ? (armed(save) ? sh.tms.disarm : sh.tms.arm) : (tmBlockText(block) ?? t().mart.buy(formatPokeDollars(tmPrice(id)))),
         disabled: !owned(save) && block !== null,
       }

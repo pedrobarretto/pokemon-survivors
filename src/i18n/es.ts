@@ -3,6 +3,7 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
@@ -1181,6 +1182,7 @@ export const es: Messages = {
 
   itemDrop: ITEM_DROP_WORDS.es,
   moveDeleter: MOVE_DELETER_WORDS.es,
+  runChoices: RUN_CHOICES_WORDS.es,
   duoPair: DUO_PAIR_WORDS.es,
   comboAlbum: COMBO_ALBUM_WORDS.es,
   dexMilestones: DEX_MILESTONE_WORDS.es,
@@ -1834,7 +1836,7 @@ export const es: Messages = {
       more: (name, n, max) => `La ${name} (Nv ${n}) lleva ${max} objetos por partida.`,
     },
     tms: {
-      intro: (n, max) => `MTs preparadas: ${n}/${max} · ${max > 1 ? 'las primeras MT de la partida son tuyas' : 'la primera MT de la partida es tuya'}`,
+      intro: (n, max) => `MTs preparadas: ${n}/${max} · ${n > 1 ? 'la partida sortea una de ellas' : 'la primera MT de la partida es tuya'}`,
       groups: { exclusive: 'Exclusivas de la tienda', found: 'Halladas en una partida', today: 'Hoy en el estante', owned: 'En tu estuche' },
       arm: 'Preparar',
       disarm: 'Quitar',
@@ -1845,7 +1847,7 @@ export const es: Messages = {
       today: (on) => `En la rotación de hoy: 3 MTs por día. ${on}`,
       back: (on) => `Vuelve al estante ${on}.`,
       swap: (max) => (max === 1 ? 'Preparar esta quita la otra.' : `Prepara ${max} a la vez: preparar esta quita la más antigua.`),
-      more: (name, n) => `${name} (Nv ${n}) prepara 2 MTs.`,
+      more: (name, n) => `${name} (Nv ${n}) prepara 2 MTs, y la partida sortea una.`,
       blocks: { locked: 'Agranda la tienda', owned: 'Ya es tuya', away: 'Hoy no', poor: 'Faltan ₽' },
     },
     evolution: {
@@ -2533,7 +2535,7 @@ export const es: Messages = {
     revive: '¡El *Revive* te ha puesto de pie!',
     maxRevive: '¡El *Max Revive* te levantó con la mitad de los PS!',
     stolen: '¡Robaste el objeto que llevaba!',
-    armedTm: (name, order) => `MT preparada: *${name}*. ¡La ${order === 0 ? 'primera' : 'segunda'} MT de la partida es esta!`,
+    armedTm: (names, level) => (names.length > 1 ? `MT preparadas: *${names[0]}* o *${names[1]}*. ¡La partida sortea una, que ya llega al Nv ${level}!` : `MT preparada: *${names[0]}*. ¡La primera MT de la partida es esta!`),
     safeMode: '*Modo ligero* activado: menos efectos, juego más fluido en este dispositivo.',
     safeModeHint: 'Puedes cambiarlo en Ajustes.',
   },
@@ -5933,8 +5935,8 @@ export const es: Messages = {
     ppUp: '+1 proyectil en todos los movimientos.',
     expCharm: '+3% de EXP obtenida por nivel.',
     amuletCoin: '+10% de ₽ ganados por nivel.',
-    abilityCapsule: '+1 cambio de opciones por partida al subir de nivel.',
-    escapeRope: '+1 salto y +1 Olvidar de subida de nivel por partida.',
+    abilityCapsule: '+1 cambio de opciones por partida al subir de nivel. El 1.º de cada partida es gratis; los demás cuestan ₽ de la partida.',
+    escapeRope: '+1 salto y +1 Olvidar de subida de nivel por partida. El 1.er salto es gratis; los demás cuestan ₽ de la partida.',
     shinyCharm: 'Shinies salvajes más comunes: +1/3 de la probabilidad por nivel (1/450 → 1/225 como máximo).',
   },
 

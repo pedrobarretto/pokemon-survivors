@@ -1,6 +1,6 @@
 import type { DayKey } from './day'
 import { dir8, type Vec } from '../engine/math'
-import { createRng } from '../engine/rng'
+import { createRng, hash2 } from '../engine/rng'
 import { createGrid } from '../engine/spatial'
 import { bodyOf } from '../data/bodies'
 import { isLegend, legendSignature, LEGENDS, type LegendDef, type RuinsRegi } from '../data/legends'
@@ -80,6 +80,7 @@ import { VERSUS_KIT } from '../data/versus'
 import { afterCast, updateMoveKit } from './moveHooks'
 import { updateSignatures } from './signatures'
 import { createTmState, forgetMove, pickTm } from './tms'
+import { chargePrice } from './runChoices'
 import { deleterShown, eraseLock, offerSpends } from './moveDeleter'
 import { updateVerbEvolved } from './verbEvolutions'
 import { updateLegendary } from './legendary'
@@ -225,11 +226,15 @@ export type PlayerSetup = {
   forms?: readonly PathFormId[]
 }
 
+/** Keeps the draw of the TMs armed (`drawArmed`) apart from the seed's other hashes. */
+const TM_DRAW_SALT = 5100
+
 /**
  * A fresh player at `slot` standing at (x, 0), before `recomputeStats` builds
- * their stats. `lucky`: their 1/64 shiny roll hit.
+ * their stats. `lucky`: their 1/64 shiny roll hit. `seed`: the run's, which
+ * draws their TM of the ones armed by hash, so the rng never moves for it.
  */
-export const createPlayer = (slot: number, setup: PlayerSetup, lucky: boolean, x: number, view: Game['view']): Player => {
+export const createPlayer = (slot: number, setup: PlayerSetup, lucky: boolean, x: number, view: Game['view'], seed = 0): Player => {
   const def = PLAYABLE[setup.starter]
   const bag = setup.bag ?? []
   return {
@@ -285,7 +290,7 @@ export const createPlayer = (slot: number, setup: PlayerSetup, lucky: boolean, x
     curses: createCurseState(),
     revives: 0,
     buffs: [],
-    tm: createTmState(setup.tms),
+    tm: createTmState(setup.tms, hash2(slot + 1, TM_DRAW_SALT, seed)),
     prize: null,
     bag,
     maxRevive: bag.includes('maxRevive'),
@@ -322,7 +327,7 @@ export const createRun = (view: Game['view'], seed: number, setups: readonly Pla
   const rng = createRng(seed)
   // Every slot rolls, so the rng moves the same whoever plays.
   const lucky = setups.map((setup) => rollShiny(rng, SHINY_ODDS.player) && isStarter(setup.starter))
-  const players = setups.map((setup, slot) => createPlayer(slot, setup, lucky[slot]!, coop ? (slot - (setups.length - 1) / 2) * COOP.spacing : 0, view))
+  const players = setups.map((setup, slot) => createPlayer(slot, setup, lucky[slot]!, coop ? (slot - (setups.length - 1) / 2) * COOP.spacing : 0, view, seed))
   const player = players[0]!
   // The legends the team plays (solo, the player's starter if it's one): the run plays the Legend mode's horde once for all of them.
   const legends = setups.flatMap((setup) => (isLegend(setup.starter) ? [setup.starter] : []))
@@ -897,11 +902,23 @@ export const takeBerryLevelUps = (g: Game, record: (index: number) => void, p: P
   return taken
 }
 
-/** Spends a player's Poké Mart reroll: draws a fresh set of level-up offers (a fresh draft at the start). */
+/**
+ * Pays for a player's next reroll or skip with the run's ₽ (`chargePrice`): the
+ * first of each is free, and so is every one in training. False, taking
+ * nothing, when the run can't afford it.
+ */
+const payCharge = (g: Game, p: Player, kind: 'rerolls' | 'skips') => {
+  const cost = chargePrice(g, p, kind)
+  if (cost > g.coins) return false
+  g.coins -= cost
+  p[kind]--
+  return true
+}
+
+/** Spends a player's Poké Mart reroll (and its ₽, `payCharge`): draws a fresh set of level-up offers (a fresh draft at the start). */
 export const rerollOffers = (g: Game, p: Player = g.player) => {
-  if (phaseOf(g, p) !== 'levelup' || p.rerolls <= 0 || choosingBranch(g, p)) return
+  if (phaseOf(g, p) !== 'levelup' || p.rerolls <= 0 || choosingBranch(g, p) || !payCharge(g, p, 'rerolls')) return
   const before = actAs(g, p)
-  p.rerolls--
   p.offers = drafting(g) ? draftOffers(loadout(g), g.rng) : rollOffers(loadout(g), g.rng, 3, rolling(g))
   actAs(g, before)
 }
@@ -977,11 +994,10 @@ export const eraseMove = (g: Game, index: number, p: Player = g.player) => {
   actAs(g, before)
 }
 
-/** Spends a player's Poké Mart skip: discards this level-up without picking anything. */
+/** Spends a player's Poké Mart skip (and its ₽, `payCharge`): discards this level-up without picking anything. */
 export const skipLevelUp = (g: Game, p: Player = g.player) => {
-  if (phaseOf(g, p) !== 'levelup' || p.skips <= 0 || choosingBranch(g, p)) return
+  if (phaseOf(g, p) !== 'levelup' || p.skips <= 0 || choosingBranch(g, p) || !payCharge(g, p, 'skips')) return
   const before = actAs(g, p)
-  p.skips--
   p.pendingLevelUps--
   p.freshMoves = Math.max(0, p.freshMoves - 1)
   advancePhase(g)

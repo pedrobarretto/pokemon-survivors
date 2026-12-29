@@ -30,6 +30,7 @@ import { guardHit, moveEvent, moveHit } from './moveHooks'
 import { fallInArena } from './riftArena'
 import { domainHarm } from './rift'
 import { fallInPlace } from './placeKit'
+import { FORGET_BOSSES } from './runChoices'
 import { countKill, countLegend } from './tally'
 import { noteHarm, noteKill } from './tensionSystem'
 import { absorb } from './traits'
@@ -273,8 +274,8 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
   if (e.alpha) {
     alphaDown(g, e)
   } else if (e.boss) {
-    // Every boss defeated earns everyone an Esquecer charge (`banishOffer`).
-    for (const p of g.players) p.banishes++
+    // The run's first boss earns everyone an Esquecer charge (`banishOffer`); `countKill` counted this one already.
+    if (g.tally.bossKills <= FORGET_BOSSES) for (const p of g.players) p.banishes++
     // A legendary's defeat counts toward capturing it (the save's side, `legendBeaten`).
     const def: EnemyDef = ENEMIES[e.kind]
     if (def.legendary) {

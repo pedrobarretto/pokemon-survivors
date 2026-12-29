@@ -55,16 +55,16 @@ export const tutorWeight = (tutors: number, time: number) => {
   return tutors === 0 ? TUTOR.weight.first : TUTOR.weight.second
 }
 
-/** The TM card for `id`: Lv 1 for a new move, the next level for an owned one, null when it's mastered. */
-export const tmCard = (moves: readonly OwnedMove[], id: MoveId, source: TmSource, price = 0): TmOffer | null => {
+/** The TM card for `id`: `start` (Lv 1, or an armed TM's own) for a new move, the next level or `start` for an owned one, null when it's mastered. */
+export const tmCard = (moves: readonly OwnedMove[], id: MoveId, source: TmSource, price = 0, start = 1): TmOffer | null => {
   const owned = moves.find((m) => m.id === id)
   if (owned && owned.level >= maxMoveLevel(id)) return null
-  return { kind: 'tm', id, level: owned ? owned.level + 1 : 1, source, price }
+  return { kind: 'tm', id, level: Math.max(start, owned ? owned.level + 1 : 1), source, price }
 }
 
-/** The screen a TM opens: a card per move it still teaches, then "pass". Empty when it teaches nothing. */
-export const tmChoice = (moves: readonly OwnedMove[], ids: readonly MoveId[], source: TmSource, price = 0): Offer[] => {
-  const cards = ids.flatMap((id) => tmCard(moves, id, source, price) ?? [])
+/** The screen a TM opens: a card per move it still teaches (a new one at `startOf` it), then "pass". Empty when it teaches nothing. */
+export const tmChoice = (moves: readonly OwnedMove[], ids: readonly MoveId[], source: TmSource, price = 0, startOf: (id: MoveId) => number = () => 1): Offer[] => {
+  const cards = ids.flatMap((id) => tmCard(moves, id, source, price, startOf(id)) ?? [])
   return cards.length > 0 ? [...cards, { kind: 'pass' }] : []
 }
 

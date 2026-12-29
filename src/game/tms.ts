@@ -7,6 +7,7 @@ import type { RiftLegend } from '../data/rifts'
 import { playerForm } from './branch'
 import { dropItem } from './consumables'
 import { burst, floatText } from './effects'
+import { drawArmed, improvises } from './runChoices'
 import { applyOffer, branchOffers, recomputeStats } from './leveling'
 import { forkAt, MOVES, type MoveId } from './moves'
 import { forgetChoice, needsForget, TM_REFUND, tmChoice, TUTOR, tutorPicks, tutorPool, tutorPrice, type TmSource } from './tmRules'
@@ -25,13 +26,29 @@ import * as dm from '../engine/dmath'
 /**
  * A player's TMs: lessons taken from Move Tutors (`lessons`; the tutors met
  * are the run's, `Game.tutors`), whether they learned their legendary TM, the
- * TMs they armed at the Kecleon Shop still waiting for a disc (`armed`,
- * `ReplayStart.tms`), the ₽ coins their Pay Day knocked loose (`coins`) and
- * the foes their Thief already robbed (`stolen`, by id).
+ * TMs the run brought from the Kecleon Shop (`brought`, drawn of the ones armed,
+ * `ReplayStart.tms`, by `drawArmed`), the level they're learned at (`armedLevel`)
+ * and the ones still waiting for a disc (`armed`), the moves found in the run
+ * outside the learnset (`improvised`, `runChoices.ts`), the ₽ coins their Pay
+ * Day knocked loose (`coins`) and the foes their Thief already robbed
+ * (`stolen`, by id).
  */
-export type TmState = { lessons: number; legendary: boolean; armed: MoveId[]; coins: number; stolen: Set<number> }
+export type TmState = {
+  lessons: number
+  legendary: boolean
+  armed: MoveId[]
+  brought: readonly MoveId[]
+  armedLevel: number
+  improvised: MoveId[]
+  coins: number
+  stolen: Set<number>
+}
 
-export const createTmState = (armed: readonly MoveId[] = []): TmState => ({ lessons: 0, legendary: false, armed: [...armed], coins: 0, stolen: new Set() })
+/** A run's fresh TM state: `roll`, in [0, 1) from the run's seed, draws the TM of the ones armed. */
+export const createTmState = (armed: readonly MoveId[] = [], roll = 0): TmState => {
+  const { tms, level } = drawArmed(armed, roll)
+  return { lessons: 0, legendary: false, armed: [...tms], brought: tms, armedLevel: level, improvised: [], coins: 0, stolen: new Set() }
+}
 
 /** Puts a TM disc on the ground at (x, y). */
 export const dropTm = (g: Game, x: number, y: number, move: MoveId, source: TmSource) => {
@@ -39,9 +56,9 @@ export const dropTm = (g: Game, x: number, y: number, move: MoveId, source: TmSo
 }
 
 /**
- * The armed TMs' hook: the run's first TM discs (a wave boss's) and Move
- * Tutor lessons teach the TMs armed at the shop, in order, one each, instead
- * of what they'd teach. Rift legendaries' gold discs are never swapped. Pure
+ * The armed TM's hook: the run's first TM disc (a wave boss's) or Move Tutor
+ * lesson teaches the TM the run brought from the shop, instead of what it'd
+ * teach. Rift legendaries' gold discs are never swapped. Pure
  * bookkeeping on `TmState.armed`, so the replay re-simulates it.
  */
 const takeArmed = (g: Game): MoveId | null => g.player.tm.armed.shift() ?? null
@@ -76,7 +93,8 @@ export const dropLegendaryTm = (g: Game, legend: RiftLegend | Enemy['kind'], x: 
  * of them teaches anything new (all mastered): nothing opens.
  */
 export const openTm = (g: Game, ids: readonly MoveId[], source: TmSource, price = 0) => {
-  const offers = tmChoice(g.player.moves, ids, source, price)
+  const { brought, armedLevel } = g.player.tm
+  const offers = tmChoice(g.player.moves, ids, source, price, (id) => (brought.includes(id) ? armedLevel : 1))
   if (offers.length === 0) return false
   setPhase(g, 'tm')
   g.player.offers = offers
@@ -127,21 +145,25 @@ export const forgetMove = (g: Game, id: MoveId) => {
 /**
  * Learns (or raises) a TM card's move, paying a tutor's lesson, and celebrates.
  * A move learned anew grows like any other, even one a duo fusion spent or
- * Esquecer forgot earlier in the run: the disc takes it off `banished`.
+ * Esquecer forgot earlier in the run: the disc takes it off `banished`. One the
+ * line never learns counts for Improviso from then on (`improvises`).
  */
 const learn = (g: Game, tm: TmOffer, forgot: MoveId | null) => {
   const p = g.player
   const owned = p.moves.find((m) => m.id === tm.id)
   if (owned) owned.level = tm.level
   else {
-    p.moves.push({ id: tm.id, level: 1, cooldown: 0.3, path: 0 })
+    p.moves.push({ id: tm.id, level: tm.level, cooldown: 0.3, path: 0 })
     p.banished.delete(tm.id)
+    if (improvises(p, tm.id, tm.source) && !p.tm.improvised.includes(tm.id)) p.tm.improvised.push(tm.id)
   }
+  // The move forgotten may have been an improvised one, and the new one may be.
+  recomputeStats(g)
   pay(g, tm)
   if (!g.tally.tms.includes(tm.id)) g.tally.tms.push(tm.id)
   // Co-op: each player's own, for their summary (`coopPayout`).
   if (g.coop !== null && !p.record.tally.tms.includes(tm.id)) p.record.tally.tms.push(tm.id)
-  celebrate(g, tm, forgot)
+  celebrate(g, tm, forgot, !owned)
 }
 
 const pay = (g: Game, tm: TmOffer) => {
@@ -152,12 +174,12 @@ const pay = (g: Game, tm: TmOffer) => {
   if (tm.source === 'legendary') g.player.tm.legendary = true
 }
 
-const celebrate = (g: Game, tm: TmOffer, forgot: MoveId | null) => {
+const celebrate = (g: Game, tm: TmOffer, forgot: MoveId | null, fresh: boolean) => {
   const p = g.player
   const color = TYPE_COLORS[MOVES[tm.id].type]
   burst(g, p.x, p.y - 12, { colors: [color, '#ffffff', tm.source === 'legendary' ? '#f8d030' : '#d8e0f0'], count: 44, speed: 140, ttl: 0.8, size: 2, drag: 3 })
   burst(g, p.x, p.y - 12, { colors: ['#ffffff', color], count: 18, speed: 50, ttl: 1, gravity: -60 })
-  g.events.push({ kind: 'tmLearned', move: tm.id, level: tm.level, forgot, source: tm.source })
+  g.events.push({ kind: 'tmLearned', move: tm.id, level: tm.level, forgot, source: tm.source, fresh })
 }
 
 /**
@@ -188,7 +210,7 @@ export const pickTm = (g: Game, offer: Offer): boolean => {
     }
     case 'branch': {
       applyOffer(g, offer)
-      celebrate(g, { kind: 'tm', id: offer.id, level: offer.level, source: 'boss', price: 0 }, null)
+      celebrate(g, { kind: 'tm', id: offer.id, level: offer.level, source: 'boss', price: 0 }, null, false)
       return true
     }
     case 'forget': {

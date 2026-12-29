@@ -267,6 +267,8 @@ import { stageCombos } from './ui/comboAlbumDev'
 import { addCombo, comboCount, type ComboPair } from './game/combos'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
+import { ARMED_DRAW, improvCount, isImprovised } from './game/runChoices'
+import { improvText } from './ui/improv'
 import { confirmDialog, flashScreen, levelUp, onScreenFlash, pauseMenu, results, textBox, type Screen } from './ui/screens'
 import { flashHint, HINT_FLASH, HINT_MS, hintDue, markHintShown, noteFlash, wantFlashRow } from './ui/flashHint'
 import { itemSwap } from './ui/itemSwap'
@@ -2019,8 +2021,9 @@ const announceRun = (start: ReplayStart, challenge: Run['challenge']) => {
     aside(h('span', { class: 'item-toast' }, h('img', { src: portraitUrl(def.dex), alt: '' }), h('span', {}, rich(t().outbreak.started(def.name)), h('small', {}, t().outbreak.hint))), 4200, 'outbreak')
   }
   for (const id of start.bag) aside(h('span', { class: 'item-toast' }, shopIcon(id), h('b', {}, BAG_ITEMS[id].name), t().bag.active[id]), 3200, id)
-  // Each armed TM says which of the run's TM drops it is: the first, then the second.
-  for (const [i, id] of (start.tms ?? []).entries()) aside(h('span', { class: 'item-toast' }, tmPicture(id), rich(t().toast.armedTm(MOVES[id].name, i))), 3200, `tm-${id}`)
+  // The armed TM says it's the run's first; of two, the run draws one, and which stays a surprise until it drops.
+  const armed = start.tms ?? []
+  if (armed.length > 0) aside(h('span', { class: 'item-toast' }, ...armed.map((id) => tmPicture(id)), h('span', {}, rich(t().toast.armedTm(armed.map((id) => MOVES[id].name), ARMED_DRAW.level)))), armed.length > 1 ? 4600 : 3200, 'tm-armed')
 }
 
 /* ---------------- The Dojo ---------------- */
@@ -3189,8 +3192,11 @@ const handleEvent = (r: Run, e: GameEvent) => {
       const name = MOVES[e.move].name
       playSfx('levelUp')
       playCry(playerCry(g), 0.35)
-      const text = e.forgot ? m.learnedInstead(MOVES[e.forgot].name, name) : e.level > 1 ? m.raised(name, e.level) : m.learned(name)
-      return aside(h('span', { class: 'item-toast' }, h('img', { src: moveIcon(e.move), alt: '' }), rich(text)), 3200, 'tm')
+      const text = e.forgot ? m.learnedInstead(MOVES[e.forgot].name, name) : !e.fresh ? m.raised(name, e.level) : m.learned(name)
+      // A move found outside the learnset pays Improviso: the bonus it brought the build to.
+      const me = localPlayer(g)
+      const improv = e.fresh && isImprovised(me, e.move) ? h('small', {}, t().runChoices.improv.now(improvText(improvCount(me)))) : null
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: moveIcon(e.move), alt: '' }), h('span', {}, rich(text), improv)), 3200, 'tm')
     }
     case 'tmMastered':
       playSfx('coin')

@@ -257,9 +257,12 @@ const applyEntry = (g: Game, e: TickEntry, inputs: StepInput[]) => {
     case 'skip': {
       if (!current(p, e.round, 'levelup')) return
       const before = seen(p)
+      const charges = p.rerolls + p.skips
       if (e.kind === 'reroll') rerollOffers(g, p)
       else skipLevelUp(g, p)
-      return nextRound(p, before, false, true)
+      // Refused (a teammate spent the run's ₽ first): a new round all the same, so the player's screen opens again.
+      const refused = p.rerolls + p.skips === charges
+      return nextRound(p, before, refused, !refused)
     }
     case 'banish': {
       if (!current(p, e.round, 'levelup')) return

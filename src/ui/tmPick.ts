@@ -4,6 +4,7 @@ import { ENEMIES } from '../data/enemies'
 import { BOSS_TMS, LEGENDARY_TMS } from '../data/tms'
 import { TYPE_COLORS } from '../data/types'
 import { playerForm } from '../game/branch'
+import { IMPROV, improvCount, improvises, isImprovised } from '../game/runChoices'
 import { isManual, maxMoveLevel, MOVES, type MoveDef, type MoveId } from '../game/moves'
 import type { TmSource } from '../game/tmRules'
 import type { Game, Offer } from '../game/types'
@@ -11,6 +12,7 @@ import { formatPokeDollars, t } from '../i18n'
 import { moveIcon, toIconUrl } from '../render/art'
 import { tmDisc } from '../render/tmArt'
 import { h } from './dom'
+import { improvText } from './improv'
 import { stepGrid } from './gridNav'
 import { hint, menu, typeBadge, type Screen } from './screens'
 import { localPlayer } from '../game/players'
@@ -61,7 +63,10 @@ const titleOf = (source: TmSource, move: MoveId) => {
 const tmCard = (g: Game, offer: Extract<Offer, { kind: 'tm' }>, i: number) => {
   const m = t()
   const def: MoveDef = MOVES[offer.id]
-  const isNew = offer.level === 1
+  const p = localPlayer(g)
+  const isNew = !p.moves.some((mv) => mv.id === offer.id)
+  // What learning it would add (nothing past the cap).
+  const improv = isNew && improvises(p, offer.id, offer.source) && improvCount(p) < IMPROV.cap
   const broke = offer.price > g.coins
   const tag = isNew ? m.new : offer.level === maxMoveLevel(offer.id) ? m.max : m.level(offer.level)
   return h(
@@ -72,7 +77,7 @@ const tmCard = (g: Game, offer: Extract<Offer, { kind: 'tm' }>, i: number) => {
     h(
       'div',
       { class: 'offer-body' },
-      h('div', { class: 'offer-name' }, def.name, h('span', { class: isNew ? 'tag tag-new' : 'tag' }, tag), offer.source !== 'tutor' && h('span', { class: 'tag tag-tm' }, m.tm.tag)),
+      h('div', { class: 'offer-name' }, def.name, h('span', { class: isNew ? 'tag tag-new' : 'tag' }, tag), isNew && offer.level > 1 && h('span', { class: 'tag' }, m.level(offer.level)), improv && h('span', { class: 'tag tag-improv' }, m.runChoices.improv.tag(improvText(1))), offer.source !== 'tutor' && h('span', { class: 'tag tag-tm' }, m.tm.tag)),
       h('div', { class: 'offer-desc' }, isNew ? m.moves[offer.id].description : tmLine(offer.id, offer.level)),
     ),
     typeBadge(def.type),
@@ -88,7 +93,7 @@ const forgetCard = (g: Game, offer: Extract<Offer, { kind: 'forget' }>, i: numbe
     { class: 'tm-forget-move', style: `--type:${TYPE_COLORS[def.type]};--i:${i}` },
     h('span', { class: 'offer-key' }, i + 1),
     h('img', { src: moveIcon(offer.id), alt: '' }),
-    h('span', { class: 'tm-forget-name' }, def.name, h('small', {}, t().level(owned?.level ?? 1))),
+    h('span', { class: 'tm-forget-name' }, def.name, h('small', {}, t().level(owned?.level ?? 1)), isImprovised(localPlayer(g), offer.id) && h('small', { class: 'tag-improv' }, t().runChoices.improv.name)),
     typeBadge(def.type),
   )
 }

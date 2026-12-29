@@ -198,10 +198,10 @@ export type Player = {
   mega: MegaState
   /** Tera type, Tera Orb and Terastal form (`tera.ts`). */
   tera: TeraState
-  /** Level-up rerolls/skips left this run. */
+  /** Level-up rerolls/skips left this run; each after the first costs the run's ₽ (`chargeCost`). */
   rerolls: number
   skips: number
-  /** Esquecer charges left (`banishOffer`): from the Poké Mart, plus one per boss defeated and per evolution. */
+  /** Esquecer charges left (`banishOffer`): from the Poké Mart, plus one for the run's first boss (`FORGET_BOSSES`) and one per evolution. */
   banishes: number
   /** Moves forgotten this run (Esquecer, or fused into a duo): they never come back as offers. */
   banished: Set<MoveId>
@@ -956,7 +956,7 @@ export type GameEvent =
   /** A TM's choice opened (a disc touched, a Move Tutor's lesson). */
   | { kind: 'tm'; source: TmSource }
   /** A TM's move was learned (`level` 1) or raised, maybe in place of the move `forgot`. */
-  | { kind: 'tmLearned'; move: MoveId; level: number; forgot: MoveId | null; source: TmSource }
+  | { kind: 'tmLearned'; move: MoveId; level: number; forgot: MoveId | null; source: TmSource; /** Learned now (an armed TM drawn starts above Lv 1), not raised. */ fresh: boolean }
   /** A TM disc's move was already mastered: it turned into ₽. */
   | { kind: 'tmMastered'; move: MoveId; coins: number; why: 'mastered' | 'legendary' }
   /** An Alpha (`alphas.ts`) came, aimed or started a charge, landed its shockwave, enraged or fell. */

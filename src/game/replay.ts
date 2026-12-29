@@ -52,7 +52,7 @@ import { parseWild, type WildStart } from './quests'
  * and run `npm run rules:freeze` so the API keeps the previous rules' simulator
  * for the runs that straddle the deploy (`server/sims/README.md`).
  */
-export const RULES_VERSION = 60
+export const RULES_VERSION = 61
 
 /**
  * How this build stands to a replay's rules: it can judge the `same`; a
@@ -82,7 +82,7 @@ export type ReplayStart = {
   christmas?: DayKey
   /** Bag items used up as the run started (`game/bag.ts`), in catalog order; the API lists them with the run. */
   bag: readonly BagItem[]
-  /** TMs armed at the Kecleon Shop (`game/tmShelf.ts`), in the order the run's first discs and lessons teach them (`tms.ts`). None when absent. */
+  /** TMs armed at the Kecleon Shop (`game/tmShelf.ts`): the run's first disc or lesson teaches one of them, drawn from the seed (`drawArmed`). None when absent. */
   tms?: readonly ShelfTm[]
   /** Evolution items owned (`game/evoItems.ts`): they unlock their branches (`evolutionOffers`); items found in the run come from the simulation, not from here. None when absent. */
   evo?: readonly EvoItemId[]
