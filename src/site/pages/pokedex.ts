@@ -1,4 +1,5 @@
 import { assetUrl } from '../../assets'
+import { alternatesOf } from '../../data/bossRepertoire'
 import { BOSS_PATTERNS, BOSS_PHASES, bossKit, type BossPattern } from '../../data/bosses'
 import { ENEMIES, type EnemyDef, type EnemyId } from '../../data/enemies'
 import { RIFT, RIFT_LEGENDS } from '../../data/rifts'
@@ -296,13 +297,22 @@ const attackText = (p: BossPattern, m: SiteMessages) => {
  */
 export const bossAttacks = (id: EnemyId, m: SiteMessages) => {
   const phases = BOSS_PHASES[id]
-  if (!phases) return html`<ul class="list">${(BOSS_PATTERNS[id] ?? []).map((p) => html`<li>${patternText(p, m)}</li>`)}</ul>`
+  if (!phases) return html`<ul class="list">${kitText(id, BOSS_PATTERNS[id] ?? [], m)}</ul>`
   return html`<ul class="list">${phases.map(
     (ph, i) => html`<li><b>${ph.rebirth !== undefined ? m.patterns.reborn(i, Math.round(ph.rebirth * 100)) : m.patterns.phase(i, Math.round(ph.below * 100))}</b><ul class="list">
-      ${ph.patterns.map((p) => html`<li>${patternText(p, m)}</li>`)}
+      ${kitText(id, ph.patterns, m)}
       ${ph.ultimate && html`<li>${m.patterns.ultimate(ph.ultimate.move, ph.ultimate.every)} ${ph.ultimate.steps.map((s) => patternText({ ...s.pattern, every: ph.ultimate!.every }, m)).join('; ')}</li>`}
     </ul></li>`,
   )}</ul>`
+}
+
+/** A boss's attacks, each with the one that takes its place in other fights (`BOSS_ALTERNATES`). */
+const kitText = (id: EnemyId, patterns: readonly BossPattern[], m: SiteMessages) => {
+  const alternates = alternatesOf(id, patterns)
+  return patterns.map((p, i) => {
+    const alternate = alternates[i]
+    return html`<li>${patternText(p, m)}${alternate && html` <i>${m.patterns.otherFights(attackText(alternate, m))}</i>`}</li>`
+  })
 }
 
 /** When a gated attack fires (`PatternGate`): keeping away, under some HP, on harder difficulties. */

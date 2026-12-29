@@ -27,7 +27,7 @@ import { isFrozen, isHeld } from '../game/status'
 import { inSolid, overTerrain, phasingNow, type Solid } from '../game/terrain'
 import { isAirborne, traitPace } from '../game/traits'
 import type { Attack, Enemy, Game, Hazard, Particle, Player } from '../game/types'
-import { FX, HAZARD_FX, hostile, PICKUPS, SPIT_FX } from './art'
+import { FX, HAZARD_FX, hostile, PICKUPS, SPIT_FX, TRAIT_FX } from './art'
 import { drawEvolvedAttack, drawEvolvedGround, drawFrost, drawShard } from './evolved'
 import { drawMapEventMarkers, drawMapEvents, drawShareMarkers, drawStanding, markerInsets, standingCovers, standingInView, type Standing } from './mapEvents'
 import { drawQuestAir, drawQuestGround, drawQuestMarkers } from './quests'
@@ -98,6 +98,7 @@ import { drawLegendary5Air, drawLegendary5Ground } from './legendaryFx5'
 import { drawLegendary6Air, drawLegendary6Ground } from './legendaryFx6'
 import { drawLegendary7Air, drawLegendary7Ground } from './legendaryFx7'
 import { drawSignatureAttack, drawSignatureGround, drawSignaturePlayer } from './signatureFx'
+import { CUE } from '../game/bossPlan'
 import { drawTraitAir, drawTraitGround, traitLift, traitTint } from './traits'
 import { bolt, dashedRing } from './strokes'
 import { dropFog, drawWeather, warmFog, type FogMode } from './weather'
@@ -464,8 +465,8 @@ const drawHazard = (ctx: Ctx, h: Hazard) => {
         return blitCentered(ctx, hostile(HAZARD_FX.psychic()), h.x, y + (Math.floor(h.age * 10) % 2))
     }
   }
-  // The world's telegraphs land under the player, where the horde piles up: their blinking rim shows over the sprites too.
-  if (h.world && h.age < h.armAt && Math.floor(h.age * (6 + (h.age / h.armAt) * 18)) % 2 === 0) blitRing(ctx, Math.round(h.r), 1, HAZARD_COLORS[h.visual][0], h.x, h.y)
+  // The world's telegraphs land under the player, where the horde piles up, and so do a boss's strikes: their blinking rim shows over the sprites too.
+  if ((h.world || (h.kind === 'strike' && h.damage > 0)) && h.age < h.armAt && Math.floor(h.age * (6 + (h.age / h.armAt) * 18)) % 2 === 0) blitRing(ctx, Math.round(h.r), 1, HAZARD_COLORS[h.visual][0], h.x, h.y)
   if (h.kind !== 'strike') return
   // Rocks fall onto their circles; so do the world's hail and flares (`game/hazards.ts`).
   if (h.age < h.armAt && (h.visual === 'rock' || (h.world && (h.visual === 'ice' || h.visual === 'fire')))) {
@@ -548,6 +549,26 @@ const drawEnemy = (ctx: Ctx, e: Enemy, time: number, t: number, calm: boolean, a
   if (!(raidHere?.bossId === e.id && drawRaidBoss(ctx, raidHere, e, s, anim, y, opts, t))) drawPokemon(ctx, s, anim, e.dir, e.animTime, e.x, y, opts)
   if (e.shiny) drawSparkles(ctx, e.x, y - s.bodyH / 2, Math.max(s.bodyW, s.bodyH), time - e.bornAt, e.id)
   if (rage) drawRageEmbers(ctx, e.x, y - (s.bodyH * scale) / 2, size, t, e.id)
+}
+
+/**
+ * The warning over a wave boss's head as an attack starts (`BossPlan.cue`):
+ * one mark, or two when another attack follows close behind (a pair, or the
+ * chain of an enraged one). It pops up over the horde and blinks out.
+ */
+const drawBossCues = (ctx: Ctx, g: Game, t: number, visible: (x: number, y: number) => boolean) => {
+  for (const e of g.enemies) {
+    const cue = e.fight?.plan?.cue
+    if (!cue || e.dying >= 0 || !visible(e.x, e.y) || (cue.left < 0.2 && Math.floor(cue.left * 20) % 2 === 0)) continue
+    const mark = TRAIT_FX.bossAlert()
+    const pop = Math.max(0, (cue.left - (CUE - 0.12)) / 0.12)
+    const look = bossLook(e, t)
+    if (look?.alpha === 0) continue
+    const top = e.y - sprites(ENEMIES[e.kind].dex, e.shiny, bossForm(e)).bodyH * drawScale(e) - traitLift(e) - (look?.lift ?? 0)
+    const y = top - 8 + Math.round(pop * 6)
+    if (!cue.more) blitCentered(ctx, mark, e.x, y)
+    else for (const side of [-1, 1]) blitCentered(ctx, mark, e.x + side * 4, y)
+  }
 }
 
 /** Reused red overlay of an enraged boss (no allocation per frame). */
@@ -1291,6 +1312,7 @@ const paintFrame = (ctx: Ctx, g: Game, t: number, opts: RenderOptions) => {
   if (!liftMe) drawPlayerAir(ctx, g, t)
   for (const mate of mates) if (shown(mate) && !lifted.includes(mate)) drawPlayerAir(ctx, mate, t)
   drawTraitAir(ctx, g, visible)
+  drawBossCues(ctx, g, t, visible)
   drawAlphaAir(ctx, g, t, visible)
   drawRiftFallAir(ctx, g, t)
   drawEntrance(ctx, g, t)

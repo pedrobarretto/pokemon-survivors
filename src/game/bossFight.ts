@@ -8,6 +8,7 @@ import type { HarmBy } from './harm'
 import { bossWaveAt } from '../data/waves'
 import { DIFFICULTY_IDS, type Difficulty } from './difficulty'
 import * as dm from '../engine/dmath'
+import type { BossPlan } from './bossPlan'
 
 /**
  * A boss moving on its own script instead of walking (`game/bosses.ts`):
@@ -54,6 +55,8 @@ export type TimeStop = { wait: number; left: number; total: number }
  * too (`game/domainPair.ts`). `held` is the HP a linked boss holds through its
  * phase's opening. `guards` are the ids of the barrier keepers (`guard`) that
  * stand for it now. `busted`: its Disguise (`BOSS_DISGUISE`) took its hit.
+ * `plan`: what sets this fight apart from the next with the same wave boss
+ * (`game/bossPlan.ts`), null for the bosses that fight as written.
  */
 export type BossFight = {
   stance: BossStance
@@ -77,6 +80,7 @@ export type BossFight = {
   held: number
   guards: number[]
   busted: boolean
+  plan: BossPlan | null
 }
 
 /** The phases of a boss that fights in phases, or null. */
@@ -103,7 +107,7 @@ export const hasteOf = (kind: EnemyId, fight: BossFight | null) => (fight ? (pha
 /** Whether a boss's time stop holds the player's shots still now. */
 export const holdsShots = (fight: BossFight | null) => fight?.timeStop != null && fight.timeStop.wait <= 0
 
-/** The patterns a boss fights with now: its phase's, or its flat list. */
+/** The patterns written for a boss now: its phase's, or its flat list (a planned fight may swap some, `plannedPatterns`). */
 export const patternsOf = (kind: EnemyId, fight: BossFight | null): readonly BossPattern[] | undefined => {
   const phases = phasesOf(kind)
   return phases ? phases[fight?.phase ?? 0]!.patterns : BOSS_PATTERNS[kind]
@@ -142,7 +146,10 @@ export const warningOf = (p: BossPattern) => {
  * read (their phases carry the fight instead).
  */
 export const fightsInStances = (kind: EnemyId) =>
-  bossWaveAt(kind) !== null && (BOSS_PATTERNS[kind] ?? BOSS_PHASES[kind]?.flatMap((ph) => ph.patterns) ?? []).some((p) => p.stance !== undefined)
+  bossWaveAt(kind) !== null && variesFights(kind)
+
+/** Whether a boss has attacks for each stance, on the wave schedule or off it (a temple's Regigigas, the ruins' Regis, Zeraora): those draw a plan for each fight (`game/bossPlan.ts`). */
+export const variesFights = (kind: EnemyId) => (BOSS_PATTERNS[kind] ?? BOSS_PHASES[kind]?.flatMap((ph) => ph.patterns) ?? []).some((p) => p.stance !== undefined)
 
 const stanceTime = (rng: Rng) => range(rng, BOSS_RAGE.stance[0], BOSS_RAGE.stance[1])
 
@@ -168,6 +175,7 @@ export const createFight = (rng: Rng, difficulty: Difficulty, home = { x: 0, y: 
   held: 0,
   guards: [],
   busted: false,
+  plan: null,
 })
 
 /** Counts the stance down; returns true on the tick it swaps (with a fresh seeded duration). */

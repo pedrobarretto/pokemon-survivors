@@ -3,7 +3,7 @@ import { HALLOWEEN, NIGHT_BOSSES } from '../data/halloween'
 import { ENEMIES, type EnemyDef, type EnemyId } from '../data/enemies'
 import { EVENTS, nightCandidates, stageIndexAt, type WaveEvent } from '../data/waves'
 import { brasiliaDay, dayNumber, previousDay, type DayKey } from './day'
-import { createFight } from './bossFight'
+import { openFight } from './bossPlan'
 import { burst, shakeScreen } from './effects'
 import { spawnEnemy } from './enemies'
 import type { Gift, GiftContent } from './gifts'
@@ -193,7 +193,7 @@ export const crackPumpkin = (g: Game, x: number, y: number) => {
  * its fight here, as `updateBosses` would.
  */
 export const bustDisguise = (g: Game, e: Enemy) => {
-  e.fight ??= createFight(g.rng, g.difficulty, { x: e.x, y: e.y })
+  e.fight ??= openFight(g, e)
   e.fight.busted = true
   e.flash = 0.3
   shakeScreen(g, 4, e)
