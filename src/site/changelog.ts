@@ -61,6 +61,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Le jeu ne dit plus qu’il s’est fermé tout seul quand c’est toi qui as fermé l’onglet ou le navigateur.',
         zh: '由你自己關閉分頁或瀏覽器時，遊戲不會再說它自行關閉了。',
       },
+      {
+        pt: 'Na Escavação, o fóssil garantido agora vem sempre na parede prometida, mesmo quando ela também traz a Mystery Box do Meltan ou o Pink Diamond da Diancie.',
+        en: 'In the Mine Dig, the guaranteed fossil now always comes in the wall it was promised for, even when that wall also holds Meltan’s Mystery Box or Diancie’s Pink Diamond.',
+        es: 'En la Excavación, el fósil garantizado ahora siempre viene en la pared prometida, incluso cuando también trae la Mystery Box de Meltan o el Pink Diamond de Diancie.',
+        fr: 'À l’Excavation, le fossile garanti se trouve maintenant toujours dans la paroi promise, même quand elle contient aussi la Mystery Box de Meltan ou le Pink Diamond de Diancie.',
+        zh: '在礦坑挖掘中，保證出現的化石現在一定會埋在該出現的那面牆裡，就算同一面牆還藏著 Meltan 的 Mystery Box 或 Diancie 的 Pink Diamond 也一樣。',
+      },
     ],
     changes: [
       {
@@ -136,6 +143,18 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El reporte, que solo sale si tú lo envías, ahora también dice cuánto tiempo jugaste contando las grietas, cuánta memoria usaban los Pokémon y si volvió la misma pestaña. Nada de eso te identifica, y puedes leerlo todo antes de enviarlo.',
             fr: 'Le rapport, qui ne part que si tu l’envoies, dit maintenant aussi combien de temps tu as joué, failles comprises, combien de mémoire les Pokémon utilisaient et si le même onglet est revenu. Rien de tout cela ne t’identifie, et tu peux tout lire avant l’envoi.',
             zh: '回報只有在你送出時才會傳送，現在也會說明你實際玩了多久（包含裂縫中的時間）、寶可夢用了多少記憶體，以及是否回到同一個分頁。這些都無法識別你的身分，送出前也可以全部看過。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Escavação', en: 'Mine Dig', es: 'Excavación', fr: 'Excavation', zh: '礦坑挖掘' },
+        notes: [
+          {
+            pt: 'Depois de 10 paredes sem um fóssil que falta a você, a próxima traz um. Quando a Mystery Box ou o Pink Diamond caía nessa mesma parede, o fóssil podia ficar de fora por falta de espaço. Agora os tesouros são arrumados para que ele sempre caiba. Ainda é preciso desenterrar o fóssil inteiro antes que a parede desabe; se não der, a próxima parede traz outro.',
+            en: 'After 10 walls without a fossil you’re missing, the next one holds one. When the Mystery Box or the Pink Diamond landed in that same wall, the fossil could be left out for lack of room. Now the treasures are arranged so it always fits. You still have to dig the whole fossil out before the wall comes down; if you don’t, the next wall holds another.',
+            es: 'Después de 10 paredes sin un fósil que te falte, la siguiente trae uno. Cuando la Mystery Box o el Pink Diamond caía en esa misma pared, el fósil podía quedar fuera por falta de espacio. Ahora los tesoros se acomodan para que siempre quepa. Aún tienes que desenterrar el fósil entero antes de que la pared se derrumbe; si no lo logras, la siguiente trae otro.',
+            fr: 'Après 10 parois sans un fossile qui te manque, la suivante en contient un. Quand la Mystery Box ou le Pink Diamond tombait dans cette même paroi, le fossile pouvait être laissé de côté, faute de place. Désormais, les trésors sont disposés pour qu’il tienne toujours. Il faut encore dégager le fossile en entier avant que la paroi s’effondre ; sinon, la suivante en contient un autre.',
+            zh: '連續 10 面牆都沒有你缺少的化石時，下一面牆就會有一個。以前如果 Mystery Box 或 Pink Diamond 剛好也在那面牆裡，化石可能會因為空間不夠而沒有出現。現在寶物會重新排列，讓化石一定放得下。你仍然要在牆壁崩塌前把整個化石挖出來；沒挖出來的話，下一面牆還會有。',
           },
         ],
       },

@@ -144,9 +144,10 @@ export type DigStopped = { ok: true; end: DigEnd } | { ok: false; error: 'profil
 /** The deeds of a wall that just ended (`digDeeds`). */
 const deedsOf = (row: WallRow, end: DigEnd) => digDeeds(row.built.wall.golden, end.kept.map((r) => r.id))
 
-/** `roll`: the legends' dice (a wall's treasure, its shiny), the server's own unless a test forces them. */
-export const digStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => Promise<boolean>; earn: EarnDeeds; now?: () => Date; roll?: () => number }) => {
+/** `roll`: the legends' dice (a wall's treasure, its shiny), the server's own unless a test forces them. `seed`: a new wall's, the same way. */
+export const digStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => Promise<boolean>; earn: EarnDeeds; now?: () => Date; roll?: () => number; seed?: () => number }) => {
   const now = deps.now ?? (() => new Date())
+  const newSeed = deps.seed ?? (() => randomInt(1, 2 ** 31))
   const roll = deps.roll ?? dice
   const limit = rateLimiter(LIMIT.n, LIMIT.ms)
   const today = () => brasiliaDay(now())
@@ -276,7 +277,7 @@ export const digStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => Pro
           paid = { save: next, revision }
         }
         const week = weekStart(day)
-        const seed = randomInt(1, 2 ** 31)
+        const seed = newSeed()
         const lacking = await lackingOf(tx, userId, saved)
         const dry = await dryOf(tx, userId)
         const powers = powersFor(saved, partner)
