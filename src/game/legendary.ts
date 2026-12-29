@@ -67,7 +67,7 @@ export const updateLegendary = (g: Game) => {
   updateLegendary2(g)
   const speeds = new Map<MoveId, number>()
   for (const a of g.attacks) {
-    if (a.age < 0 || a.move === 'special' || a.move === 'ability' || !ownAttack(g, a)) continue
+    if (a.age < 0 || a.move === 'special' || a.move === 'ability' || a.move === 'item' || !ownAttack(g, a)) continue
     // The big impacts shake the screen the moment they land.
     if ((a.visual === 'ascentImpact' || a.visual === 'timeSnap' || a.visual === 'boostBurst') && a.memo === 0) {
       shakeScreen(g, a.visual === 'boostBurst' ? 1.5 : 3)

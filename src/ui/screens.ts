@@ -29,7 +29,7 @@ import { overtime } from '../game/endless'
 import { runEarnings, type ConvertedEggs } from '../game/meta'
 import { resolveSpecial } from '../game/special'
 import { statSheet, type SheetStat } from '../game/statSheet'
-import type { DamageSource, Game, Offer } from '../game/types'
+import type { DamageSource, Game, Offer, Player } from '../game/types'
 import { berryIcon, coinIcon, curseIcon, eggIcon, itemIcon, moveIcon, sparkleIcon } from '../render/art'
 import { modIcon } from '../render/modFx'
 import { specialIcon } from '../render/specialFx'
@@ -51,7 +51,9 @@ import { MAP_ARCHETYPES, type MapArchetypeId } from '../data/mapArchetypes'
 import { surrenderGate, voters } from '../game/versusSocial'
 import { rulesOf } from '../game/versusRules'
 import { deathCause, hitsBefore } from './deathCause'
+import { familyOf, inFamily, itemMaxed, litItems, reactsTo } from '../game/itemKitRules'
 import { abilityMark } from './abilityMark'
+import { reactionChip, reactionMark } from './reactionMark'
 import { teamBuilds } from './teamHud'
 import type { SaveCard } from './onboarding'
 import type { MissionReport } from './missions'
@@ -199,6 +201,12 @@ const recipeChip = (r: DuoRecipe, state: 'ready' | 'done' | null, to: MoveId = r
   )
 }
 
+/** The chip of the item `move` reacts to, on its card once the item is held (its own card tells it before). */
+const reactionChips = (p: Player, move: MoveId) => {
+  const item = reactsTo(move)
+  return item !== null && p.items.some((i) => i.id === item) ? [reactionChip(item, [move], itemMaxed(p, item))] : []
+}
+
 /** Recipes an offer takes part in, flagged ready if picking it completes the pair. */
 const offerRecipes = (g: Game, offer: Offer) => {
   const p = localPlayer(g)
@@ -207,18 +215,24 @@ const offerRecipes = (g: Game, offer: Offer) => {
       const evo = evolutionOf(offer.id)
       const evos = evo ? [evoRecipe(evo, canEvolve(evo, { moves: [{ ...offer, cooldown: 0 }], items: p.items }))] : []
       // Reaching max level makes it a duo ingredient: the fusions it would open show up.
-      if (offer.level < maxMoveLevel(offer.id) || isDuo(offer.id)) return evos
+      if (offer.level < maxMoveLevel(offer.id) || isDuo(offer.id)) return [...evos, ...reactionChips(p, offer.id)]
       const moves = [...p.moves.filter((o) => o.id !== offer.id), { id: offer.id, level: offer.level, cooldown: 0 }]
       const duos = readyDuos(moves, legendSignature(p.starter), p.banished).filter((d) => d.from.includes(offer.id) && !readyDuos(p.moves, legendSignature(p.starter), p.banished).some((r) => r.to === d.to))
-      return [...evos, ...duos.map((d) => duoChip(d.from, d.to))]
+      return [...evos, ...duos.map((d) => duoChip(d.from, d.to)), ...reactionChips(p, offer.id)]
     }
     case 'duo':
       return [duoChip(offer.from, offer.to)]
     case 'item': {
       const learnset = runLearnset(localPlayer(g).starter, localPlayer(g).branch)
-      return EVOLUTIONS.filter((e) => e.item === offer.id && learnset.includes(e.from)).map((e) =>
+      const evos = EVOLUTIONS.filter((e) => e.item === offer.id && learnset.includes(e.from)).map((e) =>
         evoRecipe(e, canEvolve(e, { moves: p.moves, items: [offer] })),
       )
+      // A family's item: the moves that react to it, the ones held first, lit once this card maxes it with one of them held.
+      if (familyOf(offer.id) === null) return evos
+      const held = p.moves.map((m) => m.id).filter((id) => inFamily(offer.id, id))
+      const line = learnset.filter((id) => inFamily(offer.id, id) && !held.includes(id))
+      if (held.length + line.length === 0) return evos
+      return [...evos, reactionChip(offer.id, held.length > 0 ? held : line, held.length > 0 && itemMaxed({ items: [offer] }, offer.id))]
     }
     default:
       return []
@@ -715,6 +729,10 @@ const SHEET_FORMAT = {
   damageTaken: mult,
   comboMoves: plus,
   specialRecharge: (v) => `${v.toFixed(2)}s`,
+  critChance: pct,
+  finish: pct,
+  retaliate: mult,
+  toll: (v) => `${(v * 100).toFixed(1)}%`,
 } satisfies Record<SheetStat, (v: number) => string>
 
 /** The stat table: name, current value and how many upgrade cards fed it. */
@@ -762,6 +780,7 @@ const moveList = (g: Game) =>
         h('img', { src: moveIcon(m.id), alt: '' }),
         MOVES[m.id].name,
         abilityMark(g, m.id, 'loadout-ability'),
+        reactionMark(localPlayer(g), m.id, 'loadout-mod'),
         // The mods of the fork branches taken.
         ...modsOf(moveStats(m.id, m.level, localPlayer(g).stats, m.path).mods).map((id) => h('img', { class: 'loadout-mod', src: modIcon(id), alt: '' })),
         loadoutHint(g, m.id),
@@ -778,7 +797,8 @@ const itemList = (g: Game, drop?: (index: number) => void) =>
     'div',
     { class: drop ? 'loadout-list droppable' : 'loadout-list' },
     ...localPlayer(g).items.map((i, index) => {
-      const parts = [h('img', { src: itemIcon(i.id), alt: '' }), ITEMS[i.id].name, levelTag(i.level, ITEMS[i.id].levels.length)] as const
+      const lit = familyOf(i.id) !== null && litItems(localPlayer(g)).some((id) => id === i.id)
+      const parts = [h('img', { src: itemIcon(i.id), alt: '' }), ITEMS[i.id].name, lit && h('span', { class: 'tag tag-react', title: t().reactions.on }, h('img', { src: sparkleIcon(), alt: '' })), levelTag(i.level, ITEMS[i.id].levels.length)] as const
       if (!drop) return h('div', { class: 'loadout-row' }, ...parts)
       return h('button', { class: 'loadout-row drop-row', type: 'button', title: t().itemDrop.dropTitle, onclick: () => drop(index) }, ...parts, h('span', { class: 'drop-mark', 'aria-hidden': 'true' }, '×'))
     }),
@@ -1113,6 +1133,9 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
 /** How long the results ignore confirms after a faint or a victory (`menu`'s `guard`). */
 const RESULTS_GUARD_MS = 900
 
+/** The held item that deals damage of its own (`DamageSource` `item`): the Rocky Helmet. */
+export const itemSource = () => ({ icon: itemIcon('rockyHelmet'), name: ITEMS.rockyHelmet.name })
+
 /** Icon, name and type for a results-screen damage row (and the run's share card). */
 export const damageSource = (g: Game, id: DamageSource) => {
   if (id === 'ability') {
@@ -1120,6 +1143,7 @@ export const damageSource = (g: Game, id: DamageSource) => {
     const type = playerForm(g).types[0] ?? 'normal'
     return ability ? { icon: abilityIcon(ability), name: ABILITIES[ability].name, type } : { icon: sparkleIcon(), name: t().ability.results, type }
   }
+  if (id === 'item') return { ...itemSource(), type: 'rock' as const }
   if (id !== 'special') return { icon: moveIcon(id), name: MOVES[id].name, type: MOVES[id].type }
   const r = resolveSpecial(localPlayer(g).starter, localPlayer(g).stage, null, localPlayer(g).branch)
   return { icon: specialIcon(r.id), name: r.tier.name, type: r.def.type }

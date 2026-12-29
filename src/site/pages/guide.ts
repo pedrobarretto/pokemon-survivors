@@ -45,6 +45,7 @@ import { formatTime } from '../../engine/math'
 import { ALTAR, BOMB, CHEST, chestCoins, DIRECTOR, FOUNTAIN, MEOWTH } from '../../game/mapEventRules'
 import { MAX_ITEMS, MAX_MOVES, OFFER_RARITY } from '../../game/leveling'
 import { COIN_VALUES, runBonus, UPGRADE_IDS, UPGRADES, upgradePrice } from '../../game/meta'
+import { FAMILY_ITEMS, inFamily } from '../../game/itemKitRules'
 import { maxMoveLevel, MOVE_IDS, MOVES, type MoveDef, type MoveId } from '../../game/moves'
 import { SHINY_BUFF, SHINY_ODDS } from '../../game/shiny'
 import { AFFINITY_ODDS, drawRoster, TRAIT_ALIVE, TRAIT_CAP, TRAIT_FROM } from '../../game/roster'
@@ -208,12 +209,23 @@ const levels = (locale: Locale, m: SiteMessages) => {
   const [first, second] = STARTERS.charmander.line
   const baseMove = MOVE_IDS.find((id) => MOVES[id].upgrades.length > 0) ?? 'ember'
   const items = ITEM_IDS.map((id) => [ITEMS[id].name, game.items[id], ITEMS[id].levels.length])
+  const r = game.reactions
+  const secret = secretMoves()
+  const reactions = FAMILY_ITEMS.map((id) => [
+    ITEMS[id].name,
+    r.families[id],
+    r.effects[id],
+    MOVE_IDS.filter((move) => inFamily(id, move) && !secret.has(move)).map((move) => MOVES[move].name).join(', '),
+  ])
   return html`${paragraphs(l.paragraphs(MAX_MOVES, MAX_ITEMS, maxMoveLevel(baseMove)))}
     ${paragraphs(l.choices(OFFER_RARITY.rare * 100, Math.round(1 / OFFER_RARITY.shiny)))}
     <p>${l.evolution(first.evolveAt, second.evolveAt)}</p>
     <p>${l.abilities}</p>
     <h3>${l.itemsTitle}</h3>
-    ${table([l.itemHead, l.effectHead, l.levelsHead], items)}`
+    ${table([l.itemHead, l.effectHead, l.levelsHead], items)}
+    <h3>${r.guide.title}</h3>
+    <p>${r.guide.text}</p>
+    ${table([l.itemHead, r.guide.familyHead, r.guide.reactionHead, r.guide.movesHead], reactions)}`
 }
 
 const moveEvolutions = (locale: Locale, m: SiteMessages) => {

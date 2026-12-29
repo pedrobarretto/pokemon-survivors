@@ -5,6 +5,7 @@ import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -1182,6 +1183,7 @@ export const zh: Messages = {
   moveDeleter: MOVE_DELETER_WORDS.zh,
   duoPair: DUO_PAIR_WORDS.zh,
   comboAlbum: COMBO_ALBUM_WORDS.zh,
+  reactions: REACTION_WORDS.zh,
   dexMilestones: DEX_MILESTONE_WORDS.zh,
   support: SUPPORT_WORDS.zh,
   welcome: WELCOME_WORDS.zh,
@@ -1273,6 +1275,10 @@ export const zh: Messages = {
       damageTaken: '承受傷害',
       comboMoves: '連段招式',
       specialRecharge: '必殺技充能',
+      critChance: '會心一擊機率',
+      finish: '直接擊倒',
+      retaliate: '反擊',
+      toll: '鈴聲回復',
     },
     cardHintKeys: '滑鼠移到招式上查看卡片',
     cardHintTouch: '長按招式查看卡片',
@@ -5897,6 +5903,10 @@ export const zh: Messages = {
     assaultVest: '最大HP+20，防禦+1（每次受到的傷害減少1點，最多減半）。',
     metronome: '每次跳躍或衝刺結束時（以及其他必殺技發動時），會從該處施放你的1個招式。最高等級時為2個，但在連鎖中，第二個只在最後一跳施放。',
     powerHerb: '必殺技每擊倒一個敵人（連鎖途中擊倒的也算），冷卻就縮短0.25秒。',
+    scopeLens: '會心一擊機率+6%：傷害加倍，並無視抗性與護盾。滿級時，切割類招式的會心一擊會再砍中旁邊2個敵人。',
+    rockyHelmet: '受到攻擊時，會傷害並推開周圍所有敵人，等級越高越強。滿級時，拳類招式也會立刻完成冷卻（最多每2秒一次）。',
+    razorFang: '你的攻擊會直接擊倒剩餘HP不超過7%的普通敵人（每級+7%）。滿級時，用啃咬類招式擊倒敵人會讓旁邊最多4個敵人畏縮。',
+    shellBell: '每擊倒25個敵人，鈴聲會回復1%的HP（最多每4秒一次）。滿級時，聲音類招式會跟著產生回音，傷害為一半。',
     charcoal: typeBoost('火'),
     mysticWater: typeBoost('水'),
     miracleSeed: typeBoost('草'),

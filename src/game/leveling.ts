@@ -30,6 +30,7 @@ import { CURSES, type CurseId } from '../data/curses'
 import { legendSignature } from '../data/legends'
 import { blocksNewMoves } from './curses'
 import { inherit, inheritedHeal } from './healInherit'
+import { inFamily } from './itemKitRules'
 import { readyDuos } from './duoRules'
 import { healPlayer } from './combat'
 import { burst, shakeScreen } from './effects'
@@ -112,7 +113,8 @@ export const offerPool = ({ starter, moves, items, stage, branch = null, fresh, 
   const ownedItems = new Map(items.map((i) => [i.id, i.level]))
   const learnset = runLearnset(starter, branch, stage)
   // Type items follow the whole line, so a Charcoal can wait for the fire moves an evolution brings.
-  const learnsetTypes = new Set<PokeType>(runLearnset(starter, branch).map((id) => MOVES[id].type))
+  const line = runLearnset(starter, branch)
+  const learnsetTypes = new Set<PokeType>(line.map((id) => MOVES[id].type))
   const unlocked = fresh && stage !== undefined ? unlockedAt(starter, branch, stage) : []
   // A base move whose evolution is already owned must not come back as a new move.
   const evolvedBases = new Set(moves.flatMap((m) => evolvedFrom(m.id)?.from ?? []))
@@ -139,6 +141,8 @@ export const offerPool = ({ starter, moves, items, stage, branch = null, fresh, 
     const level = ownedItems.get(id)
     const def: ItemDef = ITEMS[id]
     if (level === undefined && def.boosts && !learnsetTypes.has(def.boosts)) return []
+    // A family's item (Scope Lens…) follows the moves the line learns or the build holds; the Arena has none.
+    if (level === undefined && def.family && (kit || ![...line, ...ownedIds].some((move) => inFamily(id, move)))) return []
     if (level === undefined) return items.length < MAX_ITEMS || swaps.includes(id) ? [[{ kind: 'item', id, level: 1 }, 0.8]] : []
     return level < ITEMS[id].levels.length ? [[{ kind: 'item', id, level: level + 1 }, 1]] : []
   })

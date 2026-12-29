@@ -1,3 +1,4 @@
+import type { MoveTag } from '../game/moves'
 import type { StatDelta } from '../game/stats'
 import type { PokeType } from './types'
 
@@ -14,6 +15,12 @@ export type ItemDef = {
   maxed?: readonly StatDelta[]
   /** Type-boosting items only show up for Pokémon that learn moves of this type. */
   boosts?: PokeType
+  /**
+   * The kind of move the item works with (`game/itemKitRules.ts`): at its max
+   * those moves react to it. Offered like a type item, only to a Pokémon that
+   * learns or holds one.
+   */
+  family?: MoveTag
 }
 
 const repeat = (delta: StatDelta, times: number) => Array.from({ length: times }, () => delta)
@@ -42,6 +49,16 @@ export const ITEMS = {
   metronome: { name: 'Metronome', levels: repeat({ comboMoves: 1 }, 2) },
   /** Kills made by the special cut its cooldown (`rechargeSpecial` in `special.ts`). */
   powerHerb: { name: 'Power Herb', levels: repeat({ specialRecharge: 0.25 }, 3) },
+  // The four with an effect of their own, one per family of moves (`game/itemKitRules.ts`).
+  /** Critical hits. Reaction: a slicing move's critical cuts the foes beside it. */
+  scopeLens: { name: 'Scope Lens', levels: repeat({ critChance: 0.06 }, 3), family: 'slice' },
+  /** A blow taken strikes everything around. Reaction: punches recharge on the spot. */
+  rockyHelmet: { name: 'Rocky Helmet', levels: repeat({ retaliate: 1.25 }, 3), family: 'punch' },
+  /** Hits finish weakened foes. Reaction: a bite's KO makes the foes beside it flinch. */
+  razorFang: { name: 'Razor Fang', levels: repeat({ finish: 0.07 }, 3), family: 'bite' },
+  /** Tolls every few KOs, healing. Reaction: sound moves echo as it tolls. */
+  shellBell: { name: 'Shell Bell', levels: repeat({ toll: 0.01 }, 3), family: 'sound' },
+
   charcoal: typeItem('fire', 'Charcoal'),
   mysticWater: typeItem('water', 'Mystic Water'),
   miracleSeed: typeItem('grass', 'Miracle Seed'),

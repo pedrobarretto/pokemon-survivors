@@ -24,6 +24,107 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Itens que mudam seus golpes',
+      en: 'Items that change your moves',
+      es: 'Objetos que cambian tus movimientos',
+      fr: 'Des objets qui changent tes capacités',
+      zh: '改變招式的道具',
+    },
+    highlights: [
+      {
+        pt: 'Quatro itens novos aparecem ao subir de nível, cada um com um efeito próprio: Scope Lens, Rocky Helmet, Razor Fang e Shell Bell.',
+        en: 'Four new items show up as you level up, each with an effect of its own: Scope Lens, Rocky Helmet, Razor Fang and Shell Bell.',
+        es: 'Cuatro objetos nuevos aparecen al subir de nivel, cada uno con un efecto propio: Scope Lens, Rocky Helmet, Razor Fang y Shell Bell.',
+        fr: 'Quatre nouveaux objets apparaissent aux montées de niveau, chacun avec un effet bien à lui : Scope Lens, Rocky Helmet, Razor Fang et Shell Bell.',
+        zh: '升級時會出現四種新道具，各有獨特效果：Scope Lens、Rocky Helmet、Razor Fang 和 Shell Bell。',
+      },
+      {
+        pt: 'No nível máximo, cada um muda um tipo de golpe: cortantes, socos, mordidas ou golpes de som.',
+        en: 'At max level, each one changes a kind of move: slicing moves, punches, bites or sound moves.',
+        es: 'Al nivel máximo, cada uno cambia un tipo de movimiento: cortantes, puñetazos, mordiscos o de sonido.',
+        fr: 'Au niveau max, chacun change un genre de capacités : tranchantes, coups de poing, morsures ou sonores.',
+        zh: '升到滿級後，每種道具會改變一類招式：切割類、拳類、啃咬類或聲音類。',
+      },
+      {
+        pt: 'Isso também vale para os golpes assinatura e os de TM, que não evoluem.',
+        en: 'It works for signature and TM moves too, which never evolve.',
+        es: 'También vale para los movimientos firma y los de MT, que no evolucionan.',
+        fr: 'Cela vaut aussi pour les capacités signature et de CT, qui n’évoluent pas.',
+        zh: '不會進化的招牌招式和 TM 招式也同樣適用。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Quatro itens novos', en: 'Four new items', es: 'Cuatro objetos nuevos', fr: 'Quatre nouveaux objets', zh: '四種新道具' },
+        notes: [
+          {
+            pt: 'Scope Lens: +6% de chance de crítico por nível. Um crítico dá o dobro do dano e ignora resistência e escudo.',
+            en: 'Scope Lens: +6% critical hit chance per level. A critical hit deals double damage and ignores resistance and shields.',
+            es: 'Scope Lens: +6% de prob. de crítico por nivel. Un crítico hace el doble de daño e ignora resistencias y escudos.',
+            fr: 'Scope Lens : +6% de chances de coup critique par niveau. Un coup critique inflige le double de dégâts et ignore résistances et boucliers.',
+            zh: 'Scope Lens：每級會心一擊機率+6%。會心一擊的傷害加倍，並無視抗性與護盾。',
+          },
+          {
+            pt: 'Rocky Helmet: ao levar um golpe, você fere e empurra todos em volta.',
+            en: 'Rocky Helmet: taking a hit hurts and shoves everyone around you.',
+            es: 'Rocky Helmet: al recibir un golpe, hieres y empujas a todos a tu alrededor.',
+            fr: 'Rocky Helmet : prendre un coup blesse et repousse tout le monde autour de toi.',
+            zh: 'Rocky Helmet：受到攻擊時，會傷害並推開周圍所有敵人。',
+          },
+          {
+            pt: 'Razor Fang: seus acertos derrubam de vez inimigos comuns com pouco HP. Não vale para chefes.',
+            en: 'Razor Fang: your hits finish off regular foes that are low on HP. It doesn’t work on bosses.',
+            es: 'Razor Fang: tus golpes rematan a los enemigos comunes con pocos PS. No funciona con los jefes.',
+            fr: 'Razor Fang : tes coups achèvent les ennemis ordinaires qui ont peu de PV. Cela ne marche pas sur les boss.',
+            zh: 'Razor Fang：你的攻擊會直接擊倒HP所剩不多的普通敵人，對頭目無效。',
+          },
+          {
+            pt: 'Shell Bell: a cada 25 inimigos derrotados, o sino toca e cura você.',
+            en: 'Shell Bell: every 25 foes defeated, the bell tolls and heals you.',
+            es: 'Shell Bell: cada 25 enemigos derrotados, la campana suena y te cura.',
+            fr: 'Shell Bell : tous les 25 ennemis vaincus, le grelot sonne et te soigne.',
+            zh: 'Shell Bell：每擊倒25個敵人，鈴聲就會響起並為你回復HP。',
+          },
+          {
+            pt: 'Cada item só aparece se o seu Pokémon aprende ou já tem um golpe do tipo dele. Nenhum aparece na Arena.',
+            en: 'Each item only shows up if your Pokémon learns or already has a move of its kind. None of them show up in the Arena.',
+            es: 'Cada objeto solo aparece si tu Pokémon aprende o ya tiene un movimiento de su tipo. Ninguno aparece en la Arena.',
+            fr: 'Chaque objet n’apparaît que si ton Pokémon apprend ou possède déjà une capacité de son genre. Aucun n’apparaît dans l’Arène.',
+            zh: '只有當你的寶可夢會學到或已經擁有對應種類的招式時，道具才會出現。競技場中都不會出現。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Golpes que reagem a um item', en: 'Moves that react to an item', es: 'Movimientos que reaccionan a un objeto', fr: 'Capacités qui réagissent à un objet', zh: '會呼應道具的招式' },
+        notes: [
+          {
+            pt: 'No nível 3, os críticos dos golpes cortantes acertam mais 2 inimigos (Scope Lens) e levar um golpe recarrega seus socos (Rocky Helmet).',
+            en: 'At level 3, slicing moves’ critical hits cut 2 more foes (Scope Lens) and taking a hit recharges your punches (Rocky Helmet).',
+            es: 'Al nivel 3, los críticos de los movimientos cortantes alcanzan a 2 enemigos más (Scope Lens) y recibir un golpe recarga tus puñetazos (Rocky Helmet).',
+            fr: 'Au niveau 3, les critiques des capacités tranchantes touchent 2 ennemis de plus (Scope Lens) et prendre un coup recharge tes coups de poing (Rocky Helmet).',
+            zh: '升到3級後，切割類招式的會心一擊會再砍中2個敵人（Scope Lens），受到攻擊時拳類招式會立刻完成冷卻（Rocky Helmet）。',
+          },
+          {
+            pt: 'Também no nível 3, derrotar com uma mordida atordoa os inimigos ao lado (Razor Fang) e seus golpes de som ecoam quando o sino toca (Shell Bell).',
+            en: 'Also at level 3, knocking a foe out with a bite stuns the ones nearby (Razor Fang) and your sound moves echo when the bell tolls (Shell Bell).',
+            es: 'También al nivel 3, derrotar con un mordisco aturde a los enemigos cercanos (Razor Fang) y tus movimientos de sonido hacen eco cuando suena la campana (Shell Bell).',
+            fr: 'Toujours au niveau 3, mettre un ennemi K.O. d’une morsure étourdit ceux d’à côté (Razor Fang) et tes capacités sonores font écho quand le grelot sonne (Shell Bell).',
+            zh: '同樣在3級時，用啃咬類招式擊倒敵人會讓旁邊的敵人畏縮（Razor Fang），鈴聲響起時聲音類招式會產生回音（Shell Bell）。',
+          },
+          {
+            pt: 'A carta de cada golpe diz a qual item ele reage, e a pausa mostra quando a reação está ligada. A lista completa está no guia do site.',
+            en: 'Each move’s card says which item it reacts to, and the pause menu shows when the reaction is on. The full list is in the site’s guide.',
+            es: 'La carta de cada movimiento dice a qué objeto reacciona, y la pausa muestra cuándo la reacción está activa. La lista completa está en la guía del sitio.',
+            fr: 'La carte de chaque capacité dit à quel objet elle réagit, et le menu pause montre quand la réaction est active. La liste complète est dans le guide du site.',
+            zh: '每個招式的卡片都會寫明它呼應哪種道具，暫停選單也會顯示效果是否已生效。完整列表請見網站的攻略。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

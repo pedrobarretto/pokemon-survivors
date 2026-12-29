@@ -451,6 +451,25 @@ const SCENARIOS = {
       gainXp(g, 400)
     },
   },
+  /** The items moves react to (`itemKitRules.ts`), all four at their max with a move of each family, in the Nightmare horde of 6:00 that lands its blows. */
+  reactions: {
+    start: { ...START, difficulty: 'nightmare', starter: 'totodile' },
+    seconds: 20,
+    stage: (g) => {
+      g.time = 360
+      g.nextEvent = 99
+      g.player.revives = 3
+      gainXp(g, 1200)
+      g.player.items.push({ id: 'scopeLens', level: 3 }, { id: 'rockyHelmet', level: 3 }, { id: 'razorFang', level: 3 }, { id: 'shellBell', level: 3 })
+      g.player.moves.push(
+        { id: 'leafBlade', level: 5, cooldown: 0.2, path: 0 },
+        { id: 'machPunch', level: 5, cooldown: 0.4, path: 0 },
+        { id: 'crunch', level: 5, cooldown: 0.6, path: 0 },
+        { id: 'hyperVoice', level: 5, cooldown: 0.8, path: 0 },
+      )
+      recomputeStats(g)
+    },
+  },
 } as const satisfies Record<string, Scenario>
 
 type ScenarioId = keyof typeof SCENARIOS
@@ -461,34 +480,35 @@ type ScenarioId = keyof typeof SCENARIOS
  * failing test prints.
  */
 const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
-  60: {
-    levelUps: '2998·54·12·d8d55e07',
+  61: {
+    levelUps: '2998·47·12·d8d795a2',
     mega: '1892·32·2·4007bb5c',
     riftFall: '765·0·1·9fa6c9be',
-    alphaHazards: '1002·6·20·ea33b4b0',
+    alphaHazards: '1002·9·20·205636c6',
     nightBoss: '2093·28·17·ac426a04',
     bag: '1012·5·3·a18f962d',
-    shop: '1521·88·19·880c065c',
-    shopTms2: '1787·48·17·b2353376',
-    evoGate: '1492·45·24·e6a87a80',
-    porygonGate: '2074·62·37·6370f5d5',
-    sketch: '1210·20·4·d4ffa023',
-    legend: '1323·78·14·43c143f6',
-    skyTms: '1792·59·18·9ce759f1',
-    waveLegend: '1998·16·17·c7c9f3dd',
+    shop: '1516·108·20·852c794e',
+    shopTms2: '1787·54·18·626535ee',
+    skyTms: '1792·52·17·d7a8ad97',
+    evoGate: '1487·55·25·ff774c04',
+    porygonGate: '2069·64·37·b7cbd8b2',
+    sketch: '1210·19·5·ff9bf84d',
+    legend: '1323·78·14·3d914204',
+    waveLegend: '1993·18·17·4bcc2699',
     cave: '2188·17·12·c8bd7e7e',
-    hideout: '2633·73·16·cbca0c6f',
+    hideout: '2633·67·15·0de33b90',
     grotto: '2782·22·19·227835b1',
-    underground: '3084·28·30·12e02551',
-    magicGuard: '1188·41·19·62748ffd',
+    underground: '2807·22·23·708c2f57',
+    magicGuard: '1095·20·19·5c241075',
     endlessCeiling: '837·0·26·6bc0a593',
     endlessSwarm: '880·9·26·7a7f6eee',
     swordDuel: '1210·35·3·5074b295',
-    stoneAxe: '1487·42·16·891469cc',
+    stoneAxe: '1487·41·15·e3bb6af6',
     healInherit: '1787·71·16·186a1fc8',
     venomSplit: '1210·41·15·02f3f60b',
-    slowpokeGalar: '1187·31·35·e1c9d0dd',
+    slowpokeGalar: '1182·38·35·94b943f0',
     maxedBuild: '1788·94·12·bfa8e0b5',
+    reactions: '1488·78·18·a56b0dae',
   },
 }
 
@@ -598,8 +618,8 @@ describe(`the simulation under RULES_VERSION ${RULES_VERSION}`, () => {
     expect(bag.live.events.some((e) => e.kind === 'maxRevive')).toBe(true)
     expect(shopTms2.live.weather.held).not.toBeNull()
     expect(shopTms2.live.player.moves.find((m) => m.id === 'swordsDance')?.stacks).toBeGreaterThan(1)
-    // The snow called first, the sand over it: the run's own sky (the sun) still waits for both.
-    expect([endings.skyTms.live.weather.id, endings.skyTms.live.weather.held?.id]).toEqual(['sand', 'sun'])
+    // The sand called first, the snow over it: the run's own sky (the sun) still waits for both.
+    expect([endings.skyTms.live.weather.id, endings.skyTms.live.weather.held?.id]).toEqual(['snow', 'sun'])
     expect([evoGate.live.player.stage, evoGate.live.player.evoFound.length, evoGate.live.player.evoHeld]).toEqual([1, 1, false])
     expect([porygonGate.live.player.stage, porygonGate.live.player.evoFound.slice().sort(), porygonGate.live.player.evoHeld]).toEqual([2, ['dubiousDisc', 'upgrade'], false])
     expect(sketch.live.player.moves.find((m) => m.id === 'sketch')?.sketch).toBeDefined()
@@ -617,6 +637,10 @@ describe(`the simulation under RULES_VERSION ${RULES_VERSION}`, () => {
     const { maxedBuild } = endings
     expect([maxedBuild.live.player.moves.length, maxedBuild.live.player.maxedBuild]).toEqual([6, true])
     expect(maxedBuild.live.player.level).toBeGreaterThan(5)
+    const { reactions } = endings
+    expect(reactions.live.player.itemKit?.lit).toHaveLength(4)
+    expect(reactions.live.player.damageByMove.item).toBeGreaterThan(0)
+    expect(reactions.live.events.map((e) => e.kind)).toEqual(expect.arrayContaining(['reaction', 'bellToll']))
     for (const e of Object.values(endings)) expect(e.sameEnd).toBe(true)
   })
 

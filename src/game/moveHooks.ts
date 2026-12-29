@@ -29,7 +29,7 @@ export const moveEvent = (g: Game, move: MoveId | null, event: StackEvent) => {
 
 /** A hit by `attack` landed on `e`: the move's `onHit` reacts (Rollout's ramp, Ice Ball's growth). */
 export const moveHit = (g: Game, attack: Attack, e: Enemy, unhurt = false) => {
-  if (attack.move === 'special' || attack.move === 'ability') return
+  if (attack.move === 'special' || attack.move === 'ability' || attack.move === 'item') return
   const def: MoveDef = MOVES[attack.move]
   def.onHit?.(g, attack, e, unhurt)
 }

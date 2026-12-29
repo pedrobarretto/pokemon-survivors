@@ -90,6 +90,7 @@ import type { CoopState } from './coop'
 import type { Training } from './training'
 import type { Harm, HarmBy } from './harm'
 import type { SeasonKit } from './seasonOneKitRules'
+import type { FamilyItemId, ItemKit } from './itemKitRules'
 import type { GaKitA, GaKitAVisual } from './gaKitARules'
 import type { GaKitMA, GaKitMAVisual } from './gaKitMARules'
 import type { MegaKitB } from './megaKitBRules'
@@ -274,6 +275,8 @@ export type Player = {
   hits: Harm[]
   /** Versus (`versus.ts`): their team, Energy, respawn and match stats. Absent outside Versus. */
   versus?: VersusSeat
+  /** What the held items with an effect of their own remember (`itemKitRules.ts`). Absent until one needs it. */
+  itemKit?: ItemKit
   /** Temporada 1's mechanic families (`seasonOneKitRules.ts`): their running state. Absent for everyone else. */
   kit?: SeasonKit
   /** The Grande Atualização's second batch of families (`gaKitBRules.ts`): their running state. Absent for everyone else. */
@@ -446,6 +449,8 @@ export type Visual =
   | 'teraWave'
   /** Lingering ground of a Trail mod, the blast of a Burst mod and the sparks of an Arc mod (`mods.ts`), drawn by `render/modFx.ts`. */
   | 'modTrail' | 'modBurst' | 'modArc'
+  /** The Scope Lens's reaction: a critical slice cutting a foe beside (`itemKitSystem.ts`, drawn by `render/itemKitFx.ts`). */
+  | 'lensCut'
   /** A delayed strike's warning on the ground (`moveKit.ts`), drawn by `render/kitFx.ts`. */
   | 'telegraph'
   | EvolvedVisual
@@ -510,8 +515,8 @@ export type Visual =
   | 'hookHit' | 'hookPowder' | 'hookBuzz' | 'hookGem' | 'hookShell' | 'hookJab' | 'hookLeap' | 'hookKnee' | 'hookSpin' | 'hookCounter' | 'hookBolt' | 'hookImpulse' | 'hookBurst' | 'hookPulse' | 'hookZap'
   | 'gallopQuake' | 'gallopPillar' | 'lowKick' | 'axeKick' | 'axeRing' | 'hornDrill' | 'hornBlow' | 'hyperLance' | 'morningSun' | 'revivalFlare' | 'bounceLand' | 'skyDive'
 
-/** What dealt the damage, for the results screen: a move, the special or the ability (Rough Skin, Magic Bounce). */
-export type DamageSource = MoveId | 'special' | 'ability'
+/** What dealt the damage, for the results screen: a move, the special, the ability (Rough Skin, Magic Bounce) or a held item (the Rocky Helmet). */
+export type DamageSource = MoveId | 'special' | 'ability' | 'item'
 
 /** A drain source's heal budget: HP `left` at game time `at` (`drainRefill`). */
 export type DrainBudget = { left: number; at: number }
@@ -886,6 +891,10 @@ export type GameEvent =
   | { kind: 'consumable'; item: ConsumableId; maxed?: true }
   /** The build got maxed with these held items' maxed bonus (`ItemDef.maxed`, the Lucky Egg's damage) now on. */
   | { kind: 'maxedBuild'; items: ItemId[] }
+  /** A held item reached its max with a move of its family held (or the move came after): they react now (`itemKitRules.ts`). */
+  | { kind: 'reaction'; item: FamilyItemId }
+  /** The Shell Bell tolled (`itemKitSystem.ts`). */
+  | { kind: 'bellToll' }
   | { kind: 'propBreak' }
   /** A haunted run's candy (a treat, not an Exp. Candy) picked up (`game/halloween.ts`). */
   | { kind: 'treat' }

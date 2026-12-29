@@ -14,6 +14,7 @@ import { typeBadge } from './screens'
 import { uiViewport, uiZoom } from './uiScale'
 import { localPlayer } from '../game/players'
 import { shownInherited } from '../game/healInherit'
+import { itemMaxed, reactsTo } from '../game/itemKitRules'
 
 /** How long a finger rests on a move before its card opens. */
 const HOLD_MS = 280
@@ -122,6 +123,24 @@ const boostLine = (g: Game, owner: Player, id: MoveId) => {
   return ability && h('div', { class: 'card-boost' }, h('img', { src: abilityIcon(ability), alt: '' }), t().moveCard.boosted(ABILITIES[ability].name))
 }
 
+/**
+ * "Reacts to [Scope Lens] MAX" and what the item then does to the move
+ * (`game/itemKitRules.ts`), lit while it's on. Not in the Arena, which has none of these items.
+ */
+const reactionLine = (owner: Player, id: MoveId) => {
+  const item = reactsTo(id)
+  if (!item || owner.versus) return null
+  const m = t()
+  const on = itemMaxed(owner, item)
+  return h(
+    'div',
+    { class: on ? 'card-react on' : 'card-react' },
+    h('span', { class: 'card-evo-label' }, m.reactions.reacts, on && h('b', {}, m.reactions.on)),
+    h('span', { class: on ? 'card-req met' : 'card-req' }, h('img', { src: itemIcon(item), alt: '' }), ITEMS[item].name, h('small', {}, m.max)),
+    h('p', {}, m.reactions.effects[item]),
+  )
+}
+
 /** "+ heals 20% of damage": the heal an evolved or duo move inherited, when it beats the move's own. */
 const healLine = (id: MoveId, level: number, path: number, share: number) => {
   const shown = shownInherited(id, level, path, share)
@@ -169,6 +188,7 @@ export const moveCard = (g: Game, id: MoveId, { level, from, path, describe = fa
     from === undefined && pathLine(id, level, path ?? 0),
     healLine(id, level, path ?? 0, inherited),
     boostLine(g, owner, id),
+    reactionLine(owner, id),
     evolutionLine(owner, id, level),
   )
 }

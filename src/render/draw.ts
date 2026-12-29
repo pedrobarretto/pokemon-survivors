@@ -39,6 +39,7 @@ import { crystalType, drawCrystalPokemon, drawDenAir, drawDenArrow, drawStarstor
 import { TERA, TERA_TYPES } from '../data/tera'
 import type { RaidArena } from '../game/teraRaid'
 import { drawModAttack, drawModGround, flightAngle } from './modFx'
+import { drawItemKitAttack } from './itemKitFx'
 import { drawMoveFxAttack, drawMoveFxGround } from './moveFx'
 import { drawConsumable, drawFlash, drawProps, drawSleep } from './props'
 import { drawSpecialAttack, drawSpecialAura, drawSpecialGround } from './specialFx'
@@ -333,6 +334,7 @@ const drawAttack = (ctx: Ctx, a: Attack, t: number, g: Game) => {
       drawSignatureAttack(ctx, a, t)
       drawTypeEvolvedAttack(ctx, a, t)
       drawModAttack(ctx, a, t)
+      drawItemKitAttack(ctx, a)
       drawMegaAttack(ctx, a)
       drawTeraAttack(ctx, a, TERA_TYPES[a.memo] ?? null)
       return drawSpecialAttack(ctx, a, t)

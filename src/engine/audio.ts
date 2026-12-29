@@ -220,6 +220,11 @@ const SFX = {
     tone(2164, 2164, 0.5, 'sine', 0.06)
     tone(4234, 4234, 0.22, 'sine', 0.03)
   },
+  /** The Shell Bell tolling in a run (WAV-53): two soft shell chimes, quiet since it rings every few seconds. */
+  shellBell: () => {
+    tone(1319, 1319, 0.28, 'sine', 0.07)
+    tone(1976, 1976, 0.36, 'sine', 0.05, 0.07)
+  },
   denied: () => tone(160, 120, 0.16, 'square', 0.12),
   select: () => tone(660, 990, 0.08, 'square', 0.12),
   move: () => tone(440, 440, 0.04, 'square', 0.06),

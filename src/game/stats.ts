@@ -45,6 +45,14 @@ export type PlayerStats = {
   comboMoves: number
   /** seconds cut from the special's cooldown per kill it makes (Power Herb) */
   specialRecharge: number
+  /** chance of a hit landing critical (Scope Lens) */
+  critChance: number
+  /** share of a regular foe's HP under which a hit makes it faint (Razor Fang) */
+  finish: number
+  /** damage a blow taken deals back all round, in contact powers (Rocky Helmet) */
+  retaliate: number
+  /** share of max HP the Shell Bell heals as it tolls */
+  toll: number
 }
 
 export type StatDelta = Partial<PlayerStats>
@@ -70,6 +78,10 @@ export const BASE_STATS: PlayerStats = {
   damageTaken: 1,
   comboMoves: 0,
   specialRecharge: 0,
+  critChance: 0,
+  finish: 0,
+  retaliate: 0,
+  toll: 0,
 }
 
 export const applyDeltas = (base: PlayerStats, deltas: readonly StatDelta[]): PlayerStats =>

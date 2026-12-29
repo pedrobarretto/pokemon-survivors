@@ -108,6 +108,7 @@ Item icons (held items, Poké Mart upgrades, consumables, the Kecleon shop's Bag
 Bottle Caps and TMs) are the official item sprites from [PokéAPI/sprites](https://github.com/PokeAPI/sprites).
 Loaded Dice, Fairy Feather, Black Augurite, Auspicious Armor and Malicious Armor only exist there as HD art,
 so they were converted to pixel art with [PixelLab](https://www.pixellab.ai).
+The Scope Lens, the Rocky Helmet and the Razor Fang were drawn for this game (\`scripts/item-icons.mjs\`).
 Natal 2026's sweets, winter items, ornaments and mail (\`src/data/natalIcons.ts\`) are official item sprites from
 [PokéAPI/sprites](https://github.com/PokeAPI/sprites) too, the newer games' 64 px ones brought back to their own
 pixels without the white rim; its presents were drawn for this game.
