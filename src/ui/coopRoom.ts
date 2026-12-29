@@ -10,7 +10,7 @@ import { DIFFICULTY_IDS, type Difficulty } from '../game/difficulty'
 import { dailyCoopChallenge } from '../game/coopBoard'
 import { brasiliaDay, type DayKey } from '../game/day'
 import { christmasRunToday } from './save'
-import { formatDay, t } from '../i18n'
+import { formatDay, inLanguage, t } from '../i18n'
 import { parseRoomCode, ROOM_CODE_LENGTH, MAX_PLAYERS, type Member } from '../net/protocol'
 import { arenaIcon, coopIcon, crownIcon, moveIcon, pokeballIcon } from '../render/art'
 import { slotColor } from '../render/team'
@@ -18,6 +18,9 @@ import { portraitUrl } from '../render/sprites'
 import { h, later } from './dom'
 import { confirmDialog, difficultyTag, hint, type Screen } from './screens'
 import { toast } from './toasts'
+import { partnerState, PARTNER_WAIT, type QueueRoom } from '../coop/queue'
+import { COOP_QUEUE_WORDS } from '../i18n/coopQueue'
+import './coopQueue.css'
 import { roleChip, teamColor } from './arenaBits'
 import { isVersusPick, VERSUS_FORMATS, VERSUS_ROSTER, type Team } from '../data/versus'
 import type { MapId } from '../data/versusMaps'
@@ -40,7 +43,7 @@ import { ARENA_FORMAT_IDS, ARENA_FORMATS } from '../data/arenaFormats'
  * handlers, so a redraw never swallows one. The highlight follows the
  * button's `data-nav` key across redraws.
  */
-const keyNav = (input: Input, el: HTMLElement, back: () => void) => {
+export const keyNav = (input: Input, el: HTMLElement, back: () => void) => {
   let current: string | null = null
   /** Where `focus` asked the highlight to be: it goes there once that button is enabled, until the player moves it. */
   let wanted: string | null = null
@@ -70,17 +73,19 @@ const keyNav = (input: Input, el: HTMLElement, back: () => void) => {
 }
 
 /** A button the arrows reach as `key`, its sound and its action after this press is dispatched. */
-const navButton = (key: string, label: string, run: () => void, cls = 'btn') =>
+export const navButton = (key: string, label: string, run: () => void, cls = 'btn') =>
   h('button', { class: cls, type: 'button', 'data-nav': key, onclick: () => (playSfx('select'), later(run)) }, label)
 
 const field = (label: string, control: HTMLElement) => h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), h('span', { class: 'field-box' }, control))
 
 /** A co-op screen's title, with the co-op icon (the Arena's in an Arena room). */
-const coopTitle = (text: string, arena = false) => h('div', { class: 'dialog-title coop-title' }, h('img', { src: arena ? arenaIcon() : coopIcon(), alt: '' }), h('span', {}, text))
+export const coopTitle = (text: string, arena = false) => h('div', { class: 'dialog-title coop-title' }, h('img', { src: arena ? arenaIcon() : coopIcon(), alt: '' }), h('span', {}, text))
 
 /* ---------------- The hub ---------------- */
 
 export type HubActions = {
+  /** Encontrar parceiro, the public queue (`ui/coopQueue.ts`); null where it isn't offered (the Desafio co-op do dia's hub). */
+  find: (() => void) | null
   /** Creates a room and joins it: null when it went through (the shell shows the room), else what went wrong. */
   create: () => Promise<string | null>
   /** Joins room `code` the same way. */
@@ -148,7 +153,8 @@ export const coopHub = (root: HTMLElement, input: Input, actions: HubActions, co
         { class: 'invite-body coop-body' },
         h('p', { class: 'invite-tip' }, m.intro),
         challenge && h('p', { class: 'coop-challenge-badge' }, h('img', { src: coopIcon(), alt: '' }), h('small', {}, m.challenge)),
-        navButton('create', m.create, () => void attempt(m.creating, actions.create), 'btn confirm coop-create'),
+        actions.find && h('div', { class: 'coopq-find' }, navButton('find', inLanguage(COOP_QUEUE_WORDS).find, actions.find, 'btn confirm'), h('p', { class: 'invite-tip' }, inLanguage(COOP_QUEUE_WORDS).findNote)),
+        navButton('create', m.create, () => void attempt(m.creating, actions.create), `btn coop-create${actions.find ? '' : ' confirm'}`),
         h('p', { class: 'coop-or' }, m.or),
         h('div', { class: 'coop-join' }, field(m.code, codeInput), navButton('join', m.join, join)),
         status,
@@ -160,7 +166,7 @@ export const coopHub = (root: HTMLElement, input: Input, actions: HubActions, co
   )
   const nav = keyNav(input, el, () => (playSfx('select'), later(actions.back)))
   root.append(el)
-  nav.focus(code ? 'join' : 'create')
+  nav.focus(code ? 'join' : actions.find ? 'find' : 'create')
   return { el, dim: 0.5, dispose: () => (nav.off(), el.remove()) }
 }
 
@@ -179,6 +185,12 @@ export type RoomActions = {
   rejoin: (() => void) | null
   /** Whether this player has a legend captured (a legend room needs one to get ready or start). */
   hasLegend: () => boolean
+  /** A room the public queue made (`coop/queue.ts`): the partner as this device follows them; null in any other room. */
+  queued: () => QueueRoom | null
+  /** This player removed someone. */
+  kicked: () => void
+  /** Leaves this room and looks for another partner. */
+  findOther: () => void
 }
 
 /** Phones and tablets share through the system sheet; computers copy. */
@@ -240,6 +252,8 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
   let sub: Screen | null = null
   /** A refusal to say for a few seconds (the start denied), over the waiting line. */
   let notice: { text: string; until: number } | null = null
+  /** The next look at a partner still on the way (`partnerState`). */
+  let partnerDue: ReturnType<typeof setTimeout> | undefined
 
   const ask = (text: string, yes: string, then: () => void) => {
     nav.off()
@@ -297,7 +311,7 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
     const blocked = legendRoom && !actions.hasLegend()
     const teamOf = (member: Member): Team | null => (arena ? (member.loadout ? (parseLoadout(member.loadout).team ?? 0) : 0) : null)
 
-    const kickOf = (member: Member) => (host && lobby && member.seat !== st.seat ? () => ask(m.kickConfirm(member.name), m.kick, () => client.kick(member.seat)) : null)
+    const kickOf = (member: Member) => (host && lobby && member.seat !== st.seat ? () => ask(m.kickConfirm(member.name), m.kick, () => (actions.kicked(), client.kick(member.seat))) : null)
     const seats = Array.from({ length: MAX_PLAYERS }, (_, i) => {
       const member = room.members[i]
       if (member) return seatCard(member, i, member.seat === st.seat, kickOf(member), teamOf(member), legendRoom)
@@ -504,6 +518,21 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
         : h('span', { class: 'coop-difficulty-read' }, difficultyTag(settings.difficulty), h('small', {}, m.hostPicks))
 
     const connecting = st.status.kind === 'connecting'
+    /** What became of the public queue's partner, between runs: nobody is left waiting for someone who isn't coming. */
+    const met = lobby && !connecting && st.moving === null ? actions.queued() : null
+    const partner = met && partnerState(met, room, st.seat, performance.now())
+    const words = inLanguage(COOP_QUEUE_WORDS).room
+    clearTimeout(partnerDue)
+    if (met && (partner === 'coming' || partner === 'back')) partnerDue = setTimeout(render, met.aloneSince + PARTNER_WAIT[partner === 'coming' ? 'join' : 'back'] - performance.now() + 50)
+    const strip =
+      met &&
+      partner &&
+      h(
+        'div',
+        { class: `coopq-strip${partner === 'missing' || partner === 'left' ? ' gone' : ''}`, role: 'status' },
+        h('span', {}, words[partner], partner === 'here' && met.far && h('small', {}, inLanguage(COOP_QUEUE_WORDS).far)),
+        partner === 'missing' || partner === 'left' ? navButton('other', words.next, actions.findOther, 'btn small confirm') : null,
+      )
     // The room moving to the relay best for the group (the host's Start): a moment, then the run.
     const moving = st.moving !== null
     const waiting = moving
@@ -514,7 +543,9 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
           ? m.playing
           : host
             ? room.members.length === 1
-              ? m.alone
+              ? partner === 'coming'
+                ? words.waitPartner
+                : m.alone
               : ready.all
                 ? m.allReady
                 : m.waitAll(ready.ready, ready.total)
@@ -526,7 +557,7 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
     const main = !lobby
       ? actions.rejoin && navButton('rejoin', m.rejoin, actions.rejoin, 'btn confirm')
       : host
-        ? h('button', { class: 'btn confirm', type: 'button', 'data-nav': 'start', disabled: !ready.all || connecting || moving || blocked, onclick: () => (playSfx('select'), startNow(challenge, settings.difficulty)) }, m.start)
+        ? h('button', { class: 'btn confirm', type: 'button', 'data-nav': 'start', disabled: !ready.all || connecting || moving || blocked || partner === 'coming', onclick: () => (playSfx('select'), startNow(challenge, settings.difficulty)) }, m.start)
         : h(
             'button',
             { class: me?.ready ? 'btn' : 'btn confirm', type: 'button', 'data-nav': 'ready', disabled: blocked && !me?.ready, onclick: () => (playSfx('select'), later(() => client.setReady(!me?.ready))) },
@@ -541,6 +572,7 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
         h(
           'div',
           { class: 'invite-body coop-body' },
+          strip,
           h(
             'div',
             { class: 'coop-code' },
@@ -588,5 +620,5 @@ export const coopRoom = (root: HTMLElement, input: Input, client: CoopClient, ac
   render()
   // The highlight starts on what the player came to do: start (the host) or get ready.
   nav.focus(client.state().room?.members.some((x) => x.seat === client.state().seat && x.host) ? 'start' : 'ready')
-  return { el, dim: 0.5, dispose: () => (off(), nav.off(), sub?.dispose(), el.remove()) }
+  return { el, dim: 0.5, dispose: () => (off(), clearTimeout(partnerDue), nav.off(), sub?.dispose(), el.remove()) }
 }

@@ -1,3 +1,4 @@
+import type { CoopMatchmaker } from './coopQueueObject'
 import type { Matchmaker } from './matchmakerObject'
 import type { ShardObject } from './shardObject'
 import type { Vault } from './vault'
@@ -25,14 +26,18 @@ export type Env = {
   ADMIN_TOKEN?: string
   /** The Arena's matchmaker (`/arena/queue`), one object. */
   MATCHMAKER: DurableObjectNamespace<Matchmaker>
+  /** The co-op's public queue (`/coop/queue`), one object. */
+  COOP_MATCHMAKER: DurableObjectNamespace<CoopMatchmaker>
   /** The API the Arena's match reports, the co-op runs' and MMR lookups go to (`https://api.pokemonsurvivors.com`). Unset: nothing is posted. */
   ARENA_API_URL?: string
   /** The secret those posts are signed with (`wrangler secret put ARENA_REPORT_SECRET`), the API's own. Unset: nothing is posted. */
   ARENA_REPORT_SECRET?: string
   /** `off` closes the queue (`refused: closed`). */
   ARENA_QUEUE?: string
+  /** `off` closes the co-op's public queue (`refused: closed`); rooms by link and code go on. */
+  COOP_QUEUE?: string
   /**
-   * The site's `/sim-build.json` (`https://www.pokemonsurvivors.com/sim-build.json`): the queue refuses
+   * The site's `/sim-build.json` (`https://www.pokemonsurvivors.com/sim-build.json`): the queues refuse
    * any other build (`refused: build`). Unset (the dev relay, shared by Vercel previews): every build.
    */
   SIM_BUILD_URL?: string

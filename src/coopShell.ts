@@ -10,6 +10,7 @@ import { skinsOf } from './arena/gemShop'
 import { coopGuestId, createCoopClient, webSocket, type CoopClient, type CoopDeps } from './coop/client'
 import { measureRelay, type VpsUrls } from './coop/relays'
 import type { QueueDeps } from './arena/queue'
+import type { CoopQueueDeps } from './coop/queue'
 import type { PingKind, QuickChat } from './game/versusSocial'
 import { createLocalRelay, LOCAL_RELAY_URL, type LocalRelay } from './coop/localRelay'
 import { buildAdvice } from './coop/lobby'
@@ -165,6 +166,12 @@ export const arenaQueueDeps = (): QueueDeps | null => {
       return Object.fromEntries(probes.flatMap(([home, p]) => (p ? [[home, Math.round(p.rtt)]] : [])))
     },
   }
+}
+
+/** What the co-op's public queue (`coop/queue.ts`) needs, off the same relay as co-op; null without one. */
+export const coopQueueDeps = (): CoopQueueDeps | null => {
+  const deps = arenaQueueDeps()
+  return deps && { relay: deps.relay, build: deps.build, auth: deps.auth, socket: deps.socket }
 }
 
 /** This tab's co-op client (made on first use), or null without a relay. */

@@ -24,6 +24,87 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Encontre um parceiro para o co-op',
+      en: 'Find a co-op partner',
+      es: 'Encuentra compañero para el co-op',
+      fr: 'Trouve un partenaire de coop',
+      zh: '尋找合作夥伴',
+    },
+    highlights: [
+      {
+        pt: 'O co-op agora tem uma fila pública: toque em Encontrar parceiro e jogue com outra pessoa que também está procurando.',
+        en: 'Co-op now has a public queue: press Find a partner and play with someone else who is looking too.',
+        es: 'El co-op ahora tiene una cola pública: toca Buscar compañero y juega con otra persona que también está buscando.',
+        fr: 'La coop a maintenant une file publique : touche Trouver un partenaire et joue avec quelqu’un qui cherche aussi.',
+        zh: '合作模式現在有公開佇列：點「尋找夥伴」，就能和另一位也在尋找的玩家一起玩。',
+      },
+      {
+        pt: 'Você escolhe o modo (Normal ou Lendário) e a dificuldade, ou aceita qualquer uma para combinar com mais gente.',
+        en: 'You pick the mode (Normal or Legend) and the difficulty, or take any to match with more people.',
+        es: 'Eliges el modo (Normal o Legendario) y la dificultad, o aceptas cualquiera para combinar con más gente.',
+        fr: 'Tu choisis le mode (Normal ou Légendaire) et la difficulté, ou tu les acceptes toutes pour trouver plus de monde.',
+        zh: '你可以選擇模式（一般或傳說）和難度，也可以不限難度，讓更多人能和你配對。',
+      },
+      {
+        pt: 'Se demorar, dá para continuar esperando, convidar por link ou jogar solo. Cancele quando quiser.',
+        en: 'If it takes a while, you can keep waiting, invite by link or play solo. Cancel whenever you like.',
+        es: 'Si tarda, puedes seguir esperando, invitar con un enlace o jugar en solitario. Cancela cuando quieras.',
+        fr: 'Si c’est long, tu peux continuer d’attendre, inviter par lien ou jouer en solo. Annule quand tu veux.',
+        zh: '如果等太久，你可以繼續等、用連結邀請朋友，或改玩單人模式，也隨時可以取消。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Encontrar parceiro',
+          en: 'Find a partner',
+          es: 'Buscar compañero',
+          fr: 'Trouver un partenaire',
+          zh: '尋找夥伴',
+        },
+        notes: [
+          {
+            pt: 'No Co-op do lobby, Encontrar parceiro procura outra pessoa no mesmo modo e numa dificuldade que vocês dois aceitam. Vocês caem na mesma sala e jogam o co-op de sempre.',
+            en: 'In the lobby’s Co-op, Find a partner looks for someone on the same mode and a difficulty you both accept. You land in the same room and play co-op as usual.',
+            es: 'En el Co-op del lobby, Buscar compañero busca a otra persona en el mismo modo y en una dificultad que los dos acepten. Caen en la misma sala y juegan el co-op de siempre.',
+            fr: 'Dans la Coop du lobby, Trouver un partenaire cherche quelqu’un dans le même mode et à une difficulté que vous acceptez tous les deux. Vous arrivez dans le même salon et jouez en coop comme d’habitude.',
+            zh: '在大廳的合作模式中，「尋找夥伴」會尋找模式相同、且雙方都接受同一難度的玩家。你們會進入同一個房間，照平常的方式玩合作模式。',
+          },
+          {
+            pt: 'A tela mostra há quanto tempo você está procurando. A fila é nova e pode ter pouca gente em alguns horários.',
+            en: 'The screen shows how long you have been searching. The queue is new, and there may be few people at some hours.',
+            es: 'La pantalla muestra cuánto tiempo llevas buscando. La cola es nueva y puede haber poca gente a algunas horas.',
+            fr: 'L’écran montre depuis combien de temps tu cherches. La file est nouvelle, et il peut y avoir peu de monde à certaines heures.',
+            zh: '畫面會顯示你已經找了多久。佇列剛推出，某些時段的人可能不多。',
+          },
+          {
+            pt: 'A fila procura primeiro alguém perto de você, para a partida ter menos atraso. Se o parceiro estiver longe, a sala avisa.',
+            en: 'The queue looks for someone near you first, so the run lags less. If your partner is far away, the room tells you.',
+            es: 'La cola busca primero a alguien cerca de ti, para que la partida tenga menos retraso. Si tu compañero está lejos, la sala te avisa.',
+            fr: 'La file cherche d’abord quelqu’un près de toi, pour que la partie ait moins de retard. Si ton partenaire est loin, le salon te le dit.',
+            zh: '佇列會先尋找離你較近的人，減少遊戲延遲。如果夥伴距離很遠，房間會提醒你。',
+          },
+          {
+            pt: 'Se o parceiro sair ou não entrar, um botão na sala procura outro.',
+            en: 'If your partner leaves or never joins, a button in the room finds another one.',
+            es: 'Si tu compañero sale o no entra, un botón en la sala busca otro.',
+            fr: 'Si ton partenaire part ou n’arrive pas, un bouton dans le salon en cherche un autre.',
+            zh: '如果夥伴離開或沒有進入房間，房間裡的按鈕可以幫你尋找另一位。',
+          },
+          {
+            pt: 'Link, código e convite de amigo continuam como antes. A fila também pede uma conta, e o parceiro só vê o seu @ depois que vocês são pareados.',
+            en: 'Links, codes and friend invites work as before. The queue also needs an account, and your partner only sees your @ once you are matched.',
+            es: 'El enlace, el código y la invitación de amigos siguen como antes. La cola también pide una cuenta, y tu compañero solo ve tu @ cuando ya están emparejados.',
+            fr: 'Le lien, le code et l’invitation d’amis marchent comme avant. La file demande aussi un compte, et ton partenaire ne voit ton @ qu’une fois que vous êtes associés.',
+            zh: '連結、代碼和好友邀請的方式不變。使用佇列也需要帳號，配對成功後夥伴才會看到你的 @。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',
