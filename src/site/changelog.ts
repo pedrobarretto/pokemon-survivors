@@ -24,6 +24,98 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Chefes que mudam a cada luta',
+      en: 'Bosses that change every fight',
+      es: 'Jefes que cambian en cada pelea',
+      fr: 'Des boss différents à chaque combat',
+      zh: '每場都不同的頭目',
+    },
+    highlights: [
+      {
+        pt: 'Os chefes do mapa mudam de uma luta para outra: a ordem, o ritmo e, em quase todos, os próprios ataques são sorteados a cada partida.',
+        en: 'The bosses on the map change from one fight to the next: the order, the rhythm and, for almost all of them, the attacks themselves are drawn each run.',
+        es: 'Los jefes del mapa cambian de una pelea a otra: el orden, el ritmo y, en casi todos, los propios ataques se sortean en cada partida.',
+        fr: 'Les boss de la carte changent d’un combat à l’autre : l’ordre, le rythme et, pour presque tous, les attaques elles-mêmes sont tirés au sort à chaque partie.',
+        zh: '地圖上的頭目每場戰鬥都不一樣：攻擊的順序與節奏每局重新抽選，幾乎所有頭目連招式也會改變。',
+      },
+      {
+        pt: 'Um “!” vermelho aparece sobre o chefe quando ele começa um ataque. Dois “!” avisam que outro vem logo atrás.',
+        en: 'A red “!” shows over the boss as it starts an attack. Two “!” mean another one comes right behind.',
+        es: 'Un “!” rojo aparece sobre el jefe cuando empieza un ataque. Dos “!” avisan que otro viene justo detrás.',
+        fr: 'Un « ! » rouge apparaît au-dessus du boss quand il lance une attaque. Deux « ! » annoncent qu’une autre suit de près.',
+        zh: '頭目開始攻擊時，頭上會出現紅色「!」。出現兩個「!」代表緊接著還有一招。',
+      },
+      {
+        pt: 'Os círculos dos golpes dos chefes agora piscam por cima da horda, e os anéis de projéteis mostram para onde vão antes de sair.',
+        en: 'The circles of boss attacks now blink on top of the horde, and rings of projectiles show where they will go before they fly.',
+        es: 'Los círculos de los golpes de los jefes ahora parpadean por encima de la horda, y los anillos de proyectiles muestran hacia dónde van antes de salir.',
+        fr: 'Les cercles des attaques de boss clignotent maintenant par-dessus la horde, et les anneaux de projectiles montrent leur trajectoire avant de partir.',
+        zh: '頭目攻擊的圓圈現在會在獸群上方閃爍，環狀彈幕也會在射出前先顯示飛行方向。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Cada luta com um chefe é outra',
+          en: 'Every boss fight is a new one',
+          es: 'Cada pelea con un jefe es distinta',
+          fr: 'Chaque combat de boss est différent',
+          zh: '每場頭目戰都不同',
+        },
+        notes: [
+          {
+            pt: 'Vale para o Onix, o Snorlax, os chefes da Nevasca e os lendários e míticos do mapa, Mewtwo incluído. Parte dos ataques de cada um pode dar lugar a outro com o mesmo dano, e a ordem muda.',
+            en: 'This goes for Onix, Snorlax, the Blizzard bosses and the legendaries and mythicals on the map, Mewtwo included. Some of each one\'s attacks can give way to another with the same damage, and the order changes.',
+            es: 'Vale para Onix, Snorlax, los jefes de la Ventisca y los legendarios y míticos del mapa, Mewtwo incluido. Parte de los ataques de cada uno puede dar lugar a otro con el mismo daño, y el orden cambia.',
+            fr: 'Cela vaut pour Onix, Snorlax, les boss du Blizzard et les légendaires et fabuleux de la carte, Mewtwo compris. Certaines de leurs attaques peuvent céder la place à une autre qui inflige les mêmes dégâts, et l’ordre change.',
+            zh: '適用於 Onix、Snorlax、暴風雪頭目，以及地圖上的傳說與幻之寶可夢，包括 Mewtwo。牠們的部分攻擊可能換成傷害相同的另一招，順序也會改變。',
+          },
+          {
+            pt: 'O ritmo também é sorteado: firme, em pares com um descanso maior depois, ou acelerando até uma pausa longa. Ele muda quando o chefe enfurece ou troca de fase.',
+            en: 'The rhythm is drawn too: steady, in pairs with a longer rest after, or faster and faster up to a long pause. It changes when the boss enrages or moves to another phase.',
+            es: 'El ritmo también se sortea: firme, en pares con un descanso mayor después, o acelerando hasta una pausa larga. Cambia cuando el jefe se enfurece o pasa de fase.',
+            fr: 'Le rythme est tiré au sort lui aussi : régulier, par paires avec un repos plus long ensuite, ou de plus en plus rapide jusqu’à une longue pause. Il change quand le boss enrage ou passe à une autre phase.',
+            zh: '節奏也會抽選：穩定的節拍、兩連擊後休息較久，或越來越快再長停一次。頭目暴怒或進入下一階段時，節奏會改變。',
+          },
+          {
+            pt: 'No Desafio do dia e no co-op, todos enfrentam o mesmo sorteio. Os chefes das fendas, os das Tera Raids e o Arceus continuam como eram.',
+            en: 'In the Daily Challenge and in co-op, everyone faces the same draw. The bosses of rifts and Tera Raids, and Arceus, stay as they were.',
+            es: 'En el Desafío del día y en el co-op, todos enfrentan el mismo sorteo. Los jefes de las grietas y de las Tera Raids, y Arceus, siguen como estaban.',
+            fr: 'Dans le Défi du jour et en co-op, tout le monde affronte le même tirage. Les boss des failles et des Tera Raids, ainsi qu’Arceus, restent comme avant.',
+            zh: '在每日挑戰與合作模式中，所有人面對的抽選結果相同。裂縫與 Tera Raid 的頭目以及 Arceus 維持原樣。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Avisos mais claros dos chefes',
+          en: 'Clearer boss warnings',
+          es: 'Avisos más claros de los jefes',
+          fr: 'Des avertissements de boss plus clairs',
+          zh: '更清楚的頭目警示',
+        },
+        notes: [
+          {
+            pt: 'Os anéis de projéteis que saem desses chefes agora param em volta deles por um instante, com linhas pontilhadas mostrando o caminho de cada um. Antes, saíam sem aviso.',
+            en: 'The rings of projectiles these bosses send out now hover around them for a moment, with dotted lines showing where each one will go. Before, they left without a warning.',
+            es: 'Los anillos de proyectiles que lanzan estos jefes ahora se detienen a su alrededor un instante, con líneas de puntos que muestran el camino de cada uno. Antes salían sin aviso.',
+            fr: 'Les anneaux de projectiles de ces boss restent maintenant un instant autour d’eux, avec des pointillés qui montrent le chemin de chacun. Avant, ils partaient sans prévenir.',
+            zh: '這些頭目放出的環狀彈幕現在會先在牠們身邊停一下，並以虛線標出每顆的路線。以前是毫無預警就射出。',
+          },
+          {
+            pt: 'O contorno dos círculos marcados no chão aparece também por cima dos Pokémon, para não sumir no meio da horda.',
+            en: 'The outline of the circles marked on the ground also shows on top of the Pokémon, so it no longer gets lost in the horde.',
+            es: 'El contorno de los círculos marcados en el suelo también se ve por encima de los Pokémon, para que no se pierda entre la horda.',
+            fr: 'Le contour des cercles marqués au sol apparaît aussi par-dessus les Pokémon, pour ne plus se perdre dans la horde.',
+            zh: '地面圓圈的外框也會顯示在寶可夢上方，不再被獸群遮住。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

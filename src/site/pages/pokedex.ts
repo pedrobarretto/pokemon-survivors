@@ -311,7 +311,7 @@ const kitText = (id: EnemyId, patterns: readonly BossPattern[], m: SiteMessages)
   const alternates = alternatesOf(id, patterns)
   return patterns.map((p, i) => {
     const alternate = alternates[i]
-    return html`<li>${patternText(p, m)}${alternate && html` <i>${m.patterns.otherFights(attackText(alternate, m))}</i>`}</li>`
+    return html`<li>${patternText(p, m)}${alternate && html` <i>${m.patterns.otherFights(attackText({ ...alternate, every: Math.round(alternate.every * 10) / 10 }, m))}</i>`}</li>`
   })
 }
 

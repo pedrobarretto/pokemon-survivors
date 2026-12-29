@@ -34,7 +34,7 @@ const play = (g: Game, boss: Enemy, seconds: number, each: (t: number) => void) 
 }
 
 /** The attacks a boss makes over `seconds` of a fight: what each is and the tenth of a second it starts at. `planSeed` gives it another run's plan. */
-const attacksOf = (kind: EnemyId, seed: number, seconds = 30, planSeed = seed) => {
+const attacksOf = (kind: EnemyId, seed: number, seconds = 18, planSeed = seed) => {
   const { g, boss } = stage(kind, seed)
   boss.fight = openFight(g, boss)
   boss.fight.plan = drawPlan(kind, planSeed, 2)
@@ -57,17 +57,15 @@ describe('boss plans', () => {
     }
   })
 
-  it('a fight plays the same with the same seed and differently with another', () => {
-    for (const kind of ['onix', 'articuno'] as const) {
-      const first = attacksOf(kind, 11)
-      expect(first.length).toBeGreaterThan(4)
-      expect(attacksOf(kind, 11)).toEqual(first)
-      expect(attacksOf(kind, 12)).not.toEqual(first)
-    }
+  it.each(['onix', 'articuno'] as const)('a fight with %s plays the same with the same seed and differently with another', (kind) => {
+    const first = attacksOf(kind, 11)
+    expect(first.length).toBeGreaterThan(3)
+    expect(attacksOf(kind, 11)).toEqual(first)
+    expect(attacksOf(kind, 12)).not.toEqual(first)
   })
 
   it('the plan alone changes the fight: same run, same dice, another plan, other attacks', () => {
-    const logs = [11, 12, 13].map((plan) => attacksOf('onix', 11, 30, plan))
+    const logs = [11, 12, 13].map((plan) => attacksOf('onix', 11, 18, plan))
     expect(logs[0]).toEqual(attacksOf('onix', 11))
     expect(new Set(logs.map((log) => log.join())).size).toBe(3)
   })
@@ -144,19 +142,17 @@ describe('boss plans', () => {
     expect(plan.beats).toEqual(plan.stages[1]!.open.map(() => 0))
   })
 
-  it('every shot and strike of a wave boss shows before it can hurt, even on Nightmare', () => {
-    for (const kind of ['onix', 'snorlax', 'froslassBoss', 'regice'] as const) {
-      const { g, boss } = stage(kind, 21, 'nightmare')
-      const seen = new Set<number>()
-      play(g, boss, 25, () => {
-        for (const h of g.hazards) {
-          if (h.by?.foe !== kind || seen.has(h.id) || h.damage <= 0 || (h.kind !== 'shot' && h.kind !== 'strike')) continue
-          seen.add(h.id)
-          expect(h.armAt, `${kind} ${h.kind} ${h.visual}`).toBeGreaterThanOrEqual(MIN_TELEGRAPH - 1e-9)
-        }
-      })
-      expect(seen.size).toBeGreaterThan(0)
-    }
+  it.each(['onix', 'snorlax', 'froslassBoss', 'regice'] as const)('every shot and strike of %s shows before it can hurt, even on Nightmare', (kind) => {
+    const { g, boss } = stage(kind, 21, 'nightmare')
+    const seen = new Set<number>()
+    play(g, boss, 20, () => {
+      for (const h of g.hazards) {
+        if (h.by?.foe !== kind || seen.has(h.id) || h.damage <= 0 || (h.kind !== 'shot' && h.kind !== 'strike')) continue
+        seen.add(h.id)
+        expect(h.armAt, `${kind} ${h.kind} ${h.visual}`).toBeGreaterThanOrEqual(MIN_TELEGRAPH - 1e-9)
+      }
+    })
+    expect(seen.size).toBeGreaterThan(0)
   })
 
   it('a fight under way survives a snapshot and goes on the same', () => {

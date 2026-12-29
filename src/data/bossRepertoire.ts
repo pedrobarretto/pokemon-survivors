@@ -32,7 +32,7 @@ const fan = (visual: HazardVisual, count: number, arc: number, speed = 105, radi
 /** A ring out of the boss with a way through. */
 const burst = (visual: HazardVisual, count: number, speed = 68): AttackShape => ({ kind: 'ring', count, speed, radius: 5, visual, gap: 0.9 })
 /** A ring closing on the player with a way out. */
-const closing = (visual: HazardVisual, count: number, around = 92): AttackShape => ({ kind: 'ring', count, speed: 58, radius: 5, visual, around, windup: 1, gap: 1, rest: 1.2 })
+const closing = (visual: HazardVisual, count: number, around = 92): AttackShape => ({ kind: 'ring', count, speed: 58, radius: 5, visual, around, windup: 1, gap: 1.1, rest: 1.5 })
 /** Charges down marked lanes. */
 const charge = (count: number, speed: number, width: number, windup = 0.95): AttackShape => ({ kind: 'dash', windup, speed, width, count, rest: 1.4 })
 /** A straight beam at the player. */
@@ -44,7 +44,7 @@ const blink = (visual: HazardVisual, radius: number): AttackShape => ({ kind: 't
 /** The boss goes under and bursts out where its wake stops. */
 const burrow = (visual: HazardVisual, radius: number): AttackShape => ({ kind: 'dive', hide: 1.6, windup: 0.9, radius, visual })
 /** A ring of patches that shuts the player in for a moment. */
-const cage = (visual: HazardVisual, radius = 46, count = 10, size = 9): AttackShape => ({ kind: 'cage', radius, count, size, windup: 1.2, ttl: 2.4, visual, rest: 1.7 })
+const cage = (visual: HazardVisual, radius = 46, count = 10, size = 9): AttackShape => ({ kind: 'cage', radius, count, size, windup: 1.2, ttl: 2.2, visual, rest: 2.4 })
 /** Copies of the boss streaking through where the player stands. */
 const mirages = (visual: HazardVisual): AttackShape => ({ kind: 'phantoms', origin: 'ring', count: 3, gap: 0.5, windup: 0.9, speed: 180, width: 12, radius: 110, visual })
 /** Gusts that shove. */
@@ -59,12 +59,12 @@ const pass = (width: number): AttackShape => ({ kind: 'swoop', windup: 0.85, spe
  * have none yet: theirs vary in rhythm and order alone.
  */
 export const BOSS_ALTERNATES: Partial<Record<EnemyId, Partial<Record<KitSlot, AttackShape>>>> = {
-  onix: { ranged: closing('rock', 10), close: charge(1, 210, 18), far: burrow('slam', 26), rage: cage('rock') },
+  onix: { ranged: closing('rock', 8), close: charge(1, 210, 18), far: burrow('slam', 26), rage: cage('rock') },
   snorlax: { ranged: fan('rock', 3, 0.5, 100, 6), close: charge(1, 190, 24), far: charge(3, 230, 20), rage: closing('rock', 12) },
 
-  bearticBoss: { ranged: closing('ice', 10), close: charge(2, 220, 16), far: burrow('ice', 26), rage: cage('ice') },
+  bearticBoss: { ranged: closing('ice', 8), close: charge(2, 220, 16), far: burrow('ice', 26), rage: cage('ice') },
   froslassBoss: { ranged: path('ice', 3, 12), close: slam('shadow', 36), far: ray('ice', 9), rage: cage('ice') },
-  jynxBoss: { ranged: fan('psychic', 3, 0.6, 100), close: gusts('ice'), far: blink('psychic', 26), rage: closing('psychic', 12) },
+  jynxBoss: { ranged: fan('psychic', 3, 0.6, 100), close: burst('ice', 8, 62), far: blink('psychic', 26), rage: closing('psychic', 12) },
   glalieBoss: { ranged: closing('ice', 10), close: slam('ice', 36), far: leap('ice', 26), rage: mirages('ice') },
   cetitanBoss: { ranged: fan('ice', 4, 0.7), close: charge(1, 210, 20), far: leap('slam', 30) },
   abomasnowBoss: { ranged: path('grass', 4, 14, 1.2), close: slam('slam', 46), far: ray('ice', 10), rage: closing('ice', 12) },
