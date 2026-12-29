@@ -30843,6 +30843,28 @@ span.arena-hub-face {
   cursor: pointer;
 }
 
+/* A sign in whose tab the browser blocked, in a portal's frame: over the gate that asked (`.account-over`), its link held as any page's. */
+.site-link {
+  z-index: 76;
+}
+
+.site-link-open {
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: 20px;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.site-link small {
+  flex: 1 1 100%;
+  font-size: 17px;
+  color: var(--dk-ink-2, #505870);
+}
+
 /* A guest's first results: what an account keeps, and the button to the ways to sign in (`askSignIn`). */
 .save-card {
   display: flex;

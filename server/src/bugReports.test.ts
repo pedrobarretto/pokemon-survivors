@@ -47,6 +47,17 @@ describe('bugThread', () => {
     expect(misread.messages[0]).toContain('bad viewport 3×')
   })
 
+  it('shows how the closing looked: how long in the rift, whether the same tab came back, what else was in memory', () => {
+    const run = { partner: 'pichu', time: 246, played: 341, place: 'rift:kyurem', act: 'battle' }
+    const trail = { up: 700, moment: 'rift', momentAt: 246, launch: 'running', sheetMb: 41.2, peakSheetMb: 58.9, sheets: 30, quality: 'lean', safeLevel: 1, gap: 4, entry: 'reload', sameTab: true, discarded: false }
+    const [first] = bugThread(report('Closed in the rift', { userAgent: ANDROID, crash: { at: 'x', run, trail } }), 'a guest').messages
+    expect(first).toContain('4:06 (played 5:41)')
+    expect(first).toContain('in rift:kyurem (battle)')
+    expect(first).toContain('page up 11:40 · back after 4 s (reload) · same tab')
+    expect(first).toContain('sheets: 30 (41.2 MB, peak 58.9 MB) · lean · safe 1 · last rift at 4:06 · launch running')
+    expect(bugThread(report('Older client', { userAgent: ANDROID, crash: { at: 'x', run } }), 'a guest').messages[0]).not.toContain('page up')
+  })
+
   it('says what the player plays with, pads included, and nothing for clients older than the field', () => {
     const pad = bugThread(report('Keeps walking', { userAgent: ANDROID, input: { last: 'keyboard', pads: ['Xbox Wireless Controller'] } }), 'a guest')
     expect(pad.messages[0]).toContain('input: keyboard (Xbox Wireless Controller)')

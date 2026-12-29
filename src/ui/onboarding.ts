@@ -57,7 +57,33 @@ export const showInAppHint = (root: HTMLElement, app: InAppBrowser, signIn = fal
 
 /** Takes the in-app hint down (the lobby opening: the intro was its place). */
 export const hideInAppHint = () => {
-  for (const el of document.querySelectorAll('.inapp-hint')) el.remove()
+  for (const el of document.querySelectorAll('.inapp-hint:not(.site-link)')) el.remove()
+}
+
+/**
+ * The strip a blocked sign in leaves in a portal's frame (`continueOnSite` in
+ * `handoff.ts`): the site's address as a link. A frame's `sandbox` may refuse
+ * the link's tap as it refused the tab, but not the browser's own "open in new
+ * tab", so the link keeps its press-and-hold menu (the page blocks every other).
+ * `rel="opener"` lets that tab ask this frame for the save.
+ */
+export const showSiteLink = (root: HTMLElement, url: URL) => {
+  hideSiteLink()
+  const m = t().onboarding
+  const link = h('a', { class: 'btn site-link-open', href: url.href, target: '_blank', rel: 'opener' }, url.host)
+  const close = h('button', { class: 'inapp-close', type: 'button', 'aria-label': m.close }, '×')
+  const el = h('div', { class: 'inapp-hint site-link box pop', role: 'alert' }, h('div', { class: 'inapp-text' }, h('b', {}, m.framedBlocked), link, h('small', {}, m.framedBlockedHold)), close)
+  close.addEventListener('click', () => (playSfx('select'), el.remove()))
+  link.addEventListener('contextmenu', (e) => e.stopPropagation())
+  // Enter on the link or the × is theirs, never the menu's under the strip.
+  el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.stopPropagation())
+  el.addEventListener('click', (e) => e.stopPropagation())
+  root.append(el)
+}
+
+/** Takes the site's link down: closed, or the screen the sign in was asked from gone. */
+export const hideSiteLink = () => {
+  for (const el of document.querySelectorAll('.site-link')) el.remove()
 }
 
 /** The first run's opening toast: how to move with the input at hand, and that the moves fire on their own. */

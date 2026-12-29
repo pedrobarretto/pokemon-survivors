@@ -4,6 +4,7 @@ import type { Input } from '../engine/input'
 import { cjk, t } from '../i18n'
 import { h, later } from './dom'
 import { emailSheet, type EmailSheet } from './emailSignIn'
+import { hideSiteLink } from './onboarding'
 import { hint, menu, type Screen } from './screens'
 import { keepSignInPlace, type SignInPlace } from '../signInPlace'
 
@@ -113,7 +114,7 @@ const gate = (root: HTMLElement, base: Input, text: GateText, actions: GateActio
     else leave(actions.back)
   })
 
-  const dispose = () => (nav?.off(), email?.dispose(), offState(), offKeys(), layer?.close(), el.remove())
+  const dispose = () => (nav?.off(), email?.dispose(), offState(), offKeys(), layer?.close(), el.remove(), hideSiteLink())
 
   let left = false
   /** Closes the gate and runs `next` after the current key dispatch. */

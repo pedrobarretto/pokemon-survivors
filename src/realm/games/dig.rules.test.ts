@@ -163,6 +163,40 @@ describe('the fossil guarantee', () => {
     expect(wall(7, { lacking, due: false }).guaranteed).toBe(false)
   })
 
+  it.each([
+    ['alone', {}],
+    ["beside Meltan's Mystery Box", { box: true }],
+    ["beside Diancie's pink diamond", { diamond: true }],
+  ] as const)('always finds room for the fossil it promises, whichever it is: %s', (_, legend) => {
+    for (const family of lacking) {
+      for (let s = 1; s <= 150; s++) {
+        const w = wall(s, { lacking: [family], due: true, ...legend })
+        const ids = w.treasures.map((t) => t.id)
+        expect(ids).toContain(fossilFor(family))
+        if ('box' in legend) expect(ids).toContain('mysteryBox')
+        if ('diamond' in legend) expect(ids).toContain('pinkDiamond')
+        const cells = w.treasures.flatMap(treasureCells)
+        expect(new Set(cells).size).toBe(cells.length)
+      }
+    }
+  })
+
+  it('keeps everything else a wall had when it makes room for the fossil', () => {
+    // On these seeds the legend's treasure left the fossil no room at first, and the wall came without it.
+    const ids = (seed: number, legend: Partial<DigWallCtx>) => wall(seed, { lacking: ['cranidos'], due: true, ...legend }).treasures.map((t) => t.id)
+    expect(ids(3, { box: true })).toEqual(['mysteryBox', 'skullFossil'])
+    expect(ids(11, { box: true })).toEqual(['mysteryBox', 'skullFossil', 'xAttack', 'nugget'])
+    expect(ids(3, { diamond: true })).toEqual(['pinkDiamond', 'skullFossil', 'relicGold', 'nugget'])
+    expect(ids(4, { diamond: true })).toEqual(['pinkDiamond', 'skullFossil', 'nugget'])
+  })
+
+  it('leaves out only the least worth when the grid cannot hold everything beside the promised pieces', () => {
+    const ids = (seed: number) => wall(seed, { lacking: ['cranidos'], due: true, box: true }).treasures.map((t) => t.id)
+    // Rolled with two Big Nuggets, and with a repeat fossil: neither fits whole beside the box and the skull.
+    expect(ids(102)).toEqual(['mysteryBox', 'skullFossil', 'bigNugget', 'dawnStone'])
+    expect(ids(76)).toEqual(['mysteryBox', 'skullFossil', 'nugget'])
+  })
+
   it('offers no guarantee once all five are owned', () => {
     const w = wall(3, { lacking: [], due: true })
     expect(w.guaranteed).toBe(false)

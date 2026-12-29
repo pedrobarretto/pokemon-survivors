@@ -1783,7 +1783,7 @@ export const titleScreen = (
   const offLayouts = () => layouts.forEach((q) => q.removeEventListener('change', refresh))
 
   if (opts.intro) {
-    // Any key, pad button or tap. `later` keeps that same press from also pressing JOGAR.
+    // Any key, pad button or tap (but on a link or the crash prompt's buttons). `later` keeps that same press from also pressing JOGAR.
     const start = () => {
       if (!offIntro) return
       playSfx('select')
@@ -1792,7 +1792,7 @@ export const titleScreen = (
       offIntro = null
     }
     const offKey = input.onKey(start)
-    const onTap = (e: Event) => e.target instanceof Element && !e.target.closest('a') && start()
+    const onTap = (e: Event) => e.target instanceof Element && !e.target.closest('a, .crash-prompt') && start()
     el.addEventListener('click', onTap)
     offIntro = () => (offKey(), el.removeEventListener('click', onTap))
   } else {

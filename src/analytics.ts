@@ -197,7 +197,16 @@ type AnalyticsEvents = {
     wave: string | null
     boss: string | null
     place: string | null
+    /** The rift's act, and the seconds the run really played: `seconds` stops inside a rift, this doesn't. */
+    played: number | null
+    act: string | null
     biome: string | null
+    /** How the closing looked from the next page (`BugTrail`), null from a build before it. */
+    up: number | null
+    gap: number | null
+    entry: string | null
+    sameTab: boolean | null
+    discarded: boolean | null
     /** The run's last key moment before the crash (a boss, a rift, a pick…) and the run's second it came at. */
     moment: CrumbMoment | null
     momentAt: number | null

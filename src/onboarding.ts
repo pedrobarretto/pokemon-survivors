@@ -96,7 +96,7 @@ export const rememberGuest = (now = Date.now()) => {
  * the results' save card shown or pressed, the in-app hint shown or its
  * browser link pressed, a sign in an in-app browser held back, one in a
  * portal's frame moved to a tab of its own (`framedSignIn`; `framedLeft` when
- * the tab was blocked and the frame left for the site), and the first
+ * the tab was blocked, with the site's address for the link the shell shows), and the first
  * visit's arm `tour` (`firstTime.ts`): Rotom's welcome shown or answered
  * "Já sei jogar", the training run started, finished or skipped, the first
  * partner picked, and the lobby tour done or skipped; and the installed
@@ -126,7 +126,7 @@ export type OnboardingStep =
   | 'installedSignIn'
   | 'installedNew'
 
-type Listener = (step: OnboardingStep) => void
+type Listener = (step: OnboardingStep, link?: URL) => void
 const listeners = new Set<Listener>()
 
 /** Calls `fn` on every onboarding moment; returns the unsubscribe. */
@@ -135,6 +135,6 @@ export const onOnboarding = (fn: Listener) => {
   return () => void listeners.delete(fn)
 }
 
-export const onboardingStep = (step: OnboardingStep) => {
-  for (const fn of listeners) fn(step)
+export const onboardingStep = (step: OnboardingStep, link?: URL) => {
+  for (const fn of listeners) fn(step, link)
 }

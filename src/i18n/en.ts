@@ -1468,6 +1468,8 @@ export const en: Messages = {
     inAppIos: 'Tap *...* and choose *Open in browser*',
     inAppSignIn: "Google won't sign in from inside this app. Open the game in your browser to sign in.",
     framedSignIn: 'We opened the game in a new tab so you can sign in, with your progress. Keep playing there.',
+    framedBlocked: 'Your browser blocked the new tab. Sign in on the official site:',
+    framedBlockedHold: "If a tap doesn't open it, hold the link (right-click on a computer) and open it in a new tab. That way, your progress here doesn't come along.",
     close: 'Close',
   },
 

@@ -14,6 +14,9 @@ import { ownTestDatabase } from './testDatabase'
  */
 const url = process.env.REALM_TEST_DATABASE_URL
 
+/** Every credit's shake: fixed, since on 8% of seeds a drop at the edge of a plush's reach is nearer the one beside it, and the miss counts there. */
+const SEED = 1
+
 describe.skipIf(!url)('claw machine (Postgres)', () => {
   let sql: Sql
   let claw: ReturnType<typeof clawStore>
@@ -50,11 +53,12 @@ describe.skipIf(!url)('claw machine (Postgres)', () => {
     const { connect, migrate } = await import('./db')
     sql = connect(await ownTestDatabase(url!, 'claw'), 4)
     await migrate(sql, new URL('../migrations/', import.meta.url))
-  })
+    // Every migration on a database of its own: well past vitest's 10 s on a busy machine.
+  }, 120_000)
 
   beforeEach(async () => {
     await sql`truncate claw_plays, claw_progress, furniture_owned, gifts, saves, users cascade`
-    claw = clawStore(sql, { closed: async () => false, earn: (userId, deeds) => sql.begin((tx) => applyDeeds(tx, userId, deeds, brasiliaDay(now()))).then(() => undefined), now })
+    claw = clawStore(sql, { closed: async () => false, earn: (userId, deeds) => sql.begin((tx) => applyDeeds(tx, userId, deeds, brasiliaDay(now()))).then(() => undefined), now, seed: () => SEED })
     await sql`insert into users (id, handle, name) values ('u_ash', 'ash', 'Ash')`
     await sql`insert into users (id) values ('u_nohandle')`
     await sql`insert into saves (user_id, version, revision, data) values ('u_ash', 1, 3, ${sql.json({ version: 1, partner: 'squirtle', wallet: 3000, spent: 0 })})`
