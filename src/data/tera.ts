@@ -52,8 +52,11 @@ export const TERA = {
    * before it's taken (`updateShards`): longer than walking or dashing over
    * one, short enough to be no chore. Off it, the hold drains `drain` times
    * as fast. A shard of the type the player already has is taken on touch.
+   * A pick screen starts the hold over, and once it closes the first `settle`
+   * s don't count: the hand is still on its way from the card back to the keys.
    */
   hold: 0.8,
+  settle: 0.6,
   drain: 3,
 } as const
 
