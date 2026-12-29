@@ -1,5 +1,6 @@
 import type { BlastSafe } from '../../data/bosses'
 import type { SiteMessages, TierMethod } from './pt'
+import { GUIDE_SECTIONS } from './guideSections'
 
 /** Number in Taiwan format (`1,250`, `0.75`). */
 const n = (v: number) => v.toLocaleString('zh-TW', { maximumFractionDigits: 2 })
@@ -364,32 +365,7 @@ export const siteZh: SiteMessages = {
     intro:
       'Pokémon Survivors 是 Vampire Survivors 風格的肉鴿割草遊戲（roguelite）：你只需要移動，寶可夢會自動攻擊。這份攻略用遊戲裡的實際數字，說明對局中發生的一切。',
     toc: '本篇內容',
-    sections: {
-      controls: '操作',
-      run: '對局',
-      world: '區域與天氣',
-      horde: '野生獸群',
-      levels: '等級與招式',
-      moveEvolutions: '招式進化',
-      special: '必殺技',
-      types: '屬性與異常狀態',
-      bosses: '首領',
-      traits: '特殊敵人',
-      rifts: '傳說裂縫與無盡模式',
-      places: '地點：洞窟、墓地與天空',
-      landmarks: '地圖上的地標',
-      megas: '超級進化',
-      legends: '傳說模式',
-      coop: '線上合作',
-      realm: 'Poké Realm：城鎮、基地與小遊戲',
-      shinies: '異色寶可夢',
-      eggs: '蛋與孵化器',
-      items: '地圖道具',
-      mapEvents: '地圖事件',
-      mart: 'Kecleon商店與寶可夢幣',
-      missions: '任務與成就',
-      settings: '設定與音樂',
-    },
+    sections: GUIDE_SECTIONS.zh,
     controls: {
       head: { action: '動作', keyboard: '鍵盤', gamepad: '手把', touch: '觸控' },
       rows: [

@@ -73,6 +73,8 @@ import { REALM_CROWD } from '../realm/entry'
 import { realmIconUrl } from '../render/realmScene'
 import { modeFacts, type ModeFacts } from './gameModes'
 import { lobbyModeIn, loadLobbyMode, modeBeside, saveLobbyMode, shownModes } from './lobbyMode'
+import { labWords } from '../i18n/lab'
+import { openPage } from './openPage'
 import { lobbySheet, type SheetEntry } from './lobbySheet'
 import { tourRunning } from './lobbyTour'
 import { openRadio, radioButton, radioPill } from './radio'
@@ -114,6 +116,7 @@ export type LobbyFocus =
   | 'mart'
   | 'boutique'
   | 'carpentry'
+  | 'lab'
   | 'gems'
   | 'dojo'
   | 'ranking'
@@ -224,6 +227,8 @@ export type TitleActions = {
   gems: () => void
   /** Opens Bibarel's carpentry over the plaza once the camera got there (`openCarpentry` in `ui/carpentry.ts`); `close` goes home. */
   carpentry: (close: () => void) => Screen
+  /** Opens the Laboratório (the Pokédex, the guide and the sprite artists, `openLab` in `ui/lab.ts`) at its building once the camera got there; `close` goes home. */
+  lab: (close: () => void) => Screen
   /** Opens the Trainer Card over the title (the Trainer chip, `C`, the invite banner), like `settings`. */
   trainer: (focus: LobbyFocus) => Screen
   /** Opens the boards over the title, like `settings`. No action (no API), no tile. */
@@ -762,7 +767,7 @@ const lobbyCovers = (screen: HTMLElement, slot: DOMRect, cast: { half: number; t
 const DIRECTIONS: Readonly<Record<string, Direction>> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', [ACTIONS.up.key]: 'up', [ACTIONS.down.key]: 'down', [ACTIONS.left.key]: 'left', [ACTIONS.right.key]: 'right' }
 
 /** Shortcuts, shown as key hints on what they press (`C` belongs to the Trainer chip; `Q`/`E` cycle the modes, 1 to 7 pick one). */
-const HOTKEYS: Readonly<Record<string, LobbyFocus>> = { KeyJ: 'radio', KeyF: 'festival', KeyG: 'gifts', KeyN: 'news', KeyX: 'pokedex', KeyO: 'eggs', KeyL: 'mart', KeyR: 'ranking', KeyU: 'community', KeyB: 'friends', KeyM: 'missions', KeyH: 'hall' }
+const HOTKEYS: Readonly<Record<string, LobbyFocus>> = { KeyJ: 'radio', KeyF: 'festival', KeyG: 'gifts', KeyN: 'news', KeyX: 'pokedex', KeyO: 'eggs', KeyL: 'mart', KeyR: 'ranking', KeyU: 'community', KeyB: 'friends', KeyM: 'missions', KeyH: 'hall', KeyK: 'lab' }
 
 /**
  * How the lobby goes to the Kecleon's shop: `shop` (the Loja tile and card, `?loja`) greets and
@@ -773,12 +778,13 @@ const HOTKEYS: Readonly<Record<string, LobbyFocus>> = { KeyJ: 'radio', KeyF: 'fe
  * Trainer Card's row); walking there, Leavanny says hello first. `carpentry` goes to Bibarel's
  * carpentry on the plaza's north-east, where it says hello and opens its sheet. `dojo` and
  * `stadium` go west to the Dojo and south to the Estádio instead, where Machoke or Ninjask says hello.
+ * `lab` goes north-west to the Laboratório and opens its sheet, Smeargle talking beside it.
  */
-export type ShopTrip = 'shop' | 'festival' | 'look' | 'boutique' | 'skins' | 'locker' | 'carpentry' | 'dojo' | 'stadium' | 'sleigh'
+export type ShopTrip = 'shop' | 'festival' | 'look' | 'boutique' | 'skins' | 'locker' | 'carpentry' | 'dojo' | 'stadium' | 'lab' | 'sleigh'
 
 /** The place a trip goes to. */
 const tripPlace = (mode: ShopTrip): Place =>
-  mode === 'dojo' || mode === 'stadium' || mode === 'carpentry' || mode === 'sleigh' ? mode : mode === 'boutique' || mode === 'skins' || mode === 'locker' ? 'boutique' : 'plaza'
+  mode === 'dojo' || mode === 'stadium' || mode === 'carpentry' || mode === 'lab' || mode === 'sleigh' ? mode : mode === 'boutique' || mode === 'skins' || mode === 'locker' ? 'boutique' : 'plaza'
 
 /** What the wipe in and out of a trip lasts, each way (s). */
 const WIPE_TIME = 0.28
@@ -972,7 +978,8 @@ export const titleScreen = (
 
   const { ranking, ideas, coop, realm } = actions
   const runs: Record<Exclude<LobbyFocus, 'trainer' | 'hall'>, () => void> = {
-    help: () => location.assign(ROUTES.guide[lang]),
+    // A new tab keeps the lobby where it is; a browser that refuses it (a gamepad's press) goes there in this one: no run is on here.
+    help: () => void (openPage(ROUTES.guide[lang]) || location.assign(ROUTES.guide[lang])),
     settings: () => openOver(actions.settings),
     radio: () => {
       if (sheet || visit) return
@@ -1022,6 +1029,7 @@ export const titleScreen = (
     mart: () => visitShop('shop'),
     boutique: () => visitShop('boutique'),
     carpentry: () => visitShop('carpentry'),
+    lab: () => visitShop('lab'),
     gems: actions.gems,
     dojo: () => visitShop('dojo'),
     ranking: () => ranking && openOver(ranking),
@@ -1121,6 +1129,8 @@ export const titleScreen = (
 
   const socialEntry = (id: SocialId): SheetEntry => ({ icon: iconImg(socialIcon(id), 'lobby-sheet-icon wide'), label: SOCIALS[id].name, sub: SOCIALS[id].handle, run: press(id) })
   const patreonEntry = (): SheetEntry => entry('patreon', patreonIcon(), t().support.card.join, patreonLine(), 'lobby-sheet-icon wide')
+  /** The Laboratório: in the Praça's sheet with the other places, and in Coleção beside the Pokédex. */
+  const labEntry = () => entry('lab', assetUrl('lab/lab.png'), labWords().name, labWords().line)
   /** The Comunidade sheet's rows: Discord (with its Noibat) first, Patreon, the official profiles, Ideias, the guide. */
   const communityEntries = (): SheetEntry[] => [
     discordEntry(),
@@ -1153,6 +1163,7 @@ export const titleScreen = (
           entry('combos', combosIcon(), t().comboAlbum.title, comboProgress()),
           { ...entry('eggs', eggsIcon(), m.eggs, ready > 0 ? m.eggsReady(ready) : undefined), extra: countBadge(ready) },
           entry('missions', medalIcon('silver'), m.missions),
+          labEntry(),
         ],
       },
       plaza: {
@@ -1163,6 +1174,7 @@ export const titleScreen = (
           // A gem promotion's tag and time left while it runs; Natal's skins on their days.
           entry('boutique', assetUrl('shop/boutique.png'), m.boutiqueName, promoLobbyLine() ?? xmasLobbyLine() ?? m.boutiqueLine),
           entry('carpentry', assetUrl('shop/carpentry.png'), m.carpentryName, m.carpentryLine),
+          labEntry(),
           hallEntry(),
           patreonEntry(),
         ],
@@ -1258,7 +1270,7 @@ export const titleScreen = (
       h('div', { class: 'lobby-today-cards', 'data-tour': 'today' }, ...(kind === 'landscape' && festival ? [festival] : []), ...dayCards),
     )
 
-    const shopRow = (key: 'mart' | 'boutique' | 'carpentry', art: string, name: string, line: string) =>
+    const shopRow = (key: 'mart' | 'boutique' | 'carpentry' | 'lab', art: string, name: string, line: string) =>
       pressable(h('button', { class: 'lobby-shop-row', type: 'button', 'aria-label': `${name}: ${line}` }, h('span', { class: 'lobby-shop-art' }, iconImg(art, 'lobby-shop-img')), h('span', { class: 'lobby-day-text' }, h('b', {}, name), h('small', {}, line))), key)
     const shops = h(
       'div',
@@ -1267,6 +1279,7 @@ export const titleScreen = (
       // A gem promotion's tag and time left while it runs; Natal's skins on their days.
       shopRow('boutique', assetUrl('shop/boutique.png'), m.boutiqueName, promoLobbyLine() ?? xmasLobbyLine() ?? m.boutiqueLine),
       shopRow('carpentry', assetUrl('shop/carpentry.png'), m.carpentryName, m.carpentryLine),
+      shopRow('lab', assetUrl('lab/lab.png'), labWords().short, labWords().line),
     )
     const hall = navigable(hallStrip(openHall), 'hall')
     const patreon = pressable(
@@ -1552,7 +1565,8 @@ export const titleScreen = (
     if (visit.mode === 'sleigh') return greetAtSleigh()
     if (visit.mode === 'boutique' || visit.mode === 'skins' || visit.mode === 'locker') return greetAtBoutique(visit.mode === 'boutique' ? 'shop' : visit.mode, visit.instant)
     if (visit.mode === 'carpentry') return greetAtCarpentry()
-    if (visit.mode === 'festival') overScreen = actions.festival(goHome, 'fountain')
+    if (visit.mode === 'lab') overScreen = actions.lab(goHome)
+    else if (visit.mode === 'festival') overScreen = actions.festival(goHome, 'fountain')
     else openShop(visit.shelf)
   }
 

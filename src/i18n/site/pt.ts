@@ -11,6 +11,7 @@ import type { Difficulty } from '../../game/difficulty'
 import type { Locale } from '..'
 import type { OurFacts } from '../../site/rivals'
 import type { SupporterTier } from '../../game/supporters'
+import { GUIDE_SECTIONS } from './guideSections'
 
 /** Number in Brazilian format (`1.250`, `0,75`). */
 const n = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
@@ -409,32 +410,7 @@ export const sitePt = {
     intro:
       'Pokémon Survivors é um roguelite estilo Vampire Survivors: você só anda, e o seu Pokémon ataca sozinho. Este guia explica tudo o que acontece numa partida, com os números do jogo.',
     toc: 'Neste guia',
-    sections: {
-      controls: 'Controles',
-      run: 'A partida',
-      world: 'Biomas e clima',
-      horde: 'A horda selvagem',
-      levels: 'Níveis e golpes',
-      moveEvolutions: 'Evolução de golpes',
-      special: 'Ataque especial',
-      types: 'Tipos e status',
-      bosses: 'Chefes',
-      traits: 'Inimigos especiais',
-      rifts: 'Fendas lendárias e modo sem fim',
-      places: 'Lugares: caverna, cemitério e céu',
-      landmarks: 'Pontos de interesse do mapa',
-      megas: 'Mega Evolução',
-      legends: 'Modo Lendário',
-      coop: 'Co-op online',
-      realm: 'Poké Realm: cidade, bases e mini games',
-      shinies: 'Shinies',
-      eggs: 'Ovos e incubadora',
-      items: 'Itens no mapa',
-      mapEvents: 'Eventos no mapa',
-      mart: 'Loja do Kecleon e Poké Dollars',
-      missions: 'Missões e conquistas',
-      settings: 'Ajustes e música',
-    },
+    sections: GUIDE_SECTIONS.pt,
     controls: {
       head: { action: 'Ação', keyboard: 'Teclado', gamepad: 'Controle', touch: 'Toque' },
       rows: [

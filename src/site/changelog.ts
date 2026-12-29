@@ -24,6 +24,91 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Laboratório Pokémon',
+      en: 'Pokémon Lab',
+      es: 'Laboratorio Pokémon',
+      fr: 'Labo Pokémon',
+      zh: '寶可夢研究所',
+    },
+    highlights: [
+      {
+        pt: 'O Laboratório Pokémon abriu no lobby: Pokédex, guia e os artistas dos sprites em um lugar só.',
+        en: 'The Pokémon Lab is open in the lobby: the Pokédex, the guide and the sprite artists in one place.',
+        es: 'El Laboratorio Pokémon abrió en el lobby: la Pokédex, la guía y los artistas de los sprites en un solo lugar.',
+        fr: 'Le Labo Pokémon a ouvert dans le lobby : le Pokédex, le guide et les artistes des sprites au même endroit.',
+        zh: '寶可夢研究所在大廳開張了：圖鑑、攻略和畫師名單都在同一個地方。',
+      },
+      {
+        pt: 'Os artistas do PMD SpriteCollab, que desenharam os Pokémon do jogo, agora têm um ateliê com o nome de cada um e o link da comunidade.',
+        en: 'The PMD SpriteCollab artists, who drew the game’s Pokémon, now have an art studio with everyone’s name and a link to the community.',
+        es: 'Los artistas de PMD SpriteCollab, que dibujaron a los Pokémon del juego, ahora tienen un taller con el nombre de cada uno y el enlace a la comunidad.',
+        fr: 'Les artistes de PMD SpriteCollab, qui ont dessiné les Pokémon du jeu, ont maintenant un atelier avec le nom de chacun et le lien vers la communauté.',
+        zh: '畫出遊戲中寶可夢的 PMD SpriteCollab 畫師，現在有了專屬畫室，列出每位畫師的名字和社群連結。',
+      },
+      {
+        pt: 'O guia e as páginas do site agora abrem em outra aba: consultar as regras com a partida pausada não faz mais você perdê-la.',
+        en: 'The guide and the site’s pages now open in a new tab: checking the rules with a run paused no longer makes you lose it.',
+        es: 'La guía y las páginas del sitio ahora se abren en otra pestaña: consultar las reglas con la partida en pausa ya no hace que la pierdas.',
+        fr: 'Le guide et les pages du site s’ouvrent maintenant dans un nouvel onglet : consulter les règles pendant une pause ne te fait plus perdre ta partie.',
+        zh: '攻略和網站頁面現在會在新分頁開啟：對局暫停時去查規則，不會再讓你失去這場對局。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Laboratório Pokémon', en: 'Pokémon Lab', es: 'Laboratorio Pokémon', fr: 'Labo Pokémon', zh: '寶可夢研究所' },
+        notes: [
+          {
+            pt: 'Fica a noroeste do centro do lobby, e quem cuida dele é o Smeargle. No computador, abra pelo cartão Na Praça ou com a tecla K; no celular, pelas abas Praça e Coleção; no controle, escolha o cartão e confirme.',
+            en: 'It stands north-west of the lobby’s center, and Smeargle looks after it. On a computer, open it from the plaza’s card or with the K key; on a phone, from the Plaza and Collection tabs; on a gamepad, pick the card and confirm.',
+            es: 'Está al noroeste del centro del lobby y lo cuida Smeargle. En la computadora, ábrelo desde la tarjeta de la plaza o con la tecla K; en el celular, desde las pestañas Plaza y Colección; con control, elige la tarjeta y confirma.',
+            fr: 'Il se trouve au nord-ouest du centre du lobby, et c’est Smeargle qui s’en occupe. Sur ordinateur, ouvre-le depuis la carte de la place ou avec la touche K ; sur téléphone, depuis les onglets Place et Collection ; à la manette, choisis la carte et valide.',
+            zh: '它位於大廳中心的西北方，由 Smeargle 看管。電腦上可從廣場卡片或按 K 鍵開啟；手機上可從廣場和收藏分頁開啟；用手把時，選取卡片後確認即可。',
+          },
+          {
+            pt: 'No Laboratório ficam a sua Pokédex, a Pokédex do site, a tier list e os capítulos do guia que explicam como cada coisa funciona. Na Biblioteca ficam o guia completo, as novidades e as regras.',
+            en: 'The Lab has your Pokédex, the site’s Pokédex, the tier list and the guide chapters on how things work. The Library has the full guide, what’s new and the rules.',
+            es: 'En el Laboratorio están tu Pokédex, la Pokédex del sitio, la tier list y los capítulos de la guía que explican cómo funciona cada cosa. En la Biblioteca están la guía completa, las novedades y las reglas.',
+            fr: 'Le Labo réunit ton Pokédex, celui du site, la tier list et les chapitres du guide qui expliquent comment tout fonctionne. La Bibliothèque réunit le guide complet, les nouveautés et les règles.',
+            zh: '研究室裡有你的寶可夢圖鑑、網站圖鑑、強度排行，以及說明各種機制的攻略章節。圖書館裡有完整攻略、更新紀錄和規則。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Créditos aos artistas', en: 'Credit to the artists', es: 'Créditos a los artistas', fr: 'Crédits des artistes', zh: '畫師名單' },
+        notes: [
+          {
+            pt: 'O Ateliê mostra os artistas dos sprites e retratos, com o link que cada um divulga, a licença e a lista de quem fez cada Pokémon. O crédito também aparece no pé das outras salas do Laboratório.',
+            en: 'The Art studio shows the artists behind the sprites and portraits, with the link each one shares, the license and the list of who made each Pokémon. The credit also shows at the foot of the Lab’s other rooms.',
+            es: 'El Taller muestra a los artistas de los sprites y retratos, con el enlace que comparte cada uno, la licencia y la lista de quién hizo cada Pokémon. El crédito también aparece al pie de las otras salas del Laboratorio.',
+            fr: 'L’Atelier présente les artistes des sprites et des portraits, avec le lien que chacun partage, la licence et la liste de qui a fait chaque Pokémon. Le crédit apparaît aussi en bas des autres salles du Labo.',
+            zh: '畫室會列出圖像與頭像的畫師、他們公開的連結、授權條款，以及每隻寶可夢的創作者名單。研究所其他房間的底部也會顯示這份感謝。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Páginas do site', en: 'Site pages', es: 'Páginas del sitio', fr: 'Pages du site', zh: '網站頁面' },
+        notes: [
+          {
+            pt: 'Os links de Ajustes > Sobre e do guia abrem em outra aba, no seu idioma. Se o navegador bloquear a nova aba, o jogo avisa.',
+            en: 'The links in Settings > About and the guide’s open in a new tab, in your language. If your browser blocks the new tab, the game tells you.',
+            es: 'Los enlaces de Ajustes > Acerca de y el de la guía se abren en otra pestaña, en tu idioma. Si el navegador bloquea la pestaña nueva, el juego te avisa.',
+            fr: 'Les liens de Réglages > Infos et celui du guide s’ouvrent dans un nouvel onglet, dans ta langue. Si le navigateur bloque l’onglet, le jeu te prévient.',
+            zh: '設定 > 關於裡的連結和攻略連結會以你的語言在新分頁開啟。如果瀏覽器阻擋新分頁，遊戲會告訴你。',
+          },
+          {
+            pt: 'Em chinês, o índice do guia agora leva a cada capítulo.',
+            en: 'In Chinese, the guide’s table of contents now jumps to each chapter.',
+            es: 'En chino, el índice de la guía ahora lleva a cada capítulo.',
+            fr: 'En chinois, le sommaire du guide mène maintenant à chaque chapitre.',
+            zh: '中文版攻略的目錄現在可以跳到各個章節。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

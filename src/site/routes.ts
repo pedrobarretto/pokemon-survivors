@@ -5,6 +5,12 @@ export const SITE_URL = 'https://www.pokemonsurvivors.com'
 
 export const REPO_URL = 'https://github.com/pedrobarretto/pokemon-survivors'
 
+/** Who made each sprite and portrait, Pokémon by Pokémon. */
+export const CREDITS_URL = `${REPO_URL}/blob/main/CREDITS.md`
+
+/** The license SpriteCollab's artists share their work under. */
+export const SPRITE_LICENSE = { name: 'CC BY-NC 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/' } as const
+
 /**
  * The game's official profiles: the lobby's follow cards, Ajustes → Sobre and
  * the site's footer list them in this order. A new network is a row here, an

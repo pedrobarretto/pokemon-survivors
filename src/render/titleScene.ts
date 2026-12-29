@@ -33,6 +33,7 @@ import {
   type Plaza,
 } from './plaza'
 import { createDojo, dojoFrame, dojoPieces, drawDojoGround, greetSensei, pushOutDojo, SENSEI, senseiSpot, stepDojo, type Dojo } from './dojo'
+import { createLab, drawLabGround, greetLabKeeper, LAB_KEEPER, labFrame, labPieces, labSpot, pushOutLab, stepLab, type Lab } from './lab'
 import { createSleighStop, drawSleighGround, greetSleighKeeper, pushOutSleigh, SLEIGH_KEEPER, sleighFrame, sleighPieces, sleighSpot, stepSleighStop, type SleighStop } from './sleighStop'
 import {
   createStadium,
@@ -52,9 +53,9 @@ import {
  * under a camera that stands still, with wild Pokémon strolling around (and,
  * rarely, a shiny). East of home stands the Kecleon plaza (`render/plaza.ts`),
  * the town square around the shop, with Leavanny's Boutique on its north-west,
- * west of it the Dojo (`render/dojo.ts`), Machoke's training hall, and south of
+ * west of it the Dojo (`render/dojo.ts`), Machoke's training hall, south of
  * it the Estádio (`render/stadium.ts`), the Arena's, Ninjask judging at its
- * gate. The lobby stands on it at home, the lobby's own cast (`ui/title.ts`) in
+ * gate, and north-west the Laboratório (`render/lab.ts`), Smeargle's. The lobby stands on it at home, the lobby's own cast (`ui/title.ts`) in
  * the partner's place and the wanderers kept to the grass its cards leave free
  * (`Cover`); a trip (`visitPlaza`) pans this camera to a place or back home, the
  * partner hopping along. Pure presentation: it only reads sprites that are
@@ -98,8 +99,8 @@ export type Partner = {
   hopAt: number
 }
 
-/** Where the camera rests: the partner's home, the Kecleon plaza (the shop, or Leavanny's Boutique on its north-west), the Dojo, the Estádio or, in Natal's winter, the Parada do trenó. */
-export type Place = 'home' | 'plaza' | 'boutique' | 'carpentry' | 'dojo' | 'stadium' | 'sleigh'
+/** Where the camera rests: the partner's home, the Kecleon plaza (the shop, or Leavanny's Boutique on its north-west), the Dojo, the Estádio, the Laboratório or, in Natal's winter, the Parada do trenó. */
+export type Place = 'home' | 'plaza' | 'boutique' | 'carpentry' | 'dojo' | 'stadium' | 'lab' | 'sleigh'
 
 /** A camera trip to a place, eased over `time` seconds, the partner hopping from `from` to its spot there. */
 type Trip = { to: Place; t: number; time: number; cam: Vec; from: Vec }
@@ -121,6 +122,8 @@ export type TitleScene = {
   dojo: Dojo
   /** The Estádio, south of home. */
   stadium: Stadium
+  /** The Laboratório, north-west of home. */
+  lab: Lab
   /** The Parada do trenó, north of home: it stands only in Natal's winter (`winter`). */
   sleigh: SleighStop
   wanderers: Wanderer[]
@@ -149,8 +152,8 @@ export type TitleScene = {
 
 /** Every species that may roam: wild Pokémon and the starter lines (evolutions show up once a run has loaded them). */
 const POOL: readonly Dex[] = [
-  // Kecleon keeps the shop and Ninjask judges the Estádio: a wild one would pass for a third shopkeeper or a second judge.
-  ...Object.values(ENEMIES).flatMap((e) => ('boss' in e || e.dex === KECLEON_DEX || e.dex === JUDGE.dex ? [] : [e.dex])),
+  // Kecleon keeps the shop, Ninjask judges the Estádio and Smeargle keeps the Laboratório: a wild one would pass for a third shopkeeper, a second judge or a second keeper.
+  ...Object.values(ENEMIES).flatMap((e) => ('boss' in e || e.dex === KECLEON_DEX || e.dex === JUDGE.dex || e.dex === LAB_KEEPER.dex ? [] : [e.dex])),
   ...STARTER_IDS.flatMap(starterDex),
 ]
 
@@ -225,6 +228,7 @@ export const createTitleScene = (seed: number): TitleScene => {
     plaza: createPlaza(home),
     dojo: createDojo(home),
     stadium: createStadium(home),
+    lab: createLab(home),
     sleigh: createSleighStop(home),
     wanderers: [],
     room: null,
@@ -271,18 +275,20 @@ const restCam = (s: TitleScene, place: Place, w: number, h: number): Vec =>
   : place === 'carpentry' ? lotFrame(s.plaza, 'carpentry', w, h)
   : place === 'dojo' ? dojoFrame(s.dojo, w, h)
   : place === 'stadium' ? stadiumFrame(s.stadium, w, h)
+  : place === 'lab' ? labFrame(s.lab, w, h)
   : place === 'sleigh' ? sleighFrame(s.sleigh, w, h)
   : { x: Math.round(s.home.x - w / 2), y: Math.round(s.home.y - h / 2) }
 
 const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2)
 
-/** Where the partner ends a trip to `place`: the shop's counter, before Leavanny, before Machoke, before Ninjask, or home. */
+/** Where the partner ends a trip to `place`: the shop's counter, before Leavanny, before Machoke, before Ninjask, before Smeargle, or home. */
 const tripGoal = (s: TitleScene, place: Place) =>
   place === 'plaza' ? shopSpot(s.plaza)
   : place === 'boutique' ? lotSpot(s.plaza, 'boutique')
   : place === 'carpentry' ? lotSpot(s.plaza, 'carpentry')
   : place === 'dojo' ? senseiSpot(s.dojo)
   : place === 'stadium' ? judgeSpot(s.stadium)
+  : place === 'lab' ? labSpot(s.lab)
   : place === 'sleigh' ? sleighSpot(s.sleigh)
   : s.home
 
@@ -326,6 +332,10 @@ const arrive = (s: TitleScene, to: Place) => {
   if (to === 'stadium') {
     greetJudge(s.stadium, s.time)
     cry(s, JUDGE.dex)
+  }
+  if (to === 'lab') {
+    greetLabKeeper(s.lab, s.time)
+    cry(s, LAB_KEEPER.dex)
   }
   if (to === 'sleigh') {
     greetSleighKeeper(s.sleigh, s.time)
@@ -536,6 +546,7 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
   stepPlaza(s.plaza, p && p.state !== 'home' ? p : null)
   stepDojo(s.dojo, p && p.state !== 'home' ? p : null)
   stepStadium(s.stadium, p && p.state !== 'home' ? p : null)
+  stepLab(s.lab, p && p.state !== 'home' ? p : null)
   if (s.winter) stepSleighStop(s.sleigh, p && p.state !== 'home' ? p : null)
   // The companion waits with the partner at home and follows it on a trip.
   const c = s.companion
@@ -570,6 +581,7 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
     pushOut(s.plaza, wd)
     pushOutDojo(s.dojo, wd)
     pushOutStadium(s.stadium, wd)
+    pushOutLab(s.lab, wd)
     if (s.winter) pushOutSleigh(s.sleigh, wd)
     if (room) stepClear(s, wd, room, fromX, fromY)
   }
@@ -614,6 +626,7 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   drawPlazaGround(ctx, s.plaza, camX, camY, w, h)
   drawDojoGround(ctx, s.dojo, camX, camY, w, h)
   drawStadiumGround(ctx, s.stadium, camX, camY, w, h)
+  drawLabGround(ctx, s.lab, camX, camY, w, h)
   if (s.haunted) drawMeadowJacks(ctx, camX, camY, w, h, s.time)
   drawPuffs(ctx, s, camX, camY)
   const p = bare ? null : s.partner
@@ -654,6 +667,7 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   for (const piece of plazaPieces(s.plaza)) pending.push(piece)
   for (const piece of dojoPieces(s.dojo)) pending.push(piece)
   for (const piece of stadiumPieces(s.stadium)) pending.push(piece)
+  for (const piece of labPieces(s.lab)) pending.push(piece)
   if (s.winter) {
     for (const piece of winterPieces(s.winter, camX, camY, w, h)) pending.push(piece)
     for (const piece of sleighPieces(s.sleigh)) pending.push(piece)

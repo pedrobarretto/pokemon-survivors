@@ -277,12 +277,13 @@ export const dressMeadow = (scene: TitleScene) => {
   if (scene.winter) scene.winter.title = intro
 }
 
-/** The meadow's places, which no pine or snowman stands in: the sleigh stop, the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt (world px). */
-const placesOf = ({ plaza, dojo, stadium, sleigh }: TitleScene) => [
+/** The meadow's places, which no pine or snowman stands in: the sleigh stop, the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt, the Laboratório and its terrace (world px). */
+const placesOf = ({ plaza, dojo, stadium, lab, sleigh }: TitleScene) => [
   { x: sleigh.x + 20, y: sleigh.y + 8, rx: 150, ry: 80 },
   { x: plaza.x + OVAL.x, y: plaza.y + OVAL.y - 50, rx: OVAL.rx + 60, ry: OVAL.ry + 130 },
   { x: dojo.x, y: dojo.y - 20, rx: 200, ry: 170 },
   { x: stadium.x, y: stadium.y - 30, rx: 170, ry: 150 },
+  { x: lab.x, y: lab.y - 20, rx: 120, ry: 100 },
 ]
 
 /* ---------------- Dev ---------------- */
