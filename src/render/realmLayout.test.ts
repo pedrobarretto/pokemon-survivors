@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { CORNER_STAIRS, REALM_ROOMS, TOWN_ROOMS, type Point, type Shape, type TownRoomId } from '../data/realmMap'
+import { CORNER_STAIRS, REALM_ROOMS, TOWN_ROOMS, type Point, type Shape, type Spot, type TownRoomId } from '../data/realmMap'
+import { blocked as feetBlocked, createWalker, inside, walk, type Ground } from '../realm/interp'
+import { NATAL_LAYOUT } from './realmNatalLayout'
 import { TOWN_LAYOUT, type TownArt } from './realmLayout'
 
 const inShape = (s: Shape, x: number, y: number) => (s.kind === 'rect' ? x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h : ((x - s.x) / s.rx) ** 2 + ((y - s.y) / s.ry) ** 2 <= 1)
 
 const blocked = (room: TownRoomId, x: number, y: number, extra: readonly Shape[] = []) => [...REALM_ROOMS[room].solid, ...extra].some((s) => inShape(s, x, y))
+
+/** Whether the walker's own feet may stand at (x, y) (`realm/interp.ts`). */
+const walkable = (ground: Ground, x: number, y: number) => inside(ground, x, y) && !feetBlocked(ground, x, y)
 
 /** Pieces walkers brush past, sit on or that lie flat, on the water or on the wall: no solid under them. */
 const OPEN: ReadonlySet<TownArt> = new Set(['flowers', 'boat', 'shelf', 'sandcastle', 'beachball', 'cornerStool', 'rocketRug'])
@@ -66,6 +71,46 @@ describe('the town matches its art', () => {
       const a = back!.at
       const inside = d.spawn.x >= a.x && d.spawn.x < a.x + a.w && d.spawn.y >= a.y && d.spawn.y < a.y + a.h
       expect(inside).toBe(false)
+    }
+  })
+})
+
+describe("the pier's beach chairs", () => {
+  const chairs = TOWN_LAYOUT.pier.props.filter((p) => p.art === 'umbrella')
+  const spots: readonly Spot[] = REALM_ROOMS.pier.spots
+  const summer: Ground = REALM_ROOMS.pier
+  const winter: Ground = { ...summer, solid: [...summer.solid, ...NATAL_LAYOUT.pier.solids] }
+
+  it('each seat one trainer on the chair, facing the way it opens', () => {
+    expect(chairs).toHaveLength(2)
+    for (const p of chairs) {
+      const side = p.flip ? -1 : 1
+      const seats = spots.flatMap((s) => (s.kind === 'bench' && Math.hypot(s.at.x - p.x, s.at.y - p.y) < 20 ? (s.seats ?? []) : []))
+      expect(seats, `chair at ${p.x},${p.y}`).toHaveLength(1)
+      const [seat] = seats
+      // On the canvas between the armrests, over the feet, under the parasol; `ui/realm.ts` sorts it 24 px lower, in front of the chair.
+      expect((seat!.x - p.x) * side).toBeGreaterThan(0)
+      expect((seat!.x - p.x) * side).toBeLessThan(12)
+      expect(p.y - seat!.y).toBeGreaterThan(14)
+      expect(p.y - seat!.y).toBeLessThanOrEqual(24)
+      expect(seat!.face).toBe(p.flip ? 1 : 7)
+    }
+  })
+
+  it.each([['in the summer', summer], ['in the snow', winter]] as const)('%s, a trainer who stands up walks away from wherever it sat down', (_, ground) => {
+    for (const p of chairs) {
+      const spot = spots.find((s) => s.kind === 'bench' && Math.hypot(s.at.x - p.x, s.at.y - p.y) < 20)!
+      expect(walkable(ground, spot.at.x, spot.at.y)).toBe(true)
+      for (let y = spot.at.y - spot.reach; y <= spot.at.y + spot.reach; y += 2)
+        for (let x = spot.at.x - spot.reach; x <= spot.at.x + spot.reach; x += 2) {
+          if (Math.hypot(x - spot.at.x, y - spot.at.y) > spot.reach || !walkable(ground, x, y)) continue
+          const gone = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+            const w = createWalker(x, y)
+            for (let i = 0; i < 30; i++) walk(w, { x: dx!, y: dy! }, 1 / 60, ground)
+            return Math.hypot(w.x - x, w.y - y) > 30
+          })
+          expect(gone, `from ${x},${y}`).toBe(true)
+        }
     }
   })
 })

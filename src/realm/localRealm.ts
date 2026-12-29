@@ -561,7 +561,9 @@ export const startLocalRealm = (opts: LocalRealmOptions): LocalRealm => {
       bot.benchAt = null
       if (bench !== null && bench !== undefined && !door) {
         bot.restUntil = t + between(10_000, 30_000)
-        step(() => message(state, bot.conn, { t: 'perch', piece: { spot: bench }, seat: random() < 0.5 ? 0 : 1 }, t))
+        const spots: readonly Spot[] = isTownRoomId(bot.room) ? REALM_ROOMS[bot.room].spots : []
+        const seat = Math.floor(random() * (spots[bench]?.seats?.length ?? 1))
+        step(() => message(state, bot.conn, { t: 'perch', piece: { spot: bench }, seat }, t))
       }
       const fish = bot.fishAt
       if (fish && (bot.x !== fish.at.x || bot.y !== fish.at.y)) {

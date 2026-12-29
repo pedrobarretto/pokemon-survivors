@@ -24,16 +24,23 @@ export type RoomSeat = { x: number; y: number; facing: Facing; pose: SeatPose }
  * piece, `reaches`), what a tap on it hits (`box`), what it does and its seats in
  * world px. `id`: a base piece's (null for a town bench), `lift`: how far
  * its art rises off its footprint (a lamp on a table), for its glow;
+ * `tall`: how tall a town bench's art stands (null for a base piece: its image says);
  * `mirrored`: turned the other way (`turnOf`), its glow mirrored with it.
  */
-export type UsePiece = { ref: PieceRef; id: FurnitureId | null; key: string; at: Point; reach: number; box: Rect; use: FurnitureUse; seats: readonly RoomSeat[]; lift: number; mirrored: boolean }
+export type UsePiece = { ref: PieceRef; id: FurnitureId | null; key: string; at: Point; reach: number; box: Rect; use: FurnitureUse; seats: readonly RoomSeat[]; lift: number; tall: number | null; mirrored: boolean }
 
 /** Where a trainer walks to use a base piece (px in front of it, inside the room), and how near its footprint it must be (px; the relay allows `REALM.useReach`). */
 const FRONT = 8
 const REACH = 14
 
+/** How tall a town bench's art stands (px), unless its spot says (`Spot.tall`: a beach chair). */
+const BENCH_TALL = 34
+
 /** A town bench's tap box around its spot (the bench stands just above it). */
-const benchBox = (s: Spot): Rect => ({ x: s.at.x - 20, y: s.at.y - 36, w: 40, h: 40 })
+const benchBox = (s: Spot): Rect => {
+  const h = (s.tall ?? BENCH_TALL) + 6
+  return { x: s.at.x - 20, y: s.at.y + 4 - h, w: 40, h }
+}
 
 /**
  * The room's usable pieces: a town room's benches (`seats` of its `bench`
@@ -44,7 +51,7 @@ export const usePieces = (room: RoomKey, layout: BaseLayout | null, lifts: (i: n
   if (isTownRoomId(room)) {
     const spots: readonly Spot[] = REALM_ROOMS[room].spots
     return spots.flatMap((s, i): UsePiece[] =>
-      s.seats ? [{ ref: { spot: i }, id: null, key: `s${i}`, at: s.at, reach: s.reach, box: benchBox(s), use: { sit: [] }, seats: s.seats.map((seat) => ({ x: seat.x, y: seat.y, facing: seat.face, pose: 'sit' })), lift: 0, mirrored: false }] : [],
+      s.seats ? [{ ref: { spot: i }, id: null, key: `s${i}`, at: s.at, reach: s.reach, box: benchBox(s), use: { sit: [] }, seats: s.seats.map((seat) => ({ x: seat.x, y: seat.y, facing: seat.face, pose: 'sit' })), lift: 0, tall: s.tall ?? BENCH_TALL, mirrored: false }] : [],
     )
   }
   if (!layout) return []
@@ -58,7 +65,7 @@ export const usePieces = (room: RoomKey, layout: BaseLayout | null, lifts: (i: n
     const box = { x: p.x * tile, y: p.y * tile, w: w * tile, h: h * tile }
     const seats = seatsOf(def.use, def.size, turn, tile).map((s) => ({ ...s, x: box.x + s.x, y: box.y + s.y }))
     const at = { x: box.x + box.w / 2, y: Math.min(box.y + box.h + FRONT, BASE_ROOM.h - 4) }
-    return [{ ref: { id: p.id, x: p.x, y: p.y, turned: p.turned }, id: p.id, key: pieceKey(p), at, reach: REACH, box, use: def.use, seats, lift: lifts(i), mirrored: turn === 'mirror' }]
+    return [{ ref: { id: p.id, x: p.x, y: p.y, turned: p.turned }, id: p.id, key: pieceKey(p), at, reach: REACH, box, use: def.use, seats, lift: lifts(i), tall: null, mirrored: turn === 'mirror' }]
   })
 }
 

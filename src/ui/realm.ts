@@ -1722,7 +1722,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         // Over the trainer's head while seated, else over the piece.
         const mine = you !== null ? trainers.get(you) : undefined
         const ax = onSeat || !nearPiece ? walker.x : nearPiece.at.x
-        const art = nearPiece?.id ? (furnitureImage(nearPiece.id)?.height ?? nearPiece.box.h) : 34
+        const art = nearPiece?.id ? (furnitureImage(nearPiece.id)?.height ?? nearPiece.box.h) : (nearPiece?.tall ?? 0)
         const top = onSeat || !nearPiece ? walker.y - (mine ? headOf(mine) : 24) - 4 : nearPiece.box.y + nearPiece.box.h - nearPiece.lift - art - 2
         const half = usePrompt.offsetWidth / 2 + 4
         const x = Math.min(Math.max(Math.round(((ax - cam.x) * scale) / zoom), half), (w * scale) / zoom - half)
