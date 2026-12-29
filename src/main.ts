@@ -282,7 +282,7 @@ import type { ShopPlaza, VisitorShelf } from './ui/shop'
 import { starterSelect } from './ui/starterSelect'
 import { firstRunDue, guestChosenAt, guestGateDue, hostApp, onboardingStep, onOnboarding, rememberGuest, savePromptDue } from './onboarding'
 import { takeHandoff } from './handoff'
-import { firstRunTip, hideInAppHint, saveCard, showInAppHint } from './ui/onboarding'
+import { firstRunTip, hideInAppHint, hideSiteLink, saveCard, showInAppHint, showSiteLink } from './ui/onboarding'
 import { startLobbyTour, type LobbyTourEnd } from './ui/lobbyTour'
 import { invitesScreen, resultsInvite } from './ui/invites'
 import { forgetInstallNudge, installNudgeScreen, runningInstalled } from './ui/install'
@@ -907,6 +907,7 @@ const askAccount = (why: keyof Messages['account']['ask']['why'], place: SignInP
 }
 
 const setScreen = (next: Screen | null) => {
+  hideSiteLink()
   asking?.dispose()
   asking = null
   screen?.dispose()
@@ -5541,11 +5542,13 @@ const boot = () => {
     return place ? reopenAfterSignIn(place) : showTitle()
   }
   void takeHandoff(stageSyncedSave).then((way) => (way === 'email' ? setScreen(emailGate(ui, input, { play: signedInHere, back: () => showTitle() })) : way && signIn(way)))
-  // A Google sign in held back inside an app's browser (`signIn`): the hint says why and how to leave it. One moved out of a portal's frame: where it went.
-  onOnboarding((step) => {
+  // A Google sign in held back inside an app's browser (`signIn`): the hint says why and how to leave it. One moved out of a portal's frame: where it went, or the way there when the browser blocked the tab.
+  onOnboarding((step, link) => {
     const app = hostApp()
     if (step === 'inAppSignInHeld' && app) showInAppHint(ui, app, true)
     if (step === 'framedSignIn') toast(ui, t().onboarding.framedSignIn, 7000, 'framedSignIn')
+    if (step === 'framedSignIn') hideSiteLink()
+    if (step === 'framedLeft' && link) showSiteLink(ui, link)
   })
   // The Festival da Praça's pot, in the background (its gifts join the gift box).
   startFestival()
