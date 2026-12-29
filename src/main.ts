@@ -865,6 +865,7 @@ describeWith(() => {
       form: playerName(g),
       difficulty: g.difficulty,
       time: Math.floor(g.time),
+      played: Math.floor(g.now),
       level: localPlayer(g).level,
       phase: g.phase,
       biome: localPlayer(g).biome,
@@ -873,6 +874,7 @@ describeWith(() => {
       wave: EVENTS[g.nextEvent - 1]?.kind ?? '',
       boss: boss?.kind ?? '',
       place: g.rift.arena ? `rift:${g.rift.arena.legend}` : (g.place.inside?.id ?? ''),
+      act: g.rift.arena?.domain?.act ?? '',
     },
   }
 })
@@ -1840,10 +1842,10 @@ const startRun = async (starter: PlayableId, daily: ChallengeRun | null = null) 
   launching = true
   try {
     await launchRun(starter, daily)
-    // A launch that didn't end in a run (a newer build reloading) leaves no watch behind.
-    if (!run) launchStep(null)
   } finally {
     launching = false
+    // A launch that didn't end in a run (a newer build reloading, or one that threw) leaves no watch behind.
+    if (!run) launchStep(null)
   }
 }
 
@@ -5419,12 +5421,19 @@ const reportCrash = async (c: BugCrash, crumb: Crumb | null, safeLevel: SafeLeve
     phase: c.run?.phase ?? null,
     minute: c.run ? Math.floor(c.run.time / 60) : null,
     seconds: c.run?.time ?? null,
+    played: c.run?.played || null,
     enemies: c.run?.enemies ?? null,
     projectiles: c.run?.projectiles ?? null,
     wave: c.run?.wave || null,
     boss: c.run?.boss || null,
     place: c.run?.place || null,
+    act: c.run?.act || null,
     biome: c.run?.biome || null,
+    up: c.trail?.up ?? null,
+    gap: c.trail?.gap ?? null,
+    entry: c.trail?.entry || null,
+    sameTab: c.trail?.sameTab ?? null,
+    discarded: c.trail?.discarded ?? null,
     moment: crumb?.moment ?? null,
     momentAt: crumb?.momentAt ?? null,
     launch: crumb?.launch ?? null,
@@ -5464,8 +5473,8 @@ const reportClosed = async (c: BugCrash, away: NonNullable<Away>) => {
 }
 
 /** The game closed mid-run last time (`takeCrash`): the title asks, once, whether to report it. A page the player had left isn't a crash. */
-const askAboutCrash = () => {
-  const found = takeCrash()
+const askAboutCrash = async () => {
+  const found = await takeCrash()
   if (!found) return
   if (found.away) return void reportClosed(found.crash, found.away)
   const { crash, crumb } = found
@@ -5515,7 +5524,7 @@ const boot = () => {
   else if (signInPlace && backFromSignIn()) reopenAfterSignIn(signInPlace)
   // Back from signing in, the player already pressed start before leaving: straight to the menu (and back from a run's fresh page, `reloadFresh`).
   else showTitle({ intro: !backFromSignIn() && !freshPage })
-  askAboutCrash()
+  void askAboutCrash()
   requestAnimationFrame(frame)
   scheduleWarmUp(1000)
   // The menus' sheets stream in one at a time, so the title stays responsive; from then on the stream follows the run.

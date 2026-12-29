@@ -138,7 +138,7 @@ const liveShard = (k: Pickup): k is Shard => k.kind === 'teraShard' && k.age >= 
 const ownsShard = (p: Player, k: Shard) => !p.gone && (k.owner === undefined || k.owner === p.slot)
 
 /** Whether `p` may take `k` now: theirs, and standing (not on a screen of their own, fainted or transforming). */
-const mayTake = (g: Game, p: Player, k: Shard) => ownsShard(p, k) && standing(g, p)
+const mayTake = (g: Game, p: Player, k: Shard) => ownsShard(p, k) && standing(g, p) && p.phase === 'playing'
 
 /** Whether `p`'s body is on `k` (`TERA.touch` px round it, at the feet as every pickup's reach). */
 export const onShard = (p: Pick<Player, 'x' | 'y' | 'radius'>, k: Pick<Pickup, 'x' | 'y'>) => dm.sq(k.x - p.x) + dm.sq(k.y - (p.y - 6)) < dm.sq(p.radius + TERA.touch)
@@ -168,6 +168,8 @@ const shardUnder = (g: Game, p: Player): Shard | null => {
  * is taken after standing on it `TERA.hold` s (its ring fills, drawn by the
  * renderer), so walking, dashing or being knocked over it changes nothing.
  * With two under a player, only the nearest counts. Magnets never pull them.
+ * A pick screen or an evolution starts the hold over, below zero for the
+ * moment after it (`setPhase`, `TERA.settle`); stepping off clears that too.
  */
 export const updateShards = (g: Game, dt: number, take: (g: Game, p: Player, k: Pickup) => void) => {
   if (!g.pickups.some(liveShard)) return

@@ -366,12 +366,58 @@ const place = (ids: readonly DigTreasureId[], arrangement: Arrangement, next: ()
   return placed
 }
 
+/** Sets a relaid wall's dice apart from its own. */
+const RELAY_SALT = 0x5f0551
+
+/** Every way to bury all of `ids` with none overlapping, tried in the order `next` shuffles the spots: the first found, or null when they can't all fit. */
+const pack = (ids: readonly DigTreasureId[], next: () => number): DigTreasure[] | null => {
+  // The biggest first, so a layout with no room is given up early.
+  const order = [...ids].sort((a, b) => shapeCells(b).length - shapeCells(a).length)
+  const spots = order.map((id) => {
+    const { cols, rows } = shapeOf(id)
+    const all = Array.from({ length: (DIG.cols - cols + 1) * (DIG.rows - rows + 1) }, (_, i) => ({ id, x: i % (DIG.cols - cols + 1), y: Math.floor(i / (DIG.cols - cols + 1)) }))
+    return shuffled(all, next).map((t) => ({ t, cells: treasureCells(t) }))
+  })
+  const taken = new Set<number>()
+  const from = (n: number): DigTreasure[] | null => {
+    if (n === spots.length) return []
+    for (const { t, cells } of spots[n]!) {
+      if (cells.some((i) => taken.has(i))) continue
+      for (const i of cells) taken.add(i)
+      const rest = from(n + 1)
+      if (rest) return [t, ...rest]
+      for (const i of cells) taken.delete(i)
+    }
+    return null
+  }
+  return from(0)
+}
+
+/**
+ * `first`, a wall as `place` left it, buried again with the promised pieces
+ * (`must`) all in it: a legend's treasure in the middle of the wall can leave
+ * no room for the guaranteed fossil. The wall's other treasures stay too;
+ * only when the grid can't hold them all are the fewest left out, the least
+ * worth first. In `ids`' order, as `place` answers.
+ */
+const relay = (first: readonly DigTreasure[], must: readonly DigTreasureId[], ids: readonly DigTreasureId[], next: () => number): DigTreasure[] => {
+  const extras = first.map((t) => t.id).filter((id) => !must.includes(id))
+  const worth = (list: readonly DigTreasureId[]) => list.reduce((sum, id) => sum + DIG_TREASURES[id].worth, 0)
+  const keeps = extras.reduce<DigTreasureId[][]>((sets, id) => [...sets, ...sets.map((set) => [...set, id])], [[]]).sort((a, b) => b.length - a.length || worth(b) - worth(a))
+  for (const keep of keeps) {
+    const packed = pack([...must, ...keep], next)
+    if (packed) return packed.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+  }
+  return [...first]
+}
+
 /**
  * The wall of seed `seed` for `ctx`. Golden is rolled on the wall's seed
  * alone. The guarantee puts a fossil the account lacks in (for a Galar
  * family, the half its lab lacks, `fossilFor`); other fossils are rolled
  * from them all, so a repeat can come. `box` puts Meltan's Mystery Box in too, `diamond` Diancie's pink diamond. Treasures are placed biggest
- * first so what's rare always fits (a legend's first of all).
+ * first so what's rare fits (a legend's first of all), and a wall whose
+ * guaranteed fossil found no room is buried again (`relay`).
  */
 export const buildWall = (seed: number, ctx: DigWallCtx): DigWall => {
   const next = rngFrom(seed)
@@ -387,7 +433,10 @@ export const buildWall = (seed: number, ctx: DigWallCtx): DigWall => {
   // A legend's treasure is placed first whatever its size (Diancie's diamond is small), so it always finds room.
   const legendFirst = (id: DigTreasureId) => (DIG_TREASURES[id].group === 'legend' ? 1 : 0)
   const ids = [...forced, ...boxed, ...rolled].sort((a, b) => legendFirst(b) - legendFirst(a) || shapeCells(b).length - shapeCells(a).length)
-  const treasures = place(ids, ARRANGEMENTS[Math.floor(next() * ARRANGEMENTS.length)]!, next)
+  const first = place(ids, ARRANGEMENTS[Math.floor(next() * ARRANGEMENTS.length)]!, next)
+  // A guaranteed fossil that found no room: the wall is buried again on dice of its own, so the wall's rock stays what its seed says.
+  const lost = forced.some((id) => !first.some((t) => t.id === id))
+  const treasures = lost ? relay(first, [...boxed, ...forced], ids, rngFrom(seed ^ RELAY_SALT)) : first
   const biggest = treasures[0]
   const hint = ctx.powers.reveal && biggest ? cellHint(biggest, next) : null
   return {

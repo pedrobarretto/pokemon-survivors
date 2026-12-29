@@ -67,8 +67,10 @@ export type ClawInserted = { ok: true; play: ClawPlay; used: number; paid: { sav
 
 export type ClawDrop = { ok: true; dropped: ClawDropped } | { ok: false; error: 'profile' | 'banned' | 'missing' }
 
-export const clawStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => Promise<boolean>; earn: EarnDeeds; now?: () => Date }) => {
+/** `seed`: a new credit's, the server's own dice unless a test fixes it. */
+export const clawStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => Promise<boolean>; earn: EarnDeeds; now?: () => Date; seed?: () => number }) => {
   const now = deps.now ?? (() => new Date())
+  const newSeed = deps.seed ?? (() => randomInt(1, 2 ** 31))
   const limit = rateLimiter(LIMIT.n, LIMIT.ms)
   const today = () => brasiliaDay(now())
 
@@ -124,7 +126,7 @@ export const clawStore = (sql: Sql, deps: { closed: (q: Q, userId: string) => Pr
           paid = { save: next, revision }
         }
         const week = weekStart(day)
-        const seed = randomInt(1, 2 ** 31)
+        const seed = newSeed()
         const [play] = await tx<PlayRow[]>`insert into claw_plays (user_id, day, week, seed, price) values (${userId}, ${day}::date, ${week}::date, ${seed}, ${price}) returning id, seed, week, result, dropped_at`
         return { ok: true, play: toPlay(play!), used: used + 1, paid }
       }),

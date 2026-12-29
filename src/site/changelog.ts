@@ -34,28 +34,137 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     },
     highlights: [
       {
+        pt: 'Uma tela de escolha que abre enquanto você passa por um fragmento Tera não troca mais o seu tipo Tera.',
+        en: 'A choice screen that opens while you walk over a Tera Shard no longer switches your Tera type.',
+        es: 'Una pantalla de elección que se abre mientras pasas sobre un teralito ya no cambia tu teratipo.',
+        fr: 'Un écran de choix qui s’ouvre pendant que tu passes sur un Téra-Éclat ne change plus ton type Téra.',
+        zh: '經過太晶碎塊時如果跳出選擇畫面，不會再換掉你的太晶屬性。',
+      },
+      {
+        pt: 'Na Entrega Expressa, a chaminé agora fica à mesma distância do Delibird com o celular em pé ou deitado, e em qualquer tamanho de tela.',
+        en: 'In Express Delivery, the chimney now stands at the same distance from Delibird with the phone upright or sideways, and on any screen size.',
+        es: 'En Entrega Exprés, la chimenea ahora queda a la misma distancia de Delibird con el celular en vertical o en horizontal, y en cualquier tamaño de pantalla.',
+        fr: 'Dans Livraison Express, la cheminée est maintenant à la même distance de Delibird que le téléphone soit à la verticale ou à l’horizontale, et sur toutes les tailles d’écran.',
+        zh: '在「特快配送」中，無論手機直放還是橫放、螢幕多大，煙囪與 Delibird 的距離現在都一樣。',
+      },
+      {
+        pt: 'Girar o celular no meio da rodada não muda mais a posição das chaminés nem faz você errar uma entrega.',
+        en: 'Turning the phone mid-round no longer moves the chimneys or makes you miss a delivery.',
+        es: 'Girar el celular en plena ronda ya no mueve las chimeneas ni te hace fallar una entrega.',
+        fr: 'Tourner le téléphone en pleine manche ne déplace plus les cheminées et ne te fait plus rater une livraison.',
+        zh: '在回合途中轉動手機，煙囪的位置不會再改變，也不會害你送錯禮物。',
+      },
+      {
+        pt: 'O jogo não avisa mais que fechou sozinho quando foi você que fechou a aba ou o navegador.',
+        en: 'The game no longer says it closed by itself when you were the one who closed the tab or the browser.',
+        es: 'El juego ya no avisa que se cerró solo cuando fuiste tú quien cerró la pestaña o el navegador.',
+        fr: 'Le jeu ne dit plus qu’il s’est fermé tout seul quand c’est toi qui as fermé l’onglet ou le navigateur.',
+        zh: '由你自己關閉分頁或瀏覽器時，遊戲不會再說它自行關閉了。',
+      },
+      {
+        pt: 'Na Escavação, o fóssil garantido agora vem sempre na parede prometida, mesmo quando ela também traz a Mystery Box do Meltan ou o Pink Diamond da Diancie.',
+        en: 'In the Mine Dig, the guaranteed fossil now always comes in the wall it was promised for, even when that wall also holds Meltan’s Mystery Box or Diancie’s Pink Diamond.',
+        es: 'En la Excavación, el fósil garantizado ahora siempre viene en la pared prometida, incluso cuando también trae la Mystery Box de Meltan o el Pink Diamond de Diancie.',
+        fr: 'À l’Excavation, le fossile garanti se trouve maintenant toujours dans la paroi promise, même quand elle contient aussi la Mystery Box de Meltan ou le Pink Diamond de Diancie.',
+        zh: '在礦坑挖掘中，保證出現的化石現在一定會埋在該出現的那面牆裡，就算同一面牆還藏著 Meltan 的 Mystery Box 或 Diancie 的 Pink Diamond 也一樣。',
+      },
+      {
         pt: 'Se você joga dentro de outro site e o navegador bloqueia a nova aba do login, o jogo agora mostra um link para entrar pelo site oficial.',
         en: 'If you play inside another site and your browser blocks the sign-in tab, the game now shows a link to sign in on the official site.',
         es: 'Si juegas dentro de otro sitio y el navegador bloquea la pestaña de inicio de sesión, el juego ahora muestra un enlace para entrar por el sitio oficial.',
         fr: 'Si tu joues depuis un autre site et que ton navigateur bloque l’onglet de connexion, le jeu affiche maintenant un lien pour te connecter sur le site officiel.',
         zh: '如果你在其他網站裡玩，而瀏覽器封鎖了登入用的新分頁，遊戲現在會顯示連結，讓你到官方網站登入。',
       },
-      {
-        pt: 'Ao tocar nesse link, o progresso que você fez ali vai junto para o site oficial.',
-        en: 'When you tap that link, the progress you made there comes along to the official site.',
-        es: 'Al tocar ese enlace, el progreso que hiciste ahí te acompaña al sitio oficial.',
-        fr: 'Quand tu touches ce lien, la progression faite là-bas te suit sur le site officiel.',
-        zh: '點那個連結時，你在那裡累積的進度會一起帶到官方網站。',
-      },
-      {
-        pt: 'Quando o navegador permite a nova aba, o login continua como sempre foi.',
-        en: 'When your browser allows the new tab, signing in works as it always has.',
-        es: 'Cuando el navegador permite la pestaña nueva, el inicio de sesión sigue igual que siempre.',
-        fr: 'Quand ton navigateur autorise le nouvel onglet, la connexion se passe comme avant.',
-        zh: '如果瀏覽器允許開啟新分頁，登入方式和以前一樣。',
-      },
     ],
     changes: [
+      {
+        title: { pt: 'Fragmentos Tera', en: 'Tera Shards', es: 'Teralitos', fr: 'Téra-Éclats', zh: '太晶碎塊' },
+        notes: [
+          {
+            pt: 'Se a tela de escolha de golpe abria enquanto você passava por cima de um fragmento, o tempo já contado continuava valendo quando ela fechava, e o tipo Tera podia mudar sem você ter parado ali. Agora a contagem recomeça depois de qualquer tela de escolha ou evolução, com um instante a mais para você voltar a andar. Para trocar o tipo, é só ficar parado sobre o fragmento até o anel encher.',
+            en: 'If the move choice screen opened while you were walking over a shard, the time already counted still held when it closed, and your Tera type could change without you stopping there. Now the count starts over after any choice screen or evolution, with an extra moment for you to start walking again. To switch your type, just stand still on the shard until the ring fills.',
+            es: 'Si la pantalla de elección de movimiento se abría mientras pasabas sobre un teralito, el tiempo ya contado seguía valiendo al cerrarse, y tu teratipo podía cambiar sin que te detuvieras ahí. Ahora la cuenta vuelve a empezar después de cualquier pantalla de elección o evolución, con un momento extra para que vuelvas a caminar. Para cambiar el tipo, solo quédate quieto sobre el teralito hasta que se llene el anillo.',
+            fr: 'Si l’écran de choix de capacité s’ouvrait pendant que tu passais sur un éclat, le temps déjà compté restait acquis à sa fermeture, et ton type Téra pouvait changer sans que tu t’y arrêtes. Désormais, le compte repart de zéro après tout écran de choix ou toute évolution, avec un instant de plus pour te remettre à marcher. Pour changer de type, reste simplement immobile sur l’éclat jusqu’à ce que l’anneau soit plein.',
+            zh: '以前經過碎塊時如果跳出招式選擇畫面，關閉後先前累積的時間仍然算數，就算沒有停在上面，太晶屬性也可能改變。現在每次選擇畫面或進化結束後都會重新計時，並多留一點時間讓你重新走動。想更換屬性時，只要在碎塊上站著不動，直到圓環填滿。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Entrega Expressa igual em pé e deitado',
+          en: 'Express Delivery, the same upright and sideways',
+          es: 'Entrega Exprés, igual en vertical y en horizontal',
+          fr: 'Livraison Express, pareil à la verticale et à l’horizontale',
+          zh: '「特快配送」直放橫放都一樣',
+        },
+        notes: [
+          {
+            pt: 'Na Entrega Expressa, a chaminé agora fica à mesma distância do Delibird com o celular em pé ou deitado, e em qualquer tamanho de tela.',
+            en: 'In Express Delivery, the chimney now stands at the same distance from Delibird with the phone upright or sideways, and on any screen size.',
+            es: 'En Entrega Exprés, la chimenea ahora queda a la misma distancia de Delibird con el celular en vertical o en horizontal, y en cualquier tamaño de pantalla.',
+            fr: 'Dans Livraison Express, la cheminée est maintenant à la même distance de Delibird que le téléphone soit à la verticale ou à l’horizontale, et sur toutes les tailles d’écran.',
+            zh: '在「特快配送」中，無論手機直放還是橫放、螢幕多大，煙囪與 Delibird 的距離現在都一樣。',
+          },
+          {
+            pt: 'Girar o celular no meio da rodada não muda mais a posição das chaminés nem faz você errar uma entrega.',
+            en: 'Turning the phone mid-round no longer moves the chimneys or makes you miss a delivery.',
+            es: 'Girar el celular en plena ronda ya no mueve las chimeneas ni te hace fallar una entrega.',
+            fr: 'Tourner le téléphone en pleine manche ne déplace plus les cheminées et ne te fait plus rater une livraison.',
+            zh: '在回合途中轉動手機，煙囪的位置不會再改變，也不會害你送錯禮物。',
+          },
+          {
+            pt: 'Com o celular em pé, nada muda. Deitado, no tablet ou no computador, o Delibird voa mais à direita e a próxima chaminé aparece um pouco mais tarde do que antes, igual ao celular em pé.',
+            en: 'With the phone upright, nothing changes. Sideways, on a tablet or on a computer, Delibird flies further to the right and the next chimney shows up a little later than before, just like on an upright phone.',
+            es: 'Con el celular en vertical, nada cambia. En horizontal, en tablet o en computadora, Delibird vuela más a la derecha y la próxima chimenea aparece un poco más tarde que antes, igual que con el celular en vertical.',
+            fr: 'Avec le téléphone à la verticale, rien ne change. À l’horizontale, sur tablette ou sur ordinateur, Delibird vole plus à droite et la prochaine cheminée apparaît un peu plus tard qu’avant, comme sur un téléphone à la verticale.',
+            zh: '手機直放時沒有任何改變。橫放手機，或使用平板、電腦時，Delibird 會飛在更靠右的位置，下一個煙囪會比以前稍晚出現，和手機直放時一樣。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Aviso de que o jogo fechou sozinho',
+          en: 'The notice that the game closed by itself',
+          es: 'Aviso de que el juego se cerró solo',
+          fr: 'L’avis que le jeu s’est fermé tout seul',
+          zh: '「遊戲自行關閉」的提示',
+        },
+        notes: [
+          {
+            pt: 'O aviso aparecia sem o jogo ter fechado sozinho em três casos: ao abrir o jogo em outra aba com uma partida em andamento, ao fechar a aba logo antes de o navegador ser encerrado, e ao sair de uma partida que seguiu normal depois de um erro pequeno.',
+            en: 'The notice came up without the game having closed by itself in three cases: opening the game in another tab with a run going, closing the tab right before the browser was shut down, and leaving a run that had played on normally after a small error.',
+            es: 'El aviso aparecía sin que el juego se hubiera cerrado solo en tres casos: al abrir el juego en otra pestaña con una partida en curso, al cerrar la pestaña justo antes de que se cerrara el navegador, y al salir de una partida que siguió normal después de un error pequeño.',
+            fr: 'L’avis apparaissait sans que le jeu se soit fermé tout seul dans trois cas : en ouvrant le jeu dans un autre onglet avec une partie en cours, en fermant l’onglet juste avant l’arrêt du navigateur, et en quittant une partie qui avait continué normalement après une petite erreur.',
+            zh: '有三種情況會在遊戲並未自行關閉時跳出提示：對局進行中又在另一個分頁開啟遊戲、關閉分頁後瀏覽器隨即結束，以及離開一場發生小錯誤後仍正常進行的對局。',
+          },
+          {
+            pt: 'Na tela de abertura, tocar em um botão do aviso começava uma partida em vez de responder ao aviso. Agora o botão de relatar abre o relato.',
+            en: 'On the opening screen, pressing a button of the notice started a run instead of answering it. Now the report button opens the report.',
+            es: 'En la pantalla de inicio, tocar un botón del aviso empezaba una partida en vez de responder al aviso. Ahora el botón de reportar abre el reporte.',
+            fr: 'Sur l’écran d’ouverture, toucher un bouton de l’avis lançait une partie au lieu de répondre à l’avis. Le bouton de signalement ouvre maintenant le rapport.',
+            zh: '在開頭畫面按下提示中的按鈕時，會直接開始對局而不是回應提示。現在按下回報按鈕會開啟回報表單。',
+          },
+          {
+            pt: 'O relato, que só vai se você enviar, agora diz também quanto tempo você jogou contando as fendas, quanta memória os Pokémon usavam e se a mesma aba voltou. Nada disso identifica você, e dá para ler tudo antes de enviar.',
+            en: 'The report, which only goes if you send it, now also says how long you had played, rifts included, how much memory the Pokémon were using and whether the same tab came back. None of it identifies you, and you can read it all before sending.',
+            es: 'El reporte, que solo sale si tú lo envías, ahora también dice cuánto tiempo jugaste contando las grietas, cuánta memoria usaban los Pokémon y si volvió la misma pestaña. Nada de eso te identifica, y puedes leerlo todo antes de enviarlo.',
+            fr: 'Le rapport, qui ne part que si tu l’envoies, dit maintenant aussi combien de temps tu as joué, failles comprises, combien de mémoire les Pokémon utilisaient et si le même onglet est revenu. Rien de tout cela ne t’identifie, et tu peux tout lire avant l’envoi.',
+            zh: '回報只有在你送出時才會傳送，現在也會說明你實際玩了多久（包含裂縫中的時間）、寶可夢用了多少記憶體，以及是否回到同一個分頁。這些都無法識別你的身分，送出前也可以全部看過。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Escavação', en: 'Mine Dig', es: 'Excavación', fr: 'Excavation', zh: '礦坑挖掘' },
+        notes: [
+          {
+            pt: 'Depois de 10 paredes sem um fóssil que falta a você, a próxima traz um. Quando a Mystery Box ou o Pink Diamond caía nessa mesma parede, o fóssil podia ficar de fora por falta de espaço. Agora os tesouros são arrumados para que ele sempre caiba. Ainda é preciso desenterrar o fóssil inteiro antes que a parede desabe; se não der, a próxima parede traz outro.',
+            en: 'After 10 walls without a fossil you’re missing, the next one holds one. When the Mystery Box or the Pink Diamond landed in that same wall, the fossil could be left out for lack of room. Now the treasures are arranged so it always fits. You still have to dig the whole fossil out before the wall comes down; if you don’t, the next wall holds another.',
+            es: 'Después de 10 paredes sin un fósil que te falte, la siguiente trae uno. Cuando la Mystery Box o el Pink Diamond caía en esa misma pared, el fósil podía quedar fuera por falta de espacio. Ahora los tesoros se acomodan para que siempre quepa. Aún tienes que desenterrar el fósil entero antes de que la pared se derrumbe; si no lo logras, la siguiente trae otro.',
+            fr: 'Après 10 parois sans un fossile qui te manque, la suivante en contient un. Quand la Mystery Box ou le Pink Diamond tombait dans cette même paroi, le fossile pouvait être laissé de côté, faute de place. Désormais, les trésors sont disposés pour qu’il tienne toujours. Il faut encore dégager le fossile en entier avant que la paroi s’effondre ; sinon, la suivante en contient un autre.',
+            zh: '連續 10 面牆都沒有你缺少的化石時，下一面牆就會有一個。以前如果 Mystery Box 或 Pink Diamond 剛好也在那面牆裡，化石可能會因為空間不夠而沒有出現。現在寶物會重新排列，讓化石一定放得下。你仍然要在牆壁崩塌前把整個化石挖出來；沒挖出來的話，下一面牆還會有。',
+          },
+        ],
+      },
       {
         title: {
           pt: 'Entrar na conta dentro de outro site',

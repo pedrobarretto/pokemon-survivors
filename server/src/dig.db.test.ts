@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DIG_FOSSIL_FAMILIES } from '../../src/data/digTreasures'
 import { brasiliaDay, weekStart } from '../../src/game/day'
 import { DIG_LEGENDS } from '../../src/realm/games/digLegends'
 import { DIG, shapeCells, type DigWall } from '../../src/realm/games/dig.rules'
@@ -17,6 +18,9 @@ describe.skipIf(!url)('escavação (Postgres)', () => {
   let sql: Sql
   let dig: ReturnType<typeof digStore>
   const now = () => new Date('2026-11-10T15:00:00Z')
+  /** The store under test on fixed dice: the same wall every run, and no legend's treasure by chance (a roll of 1 never falls under one). */
+  const storeOn = (dice: { roll?: number; seed?: number } = {}) =>
+    digStore(sql, { closed: async () => false, earn: (userId, deeds) => sql.begin((tx) => applyDeeds(tx, userId, deeds, brasiliaDay(now()))).then(() => undefined), now, roll: () => dice.roll ?? 1, seed: () => dice.seed ?? 7 })
 
   const started = async (base: number | null = null, partner: string | null = null) => {
     const got = await dig.start('u_ash', base, partner)
@@ -54,11 +58,12 @@ describe.skipIf(!url)('escavação (Postgres)', () => {
     const { connect, migrate } = await import('./db')
     sql = connect(await ownTestDatabase(url!, 'dig'), 4)
     await migrate(sql, new URL('../migrations/', import.meta.url))
-  })
+    // Every migration on a database of its own: well past vitest's 10 s on a busy machine.
+  }, 120_000)
 
   beforeEach(async () => {
     await sql`truncate dig_walls, dig_hits, dig_progress, furniture_owned, gifts, saves, users cascade`
-    dig = digStore(sql, { closed: async () => false, earn: (userId, deeds) => sql.begin((tx) => applyDeeds(tx, userId, deeds, brasiliaDay(now()))).then(() => undefined), now })
+    dig = storeOn()
     await sql`insert into users (id, handle, name) values ('u_ash', 'ash', 'Ash')`
     await sql`insert into users (id) values ('u_nohandle')`
     await sql`insert into saves (user_id, version, revision, data) values ('u_ash', 1, 3, ${sql.json({ version: 1, partner: 'squirtle', wallet: 3000, spent: 0 })})`
@@ -125,7 +130,7 @@ describe.skipIf(!url)('escavação (Postgres)', () => {
   })
 
   it('rolls a dug-up legend shiny, and keeps burying it for an account with the legend but not its shiny (dice forced)', async () => {
-    const store = (roll: number) => digStore(sql, { closed: async () => false, earn: async () => {}, now, roll: () => roll })
+    const store = (roll: number) => storeOn({ roll })
     const soft = new Array<number>(DIG.cols * DIG.rows).fill(1)
     const powers = { bigHammer: false, hold: 0, reveal: false, deepPick: false }
     /** A fresh day's free wall from `by`: the legend treasure it holds (or `force`d in), dug out alone, and the wall stopped with `by`'s dice. */
@@ -225,6 +230,39 @@ describe.skipIf(!url)('escavação (Postgres)', () => {
     expect(held.guaranteed).toBe(true)
     await dig.stop('u_ash', wall.id)
     expect((await sql<{ dry: number }[]>`select dry from dig_progress where user_id = 'u_ash'`)[0]!.dry).toBe(DIG.fossilGuarantee)
+  })
+
+  it("buries the guaranteed fossil beside Meltan's box and Diancie's diamond, and pays both", async () => {
+    // On these seeds the fossil found no room beside the legend's treasure, and the guarantee slipped a wall.
+    const cases = [
+      { seed: 3, box: 'mysteryBox', legends: { diancie: 1 }, shinyStarters: { diancie: true } },
+      { seed: 11, box: 'mysteryBox', legends: { diancie: 1 }, shinyStarters: { diancie: true } },
+      { seed: 3, box: 'pinkDiamond', legends: { meltan: 1 }, shinyStarters: { meltan: true } },
+      { seed: 4, box: 'pinkDiamond', legends: { meltan: 1 }, shinyStarters: { meltan: true } },
+    ] as const
+    // Every fossil family hatched but Cranidos, so the wall owes its fossil.
+    const hatched = Object.fromEntries(DIG_FOSSIL_FAMILIES.filter((f) => f !== 'cranidos').map((f) => [f, { shiny: false }]))
+    const soft = new Array<number>(DIG.cols * DIG.rows).fill(1)
+    for (const { seed, box, legends, shinyStarters } of cases) {
+      await sql`delete from gifts`
+      await sql`delete from dig_walls`
+      await sql`insert into dig_progress (user_id, dry) values ('u_ash', ${DIG.fossilGuarantee}) on conflict (user_id) do update set dry = ${DIG.fossilGuarantee}`
+      await sql`update saves set data = ${sql.json({ version: 1, partner: 'squirtle', wallet: 0, spent: 0, hatched, legends, shinyStarters })} where user_id = 'u_ash'`
+      dig = storeOn({ roll: 0, seed })
+      const { wall } = await started()
+      const built = await hidden(wall.id)
+      const at = (id: string) => built.treasures.findIndex((t) => t.id === id)
+      expect(built.guaranteed).toBe(true)
+      expect(at(box)).toBeGreaterThanOrEqual(0)
+      expect(at('skullFossil')).toBeGreaterThanOrEqual(0)
+      await sql`update dig_walls set built = jsonb_set(jsonb_set(built, '{wall,depths}', ${sql.json(soft)}), '{wall,cap}', '500'), left_layers = ${sql.json(soft)} where id = ${wall.id}::uuid`
+      await digOut(wall.id, at('skullFossil'), await digOut(wall.id, at(box), 0))
+      const end = await dig.stop('u_ash', wall.id)
+      if (!end.ok) throw new Error(end.error)
+      expect(end.end.kept.map((k) => k.id)).toEqual(expect.arrayContaining([box, 'skullFossil']))
+      expect(end.end.gifts.map((g) => g.content)).toContainEqual({ kind: 'family', family: 'cranidos' })
+      expect(end.end.dry).toBe(0)
+    }
   })
 
   it('reads a Rock partner off the stored save, not the client', async () => {
