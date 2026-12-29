@@ -3,8 +3,8 @@ import { INCUBATOR, SHOP_LEVELS, VITRINE } from '../data/shop'
 import { UPGRADE_IDS, UPGRADES, upgradePrice } from './meta'
 
 /**
- * What an hour of play brings: a won Normal run with every stat upgrade, as
- * estimated with bot runs. The shop's long prices are read against it.
+ * What an hour of play brings: a cautious estimate from bot runs on Normal with
+ * every stat upgrade. The shop's long prices are read against it.
  */
 const COINS_PER_HOUR = 50_000
 

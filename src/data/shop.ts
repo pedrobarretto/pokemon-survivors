@@ -266,11 +266,11 @@ export const MAX_CAPS = BOTTLE_CAPS.prices.length
  * on, the last two at the top. `quick`: the Quick Incubator, a consumable that
  * makes one egg walk `speed` times as fast until it hatches.
  *
- * The prices follow what runs pay (`shopCurve.test.ts`): a won Normal run with
- * the Poké Mart maxed brings about ₽50k per hour of play, an estimate from bot
- * runs. The first slot takes under an hour of it and each one after costs
- * double the last, all five about 25 hours, as much as the shop's own levels:
- * a slot walks one more egg at a time and never makes a run stronger.
+ * The prices follow what runs pay (`shopCurve.test.ts`): ₽50k per hour of play,
+ * a cautious estimate from bot runs on Normal with the Poké Mart maxed (about
+ * 60k on average). The first slot takes under an hour of it and each one after
+ * costs double the last, all five about 25 hours, as much as the shop's own
+ * levels: a slot walks one more egg at a time and never makes a run stronger.
  *
  * Like the shop's levels, the sync counts the slots in the fortune at today's
  * prices and nothing refunds them. So a price may go down, never up: on a
