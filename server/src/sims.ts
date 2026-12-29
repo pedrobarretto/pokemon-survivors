@@ -8,6 +8,7 @@ import { ultraFits } from '../../src/game/ultraWeek'
 import type { UltraBeast } from '../../src/data/ultraBeasts'
 import { isRecord } from '../../src/game/parse'
 import { parseReplay, resimulate, RULES_VERSION, type Replay, type Resimulated } from '../../src/game/replay'
+import { cutReplay, STREAM_START } from '../../src/game/replayStream'
 import { raidFits } from '../../src/game/teraRaid'
 
 /**
@@ -71,6 +72,27 @@ export type Judged = { kind: 'played'; result: Resimulated } | { kind: 'unfit'; 
 /** A replay to judge (`checks.ts` to its worker): its raw form, the rules it says, and when its run started (ms). */
 export type Job = { id: string; replay: unknown; rules: number; startedAt: number }
 
+/**
+ * When a played run beat Mewtwo, for a simulator frozen before it said so
+ * (`Resimulated.won`): its end on the victory screen, or, for a run that went
+ * on into endless mode, the end of its replay cut where it did. Undefined when it never won.
+ */
+const wonAt = (sim: Pick<Sim, 'resimulate'>, replay: Replay, end: Resimulated): number | undefined => {
+  if (end.won !== undefined) return end.won
+  if (end.phase === 'victory') return end.time
+  const on = replay.events.find((e) => e[1] === 'endless')
+  if (!on) return undefined
+  const cut = sim.resimulate({ ...replay, ...cutReplay(replay, STREAM_START, on[0]).segment })
+  return cut.phase === 'victory' ? cut.time : undefined
+}
+
+/** Plays a replay again, with when it beat Mewtwo whatever the simulator (`wonAt`). */
+export const played = (sim: Pick<Sim, 'resimulate'>, replay: Replay): Resimulated => {
+  const end = sim.resimulate(replay)
+  const won = wonAt(sim, replay, end)
+  return won === undefined ? end : { ...end, won }
+}
+
 /** Judges a replay with the simulator of its rules: the day it started must fit, then it's played again from its seed. */
 export const judge = async ({ replay, rules, startedAt }: Job): Promise<{ judged: Judged; ms: number }> => {
   const sim = await simFor(rules)
@@ -90,6 +112,6 @@ export const judge = async ({ replay, rules, startedAt }: Job): Promise<{ judged
               ? { kind: 'unfit', why: 'ultra' }
               : !christmasFits(parsed.start.christmas, at)
                 ? { kind: 'unfit', why: 'christmas' }
-                : { kind: 'played', result: sim.resimulate(parsed) }
+                : { kind: 'played', result: played(sim, parsed) }
   return { judged, ms: Math.round(performance.now() - t0) }
 }

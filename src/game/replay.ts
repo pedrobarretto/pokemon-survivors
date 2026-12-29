@@ -14,7 +14,7 @@ import { isDifficulty, type Difficulty } from './difficulty'
 import { continueEndless } from './endlessSystem'
 import { dropItem } from './itemDrop'
 import { banishOffer, chooseOffer, createGame, eraseMove, pairDuo, rerollOffers, skipLevelUp, step } from './game'
-import { UPGRADE_IDS, UPGRADES, type Ranks } from './meta'
+import { UPGRADE_IDS, UPGRADES, winTime, type Ranks } from './meta'
 import { LEGEND_HORDE } from './legend'
 import { isRecord, wholeNumber } from './parse'
 import { isOutbreakSpecies, withOutbreak } from './outbreak'
@@ -384,6 +384,8 @@ export type Resimulated = {
   branch: Player['branch']
   phase: Game['phase']
   stuck: boolean
+  /** The run's clock when Mewtwo fell (`winTime`): what the fastest win boards rank, never the game's word. Absent when it never did, and from a simulator frozen before it. */
+  won?: number
   /** The presents a Christmas run collected (`game/christmasRun.ts`): the count the API can trust. Absent in any other run, so those end as they always did. */
   presents?: number
 }
@@ -425,5 +427,6 @@ export const resimulate = (replay: Replay, g: Game = startGame(replay.start)): R
     }
   }
   applyDue()
-  return { time: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: g.phase === 'levelup', ...(g.christmas ? { presents: g.christmas.presents } : {}) }
+  const won = winTime(g)
+  return { time: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: g.phase === 'levelup', ...(won === null ? {} : { won }), ...(g.christmas ? { presents: g.christmas.presents } : {}) }
 }

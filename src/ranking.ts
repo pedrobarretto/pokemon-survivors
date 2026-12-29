@@ -8,7 +8,7 @@ import { isRecord } from './game/parse'
 import { isDayKey, type DayKey } from './game/day'
 import { isOutbreakSpecies } from './game/outbreak'
 import { isUltraBeast, type UltraBeast } from './data/ultraBeasts'
-import { isPlayable, parseChallengePlace, parseRefusal, parseRunResult, rankable, runRefusal, type Board, type BoardPeriod, type ChallengeBoard, type ChallengePlace, type ProfileRun, type PublicProfile, type RunMode, type RunRanks, type RunRefusal, type RunResult } from './game/ranking'
+import { isPlayable, parseChallengePlace, parseRefusal, parseRunResult, rankable, runRefusal, type Board, type BoardMetric, type BoardPeriod, type ChallengeBoard, type ChallengePlace, type ProfileRun, type PublicProfile, type RunMode, type RunRanks, type RunRefusal, type RunResult } from './game/ranking'
 import { parseCreatorLinks } from './net/creatorTag'
 import { firstTouch, landingRef, parseInvites, REF_PARAM } from './game/referral'
 import { RULES_VERSION, type Recorder, type Replay } from './game/replay'
@@ -21,6 +21,7 @@ import { TEAM_SIZE_KEYS, type CoopBoard, type CoopBoardEntry, type CoopChallenge
 import { fakeCoopBoard, fakeCoopChallengeBoard } from './coopBoardFakes'
 import { fakeEra1Board, fakeEra1CoopBoard } from './era1Fakes'
 import { fakeSnowBoard } from './natalSupportFakes'
+import { fakeWinBoard } from './winBoardFakes'
 
 /**
  * Ranked runs and the public side of accounts (boards, profiles, follows),
@@ -644,8 +645,8 @@ export const startRanked = async (challenge: DayKey | null = null, slow: (skip: 
 
 /* ---------------- Boards, profiles, follows ---------------- */
 
-/** Which board to show (see `BoardQuery` on the server): the regular runs' or the Legend mode's (`mode`), by difficulty. */
-export type BoardFilter = { mode: RunMode; difficulty: Difficulty; period: BoardPeriod; starter: PlayableId | null; friends: boolean }
+/** Which board to show (see `BoardQuery` on the server): the regular runs' or the Legend mode's (`mode`), by difficulty; `by` what it ranks (a win board takes no Pokémon, friends nor Era 1). */
+export type BoardFilter = { by: BoardMetric; mode: RunMode; difficulty: Difficulty; period: BoardPeriod; starter: PlayableId | null; friends: boolean }
 
 /**
  * Whether this build knows a run's Pokémon. The API may already rank one a
@@ -671,10 +672,13 @@ const knownProfile = (p: PublicProfile): PublicProfile => ({
 
 /** A board, or null when the API can't be reached. Friends boards need an account. */
 export const fetchBoard = async (f: BoardFilter): Promise<Board | null> => {
+  if (f.by === 'win' && winsFaked) return fakeWinBoard(f.mode, f.period)
   if (era1Faked !== null && f.period === 'era1') return fakeEra1Board(f.mode, era1Faked)
   if (snowFaked && f.period !== 'era1') return fakeSnowBoard(f.mode)
-  const params = new URLSearchParams({ period: f.period, ...(f.mode === 'legend' ? { mode: f.mode } : {}), ...(f.starter ? { starter: f.starter } : {}), ...(f.friends ? { friends: '1' } : {}) })
+  const params = new URLSearchParams({ period: f.period, ...(f.by === 'win' ? { by: f.by } : {}), ...(f.mode === 'legend' ? { mode: f.mode } : {}), ...(f.starter ? { starter: f.starter } : {}), ...(f.friends ? { friends: '1' } : {}) })
   const { body } = await read(`/boards/${f.difficulty}?${params}`, await sessionToken())
+  // An API from before the win boards ignores `by` and answers the survival one: out of reach, rather than the wrong times.
+  if (f.by === 'win' && !(isRecord(body) && body.by === 'win')) return null
   // Our own API: a quick look at the shape is enough, past the Pokémon the screens draw.
   return isRecord(body) && Array.isArray(body.entries) ? knownBoard(body as Board) : null
 }
@@ -690,6 +694,13 @@ let era1Faked: number | null = null
 
 export const fakeEra1Boards = (field: number | null) => {
   era1Faked = field
+}
+
+/** Dev: the fastest win boards answer made-up ones (`winBoardFakes.ts`, `ps.winBoard('open')`). */
+let winsFaked = false
+
+export const fakeWinBoards = (on: boolean) => {
+  winsFaked = on
 }
 
 /** Dev: the live boards answer a made-up one whose supporters wear Natal 2026's snowflake seal (`natalSupportFakes.ts`, `ps.snow('board')`). */

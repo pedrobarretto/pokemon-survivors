@@ -1,7 +1,7 @@
 import { accountState } from '../account'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
-import { formatTime } from '../engine/math'
+import { formatTime, formatTimeExact } from '../engine/math'
 import { HATCHLING_IDS, PLAYABLE, type PlayableId } from '../data/hatchlings'
 import { REGIONS } from '../data/starters'
 import { shownLegends } from '../game/festival'
@@ -11,10 +11,11 @@ import { familyRanked } from '../game/eventFamilies'
 import { DIFFICULTY_IDS, type Difficulty } from '../game/difficulty'
 import { snowRow } from '../game/christmasSupport'
 import { pumpkinRow } from '../game/halloween'
-import { isPlayable, LIVE_PERIODS, RUN_MODES, runMode, type Board, type BoardEntry, type BoardPeriod, type RunMode } from '../game/ranking'
+import { BOARD_METRICS, isPlayable, LIVE_PERIODS, RUN_MODES, runMode, type Board, type BoardEntry, type BoardMetric, type BoardPeriod, type RunMode } from '../game/ranking'
 import { fetchBoard, fetchChallengeBoard, fetchCoopBoard, fetchCoopChallengeBoard, type BoardFilter, type RankOutcome } from '../ranking'
 import { dailyCoopChallenge, TEAM_SIZE_KEYS, TEAM_SIZES, type CoopBoard, type CoopBoardEntry, type CoopChallengeBoard, type TeamSize } from '../game/coopBoard'
 import { formatDay, t } from '../i18n'
+import { winBoardWords } from '../i18n/winBoard'
 import { BAG_ITEMS, parseBagItems } from '../game/bag'
 import { coopIcon, flagIcon } from '../render/art'
 import { jackIcon } from '../render/halloweenArt'
@@ -41,11 +42,11 @@ export const runBag = (bag: unknown) => {
 
 /**
  * One player's line: position, Pokémon, name (with their supporter badge) and
- * handle, the Bag items the run took, time. During the Noite das Bruxas, a jack-o'-lantern supporter's
+ * handle, the Bag items the run took, time (on a win board, `exact`: to the hundredth, since a tick decides a place, and no outcome, always the same). During the Noite das Bruxas, a jack-o'-lantern supporter's
  * line glows like a candle, with a jack-o'-lantern on its edge (`pumpkinRow`);
  * during Natal 2026, a snowflake supporter's line is frosted, with snow resting on top of it (`snowRow`).
  */
-const entryRow = (e: BoardEntry, me: boolean) => {
+const entryRow = (e: BoardEntry, me: boolean, exact: boolean) => {
   const lit = e.supporter != null && pumpkinRow(e.supporterSince, today())
   const frosted = snowRow(e.snow, today())
   return h(
@@ -55,7 +56,7 @@ const entryRow = (e: BoardEntry, me: boolean) => {
     h('img', { src: runPortrait(e), alt: runForm(e).name, title: runForm(e).name }),
     h('span', { class: 'rank-who' }, h('b', {}, e.name, ...supporterBadges(e.supporter, e.supporterSince, e.og, e.snow)), h('small', {}, `@${e.handle}`, me && ` · ${t().ranking.you}`)),
     runBag(e.bag) ?? h('span', {}),
-    h('span', { class: 'rank-time' }, h('b', {}, formatTime(e.time)), h('small', {}, t().ranking.outcomes[e.outcome])),
+    h('span', { class: 'rank-time' }, h('b', {}, exact ? formatTimeExact(e.time) : formatTime(e.time)), !exact && h('small', {}, t().ranking.outcomes[e.outcome])),
     lit && h('img', { class: 'rank-jack', src: jackIcon(), alt: '' }),
     frosted && h('span', { class: 'rank-snowcap', style: `background-image:url(${snowCapUrl()})` }),
   )
@@ -125,6 +126,11 @@ const TABS: readonly Tab[] = [...DIFFICULTY_IDS, 'challenge']
 /** The periods' tabs in the order they show: the season first, Era 1's Hall da Fama last. */
 const PERIOD_TABS: readonly BoardPeriod[] = ['all', 'week', 'day', 'era1']
 
+/** A win board's tabs: the difficulties, and the periods still open (Era 1's wins were never timed). */
+const WIN_TABS: readonly Tab[] = DIFFICULTY_IDS
+
+const WIN_PERIODS: readonly BoardPeriod[] = PERIOD_TABS.filter((p) => p !== 'era1')
+
 const CHALLENGE_DAYS = ['today', 'yesterday'] as const
 
 type ChallengeDay = (typeof CHALLENGE_DAYS)[number]
@@ -136,6 +142,9 @@ const SIDES: readonly Side[] = [...RUN_MODES, 'coop', 'coopLegend']
 
 /** The challenge has no Legend mode, solo or co-op: its sides are the solo one and the co-op one. */
 const CHALLENGE_SIDES: readonly Side[] = ['standard', 'coop']
+
+/** The win boards are solo: the server only re-simulates solo runs. */
+const WIN_SIDES: readonly Side[] = RUN_MODES
 
 /** The Brasília day a challenge tab shows (on the missions' clock, like the challenge screen). */
 const challengeDay = (d: ChallengeDay): DayKey => {
@@ -158,19 +167,22 @@ type Shown = { kind: 'solo'; board: Board } | { kind: 'coop'; board: CoopBoard |
  * own line stays in sight below the top when they're further down. A row (a
  * team's member) opens that trainer's profile over the board; signed in, the
  * flag beside someone else's solo row reports that run (`reportDialog`).
+ * What they rank is the first toggle (`BoardMetric`, V): the time survived, or
+ * the fastest win (Vitória mais rápida), solo only, by difficulty, side and
+ * live period, without the filters: it lists only the wins the server checked.
  *
- * Keys: ↑/↓ rows and buttons, ←/→ period (or day), Q/E board, M mode, T team size, F friends, Enter
+ * Keys: ↑/↓ rows and buttons, ←/→ period (or day), Q/E board, V time survived or fastest win, M mode, T team size, F friends, Enter
  * opens, Esc goes back. `onClose` runs after the key dispatch.
- * `challenge` opens on the challenge's tab (on the tab of `challengeDay` when it's yesterday: a run that ended past midnight), `mode` on that mode's boards, `coop` on the co-op side at that team size (its Legend side with `legend`).
+ * `challenge` opens on the challenge's tab (on the tab of `challengeDay` when it's yesterday: a run that ended past midnight), `mode` on that mode's boards, `coop` on the co-op side at that team size (its Legend side with `legend`), `by` on the fastest win boards.
  */
 export const rankingScreen = (
   root: HTMLElement,
   input: Input,
   onClose: () => void,
-  opts: { difficulty?: Difficulty; mode?: RunMode; period?: BoardPeriod; challenge?: boolean; challengeDay?: DayKey; coop?: { size: TeamSize; legend?: boolean } } = {},
+  opts: { by?: BoardMetric; difficulty?: Difficulty; mode?: RunMode; period?: BoardPeriod; challenge?: boolean; challengeDay?: DayKey; coop?: { size: TeamSize; legend?: boolean } } = {},
 ): Screen => {
   const signedIn = () => accountState().kind === 'signedIn'
-  const filter: BoardFilter = { mode: opts.mode ?? 'standard', difficulty: opts.difficulty ?? 'normal', period: opts.period ?? 'all', starter: null, friends: false }
+  const filter: BoardFilter = { by: opts.by ?? 'survival', mode: opts.mode ?? 'standard', difficulty: opts.difficulty ?? 'normal', period: opts.period ?? 'all', starter: null, friends: false }
   let tab: Tab = opts.challenge ? 'challenge' : filter.difficulty
   let day: ChallengeDay = opts.challengeDay === challengeDay('yesterday') ? 'yesterday' : 'today'
   let coop = opts.coop !== undefined
@@ -190,6 +202,11 @@ export const rankingScreen = (
   let request = 0
   let closed = false
   let opening = true
+
+  /** The tabs, sides and periods the metric has. */
+  const tabs = () => (filter.by === 'win' ? WIN_TABS : TABS)
+  const sidesOf = () => (filter.by === 'win' ? WIN_SIDES : tab === 'challenge' ? CHALLENGE_SIDES : SIDES)
+  const periodsOf = () => (filter.by === 'win' ? WIN_PERIODS : PERIOD_TABS)
 
   /** The side on screen (the challenge's solo board for the Legend mode's, which has none). */
   const side = (): Side => (coop ? (coopLegend && tab !== 'challenge' ? 'coopLegend' : 'coop') : tab === 'challenge' ? 'standard' : filter.mode)
@@ -229,11 +246,11 @@ export const rankingScreen = (
     const report = signedIn() ? openReport : null
     const top = b.entries.map((e) => {
       const me = e.handle === mine?.handle || e.handle === myHandle()
-      const row = entryRow(e, me)
+      const row = entryRow(e, me, filter.by === 'win')
       rows.push({ el: row, handle: e.handle })
       return entryLine(row, e, me ? null : report)
     })
-    const below = mine && !b.entries.some((e) => e.handle === mine.handle) ? entryRow(mine, true) : null
+    const below = mine && !b.entries.some((e) => e.handle === mine.handle) ? entryRow(mine, true, filter.by === 'win') : null
     if (below) rows.push({ el: below, handle: mine!.handle })
     return { top, below }
   }
@@ -256,16 +273,19 @@ export const rankingScreen = (
     const m = t().ranking
     const button = (label: string, selected: boolean, onclick: () => void) => h('button', { class: selected ? 'region-tab rank-tab selected' : 'region-tab rank-tab', onclick }, label)
     const onChallenge = tab === 'challenge'
-    const boards = TABS.map((d) => button(d === 'challenge' ? m.challengeTab : t().difficulty.names[d], d === tab, () => setTab(d)))
+    const words = winBoardWords()
+    const wins = filter.by === 'win'
+    const metrics = BOARD_METRICS.map((by) => button(words.metrics[by], by === filter.by, () => setMetric(by)))
+    const boards = tabs().map((d) => button(d === 'challenge' ? m.challengeTab : t().difficulty.names[d], d === tab, () => setTab(d)))
     const periods = onChallenge
       ? CHALLENGE_DAYS.map((d) => button(m.days[d], d === day, () => setDay(d)))
-      : PERIOD_TABS.map((p) => {
+      : periodsOf().map((p) => {
           const b = button(m.periods[p], p === filter.period, () => set({ period: p }))
           if (p === 'era1') b.classList.add('era-tab')
           return b
         })
     const scope = [button(m.everyone, !filter.friends, () => set({ friends: false })), button(m.friends, filter.friends, () => set({ friends: true }))]
-    const sides = (onChallenge ? CHALLENGE_SIDES : SIDES).map((s) => button(s === 'coop' ? m.coop : s === 'coopLegend' ? m.coopLegend : m.modes[s], s === side(), () => setSide(s)))
+    const sides = sidesOf().map((s) => button(s === 'coop' ? m.coop : s === 'coopLegend' ? m.coopLegend : m.modes[s], s === side(), () => setSide(s)))
     const sizes = TEAM_SIZES.map((n) => button(m.sizes[TEAM_SIZE_KEYS[n]], n === size, () => setSize(n)))
     const solo = onChallenge && !coop ? dailyChallenge(challengeDay(day)) : null
     const team = onChallenge && coop ? dailyCoopChallenge(challengeDay(day)) : null
@@ -286,7 +306,7 @@ export const rankingScreen = (
       list = [status(m.seasonSoon(formatDay(SEASON_ONE.day)))]
     } else {
       const { top, below } = board.kind === 'solo' ? soloLines(board.board, rows) : teamLines(board.board, rows)
-      const empty = filter.friends ? m.emptyFriends : coop ? (onChallenge ? m.coopChallengeEmpty : m.coopEmpty) : onChallenge ? m.challengeEmpty : m.empty
+      const empty = wins ? words.empty : filter.friends ? m.emptyFriends : coop ? (onChallenge ? m.coopChallengeEmpty : m.coopEmpty) : onChallenge ? m.challengeEmpty : m.empty
       list = top.length === 0 && !below ? [status(empty)] : [...top, ...(below ? [h('div', { class: 'rank-gap', 'aria-hidden': 'true' }, '⋮'), below] : [])]
     }
 
@@ -308,20 +328,26 @@ export const rankingScreen = (
     nav?.off()
     nav = menu(input, stops, (i) => (playSfx('select'), later(actions[i]!)), { initial: Math.max(0, meAt) })
 
-    const resets = hall ? null : coop ? (onChallenge ? m.coopChallengeResets : m.coopResets) : onChallenge ? m.challengeResets : filter.period === 'day' || filter.period === 'week' ? m.resets : null
+    const turns = hall ? null : coop ? (onChallenge ? m.coopChallengeResets : m.coopResets) : onChallenge ? m.challengeResets : filter.period === 'day' || filter.period === 'week' ? m.resets : null
+    const resets = wins ? [words.note, turns].filter(Boolean).join(' ') : turns
     el.replaceChildren(
       h(
         'div',
         { class: opening ? 'dialog box pop rank' : 'dialog box rank' },
         h('div', { class: 'dialog-title' }, m.title),
         h('div', { class: 'region-tabs rank-tabs', role: 'tablist' }, ...boards),
-        h('div', { class: 'region-tabs rank-tabs rank-modes', role: 'tablist' }, ...sides),
+        h(
+          'div',
+          { class: 'rank-kinds' },
+          h('div', { class: 'region-tabs rank-tabs rank-metrics', role: 'tablist' }, ...metrics),
+          h('div', { class: 'region-tabs rank-tabs rank-modes', role: 'tablist' }, ...sides),
+        ),
         h(
           'div',
           { class: 'rank-filters' },
           h('div', { class: 'region-tabs rank-tabs', role: 'tablist' }, ...periods),
-          h('div', { class: 'region-tabs rank-tabs', role: 'tablist' }, ...scope),
-          coop ? h('div', { class: 'region-tabs rank-tabs rank-sizes', role: 'tablist' }, ...sizes) : !onChallenge && pokemonSelect(filter.mode, filter.starter, (starter) => set({ starter })),
+          !wins && h('div', { class: 'region-tabs rank-tabs', role: 'tablist' }, ...scope),
+          wins ? null : coop ? h('div', { class: 'region-tabs rank-tabs rank-sizes', role: 'tablist' }, ...sizes) : !onChallenge && pokemonSelect(filter.mode, filter.starter, (starter) => set({ starter })),
         ),
         solo &&
           h(
@@ -331,10 +357,10 @@ export const rankingScreen = (
             m.challengeHead(formatDay(solo.day), PLAYABLE[solo.starter].name, t().difficulty.names[solo.difficulty], total),
           ),
         team && h('p', { class: 'rank-challenge' }, h('img', { src: coopIcon(), alt: '' }), m.coopChallengeHead(formatDay(team.day), t().difficulty.names[team.difficulty], total)),
-        h('div', { class: hall ? 'rank-list era-hall' : 'rank-list' }, ...list),
+        h('div', { class: hall ? 'rank-list era-hall' : wins ? 'rank-list rank-wins' : 'rank-list' }, ...list),
         resets && h('p', { class: 'rank-resets' }, resets),
         h('div', { class: 'buttons' }, ...footer),
-        hint(coop ? (onChallenge ? m.coopChallengeHint : m.coopHint) : onChallenge ? m.challengeHint : m.hintKeys, m.hintTouch),
+        hint(`${words.key} · ${wins ? words.hintKeys : coop ? (onChallenge ? m.coopChallengeHint : m.coopHint) : onChallenge ? m.challengeHint : m.hintKeys}`, m.hintTouch),
       ),
     )
     opening = false
@@ -405,6 +431,22 @@ export const rankingScreen = (
     void load()
   }
 
+  /** The time survived or the fastest win. The win boards have no co-op, challenge, Era 1 nor filters: from one of those it lands on the nearest board they have. */
+  const setMetric = (next: BoardMetric) => {
+    if (next === filter.by) return
+    filter.by = next
+    if (next === 'win') {
+      if (coop) filter.mode = coopLegend ? 'legend' : 'standard'
+      coop = coopLegend = false
+      tab = filter.difficulty
+      filter.starter = null
+      filter.friends = false
+      if (filter.period === 'era1') filter.period = 'all'
+    }
+    playSfx('move')
+    void load()
+  }
+
   const setSize = (next: TeamSize) => {
     if (next === size) return
     size = next
@@ -417,12 +459,13 @@ export const rankingScreen = (
     if (key === 'Escape' || key === 'Backspace') return close()
     if (key === 'ArrowLeft' || key === 'KeyA' || key === 'ArrowRight' || key === 'KeyD') {
       const by = key === 'ArrowLeft' || key === 'KeyA' ? -1 : 1
-      return tab === 'challenge' ? setDay(step(CHALLENGE_DAYS, day, by)) : set({ period: step(PERIOD_TABS, filter.period, by) })
+      return tab === 'challenge' ? setDay(step(CHALLENGE_DAYS, day, by)) : set({ period: step(periodsOf(), filter.period, by) })
     }
-    if (key === 'KeyQ' || key === 'PageUp') return setTab(step(TABS, tab, -1))
-    if (key === 'KeyE' || key === 'PageDown') return setTab(step(TABS, tab, 1))
-    if (key === 'KeyF') return set({ friends: !filter.friends })
-    if (key === 'KeyM') return setSide(step(tab === 'challenge' ? CHALLENGE_SIDES : SIDES, side(), 1))
+    if (key === 'KeyQ' || key === 'PageUp') return setTab(step(tabs(), tab, -1))
+    if (key === 'KeyE' || key === 'PageDown') return setTab(step(tabs(), tab, 1))
+    if (key === 'KeyV') return setMetric(step(BOARD_METRICS, filter.by, 1))
+    if (key === 'KeyF' && filter.by !== 'win') return set({ friends: !filter.friends })
+    if (key === 'KeyM') return setSide(step(sidesOf(), side(), 1))
     if (key === 'KeyT' && coop) return setSize(step(TEAM_SIZES, size, 1))
     // `menu` moved the cursor: keep it in view in the scrolling list.
     if (nav) stops[nav.index]?.scrollIntoView({ block: 'nearest' })

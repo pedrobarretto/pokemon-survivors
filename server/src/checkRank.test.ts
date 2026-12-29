@@ -15,6 +15,11 @@ describe('checkRank', () => {
     expect(checkRank({ official: false, lines: [line('global', 1, false)] }, false)).toBeNull()
   })
 
+  it('keeps a fast win for its check however low it stands by time survived', () => {
+    expect(checkRank({ official: false, lines: [line('global', 300), line('win', 7)] }, false)).toBe(7)
+    expect(checkRank({ official: false, lines: [line('global', 300), line('win', CHECKED.top.win + 1)] }, false)).toBeNull()
+  })
+
   it('draws a run off the boards for the sample only when one is due', () => {
     const off = { official: false, lines: [line('global', 300)] }
     expect(checkRank(off, true)).toBe(CHECKED.sampleRank)

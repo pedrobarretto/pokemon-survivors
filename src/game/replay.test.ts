@@ -665,8 +665,17 @@ describe('replays', () => {
     expect(kinds.lastIndexOf('bossCapture')).toBeLessThan(kinds.lastIndexOf('victory'))
     const staged = startGame(start)
     finale(staged)
-    expect(resimulate(parseReplay(JSON.parse(JSON.stringify(rec.replay)))!, staged)).toEqual({ time: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: false })
+    expect(resimulate(parseReplay(JSON.parse(JSON.stringify(rec.replay)))!, staged)).toEqual({ time: g.time, won: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: false })
     expect([staged.player.x, staged.player.y, staged.player.hp, staged.now]).toEqual([g.player.x, g.player.y, g.player.hp, g.now])
+    // Going on into endless mode, the run ends later but its win keeps the clock it had.
+    const wonAt = g.time
+    recordEvent(rec, ['endless'])
+    for (let n = 0; n < 300; n++) recordStep(rec, view, { x: 0, y: 0 })
+    const on = startGame(start)
+    finale(on)
+    const end = resimulate(parseReplay(JSON.parse(JSON.stringify(rec.replay)))!, on)
+    expect(end.won).toBe(wonAt)
+    expect(end.time).toBeGreaterThan(wonAt)
   }, 30_000)
 
   it('give a run played on another seed away', () => {

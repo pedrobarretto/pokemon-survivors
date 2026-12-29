@@ -77,7 +77,7 @@ type Claimed = NonNullable<Awaited<ReturnType<RankingStore['claimCheck']>>>
  * loses its replay unchecked, unless it's a sample. A run is verified when its
  * replay ends on the same time, faints and level it reported, even if it ends
  * on an open level-up (the log notes it), and then shows the branch its replay
- * took, whatever the game said; otherwise it's marked failed and leaves the
+ * took and the time its replay beat Mewtwo at (the fastest win boards'), whatever the game said; otherwise it's marked failed and leaves the
  * boards. A replay that played another day's outbreak (`outbreakFits`), or a
  * haunted run outside the Noite das Bruxas (`halloweenFits`), fails without
  * re-simulating. Before its re-simulation, a regular run's loadout (its
@@ -172,7 +172,7 @@ export const startChecks = (ranking: RankingStore, saves: Pick<SaveStore, 'read'
     // A replay that ends on an open level-up (`stuck`) still played the run it reported, when the numbers match.
     const ok = sameTime(r.time, claimed.time) && r.kills === claimed.kills && r.level === claimed.level
     // The branch isn't judged: the replay's own replaces the reported one.
-    await ranking.setVerified(id, claimed.time, ok ? { ok, branch: r.branch } : { ok }, ms)
+    await ranking.setVerified(id, claimed.time, ok ? { ok, branch: r.branch, won: r.won ?? null } : { ok }, ms)
     console.log(`check ${id}: ${ok ? 'verified' : 'failed'} in ${ms} ms${under}${r.stuck ? ', ending on an open level-up' : ''}`)
   }
 

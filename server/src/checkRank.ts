@@ -1,7 +1,7 @@
 import { BOARD_SIZE } from '../../src/game/ranking'
 
-/** The places that are on show: the top of a mode and difficulty's board, and the top 3 of a Pokémon's. */
-const SHOWN = { global: BOARD_SIZE, starter: 3 } as const
+/** The places that are on show: the top of a mode and difficulty's board, the top 3 of a Pokémon's, and the top of a fastest win board. */
+const SHOWN = { global: BOARD_SIZE, starter: 3, win: BOARD_SIZE } as const
 
 /** Room past the places on show, so a run a failed check lets climb in still has its replay. */
 const MARGIN = 1.2
@@ -15,18 +15,21 @@ const MARGIN = 1.2
  * day, the week or all time). `top` is the places on show with a margin
  * (`MARGIN`): a run below them now can't climb later in the same period
  * (boards only get better), except when runs above it fail their checks.
+ * A win is also placed on the fastest win boards (`win`) by the time the game
+ * said, until a check reads the real one: those list only checked wins, so
+ * unlike the others a run waits there, unseen, for its check.
  * On top of those, one run every `sampleEvery` seconds (~20 a day, whatever
  * the traffic) is kept to keep an eye on the simulation's determinism.
  */
 export const CHECKED = {
-  top: { global: Math.ceil(SHOWN.global * MARGIN), starter: Math.ceil(SHOWN.starter * MARGIN) },
+  top: { global: Math.ceil(SHOWN.global * MARGIN), starter: Math.ceil(SHOWN.starter * MARGIN), win: Math.ceil(SHOWN.win * MARGIN) },
   sampleEvery: 72 * 60,
   /** The check rank of a sample: checked after every run on show. */
   sampleRank: 1000,
 } as const
 
 /** The player's line on one board a run is on: its place (null off the board) and whether it's this run (not a better one of theirs). */
-export type BoardLine = { board: 'global' | 'starter'; rank: number | null; mine: boolean }
+export type BoardLine = { board: 'global' | 'starter' | 'win'; rank: number | null; mine: boolean }
 
 /** Where a finished run stands: a challenge's official attempt or not, and the player's line on each board it's on. */
 export type Standing = { official: boolean; lines: readonly BoardLine[] }
