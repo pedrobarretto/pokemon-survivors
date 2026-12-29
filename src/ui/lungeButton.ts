@@ -8,7 +8,7 @@ import { h, setStyle } from './dom'
 import { localPlayer } from '../game/players'
 
 /**
- * Controls for the manual moves (Quick Attack, Extreme Speed), shown while the
+ * Controls for the manual moves (Quick Attack, U-turn, Flame Charge), shown while the
  * player owns one: a HUD badge next to the special's (desktop, key Shift) and
  * a round touch button left of the special button (coarse pointers), with the
  * move icon, its recharge fill and a "ready" pulse.

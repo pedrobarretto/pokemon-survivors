@@ -3544,7 +3544,7 @@ export const en: Messages = {
       ],
     },
     flameCharge: {
-      description: 'Wrapped in flames, you leap onto the biggest crowd nearby and land in a fiery crash. The more max HP, the harder it hits. May burn.',
+      description: 'Press Shift or the lunge button: wrapped in flames, you leap onto the biggest crowd nearby (ahead of you, while walking) and land in a fiery crash. The more max HP, the harder it hits. May burn.',
       upgrades: [
         '+5 damage',
         '+20% area',

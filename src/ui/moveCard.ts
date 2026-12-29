@@ -3,7 +3,7 @@ import { evolutionOf, evolvedFrom } from '../data/evolutions'
 import { abilityBoosting } from '../game/abilities'
 import { abilityIcon } from '../render/abilityArt'
 import { ITEMS } from '../data/items'
-import { branchAt, forkAt, maxMoveLevel, MOVES, type MoveDef, type MoveId } from '../game/moves'
+import { branchAt, forkAt, isManual, maxMoveLevel, MOVES, type MoveDef, type MoveId } from '../game/moves'
 import { moveSheet, type SheetRow } from '../game/moveSheet'
 import type { Game, Player } from '../game/types'
 import { formatDecimal, t } from '../i18n'
@@ -11,6 +11,7 @@ import { itemIcon, moveIcon } from '../render/art'
 import { modIcon } from '../render/modFx'
 import { h } from './dom'
 import { typeBadge } from './screens'
+import { withoutLead } from './moveText'
 import { uiViewport, uiZoom } from './uiScale'
 import { localPlayer } from '../game/players'
 import { shownInherited } from '../game/healInherit'
@@ -150,7 +151,7 @@ export const moveCard = (g: Game, id: MoveId, { level, from, path, describe = fa
       ),
       typeBadge(def.type),
     ),
-    describe && h('p', { class: 'card-desc' }, m.moves[id].description),
+    describe && h('p', { class: 'card-desc' }, g.versus && isManual(id) ? withoutLead(m.moves[id].description) : m.moves[id].description),
     h(
       'div',
       { class: 'card-stats' },

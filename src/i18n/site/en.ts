@@ -390,7 +390,7 @@ export const siteEn: SiteMessages = {
         ['Move', 'WASD or arrow keys', 'D-pad or left stick', 'Drag anywhere on the screen (floating joystick)'],
         ['Special attack', 'Space', 'A (Xbox) or ✕ (PlayStation)', 'Round button, bottom right'],
         ['Mega Evolution', 'E', 'Y (Xbox) or △ (PlayStation)', 'MEGA button, above the special'],
-        ['Lunge (Quick Attack, Extreme Speed)', 'Shift', 'X (Xbox) or □ (PlayStation)', 'Round button, left of the special'],
+        ['Lunge (Quick Attack, U-turn, Flame Charge)', 'Shift', 'X (Xbox) or □ (PlayStation)', 'Round button, left of the special'],
         ['Pause', 'Esc or P', 'Start', 'Button, top right'],
         ['Navigate menus', 'Arrows, Enter confirms, Esc goes back', 'D-pad or left stick, A confirms, B goes back', 'Tap'],
         ['Pick an upgrade', '1 to 3, or ↑ ↓ and Enter', 'D-pad and A', 'Tap it'],
@@ -493,7 +493,7 @@ export const siteEn: SiteMessages = {
     },
     special: {
       paragraphs: (min: number) => [
-        'Besides the automatic moves, every Pokémon has a manual special attack: press Space, the A / ✕ gamepad button or the round button on screen. It charges for a moment (you move slower) and then fires: some aim the way you are walking, others hit all around you or fall from the sky on the nearest foes. Quick Attack and Extreme Speed are manual too, since they move you: press Shift, X / □ or the lunge button to lunge at the foe ahead.',
+        'Besides the automatic moves, every Pokémon has a manual special attack: press Space, the A / ✕ gamepad button or the round button on screen. It charges for a moment (you move slower) and then fires: some aim the way you are walking, others hit all around you or fall from the sky on the nearest foes. Quick Attack, Extreme Speed, U-turn, Body Slam and Flame Charge are manual too, since they move you: press Shift, X / □ or the lunge button to use them. You can carry only one manual move at a time.',
         `Each of the 18 types has its own special, and your Pokémon uses its first type's. Its cooldown shrinks with the Cooldown stat, down to ${min}s. At the final evolution it becomes the stronger version, with more damage and area.`,
         'Some agile lines trade their type special for a chain dash: the Pokémon slashes through to the nearest foe and, on a hit, has half a second to press again and jump to the next one, up to its jump limit. The cooldown only starts when the chain ends. Aegislash trades its special for Stance Change instead: it swaps between Shield Forme, which takes less damage, and Blade Forme, which hits harder.',
       ],

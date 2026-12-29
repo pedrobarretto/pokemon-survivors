@@ -3541,7 +3541,7 @@ export const zh: Messages = {
       ],
     },
     flameCharge: {
-      description: '全身包覆火焰，跳向附近最密集的敵群，以烈焰衝擊著地。最大HP越高，威力越強。有機率造成灼傷。',
+      description: '按下Shift或突進鍵：全身包覆火焰，跳向附近最密集的敵群（行走時為前方的敵群），以烈焰衝擊著地。最大HP越高，威力越強。有機率造成灼傷。',
       upgrades: [
         '傷害+5',
         '範圍+20%',

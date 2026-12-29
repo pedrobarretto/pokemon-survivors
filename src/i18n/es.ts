@@ -3546,7 +3546,7 @@ export const es: Messages = {
       ],
     },
     flameCharge: {
-      description: 'Envuelto en llamas, saltas sobre el grupo de enemigos más grande cercano y caes en una explosión de fuego. Cuantos más PS máximos, más daño. Puede quemar.',
+      description: 'Presiona Shift o el botón de embestida: envuelto en llamas, saltas sobre el grupo de enemigos más grande cercano (delante de ti, si vas caminando) y caes en una explosión de fuego. Cuantos más PS máximos, más daño. Puede quemar.',
       upgrades: [
         '+5 de daño',
         '+20% de área',

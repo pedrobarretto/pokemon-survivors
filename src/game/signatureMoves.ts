@@ -91,6 +91,8 @@ export const HAMMER_RAISE = 0.26
 const CHARGE_RANGE = 150
 export const CHARGE_TIME = 0.34
 const CHARGE_RETRY = 0.4
+/** Flame Charge pressed with no crowd in reach: a short hop ahead, as Body Slam's (`SLAM_HOP`). */
+const CHARGE_HOP = 36
 /** Snipe Shot: seconds the crosshair holds before the shot, and how near a foe can be to be picked first. */
 export const SNIPE_AIM = 0.3
 const SNIPE_MIN = 70
@@ -425,6 +427,7 @@ export const SIGNATURE_MOVES = {
     type: 'fire',
     base: stats({ damage: 16, cooldown: 3.4, knockback: 160 }),
     status: { kind: 'burn', chance: 0.4, duration: 2.5, power: 0.3 },
+    manual: true,
     upgrades: [
       { damage: 5 },
       { area: 0.2 },
@@ -434,17 +437,18 @@ export const SIGNATURE_MOVES = {
       { fork: [{ stats: { cooldown: -0.4 }, mods: ['burstOnKill'] }, { stats: { cooldown: -0.3 }, mods: ['drain'] }] },
       { damage: 8, area: 0.15 },
     ],
-    // Wrapped in flames, the player leaps onto the biggest crowd nearby (ahead, while walking) and lands in a fiery crash. Bulk hits harder.
+    // Manual: wrapped in flames, the player leaps onto the biggest crowd nearby (ahead, while walking; a hop ahead with none) and lands in a
+    // fiery crash. Bulk hits harder. In the Arena it's Tepig's basic attack, cast on its own: there it waits for a crowd (`updateKit`).
     fire: (g, s, owned) => {
       const p = g.player
       const t = densestFoe(g.enemies, p.x, p.y, CHARGE_RANGE, 40, p.moving ? p.facing : null)
-      if (!t) {
+      if (!t && p.versus) {
         owned.cooldown -= s.cooldown - CHARGE_RETRY
         return
       }
       const power = chargeScale(p.stats.maxHp)
-      const dx = t.x - p.x
-      const dy = t.y - p.y
+      const dx = t ? t.x - p.x : p.facing.x * CHARGE_HOP
+      const dy = t ? t.y - p.y : p.facing.y * CHARGE_HOP
       p.iframes = Math.max(p.iframes, CHARGE_TIME + 0.3)
       spawnAttack(g, {
         ...look('flameCharge', 'fire', 'flameCharge'), x: p.x, y: p.y - 8,
@@ -452,7 +456,7 @@ export const SIGNATURE_MOVES = {
         damage: s.damage * power * 0.4, knockback: 40, ttl: CHARGE_TIME + 0.12, activeUntil: CHARGE_TIME,
       })
       spawnAttack(g, {
-        ...look('flameCharge', 'fire', 'flameLanding'), x: t.x, y: t.y,
+        ...look('flameCharge', 'fire', 'flameLanding'), x: p.x + dx, y: p.y + dy,
         shape: { kind: 'circle', r: 32 * s.area }, motion: { kind: 'static' },
         damage: s.damage * power, knockback: s.knockback, status: s.status, age: -CHARGE_TIME, ttl: 0.55, activeUntil: 0.07,
       })

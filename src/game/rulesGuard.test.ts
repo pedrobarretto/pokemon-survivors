@@ -461,7 +461,7 @@ type ScenarioId = keyof typeof SCENARIOS
  * failing test prints.
  */
 const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
-  60: {
+  61: {
     levelUps: '2998·54·12·d8d55e07',
     mega: '1892·32·2·4007bb5c',
     riftFall: '765·0·1·9fa6c9be',
@@ -483,9 +483,9 @@ const PINNED: Partial<Record<number, Partial<Record<ScenarioId, string>>>> = {
     magicGuard: '1188·41·19·62748ffd',
     endlessCeiling: '837·0·26·6bc0a593',
     endlessSwarm: '880·9·26·7a7f6eee',
-    swordDuel: '1210·35·3·5074b295',
+    swordDuel: '1210·17·3·9d1c3e27',
     stoneAxe: '1487·42·16·891469cc',
-    healInherit: '1787·71·16·186a1fc8',
+    healInherit: '1787·67·16·4bc875ac',
     venomSplit: '1210·41·15·02f3f60b',
     slowpokeGalar: '1187·31·35·e1c9d0dd',
     maxedBuild: '1788·94·12·bfa8e0b5',

@@ -391,7 +391,7 @@ export const siteFr: SiteMessages = {
         ['Se déplacer', 'ZQSD (AZERTY), WASD (QWERTY) ou flèches', 'Croix directionnelle ou stick gauche', 'Glisse n’importe où sur l’écran (joystick flottant)'],
         ['Attaque spéciale', 'Espace', 'A (Xbox) ou ✕ (PlayStation)', 'Bouton rond, en bas à droite'],
         ['Méga-Évolution', 'E', 'Y (Xbox) ou △ (PlayStation)', 'Bouton MEGA, au-dessus de l’attaque spéciale'],
-        ['Élan (Quick Attack, Extreme Speed)', 'Maj', 'X (Xbox) ou □ (PlayStation)', 'Bouton rond, à gauche de l’attaque spéciale'],
+        ['Élan (Quick Attack, U-turn, Flame Charge)', 'Maj', 'X (Xbox) ou □ (PlayStation)', 'Bouton rond, à gauche de l’attaque spéciale'],
         ['Pause', 'Échap ou P', 'Start', 'Bouton, en haut à droite'],
         ['Naviguer dans les menus', 'Flèches, Entrée pour valider, Échap pour revenir', 'Croix ou stick gauche, A pour valider, B pour revenir', 'Toucher'],
         ['Choisir une amélioration', '1 à 3, ou ↑ ↓ et Entrée', 'Croix et A', 'Touche-la'],
@@ -494,7 +494,7 @@ export const siteFr: SiteMessages = {
     },
     special: {
       paragraphs: (min: number) => [
-        'En plus des capacités automatiques, chaque Pokémon a une attaque spéciale manuelle : appuie sur Espace, sur le bouton A / ✕ de la manette ou sur le bouton rond à l’écran. Elle se charge un instant (tu ralentis) puis part : certaines visent dans la direction où tu marches, d’autres frappent tout autour de toi ou tombent du ciel sur les ennemis les plus proches. Quick Attack et Extreme Speed sont aussi manuelles, puisqu’elles te déplacent : appuie sur Maj, X / □ ou le bouton d’élan pour foncer sur l’ennemi devant toi.',
+        'En plus des capacités automatiques, chaque Pokémon a une attaque spéciale manuelle : appuie sur Espace, sur le bouton A / ✕ de la manette ou sur le bouton rond à l’écran. Elle se charge un instant (tu ralentis) puis part : certaines visent dans la direction où tu marches, d’autres frappent tout autour de toi ou tombent du ciel sur les ennemis les plus proches. Quick Attack, Extreme Speed, U-turn, Body Slam et Flame Charge sont aussi manuelles, puisqu’elles te déplacent : appuie sur Maj, X / □ ou le bouton d’élan pour les lancer. Tu ne peux avoir qu’une capacité manuelle à la fois.',
         `Chacun des 18 types a son attaque spéciale, et ton Pokémon utilise celle de son premier type. Sa recharge diminue avec la stat Recharge, jusqu’à ${min}s. À l’évolution finale, elle passe à sa version renforcée, avec plus de dégâts et de zone.`,
         'Certaines lignées agiles échangent l’attaque spéciale de leur type contre une ruée en chaîne : le Pokémon fonce sur l’ennemi le plus proche et, s’il touche, a une demi-seconde pour appuyer à nouveau et bondir sur le suivant, jusqu’à sa limite de sauts. La recharge ne commence qu’à la fin de la chaîne. Aegislash, lui, échange son attaque spéciale contre Stance Change : il alterne entre la Forme Parade, qui subit moins de dégâts, et la Forme Assaut, qui frappe plus fort.',
       ],

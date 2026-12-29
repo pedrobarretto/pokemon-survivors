@@ -24,6 +24,78 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Flame Charge na sua mão',
+      en: 'Flame Charge at your command',
+      es: 'Flame Charge a tu orden',
+      fr: 'Flame Charge à ton signal',
+      zh: 'Flame Charge 由你掌控',
+    },
+    highlights: [
+      {
+        pt: 'O Flame Charge só salta quando você manda: aperte Shift, X/□ no controle ou o botão redondo do golpe no celular.',
+        en: 'Flame Charge now only leaps when you say so: press Shift, X/□ on a controller, or the move’s round button on a phone.',
+        es: 'Flame Charge ahora solo salta cuando tú quieres: presiona Shift, X/□ en el control o el botón redondo del movimiento en el celular.',
+        fr: 'Flame Charge ne bondit plus que quand tu le décides : appuie sur Shift, sur X/□ à la manette, ou sur le bouton rond de la capacité sur téléphone.',
+        zh: 'Flame Charge 現在由你決定何時跳出：按 Shift、手把的 X/□，或手機上的圓形招式按鈕。',
+      },
+      {
+        pt: 'Dá para ficar na zona de um evento até o fim sem o golpe tirar você de lá.',
+        en: 'You can hold an event’s zone to the end without the move pulling you out of it.',
+        es: 'Puedes quedarte en la zona de un evento hasta el final sin que el movimiento te saque de ahí.',
+        fr: 'Tu peux rester dans la zone d’un événement jusqu’au bout sans que la capacité t’en sorte.',
+        zh: '你可以在活動區域裡一直待到結束，招式不會再把你帶走。',
+      },
+      {
+        pt: 'Como o U-turn e o Quick Attack, ele agora é um golpe manual, e cada Pokémon leva só um golpe manual por vez.',
+        en: 'Like U-turn and Quick Attack, it is now a manual move, and a Pokémon carries only one manual move at a time.',
+        es: 'Como U-turn y Quick Attack, ahora es un movimiento manual, y cada Pokémon lleva solo un movimiento manual a la vez.',
+        fr: 'Comme U-turn et Quick Attack, c’est maintenant une capacité manuelle, et un Pokémon n’en porte qu’une à la fois.',
+        zh: '它和 U-turn、Quick Attack 一樣改為手動招式，每隻寶可夢一次只能帶一個手動招式。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Flame Charge', en: 'Flame Charge', es: 'Flame Charge', fr: 'Flame Charge', zh: 'Flame Charge' },
+        notes: [
+          {
+            pt: 'Antes, o golpe saltava sozinho a cada recarga sobre o maior grupo de inimigos e podia tirar você da zona de um evento. Agora ele recarrega e espera você apertar. Dano, recarga e alcance continuam iguais. Sem um grupo por perto, ele dá um pulo curto para a frente, que também gasta a recarga.',
+            en: 'It used to leap on its own, every time it recharged, onto the biggest crowd of foes, and could pull you out of an event’s zone. Now it recharges and waits for your press. Damage, recharge and reach are the same. With no crowd nearby it takes a short hop forward, which uses up the recharge too.',
+            es: 'Antes saltaba solo en cada recarga sobre el grupo de enemigos más grande y podía sacarte de la zona de un evento. Ahora se recarga y espera a que lo presiones. El daño, la recarga y el alcance siguen iguales. Sin un grupo cerca, da un salto corto hacia adelante, que también gasta la recarga.',
+            fr: 'Avant, la capacité bondissait toute seule à chaque recharge sur le plus gros groupe d’ennemis et pouvait te sortir de la zone d’un événement. Désormais, elle se recharge et attend ton signal. Dégâts, recharge et portée ne changent pas. Sans groupe à proximité, elle fait un petit bond en avant, qui consomme aussi la recharge.',
+            zh: '以前每次充能完畢，它就會自動跳向最密集的敵群，可能把你帶離活動區域。現在充能後會等你按下按鈕。傷害、冷卻時間和距離都不變。附近沒有敵群時，會向前小跳一步，同樣會消耗充能。',
+          },
+          {
+            pt: 'É o mesmo comando do U-turn: Shift no teclado (dá para trocar em Ajustes), X/□ no controle e, no celular, o botão redondo ao lado do especial. Na primeira vez que você tiver um golpe manual, um aviso mostra o que apertar. Na Arena nada mudou: lá ele segue como o ataque básico do Tepig e sai sozinho.',
+            en: 'It is the same control as U-turn: Shift on a keyboard (you can change it in Settings), X/□ on a controller and, on a phone, the round button beside the special. The first time you have a manual move, a notice shows what to press. Nothing changes in the Arena: there it is still Tepig’s basic attack and fires on its own.',
+            es: 'Es el mismo control de U-turn: Shift en el teclado (puedes cambiarlo en Ajustes), X/□ en el control y, en el celular, el botón redondo junto al especial. La primera vez que tengas un movimiento manual, un aviso muestra qué presionar. En la Arena nada cambia: ahí sigue siendo el ataque básico de Tepig y sale solo.',
+            fr: 'C’est la même commande que U-turn : Shift au clavier (modifiable dans les Réglages), X/□ à la manette et, sur téléphone, le bouton rond à côté de l’attaque spéciale. La première fois que tu as une capacité manuelle, un message indique quoi presser. Rien ne change dans l’Arène : elle y reste l’attaque de base de Tepig et part toute seule.',
+            zh: '操作方式與 U-turn 相同：鍵盤按 Shift（可在設定中更改），手把按 X/□，手機則點必殺技旁的圓形按鈕。第一次擁有手動招式時，會出現提示告訴你要按什麼。競技場不受影響：在那裡它仍是 Tepig 的普通攻擊，會自動施放。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Um golpe manual por vez',
+          en: 'One manual move at a time',
+          es: 'Un movimiento manual a la vez',
+          fr: 'Une seule capacité manuelle à la fois',
+          zh: '一次一個手動招式',
+        },
+        notes: [
+          {
+            pt: 'O botão nunca fica dividido entre dois golpes: com o Flame Charge, as subidas de nível não oferecem outro golpe manual, como o Self-Destruct do Tepig. Se um TM trouxer um golpe manual, como o U-turn, o jogo pergunta se você quer trocar.',
+            en: 'The button is never shared by two moves: with Flame Charge, level-ups don’t offer another manual move, such as Tepig’s Self-Destruct. If a TM holds a manual move, such as U-turn, the game asks whether you want to swap.',
+            es: 'El botón nunca se reparte entre dos movimientos: con Flame Charge, las subidas de nivel no ofrecen otro movimiento manual, como el Self-Destruct de Tepig. Si una MT trae un movimiento manual, como U-turn, el juego pregunta si quieres cambiarlo.',
+            fr: 'Le bouton n’est jamais partagé entre deux capacités : avec Flame Charge, les montées de niveau ne proposent pas d’autre capacité manuelle, comme le Self-Destruct de Tepig. Si une CT contient une capacité manuelle, comme U-turn, le jeu te demande si tu veux échanger.',
+            zh: '按鈕不會同時對應兩個招式：擁有 Flame Charge 時，升級不會再提供其他手動招式，例如 Tepig 的 Self-Destruct。如果招式學習器裡是 U-turn 這類手動招式，遊戲會問你要不要替換。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

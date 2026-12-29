@@ -396,7 +396,7 @@ export const siteZh: SiteMessages = {
         ['移動', 'WASD 或方向鍵', '十字鍵或左搖桿', '在畫面任意處拖曳（浮動搖桿）'],
         ['必殺技', '空白鍵', 'A（Xbox）或 ✕（PlayStation）', '右下角的圓形按鈕'],
         ['超級進化', 'E', 'Y（Xbox）或 △（PlayStation）', '必殺技上方的 MEGA 按鈕'],
-        ['突進（Quick Attack、Extreme Speed）', 'Shift', 'X（Xbox）或 □（PlayStation）', '必殺技左邊的圓形按鈕'],
+        ['突進（Quick Attack、U-turn、Flame Charge）', 'Shift', 'X（Xbox）或 □（PlayStation）', '必殺技左邊的圓形按鈕'],
         ['暫停', 'Esc 或 P', 'Start', '右上角的按鈕'],
         ['瀏覽選單', '方向鍵，Enter 確認，Esc 返回', '十字鍵或左搖桿，A 確認，B 返回', '點選'],
         ['選擇強化', '1 到 3，或 ↑ ↓ 加 Enter', '十字鍵與 A', '點一下'],
@@ -500,7 +500,7 @@ export const siteZh: SiteMessages = {
     },
     special: {
       paragraphs: (min: number) => [
-        '除了自動招式之外，每隻寶可夢都有一個手動施放的必殺技：按空白鍵、手把的 A／✕ 或畫面上的圓形按鈕。它會先蓄力一下（移動變慢）再發射：有些朝你行走的方向瞄準，有些攻擊你周圍，有些則從天而降，打在最近的敵人身上。Quick Attack 和 Extreme Speed 也是手動的，因為它們會移動你：按 Shift、X／□ 或突進按鈕，衝向前方的敵人。',
+        '除了自動招式之外，每隻寶可夢都有一個手動施放的必殺技：按空白鍵、手把的 A／✕ 或畫面上的圓形按鈕。它會先蓄力一下（移動變慢）再發射：有些朝你行走的方向瞄準，有些攻擊你周圍，有些則從天而降，打在最近的敵人身上。Quick Attack、Extreme Speed、U-turn、Body Slam 和 Flame Charge 也是手動的，因為它們會移動你：按 Shift、X／□ 或突進按鈕來施放。一次只能帶一個手動招式。',
         `18 種屬性各有自己的必殺技，你的寶可夢使用第一屬性的必殺技。冷卻時間會隨冷卻能力值縮短，最短 ${min} 秒。最終進化時會變成更強的版本，傷害與範圍都更大。`,
         '部分敏捷的家族會以連鎖衝刺取代屬性必殺技：寶可夢斬向最近的敵人，命中後有半秒時間可以再按一次，跳向下一個敵人，直到跳躍上限。冷卻要等連鎖結束才開始計算。Aegislash 則以 Stance Change 取代必殺技：在受到傷害較少的 Shield Forme 與攻擊較強的 Blade Forme 之間切換。',
       ],

@@ -3,12 +3,15 @@ import type { Input } from '../engine/input'
 import { GUIDE } from '../data/guide'
 import type { InputKind } from '../game/bugReport'
 import { moveHint } from '../onboarding'
+import { isManual, MOVES, type MoveId } from '../game/moves'
+import { localPlayer } from '../game/players'
 import type { TutorialRun } from '../game/tutorial'
 import type { Game, Phase } from '../game/types'
 import { t } from '../i18n'
 import { dialogue, emotionUrl, type DialogueLine } from './dialogue'
 import { h } from './dom'
-import { boundMoveKeys } from './inputLabels'
+import { boundLabel, boundMoveKeys } from './inputLabels'
+import { byTouch } from './manualTip'
 import { guideSpeaker } from './visitors'
 import './tutorialCoach.css'
 
@@ -34,8 +37,16 @@ const moveLine = (kind: InputKind | null) => {
   return hint === 'pad' ? m.movePad : hint === 'touch' ? m.moveTouch : m.moveKeys(boundMoveKeys())
 }
 
+/** How to fight: the moves fire on their own, but an opening move that waits for a press (Tepig's Flame Charge) names its key or button. */
+const fightLine = (kind: InputKind | null, opening: MoveId | undefined) => {
+  const m = t().tutorial
+  if (!opening || !isManual(opening)) return m.fight
+  const { name } = MOVES[opening]
+  return byTouch(kind) ? m.fightTouch(name) : m.fightKey(name, boundLabel('lunge'))
+}
+
 /** Rotom's line for the lesson as the game stands: a pick's note, the hurt warning while it holds, else the step's. */
-const lineFor = (tut: TutorialRun, phase: Phase, picks: number, kind: InputKind | null): Line => {
+const lineFor = (tut: TutorialRun, phase: Phase, picks: number, kind: InputKind | null, opening: MoveId | undefined): Line => {
   const m = t().tutorial
   if (phase === 'levelup') return picks === 0 ? { key: 'pick', text: m.pick, emotion: 'Inspired' } : { key: 'pickAgain', text: m.pickAgain, emotion: 'Happy' }
   if (phase === 'pokeball') return { key: 'ballPick', text: m.ballPick, emotion: 'Happy' }
@@ -44,7 +55,7 @@ const lineFor = (tut: TutorialRun, phase: Phase, picks: number, kind: InputKind 
     case 'move':
       return { key: `move-${kind}`, text: moveLine(kind), emotion: 'Happy' }
     case 'fight':
-      return { key: 'fight', text: m.fight, emotion: 'Inspired' }
+      return { key: `fight-${kind}`, text: fightLine(kind, opening), emotion: 'Inspired' }
     case 'xp':
       return { key: 'xp', text: m.xp, emotion: 'Joyous' }
     case 'wave':
@@ -124,7 +135,7 @@ export const tutorialCoach = (root: HTMLElement, input: Input, g: Game, opts: { 
     // A level-up screen closed: the next one gets the shorter note.
     if (phase === 'levelup' && g.phase !== 'levelup') picks++
     phase = g.phase
-    const line = lineFor(tut, phase, picks, input.lastKind())
+    const line = lineFor(tut, phase, picks, input.lastKind(), localPlayer(g).moves[0]?.id)
     const noted = NOTED.includes(phase)
     box.el.classList.toggle('hidden', phase !== 'playing')
     go.classList.toggle('hidden', tut.step !== 'end')
