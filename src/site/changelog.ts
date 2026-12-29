@@ -24,6 +24,116 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Preços mais justos na Loja do Kecleon',
+      en: 'Fairer prices at the Kecleon Shop',
+      es: 'Precios más justos en la Tienda Kecleon',
+      fr: 'Des prix plus justes à la Boutique de Kecleon',
+      zh: 'Kecleon商店價格更合理',
+    },
+    highlights: [
+      {
+        pt: 'As vagas extras da incubadora ficaram bem mais baratas: a 4ª custa ₽ 40.000 (antes, ₽ 150.000) e a 8ª, ₽ 640.000 (antes, ₽ 4.000.000).',
+        en: 'Extra incubator slots are much cheaper: slot 4 costs ₽40,000 (it was ₽150,000) and slot 8 costs ₽640,000 (it was ₽4,000,000).',
+        es: 'Los espacios extra de la incubadora son mucho más baratos: el 4 cuesta ₽ 40.000 (antes, ₽ 150.000) y el 8, ₽ 640.000 (antes, ₽ 4.000.000).',
+        fr: 'Les emplacements en plus de l’incubateur coûtent bien moins cher : le 4e est à ₽40 000 (au lieu de ₽150 000) et le 8e à ₽640 000 (au lieu de ₽4 000 000).',
+        zh: '孵化器的額外格子便宜多了：第 4 格只要 ₽40,000（原本 ₽150,000），第 8 格只要 ₽640,000（原本 ₽4,000,000）。',
+      },
+      {
+        pt: 'O Ovo do Kecleon sobe de preço mais devagar: o sexto do dia sai por ₽ 90.000, em vez de ₽ 320.000.',
+        en: 'The Kecleon Egg’s price climbs more slowly: the sixth of the day costs ₽90,000 instead of ₽320,000.',
+        es: 'El precio del Huevo Kecleon sube más despacio: el sexto del día cuesta ₽ 90.000 en vez de ₽ 320.000.',
+        fr: 'Le prix de l’Œuf de Kecleon monte plus lentement : le sixième du jour coûte ₽90 000 au lieu de ₽320 000.',
+        zh: 'Kecleon蛋的漲價變慢了：當天第六顆是 ₽90,000，不再是 ₽320,000。',
+      },
+      {
+        pt: 'A Incubadora Rápida caiu de ₽ 8.000 para ₽ 5.000.',
+        en: 'The Quick Incubator went from ₽8,000 down to ₽5,000.',
+        es: 'La Incubadora Rápida bajó de ₽ 8.000 a ₽ 5.000.',
+        fr: 'L’Incubateur rapide passe de ₽8 000 à ₽5 000.',
+        zh: '快速孵化器從 ₽8,000 降為 ₽5,000。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Vagas da incubadora',
+          en: 'Incubator slots',
+          es: 'Espacios de la incubadora',
+          fr: 'Emplacements de l’incubateur',
+          zh: '孵化器格子',
+        },
+        notes: [
+          {
+            pt: 'As cinco vagas extras agora custam ₽ 40.000, ₽ 80.000, ₽ 160.000, ₽ 320.000 e ₽ 640.000. Juntas, saem por ₽ 1.240.000, em vez de ₽ 7.650.000.',
+            en: 'The five extra slots now cost ₽40,000, ₽80,000, ₽160,000, ₽320,000 and ₽640,000. Together they come to ₽1,240,000 instead of ₽7,650,000.',
+            es: 'Los cinco espacios extra ahora cuestan ₽ 40.000, ₽ 80.000, ₽ 160.000, ₽ 320.000 y ₽ 640.000. Juntos salen por ₽ 1.240.000 en vez de ₽ 7.650.000.',
+            fr: 'Les cinq emplacements en plus coûtent maintenant ₽40 000, ₽80 000, ₽160 000, ₽320 000 et ₽640 000. Ensemble, ils reviennent à ₽1 240 000 au lieu de ₽7 650 000.',
+            zh: '五個額外格子現在分別是 ₽40,000、₽80,000、₽160,000、₽320,000 和 ₽640,000，全部加起來 ₽1,240,000，原本要 ₽7,650,000。',
+          },
+          {
+            pt: 'Cada nível da loja, a partir da Tenda, abre uma vaga: a 5ª vaga já aparece no nível 3 e a 6ª no nível 4. A 7ª e a 8ª ficam no nível 5.',
+            en: 'Every shop level from the Tent on opens a slot: slot 5 is now sold from level 3 and slot 6 from level 4. Slots 7 and 8 stay at level 5.',
+            es: 'Cada nivel de la tienda, desde la Tienda de campaña, abre un espacio: el 5 se vende desde el nivel 3 y el 6 desde el nivel 4. El 7 y el 8 siguen en el nivel 5.',
+            fr: 'Chaque niveau de la boutique, à partir de la Tente, ouvre un emplacement : le 5e se vend dès le niveau 3 et le 6e dès le niveau 4. Le 7e et le 8e restent au niveau 5.',
+            zh: '從帳篷開始，商店每升一級就開放一格：第 5 格從 3 級開始販售，第 6 格從 4 級開始。第 7 和第 8 格仍然要 5 級。',
+          },
+          {
+            pt: 'Quem já comprou vagas continua com todas elas.',
+            en: 'If you already bought slots, you keep every one of them.',
+            es: 'Si ya compraste espacios, los conservas todos.',
+            fr: 'Si tu as déjà acheté des emplacements, tu les gardes tous.',
+            zh: '已經買下的格子全部保留。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Ovo do Kecleon e Incubadora Rápida',
+          en: 'Kecleon Egg and Quick Incubator',
+          es: 'Huevo Kecleon e Incubadora Rápida',
+          fr: 'Œuf de Kecleon et Incubateur rapide',
+          zh: 'Kecleon蛋與快速孵化器',
+        },
+        notes: [
+          {
+            pt: 'O primeiro Ovo do Kecleon do dia continua a ₽ 10.000. Os seguintes custam ₽ 15.000, ₽ 25.000, ₽ 40.000, ₽ 60.000 e ₽ 90.000: os seis do dia saem por ₽ 240.000, em vez de ₽ 630.000.',
+            en: 'The day’s first Kecleon Egg still costs ₽10,000. The next ones cost ₽15,000, ₽25,000, ₽40,000, ₽60,000 and ₽90,000: all six come to ₽240,000 instead of ₽630,000.',
+            es: 'El primer Huevo Kecleon del día sigue a ₽ 10.000. Los siguientes cuestan ₽ 15.000, ₽ 25.000, ₽ 40.000, ₽ 60.000 y ₽ 90.000: los seis del día salen por ₽ 240.000 en vez de ₽ 630.000.',
+            fr: 'Le premier Œuf de Kecleon du jour reste à ₽10 000. Les suivants coûtent ₽15 000, ₽25 000, ₽40 000, ₽60 000 et ₽90 000 : les six du jour reviennent à ₽240 000 au lieu de ₽630 000.',
+            zh: '當天第一顆 Kecleon蛋仍是 ₽10,000，接下來依序是 ₽15,000、₽25,000、₽40,000、₽60,000 和 ₽90,000：一天六顆共 ₽240,000，原本要 ₽630,000。',
+          },
+          {
+            pt: 'A Incubadora Rápida custa ₽ 5.000 na aba Incubadora da loja.',
+            en: 'The Quick Incubator costs ₽5,000 on the shop’s Incubator tab.',
+            es: 'La Incubadora Rápida cuesta ₽ 5.000 en la pestaña Incubadora de la tienda.',
+            fr: 'L’Incubateur rapide coûte ₽5 000 dans l’onglet Incubateur de la boutique.',
+            zh: '在商店的孵化器分頁，快速孵化器售價 ₽5,000。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'O que não mudou',
+          en: 'What stays the same',
+          es: 'Lo que no cambia',
+          fr: 'Ce qui ne change pas',
+          zh: '沒有改變的部分',
+        },
+        notes: [
+          {
+            pt: 'As melhorias permanentes, os níveis da loja, a Mochila, os TMs, os itens de evolução, as Tampinhas e os estilos continuam com o mesmo preço.',
+            en: 'Permanent upgrades, shop levels, the Bag, TMs, evolution items, Bottle Caps and styles keep their prices.',
+            es: 'Las mejoras permanentes, los niveles de la tienda, la Mochila, las MTs, los objetos evolutivos, las Chapas y los estilos mantienen su precio.',
+            fr: 'Les améliorations permanentes, les niveaux de la boutique, le Sac, les CT, les objets d’évolution, les Bottle Caps et les styles gardent leur prix.',
+            zh: '永久強化、商店等級、背包、招式學習器、進化道具、Bottle Caps 和造型的價格都不變。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

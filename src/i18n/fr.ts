@@ -1918,7 +1918,7 @@ export const fr: Messages = {
     },
     kecleonEgg: {
       text: (steps) => `Éclot en ${steps} pas : des familles qu’aucun autre œuf n’apporte.`,
-      ladder: (max, prices) => `Jusqu’à ${max} par jour, chacun au double du précédent : ${prices}.`,
+      ladder: (max, prices) => `Jusqu’à ${max} par jour, chacun plus cher que le précédent : ${prices}.`,
       today: (n, max) => `${n}/${max} aujourd’hui`,
       next: (price) => `puis ${price}`,
       last: 'dernier du jour',

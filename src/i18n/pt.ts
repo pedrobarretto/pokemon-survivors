@@ -2222,7 +2222,7 @@ export const pt = {
     /** The Vitrine's fixed Kecleon Egg card (`game/shop.ts`). */
     kecleonEgg: {
       text: (steps: string) => `Choca em ${steps} passos: famílias que nenhum outro ovo traz.`,
-      ladder: (max: number, prices: string) => `Até ${max} por dia, cada um pelo dobro do anterior: ${prices}.`,
+      ladder: (max: number, prices: string) => `Até ${max} por dia, cada um mais caro que o anterior: ${prices}.`,
       /** Under the name on the card: how many bought today. */
       today: (n: number, max: number) => `${n}/${max} hoje`,
       /** Under the price on the card: what the one after it costs, or that it's the day's last. */

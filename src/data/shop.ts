@@ -146,14 +146,14 @@ export const VITRINE = {
    * The Kecleon Egg's fixed card, beside the day's cards and never one of
    * them (the rotation and its 7-day guarantee don't see it, nor the deal):
    * the price of each egg one save buys on a Brasília day, at any shop level,
-   * each double the last, so the more ₽ a player sits on the more eggs they
+   * each dearer than the last, so the more ₽ a player sits on the more eggs they
    * take home. Its length is the daily stock (`kecleonEggPrice`). Its four
    * families hatch from no other egg (`EGG_TIERS.kecleon`).
    */
   kecleonEgg: {
-    prices: [10_000, 20_000, 40_000, 80_000, 160_000, 320_000],
+    prices: [10_000, 15_000, 25_000, 40_000, 60_000, 90_000],
     /** From this price on, the shop asks before selling one (a click buys on desktop). */
-    confirmFrom: 80_000,
+    confirmFrom: 40_000,
   },
   /**
    * The Ovo de Viagem's fixed card, beside the Kecleon Egg's and like it no
@@ -262,21 +262,29 @@ export const MAX_CAPS = BOTTLE_CAPS.prices.length
 /**
  * The incubator's upgrades, on the shop's Incubadora shelf (`game/incubator.ts`).
  * `slots`: extra slots past `EGGS.slots`, owned for good, each after the one
- * before and from its shop level: the 4th from the Tent (Lv 2, so a player
- * who hoarded ₽ grows the shop first), the 5th from the Kecleon Mart (Lv 4,
- * the endgame's sink, past most of the ladder). Like the shop's levels, the sync
- * counts them in the fortune and nothing refunds them. `quick`: the Quick
- * Incubator, a consumable that makes one egg walk `speed` times as fast until it hatches.
+ * before and from its shop level: one more at each level from the Tent (Lv 2)
+ * on, the last two at the top. `quick`: the Quick Incubator, a consumable that
+ * makes one egg walk `speed` times as fast until it hatches.
+ *
+ * The prices follow what runs pay (`shopCurve.test.ts`): a won Normal run with
+ * the Poké Mart maxed brings about ₽50k per hour of play, an estimate from bot
+ * runs. The first slot takes under an hour of it and each one after costs
+ * double the last, all five about 25 hours, as much as the shop's own levels:
+ * a slot walks one more egg at a time and never makes a run stronger.
+ *
+ * Like the shop's levels, the sync counts the slots in the fortune at today's
+ * prices and nothing refunds them. So a price may go down, never up: on a
+ * merge a dearer slot would come out of the wallet of who bought it cheaper.
  */
 export const INCUBATOR = {
   slots: [
-    { price: 150_000, minLevel: 2 },
-    { price: 500_000, minLevel: 4 },
-    { price: 1_000_000, minLevel: 5 },
-    { price: 2_000_000, minLevel: 5 },
-    { price: 4_000_000, minLevel: 5 },
+    { price: 40_000, minLevel: 2 },
+    { price: 80_000, minLevel: 3 },
+    { price: 160_000, minLevel: 4 },
+    { price: 320_000, minLevel: 5 },
+    { price: 640_000, minLevel: 5 },
   ],
-  quick: { price: 8000, speed: 2 },
+  quick: { price: 5000, speed: 2 },
 } as const satisfies { slots: readonly { price: number; minLevel: ShopLevel }[]; quick: { price: number; speed: number } }
 
 /** The most TMs any level arms at once: a replay that arms more is malformed (`parseReplay`). */

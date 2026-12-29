@@ -179,14 +179,14 @@ describe('the Kecleon Egg’s fixed card', () => {
     return { save: s, paid }
   }
 
-  it('climbs a ladder each day, every egg double the last and 6 at most, beside the rotation', () => {
+  it('climbs a ladder each day, every egg dearer than the last and 6 at most, beside the rotation', () => {
     expect(VITRINE_POOL).not.toContain('kecleonEgg')
-    expect([0, 1, 2, 3, 4, 5, 6].map(kecleonEggPrice)).toEqual([10_000, 20_000, 40_000, 80_000, 160_000, 320_000, null])
+    expect([0, 1, 2, 3, 4, 5, 6].map(kecleonEggPrice)).toEqual([10_000, 15_000, 25_000, 40_000, 60_000, 90_000, null])
     const v = vitrineOf(DAY)
     expect(buyKecleonEgg(rich(50_000), v)!.eggs).toEqual([{ tier: 'kecleon', steps: 0 }])
     const { save, paid } = buyAll(rich(1_000_000), v)
-    expect(paid).toEqual([10_000, 20_000, 40_000, 80_000, 160_000, 320_000])
-    expect([save.wallet, save.spent, save.shop.bought.kecleonEgg]).toEqual([370_000, 630_000, 6])
+    expect(paid).toEqual([10_000, 15_000, 25_000, 40_000, 60_000, 90_000])
+    expect([save.wallet, save.spent, save.shop.bought.kecleonEgg]).toEqual([760_000, 240_000, 6])
     expect(kecleonEggBlock(save, v)).toBe('soldOut')
     // The next Brasília day starts the ladder over.
     expect(save.wallet - buyKecleonEgg(save, vitrineOf(addDays(DAY, 1)))!.wallet).toBe(10_000)
@@ -197,10 +197,10 @@ describe('the Kecleon Egg’s fixed card', () => {
     const full = { ...rich(500_000), eggs: Array.from({ length: EGGS.slots }, () => ({ tier: 'common', steps: 0 }) as const), eggQueue: Array.from({ length: EGGS.queue }, () => ({ tier: 'common' as const, steps: 0 })) }
     expect(kecleonEggBlock(full, v)).toBe('full')
     expect(buyKecleonEgg(full, v)).toBeNull()
-    const twice = buyAll(rich(30_000), v).save
+    const twice = buyAll(rich(25_000), v).save
     expect([twice.wallet, twice.shop.bought.kecleonEgg]).toEqual([0, 2])
-    expect(kecleonEggBlock({ ...twice, wallet: 39_999 }, v)).toBe('poor')
-    expect(kecleonEggBlock({ ...twice, wallet: 40_000 }, v)).toBeNull()
+    expect(kecleonEggBlock({ ...twice, wallet: 24_999 }, v)).toBe('poor')
+    expect(kecleonEggBlock({ ...twice, wallet: 25_000 }, v)).toBeNull()
   })
 
   it('keeps the ladder through the merge and the parse', () => {
@@ -210,7 +210,7 @@ describe('the Kecleon Egg’s fixed card', () => {
     // Two devices that bought apart merge as the one that bought more: the next egg is the rung after it.
     const merged = mergeShop(one.shop, two.shop)
     expect(merged.bought.kecleonEgg).toBe(2)
-    expect(kecleonEggPrice(merged.bought.kecleonEgg ?? 0)).toBe(40_000)
+    expect(kecleonEggPrice(merged.bought.kecleonEgg ?? 0)).toBe(25_000)
     expect(mergeShop(two.shop, { ...two.shop, day: addDays(DAY, -1), bought: {} }).bought.kecleonEgg).toBe(2)
     expect(parseShop({ ...two.shop, bought: { kecleonEgg: 9 } }).bought).toEqual({ kecleonEgg: 6 })
     expect(stockLeft(parseShop(JSON.parse(JSON.stringify(two.shop))), v, 'kecleonEgg')).toBe(4)

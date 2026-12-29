@@ -1919,7 +1919,7 @@ export const en: Messages = {
     },
     kecleonEgg: {
       text: (steps) => `Hatches in ${steps} steps: families no other egg brings.`,
-      ladder: (max, prices) => `Up to ${max} a day, each for double the last: ${prices}.`,
+      ladder: (max, prices) => `Up to ${max} a day, each dearer than the last: ${prices}.`,
       today: (n, max) => `${n}/${max} today`,
       next: (price) => `then ${price}`,
       last: "today's last",
