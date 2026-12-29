@@ -1467,6 +1467,8 @@ export const zh: Messages = {
     inAppIos: '點 *...*，再選 *在瀏覽器中開啟*',
     inAppSignIn: 'Google 不允許在這個 App 內登入。請在瀏覽器中開啟遊戲再登入。',
     framedSignIn: '已在新分頁開啟遊戲讓你登入，進度也一起帶過去了。請在那裡繼續玩。',
+    framedBlocked: '瀏覽器封鎖了新分頁。請到官方網站登入：',
+    framedBlockedHold: '如果點了沒有開啟，請長按連結（電腦請按右鍵），選擇在新分頁中開啟。這樣開啟時，這裡的進度不會一起帶過去。',
     close: '關閉',
   },
 

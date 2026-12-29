@@ -1719,6 +1719,9 @@ export const pt = {
     inAppIos: 'Toque em *...* e escolha *Abrir no navegador*',
     inAppSignIn: 'O Google não deixa entrar por dentro deste app. Abra o jogo no navegador para entrar com sua conta.',
     framedSignIn: 'Abrimos o jogo numa aba nova para você entrar, com o seu progresso. Continue jogando por lá.',
+    /** The new tab was blocked: the site's address follows as a link, then what to do when a tap on it is refused too. */
+    framedBlocked: 'O navegador bloqueou a nova aba. Entre na sua conta pelo site oficial:',
+    framedBlockedHold: 'Se o toque não abrir, segure o link (no computador, botão direito) e abra em nova aba. Assim, o progresso daqui não vai junto.',
     close: 'Fechar',
   },
 

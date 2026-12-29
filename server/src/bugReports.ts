@@ -1,4 +1,4 @@
-import { BUG_REPORT, clip, type BugError, type BugPerf, type BugReport, type BugRun, type BugTech } from '../../src/game/bugReport'
+import { BUG_REPORT, clip, type BugError, type BugPerf, type BugReport, type BugRun, type BugTech, type BugTrail } from '../../src/game/bugReport'
 import { isRecord } from '../../src/game/parse'
 import type { Sql } from './db'
 import { bareName, idsByName, restClient } from './discord'
@@ -57,11 +57,11 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 
 const runLine = (r: BugRun) =>
   [
-    `${r.partner} (${r.form}) Lv ${r.level} · ${r.difficulty} · ${clock(r.time)} · ${r.phase} · ${r.biome}`,
+    `${r.partner} (${r.form}) Lv ${r.level} · ${r.difficulty} · ${clock(r.time)}${r.played > r.time ? ` (played ${clock(r.played)})` : ''} · ${r.phase} · ${r.biome}`,
     `${r.enemies} enemies · ${r.projectiles} projectiles`,
     r.wave && `wave ${r.wave}`,
     r.boss && `boss ${r.boss}`,
-    r.place && `in ${r.place}`,
+    r.place && `in ${r.place}${r.act && ` (${r.act})`}`,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -71,6 +71,12 @@ const perfLine = (p: BugPerf) =>
   [`canvas: ${p.canvases} (${p.canvasMb} MB, peak ${p.peakCanvasMb} MB / ${p.peakCanvases}) · frame ${p.frameMs ?? '?'} ms`, p.wiped > 0 && `wiped ${p.wiped}×`, p.refused > 0 && `refused ${p.refused}`, p.badViewport > 0 && `bad viewport ${p.badViewport}×`]
     .filter(Boolean)
     .join(' · ')
+
+/** How a crash looked from the next page, and what the page held outside its canvases. */
+const trailLines = (c: BugTrail) => [
+  `  page up ${clock(c.up)} · back after ${c.gap ?? '?'} s${c.entry && ` (${c.entry})`} · ${c.sameTab ? 'same tab' : 'another tab'}${c.discarded ? ' · discarded by the browser' : ''}`,
+  `  sheets: ${c.sheets} (${c.sheetMb} MB, peak ${c.peakSheetMb} MB) · ${c.quality || '?'} · safe ${c.safeLevel}${c.moment && ` · last ${c.moment} at ${clock(c.momentAt ?? 0)}`}${c.launch && ` · launch ${c.launch}`}`,
+]
 
 const errorMessage = (e: BugError, title: string) => {
   const head = `**${title}** (${e.kind}, ${e.at})\n`
@@ -91,6 +97,7 @@ const techLines = (tech: BugTech) =>
     tech.run && `run: ${runLine(tech.run)}`,
     tech.crash && `closed mid-run (${tech.crash.at}, ${tech.crash.version}): ${tech.crash.run ? runLine(tech.crash.run) : '?'} · heap ${tech.crash.heapMb ?? '?'} MB`,
     tech.crash?.perf && `  then ${perfLine(tech.crash.perf)}`,
+    ...(tech.crash?.trail ? trailLines(tech.crash.trail) : []),
   ].filter((l): l is string => Boolean(l))
 
 /**

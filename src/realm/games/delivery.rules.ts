@@ -31,6 +31,14 @@ export const DELIVERY = {
   gold: { from: 5, more: 3 },
   /** How much road two chimneys keep between them beyond what the reload needs, at the start and at the end. */
   spread: { from: 64, to: 26 },
+  /**
+   * How much street every screen shows ahead of Delibird: what a phone held
+   * upright has room for, so turning it or playing on a wide screen neither
+   * brings a chimney closer nor shows it any sooner.
+   */
+  ahead: 150,
+  /** How far below the top of the canvas's play band the present starts. */
+  hold: 34,
 } as const
 
 export type ChimneyKind = keyof typeof DELIVERY.chimneys
@@ -95,3 +103,11 @@ export const deliveryFeats = (round: { bestCombo: number; golden: number }): str
   ...(round.bestCombo >= 25 ? [DELIVERY_FEATS.combo25] : []),
   ...(round.golden >= 5 ? [DELIVERY_FEATS.golden5] : []),
 ]
+
+/** Where the play band stands on a canvas `w` × `hgt`: Delibird's x, always `ahead` from the right edge, and the row its present starts on. */
+export const bandOf = (w: number, hgt: number) => {
+  const need = DELIVERY.hold + DELIVERY.fall.max + 30
+  // Upright, the band sits low under a tall sky; sideways it takes the whole height.
+  const top = Math.max(2, Math.floor((hgt - need) * 0.5))
+  return { bird: w - DELIVERY.ahead, hold: top + DELIVERY.hold }
+}

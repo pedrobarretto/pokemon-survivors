@@ -42,28 +42,49 @@ export const framed = () => {
 export const handedSave = (data: unknown, origin: string, ours: string): unknown =>
   origin === ours && typeof data === 'object' && data !== null && 'kind' in data && data.kind === SAVE && 'save' in data ? data.save : undefined
 
+/** `window.open`, or null when the browser refuses it: most answer null, Firefox throws `InvalidAccessError` in a frame whose `sandbox` forbids it. */
+const openWindow = (url: string | URL, target: '_blank' | '_top'): Window | null => {
+  try {
+    return window.open(url, target)
+  } catch {
+    return null
+  }
+}
+
+/** Hands this frame's save to `to`, a page of this same origin (never any other). */
+const handSave = (to: MessageEventSource) => to.postMessage({ kind: SAVE, save: loadSave() }, { targetOrigin: location.origin })
+
+/** Answers the tab opened from `continueOnSite`'s link, which the frame holds no window of: any page of this same origin that asks. */
+const answerLinked = (e: MessageEvent) => {
+  if (e.origin === location.origin && e.data === READY && e.source) handSave(e.source)
+}
+
 /**
  * Opens the game on the site in a new tab that signs in `way` (the email sheet open there for `email`), and
- * hands it this frame's save once it asks. The place the sign in began goes along (`placeParam`). False when the browser blocked the
- * tab: the frame then leaves for the site itself (the save stays in the frame).
+ * hands it this frame's save once it asks. The place the sign in began goes along (`placeParam`). Null once the tab
+ * is open. When the browser blocked it, the frame tries to leave for the site itself (the save stays in the frame)
+ * and, as that can be refused too, the answer is the site's address, for the shell to show as a link
+ * (`showSiteLink`): a tab opened from it is handed the save the same way.
  */
-export const continueOnSite = (way: SignInWay): boolean => {
+export const continueOnSite = (way: SignInWay): URL | null => {
   const url = new URL(`${location.origin}${location.pathname}`)
   url.searchParams.set(PARAM, way)
   const place = placeParam()
   if (place) url.searchParams.set(PLACE, place)
-  const tab = window.open(url, '_blank')
+  const tab = openWindow(url, '_blank')
   if (!tab) {
-    window.open(url, '_top')
-    return false
+    // The same function each time, so pressing sign in again never adds a second one.
+    addEventListener('message', answerLinked)
+    openWindow(url, '_top')
+    return url
   }
   const answer = (e: MessageEvent) => {
     if (e.source !== tab || e.origin !== location.origin || e.data !== READY) return
     removeEventListener('message', answer)
-    tab.postMessage({ kind: SAVE, save: loadSave() }, location.origin)
+    handSave(tab)
   }
   addEventListener('message', answer)
-  return true
+  return null
 }
 
 /**
@@ -104,5 +125,5 @@ export const takeHandoff = (land: (save: Save) => void): Promise<SignInWay | nul
 
 /** Leaves for an outside page (a checkout, Patreon, Discord): inside a portal's frame, where those refuse to open, in a new tab. */
 export const leaveTo = (url: string | URL) => {
-  if (!framed() || !window.open(url, '_blank')) location.assign(url)
+  if (!framed() || !openWindow(url, '_blank')) location.assign(url)
 }

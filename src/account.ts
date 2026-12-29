@@ -784,6 +784,13 @@ export const donateToFestival = async (amount: number): Promise<FestivalDonation
 
 /* ---------------- Sign in and out ---------------- */
 
+/** Moves a sign in out of a portal's frame to the site (`continueOnSite`), and tells the shell where it went: a blocked tab's address comes along, to show as a link. */
+const moveToSite = (way: SignInWay) => {
+  const blocked = continueOnSite(way)
+  if (blocked) onboardingStep('framedLeft', blocked)
+  else onboardingStep('framedSignIn')
+}
+
 /**
  * "Sign in with Google" (or Discord): leaves for the provider and comes back
  * to this page (`?login`), where `startAccount` finishes it. Already signed
@@ -791,7 +798,7 @@ export const donateToFestival = async (amount: number): Promise<FestivalDonation
  */
 export const signIn = async (provider: Provider = 'google') => {
   // Inside a portal's frame Google and Discord won't open: the site signs in in a tab of its own, the progress handed over (`handoff.ts`).
-  if (framed()) return onboardingStep(continueOnSite(provider) ? 'framedSignIn' : 'framedLeft')
+  if (framed()) return moveToSite(provider)
   // Google refuses to sign in inside an app's WebView (`disallowed_useragent`): the shell shows the way to a real browser instead.
   if (provider === 'google' && hostApp()) return onboardingStep('inAppSignInHeld')
   setState({ kind: 'busy' })
@@ -975,7 +982,7 @@ export const verifyEmailCode = async (code: string): Promise<EmailAnswer> => {
  */
 export const emailHere = () => {
   if (!framed()) return true
-  onboardingStep(continueOnSite('email') ? 'framedSignIn' : 'framedLeft')
+  moveToSite('email')
   return false
 }
 

@@ -1469,6 +1469,8 @@ export const es: Messages = {
     inAppIos: 'Toca *...* y elige *Abrir en el navegador*',
     inAppSignIn: 'Google no deja iniciar sesión dentro de esta app. Abre el juego en el navegador para entrar con tu cuenta.',
     framedSignIn: 'Abrimos el juego en una pestaña nueva para que inicies sesión, con tu progreso. Sigue jugando allí.',
+    framedBlocked: 'El navegador bloqueó la pestaña nueva. Inicia sesión en el sitio oficial:',
+    framedBlockedHold: 'Si no se abre al tocarlo, mantén presionado el enlace (clic derecho en la computadora) y ábrelo en una pestaña nueva. Así, el progreso de aquí no se transfiere.',
     close: 'Cerrar',
   },
 
