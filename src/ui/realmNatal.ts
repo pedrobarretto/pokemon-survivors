@@ -5,15 +5,17 @@ import { NATAL_TREE } from '../data/realmNatal'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { context2d, createCanvas } from '../engine/pixelart'
-import { isChristmasNight, isWinterDay, snowDepth } from '../game/christmas'
+import { decorSnow, isDecorDay, isLeftoverDay } from '../data/natalDecor'
+import { isChristmasNight } from '../game/christmas'
 import { brasiliaDay, dayNumber } from '../game/day'
 import { formatNumber } from '../i18n'
 import { linkWords } from '../i18n/natal/links'
 import { realmNatalWords } from '../i18n/natal/realm'
 import { presentIconUrl } from '../natalIcons'
 import type { TreeStage } from '../render/natalMeadow'
-import { dressRealm, flySleigh, sleighFlying, treeLabelTop, winterSolids } from '../render/realmNatal'
+import { dressRealm, flySleigh, restSolids, sleighFlying, treeLabelTop, winterSolids } from '../render/realmNatal'
 import { realmWinter } from '../render/realmNatalArt'
+import { REST_TREE_LABEL } from '../render/realmNatalRest'
 import { drawTreeView, ORNAMENTS, ornamentsHungOn, ornamentsOn, ornamentUrl, TREE_VIEW } from '../render/realmNatalTree'
 import { portraitUrl } from '../render/sprites'
 import { h } from './dom'
@@ -69,20 +71,25 @@ const held: { winter: boolean | null; stage: TreeStage | null; night: boolean | 
 }
 
 /** Today's dress, worked out once a minute (it's asked every frame). */
-let dress = { minute: -1, winter: false, depth: 0, eve: false, day: 0, night: false }
+let dress = { minute: -1, winter: false, rest: false, depth: 0, eve: false, day: 0, night: false }
 
 const dressNow = () => {
   const now = today()
   const minute = Math.floor(now.getTime() / 60_000)
   if (dress.minute !== minute) {
     const day = brasiliaDay(now)
-    dress = { minute, winter: isWinterDay(day), depth: snowDepth(day), eve: isChristmasNight(day), day: dayNumber(day) - dayNumber(CHRISTMAS.from), night: nightAt(now) }
+    dress = { minute, winter: isDecorDay(day), rest: isLeftoverDay(day), depth: decorSnow(day), eve: isChristmasNight(day), day: dayNumber(day) - dayNumber(CHRISTMAS.from), night: nightAt(now) }
   }
   return dress
 }
 
-/** Whether the town wears its winter now: the opening day through the grace. */
+/** Whether the town wears its winter now: the opening day through the decoration's last (`data/natalDecor.ts`). */
 export const realmWinterUp = () => held.winter ?? dressNow().winter
+
+/** What of Natal stands in the town: the whole `winter`, the few pieces the grace keeps (`rest`), or nothing. */
+export type NatalTown = 'winter' | 'rest' | null
+
+export const natalTown = (): NatalTown => (realmWinterUp() ? 'winter' : dressNow().rest ? 'rest' : null)
 
 let rang = false
 /** The screen's clock at the last frame, for the dev console's flight. */
@@ -100,6 +107,7 @@ export const natalFrame = (room: TownRoomId | null, me: Point | null, hour: Real
   const winter = held.winter ?? d.winter
   dressRealm({
     winter,
+    rest: !winter && d.rest,
     depth: held.depth ?? (winter && !d.winter ? 0.6 : d.depth),
     night: held.night ?? d.night,
     eve: held.eve ?? d.eve,
@@ -118,13 +126,14 @@ export const natalFrame = (room: TownRoomId | null, me: Point | null, hour: Real
 
 type Ground = { w: number; h: number; solid: readonly Shape[] }
 
-const grounds = new Map<TownRoomId, Ground>()
+const grounds = new Map<string, Ground>()
 
-/** A town room's ground with the decoration standing on it, while the winter is up; null outside it. */
-export const natalGround = (room: TownRoomId, winter: boolean): Ground | null => {
-  if (!winter) return null
-  let g = grounds.get(room)
-  if (!g) grounds.set(room, (g = { w: REALM_ROOMS[room].w, h: REALM_ROOMS[room].h, solid: [...REALM_ROOMS[room].solid, ...winterSolids(room)] }))
+/** A town room's ground with what stands of Natal on it; null with none of it. */
+export const natalGround = (room: TownRoomId, town: NatalTown): Ground | null => {
+  if (town === null) return null
+  const key = `${town}:${room}`
+  let g = grounds.get(key)
+  if (!g) grounds.set(key, (g = { w: REALM_ROOMS[room].w, h: REALM_ROOMS[room].h, solid: [...REALM_ROOMS[room].solid, ...(town === 'winter' ? winterSolids : restSolids)(room)] }))
   return g
 }
 
@@ -134,8 +143,9 @@ export const TREE_SPOT = { kind: 'natalTree', at: NATAL_TREE.spot.at, reach: NAT
 /** The plaza's spots with the tree's. */
 export const NATAL_PLAZA_SPOTS: readonly Spot[] = [...REALM_ROOMS.plaza.spots, TREE_SPOT]
 
-/** Where a label over the plaza's spot at `at` floats (world px, its bottom), when it's the tree's; else null. */
-export const treeLabelAt = (at: Point): number | null => (at.x === TREE_SPOT.at.x && at.y === TREE_SPOT.at.y ? treeLabelTop() : null)
+/** Where a label over the plaza's spot at `at` floats (world px, its bottom middle), when it's the tree's; else null. */
+export const treeLabelAt = (at: Point): Point | null =>
+  at.x !== TREE_SPOT.at.x || at.y !== TREE_SPOT.at.y ? null : realmWinter.rest ? REST_TREE_LABEL : { x: at.x, y: treeLabelTop() }
 
 /* ---------------- The tree's sheet ---------------- */
 

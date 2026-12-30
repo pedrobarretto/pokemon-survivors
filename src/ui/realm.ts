@@ -89,7 +89,7 @@ import { hasUnseenStamps, openRealmBook } from './realmBook'
 import { openErrandsBoard } from './realmErrands'
 import { openCornerCounter } from './cornerCounter'
 import { lifeFrame } from './realmLife'
-import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, openNatalTree, realmWinterUp, treeLabelAt } from './realmNatal'
+import { NATAL_PLAZA_SPOTS, natalFrame, natalGround, natalTown, openNatalTree, realmWinterUp, treeLabelAt, type NatalTown } from './realmNatal'
 import { groveWords } from '../i18n/natal/grove'
 import { openBlizzardHunt } from './natalBosses'
 import { natalEconomyScreen, type NatalEconomyTab } from './natalEconomy'
@@ -247,26 +247,26 @@ type Lot = 'site' | 'chalet' | null
 /** The plaza's grounds with something on the lot, by lot and winter: built once each, so the walker reads the same object every frame. */
 const lotGrounds = new Map<string, Ground>()
 
-/** The plaza with `lot` standing on it (`render/natalSite.ts`, `render/chaletOutside.ts`): the trainer walks round it, and in at the chalet's door; `winter`: with Natal's decoration too. */
-const plazaWith = (lot: 'site' | 'chalet', winter: boolean): Ground => {
-  const key = `${lot}:${winter}`
+/** The plaza with `lot` standing on it (`render/natalSite.ts`, `render/chaletOutside.ts`): the trainer walks round it, and in at the chalet's door; `natal`: with what stands of Natal's decoration too. */
+const plazaWith = (lot: 'site' | 'chalet', natal: NatalTown): Ground => {
+  const key = `${lot}:${natal}`
   let ground = lotGrounds.get(key)
   if (!ground) {
-    const plaza: Ground = natalGround('plaza', winter) ?? REALM_ROOMS.plaza
+    const plaza: Ground = natalGround('plaza', natal) ?? REALM_ROOMS.plaza
     ground = { ...plaza, solid: [...plaza.solid, ...(lot === 'site' ? NATAL_SITE.solids : CHALET_LOT.solids)] }
     lotGrounds.set(key, ground)
   }
   return ground
 }
 
-/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open; `lot`: what stands on the plaza's lot; `winter`: Natal's decoration stands in the town (`natalGround`). */
-const groundOf = (room: RoomKey, base: BaseView | null, stairs = false, lot: Lot = null, winter = false): Ground =>
+/** A room's walkable ground (a base's from its layout, once it loaded); `stairs`: the Game Corner's way down is open; `lot`: what stands on the plaza's lot; `natal`: what stands of Natal's decoration in the town (`natalGround`). */
+const groundOf = (room: RoomKey, base: BaseView | null, stairs = false, lot: Lot = null, natal: NatalTown = null): Ground =>
   room === 'gameCorner' && stairs
     ? STAIRS_GROUND
     : room === 'plaza' && lot
-      ? plazaWith(lot, winter)
+      ? plazaWith(lot, natal)
       : isTownRoomId(room)
-        ? (natalGround(room, winter) ?? REALM_ROOMS[room])
+        ? (natalGround(room, natal) ?? REALM_ROOMS[room])
         : { w: BASE_ROOM.w, h: BASE_ROOM.h, solid: base ? baseSolids(base.layout) : [] }
 
 /** A room's doors on `day` (a Brasília day: a room outside its days, `ROOM_DAYS`, has no door to it). */
@@ -289,12 +289,12 @@ export const gameSpots = (layout: BaseLayout): Spot[] =>
 /** The Game Corner's spots with the stairs open: the room's, then the stairs' own. */
 const STAIRS_SPOTS: readonly Spot[] = [...REALM_ROOMS.gameCorner.spots, CORNER_STAIRS.spot]
 
-/** Whether Natal's winter stood in the town as the Realm last opened: its tree's spot and its decoration's ground are decided then, never around a trainer already walking. */
-let natalWinter = false
+/** What stood of Natal in the town as the Realm last opened: its tree's spot and its decoration's ground are decided then, never around a trainer already walking. */
+let natalStands: NatalTown = null
 
-/** A room's spots: a town room's (`stairs`: the Game Corner's way down is open; the plaza's with Natal's tree while its winter is up), or the game spots of a base (once its layout loaded). */
+/** A room's spots: a town room's (`stairs`: the Game Corner's way down is open; the plaza's with Natal's tree while one stands), or the game spots of a base (once its layout loaded). */
 const spotsOf = (room: RoomKey, base: BaseView | null = null, stairs = false): readonly Spot[] =>
-  room === 'gameCorner' && stairs ? STAIRS_SPOTS : room === 'plaza' && natalWinter ? NATAL_PLAZA_SPOTS : isTownRoomId(room) ? (stallSpots(room) ?? REALM_ROOMS[room].spots) : base ? gameSpots(base.layout) : []
+  room === 'gameCorner' && stairs ? STAIRS_SPOTS : room === 'plaza' && natalStands ? NATAL_PLAZA_SPOTS : isTownRoomId(room) ? (stallSpots(room) ?? REALM_ROOMS[room].spots) : base ? gameSpots(base.layout) : []
 
 const inRect = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h
 
@@ -422,11 +422,11 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
   // Natal's construction site (`render/natalSite.ts`), decided as the Realm opens: its solid never turns up around a trainer already walking the plaza.
   const natal = natalToday()
   const lot: Lot = natal === 'teaser' ? 'site' : natal === 'open' || natal === 'grace' ? 'chalet' : null
-  natalWinter = realmWinterUp()
+  natalStands = natalTown()
   // Natal's winter stall on the trail (`ui/natalStall.ts`), decided as the Realm opens too.
   openStall()
   // Natal's skating rink on the pier (`ui/realmNatalPier.ts`): there while the winter is.
-  openPier(natalWinter)
+  openPier(natalStands === 'winter')
   /** The Brasília day the town's doors are read on (the rooms that only exist on some days, `ROOM_DAYS`), as the Realm opens. */
   const townDay = brasiliaDay(today())
   /** Where the way in lands: the room asked for, if it exists today. */
@@ -1552,7 +1552,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (st.kind === 'connecting' || st.kind === 'retrying') status.textContent = st.kind === 'connecting' ? m().status.connecting : m().status.retrying
       if (st.kind === 'refused' && status.childElementCount === 0) refused(st.why)
       const seated = st.kind === 'open' && room !== null
-      const ground = room ? stallGround(room, groundOf(room, base, stairs !== null, lot, natalWinter)) : REALM_ROOMS[LANDING]
+      const ground = room ? stallGround(room, groundOf(room, base, stairs !== null, lot, natalStands)) : REALM_ROOMS[LANDING]
       const scale = deps.scale()
 
       if (seated && room && !sub) {
@@ -1696,9 +1696,10 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       /** A label (`el`) over `at`, as a transform: floating over the piece it names, kept below the top bar and inside the screen's sides. */
       /** Where a label over `at` stands on screen (CSS px: its bottom middle, and its half width). */
       const place = (at: Point, el: HTMLElement) => {
-        const y = town ? ((town === 'plaza' && natalWinter ? treeLabelAt(at) : null) ?? stallLabelAt(town, at) ?? labelTop(town, at, exterior)) : at.y - 30
+        const tree = town === 'plaza' && natalStands ? treeLabelAt(at) : null
+        const y = town ? (tree?.y ?? stallLabelAt(town, at) ?? labelTop(town, at, exterior)) : at.y - 30
         const half = el.offsetWidth / 2 + 4
-        const x = Math.min(Math.max(Math.round(((at.x - cam.x) * scale) / zoom), half), (w * scale) / zoom - half)
+        const x = Math.min(Math.max(Math.round((((tree ?? at).x - cam.x) * scale) / zoom), half), (w * scale) / zoom - half)
         return { x: Math.round(x), y: Math.max(LABEL_FLOOR, Math.round(((y - cam.y) * scale) / zoom)), half, h: el.offsetHeight }
       }
       /** The screen boxes labels already took this frame: a label that would cover one (two pinned to the top edge side by side) waits its turn. */

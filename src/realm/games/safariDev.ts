@@ -1,5 +1,5 @@
 import { SAFARI_HABITAT_IDS, WINTER_VISITORS, poolAt, winterStay } from '../../data/safari'
-import { snowDepth } from '../../game/christmas'
+import { decorSnow } from '../../data/natalDecor'
 import { weekStart, type DayKey } from '../../game/day'
 import { shareOf } from './safari.rules'
 
@@ -11,7 +11,7 @@ import { shareOf } from './safari.rules'
 export const winterReport = (day: DayKey) => ({
   day,
   stay: winterStay(day),
-  snow: snowDepth(day),
+  snow: decorSnow(day),
   shares: Object.fromEntries(
     SAFARI_HABITAT_IDS.map((habitat) => [
       habitat,

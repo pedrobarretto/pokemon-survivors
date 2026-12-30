@@ -9,7 +9,7 @@ import { tileAt, vertexAt, type SafariWorld } from './safariWorld'
 
 /**
  * Natal 2026's snow on the Zona Safári, looks only: how deep it lies is
- * `snowDepth(day)` (`game/christmas.ts`), 0 outside the winter, where none of
+ * `decorSnow(day)` (`data/natalDecor.ts`), 0 with the decoration down, where none of
  * this is asked for. The ground's snow is painted into the map's own baked
  * canvas (`snowGround`), so walking costs nothing more; the scenery wears caps
  * made from its own pixels (`snowArt`); the tall grass and the battle's

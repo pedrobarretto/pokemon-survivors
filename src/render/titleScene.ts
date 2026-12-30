@@ -121,8 +121,10 @@ export type TitleScene = {
   dojo: Dojo
   /** The Estádio, south of home. */
   stadium: Stadium
-  /** The Parada do trenó, north of home: it stands only in Natal's winter (`winter`). */
+  /** The Parada do trenó, north of home: it stands only while `sleighOut`. */
   sleigh: SleighStop
+  /** Whether the Parada do trenó stands (set by the shell): Natal's winter, and the grace after it, when it stands with no snow round it. */
+  sleighOut: boolean
   wanderers: Wanderer[]
   /** The grass the lobby leaves free; null until it stands at home. */
   room: Room | null
@@ -143,7 +145,7 @@ export type TitleScene = {
   haunted: boolean
   /** Natal's countdown (set by the shell): the first snow falls over the meadow, behind the title and the lobby (`drawSnow`). */
   snow: boolean
-  /** Natal's winter (set by the shell, from the opening day through the grace): the snow on the ground and what stands in it (`render/natalMeadow.ts`); null outside it. */
+  /** Natal's winter (set by the shell while the decoration is up): the snow on the ground and what stands in it (`render/natalMeadow.ts`); null outside it. */
   winter: Winter | null
 }
 
@@ -239,6 +241,7 @@ export const createTitleScene = (seed: number): TitleScene => {
     haunted: false,
     snow: false,
     winter: null,
+    sleighOut: false,
   }
 }
 
@@ -536,7 +539,7 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
   stepPlaza(s.plaza, p && p.state !== 'home' ? p : null)
   stepDojo(s.dojo, p && p.state !== 'home' ? p : null)
   stepStadium(s.stadium, p && p.state !== 'home' ? p : null)
-  if (s.winter) stepSleighStop(s.sleigh, p && p.state !== 'home' ? p : null)
+  if (s.sleighOut) stepSleighStop(s.sleigh, p && p.state !== 'home' ? p : null)
   // The companion waits with the partner at home and follows it on a trip.
   const c = s.companion
   if (c && p && p.state === 'home') Object.assign(c, createCompanion(c.dex, c.shiny, p, c.sparkles))
@@ -570,7 +573,7 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
     pushOut(s.plaza, wd)
     pushOutDojo(s.dojo, wd)
     pushOutStadium(s.stadium, wd)
-    if (s.winter) pushOutSleigh(s.sleigh, wd)
+    if (s.sleighOut) pushOutSleigh(s.sleigh, wd)
     if (room) stepClear(s, wd, room, fromX, fromY)
   }
   if (s.winter) stepWinter(s.winter, s.wanderers, s.time)
@@ -656,8 +659,8 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   for (const piece of stadiumPieces(s.stadium)) pending.push(piece)
   if (s.winter) {
     for (const piece of winterPieces(s.winter, camX, camY, w, h)) pending.push(piece)
-    for (const piece of sleighPieces(s.sleigh)) pending.push(piece)
   }
+  if (s.sleighOut) for (const piece of sleighPieces(s.sleigh, s.winter !== null)) pending.push(piece)
   pending.sort(byFeet)
   let next = 0
   const flush = (y: number) => {

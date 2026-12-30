@@ -1734,7 +1734,7 @@ const menuSprites = (): Variant[] => [
     ...DOJO_DEX,
     ...STADIUM_DEX,
     // Natal's winter: Delibird at the sleigh stop, north of home, and the Stantler that pull its sleigh.
-    ...(scene.winter ? WINTER_DEX : []),
+    ...(scene.sleighOut ? WINTER_DEX : []),
     // The plaza's visitors today: Meowth at his caravan, a seasonal stall's keeper.
     ...(scene.plaza.visitors.caravan ? [CARAVAN.dex] : []),
     ...(scene.plaza.visitors.stall ? [STALLS[scene.plaza.visitors.stall].dex] : []),
