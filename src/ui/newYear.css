@@ -114,6 +114,17 @@
   pointer-events: none;
 }
 
+/* ---------- The Realm's names, talk and signs stand back while the sky has something to say ---------- */
+
+.realm-signs,
+.realm-layer {
+  transition: opacity 0.5s;
+}
+
+.ny-layer.speaks ~ :is(.realm-signs, .realm-layer) {
+  opacity: 0.4;
+}
+
 /* ---------- The lobby stands back for the show ---------- */
 
 .title-home .lobby :is(.lobby-today, .lobby-plaza, .lobby-notice, .lobby-dock, .lobby-arrow, .lobby-mode-title, .lobby-pills) {

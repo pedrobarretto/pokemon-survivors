@@ -172,6 +172,7 @@ export const newYearLayer = (greets = false) => {
     // The words fade out as they are: only new ones are written.
     if (text) line.textContent = text
     line.classList.toggle('on', text !== '')
+    el.classList.toggle('speaks', text !== '')
   }
   const update = (scale: number, shown: boolean) => {
     if (greets && frame.phase === 'light' && shown) cameAt ??= frame.t

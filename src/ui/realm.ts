@@ -657,8 +657,8 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     const presents = chaletHud({ sack: () => natalSheet('sack'), hunt: huntSheet })
     const chaletHost = { root, input, openSub, closeSub, clock: () => clock, secret: (id: ChaletEggId) => client.send({ t: 'use', piece: { spot: chaletEggSpot(id) } }), sack: () => natalSheet('sack') }
     el.replaceChildren(
-      signs,
       newYear.el,
+      signs,
       layer,
       h('div', { class: 'realm-top' }, leaveButton, h('button', { class: 'realm-title box', type: 'button', title: m().cities.switch, 'aria-label': m().cities.switch, onclick: () => (playSfx('select'), openSub((r) => citySheet(r, city))) }, where, count), decorate),
       hourBar.el,
