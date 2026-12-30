@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NEW_YEAR } from '../data/newYear'
-import { createMove, digitAt, eachLightShell, figureOf, LIFE, lightShell, partyMove, RISE, SHOW_SHELLS, skyFloor, stageFor, underYear, YEAR_COLS, yearDots } from './newYearShow'
+import { billOf, createMove, digitAt, eachLightShell, figureOf, LIFE, lightShell, partyMove, RISE, SHOW_SHELLS, skyFloor, SPARK_CAP, sparksOf, stageFor, underYear, YEAR_COLS, yearDots, yearSparks, type ShowDetail } from './newYearShow'
 
 /** The views the lobby has: a computer, a phone upright and on its side (view px), with what each keeps at its top and where its cast begins. */
 const VIEWS = [
@@ -56,6 +56,33 @@ describe("New Year's show", () => {
         for (const d of dots) expect(Math.hypot(d.x, d.y)).toBeLessThan(1.5)
       }
     expect(figureOf('peony', false)).toBeNull()
+  })
+
+  it('shows every shell in full detail, on a computer and on a phone', () => {
+    for (const dense of [false, true]) expect(billOf({ cap: SPARK_CAP.full, share: 1, dense })).not.toContain(false)
+  })
+
+  it('never asks a frame for more sparks than it holds: a shell on the bill is whole to its end', () => {
+    /** Full detail on both screens, lean, and lean in safe mode's last level. */
+    const details: ShowDetail[] = [
+      { cap: SPARK_CAP.full, share: 1, dense: true },
+      { cap: SPARK_CAP.full, share: 1, dense: false },
+      { cap: SPARK_CAP.lean, share: 0.55, dense: false },
+      { cap: Math.round(SPARK_CAP.lean / 3), share: 0.55 / 3, dense: false },
+    ]
+    for (const d of details) {
+      const bill = billOf(d)
+      for (let t = 0; t < NEW_YEAR.show.length; t += 0.05) {
+        const shells = SHOW_SHELLS.reduce((sum, s, i) => (bill[i] && t >= s.at && t <= s.at + LIFE[s.kind] ? sum + sparksOf(s, d) : sum), 0)
+        // The year always shows, whatever the cap: only the shells give way to it.
+        if (shells > 0) expect(shells + yearSparks(t)).toBeLessThanOrEqual(d.cap)
+      }
+    }
+    // A lean frame keeps most of the show, its midnight and its figures.
+    const lean = billOf(details[2]!)
+    expect(lean.filter(Boolean).length).toBeGreaterThan(SHOW_SHELLS.length * 0.75)
+    for (const kind of ['star', 'heart', 'ball', 'pikachu'] as const) expect(SHOW_SHELLS.some((s, i) => s.kind === kind && lean[i])).toBe(true)
+    for (const [i, s] of SHOW_SHELLS.entries()) if (s.at < 1) expect(lean[i]).toBe(true)
   })
 })
 

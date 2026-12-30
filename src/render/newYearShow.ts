@@ -53,9 +53,9 @@ export const SHOW_SHELLS: readonly Shell[] = [
   shell(17.4, 0, 0.5, 'ball', 'red', 1.25),
   shell(20.2, -0.62, 0.34, 'star', 'cyan', 0.95),
   shell(20.6, 0.62, 0.34, 'star', 'pink', 0.95),
-  shell(22.2, 0, 0.47, 'pikachu', 'gold', 1.3),
-  shell(25, -0.66, 0.44, 'heart', 'red', 0.95),
-  shell(25.4, 0.66, 0.44, 'heart', 'violet', 0.95),
+  shell(23, 0, 0.47, 'pikachu', 'gold', 1.3),
+  shell(25.8, -0.66, 0.44, 'heart', 'red', 0.95),
+  shell(26.2, 0.66, 0.44, 'heart', 'violet', 0.95),
   // The finale, low and to the sides: the digits hold the middle.
   shell(33.4, -0.8, 0.8, 'peony', 'red', 0.8),
   shell(34.2, 0.8, 0.8, 'peony', 'blue', 0.8),
@@ -214,6 +214,50 @@ let fine: Figures | null = null
 
 /** The sparks of a kind that draws a figure, or null for the ones that burst any way they like: closer together (`dense`) where a shell opens wide. */
 export const figureOf = (kind: ShellKind, dense: boolean): readonly Dot[] | null => (dense ? (fine ??= drawn(0.62)) : (coarse ??= drawn(1)))[kind] ?? null
+
+/* ---------------- What a frame can hold ---------------- */
+
+/** Sparks drawn at most: in full detail and on a lean frame (safe mode's last level takes `safeShare` of that). The year's own always all show. */
+export const SPARK_CAP = { full: 450, lean: 250 } as const
+
+/** How many sparks each kind that draws no figure throws in full detail. */
+export const BURST_SPARKS = { peony: 72, double: 84, ring: 58, willow: 40, crackle: 64 } as const satisfies Partial<Record<ShellKind, number>>
+export type BurstKind = keyof typeof BURST_SPARKS
+
+/** How much of the show a frame draws: its most sparks, the share of them each shell throws, and whether its figures are drawn dense. */
+export type ShowDetail = { cap: number; share: number; dense: boolean }
+
+/** Whether the shell's figure is drawn dense: never beside the year, which takes the sparks then. */
+export const isDense = (s: Shell, dense: boolean) => dense && s.at < NEW_YEAR.show.digits
+
+/** A figure keeps its shape or isn't there: on a thin frame every other spark goes (its outlines are dense enough to still read). */
+export const figureStep = (share: number) => (share < 0.6 ? 2 : 1)
+
+/** The sparks a shell takes from the frame, all through its life. */
+export const sparksOf = (s: Shell, { share, dense }: ShowDetail) => {
+  const dots = figureOf(s.kind, isDense(s, dense))
+  return dots ? Math.ceil(dots.length / figureStep(share)) : Math.round(BURST_SPARKS[s.kind as BurstKind] * share)
+}
+
+/** The sparks the year takes `t` s into the show. */
+export const yearSparks = (t: number) => (t >= digitAt(0) && t < NEW_YEAR.show.fall + 3 ? yearDots().length : 0)
+
+/**
+ * Which of `SHOW_SHELLS` a frame of this detail shows: the ones that find their
+ * sparks as they burst, beside the shells already up and the year, for as long
+ * as they last. The rest never leave the ground, so no shell comes in halfway
+ * through its burst or changes shape as another one goes out. In full detail
+ * that's all of them.
+ */
+export const billOf = (d: ShowDetail): readonly boolean[] => {
+  const bill: boolean[] = []
+  for (const s of SHOW_SHELLS) {
+    const up = SHOW_SHELLS.reduce((sum, o, i) => (bill[i] && o.at + LIFE[o.kind] >= s.at ? sum + sparksOf(o, d) : sum), 0)
+    const year = Math.max(yearSparks(s.at), yearSparks(s.at + LIFE[s.kind]))
+    bill.push(up + year + sparksOf(s, d) <= d.cap)
+  }
+  return bill
+}
 
 /* ---------------- The year ---------------- */
 

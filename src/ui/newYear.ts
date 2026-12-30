@@ -2,7 +2,7 @@ import { NEW_YEAR } from '../data/newYear'
 import { playSfx } from '../engine/audio'
 import { createShow, isNewYearDay, stepShow, type ShowFrame } from '../newYear'
 import { newYearWords } from '../i18n/newYear'
-import { drawSky, stepSky } from '../render/newYearArt'
+import { drawSky, goesUp, stepSky } from '../render/newYearArt'
 import { digitAt, DIGIT_COLORS, RISE, SHOW_SHELLS, skyFloor, stageFor, underYear, type Party, type Stage } from '../render/newYearShow'
 import { h } from './dom'
 import { afterMapSign } from './mapSign'
@@ -78,7 +78,8 @@ const sound = () => {
   }
   if (crossed(0)) playSfx('midnight')
   if (still()) return
-  for (const s of SHOW_SHELLS) {
+  for (const [i, s] of SHOW_SHELLS.entries()) {
+    if (!goesUp(i)) continue
     if (crossed(s.at - RISE)) playSfx('rocketRise', 500)
     if (crossed(s.at)) playSfx(s.kind === 'crackle' || s.kind === 'willow' ? 'fireworkCrackle' : 'fireworkBurst', 120)
   }

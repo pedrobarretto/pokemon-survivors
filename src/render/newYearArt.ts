@@ -2,7 +2,7 @@ import { NEW_YEAR } from '../data/newYear'
 import { canvasCache, context2d, createCanvas } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
 import type { ShowFrame } from '../newYear'
-import { DIGIT, DIGIT_COLORS, digitAt, eachLightShell, figureOf, LIFE, RISE, SHOW_SHELLS, yearDots, type Shell, type ShellColor, type Stage } from './newYearShow'
+import { billOf, BURST_SPARKS, DIGIT, DIGIT_COLORS, digitAt, eachLightShell, figureOf, figureStep, isDense, LIFE, RISE, SHOW_SHELLS, SPARK_CAP, yearDots, yearSparks, type BurstKind, type Shell, type ShellColor, type Stage } from './newYearShow'
 import { detail, safeShare } from './quality'
 
 /**
@@ -32,9 +32,6 @@ const INK: Record<ShellColor | 'dark', { core: string; main: string; dim: string
   white: { core: '#ffffff', main: '#f0f4ff', dim: '#8894b8', light: [225, 230, 255] },
   dark: { core: '#c89868', main: '#9a6a40', dim: '#5a3c28', light: [0, 0, 0] },
 }
-
-/** Sparks drawn at most: in full detail and on a lean frame (safe mode's last level takes `safeShare` of that). The year's own sparks always all show. */
-export const SPARK_CAP = { full: 420, lean: 200 } as const
 
 /** What the last frame drew, for `ps.newYear()` and the PR's numbers. */
 export const skyStats = { sparks: 0, rects: 0, shells: 0 }
@@ -69,6 +66,22 @@ const add = (shell: Shell, age: number, seed: number) => {
   liveCount++
 }
 
+/** What this frame's detail holds, and which of the show's shells it shows (`billOf`), worked out again only when the detail changes. `dense` follows the last stage drawn. */
+const holds = { cap: 0, share: 1, dense: false }
+let bill: readonly boolean[] = []
+const measure = (dense: boolean) => {
+  const safe = safeShare(detail.safe)
+  const cap = Math.round((detail.lean ? SPARK_CAP.lean : SPARK_CAP.full) * safe)
+  const share = (detail.lean ? 0.55 : 1) * safe
+  dense &&= !detail.lean
+  if (holds.cap === cap && holds.share === share && holds.dense === dense) return
+  Object.assign(holds, { cap, share, dense })
+  bill = billOf(holds)
+}
+
+/** Whether the show's shell `i` goes up on this device (its sounds follow it). */
+export const goesUp = (i: number) => bill[i] ?? true
+
 let left = 0
 let clock = 0
 const addLight = (s: Shell, seed: number) => add(s, clock - s.at, seed)
@@ -80,7 +93,9 @@ const collect = (f: ShowFrame) => {
     left = f.dusk < 1 ? f.dusk * NEW_YEAR.leave : Infinity
     return eachLightShell(f.t, left, addLight)
   }
+  measure(holds.dense)
   for (let i = 0; i < SHOW_SHELLS.length; i++) {
+    if (!bill[i]) continue
     const s = SHOW_SHELLS[i]!
     const age = f.t - s.at
     if (age >= -RISE && age <= LIFE[s.kind]) add(s, age, i + 1)
@@ -249,13 +264,13 @@ const drawRocket = (ctx: Ctx, st: Stage, x: number, y: number, k: number, seed: 
 /** How far out a burst's sparks have flown `age` s in (0 to 1): fast, then held by the air. */
 const flown = (age: number, drag: number) => (age <= 0 ? 0 : 1 - Math.exp(-drag * age))
 
-type Burst = { n: number; drag: number; fall: number; tail: number; gap: number }
-const BURSTS: Record<'peony' | 'double' | 'ring' | 'willow' | 'crackle', Burst> = {
-  peony: { n: 72, drag: 3, fall: 8, tail: 5, gap: 0.045 },
-  double: { n: 84, drag: 2.9, fall: 8, tail: 5, gap: 0.045 },
-  ring: { n: 58, drag: 3, fall: 5, tail: 3, gap: 0.045 },
-  willow: { n: 40, drag: 2, fall: 13, tail: 10, gap: 0.085 },
-  crackle: { n: 64, drag: 3.4, fall: 9, tail: 3, gap: 0.045 },
+type Burst = { drag: number; fall: number; tail: number; gap: number }
+const BURSTS: Record<BurstKind, Burst> = {
+  peony: { drag: 3, fall: 8, tail: 5, gap: 0.045 },
+  double: { drag: 2.9, fall: 8, tail: 5, gap: 0.045 },
+  ring: { drag: 3, fall: 5, tail: 3, gap: 0.045 },
+  willow: { drag: 2, fall: 13, tail: 10, gap: 0.085 },
+  crackle: { drag: 3.4, fall: 9, tail: 3, gap: 0.045 },
 }
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5))
@@ -295,11 +310,11 @@ const aimSpark = (s: Shell, i: number, n: number, seed: number) => {
   if (s.kind === 'willow') aim.y = aim.y * 0.8 - 0.22
 }
 
-const drawBurst = (ctx: Ctx, st: Stage, s: Shell, kind: keyof typeof BURSTS, age: number, seed: number, share: number) => {
+const drawBurst = (ctx: Ctx, st: Stage, s: Shell, kind: BurstKind, age: number, seed: number, share: number) => {
   const b = BURSTS[kind]
   const life = LIFE[kind]
   const p = age / life
-  const n = Math.min(budget, Math.round(b.n * share))
+  const n = Math.min(budget, Math.round(BURST_SPARKS[kind] * share))
   budget -= n
   skyStats.sparks += n
   const cx = centerX(st, s)
@@ -354,8 +369,7 @@ const drawBurst = (ctx: Ctx, st: Stage, s: Shell, kind: keyof typeof BURSTS, age
 const drawFigure = (ctx: Ctx, st: Stage, s: Shell, dots: NonNullable<ReturnType<typeof figureOf>>, age: number, seed: number, share: number) => {
   const life = LIFE[s.kind]
   const p = age / life
-  // A figure keeps its shape or isn't there: on a thin frame every other spark goes (its outlines are dense enough to still read).
-  const step = share < 0.6 ? 2 : 1
+  const step = figureStep(share)
   const n = Math.ceil(dots.length / step)
   if (budget < n) return
   budget -= n
@@ -387,9 +401,9 @@ const drawShell = (ctx: Ctx, st: Stage, { shell: s, age, seed }: Live, share: nu
   if (age < 0) return drawRocket(ctx, st, centerX(st, s), centerY(st, s), 1 + age / RISE, seed, s.color)
   skyStats.shells++
   drawGlow(ctx, s.color, centerX(st, s), centerY(st, s), st.reach * s.size, Math.min(0.85, lightOf(age)))
-  const dots = figureOf(s.kind, st.spark === 2 && !detail.lean)
+  const dots = figureOf(s.kind, isDense(s, holds.dense))
   if (dots) drawFigure(ctx, st, s, dots, age, seed, share)
-  else drawBurst(ctx, st, s, s.kind as keyof typeof BURSTS, age, seed, share)
+  else drawBurst(ctx, st, s, s.kind as BurstKind, age, seed, share)
 }
 
 /** Motion reduced: a shell stands open, still, coming and going slowly. */
@@ -403,9 +417,9 @@ const drawStillShell = (ctx: Ctx, st: Stage, l: Live, share: number) => {
   if (alpha <= 0) return
   skyStats.shells++
   ctx.globalAlpha = alpha * 0.9
-  const dots = figureOf(s.kind, st.spark === 2 && !detail.lean)
+  const dots = figureOf(s.kind, isDense(s, holds.dense))
   if (dots) drawFigure(ctx, st, s, dots, STILL.open, seed, share)
-  else drawBurst(ctx, st, s, s.kind as keyof typeof BURSTS, STILL.open, seed, share)
+  else drawBurst(ctx, st, s, s.kind as BurstKind, STILL.open, seed, share)
   ctx.globalAlpha = 1
 }
 
@@ -509,12 +523,11 @@ export const drawSky = (ctx: Ctx, st: Stage, f: ShowFrame, time: number, still: 
   skyStats.sparks = skyStats.rects = skyStats.shells = 0
   drawNight(ctx, st, time, deep, still)
   if (f.phase === 'off') return
-  const share = (detail.lean ? 0.55 : 1) * safeShare(detail.safe)
-  budget = Math.round((detail.lean ? SPARK_CAP.lean : SPARK_CAP.full) * safeShare(detail.safe))
+  measure(st.spark === 2)
+  const { share } = holds
   const year = f.phase === 'show'
   // The year's sparks come off the budget before the shells spend it, and it's drawn over them.
-  const kept = year && (still || f.t >= digitAt(0)) && f.t < NEW_YEAR.show.fall + 3 ? yearDots().length : 0
-  budget = Math.max(kept > 0 ? 24 : 0, budget - kept)
+  budget = Math.max(0, holds.cap - (year ? (still ? yearDots().length : yearSparks(f.t)) : 0))
   for (let i = 0; i < liveCount; i++) {
     const l = live[i]!
     if (!still) drawShell(ctx, st, l, share)
