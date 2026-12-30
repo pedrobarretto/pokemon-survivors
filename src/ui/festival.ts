@@ -88,6 +88,8 @@ const rewardName = (c: GiftContent): string => {
       return isCosmeticId(c.id) ? itemName(c.id) : c.id
     case 'quick':
       return `${c.count}× Quick Incubator`
+    case 'bundle':
+      return c.items.map(rewardName).join(' + ')
     case 'cap':
       return 'Bottle Cap'
   }

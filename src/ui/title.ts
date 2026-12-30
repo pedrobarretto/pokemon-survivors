@@ -1,6 +1,6 @@
 import { assetUrl } from '../assets'
 import { realmHourTag } from './realmHour'
-import { accountState, accountsEnabled, giftInbox, onInbox, onSaveSynced } from '../account'
+import { accountState, accountsEnabled, giftInbox, onInbox, onSaveSynced, refreshInbox } from '../account'
 import { lobbyPress } from '../analytics'
 import { playSfx } from '../engine/audio'
 import { ACTIONS } from '../engine/bindings'
@@ -320,6 +320,9 @@ const giftsCard = () => {
   const off = onInbox((gifts) => (el.isConnected ? paint(gifts.length) : off()))
   return el
 }
+
+/** The minute the clock is on (a day starts and ends on one, in every time zone). */
+const clockMinute = () => Math.floor(today().getTime() / 60_000)
 
 /** Today's Desafio do dia, and this device's official attempt at it once made. */
 const challengeState = () => {
@@ -884,6 +887,8 @@ export const titleScreen = (
   el.prepend(newYear.el)
   /** Until when (ms) the cards that stood back for the show are up again: a tap or a key asked for them. */
   let peekUntil = 0
+  /** The minute the gift box last asked what waits: a gift tied to a day comes and goes with the lobby open (New Year's present, at the device's midnight). */
+  let giftsMinute = clockMinute()
   const peek = () => void (peekUntil = performance.now() + PEEK_MS)
   el.addEventListener('pointerdown', (e) => e.pointerType !== 'mouse' && peek())
   /** Where the top bar ends and the cast begins (view px), measured with `covers`: New Year's sky is between them. */
@@ -1874,6 +1879,8 @@ export const titleScreen = (
       chat?.tick?.(time)
       if (visit) travel()
       for (const tick of tickers) tick(time)
+      const minute = clockMinute()
+      if (minute !== giftsMinute) (giftsMinute = minute, refreshInbox())
       autoAd?.(time)
       if (logo.width > 1 && lobby === null) fitLogo(logo)
     },

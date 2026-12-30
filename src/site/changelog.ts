@@ -34,6 +34,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     },
     highlights: [
       {
+        pt: 'Presente de Ano Novo: de 01/01 a 07/01, uma caixa com um Ovo do Kecleon e ₽2.027 espera por você no lobby. É uma por jogador, com ou sem conta.',
+        en: 'A New Year’s gift: from January 1 to 7, a box with a Kecleon Egg and ₽2,027 waits for you in the lobby. One per player, with or without an account.',
+        es: 'Regalo de Año Nuevo: del 01/01 al 07/01, una caja con un Huevo Kecleon y ₽2.027 te espera en el lobby. Es una por jugador, con o sin cuenta.',
+        fr: 'Cadeau du Nouvel An : du 01/01 au 07/01, une boîte avec un Œuf de Kecleon et ₽2 027 t’attend dans le lobby. Une par joueur, avec ou sans compte.',
+        zh: '新年禮物：1 月 1 日到 7 日，大廳裡有一個裝著 Kecleon蛋和 ₽2,027 的禮物盒等著你。每位玩家一份，有沒有帳號都能領。',
+      },
+      {
         pt: 'Fogos na virada: à meia-noite de 01/01, no relógio do seu aparelho, uma contagem regressiva e um show de fogos tomam o céu do lobby e do Poké Realm, e os Pokémon comemoram com você.',
         en: 'New Year’s fireworks: at midnight on January 1, on your own device’s clock, a countdown and a fireworks show take over the sky of the lobby and the Poké Realm, and the Pokémon celebrate with you.',
         es: 'Fuegos artificiales de Año Nuevo: a la medianoche del 01/01, en el reloj de tu dispositivo, una cuenta regresiva y un show de fuegos llenan el cielo del lobby y del Poké Realm, y los Pokémon festejan contigo.',
@@ -63,6 +70,32 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
       },
     ],
     changes: [
+      {
+        title: { pt: 'Presente de Ano Novo', en: 'New Year’s gift', es: 'Regalo de Año Nuevo', fr: 'Cadeau du Nouvel An', zh: '新年禮物' },
+        notes: [
+          {
+            pt: 'Abra o cartão Presentes no lobby entre 01/01 e o fim de 07/01, no relógio do seu aparelho. Tudo o que vem na caixa cai no seu jogo de uma vez.',
+            en: 'Open the Gifts card in the lobby between January 1 and the end of January 7, on your own device’s clock. Everything in the box lands in your game at once.',
+            es: 'Abre la tarjeta Regalos en el lobby entre el 01/01 y el final del 07/01, en el reloj de tu dispositivo. Todo lo que trae la caja llega a tu juego de una vez.',
+            fr: 'Ouvre la carte Cadeaux du lobby entre le 01/01 et la fin du 07/01, à l’heure de ton appareil. Tout ce que contient la boîte arrive dans ton jeu d’un seul coup.',
+            zh: '在你裝置時鐘的 1 月 1 日到 7 日結束前，打開大廳的「禮物」卡片。盒子裡的東西會一次全部送到。',
+          },
+          {
+            pt: 'Na caixa também vem 1 Lure para a Mochila: shinies selvagens ficam 2× mais comuns na partida em que você usar.',
+            en: 'The box also holds 1 Lure for your Bag: wild shinies are twice as common in the run you use it in.',
+            es: 'La caja también trae 1 Lure para la Mochila: los shinies salvajes son 2× más comunes en la partida en que lo uses.',
+            fr: 'La boîte contient aussi 1 Lure pour ton Sac : les chromatiques sauvages sont deux fois plus fréquents pendant la partie où tu l’utilises.',
+            zh: '盒子裡還有 1 個 Lure 會放進背包：使用它的那一局，野生異色出現機率加倍。',
+          },
+          {
+            pt: 'Se a incubadora e a fila de espera estiverem cheias, o presente espera inteiro: choque um ovo e volte para abrir até 07/01.',
+            en: 'If the incubator and its waiting line are full, the gift waits whole: hatch an egg and come back to open it by January 7.',
+            es: 'Si la incubadora y la fila de espera están llenas, el regalo espera completo: eclosiona un huevo y vuelve para abrirlo hasta el 07/01.',
+            fr: 'Si l’incubateur et sa file d’attente sont pleins, le cadeau attend en entier : fais éclore un œuf et reviens l’ouvrir avant la fin du 07/01.',
+            zh: '如果孵化器和等候隊列都滿了，整份禮物會原封不動地等著你：先孵化一顆蛋，在 1 月 7 日結束前回來打開。',
+          },
+        ],
+      },
       {
         title: { pt: 'Fogos de Ano Novo', en: 'New Year’s fireworks', es: 'Fuegos artificiales de Año Nuevo', fr: 'Feux d’artifice du Nouvel An', zh: '跨年煙火' },
         notes: [

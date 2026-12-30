@@ -1,9 +1,10 @@
 /**
- * New Year 2027 (looks only: no gift, no rule, nothing of it in `src/game`).
- * Fireworks in the lobby's and the Poké Realm's sky from midnight to midnight
- * of January 1 on the player's own device clock, wherever they are: never
- * Brasília's day, which the events run on. The rules are `src/newYear.ts`,
- * the drawing `render/newYearShow.ts`, the shell `ui/newYear.ts`.
+ * New Year 2027 (looks only: no rule, nothing of it in `src/game`; the
+ * present is apart, `game/newYearGift.ts`). Fireworks in the lobby's and the
+ * Poké Realm's sky from midnight to midnight of January 1 on the player's own
+ * device clock, wherever they are: never Brasília's day, which the events run
+ * on. The rules are `src/newYear.ts`, the drawing `render/newYearShow.ts`, the
+ * shell `ui/newYear.ts`.
  */
 export const NEW_YEAR = {
   year: 2027,

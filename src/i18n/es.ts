@@ -2279,7 +2279,7 @@ export const es: Messages = {
     ghostHunt: 'Por vencer a todos los jefes de la Cacería de Fantasmas',
     loyalty: (n) => `Por ${n} sellos en la tarjeta de cliente de Kecleon`,
     tycoon: 'Por convertir la tienda de Kecleon en Gran Almacén',
-    bag: (n, item) => `*${n}× ${item}* fueron a tu Mochila.`,
+    bag: (n, item) => `*${n}× ${item}* ${n === 1 ? 'fue' : 'fueron'} a tu Mochila.`,
     festival: (festival, pot) => `La plaza juntó ${pot} en el ${festival}. ¡Gracias a todos los mecenas!`,
     patron: (festival) => `Por ser Mecenas del ${festival} ♥`,
     og: 'Por apoyar el juego desde el principio ♥',

@@ -25,6 +25,7 @@ import { supportWords } from '../i18n/natal/apoiadores'
 import { bossWords } from '../i18n/natal/bosses'
 import { economyWords } from '../i18n/natal/economy'
 import { lateWords } from '../i18n/natal/late'
+import { newYearWords } from '../i18n/newYear'
 import { formatDay, formatNumber, formatPokeDollars, formatPokeDollarsShort, t } from '../i18n'
 import { bagIcon, coinIcon, eggIcon, giftIcon, itemArt, medalIcon, ribbonIcon, sparkleIcon } from '../render/art'
 import { manaphyEggIcon } from '../render/manaphyEggArt'
@@ -97,6 +98,9 @@ export const contentLine = (gift: Pick<Gift, 'content'>): { src: string; text: s
       return { src: quickIcon(), text: chaletWords().gift.quick(c.count) }
     case 'cap':
       return { src: itemArt('bottleCap'), text: chaletWords().gift.cap }
+    case 'bundle':
+      // The gift box lists what's inside one by one (`reveal`); anywhere else it's a box and all of it in a line.
+      return { src: giftIcon(), text: c.items.map((item) => contentLine({ content: item }).text).join(' ') }
   }
 }
 
@@ -129,6 +133,8 @@ export const reasonLine = (gift: Gift) => {
       return economyWords().gifts.sack(formatNumber(r.presents))
     case 'christmasLate':
       return lateWords().gift
+    case 'newYear':
+      return newYearWords().gift
     case 'ghostHunt':
       return t().gifts.ghostHunt
     case 'blizzardHunt':
@@ -175,6 +181,21 @@ export const reasonLine = (gift: Gift) => {
   }
 }
 
+/** The side one of a bundle's icons fills at most, px (`.gift-set-icon` in the CSS). */
+const SET_ICON = 48
+
+/** A bundle's icon as big as `SET_ICON` takes in whole pixels, whatever its own size. */
+const wholeIcon = (src: string) => {
+  const img = h('img', { alt: '' })
+  img.addEventListener('load', () => {
+    const scale = Math.max(1, Math.floor(SET_ICON / Math.max(img.naturalWidth, img.naturalHeight)))
+    img.width = img.naturalWidth * scale
+    img.height = img.naturalHeight * scale
+  })
+  img.src = src
+  return img
+}
+
 /** How long the box shakes before it bursts open, in ms (`.gift-big.opening` in the CSS). */
 const OPENING_MS = 700
 
@@ -198,8 +219,8 @@ export type GiftScreenActions = {
  * time (`nextGift`). The closed box says why it came; a tap or Abrir shakes
  * it open (`openGift` lands it in the save) and shows what it brought. A
  * shiny hatch goes straight to its hatching scene, a shiny ticket offers its
- * picker, and Próximo opens the next. An egg with the incubator full waits
- * in the box. Esc or Backspace go back to the lobby, except while it opens.
+ * picker, several things in one box come out as a list, and Próximo opens
+ * the next. An egg with the incubator full waits in the box, with all that came with it. Esc or Backspace go back to the lobby, except while it opens.
  */
 export const giftScreen = (root: HTMLElement, input: Input, actions: GiftScreenActions): Screen => {
   const el = h('div', { class: 'screen dim' })
@@ -306,12 +327,16 @@ export const giftScreen = (root: HTMLElement, input: Input, actions: GiftScreenA
         img.style.height = `${icon.height * 3}px`
       }, () => undefined)
     }
-    const prize = h('div', { class: c.kind === 'legend' ? 'gift-prize gift-legend' : 'gift-prize' }, h('span', { class: 'gift-burst', 'aria-hidden': 'true' }), shown)
+    const burst = () => h('span', { class: 'gift-burst', 'aria-hidden': 'true' })
+    const body =
+      c.kind === 'bundle'
+        ? [h('ul', { class: 'gift-set' }, ...c.items.map((item) => contentLine({ content: item })).map((l) => h('li', {}, h('span', { class: 'gift-set-icon' }, burst(), wholeIcon(l.src)), rich(l.text))))]
+        : [h('div', { class: c.kind === 'legend' ? 'gift-prize gift-legend' : 'gift-prize' }, burst(), shown), rich(line.text, { class: 'gift-note' })]
     const buttons: Action[] = [
       ...(gift.content.kind === 'shinyPick' ? [{ label: m.pickNow, run: () => (dispose(), later(actions.pick)) }] : []),
       left > 0 ? { label: m.next(left), run: closedBox } : { label: m.ok, run: close },
     ]
-    show(gift, [prize, rich(line.text, { class: 'gift-note' })], buttons, false)
+    show(gift, body, buttons, false)
   }
 
   const offKeys = input.onKey((key) => (key === 'Escape' || key === 'Backspace') && !busy && close())

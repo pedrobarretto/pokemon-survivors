@@ -33,7 +33,7 @@ describe('the apology egg (WAV-298)', () => {
     expect(LATE_GIFT.content).toEqual({ kind: 'egg', tier: 'christmas' })
     expect(LATE_GIFT.reason).toEqual({ kind: 'christmasLate' })
     expect(isGameGift(LATE_GIFT.id)).toBe(true)
-    expect(gameGifts(EMPTY_SAVE, OPEN).filter((g) => g.id === LATE_GIFT.id)).toEqual([LATE_GIFT])
+    expect(gameGifts(EMPTY_SAVE, OPEN, OPEN).filter((g) => g.id === LATE_GIFT.id)).toEqual([LATE_GIFT])
   })
 
   it("never answers to the event's other game-made ids, nor they to it", () => {
@@ -48,7 +48,7 @@ describe('the apology egg (WAV-298)', () => {
       expect(christmasEggs(save)).toBe(1)
       expect(save.gifts).toEqual([LATE_GIFT.id])
       expect(lateGifts(save, OPEN)).toEqual([])
-      expect(gameGifts(save, OPEN).some((g) => g.id === LATE_GIFT.id)).toBe(false)
+      expect(gameGifts(save, OPEN, OPEN).some((g) => g.id === LATE_GIFT.id)).toBe(false)
     })
 
     it('a second open (a reload, a stale box) only claims it', () => {
