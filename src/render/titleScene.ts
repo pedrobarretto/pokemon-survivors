@@ -1,11 +1,13 @@
 import { clamp, dir8, retain, type Dir8, type Vec } from '../engine/math'
-import { blitEllipse } from '../engine/pixelart'
+import { blitCentered, blitEllipse } from '../engine/pixelart'
 import { chance, createRng, pick, range, type Rng } from '../engine/rng'
 import { ENEMIES } from '../data/enemies'
 import { STARTER_IDS, starterDex } from '../data/starters'
 import { CARPENTER, TAILOR } from '../data/visitors'
 import { createCompanion, drawCompanion, stepCompanion, type CompanionView } from './companion'
+import { EMOTES } from './art'
 import { drawSparkles, shadow } from './draw'
+import { createMove, partyMove, type Party } from './newYearShow'
 import { drawPokemon, hasShiny, loadedSprites, loadSpecies, type Dex } from './sprites'
 import { drawGround } from './world'
 import { drawMeadowJacks, drawMeadowNight } from './halloweenArt'
@@ -145,6 +147,8 @@ export type TitleScene = {
   haunted: boolean
   /** Natal's countdown (set by the shell): the first snow falls over the meadow, behind the title and the lobby (`drawSnow`). */
   snow: boolean
+  /** New Year's party (set by the shell on January 1): the wild hop, spin and cheer at the fireworks (`partyMove`); null any other day. */
+  party: Party | null
   /** Natal's winter (set by the shell while the decoration is up): the snow on the ground and what stands in it (`render/natalMeadow.ts`); null outside it. */
   winter: Winter | null
 }
@@ -185,6 +189,8 @@ const SPOT_CELL = 12
 const SPOT_BODY = { halfW: 12, tall: 30 }
 /** Free grass one wanderer wants at home (square world px): a phone's few strips hold few, or none. */
 const ROOM_EACH = 2400
+/** New Year's show: how much bigger the crowd gets and how close it stands, and the share that stops to watch instead of strolling on. */
+const PARTY = { crowd: 1.5, roomEach: 1300, watch: 0.7 } as const
 
 /** Whether a body standing at (x, y) of the view touches something that covers the grass. */
 const covered = (covers: readonly Cover[], x: number, y: number, halfW: number, tall: number) => {
@@ -241,6 +247,7 @@ export const createTitleScene = (seed: number): TitleScene => {
     haunted: false,
     snow: false,
     winter: null,
+    party: null,
     sleighOut: false,
   }
 }
@@ -423,8 +430,14 @@ const pickSpecies = (s: TitleScene) => {
   return { dex: pick(s.rng, ghosts.length > 0 && chance(s.rng, HAUNTED_SHARE) ? ghosts : ready), shiny: false }
 }
 
-/** At home: a next leg that ends on free grass inside the view, or a short rest when a few tries find none. */
+/** At home: a next leg that ends on free grass inside the view, or a short rest when a few tries find none (or while it watches the fireworks). */
 const nextLegClear = (s: TitleScene, wd: Wanderer, room: Room) => {
+  if (s.party?.lively && chance(s.rng, PARTY.watch)) {
+    wd.vx = wd.vy = 0
+    wd.dir = 0
+    wd.timer = range(s.rng, 3, 7)
+    return
+  }
   const { halfW, tall } = bodyOf(wd)
   for (let i = 0; i < 6; i++) {
     nextLeg(s.rng, wd)
@@ -581,10 +594,12 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
   retain(s.wanderers, (wd) => (wd.goneAt === null || s.time - wd.goneAt < FADE_OUT) && (near(wd.x, wd.y, cam, w, h) || (ahead !== null && near(wd.x, wd.y, ahead, w, h))))
   retain(s.puffs, (puff) => s.time - puff.at < PUFF_TIME)
   // At home, as many as the free grass holds: a layout with little of it brings fewer, or none.
-  const crowd = room ? Math.min(population(w, h), Math.floor((room.spots.length * SPOT_CELL * SPOT_CELL) / ROOM_EACH)) : population(w, h)
+  const lively = s.party?.lively === true
+  const people = Math.round(population(w, h) * (lively ? PARTY.crowd : 1))
+  const crowd = room ? Math.min(people, Math.floor((room.spots.length * SPOT_CELL * SPOT_CELL) / (lively ? PARTY.roomEach : ROOM_EACH))) : people
   if (s.wanderers.length < crowd && s.time >= s.nextSpawn) {
     spawn(s, w, h, room)
-    s.nextSpawn = s.time + (filling(s) ? 0.08 : range(rng, 0.4, 1.4))
+    s.nextSpawn = s.time + (filling(s) ? 0.08 : lively ? 0.25 : range(rng, 0.4, 1.4))
   }
 }
 
@@ -599,6 +614,21 @@ const drawPuffs = (ctx: CanvasRenderingContext2D, s: TitleScene, camX: number, c
     for (const side of [-1, 1]) blitEllipse(ctx, 3, 2, '#f0f0e0', Math.round(puff.x - camX + side * (4 + k * 10)), Math.round(puff.y - camY - k * 3))
   }
   ctx.globalAlpha = 1
+}
+
+/** The partner's place in the party, and the one moment of it asked for each, reused. */
+const PARTNER_ID = 9100
+const cheer = createMove()
+
+/** The emotes of New Year's party over the heads of the wild that stand: drawn after the night and the fireworks, so they read whole. */
+export const drawPartyEmotes = (ctx: CanvasRenderingContext2D, s: TitleScene) => {
+  if (!s.party) return
+  for (const wd of s.wanderers) {
+    if (wd.vx !== 0 || wd.vy !== 0 || wd.goneAt !== null || s.time - wd.bornAt < FADE_IN) continue
+    const sprite = loadedSprites(wd.dex, wd.shiny)
+    const move = partyMove(wd.id, s.party, cheer)
+    if (sprite && move.emote) blitCentered(ctx, EMOTES()[move.emote], Math.round(wd.x) - Math.round(s.cam.x), Math.round(wd.y) - Math.round(s.cam.y) - move.lift - sprite.bodyH - 7)
+  }
 }
 
 /** What the draw sorts by feet besides the wanderers, reused every frame. */
@@ -627,7 +657,8 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
     const x = Math.round(p.x) - camX
     const y = Math.round(p.y) - camY
     shadow(ctx, x, y, sprite.bodyW)
-    drawPokemon(ctx, sprite, p.moving ? 'Walk' : 'Idle', p.dir, s.time, x, y - hopHeight(s.time - p.hopAt))
+    const move = s.party && !p.moving ? partyMove(PARTNER_ID, s.party, cheer) : null
+    drawPokemon(ctx, sprite, p.moving ? 'Walk' : 'Idle', move?.dir ?? p.dir, s.time, x, y - (move?.lift ?? hopHeight(s.time - p.hopAt)))
   }
   const cg = p && s.cosmog
   // Cosmog floats: a bob over a small shadow that stays on the ground.
@@ -677,7 +708,10 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
     ctx.globalAlpha = alpha
     shadow(ctx, x, y, sprite.bodyW)
     ctx.globalAlpha = 1
-    drawPokemon(ctx, sprite, wd.vx === 0 && wd.vy === 0 ? 'Idle' : 'Walk', wd.dir, s.time + wd.phase, x, y, { alpha })
+    const rests = wd.vx === 0 && wd.vy === 0
+    // At New Year's party the ones standing hop and spin.
+    const move = s.party && rests ? partyMove(wd.id, s.party, cheer) : null
+    drawPokemon(ctx, sprite, rests ? 'Idle' : 'Walk', move?.dir ?? wd.dir, s.time + wd.phase, x, y - (move?.lift ?? 0), { alpha })
     if (wd.shiny && wd.goneAt === null) drawSparkles(ctx, x, y - sprite.bodyH / 2, Math.max(sprite.bodyW, sprite.bodyH), s.time - wd.bornAt, wd.id)
   }
   flush(Infinity)

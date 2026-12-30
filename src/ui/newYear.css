@@ -1,0 +1,151 @@
+/*
+ * New Year 2027's words over the lobby and the Poké Realm (ui/newYear.ts), and how the lobby's cards stand back
+ * while the show runs. Nothing of it takes a tap; JOGAR, the modes, the top bar and the tabs stay as they are.
+ */
+
+.ny-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.title-home:has(> .ny-layer) {
+  isolation: isolate;
+}
+
+/* The lobby's: under its blocks. */
+.title-home > .ny-layer {
+  z-index: -1;
+}
+
+.title-home.visiting > .ny-layer {
+  opacity: 0;
+}
+
+/* ---------- The countdown ---------- */
+
+.ny-count.arc-outline {
+  --kit-o: 6px;
+  position: absolute;
+  top: var(--ny-middle, 30%);
+  left: 50%;
+  color: #ffe27a;
+  font-size: calc(var(--ny-tall, 180px) * 1.5);
+  font-weight: 400;
+  line-height: 0.7;
+  translate: -50% -50%;
+}
+
+.ny-count.arc-outline.last {
+  color: #ffb03c;
+}
+
+.ny-count.pop {
+  animation: ny-pop 0.95s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes ny-pop {
+  0% {
+    opacity: 0;
+    scale: 1.5;
+  }
+  18% {
+    opacity: 1;
+    scale: 1;
+  }
+  75% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+
+/* ---------- The greeting and the wish, right under the year ---------- */
+
+.ny-line.arc-outline {
+  --kit-o: 3px;
+  position: absolute;
+  top: var(--ny-under, 45%);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 10px;
+  font-size: clamp(34px, 8.6 * var(--vw), 60px);
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity 0.6s,
+    translate 0.6s;
+}
+
+.ny-line.arc-outline.on {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (max-height: 520px) {
+  .ny-line.arc-outline {
+    font-size: 30px;
+  }
+}
+
+/* ---------- The light hours' greeting, over the lobby's cast ---------- */
+
+.ny-greet.arc-outline {
+  --kit-o: 3px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: #ffe27a;
+  font-size: clamp(26px, 6.6 * var(--vw), 40px);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- The lobby stands back for the show ---------- */
+
+.title-home .lobby :is(.lobby-today, .lobby-plaza, .lobby-notice, .lobby-dock, .lobby-arrow, .lobby-mode-title, .lobby-pills) {
+  transition: opacity 0.5s;
+}
+
+.title-home.celebrating:not(.peek) .lobby :is(.lobby-today, .lobby-plaza, .lobby-notice, .lobby-arrow) {
+  opacity: 0.22;
+}
+
+.title-home.celebrating:not(.peek) .lobby :is(.lobby-mode-title, .lobby-pills) {
+  opacity: 0;
+}
+
+/* A mouse over one brings it back, and so does the keyboard on it. */
+.title-home.celebrating .lobby :is(.lobby-today, .lobby-plaza, .lobby-notice, .lobby-arrow, .lobby-mode-title, .lobby-pills):is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+/* A finger can't hover: what can't be seen isn't pressed by mistake (any tap brings it all back for a while). */
+@media (hover: none) {
+  .title-home.celebrating:not(.peek) .lobby :is(.lobby-mode-title, .lobby-pills) {
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-count.pop {
+    animation: none;
+  }
+
+  .ny-line.arc-outline {
+    translate: none;
+  }
+}

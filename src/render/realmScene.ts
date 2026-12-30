@@ -37,6 +37,8 @@ export type TrainerView = {
    * front edge and the trainer sinks behind it (`sinkOf`).
    */
   act?: RealmAct | null
+  /** Px off the ground (a hop at New Year's party); its shadow stays down. */
+  lift?: number
 }
 
 /** How much of a trainer's body each pose hides behind the seat's edge: the legs on a chair, up to the chest in a bed or a tub. */
@@ -202,6 +204,7 @@ export const drawTrainer = (ctx: Ctx, t: TrainerView, camX: number, camY: number
   const x = Math.round(t.x - camX)
   const y = Math.round(t.y - camY)
   if (isPerchAct(t.act)) return drawPerched(ctx, t, t.act, x, y, now)
+  const up = t.lift ?? 0
   blitEllipse(ctx, 7, 3, 'rgba(16,24,16,0.3)', x, y)
   // The rod goes behind a trainer facing away, in front of one facing the water below.
   const fishing = t.act === 'fishing' && !t.moving
@@ -210,7 +213,7 @@ export const drawTrainer = (ctx: Ctx, t: TrainerView, camX: number, camY: number
     drawBody(ctx, t, x, y, now)
     return drawFishingGear(ctx, t, x, y, now)
   }
-  drawBody(ctx, t, x, y, now)
+  drawBody(ctx, t, x, y - up, now)
 }
 
 /**

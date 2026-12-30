@@ -17,7 +17,7 @@ import { missionStatus } from '../game/missions'
 import { pendingPicks, playsShiny } from '../game/shinyPicks'
 import { pollToVote, supporterCount, tierRank, type WallEntry } from '../game/supporters'
 import { formatNumber, LOCALES, locale, t, formatDay } from '../i18n'
-import { arenaIcon, bulbIcon, chevronIcon, combosIcon, coopIcon, discordIcon, eggsIcon, friendEggIcon, gearIcon, giftIcon, gridIcon, heartIcon, helpIcon, itemIcon, medalIcon, moveIcon, newsIcon, patreonIcon, pokeballIcon, radioIcon, rankingIcon, ribbonIcon, shopIcon, socialIcon, sparkleIcon, supporterIcon, surveyIcon } from '../render/art'
+import { arenaIcon, bulbIcon, chevronIcon, combosIcon, coopIcon, discordIcon, eggsIcon, EMOTES, friendEggIcon, gearIcon, giftIcon, gridIcon, heartIcon, helpIcon, itemIcon, medalIcon, moveIcon, newsIcon, patreonIcon, pokeballIcon, radioIcon, rankingIcon, ribbonIcon, shopIcon, socialIcon, sparkleIcon, supporterIcon, surveyIcon } from '../render/art'
 import { CAFE_PATRONS, cafeBubbles, cafePose, newCafePose } from '../render/cafeLife'
 import { logoScale, titleLogo } from '../render/logo'
 import { drawPokemon, fitSprites, loadedSprites, loadSpecies, portraitUrl, type Dex } from '../render/sprites'
@@ -48,6 +48,9 @@ import { COSMOG, COSMOG_DEX } from '../data/legendPaths'
 import { pathSheet } from './legendPaths'
 import { festivalBanner, festivalCard, festivalCardShows, type FestivalTab } from './festival'
 import { fillHalloweenCard, halloweenCard, halloweenCardShows } from './halloween'
+import { lightCast } from '../render/newYearArt'
+import { createMove, partyMove } from '../render/newYearShow'
+import { newYearGreeting, newYearLayer, newYearParty, newYearShowing, showFloor } from './newYear'
 import { markSleighSeen, natalBySleigh, natalDress, natalIntroRoom, natalLobbyCard, natalLobbyShows, natalLogo, natalPresent, sleighSeen, sleighSpeaker, type NatalFrom } from './natalLobby'
 import { decorWords } from '../i18n/natal/decor'
 import { fillSackCard, natalSackCard, natalSackCardShows } from './natalEconomy'
@@ -144,8 +147,12 @@ export type Meadow = {
   visit: (to: Place, instant?: boolean) => void
   /** Where the meadow rests, or `moving` during a trip. */
   at: () => Place | 'moving'
-  /** Steps and draws the top-down meadow this frame: `covers` is what the lobby covers at home (the wild keep clear of it and the cast stands in for the partner), null on the rest screen and on a trip. */
-  draw: (ctx: CanvasRenderingContext2D, dt: number, w: number, h: number, covers: readonly Cover[] | null) => void
+  /**
+   * Steps and draws the top-down meadow this frame: `covers` is what the lobby covers at home (the wild keep clear of it
+   * and the cast stands in for the partner), null on the rest screen and on a trip. `sky` is for New Year's fireworks:
+   * whether nothing stands over the meadow (`ready`), what the screen keeps at its `top` and where the cast begins (`floor`, view px).
+   */
+  draw: (ctx: CanvasRenderingContext2D, dt: number, w: number, h: number, covers: readonly Cover[] | null, sky: { ready: boolean; top: number; floor: number | null }) => void
   /** CSS px per world px: how the DOM over the canvas lines up with it. */
   scale: () => number
 }
@@ -643,6 +650,9 @@ const castOf = (mode: GameModeId): Cast => {
 /** How big the cast stands in each layout, in CSS px per art px; the mockups' sizes. */
 const CAST_CSS = { wide: 4, narrow: 3, landscape: 3 } as const
 
+/** The cast's place in New Year's party (`partyMove`): a beat of its own beside the meadow's wild. */
+const CAST_ID = 9000
+
 /** How far (art px) Natal's present stands from the cast's side. */
 const GIFT_GAP = 6
 
@@ -658,11 +668,13 @@ const GIFT_GAP = 6
 const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLElement | null = null, headroom: () => number = () => 0) => {
   let cast: Cast = { figures: [] }
   let picture: HTMLImageElement | null = null
-  /** The cast's half width and height (local CSS px), which the meadow's wild keep clear of. */
-  const box = { half: 0, tall: 0 }
+  /** The cast's half width and height (local CSS px), which the meadow's wild keep clear of; `body` leaves out the room over its heads. */
+  const box = { half: 0, tall: 0, body: 0 }
   const pose = newCafePose()
   const ribbon = new Image()
   ribbon.src = ribbonIcon('gold')
+  /** New Year's party: each figure's moment of it, reused. */
+  const moves = Array.from({ length: 10 }, createMove)
   /** Where the present's button was last laid, so the styles are only written when it moves. */
   let giftKey = ''
   const set = (mode: GameModeId) => {
@@ -690,6 +702,7 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLEle
     const giftFits = wrapped !== null && (giftAt + wrapped.width + 2) * 2 * k <= slotW * dpr
     box.half = Math.round(((giftFits ? giftAt + wrapped.width : half) * k) / dpr)
     box.tall = Math.round((tall * k) / dpr)
+    box.body = Math.round(((tall - 14) * k) / dpr)
     const w = Math.ceil((slotW * dpr) / k)
     const h = Math.ceil((slotH * dpr) / k)
     if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h })
@@ -698,11 +711,13 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLEle
     ctx.clearRect(0, 0, w, h)
     const mid = Math.floor(w / 2)
     const feet = h - 3
+    const party = newYearParty()
     for (const [i, f] of cast.figures.entries()) {
       const s = sprites[i]
+      const move = party && moves[i] ? partyMove(CAST_ID + i, party, moves[i]) : null
       if (f.team) blitPacked(ctx, ellipse(13, 3, f.team === 'blue' ? 'rgba(48,112,224,0.5)' : 'rgba(232,64,47,0.5)'), mid + f.x, feet)
       else blitPacked(ctx, ellipse(Math.max(8, Math.round((s?.bodyW ?? 14) * 0.55)), 3, 'rgba(16,24,16,0.3)'), mid + f.x, feet)
-      if (s) drawPokemon(ctx, s, 'Idle', f.dir, time + i * 0.4, mid + f.x, feet)
+      if (s) drawPokemon(ctx, s, 'Idle', move?.dir ?? f.dir, time + i * 0.4, mid + f.x, feet - (move?.lift ?? 0))
     }
     if (picture?.complete && picture.naturalWidth > 0 && cast.img) ctx.drawImage(picture, mid + cast.img.x - Math.floor(picture.naturalWidth / 2), feet + 2 - picture.naturalHeight)
     if (gift) {
@@ -735,6 +750,15 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLEle
       const top = sprites[0]?.bodyH ?? 28
       ctx.drawImage(ribbon, mid - Math.floor(ribbon.naturalWidth / 2), feet - top - ribbon.naturalHeight - 3 - (Math.floor(time * 2) % 2))
     }
+    // New Year's night falls on the cast too, the fireworks' light on it; its emotes over that.
+    lightCast(ctx, w, h)
+    if (party && !cast.ribbon)
+      for (const [i, f] of cast.figures.entries()) {
+        const s = sprites[i]
+        const move = moves[i]
+        // Beside the head: over it stand the year and its wish.
+        if (s && move?.emote) blitCentered(ctx, EMOTES()[move.emote], mid + f.x - Math.round(s.bodyW / 2) - 6, feet - move.lift - s.bodyH + 3)
+      }
   }
   return { set, tick, box }
 }
@@ -743,11 +767,13 @@ const castPainter = (canvas: HTMLCanvasElement, slot: HTMLElement, gift: HTMLEle
 
 /** What the lobby puts over the meadow, top bar included. Hoje's row scrolls sideways on a phone: its whole strip counts there. */
 const COVERING = '.shell-slot > *, .lobby-col-head, .lobby-wide .lobby-today-cards > *, .lobby-narrow .lobby-today-cards, .lobby-landscape .lobby-today-cards, .lobby-plaza > :not(header), .lobby-notice > *, .lobby-mode-title, .lobby-pills > *, .lobby-arrow, .lobby-modes, .lobby-bottom > *, .lobby-play, .lobby-tabs, .lobby-present-tag, .xmas-ad'
+/** The same while New Year's show runs: its cards stand back, so the Pokémon gather there too, under the fireworks. */
+const COVERING_SHOW = '.shell-slot > *, .lobby-modes, .lobby-bottom > *, .lobby-play, .lobby-tabs, .lobby-present-tag, .xmas-ad'
 
-/** The boxes of the lobby's blocks and of its cast (view px), for the wild in the meadow to keep clear of. */
-const lobbyCovers = (screen: HTMLElement, slot: DOMRect, cast: { half: number; tall: number }, zoom: number, scale: number): Cover[] => {
-  const covers: Cover[] = []
-  for (const block of screen.querySelectorAll(COVERING)) {
+/** The boxes of the lobby's blocks and of its cast (view px), for the wild in the meadow to keep clear of; in New Year's show, its sky down to `floor` (view px) in the cards' place. */
+const lobbyCovers = (screen: HTMLElement, slot: DOMRect, cast: { half: number; tall: number }, zoom: number, scale: number, floor: number | null): Cover[] => {
+  const covers: Cover[] = floor === null ? [] : [{ left: 0, top: 0, right: innerWidth / scale, bottom: floor }]
+  for (const block of screen.querySelectorAll(floor === null ? COVERING : COVERING_SHOW)) {
     const r = block.getBoundingClientRect()
     if (r.width > 0 && r.height > 0) covers.push({ left: r.left / scale, top: r.top / scale, right: r.right / scale, bottom: r.bottom / scale })
   }
@@ -786,6 +812,8 @@ const WIPE_TIME = 0.28
 const WIPE_STEP = 14
 /** The trip sound's own length and a little (ms): a leg turned back at once doesn't stack a second one on it. */
 const TRIP_SOUND_GAP = 420
+/** How long the cards stay up in New Year's show after a tap or a key (ms). */
+const PEEK_MS = 4000
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
 /** The last lobby opened something by itself (`askSomething`): the one its closing brings back stays quiet. */
@@ -851,6 +879,16 @@ export const titleScreen = (
   const el = h('div', { class: halloweenToday() ? 'screen shell title-home haunted' : 'screen shell title-home' }, bar, intro, wipeEl)
   // Natal's winter dresses it too: snow on the cards, a string of lights, bulbs round "press start" (`ui/natalLobby.ts`).
   natalDress(el)
+  // New Year's countdown, greeting and wish, under the lobby's blocks (`ui/newYear.ts`).
+  const newYear = newYearLayer()
+  el.prepend(newYear.el)
+  /** Until when (ms) the cards that stood back for the show are up again: a tap or a key asked for them. */
+  let peekUntil = 0
+  const peek = () => void (peekUntil = performance.now() + PEEK_MS)
+  el.addEventListener('pointerdown', (e) => e.pointerType !== 'mouse' && peek())
+  /** Where the top bar ends and the cast begins (view px), measured with `covers`: New Year's sky is between them. */
+  let barFloor = 0
+  let castTop: number | null = null
 
   let lobby: HTMLElement | null = null
   let tickers: ((time: number) => void)[] = []
@@ -893,7 +931,7 @@ export const titleScreen = (
   let coversKey = ''
   let measureAge = 0
   /** The cast's size (local CSS px), for `covers`. */
-  let castBox = { half: 0, tall: 0 }
+  let castBox = { half: 0, tall: 0, body: 0 }
   /** The circle wiping in and out of a trip: closing, `mid` swaps what's behind it, then it opens and `done` runs. */
   let wipe: { t: number; closing: boolean; mid: () => void; done: () => void } | null = null
 
@@ -1312,7 +1350,9 @@ export const titleScreen = (
     stopAd?.()
     const ad = promoShows() ? promoButton(kind, () => current === 'xmasPromo' && select('play', false)) : null
     stopAd = ad?.stop ?? null
-    const painter = castPainter(castCanvas, stageEl, present, ad?.headroom)
+    // New Year's day: the greeting over the cast once the show is seen.
+    const greeting = newYearGreeting()
+    const painter = castPainter(castCanvas, stageEl, present, () => (ad?.headroom() ?? 0) + greeting.room())
     const arrow = (side: 'prev' | 'next') => {
       const label = h('span', { class: 'lobby-arrow-name' })
       const icon = iconImg(chevronIcon(side === 'prev' ? 'left' : 'right'), 'lobby-arrow-icon')
@@ -1324,7 +1364,7 @@ export const titleScreen = (
     const next = arrow('next')
     const castHit = pressable(h('button', { class: 'lobby-cast-hit', type: 'button', 'aria-label': m.change }), 'partner')
     navs = navs.filter((n) => n.el !== castHit)
-    stageEl.append(castCanvas, castHit, ...(present ? [present] : []), prev.button, next.button, ...(ad ? [pressable(ad.el, 'xmasPromo')] : []))
+    stageEl.append(greeting.el, castCanvas, castHit, ...(present ? [present] : []), prev.button, next.button, ...(ad ? [pressable(ad.el, 'xmasPromo')] : []))
     const center = h('section', { class: 'lobby-center' }, title, pills, stageEl)
 
     /* The modes bar and JOGAR. */
@@ -1423,7 +1463,7 @@ export const titleScreen = (
     }
     paintMode()
 
-    tickers = [outbreak.tick, raid.tick, painter.tick, ...(cosmog ? [cosmog.tick] : []), ...(ad ? [ad.tick] : [])]
+    tickers = [outbreak.tick, raid.tick, greeting.tick, painter.tick, ...(cosmog ? [cosmog.tick] : []), ...(ad ? [ad.tick] : [])]
     castBox = painter.box
 
     ;(lobby ?? intro).replaceWith(lobbyEl)
@@ -1436,6 +1476,7 @@ export const titleScreen = (
   }
 
   function lobbyKey(key: string) {
+    peek()
     const dir = DIRECTIONS[key]
     if (dir) return move(dir)
     if (key === 'Enter' || key === 'Space') return void itemOf(current)?.click()
@@ -1807,7 +1848,9 @@ export const titleScreen = (
       stepWipe(dt)
       // Layout reads, and they only change with the layout or the mode: a few times a second is plenty (never while it's hidden, every box would read 0).
       if (lobby && !onTrip && !el.classList.contains('hidden') && slot && measureAge++ % 20 === 0) {
-        const next = lobbyCovers(el, slot.getBoundingClientRect(), castBox, uiZoom(), actions.meadow.scale())
+        const next = lobbyCovers(el, slot.getBoundingClientRect(), castBox, uiZoom(), actions.meadow.scale(), showFloor())
+        barFloor = Math.round(bar.getBoundingClientRect().bottom / actions.meadow.scale())
+        castTop = castBox.body > 0 ? Math.round((slot.getBoundingClientRect().bottom - castBox.body * uiZoom()) / actions.meadow.scale()) : null
         const key = next.map((c) => `${c.left},${c.top},${c.right},${c.bottom}`).join(' ')
         if (key !== coversKey) {
           coversKey = key
@@ -1816,7 +1859,13 @@ export const titleScreen = (
       }
       // Natal's winter: its tree and snowman keep clear of the intro's logo and prompt.
       natalIntroRoom(lobby === null && !el.classList.contains('hidden') ? el : null, actions.meadow.scale())
-      actions.meadow.draw(ctx, dt, w, vh, lobby && !onTrip ? covers : null)
+      const resting = atRest()
+      actions.meadow.draw(ctx, dt, w, vh, lobby && !onTrip ? covers : null, { ready: resting, top: lobby && !onTrip ? barFloor : 0, floor: lobby && !onTrip ? castTop : null })
+      // New Year's show: its words, and the cards standing back while it runs.
+      const showing = newYearShowing()
+      newYear.update(actions.meadow.scale() / uiZoom(), resting)
+      el.classList.toggle('celebrating', showing && resting)
+      el.classList.toggle('peek', showing && performance.now() < peekUntil)
     },
     tick: (time: number) => {
       overScreen?.tick?.(time)

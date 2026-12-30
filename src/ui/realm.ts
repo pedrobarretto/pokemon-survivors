@@ -51,8 +51,9 @@ import { JUKEBOX } from '../data/furnitureUse'
 import { setRealmJukebox, setRealmRoom } from '../realmMusic'
 import { drawJoystick } from '../render/joystick'
 import { drawTownGround, drawTownOverhead, labelTop, townPieces } from '../render/realmArt'
-import { GROVE_HOST } from '../render/realmLayout'
+import { GROVE_HOST, TOWN_LAYOUT } from '../render/realmLayout'
 import { createTrailLayer } from '../render/arenaFx'
+import { cheerOf, cheers, drawCheers, leaveCheer } from '../render/newYearCheers'
 import { drawEmoteBubble, drawScreenGlow, drawTrainer, emoting, headOf, realmIconUrl, type TrainerView } from '../render/realmScene'
 import { loadSpecies, portraitUrl } from '../render/sprites'
 import { pickRealmForm, shownForm } from '../game/realmForms'
@@ -94,6 +95,7 @@ import { groveWords } from '../i18n/natal/grove'
 import { openBlizzardHunt } from './natalBosses'
 import { natalEconomyScreen, type NatalEconomyTab } from './natalEconomy'
 import { openStall, stallGround, stallGroundIn, stallLabel, stallLabelAt, stallPiecesIn, stallSpots } from './natalStall'
+import { drawNewYear, newYearLayer, newYearParty, stepNewYear } from './newYear'
 import { openPier, pierStride, pierUnder, pierView, rinkLabel, rinkToast } from './realmNatalPier'
 import { loadSave, natalToday, today, updateSave } from './save'
 import { holdsPass, readPoster } from '../game/hideoutPass'
@@ -329,6 +331,9 @@ const CLAW_ROW = 135
 const LABEL_NEAR = 220
 /** How far down (CSS px) a label's bottom stays at least, so the top bar never hides it. */
 const LABEL_FLOOR = 84
+/** New Year's sky over the town: what the top bar keeps (CSS px), and how dark the sky itself is (people walk under it). */
+const SKY_TOP = 64
+const SKY_DEPTH = 0.6
 
 /** A label over a spot or a door: its text, where it stands, and the spot (null for a door), which the prompt replaces when in reach. */
 type Label = { text: string; at: Point; spot: Spot | null; members?: readonly Point[] }
@@ -605,6 +610,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     const status = h('div', { class: 'realm-status box hidden' })
     const partyBar = h('div', { class: 'realm-party box hidden' })
     const layer = h('div', { class: 'realm-layer', 'aria-hidden': 'true' })
+    const newYear = newYearLayer(true)
     const signs = h('div', { class: 'realm-signs', 'aria-hidden': 'true' })
     const useLabel = h('span', {})
     const useButton = h('button', { class: 'realm-use box', type: 'button', onclick: () => useSpot() }, useLabel, h('span', { class: 'key-hint' }, 'E'))
@@ -652,6 +658,7 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
     const chaletHost = { root, input, openSub, closeSub, clock: () => clock, secret: (id: ChaletEggId) => client.send({ t: 'use', piece: { spot: chaletEggSpot(id) } }), sack: () => natalSheet('sack') }
     el.replaceChildren(
       signs,
+      newYear.el,
       layer,
       h('div', { class: 'realm-top' }, leaveButton, h('button', { class: 'realm-title box', type: 'button', title: m().cities.switch, 'aria-label': m().cities.switch, onclick: () => (playSfx('select'), openSub((r) => citySheet(r, city))) }, where, count), decorate),
       hourBar.el,
@@ -1604,6 +1611,10 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       const town = isTownRoomId(room) ? room : null
       setRealmRoom(town ?? 'base')
       natalFrame(town, seated ? walker : null, hour?.kind ?? null, clock)
+      // New Year's fireworks over the town out of doors, its people hopping under them (`ui/newYear.ts`).
+      const outside = town !== null && !TOWN_LAYOUT[town].indoor
+      stepNewYear(dt, seated && outside && !sub)
+      cheers.town = outside ? newYearParty() : null
       groveWears(exterior)
       if (town) drawTownGround(ctx, town, cam.x, cam.y, w, hgt, clock, exterior)
       if (town) drawNatalGround(ctx, town, cam.x, cam.y, clock)
@@ -1638,7 +1649,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
         if (tr.av.act === 'arcade' && !tr.moving) tr.facing = town === 'arcade' && tr.y > CLAW_ROW ? 6 : 4
         // Seated on a town bench, it sorts in front of the bench's art (standing at its feet's y).
         const benched = town !== null && isPerchAct(tr.av.act) ? tr.y + 24 : undefined
-        views.push(seat ? { ...tr, sortY: seat.sortY } : benched !== undefined ? { ...tr, sortY: benched } : tr)
+        const cheer = !seat && !tr.moving && !tr.av.act ? cheerOf(tr.av.id) : null
+        views.push(seat ? { ...tr, sortY: seat.sortY } : benched !== undefined ? { ...tr, sortY: benched } : cheer ? { ...tr, facing: cheer.dir ?? tr.facing, lift: cheer.lift } : tr)
+        if (cheer?.emote && !emoting(tr, clock)) leaveCheer(cheer.emote, Math.round(tr.x - cam.x), Math.round(tr.y - cam.y) - headOf(tr) - cheer.lift)
       }
       // Natal's winter in every room: footprints, breath, the hour's weather (`ui/realmLife.ts`).
       lifeFrame(town, trainers, lot === 'chalet', exterior, dt, clock, w, hgt)
@@ -1660,6 +1673,9 @@ export const openRealm = (root: HTMLElement, input: Input, deps: RealmDeps, city
       if (town) drawTownOverhead(ctx, town, cam.x, cam.y, w, hgt, clock)
       if (hourHere) drawHourOverhead(ctx, hourHere, cam.x, cam.y, w, hgt, clock)
       if (town) drawNatalOverhead(ctx, town, cam.x, cam.y, w, hgt, clock)
+      if (outside) drawNewYear(ctx, w, hgt, clock, Math.round((SKY_TOP * uiZoom()) / scale), null, SKY_DEPTH)
+      newYear.update(scale / uiZoom(), sub === null)
+      drawCheers(ctx)
       // A base's tables in use wear a bubble (a town room's say so in their labels).
       if (!town)
         for (const spot of spots) {

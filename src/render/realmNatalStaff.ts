@@ -1,4 +1,5 @@
 import type { WearableId } from '../data/wearables'
+import { cheerOf, leaveCheer } from './newYearCheers'
 import { realmWinter } from './realmNatalArt'
 import { TREE_GUARD } from './realmNatalLayout'
 import { MINE_KEEPER, PRIZE_CLERK, SAFARI_KEEPER, type Host } from './realmLayout'
@@ -27,9 +28,13 @@ const STAFF_HATS = new Map<Host, WearableId>([
 /** The hat a host of the town wears while the winter is up, if any. */
 export const staffHat = (host: Host): WearableId | null => STAFF_HATS.get(host) ?? null
 
-/** Draws a host of the town idling at its feet (screen px), in its hat while the winter is up: in `drawPokemon`'s place. */
+/** Draws a host of the town idling at its feet (screen px), in its hat while the winter is up: in `drawPokemon`'s place. At New Year's party it hops and cheers. */
 export const drawStaff = (ctx: CanvasRenderingContext2D, s: SpeciesSprites, host: Host, time: number, x: number, y: number) => {
   const hat = realmWinter.on ? staffHat(host) : null
-  if (hat) drawDressed(ctx, s, { head: hat }, 'Idle', host.facing, time, x, y)
-  else drawPokemon(ctx, s, 'Idle', host.facing, time, x, y)
+  const cheer = cheerOf(host.x * 7 + host.y)
+  const facing = cheer?.dir ?? host.facing
+  const feet = y - (cheer?.lift ?? 0)
+  if (hat) drawDressed(ctx, s, { head: hat }, 'Idle', facing, time, x, feet)
+  else drawPokemon(ctx, s, 'Idle', facing, time, x, feet)
+  if (cheer?.emote) leaveCheer(cheer.emote, x, feet - s.bodyH)
 }
