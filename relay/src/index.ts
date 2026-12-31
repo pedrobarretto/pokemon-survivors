@@ -6,6 +6,7 @@ import { HINT_HEADER, log, noSuchRoom, shardStub } from './shell'
 import { SHARD_INDEXES, SHARD_REGIONS, shardName, shardOf, type Shard } from './shards'
 import { EDGE_HEADER, edgeOf } from './telemetry'
 
+export { CoopMatchmaker } from './coopQueueObject'
 export { Matchmaker } from './matchmakerObject'
 export { ShardObject } from './shardObject'
 export { Vault } from './vault'
@@ -18,6 +19,7 @@ export { Vault } from './vault'
  * - `POST /rooms` `{ v, build, region? }` → `{ code, region, claim }`
  * - `GET /rooms/<code>/ws` → WebSocket (first message: `hello`)
  * - `GET /arena/queue` → WebSocket to the Arena's matchmaker (`matchmakerObject.ts`; first message: `queue`)
+ * - `GET /coop/queue` → WebSocket to the co-op's public queue (`coopQueueObject.ts`; first message: `queue`)
  * - `GET /health`
  * - `GET /probe/<region>/health` → `{ ok }` from the region's first shard (`CF_PROBES`): a lobby's round trip to
  *   Cloudflare in that region, so a group spread over continents can move its room there
@@ -141,13 +143,15 @@ export default {
       // A code naming no shard (a VPS relay's, or none of ours) has no room here.
       return shard ? shardStub(env, shard).fetch(new Request(request, { headers })) : noSuchRoom()
     }
-    if (path === '/arena/queue' && request.method === 'GET') {
+    if ((path === '/arena/queue' || path === '/coop/queue') && request.method === 'GET') {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 })
       if (!(await env.CONNECT_LIMIT.limit({ key: ipOf(request) })).success) return new Response('Too many connections', { status: 429 })
       const headers = new Headers(request.headers)
       headers.set(HINT_HEADER, hintFor(request.cf) ?? '')
-      // One matchmaker for everyone in v1 (a small pool split by region would match nobody), on the US east coast like South America's rooms.
-      return env.MATCHMAKER.getByName('arena', { locationHint: 'enam' }).fetch(new Request(request, { headers }))
+      const queued = new Request(request, { headers })
+      // One matchmaker each for everyone (a small pool split by region would match nobody), on the US east coast like South America's rooms.
+      if (path === '/coop/queue') return env.COOP_MATCHMAKER.getByName('coop', { locationHint: 'enam' }).fetch(queued)
+      return env.MATCHMAKER.getByName('arena', { locationHint: 'enam' }).fetch(queued)
     }
     if ((path.startsWith('/admin/dumps') || path.startsWith('/admin/shards/')) && request.method === 'GET') return admin(request, env, path)
     return new Response('Not found', { status: 404, headers })

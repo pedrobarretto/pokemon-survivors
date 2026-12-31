@@ -390,11 +390,12 @@ const refuse = (conn: ConnId, code: Refusal, build?: string): Effect[] => [
 
 /**
  * Reserves a fresh room for `code`. Not ok when the code is taken (the caller tries another). `claim`: the
- * secret that makes its sayer the host (`CreateResponse`), for the shell to hand the creator.
+ * secret that makes its sayer the host (`CreateResponse`), for the shell to hand the creator. `settings`: what the
+ * room starts on (a pair from the co-op queue, `coopQueue.ts`; the host changes them as in any other), else none yet.
  */
 export const createRoom = (
   state: State,
-  init: { code: string; build: string; region: string; lock?: Omit<ArenaLock, 'startBy'> },
+  init: { code: string; build: string; region: string; lock?: Omit<ArenaLock, 'startBy'>; settings?: Settings },
   now: number,
 ): { ok: false; effects: Effect[] } | { ok: true; claim: string; effects: Effect[] } => {
   if (state.room) return { ok: false, effects: [] }
@@ -402,7 +403,7 @@ export const createRoom = (
   const lock: ArenaLock | null = init.lock ? { ...init.lock, startBy: now + ARENA_RANKED.queue.joinTimeout * 1000 } : null
   const settings: Settings = lock
     ? ({ difficulty: 'normal', mode: 'versus', queue: lock.queue, locked: true, ...(lock.format && lock.format !== 'standard' && { format: lock.format }) } satisfies MatchedSettings)
-    : {}
+    : (init.settings ?? {})
   const room: Room = {
     code: init.code,
     build: init.build,

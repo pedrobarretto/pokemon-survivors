@@ -57,7 +57,7 @@ import type { PlazaStage } from './data/festivals'
 import { festivalAnnounced } from './game/festival'
 import { openFestival } from './ui/festival'
 import type { BoutiqueTab } from './ui/boutiqueSeen'
-import { identify, lobbyPress, startAnalytics, takeOpened, track, type ErrorContext, type QueueEnd, type RunPerf } from './analytics'
+import { identify, lobbyPress, startAnalytics, takeOpened, track, type CoopQueueEnd, type ErrorContext, type QueueEnd, type RunPerf } from './analytics'
 import { firstGate, firstRunClock, firstSheets, firstStep, holdRunSteps, startFirstSession } from './firstSession'
 import { enrol, enrolDevice, firstTime, forgetFirstTime, nextFirst, signedInLeaves, tourDue, updateFirstTime, type Arm, type TutorialOutcome } from './firstTime'
 import { welcomeScreen } from './ui/welcome'
@@ -310,7 +310,7 @@ import { suggestionsScreen } from './ui/suggestions'
 import { banner, clearToasts, focusToasts, readRunToasts, runToast, tickToasts, toast, type ToastTone } from './ui/toasts'
 import { bugReportForm, crashPrompt } from './ui/bugReport'
 import { localPlayer, phaseOf } from './game/players'
-import { activeCoopClient, addBots, arenaClient, botsTalk, tabBotLook, arenaQueueDeps, bankCoopRun, botStates, buildRefusal, closeArenaClient, coopClient, coopEventFor, openArenaClient, coopNetPayload, coopUrl, lastCoopNet, linkedRoom, linkRoom, markBuildReload, removeBots, reportCoopNet, reportHeal, setCoopUrl, setCoopVpsUrl, setBotRelays, surrenderBots, type CoopNetOutcome } from './coopShell'
+import { activeCoopClient, addBots, arenaClient, botsTalk, tabBotLook, arenaQueueDeps, bankCoopRun, botStates, buildRefusal, closeArenaClient, coopClient, coopEventFor, coopQueueDeps, openArenaClient, coopNetPayload, coopUrl, lastCoopNet, linkedRoom, linkRoom, markBuildReload, removeBots, reportCoopNet, reportHeal, setCoopUrl, setCoopVpsUrl, setBotRelays, surrenderBots, type CoopNetOutcome } from './coopShell'
 import { isQuickChat } from './game/versusSocial'
 import { noteDraw, type NetStats } from './coop/netStats'
 import type { CloseWhy, CoopClient } from './coop/client'
@@ -322,6 +322,8 @@ import { isRecord } from './game/parse'
 import type { CoopInvite } from './game/friends'
 import { dismissInvite, onPresence, setActivity } from './net/friends'
 import { coopHub, coopRoom } from './ui/coopRoom'
+import { coopQueueScreen, type CoopQueueScreen, type MatchJoin } from './ui/coopQueue'
+import { followQueueRoom, joinCoopQueue, loadSearch, saveSearch, type CoopSearch, type QueueRoom } from './coop/queue'
 import { friendsScreen, inviteBanner } from './ui/friends'
 import { coopDriver, type CoopDriver } from './coop/driver'
 import { createDrawView, updateDrawView, type DrawView } from './coop/view'
@@ -362,7 +364,7 @@ import { VERSUS, VERSUS_PICKS, isVersusPick, type Team, type VersusPick } from '
 import { MAPS, type MapId } from './data/versusMaps'
 import { ARENA_FORMAT_IDS, ARENA_FORMATS, parseArenaFormat, type ArenaFormat } from './data/arenaFormats'
 import { formatPlays, rulesOf } from './game/versusRules'
-import { parseLoadout, parseSettings, type CoopPick } from './coop/start'
+import { type CoopSettings, parseLoadout, parseSettings, type CoopPick } from './coop/start'
 import { countFinale, mythicalHunt } from './game/mythicalHunt'
 import { jitGoesStale } from './staleJit'
 import { MYTHICAL_PITY } from './data/waves'
@@ -935,6 +937,7 @@ const setScreen = (next: Screen | null) => {
   screen?.dispose()
   screen = next
   coopShown = null
+  if (coopQueueShown !== next) coopQueueShown = null
   syncPresence()
 }
 
@@ -3708,6 +3711,7 @@ window.addEventListener('focus', () => cameBack())
 // The page goes away mid-run (closed, reloaded): a co-op run's link numbers (and an Arena match's report), or a solo run's end, go out by beacon; so does a queue's wait.
 window.addEventListener('pagehide', () => {
   endQueueAttempt({ result: 'left' }, null, true)
+  endCoopSearch({ result: 'left' }, true)
   if (!run) return
   if (!run.coop) return reportRun(run, null, true)
   reportVersus(run.coop, 'left', true)
@@ -3781,6 +3785,7 @@ const leaveCoopRun = () => {
   removeBots()
   linkRoom(null)
   leftRun = null
+  queueRoom = null
   showTitle()
 }
 
@@ -4079,6 +4084,7 @@ const watchCoop = (client: CoopClient) => {
       case 'room':
         if (client === coopClient()) syncArenaLoadout(client, e.room)
         if (client === coopClient()) syncLegendLoadout(client, e.room)
+        if (client === coopClient() && queueRoom) queueRoom = followQueueRoom(queueRoom, e.room, client.state().seat, performance.now())
         if (c) playAgain(c)
         return
       case 'status':
@@ -4127,15 +4133,21 @@ const syncLegendLoadout = (client: CoopClient, room: RoomView) => {
 /**
  * Joins a co-op room (the hub, a link, an invite, `ps.coop('join', code)`):
  * sets this player's loadout, ready unless hosting. `via` says how, for the
- * analytics (null: the room this player just created). The loadout is
+ * analytics (null: the room this player just created); any way in but the
+ * public queue's takes this player out of the queue. The loadout is
  * `pick`, else the one the room plays: the Arena pick on Blue in an Arena
  * room, the save's partner in a co-op one.
  */
-const joinCoop = async (code: string, via: 'code' | 'link' | 'invite' | null, pick?: CoopPick) => {
+const joinCoop = async (code: string, via: 'code' | 'link' | 'invite' | 'queue' | null, pick?: CoopPick) => {
   const client = coopClient()
   if (!client) return { ok: false as const, why: 'offline' as const }
   watchCoop(client)
   leftRun = null
+  queueRoom = null
+  if (via !== null && via !== 'queue') {
+    endCoopSearch({ result: 'room' })
+    coopQueueShown?.stop()
+  }
   const res = await client.join(code)
   if (!res.ok) return res
   if (via) track('coop', { step: 'join', via })
@@ -4226,7 +4238,7 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
 /* ---------------- Co-op outside a run: the hub, the room, friends, invites ---------------- */
 
 /** Which co-op screen is up outside a run (a close lands on each its own way). `setScreen` clears it. */
-let coopShown: 'hub' | 'room' | null = null
+let coopShown: 'hub' | 'queue' | 'room' | null = null
 
 /** What a refused join or a closed room says. */
 const closedText = (why: CloseWhy) => t().coop.closed[why]
@@ -4234,7 +4246,7 @@ const closedText = (why: CloseWhy) => t().coop.closed[why]
 /**
  * The co-op client closed for good (not by leaving): kicked, refused, the
  * room gone. A run or the room screen goes back to the title with a notice;
- * the hub says it in place (its join resolved with the same reason). A room
+ * the hub and the queue say it in place (their join resolved with the same reason). A room
  * on a newer version of the game offers a reload, which rejoins by the link;
  * one on an older version says so (`buildRefusal`): a reload couldn't reach it.
  */
@@ -4245,6 +4257,9 @@ const coopClosed = (why: CloseWhy) => {
     endRun()
   }
   removeBots()
+  // Removed by a partner from the public queue: the two aren't paired again.
+  if (why === 'kicked') avoidQueuePartner()
+  queueRoom = null
   // The link keeps the room, so the reload joins it again on the new version.
   const code = coopClient()?.state().code ?? null
   if (why === 'version') {
@@ -4262,10 +4277,10 @@ const coopClosed = (why: CloseWhy) => {
   closedNotice(closedText(why))
 }
 
-/** A close's notice: on the title (the hub says it in place), the room dropped from the link. */
+/** A close's notice: on the title (the hub and the queue say it in place), the room dropped from the link. */
 const closedNotice = (text: string) => {
   linkRoom(null)
-  if (coopShown === 'hub') return
+  if (coopShown === 'hub' || coopShown === 'queue') return
   if (!screen?.el.classList.contains('title-home')) showTitle()
   later(() => toast(ui, text, 6000, 'coopClosed'))
 }
@@ -4595,6 +4610,143 @@ const devRealm = async (cmd?: string, arg?: string | null) => {
   }
 }
 
+/** Leaves room `code` when the screen that was joining it is gone (nothing if the client is elsewhere by now). */
+const abandonRoom = (client: CoopClient, code: string) => {
+  if (client.state().code !== code) return
+  client.leave()
+  queueRoom = null
+  linkRoom(null)
+}
+
+/** "Criar sala": makes a room on `settings`, joins it and shows it, while the screen that asked is still `up`. Null when it went through, else what to say. */
+const makeRoom = async (client: CoopClient, up: () => boolean, settings: CoopSettings): Promise<string | null> => {
+  const made = await client.create()
+  if (!up()) return null
+  if (!made.ok) {
+    track('coop', { step: 'fail', at: 'create', why: made.why })
+    return t().coop.createFailed[made.why]
+  }
+  const res = await joinCoop(made.code, null)
+  if (!up()) {
+    if (res.ok) abandonRoom(client, made.code)
+    return null
+  }
+  if (!res.ok) return closedText(res.why)
+  track('coop', { step: 'create', relay: made.home, ...(made.overflow ? { overflow: made.overflow } : {}) })
+  client.setSettings(settings)
+  showRoom()
+  return null
+}
+
+/* ---------------- The public queue (Encontrar parceiro) ---------------- */
+
+/** The queue's screen, while it's the one up. */
+let coopQueueShown: CoopQueueScreen | null = null
+
+/** The room the public queue put this player in, as they follow its partner; null in any other room, or none. */
+let queueRoom: QueueRoom | null = null
+
+/** Rooms of the queue whose other player this one removed, or was removed by: the matchmaker never pairs the two again (`avoid`). Kept while the page is open. */
+const avoided: string[] = []
+
+const avoidQueuePartner = () => {
+  if (queueRoom && !avoided.includes(queueRoom.code)) avoided.push(queueRoom.code)
+}
+
+/** The search on, for its `coop_queue`: what was asked for and since when (performance.now() ms). */
+let coopSearch: { search: CoopSearch; at: number } | null = null
+
+/** Sends the search's `coop_queue`, once, as it ends. */
+const endCoopSearch = (end: CoopQueueEnd, beacon = false) => {
+  const c = coopSearch
+  if (!c) return
+  coopSearch = null
+  track('coop_queue', { seconds: Math.round((performance.now() - c.at) / 1000), difficulty: c.search.difficulty, any: c.search.any ? 1 : 0, legend: c.search.legend ? 1 : 0, ...end }, { beacon })
+}
+
+/** Closes that would only happen again with another partner: this player's version, their account, or another tab of theirs. */
+const FINAL_CLOSES: ReadonlySet<CloseWhy> = new Set<CloseWhy>(['build', 'version', 'auth', 'signIn', 'replaced'])
+
+/** Encontrar parceiro (`ui/coopQueue.ts`), from the hub; `go`: searching at once, as this device last did. */
+const showCoopQueue = (go = false) => {
+  const client = coopClient()
+  const deps = coopQueueDeps()
+  if (!client || !deps) return toast(ui, t().coop.off, 4000, 'coopOff')
+  endRun()
+  watchCoop(client)
+  client.warm()
+  // A room this tab was still in: left, the queue makes the next one.
+  if (coopRoomCode() !== null) client.leave()
+  queueRoom = null
+  linkRoom(null)
+  const up = () => coopQueueShown === shown && screen === shown
+  /** The pair's room, joined and shown; a player who cancelled meanwhile leaves it. */
+  const matched = async (room: string, far: boolean): Promise<MatchJoin> => {
+    const mine = ++match
+    const res = await joinCoop(room, 'queue')
+    if (!up() || mine !== match) {
+      if (res.ok) abandonRoom(client, res.room.code)
+      return 'stop'
+    }
+    if (!res.ok) return FINAL_CLOSES.has(res.why) ? 'stop' : 'retry'
+    const now = performance.now()
+    queueRoom = followQueueRoom({ code: room, far, seen: false, aloneSince: now }, client.state().room ?? res.room, res.seat, now)
+    // The partner may have started already: the run comes in by itself.
+    if (!run) showRoom()
+    return 'in'
+  }
+  /** The match being joined, counted: a cancel moves on, and whatever its join brings is left. */
+  let match = 0
+  const shown = coopQueueScreen(
+    ui,
+    input,
+    loadSearch(loadSave().difficulty),
+    {
+      queue: (search, on) => {
+        coopSearch ??= { search, at: performance.now() }
+        const ticket = joinCoopQueue(deps, search, avoided, (e) => {
+          if (e.t === 'matched') endCoopSearch({ result: 'matched', far: e.far ? 1 : 0 })
+          if (e.t === 'refused' || e.t === 'gone') endCoopSearch({ result: e.t, why: e.why })
+          on(e)
+        })
+        return {
+          takeAny: () => {
+            if (coopSearch) coopSearch.search = { ...coopSearch.search, any: true }
+            ticket.takeAny()
+          },
+          cancel: () => {
+            ticket.cancel()
+            endCoopSearch({ result: 'cancelled' })
+          },
+        }
+      },
+      matched,
+      unmatch: () => {
+        match++
+        if (coopRoomCode() !== null) client.leave()
+        linkRoom(null)
+      },
+      keep: saveSearch,
+      pick: coopLoadout,
+      hasLegend: capturedLegends(loadSave()).length > 0,
+      invite: (search) => {
+        endCoopSearch({ result: 'link' })
+        return makeRoom(client, up, { difficulty: search.difficulty, ...(search.legend && { legend: true }) })
+      },
+      solo: () => {
+        endCoopSearch({ result: 'solo' })
+        showMenu()
+      },
+      reload: () => location.reload(),
+      back: () => showCoopHub(),
+    },
+    go,
+  )
+  setScreen(shown)
+  coopQueueShown = shown
+  coopShown = 'queue'
+}
+
 /** Jogar junto from the lobby's tile: create a room or join one by code (`code` prefills it); `challenge`: the room made starts on the Desafio co-op do dia. */
 const showCoopHub = (code: string | null = null, challenge = false) => {
   const client = coopClient()
@@ -4605,37 +4757,16 @@ const showCoopHub = (code: string | null = null, challenge = false) => {
   client.warm()
   // "Voltar" while a room is being made or joined: the hub is gone, so the room it got is left, never shown.
   const up = () => screen === hub
-  const abandon = (code: string) => {
-    if (client.state().code !== code) return
-    client.leave()
-    linkRoom(null)
-  }
   const hub = coopHub(
     ui,
     input,
     {
-      create: async () => {
-        const made = await client.create()
-        if (!up()) return null
-        if (!made.ok) {
-          track('coop', { step: 'fail', at: 'create', why: made.why })
-          return t().coop.createFailed[made.why]
-        }
-        const res = await joinCoop(made.code, null)
-        if (!up()) {
-          if (res.ok) abandon(made.code)
-          return null
-        }
-        if (!res.ok) return closedText(res.why)
-        track('coop', { step: 'create', relay: made.home, ...(made.overflow ? { overflow: made.overflow } : {}) })
-        client.setSettings({ difficulty: loadSave().difficulty, ...(challenge && { challenge: brasiliaDay(new Date()) }) })
-        showRoom()
-        return null
-      },
+      find: challenge ? null : () => showCoopQueue(),
+      create: () => makeRoom(client, up, { difficulty: loadSave().difficulty, ...(challenge && { challenge: brasiliaDay(new Date()) }) }),
       join: async (code) => {
         const res = await joinCoop(code, 'code')
         if (!up()) {
-          if (res.ok) abandon(code)
+          if (res.ok) abandonRoom(client, code)
           return null
         }
         // A room on an older version: no reload reaches it (a newer one's reload dialog replaces the hub).
@@ -4673,6 +4804,9 @@ const showRoom = () => {
         void startCoopRun(client, runner)
       },
       hasLegend: () => capturedLegends(loadSave()).length > 0,
+      queued: () => queueRoom,
+      kicked: avoidQueuePartner,
+      findOther: () => (removeBots(), showCoopQueue(true)),
     }),
   )
   coopShown = 'room'
@@ -6051,7 +6185,7 @@ const devLandmark = (g: Game, id?: LandmarkId, dy = 60) => {
  * nudges this client's state off the team's (the relay heals it), `('pick', id)` another
  * Pokémon for the room, `('url', u)`
  * points at another relay (null: the default), `('relay', home, u)` sets a VPS relay (`sa`: São Paulo, for South American hosts' rooms), `('botRelays', 'cf=u&sa=u')` the relays the next bots reach (a latency lab), `('net')` the connection numbers and the run's `coop_net` so far; `('room')` and
- * `('hub')` open those screens,
+ * `('hub')` open those screens, `('queue')` Encontrar parceiro (`('queue', 'go')` searching at once),
  * `('build')` joins a room made for another build (the "update" refusal) and `('invite', code, name)`
  * stages a friend's invite banner without the API.
  */
@@ -6077,6 +6211,8 @@ const devCoop = async (cmd?: string, arg?: string | number | boolean | null, ext
       return showRoom()
     case 'hub':
       return showCoopHub(typeof arg === 'string' ? arg : null)
+    case 'queue':
+      return showCoopQueue(arg === 'go')
     case 'build': {
       // A room reserved for another simulation build: joining it is refused with 'build'.
       const res = await fetch(`${coopUrl()}/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: PROTOCOL, build: 'sim-0000000000000000' }) })
