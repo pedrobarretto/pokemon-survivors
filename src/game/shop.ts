@@ -13,7 +13,7 @@ import * as dm from '../engine/dmath'
  * The Kecleon Shop's rules (its catalog is `data/shop.ts`). The Vitrine do
  * dia turns over at midnight in Brasília and is the same for everyone: a free
  * gift (one consumable, once per day per save), the Kecleon Egg's fixed card
- * (several a day, each double the last), a deal at 30% off and the day's
+ * (several a day, each dearer than the last), a deal at 30% off and the day's
  * cards, drawn from the pool of consumables, the day's egg and the day's style. A higher shop level sees more cards of
  * the same Vitrine. Each card has a daily stock per save. Buying spends ₽ into the save's `spent`;
  * investing in the shop's next level spends into the level itself, which the
@@ -246,7 +246,7 @@ export type KecleonEggBlock = 'soldOut' | 'full' | 'poor'
 
 /**
  * What the next Kecleon Egg costs after `bought` of them on the same day
- * (`VITRINE.kecleonEgg.prices`: ₽10k, then each double the last); null once
+ * (`VITRINE.kecleonEgg.prices`: ₽10k, then each dearer than the last); null once
  * the day's are sold. The deal never touches it: it's no card of the rotation,
  * and 30% off the top of the ladder would undo the point of it.
  */
@@ -255,7 +255,7 @@ export const kecleonEggPrice = (bought: number): number | null => VITRINE.kecleo
 /**
  * Why the next Kecleon Egg can't be bought on the Vitrine's day: today's are
  * sold, the incubator has no free slot (the egg would land as its ₽2.5k refund,
- * a scam at ₽80k) or not enough ₽.
+ * a scam at ₽90k) or not enough ₽.
  */
 export const kecleonEggBlock = (save: Save, v: Vitrine): KecleonEggBlock | null => {
   const price = kecleonEggPrice(boughtToday(save.shop, v, 'kecleonEgg'))

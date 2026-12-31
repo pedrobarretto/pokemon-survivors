@@ -1918,7 +1918,7 @@ export const zh: Messages = {
     },
     kecleonEgg: {
       text: (steps) => `走${steps}步孵化：會孵出其他蛋孵不出的家族。`,
-      ladder: (max, prices) => `每天最多${max}個，每個都是前一個的兩倍價：${prices}。`,
+      ladder: (max, prices) => `每天最多${max}個，每個都比前一個貴：${prices}。`,
       today: (n, max) => `今日 ${n}/${max}`,
       next: (price) => `接著是 ${price}`,
       last: '今天最後一個',

@@ -219,7 +219,7 @@ const blockText = (block: VitrineBlock | null) => (block === null || block === '
 
 /**
  * The Kecleon Egg's fixed card: beside the day's cards (never one of them),
- * several a day at any level, each double the last (`kecleonEggPrice`): the
+ * several a day at any level, each dearer than the last (`kecleonEggPrice`): the
  * card shows how many today, this one's price and the next one's, and the
  * odds of each of its four families for this save. Kecleon has a word for
  * whoever takes one.
