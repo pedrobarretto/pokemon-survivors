@@ -165,7 +165,7 @@ describe('the Caça da Nevasca', () => {
     expect(gifts.map((g) => g.content)).toEqual([...BLIZZARD_REWARDS])
     expect(gifts.every((g) => isGameGift(g.id) && g.reason?.kind === 'blizzardHunt')).toBe(true)
     // The lobby's gift box lists them; an opened one is gone, and the API vouches for it.
-    expect(gameGifts(done, CHRISTMAS.grace).map((g) => g.id)).toEqual(expect.arrayContaining(gifts.map((g) => g.id)))
+    expect(gameGifts(done, CHRISTMAS.grace, CHRISTMAS.grace).map((g) => g.id)).toEqual(expect.arrayContaining(gifts.map((g) => g.id)))
     const opened: Save = { ...done, gifts: [blizzardGiftId(0)] }
     expect(blizzardGifts(opened).map((g) => g.id)).toEqual([blizzardGiftId(1)])
     expect(gameGiftsApplied(opened)).toEqual([{ id: blizzardGiftId(0), content: BLIZZARD_REWARDS[0] }])

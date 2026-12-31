@@ -17,7 +17,7 @@ import { BOTTLE_CAPS, EVO_ITEM_IDS, MAX_CAPS, type EvoItemId } from '../data/sho
 import { capLevel, grantCaps } from './evoItems'
 import { captureByGift, type Captures } from './capture'
 import { markHatch } from './dex'
-import { EGG_TIER_IDS, EGG_TIERS, grantEgg, incubatorFull, type EggTier, type Hatch } from './eggs'
+import { EGG_TIER_IDS, EGG_TIERS, eggRoom, grantEgg, type EggTier, type Hatch } from './eggs'
 import type { Save } from './meta'
 import { isRecord, wholeNumber } from './parse'
 import { mergeRibbons, parseRibbon, type Ribbon } from './ribbons'
@@ -75,6 +75,15 @@ export type GiftContent =
   | { kind: 'quick'; count: number }
   /** A Bottle Cap (`game/evoItems.ts`) for the save's partner as the gift lands: its next cap level, or, at the top already, the first cap's price in ₽. */
   | { kind: 'cap' }
+  /** Several things in one box (New Year's, `game/newYearGift.ts`): they land together under the gift's one id, or wait together. */
+  | { kind: 'bundle'; items: readonly BundledContent[] }
+
+/**
+ * What a `bundle` may hold: only what lands on the save by itself, with no
+ * scene to play and nothing the API must vouch for (`keepGiven`,
+ * `giftedLooks`), so those never have to look inside one.
+ */
+export type BundledContent = { kind: 'egg'; tier: EggTier } | { kind: 'coins'; amount: number } | { kind: 'bag'; item: BagItem; count: number }
 
 export type GiftKind = GiftContent['kind']
 
@@ -106,6 +115,8 @@ export type GiftReason =
   | { kind: 'christmasSack'; presents: number }
   /** Natal 2026's apology for opening hours late (`game/christmasLate.ts`): made by the game too. */
   | { kind: 'christmasLate' }
+  /** New Year 2027's thank-you (`game/newYearGift.ts`): made by the game too. */
+  | { kind: 'newYear' }
   /** The Noite das Bruxas Caça aos Fantasmas, every night boss beaten (`game/halloween.ts`): made by the game too. */
   | { kind: 'ghostHunt' }
   /** Natal 2026's Caça da Nevasca, every winter boss beaten (`game/blizzardHunt.ts`; `nightmare`: its second lap, all ten in Nightmare runs): made by the game too. */
@@ -187,8 +198,8 @@ const parseStyleRef = (v: unknown): StyleRef | null => {
   return null
 }
 
-/** A gift's content, or null for a kind (or a value) this build doesn't know. */
-export const parseGiftContent = (v: unknown): GiftContent | null => {
+/** What a bundle may hold, or null for anything else. */
+const parseBundled = (v: unknown): BundledContent | null => {
   if (!isRecord(v)) return null
   switch (v.kind) {
     case 'egg':
@@ -196,6 +207,29 @@ export const parseGiftContent = (v: unknown): GiftContent | null => {
     case 'coins': {
       const amount = wholeNumber(v.amount, MAX_COINS)
       return amount > 0 ? { kind: 'coins', amount } : null
+    }
+    case 'bag': {
+      const count = wholeNumber(v.count, MAX_BAG)
+      return isOneOf(v.item, BAG_ITEM_IDS) && count > 0 ? { kind: 'bag', item: v.item, count } : null
+    }
+    default:
+      return null
+  }
+}
+
+/** A gift's content, or null for a kind (or a value) this build doesn't know. */
+export const parseGiftContent = (v: unknown): GiftContent | null => {
+  if (!isRecord(v)) return null
+  switch (v.kind) {
+    case 'egg':
+    case 'coins':
+    case 'bag':
+      return parseBundled(v)
+    case 'bundle': {
+      // One thing this build doesn't know and the whole gift waits for a newer one: never a part of it.
+      const items = Array.isArray(v.items) ? v.items.map(parseBundled) : []
+      const known = items.flatMap((c) => c ?? [])
+      return known.length > 0 && known.length === items.length ? { kind: 'bundle', items: known } : null
     }
     case 'title':
       return isOneOf(v.title, GIFT_TITLES) ? { kind: 'title', title: v.title } : null
@@ -215,10 +249,6 @@ export const parseGiftContent = (v: unknown): GiftContent | null => {
       return { kind: 'shinyPick' }
     case 'companion':
       return isSpecialCompanion(v.id) ? { kind: 'companion', id: v.id } : null
-    case 'bag': {
-      const count = wholeNumber(v.count, MAX_BAG)
-      return isOneOf(v.item, BAG_ITEM_IDS) && count > 0 ? { kind: 'bag', item: v.item, count } : null
-    }
     case 'legend':
       return isLegend(v.legend) ? { kind: 'legend', legend: v.legend, ...(v.shiny === true && { shiny: true }) } : null
     case 'evoItem':
@@ -253,6 +283,7 @@ const parseReason = (v: unknown): GiftReason | null => {
   if (v.kind === 'christmasGoal') return { kind: 'christmasGoal', stage: wholeNumber(v.stage) }
   if (v.kind === 'christmasSack') return { kind: 'christmasSack', presents: wholeNumber(v.presents) }
   if (v.kind === 'christmasLate') return { kind: 'christmasLate' }
+  if (v.kind === 'newYear') return { kind: 'newYear' }
   if (v.kind === 'ghostHunt') return { kind: 'ghostHunt' }
   if (v.kind === 'blizzardHunt') return v.nightmare === true ? { kind: 'blizzardHunt', nightmare: true } : { kind: 'blizzardHunt' }
   if (v.kind === 'loyalty') return { kind: 'loyalty', stamps: wholeNumber(v.stamps) }
@@ -287,7 +318,7 @@ export const parseGift = (v: unknown): Gift | null => {
  * What applying a gift came to: `applied` with the new save (and the hatch
  * to show, for a shiny hatch), `claimed` when the save already has it (just
  * mark it claimed again), or `wait` when it can't land yet (an egg with the
- * incubator full: it stays in the inbox until there's room).
+ * incubator full, alone or in a bundle: it stays in the inbox, whole, until there's room).
  */
 export type GiftOutcome = { status: 'applied'; save: Save; hatch: Hatch | null } | { status: 'claimed' } | { status: 'wait' }
 
@@ -383,13 +414,18 @@ const give = (save: Save, content: GiftContent, id: string): { save: Save; hatch
       const level = capLevel(save.caps, save.partner)
       return { save: level >= MAX_CAPS ? { ...save, wallet: save.wallet + BOTTLE_CAPS.prices[0] } : { ...save, caps: grantCaps(save.caps, save.partner, level + 1) }, hatch: null }
     }
+    case 'bundle':
+      return { save: content.items.reduce((s, item) => give(s, item, id).save, save), hatch: null }
   }
 }
+
+/** The eggs a gift puts in the incubator: it needs room for every one of them to land. */
+const eggsIn = (content: GiftContent) => (content.kind === 'bundle' ? content.items : [content]).filter((c) => c.kind === 'egg').length
 
 /** Applies a gift once: its id joins the save's `gifts`, so the same gift again is only `claimed`. */
 export const applyGift = (save: Save, gift: Gift): GiftOutcome => {
   if (save.gifts.includes(gift.id)) return { status: 'claimed' }
-  if (gift.content.kind === 'egg' && incubatorFull(save)) return { status: 'wait' }
+  if (eggsIn(gift.content) > eggRoom(save)) return { status: 'wait' }
   const given = give(save, gift.content, gift.id)
   return { status: 'applied', save: { ...given.save, gifts: [...given.save.gifts, gift.id] }, hatch: given.hatch }
 }

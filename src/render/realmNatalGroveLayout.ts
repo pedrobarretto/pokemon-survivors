@@ -311,7 +311,8 @@ const pieceFoot = (p: GrovePiece): Shape[] => {
   return foot && !p.flat && !p.free ? [oval(p.x, p.y - foot[1], foot[0], foot[1])] : []
 }
 
-const SNOM: Host & { buried: true } = { dex: 872, x: NATAL_SNOM.at.x, y: NATAL_SNOM.at.y - 6, facing: 1, buried: true }
+/** Snom under its little mound by the mine (it stays through the grace: `render/realmNatalRest.ts`). */
+export const SNOM: Host & { buried: true } = { dex: 872, x: NATAL_SNOM.at.x, y: NATAL_SNOM.at.y - 6, facing: 1, buried: true }
 
 /** The ground the grove keeps on any event day (the Festa's extras are walked through: they come and go with the day, and a solid never turns up around a trainer). */
 const solids: readonly Shape[] = [

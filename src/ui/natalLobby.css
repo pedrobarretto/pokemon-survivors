@@ -1,6 +1,6 @@
 /*
  * Natal 2026's decoration of the title and the lobby (ui/natalLobby.ts), all under `.natal-lobby` (from the
- * opening day through the grace). Its pictures are drawn in code and handed over as custom properties.
+ * opening day through the decoration's last, `data/natalDecor.ts`). Its pictures are drawn in code and handed over as custom properties.
  * Nothing here takes a tap: every piece is `pointer-events: none`, and the string of lights sits under the lobby's blocks.
  */
 

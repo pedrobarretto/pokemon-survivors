@@ -196,7 +196,7 @@ import { berryIcon, curseIcon, eggIcon, itemIcon, moveIcon, ribbonIcon, warmIcon
 import { TYPE_COLORS } from './data/types'
 import { megaHasSheets, megaStoneIcon } from './render/megaFx'
 import { denToast, dressBanner, raidBanner, shardToast, teraStrip } from './ui/teraNews'
-import { celebrateShop, createTitleScene, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
+import { celebrateShop, createTitleScene, drawPartyEmotes, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
 import { festivalSprites, KECLEON_DEX, type PlazaFestival, type ShopLevel } from './render/plaza'
 import { weatherIcon } from './render/weather'
 import { formatDay, formatPokeDollars, loadShownLocale, locale, LOCALES, t, type Messages } from './i18n'
@@ -207,6 +207,7 @@ import { watchCursorMode } from './ui/cursorMode'
 import { detectKeyLayout } from './ui/keyLayout'
 import { captureRef, coopBoardsFaked, fakeCoopBoards, fakeEra1Boards, flushRuns, onRulesBehind, outcomeGems, prefetchRanked, PROFILE_PARAM, rankingEnabled, stageInvite, startRanked, type RankedRun, type RankOutcome } from './ranking'
 import { applyGift, DISCORD_GIFT, parseGiftContent, type GiftKind, type GiftReason } from './game/gifts'
+import { NEW_YEAR_GIFT } from './game/newYearGift'
 import { ERA1_GIFTS, era1Gifts, type Era1Tier } from './game/era1'
 import { giftScreen } from './ui/gifts'
 import { arenaGate, askSignIn, coopGate, emailGate, installedGate, playGate, realmGate } from './ui/account'
@@ -251,6 +252,8 @@ import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurvey
 import { halloweenScreen } from './ui/halloween'
 import { arenaSnowDev, dressArena } from './ui/natalArena'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
+import { drawNewYear, newYearInRun, newYearParty, stepNewYear } from './ui/newYear'
+import { newYearDev } from './ui/newYearDev'
 import { realmLifeDev } from './ui/realmLife'
 import { realmNatalDev } from './ui/realmNatal'
 import { rinkDev } from './ui/realmNatalPier'
@@ -711,9 +714,13 @@ const meadow: Meadow = {
     visitPlaza(scene, to, view.w, view.h, instant)
   },
   at: () => sceneAt(scene),
-  draw: (draw, dt, w, h, covers) => {
+  draw: (draw, dt, w, h, covers, sky) => {
+    stepNewYear(dt, sky.ready)
+    scene.party = newYearParty()
     stepTitleScene(scene, dt, w, h, covers ?? undefined)
     drawTitleScene(draw, scene, w, h, covers !== null)
+    drawNewYear(draw, w, h, scene.time, sky.top, sky.floor)
+    drawPartyEmotes(draw, scene)
   },
   scale: () => cssScale,
 }
@@ -1734,7 +1741,7 @@ const menuSprites = (): Variant[] => [
     ...DOJO_DEX,
     ...STADIUM_DEX,
     // Natal's winter: Delibird at the sleigh stop, north of home, and the Stantler that pull its sleigh.
-    ...(scene.winter ? WINTER_DEX : []),
+    ...(scene.sleighOut ? WINTER_DEX : []),
     // The plaza's visitors today: Meowth at his caravan, a seasonal stall's keeper.
     ...(scene.plaza.visitors.caravan ? [CARAVAN.dex] : []),
     ...(scene.plaza.visitors.stall ? [STALLS[scene.plaza.visitors.stall].dex] : []),
@@ -4149,7 +4156,10 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
   syncOverlay(r)
   tickToasts(ui, dt, false)
   tickFlashHint(r, shown, t, phaseOf(shown, localPlayer(shown)) === 'playing')
-  if (!quiet && phaseOf(g, me) === 'playing') announceMap(ui, r, g)
+  if (!quiet && phaseOf(g, me) === 'playing') {
+    announceMap(ui, r, g)
+    newYearInRun(ui)
+  }
   // The team's cards, the connection, the waits, and the camera: this player's, or a teammate's while fainted (`render/teamCamera.ts`).
   c.team.frame(shown, localPlayer(shown), dt, view, conn, runner.pending !== null)
   // This screen's own shake, its offset rolled once a tick (the draw would roll one every refresh).
@@ -5196,7 +5206,10 @@ const frame = (now: number) => {
     for (const e of g.events.splice(0)) handleEvent(r, e)
     if (berries > 0) berryToast(g, berries)
     // The map's sign, once the run is under way (past the opening draft).
-    if (run === r && g.phase === 'playing') announceMap(ui, r, g)
+    if (run === r && g.phase === 'playing') {
+      announceMap(ui, r, g)
+      if (!r.tutorial) newYearInRun(ui)
+    }
     if (run === r) {
       syncOverlay(r)
       r.training?.panel.tick?.(t)
@@ -5246,8 +5259,11 @@ const frame = (now: number) => {
       if (screen?.scene) screen.scene(ctx, mdt, view.w, view.h)
       else {
         // Every menu keeps the meadow behind it, so leaving the lobby is no jump to another world.
+        stepNewYear(mdt, false)
+        scene.party = newYearParty()
         stepTitleScene(scene, mdt, view.w, view.h)
         drawTitleScene(ctx, scene, view.w, view.h)
+        drawNewYear(ctx, view.w, view.h, scene.time)
         ctx.fillStyle = `rgba(16,24,48,${screen?.dim ?? 0.35})`
         ctx.fillRect(0, 0, view.w, view.h)
       }
@@ -5762,11 +5778,12 @@ const devGifts = {
    * `ps.gift('ribbon', 'gold')` (yesterday's challenge, #12 of 340), `ps.gift('shinyPick')` (a shiny of one's choice),
    * `ps.gift('companion', 'pumpkaboo')` (a gift-only companion), `ps.gift('bag', 'lure')` (3 of a Bag item), `ps.gift('legend', 'cresselia')` (a festival legend; `'zygarde*'` a legend's shiny),
    * `ps.gift('reshadow', 'mewtwo')` (the Game Corner's Shadow Serum: a Purified Pokémon back to Shadow),
+   * `ps.gift('bundle')` (what New Year's present brings, `game/newYearGift.ts`; the present itself waits under `ps.date('2027-01-03')`),
    * `ps.gift('cosmetic', 'elfHat')` (a gem shop look as a present; faking the gems, `ps.gems('fake')`, it joins the wardrobe as it opens).
    * `why`: an inviter's handle (welcome), a count of friends brought, or a legend path (`ps.gift('legend', 'solgaleo', 'cosmog')`: Cosmog's evolution scene as it opens).
    */
   gift: (kind: GiftKind = 'egg', arg?: string, why?: string | number) => {
-    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' }, cosmetic: { id: arg ?? 'elfHat' }, quick: { count: Number(arg ?? 2) }, cap: {} }[kind]
+    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' }, cosmetic: { id: arg ?? 'elfHat' }, quick: { count: Number(arg ?? 2) }, cap: {}, bundle: { items: NEW_YEAR_GIFT.content.items } }[kind]
     const content = parseGiftContent({ kind, ...raw })
     if (!content) return 'Kinds: egg (tier), coins (amount), title, style (frame id), shinyHatch (family), ribbon (tier), shinyPick, companion (id), bag (item, 3 of it), legend (id)'
     const path = PATH_IDS.find((id) => id === why)
@@ -6806,6 +6823,8 @@ if (import.meta.env.DEV) {
       natalGames: async (what?: 'day' | 'puzzle' | 'auto', value?: string | boolean | null) => (await import('./realm/games/natalGamesDev')).natalGamesTools(what, value),
       /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
       chalet: chaletDev({ ui, input, enter: () => enterRealm(null, 'chalet'), show: (make) => setScreen(make(() => showTitle())), signIn: () => chaletSignIn() }),
+      /** New Year 2027's fireworks (`ui/newYearDev.ts` has what each command does): `ps.newYear('countdown')` 12 s before the device's midnight, `('show')` a first visit on January 1, `('at', 28)` that second of the live show, `('light')`, `('end')`, `('off')`; no argument prints the frame and what it drew. */
+      newYear: newYearDev(() => showTitle()),
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)

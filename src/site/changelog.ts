@@ -24,6 +24,140 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2026-12-31',
+    title: {
+      pt: 'Feliz Ano Novo 2027!',
+      en: 'Happy New Year 2027!',
+      es: '¡Feliz Año Nuevo 2027!',
+      fr: 'Bonne année 2027 !',
+      zh: '2027 新年快樂！',
+    },
+    highlights: [
+      {
+        pt: 'Presente de Ano Novo: de 01/01 a 07/01, uma caixa com um Ovo do Kecleon e ₽2.027 espera por você no lobby. É uma por jogador, com ou sem conta.',
+        en: 'A New Year’s gift: from January 1 to 7, a box with a Kecleon Egg and ₽2,027 waits for you in the lobby. One per player, with or without an account.',
+        es: 'Regalo de Año Nuevo: del 01/01 al 07/01, una caja con un Huevo Kecleon y ₽2.027 te espera en el lobby. Es una por jugador, con o sin cuenta.',
+        fr: 'Cadeau du Nouvel An : du 01/01 au 07/01, une boîte avec un Œuf de Kecleon et ₽2 027 t’attend dans le lobby. Une par joueur, avec ou sans compte.',
+        zh: '新年禮物：1 月 1 日到 7 日，大廳裡有一個裝著 Kecleon蛋和 ₽2,027 的禮物盒等著你。每位玩家一份，有沒有帳號都能領。',
+      },
+      {
+        pt: 'Fogos na virada: à meia-noite de 01/01, no relógio do seu aparelho, uma contagem regressiva e um show de fogos tomam o céu do lobby e do Poké Realm, e os Pokémon comemoram com você.',
+        en: 'New Year’s fireworks: at midnight on January 1, on your own device’s clock, a countdown and a fireworks show take over the sky of the lobby and the Poké Realm, and the Pokémon celebrate with you.',
+        es: 'Fuegos artificiales de Año Nuevo: a la medianoche del 01/01, en el reloj de tu dispositivo, una cuenta regresiva y un show de fuegos llenan el cielo del lobby y del Poké Realm, y los Pokémon festejan contigo.',
+        fr: 'Feux d’artifice du Nouvel An : à minuit le 01/01, à l’heure de ton appareil, un compte à rebours et un feu d’artifice illuminent le ciel du lobby et du Poké Realm, et les Pokémon font la fête avec toi.',
+        zh: '跨年煙火：在你裝置時鐘的 1 月 1 日午夜，大廳和 Poké Realm 的夜空會開始倒數並放起煙火，寶可夢也會和你一起慶祝。',
+      },
+      {
+        pt: 'Chegou depois da virada? Em 01/01, o show completo começa na sua primeira visita, e fogos leves seguem até o fim do dia.',
+        en: 'Coming in after midnight? On January 1 the whole show starts on your first visit, and lighter fireworks go on until the day ends.',
+        es: '¿Llegaste después de la medianoche? El 01/01, el show completo empieza en tu primera visita, y siguen fuegos más suaves hasta el final del día.',
+        fr: 'Tu arrives après minuit ? Le 01/01, le spectacle entier commence à ta première visite, puis des feux plus discrets continuent jusqu’à la fin de la journée.',
+        zh: '錯過午夜了嗎？1 月 1 日你第一次進來時會播放完整的煙火秀，之後零星的煙火會持續到當天結束。',
+      },
+      {
+        pt: 'A neve, a maior parte dos enfeites e as músicas de Natal se despediram do lobby, da praça, do Poké Realm, da Arena e da Zona Safári.',
+        en: 'The snow, most of the decorations and the Christmas music have left the lobby, the plaza, the Poké Realm, the Arena and the Safari Zone.',
+        es: 'La nieve, la mayoría de los adornos y la música de Navidad se despidieron del lobby, la plaza, el Poké Realm, la Arena y la Zona Safari.',
+        fr: 'La neige, la plupart des décorations et la musique de Noël ont quitté le lobby, la place, le Poké Realm, l’Arène et le Parc Safari.',
+        zh: '雪景、大部分裝飾和聖誕音樂已經離開大廳、廣場、Poké Realm、競技場和狩獵地帶。',
+      },
+      {
+        pt: 'O Chalé do Delibird, os presentes atrasados e a Barraca do Delibird continuam abertos até 04/01.',
+        en: 'Delibird’s Chalet, late presents and Delibird’s stall stay open until January 4.',
+        es: 'El Chalet de Delibird, los regalos atrasados y el Puesto de Delibird siguen abiertos hasta el 04/01.',
+        fr: 'Le Chalet de Delibird, les cadeaux en retard et le Stand de Delibird restent ouverts jusqu’au 04/01.',
+        zh: 'Delibird 的小木屋、還沒拆的禮物和 Delibird 的攤位會開放到 1 月 4 日。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Presente de Ano Novo', en: 'New Year’s gift', es: 'Regalo de Año Nuevo', fr: 'Cadeau du Nouvel An', zh: '新年禮物' },
+        notes: [
+          {
+            pt: 'Abra o cartão Presentes no lobby entre 01/01 e o fim de 07/01, no relógio do seu aparelho. Tudo o que vem na caixa cai no seu jogo de uma vez.',
+            en: 'Open the Gifts card in the lobby between January 1 and the end of January 7, on your own device’s clock. Everything in the box lands in your game at once.',
+            es: 'Abre la tarjeta Regalos en el lobby entre el 01/01 y el final del 07/01, en el reloj de tu dispositivo. Todo lo que trae la caja llega a tu juego de una vez.',
+            fr: 'Ouvre la carte Cadeaux du lobby entre le 01/01 et la fin du 07/01, à l’heure de ton appareil. Tout ce que contient la boîte arrive dans ton jeu d’un seul coup.',
+            zh: '在你裝置時鐘的 1 月 1 日到 7 日結束前，打開大廳的「禮物」卡片。盒子裡的東西會一次全部送到。',
+          },
+          {
+            pt: 'Na caixa também vem 1 Lure para a Mochila: shinies selvagens ficam 2× mais comuns na partida em que você usar.',
+            en: 'The box also holds 1 Lure for your Bag: wild shinies are twice as common in the run you use it in.',
+            es: 'La caja también trae 1 Lure para la Mochila: los shinies salvajes son 2× más comunes en la partida en que lo uses.',
+            fr: 'La boîte contient aussi 1 Lure pour ton Sac : les chromatiques sauvages sont deux fois plus fréquents pendant la partie où tu l’utilises.',
+            zh: '盒子裡還有 1 個 Lure 會放進背包：使用它的那一局，野生異色出現機率加倍。',
+          },
+          {
+            pt: 'Se a incubadora e a fila de espera estiverem cheias, o presente espera inteiro: choque um ovo e volte para abrir até 07/01.',
+            en: 'If the incubator and its waiting line are full, the gift waits whole: hatch an egg and come back to open it by January 7.',
+            es: 'Si la incubadora y la fila de espera están llenas, el regalo espera completo: eclosiona un huevo y vuelve para abrirlo hasta el 07/01.',
+            fr: 'Si l’incubateur et sa file d’attente sont pleins, le cadeau attend en entier : fais éclore un œuf et reviens l’ouvrir avant la fin du 07/01.',
+            zh: '如果孵化器和等候隊列都滿了，整份禮物會原封不動地等著你：先孵化一顆蛋，在 1 月 7 日結束前回來打開。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Fogos de Ano Novo', en: 'New Year’s fireworks', es: 'Fuegos artificiales de Año Nuevo', fr: 'Feux d’artifice du Nouvel An', zh: '跨年煙火' },
+        notes: [
+          {
+            pt: 'Se o jogo estiver aberto na virada, a contagem de 10 a 1 aparece sozinha, sem recarregar a página. Depois vêm foguetes, estrelas, corações, Poké Balls, um Pikachu e, no fim, os fogos escrevem 2027 no céu.',
+            en: 'If the game is open at midnight, the countdown from 10 to 1 shows up by itself, with no need to reload the page. Then come rockets, stars, hearts, Poké Balls, a Pikachu and, at the end, the fireworks write 2027 in the sky.',
+            es: 'Si el juego está abierto a la medianoche, la cuenta del 10 al 1 aparece sola, sin recargar la página. Después vienen cohetes, estrellas, corazones, Poké Balls, un Pikachu y, al final, los fuegos escriben 2027 en el cielo.',
+            fr: 'Si le jeu est ouvert à minuit, le compte à rebours de 10 à 1 apparaît tout seul, sans recharger la page. Viennent ensuite des fusées, des étoiles, des cœurs, des Poké Balls, un Pikachu et, à la fin, les feux écrivent 2027 dans le ciel.',
+            zh: '午夜時只要遊戲開著，10 到 1 的倒數就會自動出現，不用重新整理頁面。接著會有沖天炮、星星、愛心、Poké Ball 和 Pikachu，最後煙火會在夜空中寫出 2027。',
+          },
+          {
+            pt: 'O show dura cerca de 1 minuto e não trava nada: dá para começar uma partida no meio dele. No lobby, os cartões ficam mais claros para abrir espaço para o céu, e um toque traz todos de volta.',
+            en: 'The show lasts about a minute and holds nothing up: you can start a run in the middle of it. In the lobby, the cards fade to make room for the sky, and a tap brings them back.',
+            es: 'El show dura cerca de 1 minuto y no bloquea nada: puedes empezar una partida en medio de él. En el lobby, las tarjetas se atenúan para dejar ver el cielo, y un toque las trae de vuelta.',
+            fr: 'Le spectacle dure environ une minute et ne bloque rien : tu peux lancer une partie en plein milieu. Dans le lobby, les cartes s’estompent pour laisser place au ciel, et un simple toucher les fait revenir.',
+            zh: '煙火秀大約 1 分鐘，不會影響任何操作：中途也能直接開始遊戲。大廳的卡片會變淡，把夜空讓出來，點一下就會恢復。',
+          },
+          {
+            pt: 'Nas partidas não há fogos: só uma mensagem curta de feliz ano novo, uma vez.',
+            en: 'There are no fireworks during runs: just one short Happy New Year message.',
+            es: 'En las partidas no hay fuegos: solo un mensaje corto de feliz año nuevo, una vez.',
+            fr: 'Pas de feux d’artifice pendant les parties : juste un court message de bonne année, une seule fois.',
+            zh: '遊戲進行中不會有煙火，只會出現一次簡短的新年祝福。',
+          },
+          {
+            pt: 'O som dos fogos é baixo e segue o volume dos efeitos nos Ajustes. Com a opção de reduzir movimento ligada no aparelho, o céu fica parado, só com o 2027 e a mensagem.',
+            en: 'The fireworks’ sound is low and follows the effects volume in Settings. With reduced motion turned on in your device, the sky stands still, with just the 2027 and the message.',
+            es: 'El sonido de los fuegos es bajo y sigue el volumen de los efectos en Ajustes. Con la opción de reducir movimiento activada en tu dispositivo, el cielo queda quieto, solo con el 2027 y el mensaje.',
+            fr: 'Le son des feux est discret et suit le volume des effets dans les Réglages. Si la réduction des animations est activée sur ton appareil, le ciel reste immobile, avec seulement 2027 et le message.',
+            zh: '煙火的音效很小聲，並跟著設定中的音效音量。如果裝置開啟了減少動態效果，夜空會保持靜止，只顯示 2027 和祝福。',
+          },
+        ],
+      },
+      {
+        title: { pt: 'Despedida da decoração de Natal', en: 'Goodbye to the Christmas decorations', es: 'Despedida de la decoración de Navidad', fr: 'Au revoir, décorations de Noël', zh: '告別聖誕裝飾' },
+        notes: [
+          {
+            pt: 'Tínhamos dito que a decoração de inverno ficaria até 04/01, mas ela saiu antes: a neve, as luzes, a vila da praça e a pista de patinação do píer já foram guardadas. Uma árvore pequena, o trenó e o Snom ficam no Poké Realm até 04/01.',
+            en: 'We had said the winter decorations would stay until January 4, but they left early: the snow, the lights, the plaza’s village and the pier’s skating rink are already packed away. A small tree, the sleigh and Snom stay in the Poké Realm until January 4.',
+            es: 'Habíamos dicho que la decoración de invierno se quedaría hasta el 04/01, pero se fue antes: la nieve, las luces, la villa de la plaza y la pista de patinaje del muelle ya están guardadas. Un árbol pequeño, el trineo y Snom se quedan en el Poké Realm hasta el 04/01.',
+            fr: 'Nous avions dit que le décor d’hiver resterait jusqu’au 04/01, mais il est parti plus tôt : la neige, les lumières, le village de la place et la patinoire de la jetée sont déjà rangés. Un petit sapin, le traîneau et Snom restent dans le Poké Realm jusqu’au 04/01.',
+            zh: '我們說過冬季裝飾會留到 1 月 4 日，但它們提早離開了：雪、燈飾、廣場的聖誕村和碼頭的溜冰場都已經收起來。一棵小聖誕樹、雪橇和 Snom 會在 Poké Realm 留到 1 月 4 日。',
+          },
+          {
+            pt: 'Até 04/01, o chalé abre um presente atrasado por dia, a Parada do trenó continua no lobby, e a Barraca do Delibird e os mini games de Natal seguem funcionando.',
+            en: 'Until January 4, the chalet opens one late present a day, the Sleigh Stop stays in the lobby, and Delibird’s stall and the Christmas mini games keep running.',
+            es: 'Hasta el 04/01, el chalet abre un regalo atrasado por día, la Parada del trineo sigue en el lobby, y el Puesto de Delibird y los minijuegos de Navidad siguen funcionando.',
+            fr: 'Jusqu’au 04/01, le chalet ouvre un cadeau en retard par jour, l’Arrêt du traîneau reste dans le lobby, et le Stand de Delibird et les mini-jeux de Noël continuent.',
+            zh: '到 1 月 4 日為止，小木屋每天可以補拆一個禮物，雪橇站留在大廳，Delibird 的攤位和聖誕小遊戲也照常開放。',
+          },
+          {
+            pt: 'Nada que você ganhou ou comprou muda: presentes, skins, móveis e Pokémon continuam seus. As músicas de Natal que você já ouviu continuam no Rádio.',
+            en: 'Nothing you earned or bought changes: presents, skins, furniture and Pokémon are still yours. The Christmas songs you’ve already heard stay on the Radio.',
+            es: 'Nada de lo que ganaste o compraste cambia: los regalos, las skins, los muebles y los Pokémon siguen siendo tuyos. Las canciones de Navidad que ya escuchaste siguen en la Radio.',
+            fr: 'Rien de ce que tu as gagné ou acheté ne change : cadeaux, skins, meubles et Pokémon restent à toi. Les musiques de Noël que tu as déjà entendues restent à la Radio.',
+            zh: '你得到或買到的一切都不會改變：禮物、皮膚、家具和寶可夢都還是你的。你聽過的聖誕音樂也會留在收音機裡。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

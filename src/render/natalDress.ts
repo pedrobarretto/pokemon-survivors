@@ -8,7 +8,7 @@ import { hash2 } from '../engine/rng'
  * a place draws the twin where it drew the plain one and nothing else moves.
  * Their paved floors wear the snow too (`floorSnow`). `winterLook` is set by
  * the shell from the Brasília day (`dressMeadow` in `ui/natalLobby.ts`):
- * whether the winter is up and how deep its snow lies (`snowDepth`). Off, no
+ * whether the decoration is up and how deep its snow lies (`decorSnow`). Off, no
  * twin is ever asked for and no floor is touched.
  */
 export const winterLook = { on: false, depth: 0 }

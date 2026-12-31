@@ -8664,6 +8664,49 @@ button {
   animation: hall-spin 12s linear infinite;
 }
 
+/* Several things out of one box: a line each, one popping in after the other. */
+.gift-set {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--body);
+  font-size: 20px;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.gift-set li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gift-set-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 60px;
+  height: 56px;
+}
+
+.gift-set-icon img {
+  position: relative;
+  image-rendering: pixelated;
+  animation: gift-pop 0.4s steps(4) both;
+}
+
+.gift-set li:nth-child(2) img {
+  animation-delay: 0.12s;
+}
+
+.gift-set li:nth-child(n + 3) img {
+  animation-delay: 0.24s;
+}
+
 @keyframes gift-pop {
   0% { transform: scale(0.2); }
   70% { transform: scale(1.2); }
@@ -8673,6 +8716,7 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .gift-big img,
   .gift-prize img,
+  .gift-set-icon img,
   .gift-burst {
     animation: none;
   }
@@ -8721,6 +8765,15 @@ button {
 
   .gift-prize:not(.gift-legend) {
     height: 80px;
+  }
+
+  .gift-set {
+    gap: 2px;
+    font-size: 18px;
+  }
+
+  .gift-set-icon {
+    height: 44px;
   }
 }
 

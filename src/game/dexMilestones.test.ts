@@ -63,7 +63,7 @@ describe('the National Dex’s catch milestones', () => {
   it('give who is already past some of them every late gift, once', () => {
     const late = withCaught(milestoneNeed(half) + 5)
     expect(milestoneGifts(late).map((g) => g.id)).toEqual([ten, quarter, half].map(milestoneGiftId))
-    expect(gameGifts(late, '2026-12-28').filter((g) => g.reason?.kind === 'dexCaught')).toHaveLength(3)
+    expect(gameGifts(late, '2026-12-28', '2026-12-28').filter((g) => g.reason?.kind === 'dexCaught')).toHaveLength(3)
     const opened = openAll(late)
     expect(paid(opened)).toEqual({ wallet: 10_000, lures: 3, quick: 3, titles: 0 })
     expect(milestoneGifts(opened)).toEqual([])
@@ -94,7 +94,7 @@ describe('the National Dex’s catch milestones', () => {
     // The entries as the screen lists them those days: Kyurem's is out already, the Christmas Night's comes on the 22nd.
     expect(gameDex(secretSpecies('2026-12-17'))).toHaveLength(952)
     expect(gameDex(secretSpecies(after))).toHaveLength(954)
-    const ids = (s: Save, day: string) => gameGifts(s, day).filter((g) => g.reason?.kind === 'dexCaught').map((g) => g.id)
+    const ids = (s: Save, day: string) => gameGifts(s, day, day).filter((g) => g.reason?.kind === 'dexCaught').map((g) => g.id)
     for (const m of DEX_MILESTONES) {
       const at = withCaught(milestoneNeed(m))
       // Reached before and not opened: still waiting after.

@@ -127,7 +127,7 @@ describe('the Saco do Delibird', () => {
     // The 800 rung brings two gifts; spending everything takes none back.
     const spent: Save = { ...withPresents(800), christmas: { ...NO_CHRISTMAS, presents: 800, spent: 800 } }
     expect(sackGifts(spent).map((g) => g.id)).toEqual([sackGiftId(0, 0), sackGiftId(1, 0), sackGiftId(2, 0), sackGiftId(3, 0), sackGiftId(3, 1)])
-    expect(gameGifts(spent, '2027-06-01').some((g) => g.id === sackGiftId(3, 1))).toBe(true)
+    expect(gameGifts(spent, '2027-06-01', '2027-06-01').some((g) => g.id === sackGiftId(3, 1))).toBe(true)
     const opened = applyGift(spent, sackGifts(spent)[4]!)
     if (opened.status !== 'applied') throw new Error('the Max Revive should land')
     expect(bagCount(opened.save.bag, 'maxRevive')).toBe(1)

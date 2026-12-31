@@ -2617,7 +2617,7 @@ export const pt = {
     ghostHunt: 'Por vencer todos os chefes da Caça aos Fantasmas',
     loyalty: (n: number) => `Por ${n} carimbos no cartão fidelidade do Kecleon`,
     tycoon: 'Por transformar a loja do Kecleon em Loja de Departamento',
-    bag: (n: number, item: string) => `*${n}× ${item}* foram para a Mochila.`,
+    bag: (n: number, item: string) => `*${n}× ${item}* ${n === 1 ? 'foi' : 'foram'} para a Mochila.`,
     festival: (festival: string, pot: string) => `A praça juntou ${pot} no ${festival}. Obrigado a todos os mecenas!`,
     patron: (festival: string) => `Por ser Mecenas do ${festival} ♥`,
     og: 'Por apoiar o jogo desde o começo ♥',

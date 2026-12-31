@@ -4,15 +4,16 @@ import { REALM_ROOMS } from '../data/realmMap'
 import { NATAL_TREE } from '../data/realmNatal'
 import { artImages, canvasCache, context2d, createCanvas } from '../engine/pixelart'
 import { hash2 } from '../engine/rng'
-import { drawNatalPic, drawSleighTeam, loadWinterArt, type TreeStage } from './natalMeadow'
+import { drawNatalPic, drawSleighTeam, loadSleighArt, loadWinterArt, type TreeStage } from './natalMeadow'
 import type { Piece } from './plaza'
 import { detail, safeShare } from './quality'
 import { loadWinterTwins, realmWinter } from './realmNatalArt'
 import { drawGroveGround, drawGroveOverhead, grovePieces } from './realmNatalGrove'
-import { NATAL_LAYOUT, type NatalProp, type NatalRoom, type Strand } from './realmNatalLayout'
+import { NATAL_LAYOUT, type NatalRoom, type Strand } from './realmNatalLayout'
 import { drawLifeGround, drawLifeOverhead, drawLifeSnow } from './realmNatalLife'
 import { drawStaff } from './realmNatalStaff'
 import { pierPieces } from './realmNatalPier'
+import { drawRestPiece, loadRestArt, restOf } from './realmNatalRest'
 import { drawRoomGround, drawRoomOverhead, loadRoomArt, roomPieces } from './realmNatalRooms'
 import { drawVillageGround, loadVillageArt, villagePieces } from './realmNatalPlaza'
 import { loadTreeArt, treeGlows, treePiece, treeTie } from './realmNatalTree'
@@ -33,7 +34,9 @@ import { loadedSprites, loadSpecies } from './sprites'
  * from the three passes here.
  *
  * Everything reads `realmWinter`, set once a frame by `dressRealm`: off, every
- * function here returns at once and the town is what it was. A lean frame
+ * function here returns at once and the town is what it was, but for the few
+ * pieces left standing through the grace (`realmWinter.rest`,
+ * `render/realmNatalRest.ts`). A lean frame
  * (`render/quality.ts`) sheds the glows and thins what falls.
  */
 
@@ -41,8 +44,10 @@ type Ctx = CanvasRenderingContext2D
 
 /** What the screen knows of today, for the town's dress. */
 export type RealmDress = {
-  /** The winter is up (the opening day through the grace). */
+  /** The winter is up (the opening day through `NATAL_DECOR.to`). */
   winter: boolean
+  /** The decoration is down but the event's last pieces still stand (the grace). */
+  rest: boolean
   /** How deep the snow lies (`snowDepth`). */
   depth: number
   /** The device's night: the lights are lit. */
@@ -58,10 +63,12 @@ export type RealmDress = {
 }
 
 let loaded = false
+let loadedRest = false
 
 /** Dresses the town for this frame; with `winter` off nothing of Natal draws. */
 export const dressRealm = (d: RealmDress) => {
   realmWinter.on = d.winter
+  realmWinter.rest = d.rest && !d.winter
   realmWinter.depth = d.depth
   realmWinter.night = d.winter && d.night
   realmWinter.eve = d.winter && d.eve
@@ -78,10 +85,19 @@ export const dressRealm = (d: RealmDress) => {
     loadVillageArt()
     for (const room of Object.values(NATAL_LAYOUT)) for (const f of room.figures) void loadSpecies(f.dex).catch(() => {})
   }
+  if (realmWinter.rest && !loadedRest) {
+    loadedRest = true
+    loadRestArt()
+    loadSleighArt()
+    for (const f of restOf('trail').figures) void loadSpecies(f.dex).catch(() => {})
+  }
 }
 
 /** What the decoration adds to a room's solid ground while the winter is up. */
 export const winterSolids = (room: TownRoomId): readonly Shape[] => NATAL_LAYOUT[room].solids
+
+/** What the pieces left standing through the grace add to it. */
+export const restSolids = (room: TownRoomId): readonly Shape[] => restOf(room).solids
 
 /* ---------------- Strings of lights ---------------- */
 
@@ -256,15 +272,10 @@ const shade = (ctx: Ctx, x: number, y: number, rx: number, ry: number) => {
   ctx.fill()
 }
 
-/** Under everyone: the decoration's shadows, and indoors the wall's dress. */
-export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, time: number) => {
-  if (!realmWinter.on) return
-  drawWall(ctx, room, camX, camY, time)
-  drawRoomGround(ctx, room, camX, camY, time)
-  if (room === 'trail') drawGroveGround(ctx, camX, camY)
+/** The shadows of a room's standing pictures and Pokémon. */
+const shadeFeet = (ctx: Ctx, { props, figures }: Pick<NatalRoom, 'props' | 'figures'>, camX: number, camY: number) => {
   ctx.fillStyle = SHADOW
-  const { props, figures } = NATAL_LAYOUT[room]
-  for (const p of props as readonly NatalProp[]) {
+  for (const p of props) {
     if (p.pic === 'team') {
       shade(ctx, p.x - camX + 2, p.y - camY, 20, 4)
       shade(ctx, p.x - camX + 36, p.y - camY - 1, 9, 3)
@@ -272,6 +283,21 @@ export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: 
     } else shade(ctx, p.x - camX, p.y - camY, p.pic === 'snowman' ? 9 : 12, 3)
   }
   for (const f of figures) shade(ctx, f.x - camX, f.y - camY, 7, 3)
+}
+
+/** Under everyone: the decoration's shadows, and indoors the wall's dress. */
+export const drawNatalGround = (ctx: Ctx, room: TownRoomId, camX: number, camY: number, time: number) => {
+  if (realmWinter.rest) {
+    const rest = restOf(room)
+    shadeFeet(ctx, rest, camX, camY)
+    for (const p of rest.pieces) shade(ctx, p.x - camX, p.y - camY - 2, p.art === 'tree' ? 15 : 12, 4)
+    return
+  }
+  if (!realmWinter.on) return
+  drawWall(ctx, room, camX, camY, time)
+  drawRoomGround(ctx, room, camX, camY, time)
+  if (room === 'trail') drawGroveGround(ctx, camX, camY)
+  shadeFeet(ctx, NATAL_LAYOUT[room], camX, camY)
   if (room === 'plaza') drawVillageGround(ctx, camX, camY, time, REALM_ROOMS.plaza.w, REALM_ROOMS.plaza.h)
   drawLifeGround(ctx, room, camX, camY, time)
 }
@@ -294,36 +320,53 @@ const moundArt = () => {
 }
 
 const pieceLists = new Map<TownRoomId, readonly Piece[]>()
+const restLists = new Map<TownRoomId, readonly Piece[]>()
 
-/** A room's standing decoration, sorted by its feet among the walkers like the town's pieces; empty outside the winter. */
+/** A room's pieces left standing through the grace. */
+const restPieces = (room: TownRoomId): readonly Piece[] => {
+  let list = restLists.get(room)
+  if (!list) {
+    const rest = restOf(room)
+    restLists.set(room, (list = [...standing(rest), ...rest.pieces.map((p): Piece => ({ y: p.y, draw: (ctx, camX, camY) => drawRestPiece(ctx, p, camX, camY) }))]))
+  }
+  return list
+}
+
+/** The lobby's pictures and the Pokémon standing in a room. */
+const standing = ({ props, figures }: Pick<NatalRoom, 'props' | 'figures'>): Piece[] => [
+  ...props.map(
+    (p): Piece => ({
+      y: p.y,
+      draw: (ctx, camX, camY, time) => {
+        if (p.pic === 'team') drawSleighTeam(ctx, Math.round(p.x - camX), Math.round(p.y - camY), time, false, false)
+        else drawNatalPic(ctx, p.pic, p.x - camX, p.y - camY, time, 1, p.x)
+      },
+    }),
+  ),
+  ...figures.map(
+    (f): Piece => ({
+      y: f.y,
+      draw: (ctx, camX, camY, time) => {
+        const s = loadedSprites(f.dex)
+        if (!s) return
+        drawStaff(ctx, s, f, time, Math.round(f.x - camX), Math.round(f.y - camY))
+        if (f.buried) ctx.drawImage(moundArt(), Math.round(f.x - camX) - 6, Math.round(f.y - camY) - 3)
+      },
+    }),
+  ),
+]
+
+/** A room's standing decoration, sorted by its feet among the walkers like the town's pieces; empty outside the winter but for what the grace leaves. */
 export const natalPieces = (room: TownRoomId): readonly Piece[] => {
+  if (realmWinter.rest) return restPieces(room)
   if (!realmWinter.on) return NONE
   let list = pieceLists.get(room)
   if (list) return list
-  const { props, figures, strands } = NATAL_LAYOUT[room]
+  const { strands } = NATAL_LAYOUT[room]
   list = [
     ...(room === 'plaza' ? [treePiece(), ...villagePieces()] : []),
     ...(room === 'pier' ? pierPieces(drawStrand) : []),
-    ...(props as readonly NatalProp[]).map(
-      (p): Piece => ({
-        y: p.y,
-        draw: (ctx, camX, camY, time) => {
-          if (p.pic === 'team') drawSleighTeam(ctx, Math.round(p.x - camX), Math.round(p.y - camY), time, false, false)
-          else drawNatalPic(ctx, p.pic, p.x - camX, p.y - camY, time, 1, p.x)
-        },
-      }),
-    ),
-    ...figures.map(
-      (f): Piece => ({
-        y: f.y,
-        draw: (ctx, camX, camY, time) => {
-          const s = loadedSprites(f.dex)
-          if (!s) return
-          drawStaff(ctx, s, f, time, Math.round(f.x - camX), Math.round(f.y - camY))
-          if ((f as { buried?: true }).buried) ctx.drawImage(moundArt(), Math.round(f.x - camX) - 6, Math.round(f.y - camY) - 3)
-        },
-      }),
-    ),
+    ...standing(NATAL_LAYOUT[room]),
     ...(strands as readonly Strand[]).map((s, i): Piece => ({ y: s.y, draw: (ctx, camX, camY, time) => drawStrand(ctx, s, i * 2, camX, camY, time) })),
     ...roomPieces(room),
     ...(room === 'trail' ? grovePieces() : []),
