@@ -211,15 +211,19 @@ const atelier = (): Plugin => ({
 // One page per language for the game (index.html, en/, es/, fr/ and zh-tw/index.html; zh-cn/ is made from zh-tw/ by `sitePages`, like the site pages).
 export default defineConfig({
   plugins: [sitePages(), simBuildFile(), atelier()],
+  // A checkout inside .claude/worktrees is a separate project, even when it has its own relay.
   // The co-op relay (`relay/`) is its own package with its own Workers test runner.
-  test: { exclude: ['**/node_modules/**', '**/.git/**', 'relay/**'] },
+  test: { exclude: ['**/node_modules/**', '**/.git/**', 'relay/**', '.claude/worktrees/**'] },
   define: {
     __GAME_VERSION__: JSON.stringify(gameVersion()),
     __GAME_BUILT__: JSON.stringify(gameBuilt()),
     __SIM_BUILD__: JSON.stringify(SIM_BUILD),
   },
   // PostHog's proxy, as the site's Worker has it (`worker/worker.ts`), to try analytics locally (`ps:analytics` set to `on` in localStorage).
-  server: { proxy: { '/ingest': { target: 'https://us.i.posthog.com', changeOrigin: true, rewrite: (path) => path.replace(/^\/ingest/, '') } } },
+  server: {
+    watch: { ignored: [resolve(import.meta.dirname, '.claude/worktrees')] },
+    proxy: { '/ingest': { target: 'https://us.i.posthog.com', changeOrigin: true, rewrite: (path) => path.replace(/^\/ingest/, '') } },
+  },
   build: {
     // Hidden source maps, for `scripts/sourcemaps.mjs` to upload to PostHog, only where it will.
     sourcemap: process.env.POSTHOG_CLI_API_KEY ? 'hidden' : false,
