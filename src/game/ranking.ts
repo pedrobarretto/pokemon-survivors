@@ -5,7 +5,7 @@ import { isLegend } from '../data/legends'
 import { RUN_LENGTH } from '../data/waves'
 import { DAY_TIME_ZONE, isDayKey, type DayKey } from './day'
 import { isDifficulty, type Difficulty } from './difficulty'
-import { wonRun } from './meta'
+import { winTime, wonRun } from './meta'
 import { isRecord } from './parse'
 import type { CreatorLink } from '../net/creatorTag'
 import type { BagItem } from '../data/shop'
@@ -40,6 +40,12 @@ export type RunResult = {
   difficulty: Difficulty
   /** Seconds survived, endless overtime included. */
   time: number
+  /**
+   * The run's clock when Mewtwo fell (`winTime`), on a victory. Only a hint of which
+   * replays to check: the fastest win boards rank what the re-simulation reads
+   * (`runs.won` in `server/`), never this. Missing on any other run and from an older game.
+   */
+  won?: number
   outcome: RunOutcome
   level: number
   kills: number
@@ -106,14 +112,16 @@ export const maxKills = (time: number) => Math.ceil(time * (RANKED.maxKillRate +
  */
 export const parseRunResult = (raw: unknown): RunResult | null => {
   if (!isRecord(raw)) return null
-  const { starter, stage, branch, difficulty, time, outcome, level, kills, version } = raw
+  const { starter, stage, branch, difficulty, time, won, outcome, level, kills, version } = raw
   if (!isPlayable(starter) || !isDifficulty(difficulty) || !isOutcome(outcome)) return null
   if (typeof time !== 'number' || !Number.isFinite(time) || time < 0 || time > RANKED.maxTime) return null
   if (!isWhole(stage, 0, PLAYABLE[starter].line.length - 1) || !isWhole(level, 1, RANKED.maxLevel)) return null
   if (!isWhole(kills, 0, maxKills(time))) return null
   if (outcome === 'victory' && time < RUN_LENGTH) return null
   if (typeof version !== 'string' || version.length === 0 || version.length > 40) return null
-  return { starter, stage, branch: runBranch(starter, stage, branch), difficulty, time, outcome, level, kills, version }
+  // A win's time that can't be is left out, not refused: it's only a hint.
+  const wonAt = outcome === 'victory' && typeof won === 'number' && won >= RUN_LENGTH && won <= time ? { won } : {}
+  return { starter, stage, branch: runBranch(starter, stage, branch), difficulty, time, ...wonAt, outcome, level, kills, version }
 }
 
 /** Whether `time` seconds of play fit in `elapsed` seconds of wall clock since the start token. */
@@ -159,17 +167,21 @@ export const runRefusal = (error: string | null): RunRefusal =>
 export const rankable = (r: RunResult) => r.outcome !== 'quit' || r.time >= 60
 
 /** The result a run reports right now. */
-export const runResult = (g: Game, version: string): RunResult => ({
-  starter: g.player.starter,
-  stage: g.player.stage,
-  branch: g.player.branch,
-  difficulty: g.difficulty,
-  time: g.time,
-  outcome: wonRun(g) ? 'victory' : g.phase === 'gameover' ? 'death' : 'quit',
-  level: g.player.level,
-  kills: g.kills,
-  version,
-})
+export const runResult = (g: Game, version: string): RunResult => {
+  const won = winTime(g)
+  return {
+    starter: g.player.starter,
+    stage: g.player.stage,
+    branch: g.player.branch,
+    difficulty: g.difficulty,
+    time: g.time,
+    ...(won === null ? {} : { won }),
+    outcome: wonRun(g) ? 'victory' : g.phase === 'gameover' ? 'death' : 'quit',
+    level: g.player.level,
+    kills: g.kills,
+    version,
+  }
+}
 
 /* ---------------- Profile ---------------- */
 
@@ -267,6 +279,19 @@ export const isRunMode = (v: unknown): v is RunMode => RUN_MODES.some((m) => m =
 /** The boards a run of `starter` goes on. */
 export const runMode = (starter: PlayableId): RunMode => (isLegend(starter) ? 'legend' : 'standard')
 
+/**
+ * What a board ranks: the time survived, longest first (`survival`), or the
+ * run's clock when Mewtwo fell, shortest first (`win`, Vitória mais rápida).
+ * The win boards are the solo ones' two sides by difficulty on the live
+ * periods only, whole (no Pokémon nor friends filter): they list just the wins
+ * the server re-simulated, and it only checks each board's top.
+ */
+export const BOARD_METRICS = ['survival', 'win'] as const
+
+export type BoardMetric = (typeof BOARD_METRICS)[number]
+
+export const isBoardMetric = (v: unknown): v is BoardMetric => BOARD_METRICS.some((m) => m === v)
+
 /** Players shown at the top of a board. */
 export const BOARD_SIZE = 50
 
@@ -280,6 +305,7 @@ export type BoardEntry = ProfileName & {
   stage: number
   /** The branching evolution the run took (`RunResult.branch`). Missing from an older API. */
   branch?: BranchId | null
+  /** Seconds survived, or on a win board the clock when Mewtwo fell. */
   time: number
   outcome: RunOutcome
   at: string
@@ -296,8 +322,8 @@ export type BoardEntry = ProfileName & {
   bag?: BagItem[]
 }
 
-/** The top of a board, plus the asking player's own line (null if they're not on it), and how many players it holds (missing from an older API). */
-export type Board = { entries: BoardEntry[]; me: BoardEntry | null; total?: number }
+/** The top of a board, plus the asking player's own line (null if they're not on it), and how many players it holds (missing from an older API). `by`: said by a win board, so an older API's answer (the survival one) isn't taken for it. */
+export type Board = { entries: BoardEntry[]; me: BoardEntry | null; total?: number; by?: BoardMetric }
 
 /** Where a run's player stands on its difficulty's boards, after it. Null on a board they're not on. */
 export type RunRanks = Record<(typeof LIVE_PERIODS)[number], number | null>

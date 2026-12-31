@@ -12496,6 +12496,18 @@ a.btn.dex-site {
   font-size: 16px;
 }
 
+/* What the boards rank (time survived, fastest win) and their sides. */
+.rank-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.rank-kinds > .rank-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .rank-filters {
   display: flex;
   flex-wrap: wrap;
@@ -12545,6 +12557,11 @@ a.btn.dex-site {
   background: rgba(255, 255, 255, 0.06);
   border: 2px solid transparent;
   border-radius: 6px;
+}
+
+/* A win board's lines keep their height in the scrolling list. */
+.rank-wins > * {
+  flex: none;
 }
 
 .rank-row.selected {
@@ -13065,6 +13082,10 @@ a.btn.dex-site {
     height: 100%;
     padding: 8px 12px;
     gap: 4px;
+  }
+  /* What it ranks and its side share a line: the list needs the height. */
+  .rank-kinds {
+    flex-wrap: nowrap;
   }
   .rank .hint,
   .rank-resets,

@@ -175,7 +175,7 @@ import { runEarnings, wonRun, type ConvertedEggs, type Save } from './game/meta'
 import { equipStyle } from './game/style'
 import { missionStatus, type MissionStatus } from './game/missions'
 import { summarizeRun, type RunSummary } from './game/tally'
-import { isRunMode, parseHandle, rankable, runMode, runResult } from './game/ranking'
+import { isRunMode, parseHandle, rankable, runMode, runResult, type RunMode } from './game/ranking'
 import { rosterSchedule, type Roster } from './game/roster'
 import { parseReplay, recordEvent, recordStep, resimulate, RULES_VERSION, rulesStanding, runRoster, startGame, startRecording, TICK, type Recorder, type ReplayStart } from './game/replay'
 import { gameSpecial } from './game/special'
@@ -211,7 +211,7 @@ import { h, later, rich } from './ui/dom'
 import { setActivePad } from './ui/inputLabels'
 import { watchCursorMode } from './ui/cursorMode'
 import { detectKeyLayout } from './ui/keyLayout'
-import { captureRef, coopBoardsFaked, fakeCoopBoards, fakeEra1Boards, flushRuns, onRulesBehind, outcomeGems, prefetchRanked, PROFILE_PARAM, rankingEnabled, stageInvite, startRanked, type RankedRun, type RankOutcome } from './ranking'
+import { captureRef, coopBoardsFaked, fakeCoopBoards, fakeEra1Boards, fakeWinBoards, flushRuns, onRulesBehind, outcomeGems, prefetchRanked, PROFILE_PARAM, rankingEnabled, stageInvite, startRanked, type RankedRun, type RankOutcome } from './ranking'
 import { applyGift, DISCORD_GIFT, parseGiftContent, type GiftKind, type GiftReason } from './game/gifts'
 import { NEW_YEAR_GIFT } from './game/newYearGift'
 import { ERA1_GIFTS, era1Gifts, type Era1Tier } from './game/era1'
@@ -5925,6 +5925,19 @@ const devCoopBoard = (cmd?: 'fake' | 'off' | 'open' | 'legend' | 'daily' | 'chal
 }
 
 /**
+ * Dev: the fastest win boards (Vitória mais rápida, `winBoardFakes.ts`). `ps.winBoard('open', 'hard', 'legend')` makes them answer
+ * made-up wins and opens the Ranking there, at that difficulty and side; `'live'` opens them on the API's own; `'off'` asks the API again.
+ */
+const devWinBoard = (cmd?: 'open' | 'live' | 'off', difficulty: Difficulty = 'normal', mode: RunMode = 'standard') => {
+  if (cmd === undefined) return "ps.winBoard('open' | 'live', difficulty?, 'standard' | 'legend') · ('off')"
+  fakeWinBoards(cmd === 'open')
+  if (cmd === 'off') return 'Win boards: the API again'
+  endRun()
+  setScreen(rankingScreen(ui, input, () => showTitle({ focus: 'ranking' }), { by: 'win', difficulty, mode }))
+  return `Win boards: ${difficulty}, ${mode}${cmd === 'open' ? ' (fake)' : ''}`
+}
+
+/**
  * Dev: the Era 1 Hall da Fama (`game/era1.ts`, `ui/era1Hall.ts`). `ps.era1('hall')` makes the Era 1 boards answer made-up ones
  * (`era1Fakes.ts`) and opens the Ranking on its tab: `ps.era1('hall', 'nightmare', 'legend', 12)` a difficulty, a side (`standard`,
  * `legend`, or `duo`, `trio`, `squad` for co-op) and how many are on the board (12 shows a thin board's shorter cut); `('off')` asks the
@@ -6712,6 +6725,7 @@ if (import.meta.env.DEV) {
       challenge: devChallenge,
       coopBoard: devCoopBoard,
       era1: devEra1,
+      winBoard: devWinBoard,
       hall: devHall,
       otherDevice: devOtherDevice,
       dex: () => loadSave().dex,

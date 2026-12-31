@@ -191,3 +191,30 @@ describe('a run\'s chunks while the API is busy', () => {
     expect([...stored.values()].map((b) => (JSON.parse(b) as { from: number; moves: number[] }).moves)).toEqual([[0, 900], [1, 900], [2, 900], [3, 900]])
   })
 })
+
+describe('a fastest win board (WAV-274)', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.stubGlobal('localStorage', storage({}))
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  const filter = { by: 'win', mode: 'legend', difficulty: 'hard', period: 'week', starter: null, friends: false } as const
+  const answering = (body: object) => vi.fn(async (_url: string) => new Response(JSON.stringify(body)))
+
+  it('asks for the win board and takes one that says so', async () => {
+    const fetch = answering({ entries: [], me: null, total: 0, by: 'win' })
+    vi.stubGlobal('fetch', fetch)
+    const { fetchBoard } = await import('./ranking')
+    expect(await fetchBoard(filter)).toEqual({ entries: [], me: null, total: 0, by: 'win' })
+    expect(fetch.mock.calls[0]![0]).toBe('https://api.test/boards/hard?period=week&by=win&mode=legend')
+  })
+
+  it('never shows an older API’s survival board in its place', async () => {
+    vi.stubGlobal('fetch', answering({ entries: [], me: null, total: 0 }))
+    const { fetchBoard } = await import('./ranking')
+    expect(await fetchBoard(filter)).toBeNull()
+    expect(await fetchBoard({ ...filter, by: 'survival' })).not.toBeNull()
+  })
+})

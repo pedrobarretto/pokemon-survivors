@@ -61,6 +61,13 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         fr: 'Jouer avec le même Pokémon rapporte maintenant des récompenses : cinq paliers par Pokémon, à 5, 10, 20, 40 et 50 parties.',
         zh: '一直使用同一隻寶可夢現在有獎勵了：每隻寶可夢都有五個階段，分別是 5、10、20、40 和 50 場。',
       },
+      {
+        pt: 'O Ranking ganhou o quadro Vitória mais rápida: quem vence o Mewtwo em menos tempo fica na frente.',
+        en: 'The Ranking has a new Fastest win board: whoever beats Mewtwo in the least time comes first.',
+        es: 'El Ranking tiene una tabla nueva, Victoria más rápida: quien vence a Mewtwo en menos tiempo va primero.',
+        fr: 'Le Classement a un nouveau tableau, Victoire la plus rapide : la première place revient à qui bat Mewtwo en le moins de temps.',
+        zh: '排行榜新增「最快勝利」榜單：打倒 Mewtwo 用時越短，名次越前面。',
+      },
     ],
     changes: [
       {
@@ -497,6 +504,38 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'El botón nunca se reparte entre dos movimientos: con Flame Charge, las subidas de nivel no ofrecen otro movimiento manual, como el Self-Destruct de Tepig. Si una MT trae un movimiento manual, como U-turn, el juego pregunta si quieres cambiarlo.',
             fr: 'Le bouton n’est jamais partagé entre deux capacités : avec Flame Charge, les montées de niveau ne proposent pas d’autre capacité manuelle, comme le Self-Destruct de Tepig. Si une CT contient une capacité manuelle, comme U-turn, le jeu te demande si tu veux échanger.',
             zh: '按鈕不會同時對應兩個招式：擁有 Flame Charge 時，升級不會再提供其他手動招式，例如 Tepig 的 Self-Destruct。如果招式學習器裡是 U-turn 這類手動招式，遊戲會問你要不要替換。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Ranking',
+          en: 'Ranking',
+          es: 'Ranking',
+          fr: 'Classement',
+          zh: '排行榜',
+        },
+        notes: [
+          {
+            pt: 'No Ranking, escolha entre Tempo sobrevivido e Vitória mais rápida (tecla V no computador). O quadro novo mostra a sua vitória mais rápida em cada dificuldade, com os centésimos. Se dois treinadores empatam, fica na frente quem começou a partida primeiro.',
+            en: 'In the Ranking, choose between Time survived and Fastest win (the V key on a computer). The new board shows your fastest win on each difficulty, down to the hundredth. If two trainers tie, whoever started their run first comes first.',
+            es: 'En el Ranking, elige entre Tiempo sobrevivido y Victoria más rápida (tecla V en la computadora). La tabla nueva muestra tu victoria más rápida en cada dificultad, con centésimas. Si dos entrenadores empatan, va primero quien empezó antes su partida.',
+            fr: 'Dans le Classement, choisis entre Temps de survie et Victoire la plus rapide (touche V sur ordinateur). Le nouveau tableau montre ta victoire la plus rapide dans chaque difficulté, au centième près. En cas d’égalité, la partie commencée en premier passe devant.',
+            zh: '在排行榜中，可以選擇「存活時間」或「最快勝利」（電腦上按 V 鍵）。新榜單會顯示你在各難度中最快的一場勝利，精確到百分之一秒。如果兩位訓練家時間相同，先開始對局的人排在前面。',
+          },
+          {
+            pt: 'Só aparecem vitórias que o servidor conferiu, por isso a sua pode demorar um pouco para entrar. O quadro começa vazio: as vitórias antigas não guardaram o que é preciso para conferir o tempo.',
+            en: 'Only wins the server has checked show up, so yours may take a while to appear. The board starts empty: older wins didn’t keep what’s needed to check their time.',
+            es: 'Solo aparecen victorias que el servidor verificó, por eso la tuya puede tardar un poco en entrar. La tabla empieza vacía: las victorias antiguas no guardaron lo necesario para verificar su tiempo.',
+            fr: 'Seules les victoires vérifiées par le serveur apparaissent, la tienne peut donc mettre un moment à arriver. Le tableau commence vide : les anciennes victoires n’ont pas gardé de quoi vérifier leur temps.',
+            zh: '只有伺服器確認過的勝利才會出現，所以你的勝利可能要等一段時間才會上榜。榜單一開始是空的：以前的勝利沒有保留確認時間所需的資料。',
+          },
+          {
+            pt: 'O ranking por tempo sobrevivido continua igual. O quadro novo é só de partidas solo e não dá prêmios.',
+            en: 'The ranking by time survived stays the same. The new board is for solo runs only and gives no prizes.',
+            es: 'El ranking por tiempo sobrevivido sigue igual. La tabla nueva es solo para partidas en solitario y no da premios.',
+            fr: 'Le classement au temps de survie reste le même. Le nouveau tableau est réservé aux parties en solo et ne donne pas de récompenses.',
+            zh: '依存活時間排名的排行榜維持不變。新榜單只收錄單人對局，也沒有獎勵。',
           },
         ],
       },

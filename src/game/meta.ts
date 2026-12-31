@@ -465,6 +465,9 @@ export const runBonus = (run: { time: number; kills: number; victory: boolean; g
 /** Mewtwo fell this run: on the victory screen, or still going in endless mode. */
 export const wonRun = (g: Game) => g.phase === 'victory' || g.endless !== null
 
+/** The run's clock when Mewtwo fell (a run that went on into endless mode keeps it), or null while it stands. */
+export const winTime = (g: Game) => (g.endless !== null ? g.endless.since : g.phase === 'victory' ? g.time : null)
+
 /** What a finished run pays out. Coins were already scaled by greed when collected. */
 export const runEarnings = (g: Game) => {
   const bonus = runBonus({ time: g.time, kills: g.kills + g.player.record.folded, victory: wonRun(g), greed: g.player.stats.greed, reaperDefeats: g.endless?.reaperDefeats })
