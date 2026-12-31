@@ -3,12 +3,14 @@ import type { Input } from '../engine/input'
 import { evolutionOf } from '../data/evolutions'
 import { ITEMS, type ItemId } from '../data/items'
 import { DROP_REST } from '../game/itemDrop'
+import { inFamily } from '../game/itemKitRules'
 import { MOVES } from '../game/moves'
 import { localPlayer } from '../game/players'
 import type { Game } from '../game/types'
 import { itemIcon, moveIcon } from '../render/art'
 import { t } from '../i18n'
 import { h } from './dom'
+import { reactionChip } from './reactionMark'
 import { confirmDialog, hint, menu, type Screen } from './screens'
 
 /**
@@ -19,6 +21,12 @@ import { confirmDialog, hint, menu, type Screen } from './screens'
 
 /** The owned move an item is the paired evolution item of, if any: dropping it closes that evolution. */
 const pairedMove = (g: Game, item: ItemId) => localPlayer(g).moves.find((m) => evolutionOf(m.id)?.item === item)?.id
+
+/** The chip of a family's item (`game/itemKitRules.ts`) with the held moves that react to it, or nothing. */
+const reactChip = (g: Game, item: ItemId, level: number) => {
+  const moves = localPlayer(g).moves.map((m) => m.id).filter((id) => inFamily(item, id))
+  return moves.length > 0 && reactionChip(item, moves, level >= ITEMS[item].levels.length)
+}
 
 /** An owned item's row: icon, name, level, and the move it would evolve. */
 const itemRow = (g: Game, id: ItemId, level: number) => {
@@ -31,6 +39,7 @@ const itemRow = (g: Game, id: ItemId, level: number) => {
       { class: 'swap-body' },
       h('b', {}, ITEMS[id].name, h('span', { class: 'tag' }, level >= ITEMS[id].levels.length ? t().max : t().level(level))),
       pair && h('small', { class: 'swap-pair' }, h('img', { src: moveIcon(pair), alt: '' }), m.pairOf(MOVES[pair].name)),
+      reactChip(g, id, level),
     ),
   ]
 }
@@ -69,7 +78,7 @@ export const itemSwap = (root: HTMLElement, input: Input, g: Game, incoming: Ite
         'div',
         { class: 'swap-incoming' },
         h('img', { class: 'swap-icon', src: itemIcon(incoming), alt: '' }),
-        h('span', { class: 'swap-body' }, h('b', {}, ITEMS[incoming].name), pair && h('small', { class: 'swap-pair ready' }, h('img', { src: moveIcon(pair), alt: '' }), m.pairOf(MOVES[pair].name))),
+        h('span', { class: 'swap-body' }, h('b', {}, ITEMS[incoming].name), pair && h('small', { class: 'swap-pair ready' }, h('img', { src: moveIcon(pair), alt: '' }), m.pairOf(MOVES[pair].name)), reactChip(g, incoming, 1)),
       ),
       h('p', { class: 'swap-prompt' }, m.prompt),
       h('div', { class: 'swap-list' }, ...rows),

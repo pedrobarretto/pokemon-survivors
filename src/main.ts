@@ -148,6 +148,7 @@ import { eggMoveDevTools } from './game/eggMovesDev'
 import { learnDevTools } from './game/learnDev'
 import { itemDropDevTools } from './game/itemDropDev'
 import { maxedBuildDevTools } from './game/maxedBuildDev'
+import { itemKitDevTools } from './game/itemKitDev'
 import { tmDevTools } from './game/tmDev'
 import { evoGateDevTools } from './game/evoGateDev'
 import { duoDevTools } from './game/duoDev'
@@ -3225,6 +3226,11 @@ const handleEvent = (r: Run, e: GameEvent) => {
       }
       return
     }
+    case 'reaction':
+      playSfx('item')
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: itemIcon(e.item), alt: '' }), rich(t().reactions.lit(ITEMS[e.item].name, t().reactions.effects[e.item]))), 4200, `reaction-${e.item}`)
+    case 'bellToll':
+      return playSfx('shellBell', 1000)
     case 'propBreak':
       return playSfx('break', 60)
     case 'treat':
@@ -7023,6 +7029,7 @@ if (import.meta.env.DEV) {
       ...learnDevTools(() => run?.game),
       ...itemDropDevTools(() => run?.game),
       ...maxedBuildDevTools(() => run?.game),
+      ...itemKitDevTools(() => run?.game),
       ...tmDevTools(() => run?.game),
       ...evoGateDevTools(() => run?.game),
       ...duoDevTools(() => run?.game),

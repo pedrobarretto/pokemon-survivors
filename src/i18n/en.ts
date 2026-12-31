@@ -5,6 +5,7 @@ import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -1182,6 +1183,7 @@ export const en: Messages = {
   moveDeleter: MOVE_DELETER_WORDS.en,
   duoPair: DUO_PAIR_WORDS.en,
   comboAlbum: COMBO_ALBUM_WORDS.en,
+  reactions: REACTION_WORDS.en,
   dexMilestones: DEX_MILESTONE_WORDS.en,
   support: SUPPORT_WORDS.en,
   welcome: WELCOME_WORDS.en,
@@ -1273,6 +1275,10 @@ export const en: Messages = {
       damageTaken: 'Damage taken',
       comboMoves: 'Combo moves',
       specialRecharge: 'Special recharge',
+      critChance: 'Critical chance',
+      finish: 'Finishing blow',
+      retaliate: 'Strike back',
+      toll: 'Bell healing',
     },
     cardHintKeys: 'Hover a move to see its card',
     cardHintTouch: 'Hold a move to see its card',
@@ -5901,6 +5907,10 @@ export const en: Messages = {
     assaultVest: '+20 max HP and +1 defense (1 less from every hit, up to half of it).',
     metronome: 'At the end of every jump or dash (and when other specials go off), fires 1 of your moves from there. 2 at max level, but in a chain the second only on the last jump.',
     powerHerb: 'Each foe the special defeats (or any defeated mid-chain) cuts 0.25\u00a0s off its cooldown.',
+    scopeLens: '+6% critical hit chance: double damage that ignores resistance and shields. At max level, slicing moves’ critical hits cut 2 more foes nearby.',
+    rockyHelmet: 'Taking a hit hurts and shoves everyone around you, harder with each level. At max level it also recharges your punches at once (every 2 s at most).',
+    razorFang: 'Your hits finish off regular foes left with up to 7% HP (+7% per level). At max level, knocking a foe out with a bite stuns up to 4 foes nearby.',
+    shellBell: 'Every 25 foes defeated, the bell heals 1% of your HP (every 4 s at most). At max level, your sound moves echo along, at half damage.',
     charcoal: typeBoost('Fire'),
     mysticWater: typeBoost('Water'),
     miracleSeed: typeBoost('Grass'),

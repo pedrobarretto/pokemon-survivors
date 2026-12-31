@@ -5,6 +5,7 @@ import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -1182,6 +1183,7 @@ export const fr: Messages = {
   moveDeleter: MOVE_DELETER_WORDS.fr,
   duoPair: DUO_PAIR_WORDS.fr,
   comboAlbum: COMBO_ALBUM_WORDS.fr,
+  reactions: REACTION_WORDS.fr,
   dexMilestones: DEX_MILESTONE_WORDS.fr,
   support: SUPPORT_WORDS.fr,
   welcome: WELCOME_WORDS.fr,
@@ -1273,6 +1275,10 @@ export const fr: Messages = {
       damageTaken: 'Dégâts subis',
       comboMoves: 'Capacités combo',
       specialRecharge: 'Recharge de la spéciale',
+      critChance: 'Chance de critique',
+      finish: 'Coup de grâce',
+      retaliate: 'Riposte',
+      toll: 'Soin du grelot',
     },
     cardHintKeys: 'Survole une capacité pour voir sa carte',
     cardHintTouch: 'Maintiens une capacité pour voir sa carte',
@@ -5897,6 +5903,10 @@ export const fr: Messages = {
     assaultVest: '+20 PV max et +1 défense (1 de moins à chaque coup, jusqu’à la moitié).',
     metronome: 'À la fin de chaque saut ou ruée (et quand d’autres attaques spéciales se déclenchent), lance 1 de tes capacités depuis là. 2 au niveau max, mais dans une chaîne, la seconde seulement au dernier saut.',
     powerHerb: 'Chaque ennemi vaincu par l’attaque spéciale (ou en pleine chaîne) retire 0,25 s à sa recharge.',
+    scopeLens: '+6% de chances de coup critique : dégâts doublés, sans tenir compte des résistances ni des boucliers. Au niveau max, les critiques des capacités tranchantes touchent 2 ennemis proches de plus.',
+    rockyHelmet: 'Prendre un coup blesse et repousse tout le monde autour de toi, plus fort à chaque niveau. Au niveau max, cela recharge aussi tes coups de poing (toutes les 2 s au plus).',
+    razorFang: 'Tes coups achèvent les ennemis ordinaires à qui il reste jusqu’à 7% de PV (+7% par niveau). Au niveau max, mettre un ennemi K.O. d’une morsure étourdit jusqu’à 4 ennemis proches.',
+    shellBell: 'Tous les 25 ennemis vaincus, le grelot soigne 1% de tes PV (toutes les 4 s au plus). Au niveau max, tes capacités sonores font écho à la moitié des dégâts.',
     charcoal: typeBoost('Fire'),
     mysticWater: typeBoost('Water'),
     miracleSeed: typeBoost('Grass'),

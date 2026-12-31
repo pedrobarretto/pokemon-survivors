@@ -57,24 +57,27 @@ import { TERA } from '../data/tera'
 import { rocketKitKill } from './rocketKitSystem'
 import * as dm from '../engine/dmath'
 import { inheritedDrain } from './healInherit'
+import { ITEM_KIT } from './itemKitRules'
+import { fangSnap, itemKitCrit, itemKitHurt, itemKitKill, rollCrit } from './itemKitSystem'
 import { tutorialHp } from './tutorial'
 
-const TEXT_COLORS = { super: '#ffd830', normal: '#ffffff', weak: '#a8a8b8', warded: '#88b8f8', heal: '#78f878' } as const
+const TEXT_COLORS = { super: '#ffd830', normal: '#ffffff', weak: '#a8a8b8', warded: '#88b8f8', heal: '#78f878', crit: '#f87848' } as const
 
 export const damageEnemy = (g: Game, e: Enemy, attack: Attack) => {
   // Versus: a rival's body passes the hit on to its player; a camp's wild Pokémon turns on whoever hit it.
   if (e.behavior.kind === 'avatar') return strikeAvatar(g, e, attack)
   if (e.behavior.kind === 'camp' && e.behavior.target < 0) e.behavior.target = g.player.slot
-  // A sure hit (Sacred Sword) lands resisted matchups as neutral and cuts through wards.
-  const eff = attack.sure ? Math.max(1, effectiveness(attack.type, e.types)) : effectiveness(attack.type, e.types)
+  const crit = rollCrit(g, attack)
+  // A sure hit (Sacred Sword) or a critical one (Scope Lens) lands resisted matchups as neutral and cuts through wards.
+  const eff = attack.sure || crit ? Math.max(1, effectiveness(attack.type, e.types)) : effectiveness(attack.type, e.types)
   // Conditional bonuses (Hex), a mark and a freeze multiply the hit; without them it's exactly ×1.
   const base = attack.damage * (bonusMult(attack.bonus, e) * hitTakenMult(e.status) * phaseTaken(e))
   // Terastallized, the Tera type's moves hit harder (Stellar: each type's first hit, big).
   const tera = teraPower(g, attack.type)
   if (tera === TERA.stellarFirst) stellarBurst(g, e.x, e.y - e.radius)
-  const raw = Math.max(1, dm.round(base * eff * tera * playerWeatherBoost(g, attack.type, attack.move) * strikeBonus(g, e) * range(g.rng, 0.9, 1.1)))
+  const raw = Math.max(1, dm.round(base * eff * tera * playerWeatherBoost(g, attack.type, attack.move) * strikeBonus(g, e) * (crit ? ITEM_KIT.crit.mult : 1) * range(g.rng, 0.9, 1.1)))
   // A Bronzong ward soaks the hit first, unless the move or the ability (Infiltrator) goes through wards; a raid boss's Tera shield next (`shieldTakes`).
-  const dmg = shieldTakes(g, e, attack.sure || attack.ignoreWards || abilityImmune(g, 'wards') ? raw : absorb(e.trait, raw), eff, attack.type)
+  const dmg = shieldTakes(g, e, attack.sure || crit || attack.ignoreWards || abilityImmune(g, 'wards') ? raw : absorb(e.trait, raw), eff, attack.type)
   // Mimikyu's Disguise takes the first big hit whole.
   if (disguiseTakes(e, dmg)) return bustDisguise(g, e)
   // A first strike: the foe had all its HP (Bolt Beak's and Fishious Rend's hooks read it, `moveHit`).
@@ -100,21 +103,26 @@ export const damageEnemy = (g: Game, e: Enemy, attack: Attack) => {
     if (fresh && status.kind !== 'slow') burst(g, e.x, e.y - e.radius, { colors: [STATUS_RULES[status.kind].color, '#ffffff'], count: 5, speed: 50, ttl: 0.3 })
   }
 
-  const color = dmg < raw ? TEXT_COLORS.warded : eff > 1 ? TEXT_COLORS.super : eff < 1 ? TEXT_COLORS.weak : TEXT_COLORS.normal
-  damageText(g, e, dmg, color, eff > 1)
+  const color = dmg < raw ? TEXT_COLORS.warded : crit ? TEXT_COLORS.crit : eff > 1 ? TEXT_COLORS.super : eff < 1 ? TEXT_COLORS.weak : TEXT_COLORS.normal
+  damageText(g, e, dmg, color, eff > 1 || crit)
   burst(g, e.x, e.y - e.radius, { colors: [TYPE_COLORS[attack.type], '#ffffff'], count: eff > 1 ? 6 : 3, speed: 70, ttl: 0.25 })
   g.events.push({ kind: 'hit', effective: eff })
   // An evolved or duo move also heals what the move it came from healed (`healInherit.ts`), the greater share.
   const drain = Math.max(attack.drain, inheritedDrain(g.player, attack.move))
   if (drain > 0) drainHeal(g, dmg, drain, attack.move)
-  if (attack.move !== 'special' && attack.move !== 'ability') {
+  if (attack.move !== 'special' && attack.move !== 'ability' && attack.move !== 'item') {
     moveEvent(g, attack.move, 'hit')
     moveHit(g, attack, e, unhurt)
   }
   kitMAHit(g, attack, e)
+  if (crit) itemKitCrit(g, attack, e)
 
   if (e.hp > 0 && executes(attack.execute, e.hp, e.maxHp, e.boss)) {
     shatter(g, e, 'execute')
+    e.hp = 0
+  } else if (executes(g.player.stats.finish, e.hp, e.maxHp, e.boss)) {
+    // The Razor Fang finishes what a hit left standing.
+    fangSnap(g, e)
     e.hp = 0
   }
   if (e.hp <= 0) {
@@ -249,6 +257,7 @@ export const killEnemy = (g: Game, e: Enemy, source?: DamageSource | null) => {
   rocketKitKill(g, e)
   kitHKill(g)
   winterKitAKill(g, source)
+  itemKitKill(g, e, source)
   const big = e.boss || e.shiny
   burst(g, e.x, e.y - e.radius, { colors: ['#ffffff', '#f8f8c8', '#c8d8f8'], count: big ? 60 : 8, speed: big ? 160 : 70, ttl: 0.45 })
   g.events.push({ kind: 'kill', boss: e.boss })
@@ -364,6 +373,7 @@ export const hurtPlayer = (
   gaKitAHurt(g)
   kitHHurt(g, from)
   winterKitBHurt(g, from)
+  itemKitHurt(g)
   // A small shove keeps the player from being body-blocked into a death spiral.
   if (from) {
     const away = dirTo(from.x, from.y, p.x, p.y)

@@ -5,6 +5,7 @@ import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -1183,6 +1184,7 @@ export const es: Messages = {
   moveDeleter: MOVE_DELETER_WORDS.es,
   duoPair: DUO_PAIR_WORDS.es,
   comboAlbum: COMBO_ALBUM_WORDS.es,
+  reactions: REACTION_WORDS.es,
   dexMilestones: DEX_MILESTONE_WORDS.es,
   support: SUPPORT_WORDS.es,
   welcome: WELCOME_WORDS.es,
@@ -1274,6 +1276,10 @@ export const es: Messages = {
       damageTaken: 'Daño recibido',
       comboMoves: 'Movimientos combinados',
       specialRecharge: 'Recarga del especial',
+      critChance: 'Prob. de crítico',
+      finish: 'Golpe final',
+      retaliate: 'Contragolpe',
+      toll: 'Cura de la campana',
     },
     cardHintKeys: 'Pasa el ratón por un movimiento para ver su info.',
     cardHintTouch: 'Mantén pulsado un movimiento para ver su info.',
@@ -5903,6 +5909,10 @@ export const es: Messages = {
     assaultVest: '+20 de HP máximo y +1 de defensa (1 menos en cada golpe, hasta la mitad).',
     metronome: 'Al final de cada salto o embestida (y al soltar los otros especiales), lanza 1 de tus movimientos desde ahí. En el nivel máximo, 2, pero en una cadena el segundo solo sale en el último salto.',
     powerHerb: 'Cada enemigo derrotado por el ataque especial (o durante una cadena) le quita 0,25 s a su recarga.',
+    scopeLens: '+6% de prob. de golpe crítico: el doble de daño, sin contar resistencias ni escudos. Al nivel máximo, los críticos de los movimientos cortantes alcanzan a 2 enemigos más cercanos.',
+    rockyHelmet: 'Al recibir un golpe, hieres y empujas a todos a tu alrededor, más fuerte en cada nivel. Al nivel máximo, también recarga tus puñetazos al instante (cada 2 s como mucho).',
+    razorFang: 'Tus golpes rematan a los enemigos comunes que queden con hasta 7% de PS (+7% por nivel). Al nivel máximo, derrotar con un mordisco aturde hasta a 4 enemigos cercanos.',
+    shellBell: 'Cada 25 enemigos derrotados, la campana cura 1% de tus PS (cada 4 s como mucho). Al nivel máximo, tus movimientos de sonido hacen eco con la mitad del daño.',
     charcoal: typeBoost('Fuego'),
     mysticWater: typeBoost('Agua'),
     miracleSeed: typeBoost('Planta'),

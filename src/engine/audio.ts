@@ -239,6 +239,11 @@ const SFX = {
   fireworkCrackle: () => {
     tone(120, 42, 0.4, 'sine', 0.15)
     for (let i = 0; i < 6; i++) noise(0.03, 0.03, 0.25 + i * 0.09)
+    },
+  /** The Shell Bell tolling in a run (WAV-53): two soft shell chimes, quiet since it rings every few seconds. */
+  shellBell: () => {
+    tone(1319, 1319, 0.28, 'sine', 0.07)
+    tone(1976, 1976, 0.36, 'sine', 0.05, 0.07)
   },
   denied: () => tone(160, 120, 0.16, 'square', 0.12),
   select: () => tone(660, 990, 0.08, 'square', 0.12),

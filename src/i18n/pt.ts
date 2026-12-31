@@ -5,6 +5,7 @@ import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
@@ -1398,6 +1399,7 @@ export const pt = {
   moveDeleter: MOVE_DELETER_WORDS.pt,
   duoPair: DUO_PAIR_WORDS.pt,
   comboAlbum: COMBO_ALBUM_WORDS.pt,
+  reactions: REACTION_WORDS.pt,
   dexMilestones: DEX_MILESTONE_WORDS.pt,
   support: SUPPORT_WORDS.pt,
   welcome: WELCOME_WORDS.pt,
@@ -1490,6 +1492,10 @@ export const pt = {
       damageTaken: 'Dano recebido',
       comboMoves: 'Golpes em combo',
       specialRecharge: 'Recarga do especial',
+      critChance: 'Chance de crítico',
+      finish: 'Nocaute direto',
+      retaliate: 'Revide',
+      toll: 'Cura do sino',
     } satisfies Record<SheetStat, string>,
     cardHintKeys: 'Passe o mouse num golpe para ver a ficha dele',
     cardHintTouch: 'Segure um golpe para ver a ficha dele',
@@ -6305,6 +6311,10 @@ export const pt = {
     assaultVest: '+20 HP máximo e +1 de defesa (1 a menos em cada golpe, até metade dele).',
     metronome: 'Ao fim de cada salto ou investida (e ao soltar os outros especiais), dispara 1 dos seus golpes dali. No nível máximo, 2, mas numa cadeia o segundo só sai no último salto.',
     powerHerb: 'Cada inimigo derrubado pelo especial (ou durante uma cadeia) corta 0,25 s da recarga dele.',
+    scopeLens: '+6% de chance de acerto crítico: dobro do dano, sem perder para resistência ou escudo. No nível máximo, críticos de golpes cortantes acertam mais 2 inimigos ao lado.',
+    rockyHelmet: 'Ao levar um golpe, você fere e empurra todos em volta, mais forte a cada nível. No nível máximo, isso também recarrega seus socos na hora (no máximo a cada 2 s).',
+    razorFang: 'Seus acertos derrubam de vez inimigos comuns que ficarem com até 7% do HP (+7% por nível). No nível máximo, derrotar com uma mordida atordoa até 4 inimigos ao lado.',
+    shellBell: 'A cada 25 inimigos derrotados, o sino cura 1% do seu HP (no máximo a cada 4 s). No nível máximo, seus golpes de som ecoam junto, com metade do dano.',
     charcoal: typeBoost('Fogo'),
     mysticWater: typeBoost('Água'),
     miracleSeed: typeBoost('Planta'),

@@ -18588,6 +18588,55 @@ button.hall-tile:hover {
   gap: 4px;
 }
 
+/* The item a move reacts to at its max (`game/itemKitRules.ts`), on the move card, the level-up chips and the pause menu's items. */
+.card-react {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 2px solid var(--dk-line, #d0d4e0);
+  font-size: 18px;
+  color: color-mix(in srgb, #6878a8 var(--dk-lift, 100%), #fff);
+}
+
+.card-react p {
+  width: 100%;
+  margin: 0;
+  line-height: 1.05;
+}
+
+.card-react.on p {
+  color: color-mix(in srgb, #a05800 var(--dk-lift, 100%), #fff);
+}
+
+.card-react .card-evo-label b {
+  color: color-mix(in srgb, #206830 var(--dk-lift, 100%), #fff);
+}
+
+.card-react small {
+  margin-left: 4px;
+}
+
+.card-react small,
+.evo-recipe.reaction small {
+  font-family: var(--title);
+  font-size: 13px;
+}
+
+.tag.tag-react {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 1px 3px;
+  background: var(--dk-glow-gold, #f8e090);
+}
+
+.tag.tag-react img {
+  width: 12px;
+  height: 12px;
+}
+
 /* An evolved or duo move's inherited heal on hit (`healInherit.ts`). */
 .card-heal {
   padding-top: 6px;

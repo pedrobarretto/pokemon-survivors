@@ -36,7 +36,7 @@ export const inherit = (slot: OwnedMove, share: number) => {
 
 /** The inherited heal of `p`'s move behind a hitbox (`source`): 0 for the special, abilities and moves that inherited nothing. */
 export const inheritedDrain = (p: Pick<Player, 'moves'>, source: DamageSource) => {
-  if (source === 'special' || source === 'ability') return 0
+  if (source === 'special' || source === 'ability' || source === 'item') return 0
   for (const m of p.moves) if (m.id === source) return m.drain ?? 0
   return 0
 }

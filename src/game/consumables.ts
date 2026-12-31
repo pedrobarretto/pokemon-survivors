@@ -7,6 +7,7 @@ import { BAG_ITEMS } from './bag'
 import { addBuff, hasBuff, tickBuffs } from './buffs'
 import { healPlayer, killEnemy } from './combat'
 import { burst, damageText, floatText, setScreenShake } from './effects'
+import { watchReactions } from './itemKitSystem'
 import { buildMaxed, gainXp, recomputeStats, watchMaxed } from './leveling'
 import { dropPickup, stoneChoice } from './pickups'
 import { inSight, isAlive } from './queries'
@@ -190,10 +191,11 @@ const repel = (g: Game) => {
   }
 }
 
-/** A player's buff timers, Max Repel and the held items' maxed bonus (`watchMaxed`). */
+/** A player's buff timers, Max Repel the held items' maxed bonus (`watchMaxed`) and reactions (`watchReactions`). */
 const updateBuffs = (g: Game, dt: number) => {
   if (tickBuffs(g.player.buffs, dt).length > 0) recomputeStats(g)
   watchMaxed(g)
+  watchReactions(g)
   if (hasBuff(g.player.buffs, 'maxRepel')) repel(g)
 }
 
