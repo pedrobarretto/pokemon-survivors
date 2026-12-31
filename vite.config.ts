@@ -7,21 +7,22 @@ import { SIM_ROOTS, simBuildId } from './src/coop/simBuild'
 type Site = typeof import('./src/site/index.ts')
 
 const SITE_ENTRY = '/src/site/index.ts'
+const ASSET_ENTRY = 'site-assets.html'
 
 /**
  * Static site pages (Pokédex, guide, changelog, legal) rendered from `src/site`.
- * In the build each page is a virtual HTML entry, so Vite bundles its CSS/JS and
- * writes `dist/<path>/index.html` with the content already in the markup. In dev
+ * Only the shared CSS/JS tags need bundling. All other URLs on these pages point
+ * at public files. Keep the 404 and the Chinese game as separate entries. In dev
  * the same render runs per request (fresh after every edit). Also serves and
  * emits `sitemap.xml` from the route table.
  */
 const sitePages = (): Plugin => {
   let site: Site | null = null
   let root = process.cwd()
-  /** Every document the site renders: its pages, the Simplified Chinese game page (made from `zh-tw/index.html`) and the 404. */
-  const documents = (of: Site) => [...of.SITE_PAGES, of.hansPlayPage(() => readFileSync(resolve(root, 'zh-tw/index.html'), 'utf8')), of.NOT_FOUND_PAGE]
+  /** The Simplified Chinese game page (made from `zh-tw/index.html`) and the 404. */
+  const specialPages = (of: Site) => [of.hansPlayPage(() => readFileSync(resolve(root, 'zh-tw/index.html'), 'utf8')), of.NOT_FOUND_PAGE]
   /** The build's documents by absolute file, looked up on every module Vite resolves. */
-  let pages = new Map<string, ReturnType<typeof documents>[number]>()
+  let pages = new Map<string, { render: () => string }>()
   const pageFor = (id: string) => pages.get(id)
   return {
     name: 'site-pages',
@@ -31,10 +32,12 @@ const sitePages = (): Plugin => {
       root = resolve(config.root ?? process.cwd())
       // The pages render with the game's build constants.
       site = (await runnerImport<Site>(SITE_ENTRY, { configFile: false, root, define: config.define })).module
-      pages = new Map(documents(site).map((p) => [resolve(root, p.file), p]))
-      // Entry names from the output file: `en/guide/index.html` → `en-guide`, `404.html` → `404`.
+      const assets = site.SITE_ASSETS.__html
+      const entries = [...specialPages(site), { file: ASSET_ENTRY, render: () => `<head>\n    ${assets}\n  </head>` }]
+      pages = new Map(entries.map((p) => [resolve(root, p.file), p]))
+      // Entry names from the output file: `zh-cn/index.html` → `zh-cn`, `404.html` → `404`.
       const name = (file: string) => file.replace(/(\/?index)?\.html$/, '').replace(/\//g, '-')
-      return { build: { rolldownOptions: { input: Object.fromEntries(documents(site).map((p) => [name(p.file), p.file])) } } }
+      return { build: { rolldownOptions: { input: Object.fromEntries(entries.map((p) => [name(p.file), p.file])) } } }
     },
     resolveId(id) {
       const file = resolve(root, id.replace(/^\//, ''))
@@ -43,19 +46,35 @@ const sitePages = (): Plugin => {
     load(id) {
       return pageFor(id)?.render() ?? null
     },
-    generateBundle() {
-      if (site) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: site.sitemap() })
+    generateBundle: {
+      // Wait for Vite's HTML plugin so we get its hashed URLs, preloads and script ordering.
+      order: 'post',
+      handler(_, bundle) {
+        if (!site) return
+        const entry = bundle[ASSET_ENTRY]
+        const tags = entry?.type === 'asset' && /<head>([\s\S]*?)<\/head>/.exec(String(entry.source))?.[1]?.trim()
+        if (!tags || !tags.includes('<script') || !tags.includes('<link')) throw new Error('Missing built site asset tags')
+        delete bundle[ASSET_ENTRY]
+        for (const page of site.SITE_PAGES) {
+          const source = page.render().replace(site.SITE_ASSETS.__html, () => tags)
+          if (/["']\/src\//.test(source)) throw new Error(`Unbundled asset in ${page.file}`)
+          this.emitFile({ type: 'asset', fileName: page.file, source })
+        }
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: site.sitemap() })
+      },
     },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = (req.url ?? '/').split(/[?#]/)[0] ?? '/'
+        // Scripts, styles and sprites need neither the site module nor a scan of all its routes.
+        if (path !== '/sitemap.xml' && path !== '/404.html' && /\.[a-z0-9]+$/i.test(path)) return next()
         const dev = (await server.ssrLoadModule(SITE_ENTRY)) as Site
         if (path === '/sitemap.xml') {
           res.setHeader('Content-Type', 'application/xml')
           return res.end(dev.sitemap())
         }
         // Like the site's Worker (`worker/siteRules.ts`): /guia → /guia/
-        const page = documents(dev).find((p) => p.path === path || p.path === `${path}/`)
+        const page = [...dev.SITE_PAGES, ...specialPages(dev)].find((p) => p.path === path || p.path === `${path}/`)
         if (!page) {
           if (!missing(path, req.headers.accept)) return next()
           // Like the site's Worker: a page that doesn't exist gets the 404 page, with its status.

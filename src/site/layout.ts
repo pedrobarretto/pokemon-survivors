@@ -30,6 +30,10 @@ const others = (locale: Locale) => LOCALE_IDS.filter((l) => l !== locale)
  */
 const THEME_SCRIPT = `try{var t=JSON.parse(localStorage.getItem('ps:settings')||'{}').theme;document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}`
 
+/** Vite builds this shared entry once, then puts its production tags into every static page. */
+export const SITE_ASSETS = html`<link rel="stylesheet" href="/src/site/site.css" />
+    <script type="module" src="/src/site/client.ts"></script>`
+
 const head = ({ id, locale, title, description, schema = [], css, sub }: PageMeta) => {
   const m = SITE_MESSAGES[locale]
   const paths = pathsOf({ id, sub })
@@ -80,10 +84,9 @@ const head = ({ id, locale, title, description, schema = [], css, sub }: PageMet
     <link rel="icon" href="/icons/favicon-32.png?v=3" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=3" />
     <script>${raw(THEME_SCRIPT)}</script>
-    <link rel="stylesheet" href="/src/site/site.css" />
     ${css && html`<style>${raw(css)}</style>`}
     <script type="application/ld+json">${jsonLd({ '@context': 'https://schema.org', '@graph': graph })}</script>
-    <script type="module" src="/src/site/client.ts"></script>
+    ${SITE_ASSETS}
   </head>`
 }
 
