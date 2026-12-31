@@ -7,6 +7,8 @@
   // requests: 100k a day on the Free plan). Files, the 308s to a page's slash and the 404 page (`404.html`, with
   // its status) are the assets layer's, for free.
   // Deployed by the Site workflow (.github/workflows/site.yml). `npm run site:dev` serves dist/ locally on :8797.
+  // The dev script polls on macOS and uses native events on Linux. For network filesystems run
+  // CHOKIDAR_USEPOLLING=true npm run site:dev. Set CHOKIDAR_INTERVAL in ms for faster text edits.
   // The custom domain is attached in Cloudflare's dashboard; `workers_dev` keeps
   // https://ps-site.pedrobarretto.workers.dev up too, where `worker/site.mjs` reads the kept builds from.
   "name": "ps-site",
