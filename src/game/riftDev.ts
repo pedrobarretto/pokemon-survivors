@@ -12,11 +12,12 @@ import { withTrio } from './roster'
 import { spawnWaveBoss } from './spawner'
 import type { Game } from './types'
 import { phasesOf } from './bossFight'
+import { drawPlan, enterStage, kitOf, openingOf, plannedPatterns } from './bossPlan'
 import { killEnemy } from './combat'
 
 /**
  * Dev-console shortcuts for staging bosses, rifts and the endless mode
- * (`ps.trio()`, `ps.boss()`, `ps.bossHp()`, `ps.ult()`, `ps.defeat()`, `ps.rift()`, `ps.omen()`, `ps.riftAct()`, `ps.portal()`, `ps.victory()`, `ps.endless()`, `ps.reaper()`).
+ * (`ps.trio()`, `ps.boss()`, `ps.bossHp()`, `ps.bossPlan()`, `ps.ult()`, `ps.defeat()`, `ps.rift()`, `ps.omen()`, `ps.riftAct()`, `ps.portal()`, `ps.victory()`, `ps.endless()`, `ps.reaper()`).
  * Wired in `main.ts` for dev builds only.
  */
 export const riftDevTools = (game: () => Game | undefined) => {
@@ -45,6 +46,29 @@ export const riftDevTools = (game: () => Game | undefined) => {
         const boss = g.enemies.find((e) => e.id === g.bossId)
         if (boss) boss.hp = Math.max(1, boss.maxHp * share)
       })(),
+    /**
+     * How the boss with the HP bar fights this time (`game/bossPlan.ts`): each
+     * stage's rhythm and attacks. With a seed (`ps.bossPlan(7)`), it fights
+     * from now on as it would in that seed's run.
+     */
+    bossPlan: (seed?: number) => {
+      const g = game()
+      const boss = g?.enemies.find((e) => e.id === g.bossId)
+      if (!g || !boss?.fight?.plan) return 'No boss on the field whose fights vary: ps.boss("onix") brings one.'
+      if (seed !== undefined) {
+        const { stage } = boss.fight.plan
+        const plan = drawPlan(boss.kind, seed, Math.floor(g.time / 60))
+        enterStage(plan, stage)
+        boss.fight.plan = plan
+        boss.cooldowns = plannedPatterns(boss.kind, plan).map((p, i) => p.every * 0.5 * openingOf(plan, i))
+      }
+      const { plan } = boss.fight
+      return plan.stages.map((s, i) => ({
+        stage: i === plan.stage ? `${i + 1} (now)` : `${i + 1}`,
+        tempo: s.tempo,
+        attacks: kitOf(boss.kind, i, s.kit).map((p, k) => `${(s.kit >> k) & 1 ? '* ' : ''}${p.kind}${p.stance ? ` (${p.stance})` : ''}`).join(', '),
+      }))
+    },
     /** Brings the HP bar boss's ultimate now (`ps.ult()`), at the top of its current phase's. */
     ult: playing((g) => {
       const fight = g.enemies.find((e) => e.id === g.bossId)?.fight

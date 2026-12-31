@@ -674,6 +674,8 @@ export const hostile = (sprite: PixelSprite): PixelSprite => {
 const PLUS = ['..1..', '..1..', '11211', '..1..', '..1..']
 /** "!" over an enemy about to strike (fuse lit, beam aiming, leap crouch). */
 const ALERT = ['22', '22', '22', '22', '33', '..', '22', '33']
+/** The same mark for a boss (`BossPlan.cue`): bigger, in the red of its warnings, read from across a phone's screen. */
+const BOSS_ALERT = ['.22.', '2112', '2112', '2112', '2112', '2112', '.22.', '.22.', '....', '.22.', '2112', '.33.']
 /** Beam cross-sections, one pixel long: stretched along the beam's length when drawn. */
 const BEAM = ['1', '2', '2', '3', '3', '3', '2', '2', '1']
 const BEAM_TELEGRAPH = ['1', '2', '2', '2', '2', '2', '1']
@@ -683,6 +685,7 @@ const beams = canvasCache<string, PixelSprite>()
 export const TRAIT_FX = {
   healCross: lazy(() => art(PLUS, { 1: '#58d858', 2: '#ffffff' }, '#184818')),
   alert: lazy(() => art(ALERT, { 2: '#f8e040', 3: '#e07020' }, '#401808')),
+  bossAlert: lazy(() => art(BOSS_ALERT, { 1: '#fff8d0', 2: '#f83828', 3: '#a81820' }, '#300810')),
   /** Two frames: the edges alternate colors as the telegraph blinks. */
   beamTelegraph: lazy(() => [
     fromStrings(BEAM_TELEGRAPH, { 1: '#f84830', 2: 'rgba(248,72,48,0.32)' }),

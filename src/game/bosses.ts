@@ -6,9 +6,10 @@ import type { RetinueRole } from '../data/domains'
 import type { EnemyId } from '../data/enemies'
 import { FINALE, fleesFrom } from '../data/waves'
 import {
-  attackCount, attackWait, bossAway, chainChance, chainTarget, createFight, fightsInStances, hasteOf, holdFloor, leadTime, nextPhase, patternLive, patternsOf, phasesOf,
+  attackCount, attackWait, bossAway, chainChance, chainTarget, fightsInStances, hasteOf, holdFloor, leadTime, nextPhase, patternLive, patternsOf, phasesOf,
   pooledShare, shouldEnrage, statusStops, telegraph, tickStance, ultimateDue, ultimateLength, waitsOnUltimate, type BossBlast, type BossFight,
 } from './bossFight'
+import { chainOn, enterStage, openFight, openingOf, pace, plannedPatterns } from './bossPlan'
 import { ENEMIES } from '../data/enemies'
 import { harmBy } from './harm'
 import { hurtPlayer } from './combat'
@@ -124,9 +125,9 @@ const launch = (g: Game, boss: Enemy, written: BossPattern, fight: BossFight | n
       const count = attackCount(pattern.count, fight)
       const gap = pattern.gap ?? 0
       const open = gap > 0 ? range(g.rng, 0, TAU) : 0
-      // Closing on the player from `around` px, or out of the boss.
+      // Closing on the player from `around` px, or out of the boss: a wave boss's hovers round it first, so it never leaves without a warning.
       const around = pattern.around
-      const windup = around === undefined ? 0 : telegraph(pattern.windup ?? MIN_TELEGRAPH, fight)
+      const windup = around === undefined && !fight?.plan ? 0 : telegraph(pattern.windup ?? MIN_TELEGRAPH, fight)
       const cx = around === undefined ? boss.x : p.x
       const cy = around === undefined ? boss.y : p.y
       const out = around ?? boss.radius
@@ -144,7 +145,7 @@ const launch = (g: Game, boss: Enemy, written: BossPattern, fight: BossFight | n
           r: pattern.radius,
           damage: pattern.damage,
           armAt: windup,
-          ttl: around === undefined ? 5 : windup + (around * 2) / pattern.speed,
+          ttl: around === undefined ? windup + 5 : windup + (around * 2) / pattern.speed,
           vanishOnHit: true,
         })
       }
@@ -648,7 +649,8 @@ const enterPhase = (g: Game, e: Enemy, fight: BossFight, next: number) => {
   fight.timeStop = null
   // Reborn (`BossPhase.rebirth`): it comes back from its last HP with a share of it.
   if (phase.rebirth !== undefined) e.hp = dm.round(e.maxHp * phase.rebirth)
-  e.cooldowns = phase.patterns.map((pt) => pt.every * (phase.open ?? 0.5) + fight.shift)
+  if (fight.plan) enterStage(fight.plan, next)
+  e.cooldowns = phase.patterns.map((pt, i) => pt.every * (phase.open ?? 0.5) * openingOf(fight.plan, i) + fight.shift)
   // The last phase's attacks go with it.
   retain(g.hazards, (h) => h.world)
   burst(g, e.x, e.y - e.radius, { colors: ['#ffffff', '#f8e070', '#f85030'], count: 70, speed: 200, ttl: 0.7, size: 2, drag: 3 })
@@ -723,6 +725,8 @@ export const bossReach = (g: Game) => (g.rift.arena || g.raid.arena ? Infinity :
 /** A wave boss under half HP enrages: a red burst, a jolt and a cue for the shell (cry, flash, toast). */
 const enrage = (g: Game, e: Enemy) => {
   e.fight!.enraged = true
+  // One without phases turns to its plan's second stage: another kit, another rhythm.
+  if (e.fight!.plan && !phasesOf(e.kind)) enterStage(e.fight!.plan, 1)
   burst(g, e.x, e.y - e.radius, { colors: ['#f83020', '#f8a020', '#ffffff'], count: 48, speed: 160, ttl: 0.6, size: 2, drag: 4 })
   shakeScreen(g, 6, e)
   g.events.push({ kind: 'enrage', enemy: e.kind })
@@ -743,7 +747,7 @@ export const updateBosses = (g: Game, tick: number) => {
     if (e.dying >= 0 || e.behavior.kind === 'roam') continue
     const phases = phasesOf(e.kind)
     if (e.fight === null && (phases || fightsInStances(e.kind))) {
-      e.fight = createFight(g.rng, g.difficulty, { x: e.x, y: e.y })
+      e.fight = openFight(g, e)
       // The first phase is never entered (`enterPhase`), so its ultimate's clock starts here.
       if (phases?.[0]?.ultimate) e.fight.ultLeft = phases[0].ultimate.first
     }
@@ -770,9 +774,11 @@ export const updateBosses = (g: Game, tick: number) => {
         continue
       }
     }
-    const patterns = patternsOf(e.kind, fight)
-    if (!patterns) continue
     if (fight && fightsInStances(e.kind) && shouldEnrage(fight, e.hp, e.maxHp)) enrage(g, e)
+    const plan = fight?.plan ?? null
+    const patterns = plan ? plannedPatterns(e.kind, plan) : patternsOf(e.kind, fight)
+    if (!patterns) continue
+    if (plan?.cue && (plan.cue.left -= dt) <= 0) plan.cue = null
     if (fight) {
       updateMotion(g, e, fight, dt)
       updateBlast(g, e, fight, dt)
@@ -795,7 +801,7 @@ export const updateBosses = (g: Game, tick: number) => {
     if (fight && phases && (near || fight.ult) && updateUltimate(g, e, fight, dt, target)) continue
     if (held) continue
     if (fight?.motion || fight?.blast) continue
-    if (e.cooldowns.length !== patterns.length) e.cooldowns = patterns.map((pt) => pt.every * 0.5)
+    if (e.cooldowns.length !== patterns.length) e.cooldowns = patterns.map((pt, i) => pt.every * 0.5 * openingOf(plan, i))
     if (fight && tickStance(fight, dt, g.rng)) {
       patterns.forEach((pt, i) => {
         if (pt.stance === fight.stance) e.cooldowns[i] = Math.max(e.cooldowns[i]!, BOSS_RAGE.open)
@@ -815,10 +821,14 @@ export const updateBosses = (g: Game, tick: number) => {
         return
       }
       fire(g, e, pattern, fight, target)
-      e.cooldowns[i]! += attackWait(pattern, fight)
+      const wait = attackWait(pattern, fight)
+      if (fight && plan) pace(plan, patterns, fight, e.cooldowns, i, wait)
+      else e.cooldowns[i]! += wait
       if (!fight?.enraged || pattern.kind === 'trail' || !chance(g.rng, chainChance(fight))) return
       const next = chainTarget(patterns, fight, i)
-      if (next >= 0) e.cooldowns[next] = Math.min(e.cooldowns[next]!, BOSS_RAGE.gap)
+      if (next < 0) return
+      e.cooldowns[next] = Math.min(e.cooldowns[next]!, BOSS_RAGE.gap)
+      if (plan) chainOn(plan, next)
     })
   }
 }

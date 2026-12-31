@@ -59,7 +59,8 @@ export type BossPattern = PatternGate &
      */
     | { kind: 'strikes'; every: number; target: 'player' | 'self'; count: number; spread: number; radius: number; delay: number; damage: number; visual: HazardVisual; lead?: number; leap?: true; share?: number }
     /**
-     * A ring of projectiles fired outward from the boss. `around` (px) instead
+     * A ring of projectiles fired outward from the boss; a wave boss's hover
+     * round it for `windup` s first (`MIN_TELEGRAPH` without one). `around` (px) instead
      * closes it on the player: the shots show on a circle that far around them,
      * hover for `windup` s, then fly inward. `gap` (rad) leaves an arc of the
      * ring open at a random angle, the way out.
