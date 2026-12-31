@@ -9478,6 +9478,16 @@ button {
   flex: 1 1 auto;
 }
 
+/* A link the browser refused to open (Sobre): why, and the address. */
+.setting-note:not([hidden]) {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  opacity: 0.8;
+}
+
 .setting-slider .setting-label {
   flex: 0 0 auto;
   min-width: 80px;

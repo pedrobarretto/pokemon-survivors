@@ -2123,8 +2123,8 @@ shinies are our own palette swaps, credited in their rows. This file is generate
 
 The Kecleon shop's buildings, props, its own icons (the daily gift, the expansion, the wishlist, the loyalty
 stamp and the Kecleon Egg), Meowth's caravan and the seasonal stalls in the lobby
-(`public/assets/shop/`), the Dojo's hall, training posts and banners (`public/assets/dojo/`) and the
-Estádio (`public/assets/stadium/`), were generated for this project with [PixelLab](https://www.pixellab.ai).
+(`public/assets/shop/`), the Dojo's hall, training posts and banners (`public/assets/dojo/`), the
+Estádio (`public/assets/stadium/`) and the Laboratório (`public/assets/lab/`), were generated for this project with [PixelLab](https://www.pixellab.ai).
 The emotion portraits in the dialogue box (Kecleon, Meowth, Duskull, Delibird, Lanturn, Machoke, Ninjask and Rotom)
 are SpriteCollab portraits,
 credited in their rows above.

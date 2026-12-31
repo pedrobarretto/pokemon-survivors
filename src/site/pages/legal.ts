@@ -3,7 +3,7 @@ import { SITE_MESSAGES } from '../../i18n/site'
 import { html, type Html } from '../html'
 import { layout } from '../layout'
 import { TRANSLATORS } from '../../data/translators'
-import { REPO_URL, ROUTES } from '../routes'
+import { CREDITS_URL, REPO_URL, ROUTES, SPRITE_LICENSE } from '../routes'
 
 const section = (id: string, title: string, body: Html) =>
   html`<section class="box doc-section" id="${id}" aria-labelledby="${id}-title"><h2 id="${id}-title">${title}</h2>${body}</section>`
@@ -17,7 +17,7 @@ export const legalPage = (locale: Locale) => {
   const s = l.sections
   const licenses = html`<dl class="defs">
       <dt>${l.licenses.code}</dt><dd>${l.licenses.codeText} <a href="${REPO_URL}/blob/main/LICENSE">LICENSE</a></dd>
-      <dt>${l.licenses.sprites}</dt><dd>${l.licenses.spritesText} <a href="https://sprites.pmdcollab.org">PMD SpriteCollab</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></dd>
+      <dt>${l.licenses.sprites}</dt><dd>${l.licenses.spritesText} <a href="https://sprites.pmdcollab.org">PMD SpriteCollab</a> · <a href="${SPRITE_LICENSE.url}">${SPRITE_LICENSE.name}</a></dd>
       <dt>${l.licenses.cries}</dt><dd><a href="https://github.com/PokeAPI/cries">${l.licenses.criesText}</a></dd>
       <dt>${l.licenses.fonts}</dt><dd>${l.licenses.fontsText} <a href="https://openfontlicense.org">OFL</a></dd>
       <dt>${l.licenses.translation}</dt><dd>${TRANSLATORS.map(
@@ -27,7 +27,7 @@ export const legalPage = (locale: Locale) => {
       <dt>${l.licenses.inspiration}</dt><dd><a href="https://poncle.itch.io/vampire-survivors">${l.licenses.inspirationText}</a></dd>
     </dl>
     <p class="note">${l.licenses.nonCommercial}</p>
-    <p><a class="btn-link" href="${REPO_URL}/blob/main/CREDITS.md">${l.licenses.creditsLink}</a></p>`
+    <p><a class="btn-link" href="${CREDITS_URL}">${l.licenses.creditsLink}</a></p>`
   const privacy = html`${paragraphs(l.privacy)}
     <dl class="defs">${Object.entries(l.storage).map(([key, text]) => html`<dt><code>${key}</code></dt><dd>${text}</dd>`)}</dl>
     ${paragraphs(l.account)}

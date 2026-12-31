@@ -1,0 +1,281 @@
+/* The Laboratório Pokémon (ui/lab.ts): the shop's panel (`.shop-sheet`), its three rooms and the artists' credit. */
+
+.lab-sheet [hidden] {
+  display: none !important;
+}
+
+.shop-tab.lab-tab {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 18px;
+}
+
+.lab-tab img {
+  height: 26px;
+  image-rendering: pixelated;
+}
+
+.shop-sheet > .lab-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 2px;
+}
+
+.lab-room {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-row,
+.lab-credit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 12px;
+  color: var(--dk-ink, #283048);
+  text-align: left;
+  text-decoration: none;
+  background: var(--dk-surface-2, #eef0f8);
+  border: 3px solid transparent;
+  border-radius: 8px;
+}
+
+.lab-row-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.lab-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-row-text b {
+  font-family: var(--title);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.lab-row-text small {
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--dk-ink-2, #505870);
+}
+
+.lab-row-go {
+  flex: none;
+  font-size: 18px;
+  color: var(--dk-ink-2, #505870);
+}
+
+.lab-heading {
+  margin: 6px 0 0;
+  font-family: var(--title);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.lab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--dk-ink, #283048);
+  text-decoration: none;
+  background: var(--dk-surface-2, #dce0ec);
+  border: 3px solid transparent;
+  border-radius: 6px;
+}
+
+.lab-chips.artists .lab-chip {
+  min-height: 32px;
+  padding: 2px 8px;
+  overflow-wrap: anywhere;
+}
+
+/* An artist's link reads as one; a name with none stays plain. */
+.lab-chips.artists a.lab-chip {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lab-chip.plain {
+  background: none;
+}
+
+.lab-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  color: #fff6e0;
+  text-align: center;
+  background: #283048;
+  border: 3px solid #f8d030;
+  border-radius: 8px;
+}
+
+.lab-hero p {
+  margin: 0;
+}
+
+.lab-gallery {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  height: 46px;
+  overflow: hidden;
+}
+
+.lab-gallery img {
+  width: 46px;
+  height: 46px;
+  image-rendering: pixelated;
+  border: 3px solid #fff6e0;
+  border-radius: 6px;
+}
+
+.lab-hero-by {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.lab-hero-by b {
+  display: block;
+  font-family: var(--title);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #f8d030;
+}
+
+.lab-hero-thanks {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.lab-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.lab-hero-links .btn {
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.lab-hero-license {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.lab-license {
+  white-space: nowrap;
+  padding: 0 4px;
+  color: #f8d030;
+  border: 2px solid transparent;
+  border-radius: 4px;
+}
+
+.lab-credit {
+  min-height: 48px;
+  font-size: 18px;
+  line-height: 1.1;
+  color: #fff6e0;
+  background: #283048;
+}
+
+.lab-credit > span:not(.lab-row-go) {
+  flex: 1;
+}
+
+.lab-credit b {
+  font-weight: 400;
+  color: #f8d030;
+  white-space: nowrap;
+}
+
+.lab-credit .lab-row-go {
+  color: #f8d030;
+}
+
+.lab-credit img {
+  flex: none;
+  height: 26px;
+  image-rendering: pixelated;
+}
+
+:is(.lab-row, .lab-chip, .lab-credit, .lab-license).selected,
+:is(.lab-row, .lab-chip, .lab-credit, .lab-license):focus-visible {
+  outline: none;
+  border-color: #e83838;
+}
+
+@media (max-width: 759px) and (orientation: portrait) {
+  .shop-tab.lab-tab {
+    gap: 5px;
+    padding: 4px;
+    font-size: 17px;
+  }
+  .lab-tab img {
+    height: 20px;
+  }
+  .lab-row {
+    min-height: 52px;
+    padding: 4px 8px;
+  }
+  .lab-hero-by b {
+    font-size: 28px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .shop-tab.lab-tab {
+    min-height: 32px;
+    font-size: 16px;
+  }
+  .lab-tab img {
+    height: 18px;
+  }
+  .lab-row {
+    min-height: 46px;
+    padding: 2px 8px;
+  }
+  .lab-credit {
+    min-height: 36px;
+    padding: 2px 8px;
+    font-size: 16px;
+  }
+  .lab-hero-by b {
+    font-size: 26px;
+  }
+}

@@ -60,6 +60,7 @@ import { MESSAGES } from '../../i18n/messages'
 import { SITE_MESSAGES, type SiteMessages } from '../../i18n/site'
 import { html, type Child, type Html } from '../html'
 import { layout } from '../layout'
+import { guideAnchor } from '../anchors'
 import { clock, gameDex, pokedex, secretMoves, siteFamilies, siteLegends, slugOf } from '../pokedex'
 import { ROUTES } from '../routes'
 import { bossAttacks, dexHref, ownShinyNote, patternText, traitText, typeBadge } from './pokedex'
@@ -726,6 +727,7 @@ const SECTIONS: Record<Section, (locale: Locale, m: SiteMessages) => Html> = {
 export const guidePage = (locale: Locale) => {
   const m = SITE_MESSAGES[locale]
   const ids = Object.keys(SECTIONS) as Section[]
+  const anchor = (id: Section) => guideAnchor(id, m.guide.sections[id])
   const main = html`<div class="page-head">
     <h1>${m.guide.h1}</h1>
     <p class="lead">${m.guide.intro}</p>
@@ -733,12 +735,12 @@ export const guidePage = (locale: Locale) => {
   <div class="doc">
     <nav class="toc box" aria-labelledby="toc-title">
       <h2 id="toc-title">${m.guide.toc}</h2>
-      <ol>${ids.map((id) => html`<li><a href="#${slugOf(m.guide.sections[id])}">${m.guide.sections[id]}</a></li>`)}</ol>
+      <ol>${ids.map((id) => html`<li><a href="#${anchor(id)}">${m.guide.sections[id]}</a></li>`)}</ol>
     </nav>
     <div class="doc-body">
       ${ids.map(
-        (id) => html`<section class="box doc-section" id="${slugOf(m.guide.sections[id])}" aria-labelledby="${slugOf(m.guide.sections[id])}-title">
-        <h2 id="${slugOf(m.guide.sections[id])}-title">${m.guide.sections[id]}</h2>
+        (id) => html`<section class="box doc-section" id="${anchor(id)}" aria-labelledby="${anchor(id)}-title">
+        <h2 id="${anchor(id)}-title">${m.guide.sections[id]}</h2>
         ${SECTIONS[id](locale, m)}
       </section>`,
       )}

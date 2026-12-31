@@ -109,6 +109,7 @@ import { BUILDS, buildOf, deleteBuild, pickBuild, pickedBuild, renameBuild, save
 import { TRAINING } from './data/training'
 import { DOJO_DEX } from './render/dojo'
 import { STADIUM_DEX } from './render/stadium'
+import { LAB_DEX } from './render/lab'
 import { WINTER_DEX } from './render/natalMeadow'
 import { trainingPanel } from './ui/training'
 import { formAt, playerForm } from './game/branch'
@@ -843,6 +844,10 @@ const showBoutique = (tab: BoutiqueTab, back?: () => void, checkout: CheckoutRet
   showTitle({ shop: tab === 'shop' ? 'boutique' : tab, instant: true, ...(back && { back }) })
 }
 
+/** The Laboratório's sheet over the meadow; its Pokédex comes back to it. */
+const openLabSheet = (close: () => void) =>
+  lazyScreen(ui, () => import('./ui/lab'), (m) => m.openLab(ui, input, { close, pokedex: () => setScreen(pokedexScreen(ui, input, () => showTitle({ shop: 'lab', instant: true }), showPcBox)) }), close)
+
 const queueMega = () => {
   unlockAudio()
   if (run?.game.phase === 'playing') megaQueued = true
@@ -1004,6 +1009,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       boutique: openBoutiqueSheet,
       gems: () => showBoutique('shop'),
       carpentry: (close) => lazyScreen(ui, realmMode, (m) => m.openCarpentry(ui, input, { close, signIn: accountsEnabled ? () => askAccount('carpentry', { to: 'carpentry' }) : null }), close),
+      lab: openLabSheet,
       trainer: trainerCard,
       ranking: rankingEnabled ? (focus) => rankingScreen(ui, input, () => showTitle({ focus }), { difficulty: loadSave().difficulty, mode: runMode(loadSave().partner) }) : undefined,
       ideas: rankingEnabled ? (focus) => suggestionsScreen(ui, input, () => showTitle({ focus })) : undefined,
@@ -1753,6 +1759,8 @@ const menuSprites = (): Variant[] => [
     // The Dojo's Machoke and Wobbuffet, west of home, and the Estádio's Ninjask, south of it.
     ...DOJO_DEX,
     ...STADIUM_DEX,
+    // Smeargle at the Laboratório, north-west of home.
+    ...LAB_DEX,
     // Natal's winter: Delibird at the sleigh stop, north of home, and the Stantler that pull its sleigh.
     ...(scene.sleighOut ? WINTER_DEX : []),
     // The plaza's visitors today: Meowth at his caravan, a seasonal stall's keeper.
@@ -6766,6 +6774,8 @@ if (import.meta.env.DEV) {
        * after `localStorage.removeItem('ps:stadiumSeen')`), then the Arena's screen.
        */
       stadium: () => showTitle({ shop: 'stadium' }),
+    // The Laboratório: `ps.lab()` walks there, `ps.lab(true)` lands with its sheet open.
+    lab: (instant = false) => showTitle({ shop: 'lab', instant }),
       /**
        * Como jogar a Arena (`ui/arenaGuide.ts`): `ps.arenaGuide()` opens it as from the Arena screen, `('first')` as before a
        * first match (Pular, Jogar!), `('quick')` on the 3v3; `('reset')` forgets it was shown
