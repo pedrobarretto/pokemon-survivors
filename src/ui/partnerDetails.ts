@@ -25,6 +25,7 @@ import { t } from '../i18n'
 import { boundLabel, glyphText, printedKeys } from './inputLabels'
 import { h } from './dom'
 import { tabStrip } from './shell'
+import { masteryTab } from './mastery'
 import { otherBonuses, STAT_BARS, statRatio } from './statBars'
 import { typeBadge } from './screens'
 
@@ -301,12 +302,14 @@ export const shinyPicker = (shiny: boolean, set: (shiny: boolean) => void) => {
 
 const section = (label: string, aside?: Node | string) => h('div', { class: 'inspect-section' }, label, aside && h('span', { class: 'legend' }, aside))
 
-type SheetTab = 'status' | 'moves' | 'mega'
+export type SheetTab = 'status' | 'moves' | 'mega' | 'mastery'
 
 type SheetOpts = {
   id: PlayableId
   stage: number
   shiny: boolean
+  /** The tab it opens on (Status without one). */
+  tab?: SheetTab
   /** A stage tapped in the sheet's evolution line: the partner panel previews it too. */
   onStage: (stage: number) => void
   /** The sheet's own start button: the screen's start, already colored for the difficulty (`go`). */
@@ -316,7 +319,7 @@ type SheetOpts = {
 
 /**
  * Everything the old inspect panel had, on demand: a bottom sheet on phones,
- * a dialog on wider screens (CSS decides), with Status / Moves / Mega tabs
+ * a dialog on wider screens (CSS decides), with Status / Moves / Mega / Mastery tabs
  * (no Mega tab for lines without one) and a start button of its own.
  * `onKey` takes the screen's keys while it's open and says whether it used
  * them: Esc/Backspace close, ← → Tab Q E switch tabs, ↑ ↓ scroll, Enter starts.
@@ -326,13 +329,13 @@ export const detailsSheet = (opts: SheetOpts) => {
   const { id, shiny, go } = opts
   let stage = opts.stage
   const megas = megasOf(id)
-  const tabs: readonly SheetTab[] = megas.length > 0 ? ['status', 'moves', 'mega'] : ['status', 'moves']
-  let tab = 0
+  const tabs: readonly SheetTab[] = megas.length > 0 ? ['status', 'moves', 'mega', 'mastery'] : ['status', 'moves', 'mastery']
+  let tab = Math.max(0, tabs.indexOf(opts.tab ?? 'status'))
 
   const head = h('div', { class: 'partner-sheet-id' })
   const body = h('div', { class: 'partner-sheet-body' })
   const strip = tabStrip(
-    tabs.map((k) => m.partner.tabs[k]),
+    tabs.map((k) => (k === 'mastery' ? m.mastery.tab : m.partner.tabs[k])),
     tab,
     (i) => setTab(i),
   )
@@ -368,7 +371,9 @@ export const detailsSheet = (opts: SheetOpts) => {
           ]
         : k === 'moves'
           ? [section(m.title.moves), h('p', { class: 'learn-note' }, m.partner.learnNote), ...learnStages(id)]
-          : [section(megas.length > 1 ? m.mega.sectionTwo : m.mega.section, h('span', {}, ...glyphText(boundLabel('mega')))), ...megas.map(megaRow)]),
+          : k === 'mastery'
+            ? masteryTab(id)
+            : [section(megas.length > 1 ? m.mega.sectionTwo : m.mega.section, h('span', {}, ...glyphText(boundLabel('mega')))), ...megas.map(megaRow)]),
     )
     body.scrollTop = 0
   }

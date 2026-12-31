@@ -1,9 +1,11 @@
+import { PLAYABLE, type PlayableId } from './hatchlings'
 import { LEGEND_IDS, type LegendId } from './legends'
 import { PLUSH_POOL, XMAS_PLUSH_IDS, plushPiece, type PlushPiece } from './plushes'
 import type { DigPiece } from './digTreasures'
 import { CATALOG } from './furnitureCatalog'
 import { placedTurn, turnMode, type FurnitureDef, type TurnMode } from './furnitureDef'
 import { turnedSize } from './furnitureUse'
+import { STATUE_FINISHES, type StatueFinish } from './statues'
 
 /**
  * Furniture for secret bases (`data/secretBases.ts`), placed on the base's
@@ -15,7 +17,7 @@ import { turnedSize } from './furnitureUse'
  *   (out of the stored save, like the Festival's donations: a ₽ sink). `null`
  *   is never sold.
  * - `source: 'trophy'`: earned by play, counted from the save by the API on
- *   its own (`trophyFurniture`): a legend's doll once it's captured, and so on.
+ *   its own (`trophyFurniture`): a legend's doll once it's captured, a Pokémon's statues by its mastery, and so on.
  *   Never sold: a Pokémon is never for sale.
  * - `source: 'event'`: an event's reward (a gift), dated by `from`.
  * - `source: 'claw'`: a plush won at the arcade's Máquina de Pelúcias
@@ -47,6 +49,15 @@ const DOLL: FurnitureDef = { kind: 'top', set: 'trophies', size: [1, 1], rarity:
 const DOLLS = {} as Record<`doll:${LegendId}`, FurnitureDef>
 for (const id of LEGEND_IDS) DOLLS[`doll:${id}`] = DOLL
 
+/** A Pokémon's mastery statue (`game/mastery.ts`), earned only: `statue:<finish>:<id>` (carved from its first form's sprite, `render/statue.ts`). */
+export type StatuePiece = `statue:${StatueFinish}:${PlayableId}`
+export const statueOf = (id: PlayableId, finish: StatueFinish): StatuePiece => `statue:${finish}:${id}`
+const STATUES = Object.fromEntries(
+  STATUE_FINISHES.flatMap((finish) =>
+    (Object.keys(PLAYABLE) as PlayableId[]).map((id): [StatuePiece, FurnitureDef] => [statueOf(id, finish), { kind: 'floor', set: 'trophies', size: [1, 1], rarity: finish === 'gold' ? 'legendary' : 'epic', price: null, blocks: true, source: 'trophy' }]),
+  ),
+) as Record<StatuePiece, FurnitureDef>
+
 /** A plush won at the claw machine, one piece per family (drawn from the family's sprite, `render/plush.ts`). */
 const PLUSHES = Object.fromEntries(
   [...PLUSH_POOL, ...XMAS_PLUSH_IDS].map((family): [PlushPiece, FurnitureDef] => [plushPiece(family), { kind: 'floor', set: 'trophies', size: [1, 1], rarity: XMAS_PLUSH_IDS.some((x) => x === family) ? 'rare' : 'common', price: null, blocks: true, source: 'claw' }]),
@@ -60,7 +71,7 @@ const DUG = {
   digMinecart: { kind: 'floor', set: 'trophies', size: [2, 1], rarity: 'epic', price: null, blocks: true, source: 'dig' },
 } as const satisfies Record<DigPiece, FurnitureDef>
 
-export const FURNITURE: Readonly<Record<ShopFurnitureId | `doll:${LegendId}` | PlushPiece | DigPiece, FurnitureDef>> = { ...CATALOG, ...DOLLS, ...PLUSHES, ...DUG }
+export const FURNITURE: Readonly<Record<ShopFurnitureId | `doll:${LegendId}` | PlushPiece | DigPiece | StatuePiece, FurnitureDef>> = { ...CATALOG, ...DOLLS, ...PLUSHES, ...DUG, ...STATUES }
 
 export type FurnitureId = keyof typeof FURNITURE & string
 

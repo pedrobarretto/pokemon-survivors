@@ -34,6 +34,8 @@ export const ACTIONS = {
   back: { key: 'Backspace', pad: 1, code: 'Backspace', scope: 'menu' },
   /** The partner select's Aleatório (`ui/starterSelect.ts`): R, as Terastal in a run, and Y (△) on a pad, which menus left free. */
   random: { key: 'KeyR', pad: 3, code: 'KeyR', scope: 'menu' },
+  /** The partner select's Detalhes (stats, moves, Mega, mastery): I, and X (□) on a pad, the lunge's in a run. */
+  details: { key: 'KeyI', pad: 2, code: 'KeyI', scope: 'menu' },
   // The Arena's kit (Unite's Switch layout on a pad: R, ZR, ZL; the right stick's click switches targets, a flick too).
   move1: { key: 'KeyQ', pad: 5, code: 'KeyQ', scope: 'arena' },
   move2: { key: 'KeyE', pad: 7, code: 'KeyE', scope: 'arena' },

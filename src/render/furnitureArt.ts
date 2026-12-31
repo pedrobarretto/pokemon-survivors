@@ -21,7 +21,7 @@ const images = new Map<FurnitureId, HTMLImageElement>()
 const asked = new Set<FurnitureId>()
 
 /** Whether a piece has a PNG of its own (a doll or a plush doesn't). */
-export const hasFurnitureArt = (id: FurnitureId) => !id.startsWith('doll:') && !id.startsWith('plush:')
+export const hasFurnitureArt = (id: FurnitureId) => !id.startsWith('doll:') && !id.startsWith('plush:') && !id.startsWith('statue:')
 
 const load = (id: FurnitureId, tries: number) => {
   const img = new Image()

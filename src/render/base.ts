@@ -6,6 +6,8 @@ import { canvasCache, context2d, createCanvas } from '../engine/pixelart'
 import type { BaseView } from '../net/realmApi'
 import { plushDress, plushFamily, plushForm, type PlushFamily } from '../data/plushes'
 import { plushArt } from './plush'
+import { statuePiece } from '../realm/statues'
+import { statueArt } from './statue'
 import { boxOf, dollLegend, drawOrder, supportOf, type Box } from '../realm/placement'
 import { furnitureImage } from './furnitureArt'
 import { drawPokemon, fitSprites, sprites } from './sprites'
@@ -18,7 +20,8 @@ import { drawPokemon, fitSprites, sprites } from './sprites'
  * pieces on a table drawn just after it. Art comes from the art PR's
  * `furnitureImage` (`render/furnitureArt.ts`); a piece whose PNG isn't there
  * (yet) draws a code-made stand-in in its footprint, and a legend's doll is
- * its own SpriteCollab sprite, shrunk, on a gold pedestal.
+ * its own SpriteCollab sprite, shrunk, on a gold pedestal; a mastery statue is
+ * the Pokémon's, carved (`render/statue.ts`).
  *
  * The realm (`ui/realm.ts`) draws a base room with `drawBaseRoom` and walks
  * trainers around `baseSolids`; the editor (`ui/baseEditor.ts`) draws it with
@@ -256,6 +259,13 @@ const drawPlush = (ctx: CanvasRenderingContext2D, family: PlushFamily, x: number
   return art !== null
 }
 
+/** A mastery statue standing on the floor: `x` its center, `y` its pedestal's foot. Nothing until its sprite is in. */
+const drawStatue = (ctx: CanvasRenderingContext2D, { id, finish }: NonNullable<ReturnType<typeof statuePiece>>, x: number, y: number) => {
+  const art = statueArt(id, finish)
+  if (art) ctx.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height))
+  return art !== null
+}
+
 /** A piece's code-made stand-in in its footprint (`px`, `py`: its top-left, `pw`, `ph`: its size, all px). */
 const drawStandIn = (ctx: CanvasRenderingContext2D, id: FurnitureId, px: number, py: number, pw: number, ph: number) => {
   const def = FURNITURE[id]
@@ -319,9 +329,11 @@ const drawPiece = (ctx: CanvasRenderingContext2D, p: Placed, ox: number, oy: num
     ctx.scale(-1, 1)
   }
   const legend = dollLegend(p.id)
-  const img = legend ? null : furnitureImage(p.id)
+  const statue = statuePiece(p.id)
+  const img = legend || statue ? null : furnitureImage(p.id)
   const plush = plushFamily(p.id)
   if (legend) drawDoll(ctx, legend, px + pw / 2, py + ph - 4, time)
+  else if (statue) drawStatue(ctx, statue, px + pw / 2, py + ph - 2)
   else if (plush) drawPlush(ctx, plush, px + pw / 2, py + ph - 2)
   else if (img) drawArt(ctx, img, px, py, pw, ph, turn === 'quarter')
   else drawStandIn(ctx, p.id, px, py, pw, ph)
@@ -443,6 +455,13 @@ export const pieceIcon = (id: FurnitureId, time = 0): { canvas: HTMLCanvasElemen
     const ready = drawPlush(context2d(canvas), plush, 14, 32)
     return { canvas, ready }
   }
+  const statue = statuePiece(id)
+  if (statue) {
+    const h = Math.max(34, (statueArt(statue.id, statue.finish)?.height ?? 0) + 2)
+    const canvas = createCanvas(34, h)
+    const ready = drawStatue(context2d(canvas), statue, 17, h - 1)
+    return { canvas, ready }
+  }
   if (def.kind === 'wallpaper' || def.kind === 'flooring') {
     const canvas = createCanvas(36, 36)
     const ctx = context2d(canvas)
@@ -474,7 +493,9 @@ const PREVIEW_STANDS: Partial<Record<number, FurnitureId>> = { 1: 'woodCrate', 2
 /** Whether a piece's art is in (a doll's sprite, a PNG). */
 const artReady = (id: FurnitureId) => {
   const legend = dollLegend(id)
-  return legend ? dollSprites(legend).variant !== undefined : furnitureImage(id) !== null
+  if (legend) return dollSprites(legend).variant !== undefined
+  const statue = statuePiece(id)
+  return statue ? statueArt(statue.id, statue.finish) !== null : furnitureImage(id) !== null
 }
 
 /**
@@ -502,7 +523,7 @@ export const piecePreview = (id: FurnitureId, time = 0): { canvas: HTMLCanvasEle
   const left = style ? Math.floor((COLS - 3) / 2) * TILE : x * TILE - TILE / 2
   const floorBottom = (WALL_ROWS + h) * TILE
   const rises = (piece: FurnitureId | undefined) => (piece ? Math.max(furnitureImage(piece)?.height ?? 0, FURNITURE[piece].size[1] * TILE) : 0)
-  const art = def.kind === 'rug' ? h * TILE : dollLegend(id) ? 34 + SURFACE_RISE : Math.max(rises(stand), rises(id) + (stand ? SURFACE_RISE : 0))
+  const art = def.kind === 'rug' ? h * TILE : dollLegend(id) ? 34 + SURFACE_RISE : statuePiece(id) ? 48 : Math.max(rises(stand), rises(id) + (stand ? SURFACE_RISE : 0))
   const top = style || def.kind === 'wall' ? 0 : Math.max(0, Math.min(WALL_H - 10, floorBottom - art - 8))
   const bottom = style ? WALL_H + 2 * TILE : def.kind === 'wall' ? WALL_H + TILE / 2 : floorBottom + TILE / 2
   const canvas = createCanvas(cols * TILE, bottom - top)

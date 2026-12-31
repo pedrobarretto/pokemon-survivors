@@ -8,6 +8,7 @@ import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
+import { MASTERY_WORDS } from './mastery'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1187,6 +1188,7 @@ export const en: Messages = {
   comboAlbum: COMBO_ALBUM_WORDS.en,
   reactions: REACTION_WORDS.en,
   dexMilestones: DEX_MILESTONE_WORDS.en,
+  mastery: MASTERY_WORDS.en,
   support: SUPPORT_WORDS.en,
   welcome: WELCOME_WORDS.en,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1377,6 +1379,7 @@ export const en: Messages = {
       confirm: 'Confirm',
       back: 'Back',
       random: 'Partner: random',
+      details: 'Partner: details',
       move1: 'Arena: Move 1',
       move2: 'Arena: Move 2',
       unite: 'Arena: Unite Move',
@@ -3248,7 +3251,7 @@ export const en: Messages = {
     noTitle: 'none',
     titleTag: 'TITLE',
     equipped: 'SHOWN',
-    giftTitles: { ambassador: 'Brought 3 friends to the game', supporter: 'Supported the project with a donation', pumpkinKing: 'Filled the Halloween Night candy jar', exorcist: 'Beat every Ghost Hunt boss', vipCustomer: "Collected 30 stamps on Kecleon's loyalty card", tycoon: "Grew Kecleon's shop into a Department Store", patron: 'Gave ₽50,000 or more to a Plaza Festival', ogSupporter: 'Supported the game before Patreon', arenaPoke: 'Finished an Arena ranked season in Poké Ball', arenaGreat: 'Reached Great Ball in an Arena ranked season', arenaUltra: 'Reached Ultra Ball in an Arena ranked season', arenaMaster: 'Reached Master Ball in an Arena ranked season', creator: 'Makes videos and streams of Pokémon Survivors', friendLegend: 'Brought 10 friends to the game', stampCollector: 'Collected 30 Stamps in the Poké Realm', era1Legend: 'Finished near the top of an Era 1 board', era1Champion: 'Finished #1 on an Era 1 board', spaceTime: 'Caught Dialga and Palkia', bugChampion: 'Won a week of the Bug-Catching Contest', safariWarden: 'Filled the Pokédex of every Safari Zone habitat', ...ROCKET_WORDS.en.giftTitles, ...SC_WAVE_WORDS.en.giftTitles, kantoDex: 'Saw every Pokémon from Kanto in the Pokédex', johtoDex: 'Saw every Pokémon from Johto in the Pokédex', hoennDex: 'Saw every Pokémon from Hoenn in the Pokédex', sinnohDex: 'Saw every Pokémon from Sinnoh in the Pokédex', unovaDex: 'Saw every Pokémon from Unova in the Pokédex', kalosDex: 'Saw every Pokémon from Kalos in the Pokédex', alolaDex: 'Saw every Pokémon from Alola in the Pokédex', galarDex: 'Saw every Pokémon from Galar in the Pokédex', paldeaDex: 'Saw every Pokémon from Paldea in the Pokédex', dexMaster: DEX_MILESTONE_WORDS.en.titleHow },
+    giftTitles: { ambassador: 'Brought 3 friends to the game', supporter: 'Supported the project with a donation', pumpkinKing: 'Filled the Halloween Night candy jar', exorcist: 'Beat every Ghost Hunt boss', vipCustomer: "Collected 30 stamps on Kecleon's loyalty card", tycoon: "Grew Kecleon's shop into a Department Store", patron: 'Gave ₽50,000 or more to a Plaza Festival', ogSupporter: 'Supported the game before Patreon', arenaPoke: 'Finished an Arena ranked season in Poké Ball', arenaGreat: 'Reached Great Ball in an Arena ranked season', arenaUltra: 'Reached Ultra Ball in an Arena ranked season', arenaMaster: 'Reached Master Ball in an Arena ranked season', creator: 'Makes videos and streams of Pokémon Survivors', friendLegend: 'Brought 10 friends to the game', stampCollector: 'Collected 30 Stamps in the Poké Realm', era1Legend: 'Finished near the top of an Era 1 board', era1Champion: 'Finished #1 on an Era 1 board', spaceTime: 'Caught Dialga and Palkia', bugChampion: 'Won a week of the Bug-Catching Contest', safariWarden: 'Filled the Pokédex of every Safari Zone habitat', ...ROCKET_WORDS.en.giftTitles, ...SC_WAVE_WORDS.en.giftTitles, kantoDex: 'Saw every Pokémon from Kanto in the Pokédex', johtoDex: 'Saw every Pokémon from Johto in the Pokédex', hoennDex: 'Saw every Pokémon from Hoenn in the Pokédex', sinnohDex: 'Saw every Pokémon from Sinnoh in the Pokédex', unovaDex: 'Saw every Pokémon from Unova in the Pokédex', kalosDex: 'Saw every Pokémon from Kalos in the Pokédex', alolaDex: 'Saw every Pokémon from Alola in the Pokédex', galarDex: 'Saw every Pokémon from Galar in the Pokédex', paldeaDex: 'Saw every Pokémon from Paldea in the Pokédex', dexMaster: DEX_MILESTONE_WORDS.en.titleHow, truePartner: MASTERY_WORDS.en.titleHow },
     newMedals: 'New medals',
     names: {
       ...TERA_WORDS.en.achievementNames,
@@ -3362,6 +3365,7 @@ export const en: Messages = {
       galarDex: 'Galar Researcher',
       paldeaDex: 'Paldea Researcher',
       dexMaster: DEX_MILESTONE_WORDS.en.title,
+      truePartner: MASTERY_WORDS.en.title,
       ...ROCKET_WORDS.en.titles,
       ...SC_WAVE_WORDS.en.titles,
       bugChampion: 'Bug Champion',

@@ -1,0 +1,311 @@
+/* The Pokémon's mastery (ui/mastery.ts): the partner select's row, the details' tab, the results' chips and the lobby's notice. */
+
+/* The row: name, count, bar and the next prize; the whole of it opens the tab. */
+.mastery-row {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto minmax(48px, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  color: inherit;
+  text-align: left;
+  background: var(--dk-surface-2, #e8e8f0);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mastery-row:hover,
+.mastery-row:focus-visible {
+  border-color: #e0a828;
+}
+
+.mastery-name,
+.mastery-count {
+  font-family: var(--title);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.mastery-name {
+  color: var(--dk-ink-2, #505068);
+}
+
+.mastery-row .key-hint {
+  grid-row: 1;
+  grid-column: 4;
+}
+
+.mastery-next {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mastery-next img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.mastery-next span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The prize alone, where the row is one line. */
+.mastery-next .mastery-short {
+  display: none;
+}
+
+.mastery-bar {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  background: var(--dk-surface-0, #fff);
+  border: 2px solid var(--dk-ink-2, #505068);
+  border-radius: 4px;
+}
+
+.mastery-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#ffd860 50%, #e8a820 50%);
+}
+
+.mastery-row.done .mastery-bar i {
+  background: linear-gradient(#a0e070 50%, #58b858 50%);
+}
+
+/* The compact panel (phones, short landscape): one line, so the roster keeps its rows. */
+@media (orientation: portrait) and (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
+  .mastery-row {
+    grid-template-columns: auto auto minmax(32px, 1fr) minmax(0, auto);
+    min-height: 36px;
+    padding: 3px 8px;
+  }
+  .mastery-row .key-hint {
+    display: none;
+  }
+  .mastery-next {
+    grid-row: 1;
+    grid-column: 4;
+  }
+  .mastery-next .mastery-long {
+    display: none;
+  }
+  .mastery-next .mastery-short {
+    display: inline;
+  }
+}
+
+/* ---------- The details' tab ---------- */
+
+.mastery-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.mastery-head b {
+  font-family: var(--title);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.mastery-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mastery-step {
+  display: grid;
+  grid-template-columns: 40px 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 10px;
+  font-size: 19px;
+  line-height: 1.05;
+  background: var(--dk-surface-2, #e8e8f0);
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+
+.mastery-step.next {
+  background: var(--dk-wash-gold, #fff8d8);
+  border-color: #e8c050;
+}
+
+.mastery-step.got {
+  background: var(--dk-wash-green, #e0f4d8);
+  border-color: #58b858;
+}
+
+.mastery-at {
+  font-family: var(--title);
+  font-size: 24px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.mastery-prize-icon,
+.mastery-statue {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.mastery-prize-icon {
+  align-items: center;
+}
+
+.mastery-prize-icon img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.mastery-statue canvas {
+  image-rendering: pixelated;
+  zoom: 1.5;
+}
+
+.mastery-state {
+  color: var(--dk-ink-2, #505068);
+  text-align: right;
+}
+
+.mastery-note {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--dk-ink-2, #505068);
+}
+
+/* ---------- The results' chips and the lobby's notice ---------- */
+
+.news-chip.mastery-chip {
+  max-width: 100%;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.news-chip.mastery-chip.prize {
+  background: var(--dk-wash-green, #e0f4d8);
+  border-color: #58b858;
+}
+
+.mastery-news-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 18px;
+}
+
+.mastery-news-who img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+
+.mastery-news-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  font-size: 20px;
+  list-style: none;
+}
+
+.mastery-news-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mastery-news-list img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.mastery-news-list b,
+.mastery-note b,
+.mastery-chip b {
+  font-family: var(--title);
+  font-weight: 400;
+}
+
+/* A phone on its side: the notice wide and tight, its button always on screen. */
+@media (max-height: 500px) {
+  .dialog.mastery-news {
+    width: min(660px, 96vw);
+    max-width: none;
+    max-height: 96dvh;
+    padding: 10px 16px;
+    overflow-y: auto;
+  }
+  .mastery-news .account-line {
+    margin: 4px 0;
+    line-height: 1.15;
+  }
+  .mastery-news-who img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Four tabs on a narrow phone: each as wide as its word, a size down, so none is cut. */
+@media (max-width: 480px) {
+  .partner-sheet-tabs .shell-tab {
+    flex: 1 1 auto;
+    padding: 0 3px 2px;
+    font-size: 17px;
+  }
+}
+
+/* On its side the panel is half as wide: the count says what the bar would, so the prize takes its room. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mastery-row {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 5px;
+    padding: 3px 6px;
+    font-size: 15px;
+  }
+  .mastery-row .mastery-bar {
+    display: none;
+  }
+  .mastery-next {
+    grid-column: 3;
+  }
+}

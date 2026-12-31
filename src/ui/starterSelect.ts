@@ -1,5 +1,5 @@
 import { blitCentered, context2d } from '../engine/pixelart'
-import { glyphText, padLabel } from './inputLabels'
+import { glyphText, padLabel, printedKeys } from './inputLabels'
 import { drawRandom, randomPool } from './partnerRandom'
 import { settings } from './settings'
 import { playCry, playSfx } from '../engine/audio'
@@ -61,7 +61,8 @@ import { h, later, rich } from './dom'
 import { loadSave, today, ultraToday, updateSave } from './save'
 import { typeBadge, type Screen } from './screens'
 import { actionBar, backButton, gearButton, segmented, shellScreen, topBar, walletChip } from './shell'
-import { detailsSheet, evoLine, shinyPicker, statBars } from './partnerDetails'
+import { detailsSheet, evoLine, shinyPicker, statBars, type SheetTab } from './partnerDetails'
+import { masteryRow } from './mastery'
 import { purifyDialog, shadowRow } from './shadowPick'
 import { runVariant, SHADOW_SHEETS } from '../game/shadow'
 import { drawShadowAura } from '../render/shadowAura'
@@ -492,7 +493,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
   )
 
   /** The pad's button for it (Y by default, `random` in the bindings), in the key hint's place while a pad is in use. */
-  const padRandom = settings().controls.pad.random
+  const { random: padRandom, details: padDetails } = settings().controls.pad
   const randomPad = padRandom === null ? null : h('span', { class: 'pad-only partner-random-pad' }, ...glyphText(padLabel(padRandom)))
   const randomButton = h(
     'button',
@@ -658,7 +659,8 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
         { class: compact ? 'partner-more compact' : 'partner-more', type: 'button', onclick: () => openDetails() },
         compact ? m.partner.detailsShort : m.partner.details(megasOf(id).length > 0),
         ' ▸',
-        !compact && h('span', { class: 'key-hint' }, 'I'),
+        !compact && h('span', { class: 'key-hint' }, printedKeys('I')),
+        !compact && padDetails !== null && h('span', { class: 'pad-only partner-random-pad' }, ...glyphText(padLabel(padDetails))),
       )
     hero.replaceChildren(
       h(
@@ -689,6 +691,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
           !opts.coop && shadowRow(id, () => renderHero(), askPurify),
         ),
       ),
+      masteryRow(id, () => openDetails('mastery')),
       ...[skinsRow(id)].filter((row) => row !== null),
       h('div', { class: 'partner-stats' }, statBars(id, 4)),
       h('div', { class: 'partner-evo' }, evoLine(id, stage, onStage)),
@@ -944,7 +947,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     playSfx('move')
   }
 
-  function openDetails() {
+  function openDetails(at: SheetTab = 'status') {
     const id = current()
     if (sheet || !unlocked(id)) return
     playSfx('select')
@@ -952,6 +955,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
       id,
       stage,
       shiny: shinyOf(id),
+      tab: at,
       go: h('button', { class: 'partner-go', type: 'button', onclick: () => confirm() }, plain ? pickLabel : m.partner.startWith(PLAYABLE[id].name)),
       onStage: (i) => ((stage = i), renderHero()),
       onClose: closeDetails,
@@ -985,6 +989,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     else if (/^Digit[1-9]$/.test(key)) select(STARTER_IDS[(Number(key.slice(5)) - 1) * 3 + (STARTER_IDS.indexOf(cursor.starters) % 3)]!)
     else if (key === 'KeyR') pickRandom()
     else if (key === 'KeyI') openDetails()
+    else if (key === 'KeyM') openDetails('mastery')
     else if (key === 'KeyO') openIncubator()
     else if (key === 'KeyL' && mart) leave(mart)
     else if (key === 'Escape' || key === 'Backspace') back()

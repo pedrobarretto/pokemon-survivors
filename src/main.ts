@@ -91,6 +91,9 @@ import { seasonFindDevTools, seasonFindFeedback } from './ui/seasonFinds'
 import { travelDevTools } from './ui/travelDev'
 import { bankNuts, DEV_SHINY_CORE, nutFeedback, pathFeedback } from './ui/pathRun'
 import { pathDevTools } from './ui/pathDev'
+import { masteryNewsScreen } from './ui/mastery'
+import { joinNotes, masteryChips, masteryToastContent } from './ui/masteryNote'
+import type { MasteryNote } from './game/mastery'
 import { cosmogChip, cosmogRunNote, cosmogToastContent, pathSheet, type CosmogNote } from './ui/legendPaths'
 import { trialHud } from './ui/towerTrial'
 import { startTrial } from './game/towerTrial'
@@ -165,6 +168,7 @@ import { TERRAIN, type SolidKind } from './data/terrain'
 import type { LandmarkId } from './data/landmarks'
 import { dexCounts, dexNews, dexStatus, mergeDex, recordRun, type Pokedex } from './game/dex'
 import { dexCatch, dexSee } from './ui/pokedexDev'
+import { devMastery } from './ui/masteryDev'
 import type { DexRegion } from './data/nationalDex'
 import { runEarnings, wonRun, type ConvertedEggs, type Save } from './game/meta'
 import { equipStyle } from './game/style'
@@ -562,6 +566,8 @@ type Run = {
   unlocked: AchievementId[]
   /** What the run did for a Cosmog growing (`cosmogRunNote`), from its first record: a chip of the results. */
   cosmogNote?: CosmogNote | null
+  /** What it did for its Pokémon's mastery: chips of the results. */
+  masteryNote?: MasteryNote
   /** ₽ paid for missions and medals this run, and the reward eggs and bag items they gave. */
   reward: number
   rewardEggs: number
@@ -969,6 +975,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       survey: () => surveyScreen(ui, input, () => showTitle({ focus: 'survey' })),
       designSurvey: () => designSurveyScreen(ui, input, () => showTitle({ focus: 'survey' })),
       install: (offer, focus) => installNudgeScreen(ui, input, offer, () => showTitle({ focus })),
+      mastery: (news, focus) => masteryNewsScreen(ui, input, news, () => showTitle({ focus })),
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
       // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
@@ -1490,6 +1497,7 @@ const recordProgress = (r: Run) => {
   // Cosmog growing (the legend paths): the run counted or not, the runs left and its Sun and Moon, or what it grew into; the results show it as a chip.
   const cosmogNote = cosmogRunNote(record.cosmog, record.cosmogNews)
   r.cosmogNote ??= cosmogNote
+  r.masteryNote = joinNotes(r.masteryNote, record.mastery)
   return { ...record, cosmogNote }
 }
 
@@ -1638,7 +1646,8 @@ const endRun = () => {
   // The toast waits for the next screen, so it lands on top of it.
   const record = recordProgress(run)
   const cosmogNote = record.cosmogNote
-  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas), cosmogNote && toast(ui, cosmogToastContent(cosmogNote), 5000, 'cosmog')))
+  const mastery = masteryToastContent(record.mastery)
+  later(() => (mastery && toast(ui, mastery, 5000, 'mastery'), progressToast(ui, record), natalMissionToast(ui, record.xmas), cosmogNote && toast(ui, cosmogToastContent(cosmogNote), 5000, 'cosmog')))
   void syncSave()
   run.overlay?.dispose()
   run.closeText?.()
@@ -2735,6 +2744,7 @@ const syncOverlay = (r: Run) => {
           badge: titleBadge(loadSave().title),
           report: missionReport(r.missionsBefore, r.reward, r.rewardEggs, r.rewardItems),
           medals: [...medalChips(r.unlocked), ...natalMissionChips(g)],
+          mastery: masteryChips(r.masteryNote),
           cosmog: r.cosmogNote ? cosmogChip(r.cosmogNote) : null,
           eggs: { converted: r.convertedEggs, ready: loadSave().eggs.filter(isReady).length },
           news: dexNews(r.dexBase, g.dexLog),
@@ -6705,6 +6715,12 @@ if (import.meta.env.DEV) {
       /** Catches species until the Pokédex holds `n` (`ps.dexCatch('25%')`: exactly that milestone), its milestones' gifts waiting in the lobby's box. */
       dexCatch: (n?: Parameters<typeof dexCatch>[0]) => {
         const out = dexCatch(n)
+        if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Sets a Pokémon's mastery runs, prizes paid (`ps.mastery('charmander', 39)`); `('late')` stages the lobby's notice of older runs, `('reset')` forgets the counts. */
+      mastery: (id?: Parameters<typeof devMastery>[0], runs?: number) => {
+        const out = devMastery(id, runs)
         if (screen?.el.classList.contains('title-home')) showTitle()
         return out
       },

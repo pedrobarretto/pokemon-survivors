@@ -236,7 +236,7 @@ export const realmReportLine = (r: { target: string; reporter: string | null; re
  * captures, and the version `parseSaveData` needs), without the rest of a
  * save that may weigh hundreds of KB.
  */
-const slimSave = (q: Q) => q`jsonb_build_object('version', s.data->'version', 'partner', s.data->'partner', 'shinyStarters', s.data->'shinyStarters', 'hatched', s.data->'hatched', 'legends', s.data->'legends')`
+const slimSave = (q: Q) => q`jsonb_build_object('version', s.data->'version', 'partner', s.data->'partner', 'shinyStarters', s.data->'shinyStarters', 'hatched', s.data->'hatched', 'legends', s.data->'legends', 'mastery', s.data->'mastery')`
 
 /** The partner a save walks as, and whether shiny. */
 const partnerOf = (save: Save) => ({ partner: save.partner, shiny: playsShiny(save, save.partner) })

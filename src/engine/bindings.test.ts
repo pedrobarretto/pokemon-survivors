@@ -18,7 +18,8 @@ describe('rebind', () => {
   })
 
   it('lets a pad button serve a run action and a menu action, but not two run actions', () => {
-    expect(rebind(pad, 'pad', 'back', 2).moved).toEqual([])
+    expect(pad.details).toBe(pad.lunge)
+    expect(rebind({ ...pad, details: null }, 'pad', 'back', 2).moved).toEqual([])
     expect(rebind(pad, 'pad', 'mega', 0)).toMatchObject({ table: { mega: 0, special: 3, confirm: 0 }, moved: [{ action: 'special', to: 3 }] })
   })
 

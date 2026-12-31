@@ -63,6 +63,8 @@ import { hallFace, hallPortrait, type HallOpen } from './supporters'
 import { designSurveyOffered, noteDesignSeen, surveyLabel, takeSurveyOffer, waitingSurvey, type SurveyId } from './survey'
 import { takeInstallNudge } from './install'
 import { takeSupportAsk } from './supportAsk'
+import { takeMasteryNews } from '../masteryNews'
+import type { MasteryPaid } from '../game/mastery'
 import { promoAutoOpen, promoButton, promoShows } from './xmasPromo'
 import type { PromoOrigin } from './xmasPromoRules'
 import { campaignCard, campaignShownHere, takeCampaign } from './promoCampaign'
@@ -202,6 +204,8 @@ export type TitleActions = {
   install: (offer: Exclude<InstallOffer, null>, focus: LobbyFocus) => Screen
   /** Opens the ask for support over the title, like `settings`: the lobby opens it by itself at a milestone, once per device per milestone (`takeSupportAsk`). */
   supportAsk: (milestone: SupportMilestone, focus: LobbyFocus) => Screen
+  /** The mastery prizes a sync paid for older runs (`ui/mastery.ts`). */
+  mastery: (news: readonly MasteryPaid[], focus: LobbyFocus) => Screen
   /** Opens a gem promotion's campaign (`ui/promoCampaign.ts`) over the title, like `settings`: the lobby opens it by itself once per promotion (`takeCampaign`), and its Hoje card again (`card`). */
   campaign: (promo: GemPromo, how: 'auto' | 'card', focus: LobbyFocus) => Screen
   /** Opens the Christmas advertisement's sheet (`ui/xmasPromo.ts`) over the title, like `settings`: the lobby opens it by itself now and then (`modal`), and its button any time (`banner`). */
@@ -1767,11 +1771,19 @@ export const titleScreen = (
     met = null
   }
 
+  /** Tells the mastery prizes a sync paid (`takeMasteryNews`), if any wait: true when it did. */
+  const tellMastery = () => {
+    const news = takeMasteryNews()
+    if (news) openOver((focus) => actions.mastery(news, focus))
+    return news !== null
+  }
+
   /**
    * What the lobby asks by itself as it comes up, one thing at most: true when it opened something.
-   * First a gem promotion's campaign, once per player while it runs (it only lasts days).
+   * First the mastery prizes a sync brought (nothing to answer, and only once), then a gem promotion's campaign, once per player while it runs (it only lasts days).
    */
   const askSomething = () => {
+    if (tellMastery()) return true
     const promo = takeCampaign()
     if (promo) return openOver((focus) => actions.campaign(promo, 'auto', focus)), true
     // Closing it rebuilt the lobby: nothing else asks on this page load (one ask per visit is plenty).
@@ -1821,6 +1833,7 @@ export const titleScreen = (
     offKeys?.()
     closeChip?.()
     buildLobby()
+    if (atRest()) tellMastery()
   }
   const offSynced = onSaveSynced(refresh)
   // Each layout builds its own lobby (rows, columns, the rail): a rotation or a resized window that switches it rebuilds.
