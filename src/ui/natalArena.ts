@@ -1,12 +1,12 @@
-import { snowDepth } from '../game/christmas'
+import { decorSnow } from '../data/natalDecor'
 import { brasiliaDay } from '../game/day'
 import { arenaSnow } from '../render/valeSnow'
 import { today } from './save'
 
 /**
- * Natal 2026 in the Arena: on the winter days (the opening through the
- * grace) a match's map lies under snow, as deep as everywhere else that day
- * (`snowDepth`). Looks only (`render/valeSnow.ts`), each screen's own: the
+ * Natal 2026 in the Arena: while the decoration is up (`data/natalDecor.ts`)
+ * a match's map lies under snow, as deep as everywhere else that day
+ * (`decorSnow`). Looks only (`render/valeSnow.ts`), each screen's own: the
  * shell asks its Brasília day on the missions' clock as a match starts and
  * the match keeps that snow to its end (no tile is baked again at midnight);
  * the simulation never hears of it.
@@ -17,7 +17,7 @@ let held: number | null = null
 
 /** Sets the snow a match starting now is drawn under: today's, or the one held. */
 export const dressArena = () => {
-  arenaSnow.depth = held ?? snowDepth(brasiliaDay(today()))
+  arenaSnow.depth = held ?? decorSnow(brasiliaDay(today()))
 }
 
 /**
@@ -31,5 +31,5 @@ export const arenaSnowDev = (depth?: number | null) => {
     dressArena()
   }
   const day = brasiliaDay(today())
-  return { depth: arenaSnow.depth, held, day, today: snowDepth(day) }
+  return { depth: arenaSnow.depth, held, day, today: decorSnow(day) }
 }

@@ -1,11 +1,13 @@
 import { clamp, dir8, retain, type Dir8, type Vec } from '../engine/math'
-import { blitEllipse } from '../engine/pixelart'
+import { blitCentered, blitEllipse } from '../engine/pixelart'
 import { chance, createRng, pick, range, type Rng } from '../engine/rng'
 import { ENEMIES } from '../data/enemies'
 import { STARTER_IDS, starterDex } from '../data/starters'
 import { CARPENTER, TAILOR } from '../data/visitors'
 import { createCompanion, drawCompanion, stepCompanion, type CompanionView } from './companion'
+import { EMOTES } from './art'
 import { drawSparkles, shadow } from './draw'
+import { createMove, partyMove, type Party } from './newYearShow'
 import { drawPokemon, hasShiny, loadedSprites, loadSpecies, type Dex } from './sprites'
 import { drawGround } from './world'
 import { drawMeadowJacks, drawMeadowNight } from './halloweenArt'
@@ -33,6 +35,7 @@ import {
   type Plaza,
 } from './plaza'
 import { createDojo, dojoFrame, dojoPieces, drawDojoGround, greetSensei, pushOutDojo, SENSEI, senseiSpot, stepDojo, type Dojo } from './dojo'
+import { createLab, drawLabGround, greetLabKeeper, LAB_KEEPER, labFrame, labPieces, labSpot, pushOutLab, stepLab, type Lab } from './lab'
 import { createSleighStop, drawSleighGround, greetSleighKeeper, pushOutSleigh, SLEIGH_KEEPER, sleighFrame, sleighPieces, sleighSpot, stepSleighStop, type SleighStop } from './sleighStop'
 import {
   createStadium,
@@ -52,9 +55,9 @@ import {
  * under a camera that stands still, with wild Pokémon strolling around (and,
  * rarely, a shiny). East of home stands the Kecleon plaza (`render/plaza.ts`),
  * the town square around the shop, with Leavanny's Boutique on its north-west,
- * west of it the Dojo (`render/dojo.ts`), Machoke's training hall, and south of
+ * west of it the Dojo (`render/dojo.ts`), Machoke's training hall, south of
  * it the Estádio (`render/stadium.ts`), the Arena's, Ninjask judging at its
- * gate. The lobby stands on it at home, the lobby's own cast (`ui/title.ts`) in
+ * gate, and north-west the Laboratório (`render/lab.ts`), Smeargle's. The lobby stands on it at home, the lobby's own cast (`ui/title.ts`) in
  * the partner's place and the wanderers kept to the grass its cards leave free
  * (`Cover`); a trip (`visitPlaza`) pans this camera to a place or back home, the
  * partner hopping along. Pure presentation: it only reads sprites that are
@@ -98,8 +101,8 @@ export type Partner = {
   hopAt: number
 }
 
-/** Where the camera rests: the partner's home, the Kecleon plaza (the shop, or Leavanny's Boutique on its north-west), the Dojo, the Estádio or, in Natal's winter, the Parada do trenó. */
-export type Place = 'home' | 'plaza' | 'boutique' | 'carpentry' | 'dojo' | 'stadium' | 'sleigh'
+/** Where the camera rests: the partner's home, the Kecleon plaza (the shop, or Leavanny's Boutique on its north-west), the Dojo, the Estádio, the Laboratório or, in Natal's winter, the Parada do trenó. */
+export type Place = 'home' | 'plaza' | 'boutique' | 'carpentry' | 'dojo' | 'stadium' | 'lab' | 'sleigh'
 
 /** A camera trip to a place, eased over `time` seconds, the partner hopping from `from` to its spot there. */
 type Trip = { to: Place; t: number; time: number; cam: Vec; from: Vec }
@@ -121,8 +124,12 @@ export type TitleScene = {
   dojo: Dojo
   /** The Estádio, south of home. */
   stadium: Stadium
-  /** The Parada do trenó, north of home: it stands only in Natal's winter (`winter`). */
+  /** The Laboratório, north-west of home. */
+  lab: Lab
+  /** The Parada do trenó, north of home: it stands only while `sleighOut`. */
   sleigh: SleighStop
+  /** Whether the Parada do trenó stands (set by the shell): Natal's winter, and the grace after it, when it stands with no snow round it. */
+  sleighOut: boolean
   wanderers: Wanderer[]
   /** The grass the lobby leaves free; null until it stands at home. */
   room: Room | null
@@ -143,14 +150,16 @@ export type TitleScene = {
   haunted: boolean
   /** Natal's countdown (set by the shell): the first snow falls over the meadow, behind the title and the lobby (`drawSnow`). */
   snow: boolean
-  /** Natal's winter (set by the shell, from the opening day through the grace): the snow on the ground and what stands in it (`render/natalMeadow.ts`); null outside it. */
+  /** New Year's party (set by the shell on January 1): the wild hop, spin and cheer at the fireworks (`partyMove`); null any other day. */
+  party: Party | null
+  /** Natal's winter (set by the shell while the decoration is up): the snow on the ground and what stands in it (`render/natalMeadow.ts`); null outside it. */
   winter: Winter | null
 }
 
 /** Every species that may roam: wild Pokémon and the starter lines (evolutions show up once a run has loaded them). */
 const POOL: readonly Dex[] = [
-  // Kecleon keeps the shop and Ninjask judges the Estádio: a wild one would pass for a third shopkeeper or a second judge.
-  ...Object.values(ENEMIES).flatMap((e) => ('boss' in e || e.dex === KECLEON_DEX || e.dex === JUDGE.dex ? [] : [e.dex])),
+  // Kecleon keeps the shop, Ninjask judges the Estádio and Smeargle keeps the Laboratório: a wild one would pass for a third shopkeeper, a second judge or a second keeper.
+  ...Object.values(ENEMIES).flatMap((e) => ('boss' in e || e.dex === KECLEON_DEX || e.dex === JUDGE.dex || e.dex === LAB_KEEPER.dex ? [] : [e.dex])),
   ...STARTER_IDS.flatMap(starterDex),
 ]
 
@@ -183,6 +192,8 @@ const SPOT_CELL = 12
 const SPOT_BODY = { halfW: 12, tall: 30 }
 /** Free grass one wanderer wants at home (square world px): a phone's few strips hold few, or none. */
 const ROOM_EACH = 2400
+/** New Year's show: how much bigger the crowd gets and how close it stands, and the share that stops to watch instead of strolling on. */
+const PARTY = { crowd: 1.5, roomEach: 1300, watch: 0.7 } as const
 
 /** Whether a body standing at (x, y) of the view touches something that covers the grass. */
 const covered = (covers: readonly Cover[], x: number, y: number, halfW: number, tall: number) => {
@@ -225,6 +236,7 @@ export const createTitleScene = (seed: number): TitleScene => {
     plaza: createPlaza(home),
     dojo: createDojo(home),
     stadium: createStadium(home),
+    lab: createLab(home),
     sleigh: createSleighStop(home),
     wanderers: [],
     room: null,
@@ -239,6 +251,8 @@ export const createTitleScene = (seed: number): TitleScene => {
     haunted: false,
     snow: false,
     winter: null,
+    party: null,
+    sleighOut: false,
   }
 }
 
@@ -271,18 +285,20 @@ const restCam = (s: TitleScene, place: Place, w: number, h: number): Vec =>
   : place === 'carpentry' ? lotFrame(s.plaza, 'carpentry', w, h)
   : place === 'dojo' ? dojoFrame(s.dojo, w, h)
   : place === 'stadium' ? stadiumFrame(s.stadium, w, h)
+  : place === 'lab' ? labFrame(s.lab, w, h)
   : place === 'sleigh' ? sleighFrame(s.sleigh, w, h)
   : { x: Math.round(s.home.x - w / 2), y: Math.round(s.home.y - h / 2) }
 
 const easeInOut = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2)
 
-/** Where the partner ends a trip to `place`: the shop's counter, before Leavanny, before Machoke, before Ninjask, or home. */
+/** Where the partner ends a trip to `place`: the shop's counter, before Leavanny, before Machoke, before Ninjask, before Smeargle, or home. */
 const tripGoal = (s: TitleScene, place: Place) =>
   place === 'plaza' ? shopSpot(s.plaza)
   : place === 'boutique' ? lotSpot(s.plaza, 'boutique')
   : place === 'carpentry' ? lotSpot(s.plaza, 'carpentry')
   : place === 'dojo' ? senseiSpot(s.dojo)
   : place === 'stadium' ? judgeSpot(s.stadium)
+  : place === 'lab' ? labSpot(s.lab)
   : place === 'sleigh' ? sleighSpot(s.sleigh)
   : s.home
 
@@ -326,6 +342,10 @@ const arrive = (s: TitleScene, to: Place) => {
   if (to === 'stadium') {
     greetJudge(s.stadium, s.time)
     cry(s, JUDGE.dex)
+  }
+  if (to === 'lab') {
+    greetLabKeeper(s.lab, s.time)
+    cry(s, LAB_KEEPER.dex)
   }
   if (to === 'sleigh') {
     greetSleighKeeper(s.sleigh, s.time)
@@ -420,8 +440,14 @@ const pickSpecies = (s: TitleScene) => {
   return { dex: pick(s.rng, ghosts.length > 0 && chance(s.rng, HAUNTED_SHARE) ? ghosts : ready), shiny: false }
 }
 
-/** At home: a next leg that ends on free grass inside the view, or a short rest when a few tries find none. */
+/** At home: a next leg that ends on free grass inside the view, or a short rest when a few tries find none (or while it watches the fireworks). */
 const nextLegClear = (s: TitleScene, wd: Wanderer, room: Room) => {
+  if (s.party?.lively && chance(s.rng, PARTY.watch)) {
+    wd.vx = wd.vy = 0
+    wd.dir = 0
+    wd.timer = range(s.rng, 3, 7)
+    return
+  }
   const { halfW, tall } = bodyOf(wd)
   for (let i = 0; i < 6; i++) {
     nextLeg(s.rng, wd)
@@ -536,7 +562,8 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
   stepPlaza(s.plaza, p && p.state !== 'home' ? p : null)
   stepDojo(s.dojo, p && p.state !== 'home' ? p : null)
   stepStadium(s.stadium, p && p.state !== 'home' ? p : null)
-  if (s.winter) stepSleighStop(s.sleigh, p && p.state !== 'home' ? p : null)
+  stepLab(s.lab, p && p.state !== 'home' ? p : null)
+  if (s.sleighOut) stepSleighStop(s.sleigh, p && p.state !== 'home' ? p : null)
   // The companion waits with the partner at home and follows it on a trip.
   const c = s.companion
   if (c && p && p.state === 'home') Object.assign(c, createCompanion(c.dex, c.shiny, p, c.sparkles))
@@ -570,7 +597,8 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
     pushOut(s.plaza, wd)
     pushOutDojo(s.dojo, wd)
     pushOutStadium(s.stadium, wd)
-    if (s.winter) pushOutSleigh(s.sleigh, wd)
+    pushOutLab(s.lab, wd)
+    if (s.sleighOut) pushOutSleigh(s.sleigh, wd)
     if (room) stepClear(s, wd, room, fromX, fromY)
   }
   if (s.winter) stepWinter(s.winter, s.wanderers, s.time)
@@ -578,10 +606,12 @@ export const stepTitleScene = (s: TitleScene, dt: number, w: number, h: number, 
   retain(s.wanderers, (wd) => (wd.goneAt === null || s.time - wd.goneAt < FADE_OUT) && (near(wd.x, wd.y, cam, w, h) || (ahead !== null && near(wd.x, wd.y, ahead, w, h))))
   retain(s.puffs, (puff) => s.time - puff.at < PUFF_TIME)
   // At home, as many as the free grass holds: a layout with little of it brings fewer, or none.
-  const crowd = room ? Math.min(population(w, h), Math.floor((room.spots.length * SPOT_CELL * SPOT_CELL) / ROOM_EACH)) : population(w, h)
+  const lively = s.party?.lively === true
+  const people = Math.round(population(w, h) * (lively ? PARTY.crowd : 1))
+  const crowd = room ? Math.min(people, Math.floor((room.spots.length * SPOT_CELL * SPOT_CELL) / (lively ? PARTY.roomEach : ROOM_EACH))) : people
   if (s.wanderers.length < crowd && s.time >= s.nextSpawn) {
     spawn(s, w, h, room)
-    s.nextSpawn = s.time + (filling(s) ? 0.08 : range(rng, 0.4, 1.4))
+    s.nextSpawn = s.time + (filling(s) ? 0.08 : lively ? 0.25 : range(rng, 0.4, 1.4))
   }
 }
 
@@ -596,6 +626,21 @@ const drawPuffs = (ctx: CanvasRenderingContext2D, s: TitleScene, camX: number, c
     for (const side of [-1, 1]) blitEllipse(ctx, 3, 2, '#f0f0e0', Math.round(puff.x - camX + side * (4 + k * 10)), Math.round(puff.y - camY - k * 3))
   }
   ctx.globalAlpha = 1
+}
+
+/** The partner's place in the party, and the one moment of it asked for each, reused. */
+const PARTNER_ID = 9100
+const cheer = createMove()
+
+/** The emotes of New Year's party over the heads of the wild that stand: drawn after the night and the fireworks, so they read whole. */
+export const drawPartyEmotes = (ctx: CanvasRenderingContext2D, s: TitleScene) => {
+  if (!s.party) return
+  for (const wd of s.wanderers) {
+    if (wd.vx !== 0 || wd.vy !== 0 || wd.goneAt !== null || s.time - wd.bornAt < FADE_IN) continue
+    const sprite = loadedSprites(wd.dex, wd.shiny)
+    const move = partyMove(wd.id, s.party, cheer)
+    if (sprite && move.emote) blitCentered(ctx, EMOTES()[move.emote], Math.round(wd.x) - Math.round(s.cam.x), Math.round(wd.y) - Math.round(s.cam.y) - move.lift - sprite.bodyH - 7)
+  }
 }
 
 /** What the draw sorts by feet besides the wanderers, reused every frame. */
@@ -614,6 +659,7 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   drawPlazaGround(ctx, s.plaza, camX, camY, w, h)
   drawDojoGround(ctx, s.dojo, camX, camY, w, h)
   drawStadiumGround(ctx, s.stadium, camX, camY, w, h)
+  drawLabGround(ctx, s.lab, camX, camY, w, h)
   if (s.haunted) drawMeadowJacks(ctx, camX, camY, w, h, s.time)
   drawPuffs(ctx, s, camX, camY)
   const p = bare ? null : s.partner
@@ -624,7 +670,8 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
     const x = Math.round(p.x) - camX
     const y = Math.round(p.y) - camY
     shadow(ctx, x, y, sprite.bodyW)
-    drawPokemon(ctx, sprite, p.moving ? 'Walk' : 'Idle', p.dir, s.time, x, y - hopHeight(s.time - p.hopAt))
+    const move = s.party && !p.moving ? partyMove(PARTNER_ID, s.party, cheer) : null
+    drawPokemon(ctx, sprite, p.moving ? 'Walk' : 'Idle', move?.dir ?? p.dir, s.time, x, y - (move?.lift ?? hopHeight(s.time - p.hopAt)))
   }
   const cg = p && s.cosmog
   // Cosmog floats: a bob over a small shadow that stays on the ground.
@@ -654,10 +701,11 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
   for (const piece of plazaPieces(s.plaza)) pending.push(piece)
   for (const piece of dojoPieces(s.dojo)) pending.push(piece)
   for (const piece of stadiumPieces(s.stadium)) pending.push(piece)
+  for (const piece of labPieces(s.lab)) pending.push(piece)
   if (s.winter) {
     for (const piece of winterPieces(s.winter, camX, camY, w, h)) pending.push(piece)
-    for (const piece of sleighPieces(s.sleigh)) pending.push(piece)
   }
+  if (s.sleighOut) for (const piece of sleighPieces(s.sleigh, s.winter !== null)) pending.push(piece)
   pending.sort(byFeet)
   let next = 0
   const flush = (y: number) => {
@@ -674,7 +722,10 @@ export const drawTitleScene = (ctx: CanvasRenderingContext2D, s: TitleScene, w: 
     ctx.globalAlpha = alpha
     shadow(ctx, x, y, sprite.bodyW)
     ctx.globalAlpha = 1
-    drawPokemon(ctx, sprite, wd.vx === 0 && wd.vy === 0 ? 'Idle' : 'Walk', wd.dir, s.time + wd.phase, x, y, { alpha })
+    const rests = wd.vx === 0 && wd.vy === 0
+    // At New Year's party the ones standing hop and spin.
+    const move = s.party && rests ? partyMove(wd.id, s.party, cheer) : null
+    drawPokemon(ctx, sprite, rests ? 'Idle' : 'Walk', move?.dir ?? wd.dir, s.time + wd.phase, x, y - (move?.lift ?? 0), { alpha })
     if (wd.shiny && wd.goneAt === null) drawSparkles(ctx, x, y - sprite.bodyH / 2, Math.max(sprite.bodyW, sprite.bodyH), s.time - wd.bornAt, wd.id)
   }
   flush(Infinity)

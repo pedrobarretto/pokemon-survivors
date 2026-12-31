@@ -7,6 +7,7 @@ import { giftedLooks } from '../../src/game/gems'
 import { isFestivalGift } from '../../src/game/festival'
 import { isGoalGift } from '../../src/game/christmasGoal'
 import { isCaptured } from '../../src/game/capture'
+import { MASTERY, raiseMastery } from '../../src/game/mastery'
 import { parseSaveData } from '../../src/game/meta'
 import { LEGEND_IDS, type LegendId } from '../../src/data/legends'
 import { applyPush, type Push, type Stored } from '../../src/game/sync'
@@ -96,6 +97,13 @@ type SaveRow = { data: unknown; revision: number; build: string | number | null 
 /** Stored rows go through `parseSaveData` too, so an older schema comes back current. */
 const toStored = (row: SaveRow | undefined): Stored | null => (row ? { save: parseSaveData(row.data), revision: row.revision, build: row.build === null ? null : Number(row.build) } : null)
 
+/** An account's runs by Pokémon, summed over the rows of both histories (solo by difficulty, co-op). */
+const runsByStarter = (rows: readonly { starter: string; runs: number }[]) => {
+  const sums = new Map<string, number>()
+  for (const r of rows) sums.set(r.starter, (sums.get(r.starter) ?? 0) + r.runs)
+  return Object.fromEntries(sums)
+}
+
 /** Saves of players, by Clerk user id. `now` is the clock a push's day reads (Natal's last community prize waits for its day). */
 export const saveStore = (sql: Sql, now: () => Date = () => new Date()) => ({
   read: async (userId: string) => toStored((await sql<SaveRow[]>`select data, revision, build from saves where user_id = ${userId}`)[0]),
@@ -124,6 +132,10 @@ export const saveStore = (sql: Sql, now: () => Date = () => new Date()) => ({
    * player's row makes pushes from two devices take turns. The player's ranked
    * wins (not failed by their check) add their clears, so wins from before
    * clears were tracked, or from a device that lost its save, still count.
+   * Its finished runs of `MASTERY.minTime` or more, solo and co-op, raise the mastery's
+   * counts the same way (`raiseMastery`): never lowered, never added to what the
+   * device counted. The milestones they bring are paid by the device that takes
+   * the answer (`settleMastery`), never here.
    * Gift-only rewards stay only if the player's gifts brought them (`keepGiven`):
    * an edited save can't give itself the Supporter title or a ribbon. The
    * game's own gifts it applied and earned (`gameGiftsApplied`: the candy jar's, the
@@ -139,9 +151,15 @@ export const saveStore = (sql: Sql, now: () => Date = () => new Date()) => ({
         insert into users (id) values (${userId}) on conflict (id) do update set seen_at = now() returning save_reset_revision as reset`
       const stored = toStored((await tx<SaveRow[]>`select data, revision, build from saves where user_id = ${userId} for update`)[0])
       const applied = applyPush(stored, push, user?.reset ?? null)
-      const won = await tx<{ starter: string; difficulty: string }[]>`
-        select distinct starter, difficulty from runs
-        where user_id = ${userId} and outcome = 'victory' and verified is not false`
+      const solo = await tx<{ starter: string; difficulty: string; won: boolean; runs: number }[]>`
+        select starter, difficulty, bool_or(outcome = 'victory') as won, (count(*) filter (where survived >= ${MASTERY.minTime}))::int as runs from runs
+        where user_id = ${userId} and starter is not null and difficulty is not null and outcome is not null and verified is not false
+        group by starter, difficulty`
+      const team = await tx<{ starter: string; runs: number }[]>`
+        select m.starter, count(*)::int as runs from coop_run_members m join coop_runs r on r.id = m.run_id
+        where m.user_id = ${userId} and not m."left" and r.survived >= ${MASTERY.minTime}
+        group by m.starter`
+      const raised = { ...applied.save, clears: mergeClears(applied.save.clears, wonClears(solo.filter((r) => r.won))), mastery: raiseMastery(applied.save.mastery, runsByStarter([...solo, ...team])) }
       const gifts = await tx<{ id: string; payload: unknown }[]>`select id, payload from gifts where user_id = ${userId}`
       const given = gifts.flatMap((g) => {
         const content = parseGiftContent(g.payload)
@@ -151,8 +169,8 @@ export const saveStore = (sql: Sql, now: () => Date = () => new Date()) => ({
       const festival = applied.save.gifts.some(isFestivalGift) ? await festivalTotals(tx, userId) : undefined
       // Natal 2026's Meta da comunidade: its gifts stay only as far as the sum this API keeps reached them, the last one by this clock.
       const christmasGoal = applied.save.gifts.some(isGoalGift) ? await presentGoalKept(tx, now()) : null
-      const vouched = [...given, ...gameGiftsApplied(applied.save, festival, christmasGoal)]
-      const next = { ...applied, save: keepGiven({ ...applied.save, clears: mergeClears(applied.save.clears, wonClears(won)) }, vouched) }
+      const vouched = [...given, ...gameGiftsApplied(raised, festival, christmasGoal)]
+      const next = { ...applied, save: keepGiven(raised, vouched) }
       // The looks its opened gifts bring join the account's wardrobe (the gem shop's, not the save's).
       const looks = giftedLooks(next.save.gifts, vouched)
       if (looks.length > 0) await tx`

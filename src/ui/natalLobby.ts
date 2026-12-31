@@ -1,6 +1,7 @@
 import { accountHandle } from '../account'
 import type { Input } from '../engine/input'
-import { christmasDaysLeft, isChristmasNight, isWinterDay, secondWeekOpen, snowDepth } from '../game/christmas'
+import { decorSnow, isDecorDay, isLeftoverDay } from '../data/natalDecor'
+import { christmasDaysLeft, isChristmasNight, secondWeekOpen } from '../game/christmas'
 import { brasiliaDay } from '../game/day'
 import { decorWords } from '../i18n/natal/decor'
 import { teaserWords } from '../i18n/natal/teaser'
@@ -8,7 +9,7 @@ import { BOW_SIZE, BULB_FRAME, LIGHTS_TILE, SNOW_CAP, bowUrl, bulbFrameUrl, ligh
 import { winterLook } from '../render/natalDress'
 import { createWinter, tuneWinter, type TreeStage } from '../render/natalMeadow'
 import { OVAL } from '../render/plaza'
-import { SLEIGH_KEEPER } from '../render/sleighStop'
+import { loadSleighStop, SLEIGH_KEEPER } from '../render/sleighStop'
 import { portraitUrl } from '../render/sprites'
 import { onPresentGoal, presentGoalStage } from '../presentGoal'
 import type { TitleScene } from '../render/titleScene'
@@ -204,22 +205,22 @@ const style = () => {
 }
 
 /**
- * Dresses the title's screen for today (`el` is the `.title-home`): from the
- * opening day through the grace, snow on the lobby's cards, the string of
+ * Dresses the title's screen for today (`el` is the `.title-home`): while the
+ * decoration is up (`data/natalDecor.ts`), snow on the lobby's cards, the string of
  * lights across the top and the bulbs round "press start" (`natalLobby.css`,
  * under `.natal-lobby`). The string is its own layer under the lobby's
  * blocks, so it never covers a button nor takes a tap. Nothing outside the
  * winter.
  */
 export const natalDress = (el: HTMLElement) => {
-  if (!isWinterDay(brasiliaDay(today()))) return
+  if (!isDecorDay(brasiliaDay(today()))) return
   style()
   el.classList.add('natal-lobby')
   el.prepend(h('div', { class: 'natal-lights', 'aria-hidden': 'true' }))
 }
 
-/** Which logo the title wears today: Natal's (a hat, snow and a garland) from the opening day through the grace. */
-export const natalLogo = () => isWinterDay(brasiliaDay(today()))
+/** Which logo the title wears today: Natal's (a hat, snow and a garland) while the decoration is up. */
+export const natalLogo = () => isDecorDay(brasiliaDay(today()))
 
 /* ---------------- The meadow ---------------- */
 
@@ -254,20 +255,22 @@ export const natalIntroRoom = (screen: HTMLElement | null, scale: number) => {
 }
 
 /** The meadow's dress for today, worked out once a minute (it's asked every menu frame). */
-let dress: { minute: number; winter: boolean; depth: number; night: boolean; omen: boolean } = { minute: -1, winter: false, depth: 0, night: false, omen: false }
+let dress: { minute: number; winter: boolean; rest: boolean; depth: number; night: boolean; omen: boolean } = { minute: -1, winter: false, rest: false, depth: 0, night: false, omen: false }
 
-/** Dresses the meadow for today: the countdown's first flakes, then the winter (its snow as deep as the day says), and nothing outside the event. */
+/** Dresses the meadow for today: the countdown's first flakes, then the winter (its snow as deep as the day says), only the sleigh stop through the grace, and nothing outside the event. */
 export const dressMeadow = (scene: TitleScene) => {
   scene.snow = natalToday() === 'teaser'
   const now = today()
   const minute = Math.floor(now.getTime() / 60_000)
   if (dress.minute !== minute) {
     const day = brasiliaDay(now)
-    dress = { minute, winter: isWinterDay(day), depth: snowDepth(day), night: isChristmasNight(day), omen: secondWeekOpen(day) }
+    dress = { minute, winter: isDecorDay(day), rest: isLeftoverDay(day), depth: decorSnow(day), night: isChristmasNight(day), omen: secondWeekOpen(day) }
   }
   const night = held.night ?? dress.night
   winterLook.on = dress.winter
   winterLook.depth = dress.depth
+  if (dress.rest && !scene.sleighOut) loadSleighStop()
+  scene.sleighOut = dress.winter || dress.rest
   if (!dress.winter) scene.winter = null
   else scene.winter = scene.winter ? tuneWinter(scene.winter, dress.depth, night, natalTreeStage(), dress.omen) : createWinter(scene.home, placesOf(scene), dress.depth, night, natalTreeStage(), dress.omen)
   if (held.fly && scene.winter) {
@@ -277,12 +280,13 @@ export const dressMeadow = (scene: TitleScene) => {
   if (scene.winter) scene.winter.title = intro
 }
 
-/** The meadow's places, which no pine or snowman stands in: the sleigh stop, the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt (world px). */
-const placesOf = ({ plaza, dojo, stadium, sleigh }: TitleScene) => [
+/** The meadow's places, which no pine or snowman stands in: the sleigh stop, the plaza and its shops, the Dojo and its yard, the Estádio and its forecourt, the Laboratório and its terrace (world px). */
+const placesOf = ({ plaza, dojo, stadium, lab, sleigh }: TitleScene) => [
   { x: sleigh.x + 20, y: sleigh.y + 8, rx: 150, ry: 80 },
   { x: plaza.x + OVAL.x, y: plaza.y + OVAL.y - 50, rx: OVAL.rx + 60, ry: OVAL.ry + 130 },
   { x: dojo.x, y: dojo.y - 20, rx: 200, ry: 170 },
   { x: stadium.x, y: stadium.y - 30, rx: 170, ry: 150 },
+  { x: lab.x, y: lab.y - 20, rx: 120, ry: 100 },
 ]
 
 /* ---------------- Dev ---------------- */

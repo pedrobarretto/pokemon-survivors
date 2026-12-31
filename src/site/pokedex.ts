@@ -1,3 +1,4 @@
+import { slugOf } from './anchors'
 import { RAID, RAID_BOSSES } from '../data/tera'
 import manifest from '../data/sprites.generated.json'
 import { isForceLegend, isLakeLegend, isRuinsRegi, SWORDS, type ForceId, type SwordId } from '../data/legends'
@@ -96,15 +97,7 @@ export type DexEntry = {
 /** Main-series region a species debuted in, from its national dex number (`data/nationalDex.ts`). */
 export { regionOf } from '../data/nationalDex'
 
-export const slugOf = (name: string) =>
-  name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace('♀', '-f')
-    .replace('♂', '-m')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+export { slugOf }
 
 const spriteSet = (anims: ManifestAnims | undefined): SpriteSet | null =>
   anims?.Idle && anims.Walk ? { idle: anims.Idle, walk: anims.Walk } : null

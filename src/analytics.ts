@@ -69,6 +69,9 @@ export type QueueEnd =
   | { result: 'cancelled' | 'lost' | 'left' }
   | { result: 'refused'; why: Extract<QueueServerMessage, { t: 'refused' }>['why'] }
 
+/** How a search in the co-op's public queue ended, for `coop_queue`. */
+export type CoopQueueEnd = { result: 'matched'; far: 0 | 1 } | { result: 'cancelled' | 'link' | 'solo' | 'room' | 'left' } | { result: 'refused' | 'gone'; why: string }
+
 /** Custom events, with their payloads. Keep this list short: every event counts against the free tier. */
 type AnalyticsEvents = {
   /**
@@ -386,7 +389,7 @@ type AnalyticsEvents = {
     }
   /**
    * Co-op's beta, one event per step: a room created (on which relay: Cloudflare's `cf` or São Paulo's `sa`), a
-   * room joined (by a typed code, a link or a friend's invite), a run started (by the host, once per run), a failure to create, join or stay (`why`: the client's
+   * room joined (by a typed code, a link, a friend's invite or the public queue), a run started (by the host, once per run), a failure to create, join or stay (`why`: the client's
    * `CloseWhy` or the create refusal), and a guest
    * stopped at the door to sign in (`gate`: from the lobby's tile or a room's link).
    */
@@ -394,9 +397,15 @@ type AnalyticsEvents = {
     | { step: 'gate'; via: 'tile' | 'link' }
     /** `overflow`: the near VPS relay was full, so the room went to Cloudflare. */
     | { step: 'create'; relay: RelayHome; overflow?: VpsHome }
-    | { step: 'join'; via: 'code' | 'link' | 'invite' }
+    | { step: 'join'; via: 'code' | 'link' | 'invite' | 'queue' }
     | { step: 'start'; players: number; difficulty: Difficulty }
     | { step: 'fail'; at: 'create' | 'join' | 'room' | 'run'; why: string }
+  /**
+   * One search in the co-op's public queue (`ui/coopQueue.ts`), sent once as it ends: `matched`,
+   * `cancelled`, the way out taken (`link`, `solo`, another room: `room`), `left` (the page closed),
+   * `refused` or `gone` (`why`), with the seconds waited and what was looked for as it ended.
+   */
+  coop_queue: { seconds: number; difficulty: Difficulty; any: 0 | 1; legend: 0 | 1 } & CoopQueueEnd
 }
 
 const POSTHOG_KEY = import.meta.env.VITE_POSTHOG_KEY

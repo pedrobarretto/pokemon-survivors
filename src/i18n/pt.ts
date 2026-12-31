@@ -3,9 +3,12 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
+import { MASTERY_WORDS } from './mastery'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1396,9 +1399,12 @@ export const pt = {
 
   itemDrop: ITEM_DROP_WORDS.pt,
   moveDeleter: MOVE_DELETER_WORDS.pt,
+  runChoices: RUN_CHOICES_WORDS.pt,
   duoPair: DUO_PAIR_WORDS.pt,
   comboAlbum: COMBO_ALBUM_WORDS.pt,
+  reactions: REACTION_WORDS.pt,
   dexMilestones: DEX_MILESTONE_WORDS.pt,
+  mastery: MASTERY_WORDS.pt,
   support: SUPPORT_WORDS.pt,
   welcome: WELCOME_WORDS.pt,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1490,6 +1496,10 @@ export const pt = {
       damageTaken: 'Dano recebido',
       comboMoves: 'Golpes em combo',
       specialRecharge: 'Recarga do especial',
+      critChance: 'Chance de crítico',
+      finish: 'Nocaute direto',
+      retaliate: 'Revide',
+      toll: 'Cura do sino',
     } satisfies Record<SheetStat, string>,
     cardHintKeys: 'Passe o mouse num golpe para ver a ficha dele',
     cardHintTouch: 'Segure um golpe para ver a ficha dele',
@@ -1611,6 +1621,7 @@ export const pt = {
       confirm: 'Confirmar',
       back: 'Voltar',
       random: 'Parceiro: aleatório',
+      details: 'Parceiro: detalhes',
       move1: 'Arena: Golpe 1',
       move2: 'Arena: Golpe 2',
       unite: 'Arena: Golpe Unite',
@@ -2130,7 +2141,7 @@ export const pt = {
     },
     /** The purple brother's TM shelf (`game/tmShelf.ts`): TMs for good, armed before a run. */
     tms: {
-      intro: (n: number, max: number) => `TMs armadas: ${n}/${max} · ${max > 1 ? 'as primeiras TMs da partida são as suas' : 'a primeira TM da partida é ela'}`,
+      intro: (n: number, max: number) => `TMs armadas: ${n}/${max} · ${n > 1 ? 'a partida sorteia uma delas' : 'a primeira TM da partida é ela'}`,
       groups: { exclusive: 'Exclusivas da loja', found: 'Achou numa partida', today: 'Hoje na prateleira', owned: 'No seu estojo' },
       arm: 'Armar',
       disarm: 'Desarmar',
@@ -2141,7 +2152,7 @@ export const pt = {
       today: (on: string) => `Na rotação de hoje: 3 TMs por dia. ${on}`,
       back: (on: string) => `Volta à prateleira ${on}.`,
       swap: (max: number) => (max === 1 ? 'Armar esta desarma a outra.' : `Arma ${max} por vez: armar esta desarma a mais antiga.`),
-      more: (name: string, n: number) => `${name} (Nv ${n}) arma 2 TMs.`,
+      more: (name: string, n: number) => `${name} (Nv ${n}) arma 2 TMs, e a partida sorteia uma.`,
       blocks: { locked: 'Aumente a loja', owned: 'Já é sua', away: 'Fora hoje', poor: 'Faltam ₽' },
     },
     /** The evolution shelf (`game/evoItems.ts`): each item unlocks a branch (Eevee's Water, Thunder and Fire Stones add theirs to the choice). */
@@ -2222,7 +2233,7 @@ export const pt = {
     /** The Vitrine's fixed Kecleon Egg card (`game/shop.ts`). */
     kecleonEgg: {
       text: (steps: string) => `Choca em ${steps} passos: famílias que nenhum outro ovo traz.`,
-      ladder: (max: number, prices: string) => `Até ${max} por dia, cada um pelo dobro do anterior: ${prices}.`,
+      ladder: (max: number, prices: string) => `Até ${max} por dia, cada um mais caro que o anterior: ${prices}.`,
       /** Under the name on the card: how many bought today. */
       today: (n: number, max: number) => `${n}/${max} hoje`,
       /** Under the price on the card: what the one after it costs, or that it's the day's last. */
@@ -2617,7 +2628,7 @@ export const pt = {
     ghostHunt: 'Por vencer todos os chefes da Caça aos Fantasmas',
     loyalty: (n: number) => `Por ${n} carimbos no cartão fidelidade do Kecleon`,
     tycoon: 'Por transformar a loja do Kecleon em Loja de Departamento',
-    bag: (n: number, item: string) => `*${n}× ${item}* foram para a Mochila.`,
+    bag: (n: number, item: string) => `*${n}× ${item}* ${n === 1 ? 'foi' : 'foram'} para a Mochila.`,
     festival: (festival: string, pot: string) => `A praça juntou ${pot} no ${festival}. Obrigado a todos os mecenas!`,
     patron: (festival: string) => `Por ser Mecenas do ${festival} ♥`,
     og: 'Por apoiar o jogo desde o começo ♥',
@@ -2887,7 +2898,7 @@ export const pt = {
     revive: 'O *Revive* te pôs de pé!',
     maxRevive: 'O *Max Revive* te pôs de pé com metade do HP!',
     stolen: 'Você roubou o item que ele segurava!',
-    armedTm: (name: string, order: number) => `TM armada: *${name}*. A ${order === 0 ? 'primeira' : 'segunda'} TM da partida é ela!`,
+    armedTm: (names: readonly string[], level: number) => (names.length > 1 ? `TMs armadas: *${names[0]}* ou *${names[1]}*. A partida sorteia uma, que já chega no Nv ${level}!` : `TM armada: *${names[0]}*. A primeira TM da partida é ela!`),
     /** Once, as the run after a crash starts (`safeMode.ts`). */
     safeMode: '*Modo leve* ligado: menos efeitos, jogo mais fluido neste aparelho.',
     safeModeHint: 'Dá para mudar em Ajustes.',
@@ -3644,7 +3655,7 @@ export const pt = {
     titleTag: 'TÍTULO',
     equipped: 'EM USO',
     /** Titles that come as a Mystery Gift, with how they were earned. */
-    giftTitles: { ambassador: 'Trouxe 3 amigos para o jogo', supporter: 'Apoiou o projeto com uma doação', pumpkinKing: 'Encheu o pote de doces da Noite das Bruxas', exorcist: 'Venceu todos os chefes da Caça aos Fantasmas', vipCustomer: 'Juntou 30 carimbos no cartão fidelidade do Kecleon', tycoon: 'Transformou a loja do Kecleon em Loja de Departamento', patron: 'Doou ₽50.000 ou mais num Festival da Praça', ogSupporter: 'Apoiou o jogo antes do Patreon', arenaPoke: 'Fechou uma temporada ranqueada da Arena em Poké Ball', arenaGreat: 'Chegou a Great Ball numa temporada ranqueada da Arena', arenaUltra: 'Chegou a Ultra Ball numa temporada ranqueada da Arena', arenaMaster: 'Chegou a Master Ball numa temporada ranqueada da Arena', creator: 'Faz vídeos e lives de Pokémon Survivors', friendLegend: 'Trouxe 10 amigos para o jogo', stampCollector: 'Juntou 30 Estampas no Poké Realm', era1Legend: 'Ficou no topo de um quadro da Era 1', era1Champion: 'Foi o nº 1 de um quadro da Era 1', spaceTime: 'Capturou Dialga e Palkia', bugChampion: 'Venceu uma semana do Concurso de Insetos', safariWarden: 'Completou a Pokédex de todos os habitats da Zona Safári', ...ROCKET_WORDS.pt.giftTitles, ...SC_WAVE_WORDS.pt.giftTitles, kantoDex: 'Viu todos os Pokémon de Kanto no Pokédex', johtoDex: 'Viu todos os Pokémon de Johto no Pokédex', hoennDex: 'Viu todos os Pokémon de Hoenn no Pokédex', sinnohDex: 'Viu todos os Pokémon de Sinnoh no Pokédex', unovaDex: 'Viu todos os Pokémon de Unova no Pokédex', kalosDex: 'Viu todos os Pokémon de Kalos no Pokédex', alolaDex: 'Viu todos os Pokémon de Alola no Pokédex', galarDex: 'Viu todos os Pokémon de Galar no Pokédex', paldeaDex: 'Viu todos os Pokémon de Paldea no Pokédex', dexMaster: DEX_MILESTONE_WORDS.pt.titleHow } satisfies Record<GiftTitleId, string>,
+    giftTitles: { ambassador: 'Trouxe 3 amigos para o jogo', supporter: 'Apoiou o projeto com uma doação', pumpkinKing: 'Encheu o pote de doces da Noite das Bruxas', exorcist: 'Venceu todos os chefes da Caça aos Fantasmas', vipCustomer: 'Juntou 30 carimbos no cartão fidelidade do Kecleon', tycoon: 'Transformou a loja do Kecleon em Loja de Departamento', patron: 'Doou ₽50.000 ou mais num Festival da Praça', ogSupporter: 'Apoiou o jogo antes do Patreon', arenaPoke: 'Fechou uma temporada ranqueada da Arena em Poké Ball', arenaGreat: 'Chegou a Great Ball numa temporada ranqueada da Arena', arenaUltra: 'Chegou a Ultra Ball numa temporada ranqueada da Arena', arenaMaster: 'Chegou a Master Ball numa temporada ranqueada da Arena', creator: 'Faz vídeos e lives de Pokémon Survivors', friendLegend: 'Trouxe 10 amigos para o jogo', stampCollector: 'Juntou 30 Estampas no Poké Realm', era1Legend: 'Ficou no topo de um quadro da Era 1', era1Champion: 'Foi o nº 1 de um quadro da Era 1', spaceTime: 'Capturou Dialga e Palkia', bugChampion: 'Venceu uma semana do Concurso de Insetos', safariWarden: 'Completou a Pokédex de todos os habitats da Zona Safári', ...ROCKET_WORDS.pt.giftTitles, ...SC_WAVE_WORDS.pt.giftTitles, kantoDex: 'Viu todos os Pokémon de Kanto no Pokédex', johtoDex: 'Viu todos os Pokémon de Johto no Pokédex', hoennDex: 'Viu todos os Pokémon de Hoenn no Pokédex', sinnohDex: 'Viu todos os Pokémon de Sinnoh no Pokédex', unovaDex: 'Viu todos os Pokémon de Unova no Pokédex', kalosDex: 'Viu todos os Pokémon de Kalos no Pokédex', alolaDex: 'Viu todos os Pokémon de Alola no Pokédex', galarDex: 'Viu todos os Pokémon de Galar no Pokédex', paldeaDex: 'Viu todos os Pokémon de Paldea no Pokédex', dexMaster: DEX_MILESTONE_WORDS.pt.titleHow, truePartner: MASTERY_WORDS.pt.titleHow } satisfies Record<GiftTitleId, string>,
     newMedals: 'Novas medalhas',
     names: {
       ...TERA_WORDS.pt.achievementNames,
@@ -3758,6 +3769,7 @@ export const pt = {
       galarDex: 'Pesquisador(a) de Galar',
       paldeaDex: 'Pesquisador(a) de Paldea',
       dexMaster: DEX_MILESTONE_WORDS.pt.title,
+      truePartner: MASTERY_WORDS.pt.title,
       ...ROCKET_WORDS.pt.titles,
       ...SC_WAVE_WORDS.pt.titles,
       bugChampion: 'Campeão(ã) dos Insetos',
@@ -3948,7 +3960,7 @@ export const pt = {
       ],
     },
     flameCharge: {
-      description: 'Envolto em chamas, você salta sobre o maior grupo de inimigos por perto e cai numa explosão de fogo. Quanto mais HP máximo, mais forte. Pode queimar.',
+      description: 'Aperte Shift ou o botão de bote: envolto em chamas, você salta sobre o maior grupo de inimigos por perto (à sua frente, se estiver andando) e cai numa explosão de fogo. Quanto mais HP máximo, mais forte. Pode queimar.',
       upgrades: [
         '+5 de dano',
         '+20% de área',
@@ -6305,6 +6317,10 @@ export const pt = {
     assaultVest: '+20 HP máximo e +1 de defesa (1 a menos em cada golpe, até metade dele).',
     metronome: 'Ao fim de cada salto ou investida (e ao soltar os outros especiais), dispara 1 dos seus golpes dali. No nível máximo, 2, mas numa cadeia o segundo só sai no último salto.',
     powerHerb: 'Cada inimigo derrubado pelo especial (ou durante uma cadeia) corta 0,25 s da recarga dele.',
+    scopeLens: '+6% de chance de acerto crítico: dobro do dano, sem perder para resistência ou escudo. No nível máximo, críticos de golpes cortantes acertam mais 2 inimigos ao lado.',
+    rockyHelmet: 'Ao levar um golpe, você fere e empurra todos em volta, mais forte a cada nível. No nível máximo, isso também recarrega seus socos na hora (no máximo a cada 2 s).',
+    razorFang: 'Seus acertos derrubam de vez inimigos comuns que ficarem com até 7% do HP (+7% por nível). No nível máximo, derrotar com uma mordida atordoa até 4 inimigos ao lado.',
+    shellBell: 'A cada 25 inimigos derrotados, o sino cura 1% do seu HP (no máximo a cada 4 s). No nível máximo, seus golpes de som ecoam junto, com metade do dano.',
     charcoal: typeBoost('Fogo'),
     mysticWater: typeBoost('Água'),
     miracleSeed: typeBoost('Planta'),
@@ -6335,8 +6351,8 @@ export const pt = {
     ppUp: '+1 projétil em todos os golpes.',
     expCharm: '+3% de EXP recebida por nível.',
     amuletCoin: '+10% de ₽ ganhos por nível.',
-    abilityCapsule: '+1 troca de opções por partida ao subir de nível.',
-    escapeRope: '+1 pulo e +1 Esquecer de subida de nível por partida.',
+    abilityCapsule: '+1 Trocar por partida ao subir de nível. O 1º de cada partida é grátis; os outros custam ₽ da partida.',
+    escapeRope: '+1 Pular e +1 Esquecer de subida de nível por partida. O 1º Pular é grátis; os outros custam ₽ da partida.',
     shinyCharm: 'Shinies selvagens mais comuns: +1/3 da chance por nível (1/450 → 1/225 no máximo).',
   },
 

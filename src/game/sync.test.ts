@@ -58,7 +58,7 @@ describe('mergeSaves', () => {
     const one = buyKecleonEgg(before, v)!
     const two = buyKecleonEgg(one, v)!
     const m = mergeSaves(one, two)
-    expect([m.shop.bought.kecleonEgg, m.wallet, m.eggs.length]).toEqual([2, 100_000 - 30_000, 2])
+    expect([m.shop.bought.kecleonEgg, m.wallet, m.eggs.length]).toEqual([2, 100_000 - 25_000, 2])
     expect(mergeSaves(m, one)).toMatchObject({ wallet: m.wallet, shop: { bought: { kecleonEgg: 2 } } })
   })
 
@@ -112,6 +112,21 @@ describe('mergeSaves', () => {
     expect(m.missions.weekly.progress).toEqual({ 'steps:5000': 4000 })
   })
 
+  it('keeps a slot bought before its price fell, and the ₽ left, whichever device syncs first', () => {
+    // The slot took ₽150,000 of the 200,000 when it was sold for that; it is worth ₽40,000 now.
+    const old = save({ wallet: 50_000, shop: { ...EMPTY_SAVE.shop, level: 2 }, incubator: { ...EMPTY_SAVE.incubator, slots: 1 } })
+    const earned = { ...old, wallet: 62_000 }
+    for (const m of [mergeSaves(old, earned), mergeSaves(earned, old)]) {
+      expect(m.incubator.slots).toBe(1)
+      expect(m.wallet).toBe(62_000)
+    }
+    // A device that never saw the purchase: the slot stays bought and the wallet never ends below what was left.
+    const stale = save({ wallet: 200_000, shop: old.shop })
+    const m = mergeSaves(old, stale)
+    expect(m.incubator.slots).toBe(1)
+    expect(m.wallet).toBeGreaterThanOrEqual(old.wallet)
+  })
+
   it('counts ₽ spent on one side only once', () => {
     // The same 1000 ₽, spent on one device and still in the wallet on the other.
     const spent = buyUpgrade(save({ wallet: 1000 }), 'protein')!
@@ -127,7 +142,7 @@ describe('mergeSaves', () => {
     const quick = useQuick(buyQuick(before)!, 0)!
     const m = mergeSaves(filled, quick)
     expect(m.incubator).toEqual({ slots: 1, quick: { got: 1, used: 1 } })
-    expect(m.wallet).toBe(200_000 - 150_000 - 8000)
+    expect(m.wallet).toBe(200_000 - 40_000 - 5000)
     expect(m.eggs).toHaveLength(4)
     expect(m.eggs[0]).toEqual({ tier: 'rare', steps: 100, quick: true })
     expect(mergeSaves(m, filled)).toEqual(m)

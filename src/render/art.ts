@@ -674,6 +674,8 @@ export const hostile = (sprite: PixelSprite): PixelSprite => {
 const PLUS = ['..1..', '..1..', '11211', '..1..', '..1..']
 /** "!" over an enemy about to strike (fuse lit, beam aiming, leap crouch). */
 const ALERT = ['22', '22', '22', '22', '33', '..', '22', '33']
+/** The same mark for a boss (`BossPlan.cue`): bigger, in the red of its warnings, read from across a phone's screen. */
+const BOSS_ALERT = ['.22.', '2112', '2112', '2112', '2112', '2112', '.22.', '.22.', '....', '.22.', '2112', '.33.']
 /** Beam cross-sections, one pixel long: stretched along the beam's length when drawn. */
 const BEAM = ['1', '2', '2', '3', '3', '3', '2', '2', '1']
 const BEAM_TELEGRAPH = ['1', '2', '2', '2', '2', '2', '1']
@@ -683,6 +685,7 @@ const beams = canvasCache<string, PixelSprite>()
 export const TRAIT_FX = {
   healCross: lazy(() => art(PLUS, { 1: '#58d858', 2: '#ffffff' }, '#184818')),
   alert: lazy(() => art(ALERT, { 2: '#f8e040', 3: '#e07020' }, '#401808')),
+  bossAlert: lazy(() => art(BOSS_ALERT, { 1: '#fff8d0', 2: '#f83828', 3: '#a81820' }, '#300810')),
   /** Two frames: the edges alternate colors as the telegraph blinks. */
   beamTelegraph: lazy(() => [
     fromStrings(BEAM_TELEGRAPH, { 1: '#f84830', 2: 'rgba(248,72,48,0.32)' }),
@@ -1407,6 +1410,60 @@ const BULB = [
 
 export const bulbIcon = () =>
   toIconUrl('bulb', () => art(BULB, { 1: '#101010', 2: '#fbe281', 3: '#fbda58', 4: '#f2ba38', 5: '#585858', 6: '#6e6e6e', 7: '#808080', 8: '#9e9e9e' }))
+
+/** The Laboratório's rooms (`ui/lab.ts`): a flask, an open book and a painter's palette. 1 outline, the rest from light to dark. */
+const LAB_FLASK = [
+  '.....1111.....',
+  '....122221....',
+  '.....1231.....',
+  '.....1231.....',
+  '.....1231.....',
+  '....122331....',
+  '...12223331...',
+  '..1245445431..',
+  '..1445545441..',
+  '.144544445441.',
+  '.145444554461.',
+  '.144445444661.',
+  '..1466666661..',
+  '...11111111...',
+]
+
+const LAB_BOOK = [
+  '..1111..1111..',
+  '.122221122221.',
+  '12222223222221',
+  '12333223233321',
+  '12222223222221',
+  '12333223233321',
+  '12222223222221',
+  '12333223233321',
+  '12222223222221',
+  '12222223222221',
+  '14333333333341',
+  '14444411444441',
+  '.1111....1111.',
+]
+
+const LAB_PALETTE = [
+  '....111111....',
+  '..1122222211..',
+  '.122442255221.',
+  '.124442255221.',
+  '12224222222221',
+  '12222222222661',
+  '12772222222661',
+  '12772222222221',
+  '12222222113331',
+  '.122882113331.',
+  '.123882133331.',
+  '..113333311...',
+  '....11111.....',
+]
+
+export const flaskIcon = () => toIconUrl('labFlask', () => art(LAB_FLASK, { 1: '#1b2040', 2: '#eef6ff', 3: '#b8cce4', 4: '#48c8b0', 5: '#a8f0d8', 6: '#2a8c88' }))
+export const bookIcon = () => toIconUrl('labBook', () => art(LAB_BOOK, { 1: '#1b2040', 2: '#fff6e0', 3: '#c8b48c', 4: '#b84838' }))
+export const paletteIcon = () => toIconUrl('labPalette', () => art(LAB_PALETTE, { 1: '#402818', 2: '#e8b878', 3: '#c08848', 4: '#e0483c', 5: '#f8d040', 6: '#48b060', 7: '#4088e0', 8: '#9858c8' }))
 
 /** The combo album: two orbs, a fire and a water one, meeting in a spark. 1 outline, 2-4 the left orb, 5-7 the right, 8-9 the spark. */
 const COMBOS = [

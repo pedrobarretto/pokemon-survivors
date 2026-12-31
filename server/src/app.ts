@@ -32,7 +32,7 @@ import { scoreFits } from '../../src/realm/games/scoreChecks'
 import type { DeedsAnswer, IdentityRequest } from '../../src/net/realmRelay'
 import { parseRealmModeration } from '../../src/realm/moderation'
 import { isGameBoardPeriod, type GameBoard } from '../../src/realm/boards'
-import { isBoardPeriod, isPlayable, isRunMode, parseDisplayName, parseHandle, parseRunResult } from '../../src/game/ranking'
+import { isBoardMetric, isBoardPeriod, isPlayable, isRunMode, parseDisplayName, parseHandle, parseRunResult } from '../../src/game/ranking'
 import { parseReplay, RULES_VERSION, rulesStanding } from '../../src/game/replay'
 import { parseChunk } from '../../src/game/replayStream'
 import { BUSY, busyStatus } from '../../src/net/busy'
@@ -566,8 +566,11 @@ export const createApp = ({ store, ranking, friends, gifts, verify, donate, supp
     const friends = c.req.query('friends') === '1'
     const mode = c.req.query('mode') ?? 'standard'
     if (!isDifficulty(difficulty) || !isBoardPeriod(period) || !isRunMode(mode) || (starter !== null && !isPlayable(starter))) return c.json({ error: 'unknown board' }, 400)
+    // A fastest win board is whole and live: only its top is checked, and Era 1's wins were never timed.
+    const by = c.req.query('by') ?? 'survival'
+    if (!isBoardMetric(by) || (by === 'win' && (period === 'era1' || starter !== null || friends))) return c.json({ error: 'unknown board' }, 400)
     if (friends && !c.var.userId) return c.json({ error: 'unauthorized' }, 401)
-    return c.json(await ranking.board({ mode, difficulty, period, starter, friends, viewer: c.var.userId }))
+    return c.json(await ranking.board({ by, mode, difficulty, period, starter, friends, viewer: c.var.userId }))
   })
 
   app.get('/challenge/:day', maybeAuth, async (c) => {

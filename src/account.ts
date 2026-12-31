@@ -10,6 +10,7 @@ import { isRecord } from './game/parse'
 import type { ProfileName } from './game/ranking'
 import { brasiliaDay } from './game/day'
 import { gameGifts as madeByGame, isGameGift } from './game/gameGifts'
+import { dayKey } from './game/missions'
 import { donateFrom } from './game/festival'
 import { loadSave, today, writeSave } from './ui/save'
 import { timeoutSignal } from './net/timeout'
@@ -17,6 +18,7 @@ import { hostApp, onboardingStep } from './onboarding'
 import { continueOnSite, framed, leaveTo, type Provider, type SignInWay } from './handoff'
 import { problemOf, type EmailProblem } from './emailCode'
 import { answeredSave, takesRevision } from './game/sync'
+import { paySyncedMastery } from './masteryNews'
 
 /**
  * Optional player accounts (Google, Discord or a code by email, through Clerk). Playing as a guest stays
@@ -311,7 +313,10 @@ const push = async (token: string, link: Link) => {
   if (unchanged && !kept) console.warn('account sync: storage refused the synced save; the next push merges')
   if (kept) writeLink({ ...link, revision: pushed.revision })
   lastPushed = kept && unchanged ? JSON.stringify(pushed.save) : sent
-  if (kept && unchanged && lastPushed !== sent) savedListeners.forEach((fn) => fn())
+  // The API raised the mastery's counts to the account's history: what they reached is paid here, once, and goes up again.
+  const paid = kept && paySyncedMastery()
+  if (paid) again = true
+  if (paid || (kept && unchanged && lastPushed !== sent)) savedListeners.forEach((fn) => fn())
 }
 
 /** Makes this device the signed-in user's, keeping its revision and profile if it was theirs already. */
@@ -529,9 +534,10 @@ const gameGiftSources: Array<() => readonly Gift[]> = []
  * Gifts the game makes itself, for guests too: the Noite das Bruxas candy
  * jar's rewards and the Kecleon Shop's loyalty card and Department Store
  * (`game/gameGifts.ts`), worked out from the save, so they never touch the
- * API, and those of the sources added with `addGameGifts`.
+ * API, and those of the sources added with `addGameGifts`. Their days are
+ * Brasília's, but for New Year's present, which follows the device's own.
  */
-const gameGifts = () => [...madeByGame(loadSave(), brasiliaDay(today())), ...gameGiftSources.flatMap((source) => source())]
+const gameGifts = () => [...madeByGame(loadSave(), brasiliaDay(today()), dayKey(today())), ...gameGiftSources.flatMap((source) => source())]
 
 /**
  * Adds a source of game-made gifts (ids `isGameGift` knows, never claimed in

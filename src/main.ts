@@ -57,7 +57,7 @@ import type { PlazaStage } from './data/festivals'
 import { festivalAnnounced } from './game/festival'
 import { openFestival } from './ui/festival'
 import type { BoutiqueTab } from './ui/boutiqueSeen'
-import { identify, lobbyPress, startAnalytics, takeOpened, track, type ErrorContext, type QueueEnd, type RunPerf } from './analytics'
+import { identify, lobbyPress, startAnalytics, takeOpened, track, type CoopQueueEnd, type ErrorContext, type QueueEnd, type RunPerf } from './analytics'
 import { firstGate, firstRunClock, firstSheets, firstStep, holdRunSteps, startFirstSession } from './firstSession'
 import { enrol, enrolDevice, firstTime, forgetFirstTime, nextFirst, signedInLeaves, tourDue, updateFirstTime, type Arm, type TutorialOutcome } from './firstTime'
 import { welcomeScreen } from './ui/welcome'
@@ -91,6 +91,9 @@ import { seasonFindDevTools, seasonFindFeedback } from './ui/seasonFinds'
 import { travelDevTools } from './ui/travelDev'
 import { bankNuts, DEV_SHINY_CORE, nutFeedback, pathFeedback } from './ui/pathRun'
 import { pathDevTools } from './ui/pathDev'
+import { masteryNewsScreen } from './ui/mastery'
+import { joinNotes, masteryChips, masteryToastContent } from './ui/masteryNote'
+import type { MasteryNote } from './game/mastery'
 import { cosmogChip, cosmogRunNote, cosmogToastContent, pathSheet, type CosmogNote } from './ui/legendPaths'
 import { trialHud } from './ui/towerTrial'
 import { startTrial } from './game/towerTrial'
@@ -106,6 +109,7 @@ import { BUILDS, buildOf, deleteBuild, pickBuild, pickedBuild, renameBuild, save
 import { TRAINING } from './data/training'
 import { DOJO_DEX } from './render/dojo'
 import { STADIUM_DEX } from './render/stadium'
+import { LAB_DEX } from './render/lab'
 import { WINTER_DEX } from './render/natalMeadow'
 import { trainingPanel } from './ui/training'
 import { formAt, playerForm } from './game/branch'
@@ -148,6 +152,7 @@ import { eggMoveDevTools } from './game/eggMovesDev'
 import { learnDevTools } from './game/learnDev'
 import { itemDropDevTools } from './game/itemDropDev'
 import { maxedBuildDevTools } from './game/maxedBuildDev'
+import { itemKitDevTools } from './game/itemKitDev'
 import { tmDevTools } from './game/tmDev'
 import { evoGateDevTools } from './game/evoGateDev'
 import { duoDevTools } from './game/duoDev'
@@ -164,12 +169,13 @@ import { TERRAIN, type SolidKind } from './data/terrain'
 import type { LandmarkId } from './data/landmarks'
 import { dexCounts, dexNews, dexStatus, mergeDex, recordRun, type Pokedex } from './game/dex'
 import { dexCatch, dexSee } from './ui/pokedexDev'
+import { devMastery } from './ui/masteryDev'
 import type { DexRegion } from './data/nationalDex'
 import { runEarnings, wonRun, type ConvertedEggs, type Save } from './game/meta'
 import { equipStyle } from './game/style'
 import { missionStatus, type MissionStatus } from './game/missions'
 import { summarizeRun, type RunSummary } from './game/tally'
-import { isRunMode, parseHandle, rankable, runMode, runResult } from './game/ranking'
+import { isRunMode, parseHandle, rankable, runMode, runResult, type RunMode } from './game/ranking'
 import { rosterSchedule, type Roster } from './game/roster'
 import { parseReplay, recordEvent, recordStep, resimulate, RULES_VERSION, rulesStanding, runRoster, startGame, startRecording, TICK, type Recorder, type ReplayStart } from './game/replay'
 import { gameSpecial } from './game/special'
@@ -196,7 +202,7 @@ import { berryIcon, curseIcon, eggIcon, itemIcon, moveIcon, ribbonIcon, warmIcon
 import { TYPE_COLORS } from './data/types'
 import { megaHasSheets, megaStoneIcon } from './render/megaFx'
 import { denToast, dressBanner, raidBanner, shardToast, teraStrip } from './ui/teraNews'
-import { celebrateShop, createTitleScene, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
+import { celebrateShop, createTitleScene, drawPartyEmotes, drawTitleScene, meetPartner, revealShopkeeper, sceneAt, stepTitleScene, visitPlaza } from './render/titleScene'
 import { festivalSprites, KECLEON_DEX, type PlazaFestival, type ShopLevel } from './render/plaza'
 import { weatherIcon } from './render/weather'
 import { formatDay, formatPokeDollars, loadShownLocale, locale, LOCALES, t, type Messages } from './i18n'
@@ -205,8 +211,9 @@ import { h, later, rich } from './ui/dom'
 import { setActivePad } from './ui/inputLabels'
 import { watchCursorMode } from './ui/cursorMode'
 import { detectKeyLayout } from './ui/keyLayout'
-import { captureRef, coopBoardsFaked, fakeCoopBoards, fakeEra1Boards, flushRuns, onRulesBehind, outcomeGems, prefetchRanked, PROFILE_PARAM, rankingEnabled, stageInvite, startRanked, type RankedRun, type RankOutcome } from './ranking'
+import { captureRef, coopBoardsFaked, fakeCoopBoards, fakeEra1Boards, fakeWinBoards, flushRuns, onRulesBehind, outcomeGems, prefetchRanked, PROFILE_PARAM, rankingEnabled, stageInvite, startRanked, type RankedRun, type RankOutcome } from './ranking'
 import { applyGift, DISCORD_GIFT, parseGiftContent, type GiftKind, type GiftReason } from './game/gifts'
+import { NEW_YEAR_GIFT } from './game/newYearGift'
 import { ERA1_GIFTS, era1Gifts, type Era1Tier } from './game/era1'
 import { giftScreen } from './ui/gifts'
 import { arenaGate, askSignIn, coopGate, emailGate, installedGate, playGate, realmGate } from './ui/account'
@@ -251,6 +258,8 @@ import { designSurveyScreen, forgetDesignSurvey, forgetSurvey, stageDesignSurvey
 import { halloweenScreen } from './ui/halloween'
 import { arenaSnowDev, dressArena } from './ui/natalArena'
 import { dressMeadow, natalDecorDev, openNatal } from './ui/natalLobby'
+import { drawNewYear, newYearInRun, newYearParty, stepNewYear } from './ui/newYear'
+import { newYearDev } from './ui/newYearDev'
 import { realmLifeDev } from './ui/realmLife'
 import { realmNatalDev } from './ui/realmNatal'
 import { rinkDev } from './ui/realmNatalPier'
@@ -267,8 +276,11 @@ import { stageCombos } from './ui/comboAlbumDev'
 import { addCombo, comboCount, type ComboPair } from './game/combos'
 import { profileEditor, profileScreen } from './ui/profile'
 import { rankingScreen, rankPanel } from './ui/ranking'
+import { ARMED_DRAW, improvCount, isImprovised } from './game/runChoices'
+import { improvText } from './ui/improv'
 import { confirmDialog, flashScreen, levelUp, onScreenFlash, pauseMenu, results, textBox, type Screen } from './ui/screens'
 import { flashHint, HINT_FLASH, HINT_MS, hintDue, markHintShown, noteFlash, wantFlashRow } from './ui/flashHint'
+import { manualTip, takeManualTip, TIP_MS } from './ui/manualTip'
 import { itemSwap } from './ui/itemSwap'
 import { duoPair } from './ui/duoPair'
 import { duoPairs } from './game/duoRules'
@@ -298,7 +310,7 @@ import { suggestionsScreen } from './ui/suggestions'
 import { banner, clearToasts, focusToasts, readRunToasts, runToast, tickToasts, toast, type ToastTone } from './ui/toasts'
 import { bugReportForm, crashPrompt } from './ui/bugReport'
 import { localPlayer, phaseOf } from './game/players'
-import { activeCoopClient, addBots, arenaClient, botsTalk, tabBotLook, arenaQueueDeps, bankCoopRun, botStates, buildRefusal, closeArenaClient, coopClient, coopEventFor, openArenaClient, coopNetPayload, coopUrl, lastCoopNet, linkedRoom, linkRoom, markBuildReload, removeBots, reportCoopNet, reportHeal, setCoopUrl, setCoopVpsUrl, setBotRelays, surrenderBots, type CoopNetOutcome } from './coopShell'
+import { activeCoopClient, addBots, arenaClient, botsTalk, tabBotLook, arenaQueueDeps, bankCoopRun, botStates, buildRefusal, closeArenaClient, coopClient, coopEventFor, coopQueueDeps, openArenaClient, coopNetPayload, coopUrl, lastCoopNet, linkedRoom, linkRoom, markBuildReload, removeBots, reportCoopNet, reportHeal, setCoopUrl, setCoopVpsUrl, setBotRelays, surrenderBots, type CoopNetOutcome } from './coopShell'
 import { isQuickChat } from './game/versusSocial'
 import { noteDraw, type NetStats } from './coop/netStats'
 import type { CloseWhy, CoopClient } from './coop/client'
@@ -310,6 +322,8 @@ import { isRecord } from './game/parse'
 import type { CoopInvite } from './game/friends'
 import { dismissInvite, onPresence, setActivity } from './net/friends'
 import { coopHub, coopRoom } from './ui/coopRoom'
+import { coopQueueScreen, type CoopQueueScreen, type MatchJoin } from './ui/coopQueue'
+import { followQueueRoom, joinCoopQueue, loadSearch, saveSearch, type CoopSearch, type QueueRoom } from './coop/queue'
 import { friendsScreen, inviteBanner } from './ui/friends'
 import { coopDriver, type CoopDriver } from './coop/driver'
 import { createDrawView, updateDrawView, type DrawView } from './coop/view'
@@ -350,7 +364,7 @@ import { VERSUS, VERSUS_PICKS, isVersusPick, type Team, type VersusPick } from '
 import { MAPS, type MapId } from './data/versusMaps'
 import { ARENA_FORMAT_IDS, ARENA_FORMATS, parseArenaFormat, type ArenaFormat } from './data/arenaFormats'
 import { formatPlays, rulesOf } from './game/versusRules'
-import { parseLoadout, parseSettings, type CoopPick } from './coop/start'
+import { type CoopSettings, parseLoadout, parseSettings, type CoopPick } from './coop/start'
 import { countFinale, mythicalHunt } from './game/mythicalHunt'
 import { jitGoesStale } from './staleJit'
 import { MYTHICAL_PITY } from './data/waves'
@@ -555,6 +569,8 @@ type Run = {
   unlocked: AchievementId[]
   /** What the run did for a Cosmog growing (`cosmogRunNote`), from its first record: a chip of the results. */
   cosmogNote?: CosmogNote | null
+  /** What it did for its Pokémon's mastery: chips of the results. */
+  masteryNote?: MasteryNote
   /** ₽ paid for missions and medals this run, and the reward eggs and bag items they gave. */
   reward: number
   rewardEggs: number
@@ -687,7 +703,7 @@ let specialQueued = false
 let megaQueued = false
 /** A TERA press waiting for the next step (`game/tera.ts`). */
 let teraQueued = false
-/** Manual lunge press (Shift, the lunge button, gamepad X) for Quick Attack, consumed like the special. */
+/** Manual move press (Shift, the lunge button, gamepad X) for Quick Attack, U-turn, Flame Charge…, consumed like the special. */
 let lungeQueued = false
 /** The meadow with wandering Pokémon behind every menu. Lives across screens, so it never pops. */
 const scene = createTitleScene(Date.now())
@@ -711,9 +727,13 @@ const meadow: Meadow = {
     visitPlaza(scene, to, view.w, view.h, instant)
   },
   at: () => sceneAt(scene),
-  draw: (draw, dt, w, h, covers) => {
+  draw: (draw, dt, w, h, covers, sky) => {
+    stepNewYear(dt, sky.ready)
+    scene.party = newYearParty()
     stepTitleScene(scene, dt, w, h, covers ?? undefined)
     drawTitleScene(draw, scene, w, h, covers !== null)
+    drawNewYear(draw, w, h, scene.time, sky.top, sky.floor)
+    drawPartyEmotes(draw, scene)
   },
   scale: () => cssScale,
 }
@@ -826,6 +846,10 @@ const showBoutique = (tab: BoutiqueTab, back?: () => void, checkout: CheckoutRet
   showTitle({ shop: tab === 'shop' ? 'boutique' : tab, instant: true, ...(back && { back }) })
 }
 
+/** The Laboratório's sheet over the meadow; its Pokédex comes back to it. */
+const openLabSheet = (close: () => void) =>
+  lazyScreen(ui, () => import('./ui/lab'), (m) => m.openLab(ui, input, { close, pokedex: () => setScreen(pokedexScreen(ui, input, () => showTitle({ shop: 'lab', instant: true }), showPcBox)) }), close)
+
 const queueMega = () => {
   unlockAudio()
   if (run?.game.phase === 'playing') megaQueued = true
@@ -913,6 +937,7 @@ const setScreen = (next: Screen | null) => {
   screen?.dispose()
   screen = next
   coopShown = null
+  if (coopQueueShown !== next) coopQueueShown = null
   syncPresence()
 }
 
@@ -958,6 +983,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       survey: () => surveyScreen(ui, input, () => showTitle({ focus: 'survey' })),
       designSurvey: () => designSurveyScreen(ui, input, () => showTitle({ focus: 'survey' })),
       install: (offer, focus) => installNudgeScreen(ui, input, offer, () => showTitle({ focus })),
+      mastery: (news, focus) => masteryNewsScreen(ui, input, news, () => showTitle({ focus })),
       supportAsk: (milestone, focus) => supportAskScreen(ui, input, milestone, () => showTitle({ focus })),
       // Ver ofertas lands in the Boutique's Loja, whose back comes home to the lobby.
       campaign: (promo, how, focus) => campaignScreen(ui, input, promo, how, { offers: () => showBoutique('shop'), close: () => showTitle({ focus }) }),
@@ -986,6 +1012,7 @@ const showTitle = (opts: { intro?: boolean; focus?: LobbyFocus; shop?: ShopTrip;
       boutique: openBoutiqueSheet,
       gems: () => showBoutique('shop'),
       carpentry: (close) => lazyScreen(ui, realmMode, (m) => m.openCarpentry(ui, input, { close, signIn: accountsEnabled ? () => askAccount('carpentry', { to: 'carpentry' }) : null }), close),
+      lab: openLabSheet,
       trainer: trainerCard,
       ranking: rankingEnabled ? (focus) => rankingScreen(ui, input, () => showTitle({ focus }), { difficulty: loadSave().difficulty, mode: runMode(loadSave().partner) }) : undefined,
       ideas: rankingEnabled ? (focus) => suggestionsScreen(ui, input, () => showTitle({ focus })) : undefined,
@@ -1479,6 +1506,7 @@ const recordProgress = (r: Run) => {
   // Cosmog growing (the legend paths): the run counted or not, the runs left and its Sun and Moon, or what it grew into; the results show it as a chip.
   const cosmogNote = cosmogRunNote(record.cosmog, record.cosmogNews)
   r.cosmogNote ??= cosmogNote
+  r.masteryNote = joinNotes(r.masteryNote, record.mastery)
   return { ...record, cosmogNote }
 }
 
@@ -1627,7 +1655,8 @@ const endRun = () => {
   // The toast waits for the next screen, so it lands on top of it.
   const record = recordProgress(run)
   const cosmogNote = record.cosmogNote
-  later(() => (progressToast(ui, record), natalMissionToast(ui, record.xmas), cosmogNote && toast(ui, cosmogToastContent(cosmogNote), 5000, 'cosmog')))
+  const mastery = masteryToastContent(record.mastery)
+  later(() => (mastery && toast(ui, mastery, 5000, 'mastery'), progressToast(ui, record), natalMissionToast(ui, record.xmas), cosmogNote && toast(ui, cosmogToastContent(cosmogNote), 5000, 'cosmog')))
   void syncSave()
   run.overlay?.dispose()
   run.closeText?.()
@@ -1733,8 +1762,10 @@ const menuSprites = (): Variant[] => [
     // The Dojo's Machoke and Wobbuffet, west of home, and the Estádio's Ninjask, south of it.
     ...DOJO_DEX,
     ...STADIUM_DEX,
+    // Smeargle at the Laboratório, north-west of home.
+    ...LAB_DEX,
     // Natal's winter: Delibird at the sleigh stop, north of home, and the Stantler that pull its sleigh.
-    ...(scene.winter ? WINTER_DEX : []),
+    ...(scene.sleighOut ? WINTER_DEX : []),
     // The plaza's visitors today: Meowth at his caravan, a seasonal stall's keeper.
     ...(scene.plaza.visitors.caravan ? [CARAVAN.dex] : []),
     ...(scene.plaza.visitors.stall ? [STALLS[scene.plaza.visitors.stall].dex] : []),
@@ -2019,8 +2050,9 @@ const announceRun = (start: ReplayStart, challenge: Run['challenge']) => {
     aside(h('span', { class: 'item-toast' }, h('img', { src: portraitUrl(def.dex), alt: '' }), h('span', {}, rich(t().outbreak.started(def.name)), h('small', {}, t().outbreak.hint))), 4200, 'outbreak')
   }
   for (const id of start.bag) aside(h('span', { class: 'item-toast' }, shopIcon(id), h('b', {}, BAG_ITEMS[id].name), t().bag.active[id]), 3200, id)
-  // Each armed TM says which of the run's TM drops it is: the first, then the second.
-  for (const [i, id] of (start.tms ?? []).entries()) aside(h('span', { class: 'item-toast' }, tmPicture(id), rich(t().toast.armedTm(MOVES[id].name, i))), 3200, `tm-${id}`)
+  // The armed TM says it's the run's first; of two, the run draws one, and which stays a surprise until it drops.
+  const armed = start.tms ?? []
+  if (armed.length > 0) aside(h('span', { class: 'item-toast' }, ...armed.map((id) => tmPicture(id)), h('span', {}, rich(t().toast.armedTm(armed.map((id) => MOVES[id].name), ARMED_DRAW.level)))), armed.length > 1 ? 4600 : 3200, 'tm-armed')
 }
 
 /* ---------------- The Dojo ---------------- */
@@ -2523,6 +2555,13 @@ const tickFlashHint = (r: Run, g: Game, now: number, playing: boolean) => {
   showFlashHint(r)
 }
 
+/** Each frame of a run: the first manual move this device's player ever holds says what fires it, once (`ui/manualTip.ts`). The training run's coach says it itself, and a match has its own kit. */
+const tickManualTip = (r: Run, g: Game, playing: boolean) => {
+  if (!playing || r.tutorial || g.versus) return
+  const id = takeManualTip(localPlayer(g))
+  if (id) news(manualTip(id, input.lastKind()), TIP_MS, 'manualTip')
+}
+
 // The shell's own flashes (an Alpha's or a boss's rage, a legend's entrance) count too.
 onScreenFlash(() => {
   if (run && !run.tutorial) noteFlash(flashHint, settings().flashes, performance.now() / 1000)
@@ -2716,6 +2755,7 @@ const syncOverlay = (r: Run) => {
           badge: titleBadge(loadSave().title),
           report: missionReport(r.missionsBefore, r.reward, r.rewardEggs, r.rewardItems),
           medals: [...medalChips(r.unlocked), ...natalMissionChips(g)],
+          mastery: masteryChips(r.masteryNote),
           cosmog: r.cosmogNote ? cosmogChip(r.cosmogNote) : null,
           eggs: { converted: r.convertedEggs, ready: loadSave().eggs.filter(isReady).length },
           news: dexNews(r.dexBase, g.dexLog),
@@ -3189,8 +3229,11 @@ const handleEvent = (r: Run, e: GameEvent) => {
       const name = MOVES[e.move].name
       playSfx('levelUp')
       playCry(playerCry(g), 0.35)
-      const text = e.forgot ? m.learnedInstead(MOVES[e.forgot].name, name) : e.level > 1 ? m.raised(name, e.level) : m.learned(name)
-      return aside(h('span', { class: 'item-toast' }, h('img', { src: moveIcon(e.move), alt: '' }), rich(text)), 3200, 'tm')
+      const text = e.forgot ? m.learnedInstead(MOVES[e.forgot].name, name) : !e.fresh ? m.raised(name, e.level) : m.learned(name)
+      // A move found outside the learnset pays Improviso: the bonus it brought the build to.
+      const me = localPlayer(g)
+      const improv = e.fresh && isImprovised(me, e.move) ? h('small', {}, t().runChoices.improv.now(improvText(improvCount(me)))) : null
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: moveIcon(e.move), alt: '' }), h('span', {}, rich(text), improv)), 3200, 'tm')
     }
     case 'tmMastered':
       playSfx('coin')
@@ -3218,6 +3261,11 @@ const handleEvent = (r: Run, e: GameEvent) => {
       }
       return
     }
+    case 'reaction':
+      playSfx('item')
+      return aside(h('span', { class: 'item-toast' }, h('img', { src: itemIcon(e.item), alt: '' }), rich(t().reactions.lit(ITEMS[e.item].name, t().reactions.effects[e.item]))), 4200, `reaction-${e.item}`)
+    case 'bellToll':
+      return playSfx('shellBell', 1000)
     case 'propBreak':
       return playSfx('break', 60)
     case 'treat':
@@ -3663,6 +3711,7 @@ window.addEventListener('focus', () => cameBack())
 // The page goes away mid-run (closed, reloaded): a co-op run's link numbers (and an Arena match's report), or a solo run's end, go out by beacon; so does a queue's wait.
 window.addEventListener('pagehide', () => {
   endQueueAttempt({ result: 'left' }, null, true)
+  endCoopSearch({ result: 'left' }, true)
   if (!run) return
   if (!run.coop) return reportRun(run, null, true)
   reportVersus(run.coop, 'left', true)
@@ -3736,6 +3785,7 @@ const leaveCoopRun = () => {
   removeBots()
   linkRoom(null)
   leftRun = null
+  queueRoom = null
   showTitle()
 }
 
@@ -4034,6 +4084,7 @@ const watchCoop = (client: CoopClient) => {
       case 'room':
         if (client === coopClient()) syncArenaLoadout(client, e.room)
         if (client === coopClient()) syncLegendLoadout(client, e.room)
+        if (client === coopClient() && queueRoom) queueRoom = followQueueRoom(queueRoom, e.room, client.state().seat, performance.now())
         if (c) playAgain(c)
         return
       case 'status':
@@ -4082,15 +4133,21 @@ const syncLegendLoadout = (client: CoopClient, room: RoomView) => {
 /**
  * Joins a co-op room (the hub, a link, an invite, `ps.coop('join', code)`):
  * sets this player's loadout, ready unless hosting. `via` says how, for the
- * analytics (null: the room this player just created). The loadout is
+ * analytics (null: the room this player just created); any way in but the
+ * public queue's takes this player out of the queue. The loadout is
  * `pick`, else the one the room plays: the Arena pick on Blue in an Arena
  * room, the save's partner in a co-op one.
  */
-const joinCoop = async (code: string, via: 'code' | 'link' | 'invite' | null, pick?: CoopPick) => {
+const joinCoop = async (code: string, via: 'code' | 'link' | 'invite' | 'queue' | null, pick?: CoopPick) => {
   const client = coopClient()
   if (!client) return { ok: false as const, why: 'offline' as const }
   watchCoop(client)
   leftRun = null
+  queueRoom = null
+  if (via !== null && via !== 'queue') {
+    endCoopSearch({ result: 'room' })
+    coopQueueShown?.stop()
+  }
   const res = await client.join(code)
   if (!res.ok) return res
   if (via) track('coop', { step: 'join', via })
@@ -4149,7 +4206,11 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
   syncOverlay(r)
   tickToasts(ui, dt, false)
   tickFlashHint(r, shown, t, phaseOf(shown, localPlayer(shown)) === 'playing')
-  if (!quiet && phaseOf(g, me) === 'playing') announceMap(ui, r, g)
+  tickManualTip(r, shown, phaseOf(shown, localPlayer(shown)) === 'playing')
+  if (!quiet && phaseOf(g, me) === 'playing') {
+    announceMap(ui, r, g)
+    newYearInRun(ui)
+  }
   // The team's cards, the connection, the waits, and the camera: this player's, or a teammate's while fainted (`render/teamCamera.ts`).
   c.team.frame(shown, localPlayer(shown), dt, view, conn, runner.pending !== null)
   // This screen's own shake, its offset rolled once a tick (the draw would roll one every refresh).
@@ -4177,7 +4238,7 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
 /* ---------------- Co-op outside a run: the hub, the room, friends, invites ---------------- */
 
 /** Which co-op screen is up outside a run (a close lands on each its own way). `setScreen` clears it. */
-let coopShown: 'hub' | 'room' | null = null
+let coopShown: 'hub' | 'queue' | 'room' | null = null
 
 /** What a refused join or a closed room says. */
 const closedText = (why: CloseWhy) => t().coop.closed[why]
@@ -4185,7 +4246,7 @@ const closedText = (why: CloseWhy) => t().coop.closed[why]
 /**
  * The co-op client closed for good (not by leaving): kicked, refused, the
  * room gone. A run or the room screen goes back to the title with a notice;
- * the hub says it in place (its join resolved with the same reason). A room
+ * the hub and the queue say it in place (their join resolved with the same reason). A room
  * on a newer version of the game offers a reload, which rejoins by the link;
  * one on an older version says so (`buildRefusal`): a reload couldn't reach it.
  */
@@ -4196,6 +4257,9 @@ const coopClosed = (why: CloseWhy) => {
     endRun()
   }
   removeBots()
+  // Removed by a partner from the public queue: the two aren't paired again.
+  if (why === 'kicked') avoidQueuePartner()
+  queueRoom = null
   // The link keeps the room, so the reload joins it again on the new version.
   const code = coopClient()?.state().code ?? null
   if (why === 'version') {
@@ -4213,10 +4277,10 @@ const coopClosed = (why: CloseWhy) => {
   closedNotice(closedText(why))
 }
 
-/** A close's notice: on the title (the hub says it in place), the room dropped from the link. */
+/** A close's notice: on the title (the hub and the queue say it in place), the room dropped from the link. */
 const closedNotice = (text: string) => {
   linkRoom(null)
-  if (coopShown === 'hub') return
+  if (coopShown === 'hub' || coopShown === 'queue') return
   if (!screen?.el.classList.contains('title-home')) showTitle()
   later(() => toast(ui, text, 6000, 'coopClosed'))
 }
@@ -4546,6 +4610,143 @@ const devRealm = async (cmd?: string, arg?: string | null) => {
   }
 }
 
+/** Leaves room `code` when the screen that was joining it is gone (nothing if the client is elsewhere by now). */
+const abandonRoom = (client: CoopClient, code: string) => {
+  if (client.state().code !== code) return
+  client.leave()
+  queueRoom = null
+  linkRoom(null)
+}
+
+/** "Criar sala": makes a room on `settings`, joins it and shows it, while the screen that asked is still `up`. Null when it went through, else what to say. */
+const makeRoom = async (client: CoopClient, up: () => boolean, settings: CoopSettings): Promise<string | null> => {
+  const made = await client.create()
+  if (!up()) return null
+  if (!made.ok) {
+    track('coop', { step: 'fail', at: 'create', why: made.why })
+    return t().coop.createFailed[made.why]
+  }
+  const res = await joinCoop(made.code, null)
+  if (!up()) {
+    if (res.ok) abandonRoom(client, made.code)
+    return null
+  }
+  if (!res.ok) return closedText(res.why)
+  track('coop', { step: 'create', relay: made.home, ...(made.overflow ? { overflow: made.overflow } : {}) })
+  client.setSettings(settings)
+  showRoom()
+  return null
+}
+
+/* ---------------- The public queue (Encontrar parceiro) ---------------- */
+
+/** The queue's screen, while it's the one up. */
+let coopQueueShown: CoopQueueScreen | null = null
+
+/** The room the public queue put this player in, as they follow its partner; null in any other room, or none. */
+let queueRoom: QueueRoom | null = null
+
+/** Rooms of the queue whose other player this one removed, or was removed by: the matchmaker never pairs the two again (`avoid`). Kept while the page is open. */
+const avoided: string[] = []
+
+const avoidQueuePartner = () => {
+  if (queueRoom && !avoided.includes(queueRoom.code)) avoided.push(queueRoom.code)
+}
+
+/** The search on, for its `coop_queue`: what was asked for and since when (performance.now() ms). */
+let coopSearch: { search: CoopSearch; at: number } | null = null
+
+/** Sends the search's `coop_queue`, once, as it ends. */
+const endCoopSearch = (end: CoopQueueEnd, beacon = false) => {
+  const c = coopSearch
+  if (!c) return
+  coopSearch = null
+  track('coop_queue', { seconds: Math.round((performance.now() - c.at) / 1000), difficulty: c.search.difficulty, any: c.search.any ? 1 : 0, legend: c.search.legend ? 1 : 0, ...end }, { beacon })
+}
+
+/** Closes that would only happen again with another partner: this player's version, their account, or another tab of theirs. */
+const FINAL_CLOSES: ReadonlySet<CloseWhy> = new Set<CloseWhy>(['build', 'version', 'auth', 'signIn', 'replaced'])
+
+/** Encontrar parceiro (`ui/coopQueue.ts`), from the hub; `go`: searching at once, as this device last did. */
+const showCoopQueue = (go = false) => {
+  const client = coopClient()
+  const deps = coopQueueDeps()
+  if (!client || !deps) return toast(ui, t().coop.off, 4000, 'coopOff')
+  endRun()
+  watchCoop(client)
+  client.warm()
+  // A room this tab was still in: left, the queue makes the next one.
+  if (coopRoomCode() !== null) client.leave()
+  queueRoom = null
+  linkRoom(null)
+  const up = () => coopQueueShown === shown && screen === shown
+  /** The pair's room, joined and shown; a player who cancelled meanwhile leaves it. */
+  const matched = async (room: string, far: boolean): Promise<MatchJoin> => {
+    const mine = ++match
+    const res = await joinCoop(room, 'queue')
+    if (!up() || mine !== match) {
+      if (res.ok) abandonRoom(client, res.room.code)
+      return 'stop'
+    }
+    if (!res.ok) return FINAL_CLOSES.has(res.why) ? 'stop' : 'retry'
+    const now = performance.now()
+    queueRoom = followQueueRoom({ code: room, far, seen: false, aloneSince: now }, client.state().room ?? res.room, res.seat, now)
+    // The partner may have started already: the run comes in by itself.
+    if (!run) showRoom()
+    return 'in'
+  }
+  /** The match being joined, counted: a cancel moves on, and whatever its join brings is left. */
+  let match = 0
+  const shown = coopQueueScreen(
+    ui,
+    input,
+    loadSearch(loadSave().difficulty),
+    {
+      queue: (search, on) => {
+        coopSearch ??= { search, at: performance.now() }
+        const ticket = joinCoopQueue(deps, search, avoided, (e) => {
+          if (e.t === 'matched') endCoopSearch({ result: 'matched', far: e.far ? 1 : 0 })
+          if (e.t === 'refused' || e.t === 'gone') endCoopSearch({ result: e.t, why: e.why })
+          on(e)
+        })
+        return {
+          takeAny: () => {
+            if (coopSearch) coopSearch.search = { ...coopSearch.search, any: true }
+            ticket.takeAny()
+          },
+          cancel: () => {
+            ticket.cancel()
+            endCoopSearch({ result: 'cancelled' })
+          },
+        }
+      },
+      matched,
+      unmatch: () => {
+        match++
+        if (coopRoomCode() !== null) client.leave()
+        linkRoom(null)
+      },
+      keep: saveSearch,
+      pick: coopLoadout,
+      hasLegend: capturedLegends(loadSave()).length > 0,
+      invite: (search) => {
+        endCoopSearch({ result: 'link' })
+        return makeRoom(client, up, { difficulty: search.difficulty, ...(search.legend && { legend: true }) })
+      },
+      solo: () => {
+        endCoopSearch({ result: 'solo' })
+        showMenu()
+      },
+      reload: () => location.reload(),
+      back: () => showCoopHub(),
+    },
+    go,
+  )
+  setScreen(shown)
+  coopQueueShown = shown
+  coopShown = 'queue'
+}
+
 /** Jogar junto from the lobby's tile: create a room or join one by code (`code` prefills it); `challenge`: the room made starts on the Desafio co-op do dia. */
 const showCoopHub = (code: string | null = null, challenge = false) => {
   const client = coopClient()
@@ -4556,37 +4757,16 @@ const showCoopHub = (code: string | null = null, challenge = false) => {
   client.warm()
   // "Voltar" while a room is being made or joined: the hub is gone, so the room it got is left, never shown.
   const up = () => screen === hub
-  const abandon = (code: string) => {
-    if (client.state().code !== code) return
-    client.leave()
-    linkRoom(null)
-  }
   const hub = coopHub(
     ui,
     input,
     {
-      create: async () => {
-        const made = await client.create()
-        if (!up()) return null
-        if (!made.ok) {
-          track('coop', { step: 'fail', at: 'create', why: made.why })
-          return t().coop.createFailed[made.why]
-        }
-        const res = await joinCoop(made.code, null)
-        if (!up()) {
-          if (res.ok) abandon(made.code)
-          return null
-        }
-        if (!res.ok) return closedText(res.why)
-        track('coop', { step: 'create', relay: made.home, ...(made.overflow ? { overflow: made.overflow } : {}) })
-        client.setSettings({ difficulty: loadSave().difficulty, ...(challenge && { challenge: brasiliaDay(new Date()) }) })
-        showRoom()
-        return null
-      },
+      find: challenge ? null : () => showCoopQueue(),
+      create: () => makeRoom(client, up, { difficulty: loadSave().difficulty, ...(challenge && { challenge: brasiliaDay(new Date()) }) }),
       join: async (code) => {
         const res = await joinCoop(code, 'code')
         if (!up()) {
-          if (res.ok) abandon(code)
+          if (res.ok) abandonRoom(client, code)
           return null
         }
         // A room on an older version: no reload reaches it (a newer one's reload dialog replaces the hub).
@@ -4624,6 +4804,9 @@ const showRoom = () => {
         void startCoopRun(client, runner)
       },
       hasLegend: () => capturedLegends(loadSave()).length > 0,
+      queued: () => queueRoom,
+      kicked: avoidQueuePartner,
+      findOther: () => (removeBots(), showCoopQueue(true)),
     }),
   )
   coopShown = 'room'
@@ -5196,7 +5379,10 @@ const frame = (now: number) => {
     for (const e of g.events.splice(0)) handleEvent(r, e)
     if (berries > 0) berryToast(g, berries)
     // The map's sign, once the run is under way (past the opening draft).
-    if (run === r && g.phase === 'playing') announceMap(ui, r, g)
+    if (run === r && g.phase === 'playing') {
+      announceMap(ui, r, g)
+      if (!r.tutorial) newYearInRun(ui)
+    }
     if (run === r) {
       syncOverlay(r)
       r.training?.panel.tick?.(t)
@@ -5204,6 +5390,7 @@ const frame = (now: number) => {
       focusToasts(ui, g.rush !== null || g.quests.duel?.stage === 'dueling' || g.rift.arena?.domain?.act === 'battle')
       tickToasts(ui, dt, g.phase !== 'playing')
       tickFlashHint(r, g, t, g.phase === 'playing')
+      tickManualTip(r, g, g.phase === 'playing')
       // Redraw only when the simulation advanced: halves the work on 120 Hz phones and
       // idles the GPU while a menu is open over a frozen frame (but for `HELD_BACK` and `HELD_KEEP`).
       if (r.companion && steps > 0) stepCompanion(r.companion, localPlayer(g), steps * STEP)
@@ -5246,8 +5433,11 @@ const frame = (now: number) => {
       if (screen?.scene) screen.scene(ctx, mdt, view.w, view.h)
       else {
         // Every menu keeps the meadow behind it, so leaving the lobby is no jump to another world.
+        stepNewYear(mdt, false)
+        scene.party = newYearParty()
         stepTitleScene(scene, mdt, view.w, view.h)
         drawTitleScene(ctx, scene, view.w, view.h)
+        drawNewYear(ctx, view.w, view.h, scene.time)
         ctx.fillStyle = `rgba(16,24,48,${screen?.dim ?? 0.35})`
         ctx.fillRect(0, 0, view.w, view.h)
       }
@@ -5762,11 +5952,12 @@ const devGifts = {
    * `ps.gift('ribbon', 'gold')` (yesterday's challenge, #12 of 340), `ps.gift('shinyPick')` (a shiny of one's choice),
    * `ps.gift('companion', 'pumpkaboo')` (a gift-only companion), `ps.gift('bag', 'lure')` (3 of a Bag item), `ps.gift('legend', 'cresselia')` (a festival legend; `'zygarde*'` a legend's shiny),
    * `ps.gift('reshadow', 'mewtwo')` (the Game Corner's Shadow Serum: a Purified Pokémon back to Shadow),
+   * `ps.gift('bundle')` (what New Year's present brings, `game/newYearGift.ts`; the present itself waits under `ps.date('2027-01-03')`),
    * `ps.gift('cosmetic', 'elfHat')` (a gem shop look as a present; faking the gems, `ps.gems('fake')`, it joins the wardrobe as it opens).
    * `why`: an inviter's handle (welcome), a count of friends brought, or a legend path (`ps.gift('legend', 'solgaleo', 'cosmog')`: Cosmog's evolution scene as it opens).
    */
   gift: (kind: GiftKind = 'egg', arg?: string, why?: string | number) => {
-    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' }, cosmetic: { id: arg ?? 'elfHat' }, quick: { count: Number(arg ?? 2) }, cap: {} }[kind]
+    const raw = { egg: { tier: arg ?? 'friend' }, coins: { amount: Number(arg ?? 500) }, title: { title: arg ?? 'ambassador' }, style: { style: { slot: 'frame', id: arg ?? 'ambassador' } }, shinyHatch: { family: arg ?? 'munchlax' }, family: { family: arg ?? 'mimikyu' }, shadow: { family: arg ?? 'ditto' }, reshadow: { id: arg ?? 'mewtwo' }, ribbon: { ribbon: { day: previousDay(brasiliaDay(today())), tier: arg ?? 'gold', rank: 12, total: 340 } }, shinyPick: {}, companion: { id: arg ?? 'pumpkaboo' }, bag: { item: arg ?? 'lure', count: 3 }, legend: { legend: arg?.replace(/\*$/, '') ?? 'cresselia', ...(arg?.endsWith('*') && { shiny: true }) }, evoItem: { item: arg ?? 'fireStone' }, cosmetic: { id: arg ?? 'elfHat' }, quick: { count: Number(arg ?? 2) }, cap: {}, bundle: { items: NEW_YEAR_GIFT.content.items } }[kind]
     const content = parseGiftContent({ kind, ...raw })
     if (!content) return 'Kinds: egg (tier), coins (amount), title, style (frame id), shinyHatch (family), ribbon (tier), shinyPick, companion (id), bag (item, 3 of it), legend (id)'
     const path = PATH_IDS.find((id) => id === why)
@@ -5865,6 +6056,19 @@ const devCoopBoard = (cmd?: 'fake' | 'off' | 'open' | 'legend' | 'daily' | 'chal
     return dailyCoopChallenge(brasiliaDay(new Date()))
   }
   return "ps.coopBoard('fake' | 'off') · ('open' | 'legend', size?, difficulty?) · ('daily', size?) · ('challenge')"
+}
+
+/**
+ * Dev: the fastest win boards (Vitória mais rápida, `winBoardFakes.ts`). `ps.winBoard('open', 'hard', 'legend')` makes them answer
+ * made-up wins and opens the Ranking there, at that difficulty and side; `'live'` opens them on the API's own; `'off'` asks the API again.
+ */
+const devWinBoard = (cmd?: 'open' | 'live' | 'off', difficulty: Difficulty = 'normal', mode: RunMode = 'standard') => {
+  if (cmd === undefined) return "ps.winBoard('open' | 'live', difficulty?, 'standard' | 'legend') · ('off')"
+  fakeWinBoards(cmd === 'open')
+  if (cmd === 'off') return 'Win boards: the API again'
+  endRun()
+  setScreen(rankingScreen(ui, input, () => showTitle({ focus: 'ranking' }), { by: 'win', difficulty, mode }))
+  return `Win boards: ${difficulty}, ${mode}${cmd === 'open' ? ' (fake)' : ''}`
 }
 
 /**
@@ -5981,7 +6185,7 @@ const devLandmark = (g: Game, id?: LandmarkId, dy = 60) => {
  * nudges this client's state off the team's (the relay heals it), `('pick', id)` another
  * Pokémon for the room, `('url', u)`
  * points at another relay (null: the default), `('relay', home, u)` sets a VPS relay (`sa`: São Paulo, for South American hosts' rooms), `('botRelays', 'cf=u&sa=u')` the relays the next bots reach (a latency lab), `('net')` the connection numbers and the run's `coop_net` so far; `('room')` and
- * `('hub')` open those screens,
+ * `('hub')` open those screens, `('queue')` Encontrar parceiro (`('queue', 'go')` searching at once),
  * `('build')` joins a room made for another build (the "update" refusal) and `('invite', code, name)`
  * stages a friend's invite banner without the API.
  */
@@ -6007,6 +6211,8 @@ const devCoop = async (cmd?: string, arg?: string | number | boolean | null, ext
       return showRoom()
     case 'hub':
       return showCoopHub(typeof arg === 'string' ? arg : null)
+    case 'queue':
+      return showCoopQueue(arg === 'go')
     case 'build': {
       // A room reserved for another simulation build: joining it is refused with 'build'.
       const res = await fetch(`${coopUrl()}/rooms`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: PROTOCOL, build: 'sim-0000000000000000' }) })
@@ -6655,6 +6861,7 @@ if (import.meta.env.DEV) {
       challenge: devChallenge,
       coopBoard: devCoopBoard,
       era1: devEra1,
+      winBoard: devWinBoard,
       hall: devHall,
       otherDevice: devOtherDevice,
       dex: () => loadSave().dex,
@@ -6666,6 +6873,12 @@ if (import.meta.env.DEV) {
       /** Catches species until the Pokédex holds `n` (`ps.dexCatch('25%')`: exactly that milestone), its milestones' gifts waiting in the lobby's box. */
       dexCatch: (n?: Parameters<typeof dexCatch>[0]) => {
         const out = dexCatch(n)
+        if (screen?.el.classList.contains('title-home')) showTitle()
+        return out
+      },
+      /** Sets a Pokémon's mastery runs, prizes paid (`ps.mastery('charmander', 39)`); `('late')` stages the lobby's notice of older runs, `('reset')` forgets the counts. */
+      mastery: (id?: Parameters<typeof devMastery>[0], runs?: number) => {
+        const out = devMastery(id, runs)
         if (screen?.el.classList.contains('title-home')) showTitle()
         return out
       },
@@ -6711,6 +6924,8 @@ if (import.meta.env.DEV) {
        * after `localStorage.removeItem('ps:stadiumSeen')`), then the Arena's screen.
        */
       stadium: () => showTitle({ shop: 'stadium' }),
+    // The Laboratório: `ps.lab()` walks there, `ps.lab(true)` lands with its sheet open.
+    lab: (instant = false) => showTitle({ shop: 'lab', instant }),
       /**
        * Como jogar a Arena (`ui/arenaGuide.ts`): `ps.arenaGuide()` opens it as from the Arena screen, `('first')` as before a
        * first match (Pular, Jogar!), `('quick')` on the 3v3; `('reset')` forgets it was shown
@@ -6806,6 +7021,8 @@ if (import.meta.env.DEV) {
       natalGames: async (what?: 'day' | 'puzzle' | 'auto', value?: string | boolean | null) => (await import('./realm/games/natalGamesDev')).natalGamesTools(what, value),
       /** Natal 2026's Chalé do Delibird (`ui/chaletDev.ts` has what each command does). */
       chalet: chaletDev({ ui, input, enter: () => enterRealm(null, 'chalet'), show: (make) => setScreen(make(() => showTitle())), signIn: () => chaletSignIn() }),
+      /** New Year 2027's fireworks (`ui/newYearDev.ts` has what each command does): `ps.newYear('countdown')` 12 s before the device's midnight, `('show')` a first visit on January 1, `('at', 28)` that second of the live show, `('light')`, `('end')`, `('off')`; no argument prints the frame and what it drew. */
+      newYear: newYearDev(() => showTitle()),
       natal: (day?: string | false) => {
         if (day !== undefined) {
           setToday(day ? new Date(`${day}T12:00-03:00`) : null)
@@ -7004,6 +7221,7 @@ if (import.meta.env.DEV) {
       ...learnDevTools(() => run?.game),
       ...itemDropDevTools(() => run?.game),
       ...maxedBuildDevTools(() => run?.game),
+      ...itemKitDevTools(() => run?.game),
       ...tmDevTools(() => run?.game),
       ...evoGateDevTools(() => run?.game),
       ...duoDevTools(() => run?.game),

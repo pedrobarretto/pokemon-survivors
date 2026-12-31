@@ -11,8 +11,8 @@ import { drawPokemon, loadedSprites, loadSpecies } from './sprites'
 import { meadowPath } from './world'
 
 /**
- * Natal 2026 on the lobby's meadow, from the opening day through the grace
- * (`isWinterDay`): the snow on the ground (`render/natalSnow.ts`), deeper each
+ * Natal 2026 on the lobby's meadow, while its decoration is up
+ * (`data/natalDecor.ts`): the snow on the ground (`render/natalSnow.ts`), deeper each
  * day; the community's Christmas tree, a snowman and pines with lights on the
  * grass the lobby leaves free at home, more pines and snowmen across the
  * meadow; the footprints of who walks by; the snow in the air; and, on the
@@ -105,6 +105,12 @@ const pic = (id: NatalPic): Pic | null => {
 /** Starts the winter's pictures and Pokémon loading, so they're in by the time the snow shows. */
 export const loadWinterArt = () => {
   for (const id of Object.keys(PICS) as NatalPic[]) pictures.get(id)
+  for (const dex of WINTER_DEX) void loadSpecies(dex).catch(() => {})
+}
+
+/** Only what the sleigh stop needs once the decoration is down (the grace): the sleigh, Delibird and the Stantler. */
+export const loadSleighArt = () => {
+  pictures.get('sleigh')
   for (const dex of WINTER_DEX) void loadSpecies(dex).catch(() => {})
 }
 

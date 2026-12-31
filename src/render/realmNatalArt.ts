@@ -29,8 +29,9 @@ import type { TownArt } from './realmLayout'
  * a Nevasca blowing, and where the player's own trainer stands (the tree
  * thins when it hides them).
  */
-export const realmWinter: { on: boolean; depth: number; night: boolean; eve: boolean; stage: TreeStage; day: number; blizzard: boolean; me: { x: number; y: number } | null } = {
+export const realmWinter: { on: boolean; rest: boolean; depth: number; night: boolean; eve: boolean; stage: TreeStage; day: number; blizzard: boolean; me: { x: number; y: number } | null } = {
   on: false,
+  rest: false,
   depth: 0,
   night: false,
   eve: false,

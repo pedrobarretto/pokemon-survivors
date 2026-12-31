@@ -1,6 +1,6 @@
 import { newFeatFamily, repeatFeatFamily, repeatShinyHit } from '../game/seasonOneUnlocks'
 import { spendFromSave } from '../account'
-import { today as missionsClock } from '../ui/save'
+import { loadSave, today as missionsClock } from '../ui/save'
 import { apiCall } from '../api'
 import { CITY_IDS, isCityId } from '../net/realm'
 import type { BaseCard, BaseList, BaseSave, BaseView, ErrandClaimed, ErrandView, FurnitureBought, FurnitureBuy, GameClaim, GameClaimed, RealmBook, RealmCities, RealmFriend, RealmFriends, RealmMe, RealmReport } from '../net/realmApi'
@@ -10,8 +10,9 @@ import { ROOM_CAP } from '../data/realmMap'
 import { friendsFrom, parseReportRoom, type Followed, type HeldPresence } from './friends'
 import { MINIGAME_DAILY, capped, coinsFor, isMinigameId, presentsCapped, presentsFor, trophiesEarned, type GameStats, type MinigameId } from '../data/minigames'
 import { BASE_EXTERIORS, isBaseExterior, isBaseVisibility, parseLayout, type BaseLayout, type LayoutError } from '../data/secretBases'
-import { FURNITURE, FURNITURE_IDS, isFurnitureId, type FurnitureCounts, type FurnitureId } from '../data/furniture'
+import { FURNITURE, FURNITURE_IDS, isFurnitureId, statueOf, type FurnitureCounts, type FurnitureId } from '../data/furniture'
 import { LEGEND_IDS } from '../data/legends'
+import { statuesOf } from '../game/mastery'
 import { isRecord } from '../game/parse'
 import { DEMO_BASES } from './demoBases'
 import { fakeGameBoard } from './boardFakes'
@@ -81,9 +82,12 @@ export const fakeFriendsFrom = (fn: (() => PresenceReport | null) | null) => {
 /** Without an in-page realm: Misty in Pallet's café, Brock and Dawn in Brock's base. */
 const fakeDefault = (at: number): PresenceReport => ({ home: 'sa', at, cities: { pallet: ['misty', 'brock', 'dawn'] }, rooms: { pallet: ['cafe', 'base:brock', 'base:brock'] } })
 
-/** Two of every piece on sale, and the dolls of half the legends (the ones `DEMO_BASES.mine` sets out among them). */
+/** Two of every piece on sale, the dolls of half the legends (the ones `DEMO_BASES.mine` sets out among them) and the statues this save's mastery earned. */
 const fakeFurniture = (): FurnitureCounts =>
-  Object.fromEntries(FURNITURE_IDS.filter((id) => !id.startsWith('plush:')).flatMap((id) => (!id.startsWith('doll:') ? [[id, 2]] : LEGEND_IDS.findIndex((l) => `doll:${l}` === id) % 2 === 0 ? [[id, 1]] : [])))
+  Object.fromEntries([
+    ...FURNITURE_IDS.filter((id) => !id.startsWith('plush:') && !id.startsWith('statue:')).flatMap((id) => (!id.startsWith('doll:') ? [[id, 2]] : LEGEND_IDS.findIndex((l) => `doll:${l}` === id) % 2 === 0 ? [[id, 1]] : [])),
+    ...statuesOf(loadSave().mastery).map((s) => [statueOf(s.id, s.finish), 1]),
+  ])
 
 const fakeBase = (handle: string, layout: BaseLayout = DEMO_BASES.mine, partner = 'charmander', visits = 12, likes = 3): BaseView => ({
   handle,

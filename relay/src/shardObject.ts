@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
-import { CLOSE_CODES, LIMITS, parseClientMessage, parseRoomCode, type ServerMessage } from '../../src/net/protocol'
+import { CLOSE_CODES, LIMITS, parseClientMessage, parseRoomCode, type ServerMessage, type Settings } from '../../src/net/protocol'
 import type { Env } from './env'
 import { gen, randomToken } from './codes'
 import { gzip } from './gzip'
@@ -224,7 +224,7 @@ export class ShardObject extends DurableObject<Env> {
    * than `INBOUND_BUDGET`: the Worker tries the next index) or no free code
    * turned up.
    */
-  async create(init: { shard: Shard; build: string; lock?: Omit<ArenaLock, 'startBy'> }): Promise<{ code: string; claim: string } | null> {
+  async create(init: { shard: Shard; build: string; lock?: Omit<ArenaLock, 'startBy'>; settings?: Settings }): Promise<{ code: string; claim: string } | null> {
     this.name ??= shardName(init.shard)
     const now = Date.now()
     tally(this.inbound, now)
@@ -233,7 +233,7 @@ export class ShardObject extends DurableObject<Env> {
       const code = shardCode(init.shard, randomBytes)
       if (this.rooms.has(code)) continue
       const shell = this.shellFor(code, null, now)
-      const r = createRoom(shell.state, { code, build: init.build, region: init.shard.region, ...(init.lock && { lock: init.lock }) }, now)
+      const r = createRoom(shell.state, { code, build: init.build, region: init.shard.region, ...(init.lock && { lock: init.lock }), ...(init.settings && { settings: init.settings }) }, now)
       if (!r.ok) continue
       this.rooms.set(code, shell)
       this.step(shell, () => r.effects)

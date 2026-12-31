@@ -29,7 +29,7 @@ import { overtime } from '../game/endless'
 import { runEarnings, type ConvertedEggs } from '../game/meta'
 import { resolveSpecial } from '../game/special'
 import { statSheet, type SheetStat } from '../game/statSheet'
-import type { DamageSource, Game, Offer } from '../game/types'
+import type { DamageSource, Game, Offer, Player } from '../game/types'
 import { berryIcon, coinIcon, curseIcon, eggIcon, itemIcon, moveIcon, sparkleIcon } from '../render/art'
 import { modIcon } from '../render/modFx'
 import { specialIcon } from '../render/specialFx'
@@ -51,13 +51,17 @@ import { MAP_ARCHETYPES, type MapArchetypeId } from '../data/mapArchetypes'
 import { surrenderGate, voters } from '../game/versusSocial'
 import { rulesOf } from '../game/versusRules'
 import { deathCause, hitsBefore } from './deathCause'
+import { familyOf, inFamily, itemMaxed, litItems, reactsTo } from '../game/itemKitRules'
 import { abilityMark } from './abilityMark'
+import { reactionChip, reactionMark } from './reactionMark'
 import { teamBuilds } from './teamHud'
 import type { SaveCard } from './onboarding'
 import type { MissionReport } from './missions'
 import { confirmDrop } from './itemSwap'
 import { needsSwap } from '../game/itemDrop'
 import { deleterShown, eraseLock } from '../game/moveDeleter'
+import { chargePrice, IMPROV, improvCount, isImprovised } from '../game/runChoices'
+import { improvText } from './improv'
 import { radioPill } from './radio'
 
 export type Screen = {
@@ -199,6 +203,12 @@ const recipeChip = (r: DuoRecipe, state: 'ready' | 'done' | null, to: MoveId = r
   )
 }
 
+/** The chip of the item `move` reacts to, on its card once the item is held (its own card tells it before). */
+const reactionChips = (p: Player, move: MoveId) => {
+  const item = reactsTo(move)
+  return item !== null && p.items.some((i) => i.id === item) ? [reactionChip(item, [move], itemMaxed(p, item))] : []
+}
+
 /** Recipes an offer takes part in, flagged ready if picking it completes the pair. */
 const offerRecipes = (g: Game, offer: Offer) => {
   const p = localPlayer(g)
@@ -207,18 +217,24 @@ const offerRecipes = (g: Game, offer: Offer) => {
       const evo = evolutionOf(offer.id)
       const evos = evo ? [evoRecipe(evo, canEvolve(evo, { moves: [{ ...offer, cooldown: 0 }], items: p.items }))] : []
       // Reaching max level makes it a duo ingredient: the fusions it would open show up.
-      if (offer.level < maxMoveLevel(offer.id) || isDuo(offer.id)) return evos
+      if (offer.level < maxMoveLevel(offer.id) || isDuo(offer.id)) return [...evos, ...reactionChips(p, offer.id)]
       const moves = [...p.moves.filter((o) => o.id !== offer.id), { id: offer.id, level: offer.level, cooldown: 0 }]
       const duos = readyDuos(moves, legendSignature(p.starter), p.banished).filter((d) => d.from.includes(offer.id) && !readyDuos(p.moves, legendSignature(p.starter), p.banished).some((r) => r.to === d.to))
-      return [...evos, ...duos.map((d) => duoChip(d.from, d.to))]
+      return [...evos, ...duos.map((d) => duoChip(d.from, d.to)), ...reactionChips(p, offer.id)]
     }
     case 'duo':
       return [duoChip(offer.from, offer.to)]
     case 'item': {
       const learnset = runLearnset(localPlayer(g).starter, localPlayer(g).branch)
-      return EVOLUTIONS.filter((e) => e.item === offer.id && learnset.includes(e.from)).map((e) =>
+      const evos = EVOLUTIONS.filter((e) => e.item === offer.id && learnset.includes(e.from)).map((e) =>
         evoRecipe(e, canEvolve(e, { moves: p.moves, items: [offer] })),
       )
+      // A family's item: the moves that react to it, the ones held first, lit once this card maxes it with one of them held.
+      if (familyOf(offer.id) === null) return evos
+      const held = p.moves.map((m) => m.id).filter((id) => inFamily(offer.id, id))
+      const line = learnset.filter((id) => inFamily(offer.id, id) && !held.includes(id))
+      if (held.length + line.length === 0) return evos
+      return [...evos, reactionChip(offer.id, held.length > 0 ? held : line, held.length > 0 && itemMaxed({ items: [offer] }, offer.id))]
     }
     default:
       return []
@@ -488,8 +504,22 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
   })
 
   const charge = (left: number, label: string, cls = 'btn') => (extras && !fork && left > 0 ? h('button', { class: cls }, label) : null)
-  const reroll = charge(localPlayer(g).rerolls, m.reroll(localPlayer(g).rerolls))
-  const skip = charge(localPlayer(g).skips, m.skip(localPlayer(g).skips))
+  const reroll = charge(localPlayer(g).rerolls, m.reroll(localPlayer(g).rerolls), 'btn btn-charge')
+  const skip = charge(localPlayer(g).skips, m.skip(localPlayer(g).skips), 'btn btn-charge')
+  /** What Trocar or Pular costs over the run's ₽: 0 when it can be paid. */
+  const shortOf = (kind: 'rerolls' | 'skips') => Math.max(0, chargePrice(g, localPlayer(g), kind) - g.coins)
+  /** Trocar's and Pular's price under their label, off when the run can't pay it (co-op's purse is the team's: it moves while the screen is open). */
+  const syncCharges = () => {
+    const rc = t().runChoices
+    for (const [button, kind, label] of [[reroll, 'rerolls', m.reroll(localPlayer(g).rerolls)], [skip, 'skips', m.skip(localPlayer(g).skips)]] as const) {
+      const price = chargePrice(g, localPlayer(g), kind)
+      if (!button || price === 0) continue
+      const missing = shortOf(kind)
+      button.classList.toggle('off', missing > 0)
+      button.setAttribute('aria-disabled', String(missing > 0))
+      button.replaceChildren(h('span', {}, label), h('span', { class: 'charge-cost' }, missing > 0 ? rc.short(formatPokeDollars(missing)) : rc.cost(formatPokeDollars(price))))
+    }
+  }
   const banish = charge(localPlayer(g).banishes, m.banish(localPlayer(g).banishes), 'btn btn-banish')
   // The Move Deleter, from 10:00: shown off, with its reason, without a charge to spend.
   const md = t().moveDeleter
@@ -631,6 +661,7 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     }
     // A card picked while choosing a move to erase only ends the choosing.
     if (erasing) return setErasing(false)
+    if (action && ((action === reroll && shortOf('rerolls') > 0) || (action === skip && shortOf('skips') > 0))) return playSfx('denied')
     done = true
     playSfx('select')
     if (offer) onChoose(offer)
@@ -639,6 +670,8 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
   }, { onFocus: peek, initial })
   let nav = levelUpNav()
   syncDeleter()
+  syncCharges()
+  const purse = g.coop !== null ? setInterval(syncCharges, 500) : undefined
   const offEscape = input.onKey((key) => {
     if (asking) return
     if (key === 'Escape' && chips.some(showsCardOf)) hideMoveCard()
@@ -685,7 +718,7 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     { capture: true },
   )
   root.append(el)
-  return { el, dispose: () => (nav.off(), offEscape(), confirming?.dispose(), el.remove()) }
+  return { el, dispose: () => (nav.off(), offEscape(), clearInterval(purse), confirming?.dispose(), el.remove()) }
 }
 
 /* ---------------- Pause ---------------- */
@@ -715,6 +748,10 @@ const SHEET_FORMAT = {
   damageTaken: mult,
   comboMoves: plus,
   specialRecharge: (v) => `${v.toFixed(2)}s`,
+  critChance: pct,
+  finish: pct,
+  retaliate: mult,
+  toll: (v) => `${(v * 100).toFixed(1)}%`,
 } satisfies Record<SheetStat, (v: number) => string>
 
 /** The stat table: name, current value and how many upgrade cards fed it. */
@@ -762,9 +799,11 @@ const moveList = (g: Game) =>
         h('img', { src: moveIcon(m.id), alt: '' }),
         MOVES[m.id].name,
         abilityMark(g, m.id, 'loadout-ability'),
+        reactionMark(localPlayer(g), m.id, 'loadout-mod'),
         // The mods of the fork branches taken.
         ...modsOf(moveStats(m.id, m.level, localPlayer(g).stats, m.path).mods).map((id) => h('img', { class: 'loadout-mod', src: modIcon(id), alt: '' })),
         loadoutHint(g, m.id),
+        isImprovised(localPlayer(g), m.id) && h('span', { class: 'tag tag-improv', title: t().runChoices.improv.name }, improvText(1)),
         levelTag(m.level, maxMoveLevel(m.id)),
       )
       withMoveCard(row, () => moveCard(g, m.id, { level: m.level, path: m.path, describe: true }))
@@ -778,7 +817,8 @@ const itemList = (g: Game, drop?: (index: number) => void) =>
     'div',
     { class: drop ? 'loadout-list droppable' : 'loadout-list' },
     ...localPlayer(g).items.map((i, index) => {
-      const parts = [h('img', { src: itemIcon(i.id), alt: '' }), ITEMS[i.id].name, levelTag(i.level, ITEMS[i.id].levels.length)] as const
+      const lit = familyOf(i.id) !== null && litItems(localPlayer(g)).some((id) => id === i.id)
+      const parts = [h('img', { src: itemIcon(i.id), alt: '' }), ITEMS[i.id].name, lit && h('span', { class: 'tag tag-react', title: t().reactions.on }, h('img', { src: sparkleIcon(), alt: '' })), levelTag(i.level, ITEMS[i.id].levels.length)] as const
       if (!drop) return h('div', { class: 'loadout-row' }, ...parts)
       return h('button', { class: 'loadout-row drop-row', type: 'button', title: t().itemDrop.dropTitle, onclick: () => drop(index) }, ...parts, h('span', { class: 'drop-mark', 'aria-hidden': 'true' }, '×'))
     }),
@@ -870,6 +910,19 @@ const abilityPanel = (g: Game) => {
   const set = abilitySet(localPlayer(g).starter, localPlayer(g).branch)
   const hidden = isHidden(set, set.indexOf(id))
   return row(hidden ? 'hidden-ability' : '', abilityIcon(id), h('span', {}, ABILITIES[id].name, hidden && h('span', { class: 'tag tag-hidden' }, m.hidden)), t().abilities[id])
+}
+
+/** Improviso for the pause menu: the found moves held and what they pay, once there's one. */
+const improvPanel = (g: Game) => {
+  const n = improvCount(localPlayer(g))
+  if (n === 0) return null
+  const m = t().runChoices.improv
+  return h(
+    'div',
+    { class: 'pause-ability improv' },
+    h('img', { src: sparkleIcon(), alt: '' }),
+    h('div', {}, h('b', {}, m.name), h('span', {}, m.line(n, improvText(n), improvText(IMPROV.cap)))),
+  )
 }
 
 /**
@@ -1066,6 +1119,7 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
           // In the body, so they scroll with it: a phone held upright puts the loadout first (style.css), above them.
           innatePanel(g),
           abilityPanel(g),
+          improvPanel(g),
           !g.versus && mapPanel(g),
           // A match keeps running behind the menu: your moves and your team's builds, not the run's whole sheet.
           g.versus
@@ -1113,6 +1167,9 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
 /** How long the results ignore confirms after a faint or a victory (`menu`'s `guard`). */
 const RESULTS_GUARD_MS = 900
 
+/** The held item that deals damage of its own (`DamageSource` `item`): the Rocky Helmet. */
+export const itemSource = () => ({ icon: itemIcon('rockyHelmet'), name: ITEMS.rockyHelmet.name })
+
 /** Icon, name and type for a results-screen damage row (and the run's share card). */
 export const damageSource = (g: Game, id: DamageSource) => {
   if (id === 'ability') {
@@ -1120,6 +1177,7 @@ export const damageSource = (g: Game, id: DamageSource) => {
     const type = playerForm(g).types[0] ?? 'normal'
     return ability ? { icon: abilityIcon(ability), name: ABILITIES[ability].name, type } : { icon: sparkleIcon(), name: t().ability.results, type }
   }
+  if (id === 'item') return { ...itemSource(), type: 'rock' as const }
   if (id !== 'special') return { icon: moveIcon(id), name: MOVES[id].name, type: MOVES[id].type }
   const r = resolveSpecial(localPlayer(g).starter, localPlayer(g).stage, null, localPlayer(g).branch)
   return { icon: specialIcon(r.id), name: r.tier.name, type: r.def.type }
@@ -1199,6 +1257,8 @@ type ResultsExtras = {
   badge: HTMLElement | null
   report: MissionReport | null
   medals: readonly HTMLElement[]
+  /** What the run did for its Pokémon's mastery (`masteryChips`). */
+  mastery?: readonly HTMLElement[]
   /** A Cosmog growing (the legend paths): whether the run counted, the runs left, its Sun and Moon (`cosmogChip`). */
   cosmog?: HTMLElement | null
   eggs: ResultEggs
@@ -1226,10 +1286,10 @@ const MEDALS_SHOWN = 2
 
 /**
  * Everything new a run brought, as one wrapping line of chips under the
- * numbers (Pokédex, eggs ready, missions, medals, candies, Cosmog), so the results
+ * numbers (Pokédex, eggs ready, missions, mastery, medals, candies, Cosmog), so the results
  * stay short on a phone held upright. Many medals fold into one chip.
  */
-const runNews = (g: Game, { eggs, news, medals, report, cosmog }: ResultsExtras) => {
+const runNews = (g: Game, { eggs, news, medals, report, mastery = [], cosmog }: ResultsExtras) => {
   const m = t().results
   const e = t().eggs
   const medalSum = medals.length > MEDALS_SHOWN ? h('span', { class: 'news-chip medal-chip' }, medals[0]?.querySelector('img')?.cloneNode() ?? null, m.medals(medals.length)) : null
@@ -1244,6 +1304,7 @@ const runNews = (g: Game, { eggs, news, medals, report, cosmog }: ResultsExtras)
       ),
     eggs.ready > 0 && h('span', { class: 'news-chip egg-ready' }, h('img', { src: eggIcon('common'), alt: '' }), e.readyBadge(eggs.ready)),
     report?.chip,
+    ...mastery,
     g.halloween && h('span', { class: 'news-chip treat-chip' }, h('img', { src: treatIcon(), alt: t().halloween.candies }), `+${formatNumber(g.candies)}`),
     presentsChip(g),
     cosmog,

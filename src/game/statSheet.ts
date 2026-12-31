@@ -32,6 +32,10 @@ const SHEET = {
   damageTaken: 'extra',
   comboMoves: 'extra',
   specialRecharge: 'extra',
+  critChance: 'extra',
+  finish: 'extra',
+  retaliate: 'extra',
+  toll: 'extra',
 } as const satisfies Record<SheetStat, 'core' | 'extra'>
 
 const SHEET_STATS = Object.keys(SHEET) as SheetStat[]

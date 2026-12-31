@@ -25,13 +25,12 @@ const ROOM_THEMES = {
   base: 'realmTown',
 } as const satisfies Record<TownRoomId | 'base', ThemeId>
 
-/** What a room plays instead on Natal 2026's days, the grace included (the winter decoration is still up). */
+/** What a room plays instead on Natal 2026's days: the carols go with the decoration, so the grace has the room's own (the chalet, a room of the event's, keeps its theme). */
 const NATAL_ROOMS: Partial<Record<TownRoomId | 'base', ThemeId>> = { plaza: 'realmChristmas' }
 
 /** The room's theme today: Natal's while it's on (`natalToday`, worked out once a minute), else its own. */
 const roomTheme = (at: TownRoomId | 'base'): ThemeId => {
-  const standing = natalToday()
-  return ((standing === 'open' || standing === 'grace') && NATAL_ROOMS[at]) || ROOM_THEMES[at]
+  return (natalToday() === 'open' && NATAL_ROOMS[at]) || ROOM_THEMES[at]
 }
 
 let jukebox: ThemeId | null = null

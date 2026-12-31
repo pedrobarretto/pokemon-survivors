@@ -1,9 +1,10 @@
 import { dir8, type Dir8, type Vec } from '../engine/math'
-import { blitCentered, context2d, createCanvas, lazy } from '../engine/pixelart'
+import { assetUrl } from '../assets'
+import { artImages, blitCentered, context2d, createCanvas, drawable, lazy } from '../engine/pixelart'
 import { EMOTES } from './art'
 import { shadow } from './draw'
 import { presentSprite, type Wrap } from './natalArt'
-import { drawNatalPic, drawSleighTeam } from './natalMeadow'
+import { drawNatalPic, drawSleighTeam, loadSleighArt } from './natalMeadow'
 import type { Piece } from './plaza'
 import { drawPokemon, loadedSprites } from './sprites'
 
@@ -11,8 +12,10 @@ import { drawPokemon, loadedSprites } from './sprites'
  * The Parada do trenó: Natal 2026's place on the lobby's meadow, north of the
  * partner's home (the plaza is east, the Dojo west, the Estádio south).
  * Delibird waits there beside its sleigh, two Stantler in harness: the way to
- * the Chalé do Delibird. It stands only while the winter is up (`TitleScene.
- * winter`), drawn in code but for its pictures (`render/natalMeadow.ts`).
+ * the Chalé do Delibird. It stands only on the event's days and through the
+ * grace (`TitleScene.sleighOut`), drawn in code but for its pictures
+ * (`render/natalMeadow.ts`). In the grace the snow is gone: no packed snow
+ * under it, no snowy sign, and little potted trees in the pines' places.
  * Pure presentation, like the rest of the lobby.
  */
 
@@ -107,6 +110,22 @@ export const drawSleighGround = (ctx: CanvasRenderingContext2D, s: SleighStop, c
   ctx.drawImage(pad(), Math.round(s.x + PAD.x - PAD.rx - camX), Math.round(s.y + PAD.y - PAD.ry - camY))
 }
 
+/** The grace's trees: the café's little potted one, with no snow on it. */
+const potted = artImages<'tree'>(() => assetUrl('realm/natal/rooms/cafe-tree.png'))
+
+const drawPotted = (ctx: CanvasRenderingContext2D, x: number, y: number) => {
+  const img = potted.get('tree')
+  if (!img || !drawable(img)) return
+  shadow(ctx, x, y - 2, 24)
+  ctx.drawImage(img, Math.round(x) - (img.width >> 1), Math.round(y) - img.height)
+}
+
+/** Starts the stop's own art loading, without the rest of the winter's (the grace). */
+export const loadSleighStop = () => {
+  loadSleighArt()
+  potted.get('tree')
+}
+
 const hop = (since: number, count: number, height: number) => (since < 0 || since >= 0.3 * count ? 0 : Math.round(Math.sin((Math.PI * (since % 0.3)) / 0.3) * height))
 
 /** Delibird hops at scene time `time`, a note over its head. */
@@ -121,12 +140,15 @@ export const stepSleighStop = (s: SleighStop, partner: Vec | null) => {
   s.dir = partner && Math.hypot(partner.x - x, partner.y - y) < 70 ? dir8(partner.x - x, partner.y - y) : SPOTS.keeper.dir
 }
 
-/** The stop's sign, pines and presents, the sleigh with its team and Delibird, for the meadow to sort among the walkers by their feet. */
-export const sleighPieces = (s: SleighStop): Piece[] => {
+/** The stop's sign, pines and presents, the sleigh with its team and Delibird, for the meadow to sort among the walkers by their feet; `snowy` with the winter up, else as the grace leaves it. */
+export const sleighPieces = (s: SleighStop, snowy: boolean): Piece[] => {
   const pieces: Piece[] = []
-  const sg = SPOTS.sign
-  pieces.push({ y: s.y + sg.y, draw: (ctx, camX, camY, time) => drawNatalPic(ctx, 'sign', s.x + sg.x - camX, s.y + sg.y - camY, time) })
-  for (const [i, p] of SPOTS.pines.entries()) pieces.push({ y: s.y + p.y, draw: (ctx, camX, camY, time) => drawNatalPic(ctx, 'pineLights', s.x + p.x - camX, s.y + p.y - camY, time, 1, 40 + i) })
+  if (snowy) {
+    const sg = SPOTS.sign
+    pieces.push({ y: s.y + sg.y, draw: (ctx, camX, camY, time) => drawNatalPic(ctx, 'sign', s.x + sg.x - camX, s.y + sg.y - camY, time) })
+  }
+  for (const [i, p] of SPOTS.pines.entries())
+    pieces.push({ y: s.y + p.y, draw: (ctx, camX, camY, time) => (snowy ? drawNatalPic(ctx, 'pineLights', s.x + p.x - camX, s.y + p.y - camY, time, 1, 40 + i) : drawPotted(ctx, s.x + p.x - camX, s.y + p.y - camY)) })
   for (const p of SPOTS.presents) {
     pieces.push({
       y: s.y + p.y,

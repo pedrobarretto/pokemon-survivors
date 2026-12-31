@@ -31,7 +31,7 @@ export const XMAS_ECONOMY = {
   stall: {
     /** The Ovo de Natal's price: in ₽ and in presents (a full run brings about 184, so about three runs an egg). */
     egg: { coins: 6_000, presents: 500 },
-    /** A Quick Incubator for presents (₽8,000 at the shop's Incubadora). No stock: the heavy players' sink. */
+    /** A Quick Incubator for presents (₽5,000 at the shop's Incubadora). No stock: the heavy players' sink. */
     quick: 300,
     /** Bag items for presents, each with a stock a Brasília day per save. */
     bag: { lure: { presents: 120, stock: 2 }, rareCandy: { presents: 150, stock: 2 }, luckyEgg: { presents: 180, stock: 2 } },

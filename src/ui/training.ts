@@ -40,6 +40,7 @@ import type { PathFormId } from '../data/legendPaths'
 import { MEGAS } from '../data/megas'
 import { atMegaBase, runMegas } from '../game/mega'
 import { megaIcon } from '../render/megaFx'
+import { inFamily } from '../game/itemKitRules'
 import { formLocked } from '../game/communityGoal'
 import { AWAKEN_AT, isLegend, LEGENDS } from '../data/legends'
 import type { DamageSource, Game } from '../game/types'
@@ -51,7 +52,7 @@ import { specialIcon } from '../render/specialFx'
 import { h, rich, setText } from './dom'
 import { today } from './save'
 import { holdMoveCard, hoverMoveCard, moveCard } from './moveCard'
-import { typeBadge, type Screen } from './screens'
+import { itemSource, typeBadge, type Screen } from './screens'
 
 /**
  * The Dojo's panel, over a training run (`game/training.ts`): the damage meter
@@ -102,7 +103,7 @@ export type DojoBuilds = {
   remove: (id: string) => void
 }
 
-/** The damage source's name and icon: a move, the special or the ability. */
+/** The damage source's name and icon: a move, the special, the ability or the Rocky Helmet. */
 const sourceView = (g: Game, source: DamageSource) => {
   const p = localPlayer(g)
   if (source === 'special') {
@@ -110,6 +111,7 @@ const sourceView = (g: Game, source: DamageSource) => {
     return { name: special.tier.name, icon: specialIcon(special.id) }
   }
   if (source === 'ability') return { name: p.ability.id ? ABILITIES[p.ability.id].name : t().training.ability, icon: p.ability.id ? abilityIcon(p.ability.id) : '' }
+  if (source === 'item') return itemSource()
   return { name: MOVES[source].name, icon: moveIcon(source) }
 }
 
@@ -268,10 +270,12 @@ export const trainingPanel = (root: HTMLElement, g: Game, actions: TrainingActio
   const itemsTab = (): Part[] => {
     const p = me()
     // Type items only for the types the family's moves (and the TMs carried) have, as the level-ups offer them.
-    const types = new Set<PokeType>([...shelfMoves('family', p.starter, p.branch, legends), ...p.moves.map((o) => o.id)].map((id) => MOVES[id].type))
+    const known = [...shelfMoves('family', p.starter, p.branch, legends), ...p.moves.map((o) => o.id)]
+    const types = new Set<PokeType>(known.map((id) => MOVES[id].type))
     const full = p.items.length >= MAX_ITEMS
     const rows = ITEM_IDS.filter((id) => {
       const def: ItemDef = ITEMS[id]
+      if (def.family) return known.some((move) => inFamily(id, move))
       return !def.boosts || types.has(def.boosts)
     }).map((id: ItemId) => {
       const o = p.items.find((i) => i.id === id)

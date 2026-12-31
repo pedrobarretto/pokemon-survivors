@@ -22,6 +22,7 @@ import {
   type ChallengeBoard,
   type ChallengePlace,
   type ChallengeRefusal,
+  type BoardMetric,
   type BoardPeriod,
   type ProfileName,
   type ProfileRun,
@@ -49,8 +50,11 @@ import type { TokenRules } from './rulesGrace'
 import { boardFrom, frozenBoards } from './era1Board'
 import { lockedTx, type Watch } from './lockWait'
 
-/** Which board: a mode (regular or Legend), a difficulty and a period, optionally one Pokémon or only the friends of `viewer`. */
-export type BoardQuery = { mode: RunMode; difficulty: Difficulty; period: BoardPeriod; starter: PlayableId | null; friends: boolean; viewer: string | null }
+/**
+ * Which board: a mode (regular or Legend), a difficulty and a period, optionally one Pokémon or only the friends of `viewer`.
+ * `by`: what it ranks (`BoardMetric`), the time survived when left out. A win board takes a live period, whole.
+ */
+export type BoardQuery = { by?: BoardMetric; mode: RunMode; difficulty: Difficulty; period: BoardPeriod; starter: PlayableId | null; friends: boolean; viewer: string | null }
 
 /**
  * Why a run's end was refused. `challenge`: a challenge run whose replay isn't its day's challenge (or came without one).
@@ -152,7 +156,9 @@ const isUniqueViolation = (err: unknown) => typeof err === 'object' && err !== n
 /**
  * Ranked runs, boards, profiles and follows. Boards rank each player once, by
  * their best run (ties go to who started it first), and only list players with a
- * handle and never a banned one. A run counts as soon as it's reported: only one whose re-simulation
+ * handle and never a banned one. The fastest win boards (`by: 'win'`) rank by the
+ * shortest time to Mewtwo instead, and only by the one a re-simulation read (`runs.won`):
+ * a win still waiting for its check isn't on them yet. On the others a run counts as soon as it's reported: only one whose re-simulation
  * failed (`checks.ts`), or that an admin took off (`moderation.ts`), counts nowhere, and one kept off for its
  * stream (`unlisted`, with `streamEnforce`) only counts for its player. Day and week start at midnight and on Monday in `BOARD_TIME_ZONE`,
  * and a run counts for the period it started in. Every write of a run waits on a lock at most
@@ -181,25 +187,27 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
    * Every player's best run on a board (`id`), ranked, with how many players it
    * holds (`total`), as a fragment to select from. Only ids and places: what a
    * line shows is read for the lines asked (`boardLines`), not for the whole board.
+   * A win board takes only the runs with a checked win (the index `runs_wins`, `052_fastest_wins.sql`), the shortest first.
    * The ids only need grouping, so they sort by bytes (`collate "C"`), several times faster than by a language's rules.
    */
-  const ranked = ({ mode, difficulty, period, starter, friends, viewer }: BoardQuery) => sql`
+  const ranked = ({ by, mode, difficulty, period, starter, friends, viewer }: BoardQuery) => sql`
     with best as (
-      select distinct on (r.user_id collate "C") r.id, r.user_id, r.survived, r.started_at
+      select distinct on (r.user_id collate "C") r.id, r.user_id, ${by === 'win' ? sql`-r.won` : sql`r.survived`} as score, r.started_at
       from runs r
       where ${counts({ mode, difficulty }, sql)}
+        ${by === 'win' ? sql`and r.won is not null` : sql``}
         ${period === 'era1' ? sql`and r.started_at < ${SEASON_ONE.start}::timestamptz` : sql`and r.started_at >= ${since(period, sql)}`}
         ${starter ? sql`and r.starter = ${starter}` : sql``}
         ${friends && viewer ? sql`and (r.user_id = ${viewer} or r.user_id in (select followee_id from follows where follower_id = ${viewer}))` : sql``}
-      order by r.user_id collate "C", r.survived desc, r.started_at, r.id
+      order by r.user_id collate "C", score desc, r.started_at, r.id
     )
-    select b.id, b.user_id, (row_number() over (order by b.survived desc, b.started_at, b.id))::int as rank, (count(*) over ())::int as total
+    select b.id, b.user_id, (row_number() over (order by b.score desc, b.started_at, b.id))::int as rank, (count(*) over ())::int as total
     from best b join users u on u.id = b.user_id
     where u.handle is not null and u.banned_at is null`
 
   /** A board's lines in order, with what they show: every one, or only the top `BOARD_SIZE` and the viewer's own. */
   const boardLines = (query: BoardQuery, whole = false) => sql<(EntryRow & { total: number })[]>`
-    select b.rank, b.total, r.id, r.user_id, r.starter, r.stage, r.branch, r.difficulty, r.survived, r.outcome, r.started_at, r.bag,
+    select b.rank, b.total, r.id, r.user_id, r.starter, r.stage, r.branch, r.difficulty, ${query.by === 'win' ? sql`r.won` : sql`r.survived`} as survived, r.outcome, r.started_at, r.bag,
       u.handle, u.name, u.supporter_points, u.og_tier, u.patreon_tier, u.patreon_best, u.supporter_public, u.supporter_since, ${snowSeal(sql)} as snow
     from (${ranked(query)}) b join runs r on r.id = b.id join users u on u.id = b.user_id
     ${whole ? sql`` : sql`where b.rank <= ${BOARD_SIZE} or b.user_id = ${query.viewer ?? ''}`}
@@ -219,14 +227,46 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
       ${friends && viewer ? sql`and (r.user_id = ${viewer} or r.user_id in (select followee_id from follows where follower_id = ${viewer}))` : sql``}`
 
   /**
+   * The player's line on each fastest win board the run is up for (its mode and difficulty's, by period), ranked by the
+   * checked wins and, for those still waiting for their check, by what the game said (`won_said`, while the replay is kept).
+   * None for a run whose win is timed already, or that brought none: it needs no check for these boards.
+   */
+  const winLines = async (q: Q, id: string, run: { user_id: string; mode: RunMode; difficulty: Difficulty }): Promise<Placed['lines']> => {
+    const time = q`coalesce(r.won, case when r.replay is not null then r.won_said end)`
+    const up = q`${counts(run, q)} and (r.won is not null or r.won_said is not null)`
+    const rows = await q<{ period: LivePeriod; id: string; rank: number }[]>`
+      with boards (period, since) as (
+        values ${LIVE_PERIODS.map((period, i) => q`${i > 0 ? q`,` : q``} (${period}, ${since(period, q)})`)}
+      ), own as materialized (
+        select r.id, ${time} as won, r.started_at from runs r where r.user_id = ${run.user_id} and ${up} and r.started_at >= (select min(since) from boards)
+      ), mine as materialized (
+        select distinct on (b.period) b.*, o.id, o.won, o.started_at
+        from boards b join own o on o.started_at >= b.since and o.won is not null
+        order by b.period, o.won, o.started_at, o.id
+      ), ahead as materialized (
+        select r.id, r.user_id, ${time} as won, r.started_at
+        from runs r join users u on u.id = r.user_id
+        where ${up} and r.started_at >= (select min(since) from mine) and ${time} <= (select max(won) from mine)
+          and r.user_id <> ${run.user_id} and u.handle is not null and u.banned_at is null
+      )
+      select m.period, m.id, 1 + (
+        select count(distinct a.user_id collate "C")::int from ahead a
+        where a.started_at >= m.since and (a.won < m.won or (a.won = m.won and (a.started_at, a.id) < (m.started_at, m.id)))
+      ) as rank
+      from mine m
+      where exists (select 1 from users where id = ${run.user_id} and banned_at is null)`
+    return rows.map((r) => ({ period: r.period, board: 'win' as const, rank: r.rank, mine: r.id === id }))
+  }
+
+  /**
    * Where the finished run `id` stands (`Standing`): whether it's a challenge's
    * official attempt, and the player's line on each board it's on (its mode
-   * and difficulty's, and its Pokémon's, for each period), ranked as if they
+   * and difficulty's, its Pokémon's, and the fastest win one while its win waits for a check (`winLines`), for each period), ranked as if they
    * had a handle. `named`: whether they have one. Null for no such run.
    */
   const standingOf = async (q: Q, id: string): Promise<Placed | null> => {
-    const [run] = await q<{ user_id: string; mode: RunMode; starter: PlayableId; difficulty: Difficulty; official: boolean; named: boolean }[]>`
-      select r.user_id, r.mode, r.starter, r.difficulty, r.official is true as official, u.handle is not null as named
+    const [run] = await q<{ user_id: string; mode: RunMode; starter: PlayableId; difficulty: Difficulty; official: boolean; named: boolean; untimed: boolean }[]>`
+      select r.user_id, r.mode, r.starter, r.difficulty, r.official is true as official, u.handle is not null as named, r.won is null and r.won_said is not null as untimed
       from runs r join users u on u.id = r.user_id where r.id = ${id} and r.finished_at is not null`
     if (!run) return null
     // One pass over the runs that could be ahead of the player on any of the boards, then a count per board.
@@ -259,7 +299,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
         return { period, board, rank: line?.rank ?? null, mine: line?.id === id }
       }),
     )
-    return { official: run.official, lines, named: run.named }
+    return { official: run.official, lines: run.untimed ? [...lines, ...(await winLines(q, id, run))] : lines, named: run.named }
   }
 
   /**
@@ -467,6 +507,9 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
      * first, since `settleReport` pinned its ticks. A new report frees any claim on the run and its count of
      * attempts, so the verifier takes the grown run again. A run of 5 minutes or more brings the day's
      * run gems (`creditRun`).
+     * A victory whose win no check timed yet keeps what the game said of it (`won_said`: this report's, else
+     * an earlier one's, else its end), which only places it for a check. A time already read (`won`) stays as
+     * the run grows: the ticks it was read from are pinned.
      */
     finishRun: (userId: string, token: string, result: RunResult, replay: Replay): Promise<Finished | { ok: false; error: FinishError }> =>
       runTx('finishRun', async (tx) => {
@@ -481,6 +524,8 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
             difficulty: Difficulty
             survived: number
             outcome: RunResult['outcome']
+            won: number | null
+            said: number | null
             challenge: DayKey | null
             official: boolean | null
             streamed: number
@@ -493,7 +538,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
           }[]
         >`
           select extract(epoch from now() - started_at)::float8 as elapsed, finished_at is not null as finished, replaced_at is not null as replaced,
-            seed::float8 as seed, starter, difficulty, survived, outcome, challenge::text as challenge, official,
+            seed::float8 as seed, starter, difficulty, survived, outcome, won, won_said as said, challenge::text as challenge, official,
             stream_ticks as streamed, stream_base as base, stream_digest as digest, stream_lag as lag, unlisted,
             extract(epoch from now() - issued_at)::float8 as arrived, extract(epoch from stream_at - issued_at)::float8 as last
           from runs where id = ${token} and user_id = ${userId} for update`
@@ -522,8 +567,9 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
             select exists (select 1 from runs where user_id = ${userId} and challenge = ${run.challenge}::date and official) as taken`
           official = !taken?.taken
         }
+        const said = result.outcome === 'victory' && run.won === null ? (result.won ?? run.said ?? result.time) : null
         await tx`
-          update runs set finished_at = now(), starter = ${result.starter}, stage = ${result.stage}, branch = ${result.branch}, difficulty = ${result.difficulty},
+          update runs set finished_at = now(), won_said = ${said}, starter = ${result.starter}, stage = ${result.stage}, branch = ${result.branch}, difficulty = ${result.difficulty},
             survived = ${result.time}, outcome = ${result.outcome}, level = ${result.level}, kills = ${result.kills}, version = ${result.version},
             replay = ${tx.json(replay)}, verified = null, checked_at = null, check_ms = null, check_claimed_at = null, check_attempts = 0, official = ${official}, bag = ${tx.array([...replay.start.bag])}::text[],
             stream_base = ${settled.pin.ticks}, stream_digest = ${settled.pin.digest}, stream_lag = ${stream.lag}, stream_ok = ${inTime}, unlisted = ${!listed},
@@ -537,7 +583,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
         // Decided at the door, on every report (endless mode reports again as it grows): the replay is kept only for a check.
         const standing = (await standingOf(tx, token))!
         const rank = checkRank(standing, rankOnShow(standing) === null && (await sampleDue(tx, token)))
-        await tx`update runs set check_rank = ${rank}${rank === null ? tx`, replay = null` : tx``} where id = ${token}`
+        await tx`update runs set check_rank = ${rank}${rank === null ? tx`, replay = null, won_said = null` : tx``} where id = ${token}`
         // The result screen's places, on the boards as they list players (with a handle).
         const placeOn = (period: LivePeriod) => (standing.named ? (standing.lines.find((l) => l.board === 'global' && l.period === period)?.rank ?? null) : null)
         const ranks: RunRanks = { day: placeOn('day'), week: placeOn('week'), all: placeOn('all') }
@@ -609,11 +655,12 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
      * Stores a check's verdict, unless the run grew since (endless mode sent it
      * again: that newer report gets its own check). A verified run's replay
      * isn't needed anymore; a failed one keeps it, to look into. A verified
-     * run takes the branch its replay took over the one the game reported.
+     * run takes the branch its replay took over the one the game reported, and
+     * the time its replay beat Mewtwo at (`won`, null when it never did).
      */
-    setVerified: async (id: string, time: number, verdict: { ok: true; branch: BranchId | null } | { ok: false }, ms: number | null) => {
+    setVerified: async (id: string, time: number, verdict: { ok: true; branch: BranchId | null; won: number | null } | { ok: false }, ms: number | null) => {
       await runTx('setVerified', (tx) => tx`
-        update runs set verified = ${verdict.ok}, checked_at = now(), check_ms = ${ms}${verdict.ok ? tx`, replay = null, branch = ${verdict.branch}` : tx``}
+        update runs set verified = ${verdict.ok}, checked_at = now(), check_ms = ${ms}, won_said = null${verdict.ok ? tx`, replay = null, branch = ${verdict.branch}, won = ${verdict.won}` : tx``}
         where id = ${id} and abs(survived - ${time}) < ${TIME_EPSILON} and verified is null`)
     },
 
@@ -635,7 +682,7 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
 
     /** Forgets the replay of a run that won't be checked (not on show, or recorded under older rules): it stays unverified, like a run sent without one. */
     dropReplay: async (id: string) => {
-      await runTx('dropReplay', (tx) => tx`update runs set replay = null where id = ${id} and verified is null`)
+      await runTx('dropReplay', (tx) => tx`update runs set replay = null, won_said = null where id = ${id} and verified is null`)
     },
 
     /**
@@ -697,7 +744,11 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
       return { places: rows.map((r) => ({ rank: r.rank, handle: r.handle, name: r.name ?? r.handle, survived: r.survived })), total: rows[0]?.total ?? 0 }
     },
 
-    /** The top of a board, the viewer's own line wherever they are, and how many players it holds. */
+    /**
+     * The top of a board, the viewer's own line wherever they are, and how many players it holds.
+     * On a win board their line shows only within the places checked (`CHECKED.top.win`): past them
+     * the board misses wins nobody checked, so a place there would be too good.
+     */
     board: async (query: BoardQuery): Promise<Board> => {
       if (query.period === 'era1') {
         const [whole, follows] = await Promise.all([
@@ -710,7 +761,8 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
       }
       const rows = await boardLines(query)
       const mine = rows.find((r) => r.user_id === query.viewer)
-      return { entries: rows.filter((r) => r.rank <= BOARD_SIZE).map(toEntry), me: mine ? toEntry(mine) : null, total: rows[0]?.total ?? 0 }
+      const board = { entries: rows.filter((r) => r.rank <= BOARD_SIZE).map(toEntry), me: mine ? toEntry(mine) : null, total: rows[0]?.total ?? 0 }
+      return query.by === 'win' ? { ...board, me: mine && mine.rank <= CHECKED.top.win ? board.me : null, by: 'win' } : board
     },
 
     /**

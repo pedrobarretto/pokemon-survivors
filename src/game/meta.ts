@@ -49,6 +49,7 @@ import { parseGuideSeen } from './arenaGuideSeen'
 import { parsePromosSeen } from './promoSeen'
 import { parseRealmForms, type RealmForms } from './realmForms'
 import { parseCombos, type Combos } from './combos'
+import { masteryTitles, NO_MASTERY, parseMastery, recordMastery, type MasterySave } from './mastery'
 
 /**
  * Meta progression: Poké Dollars (₽) earned across runs and the Poké Mart's
@@ -229,6 +230,8 @@ export type Save = {
   realmForms: RealmForms
   /** The combo album (`game/combos.ts`): the duo moves fused in runs, each with the pairs of moves it was fused from. */
   combos: Combos
+  /** Runs finished with each Pokémon and the milestones they paid (`game/mastery.ts`). */
+  mastery: MasterySave
 }
 
 /** The branch each branching family took in its latest run that got there. */
@@ -298,6 +301,7 @@ export const EMPTY_SAVE: Save = {
   arenaGuide: false,
   realmForms: {},
   combos: {},
+  mastery: NO_MASTERY,
 }
 
 /** Brings any older save shape up to the current version. Add a case per schema bump. */
@@ -334,7 +338,7 @@ export const parseSaveData = (json: unknown): Save => {
   const ranks = isRecord(data.ranks) ? data.ranks : {}
   const achievements = parseAchievements(data.achievements)
   const gifts = parseClaimedGifts(data.gifts)
-  const titles = mergeGiftTitles(parseGiftTitles(data.titles), milestoneTitles(gifts))
+  const titles = mergeGiftTitles(parseGiftTitles(data.titles), [...milestoneTitles(gifts), ...masteryTitles(gifts)])
   const dex = parseDex(data.dex)
   const legends = parseCaptures(data.legends)
   const incubator = parseIncubator(data.incubator)
@@ -394,6 +398,7 @@ export const parseSaveData = (json: unknown): Save => {
     arenaGuide: parseGuideSeen(data.arenaGuide),
     realmForms: parseRealmForms(data.realmForms),
     combos: parseCombos(data.combos),
+    mastery: parseMastery(data.mastery),
   }
 }
 
@@ -460,6 +465,9 @@ export const runBonus = (run: { time: number; kills: number; victory: boolean; g
 /** Mewtwo fell this run: on the victory screen, or still going in endless mode. */
 export const wonRun = (g: Game) => g.phase === 'victory' || g.endless !== null
 
+/** The run's clock when Mewtwo fell (a run that went on into endless mode keeps it), or null while it stands. */
+export const winTime = (g: Game) => (g.endless !== null ? g.endless.since : g.phase === 'victory' ? g.time : null)
+
 /** What a finished run pays out. Coins were already scaled by greed when collected. */
 export const runEarnings = (g: Game) => {
   const bonus = runBonus({ time: g.time, kills: g.kills + g.player.record.folded, victory: wonRun(g), greed: g.player.stats.greed, reaperDefeats: g.endless?.reaperDefeats })
@@ -521,7 +529,7 @@ const settle = (save: Save, m: Progress, a: Medals, eggRoom: number) => {
  * Natal 2026's missions (on the Brasília day of `date`, paid in presents: `xmas` says which and how many),
  * the TM shelf's list of TMs found in runs and Cosmog (by the hour of `date`
  * on the device's clock, `recordCosmog`, with `cosmogRoll` for a shiny), and
- * pays the rewards. `save` already has the run's Pokédex log; `eggRoom` is how
+ * pays the rewards; then its Pokémon's mastery (`recordMastery`, `mastery` says what it did). `save` already has the run's Pokédex log; `eggRoom` is how
  * many reward eggs the run can still take (`EGGS.perRun` minus the eggs it
  * found or got already).
  */
@@ -539,7 +547,9 @@ export const recordRun = (save: Save, summary: RunSummary, before: RunSummary | 
     research: recordResearch(save.research, summary, before),
     paths: { ...save.paths, cosmog },
   }
-  return { ...settle(ticked, m, recordAchievements(save.achievements, summary, before, m.completed.length, save.dex), eggRoom), xmas: { completed: xmas.completed, presents: xmas.presents } }
+  const settled = settle(ticked, m, recordAchievements(save.achievements, summary, before, m.completed.length, save.dex), eggRoom)
+  const mastery = recordMastery(settled.save, summary, before)
+  return { ...settled, save: mastery.save, mastery: mastery.note, xmas: { completed: xmas.completed, presents: xmas.presents } }
 }
 
 /** Records a hatched egg (`save` already has it hatched) into the missions and records, and pays the rewards. */

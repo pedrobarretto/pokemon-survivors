@@ -1,8 +1,8 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { NO_RANKS } from '../../src/game/meta'
-import { RULES_VERSION, startRecording, type ReplayStart } from '../../src/game/replay'
-import { FROZEN_RULES, FROZEN_URL, isSim, judge } from './sims'
+import { RULES_VERSION, startRecording, type Replay, type ReplayStart, type Resimulated } from '../../src/game/replay'
+import { FROZEN_RULES, FROZEN_URL, isSim, judge, played } from './sims'
 
 /**
  * The guard for a missed `npm run rules:freeze`: the API must ship the
@@ -68,5 +68,30 @@ describe('a replay with the Move Deleter judged', () => {
   it('refuses a malformed one', async () => {
     expect(await judged([[0, 'erase', 9]])).toEqual({ kind: 'unjudged' })
     expect(await judged([[0, 'erase']])).toEqual({ kind: 'unjudged' })
+  })
+})
+
+/** A simulator frozen before it said when Mewtwo fell (`Resimulated.won`) still times the win for the fastest win boards. */
+describe('when a run beat Mewtwo, by a simulator that doesn’t say', () => {
+  const start: ReplayStart = { seed: 5, starter: 'squirtle', difficulty: 'normal', ranks: NO_RANKS, shiny: false, luckyEgg: false, outbreak: null, halloween: false, bag: [], view: { w: 480, h: 270 } }
+  const replay = (ticks: number, events: Replay['events'] = []): Replay => ({ rules: RULES_VERSION - 1, start, moves: [0, ticks], events })
+  const WIN = 55_000
+  /** Mewtwo falls at tick `WIN` in it, and only an `endless` event plays on. */
+  const old = {
+    resimulate: (r: Replay): Resimulated => {
+      const ticks = r.moves[1]!
+      const on = r.events.some((e) => e[1] === 'endless')
+      return { time: (on ? ticks : Math.min(ticks, WIN)) / 60, kills: 1, level: 1, branch: null, phase: on ? 'gameover' : ticks >= WIN ? 'victory' : 'gameover', stuck: false }
+    },
+  }
+
+  it('reads it off the victory screen, or off the replay up to where endless mode began', () => {
+    expect(played(old, replay(WIN)).won).toBe(WIN / 60)
+    const endless = played(old, replay(WIN + 9000, [[WIN, 'endless']]))
+    expect([endless.won, endless.time]).toEqual([WIN / 60, (WIN + 9000) / 60])
+  })
+
+  it('reads none on a defeat', () => {
+    expect(played(old, replay(20_000))).not.toHaveProperty('won')
   })
 })

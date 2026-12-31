@@ -3,9 +3,12 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
+import { MASTERY_WORDS } from './mastery'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1180,9 +1183,12 @@ export const en: Messages = {
 
   itemDrop: ITEM_DROP_WORDS.en,
   moveDeleter: MOVE_DELETER_WORDS.en,
+  runChoices: RUN_CHOICES_WORDS.en,
   duoPair: DUO_PAIR_WORDS.en,
   comboAlbum: COMBO_ALBUM_WORDS.en,
+  reactions: REACTION_WORDS.en,
   dexMilestones: DEX_MILESTONE_WORDS.en,
+  mastery: MASTERY_WORDS.en,
   support: SUPPORT_WORDS.en,
   welcome: WELCOME_WORDS.en,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1273,6 +1279,10 @@ export const en: Messages = {
       damageTaken: 'Damage taken',
       comboMoves: 'Combo moves',
       specialRecharge: 'Special recharge',
+      critChance: 'Critical chance',
+      finish: 'Finishing blow',
+      retaliate: 'Strike back',
+      toll: 'Bell healing',
     },
     cardHintKeys: 'Hover a move to see its card',
     cardHintTouch: 'Hold a move to see its card',
@@ -1369,6 +1379,7 @@ export const en: Messages = {
       confirm: 'Confirm',
       back: 'Back',
       random: 'Partner: random',
+      details: 'Partner: details',
       move1: 'Arena: Move 1',
       move2: 'Arena: Move 2',
       unite: 'Arena: Unite Move',
@@ -1833,7 +1844,7 @@ export const en: Messages = {
       more: (name, n, max) => `The ${name} (Lv ${n}) packs ${max} items per run.`,
     },
     tms: {
-      intro: (n, max) => `TMs armed: ${n}/${max} · ${max > 1 ? "the run's first TMs are yours" : "the run's first TM is yours"}`,
+      intro: (n, max) => `TMs armed: ${n}/${max} · ${n > 1 ? 'the run draws one of them' : "the run's first TM is yours"}`,
       groups: { exclusive: 'Shop exclusives', found: 'Found in a run', today: 'On the shelf today', owned: 'In your case' },
       arm: 'Arm',
       disarm: 'Disarm',
@@ -1844,7 +1855,7 @@ export const en: Messages = {
       today: (on) => `In today's rotation: 3 TMs a day. ${on}`,
       back: (on) => `Back on the shelf ${on}.`,
       swap: (max) => (max === 1 ? 'Arming this one disarms the other.' : `Arms ${max} at a time: arming this one disarms the oldest.`),
-      more: (name, n) => `The ${name} (Lv ${n}) arms 2 TMs.`,
+      more: (name, n) => `The ${name} (Lv ${n}) arms 2 TMs, and the run draws one.`,
       blocks: { locked: 'Grow the shop', owned: 'Already yours', away: 'Not today', poor: 'Not enough ₽' },
     },
     evolution: {
@@ -1919,7 +1930,7 @@ export const en: Messages = {
     },
     kecleonEgg: {
       text: (steps) => `Hatches in ${steps} steps: families no other egg brings.`,
-      ladder: (max, prices) => `Up to ${max} a day, each for double the last: ${prices}.`,
+      ladder: (max, prices) => `Up to ${max} a day, each dearer than the last: ${prices}.`,
       today: (n, max) => `${n}/${max} today`,
       next: (price) => `then ${price}`,
       last: "today's last",
@@ -2531,7 +2542,7 @@ export const en: Messages = {
     revive: 'Your *Revive* got you back on your feet!',
     maxRevive: 'Your *Max Revive* got you back up with half your HP!',
     stolen: 'You stole the item it was holding!',
-    armedTm: (name, order) => `TM armed: *${name}*. The run's ${order === 0 ? 'first' : 'second'} TM is this one!`,
+    armedTm: (names, level) => (names.length > 1 ? `TMs armed: *${names[0]}* or *${names[1]}*. The run draws one, and it comes at Lv ${level}!` : `TM armed: *${names[0]}*. The run's first TM is this one!`),
     safeMode: '*Lite mode* on: fewer effects, smoother play on this device.',
     safeModeHint: 'You can change it in Settings.',
   },
@@ -3240,7 +3251,7 @@ export const en: Messages = {
     noTitle: 'none',
     titleTag: 'TITLE',
     equipped: 'SHOWN',
-    giftTitles: { ambassador: 'Brought 3 friends to the game', supporter: 'Supported the project with a donation', pumpkinKing: 'Filled the Halloween Night candy jar', exorcist: 'Beat every Ghost Hunt boss', vipCustomer: "Collected 30 stamps on Kecleon's loyalty card", tycoon: "Grew Kecleon's shop into a Department Store", patron: 'Gave ₽50,000 or more to a Plaza Festival', ogSupporter: 'Supported the game before Patreon', arenaPoke: 'Finished an Arena ranked season in Poké Ball', arenaGreat: 'Reached Great Ball in an Arena ranked season', arenaUltra: 'Reached Ultra Ball in an Arena ranked season', arenaMaster: 'Reached Master Ball in an Arena ranked season', creator: 'Makes videos and streams of Pokémon Survivors', friendLegend: 'Brought 10 friends to the game', stampCollector: 'Collected 30 Stamps in the Poké Realm', era1Legend: 'Finished near the top of an Era 1 board', era1Champion: 'Finished #1 on an Era 1 board', spaceTime: 'Caught Dialga and Palkia', bugChampion: 'Won a week of the Bug-Catching Contest', safariWarden: 'Filled the Pokédex of every Safari Zone habitat', ...ROCKET_WORDS.en.giftTitles, ...SC_WAVE_WORDS.en.giftTitles, kantoDex: 'Saw every Pokémon from Kanto in the Pokédex', johtoDex: 'Saw every Pokémon from Johto in the Pokédex', hoennDex: 'Saw every Pokémon from Hoenn in the Pokédex', sinnohDex: 'Saw every Pokémon from Sinnoh in the Pokédex', unovaDex: 'Saw every Pokémon from Unova in the Pokédex', kalosDex: 'Saw every Pokémon from Kalos in the Pokédex', alolaDex: 'Saw every Pokémon from Alola in the Pokédex', galarDex: 'Saw every Pokémon from Galar in the Pokédex', paldeaDex: 'Saw every Pokémon from Paldea in the Pokédex', dexMaster: DEX_MILESTONE_WORDS.en.titleHow },
+    giftTitles: { ambassador: 'Brought 3 friends to the game', supporter: 'Supported the project with a donation', pumpkinKing: 'Filled the Halloween Night candy jar', exorcist: 'Beat every Ghost Hunt boss', vipCustomer: "Collected 30 stamps on Kecleon's loyalty card", tycoon: "Grew Kecleon's shop into a Department Store", patron: 'Gave ₽50,000 or more to a Plaza Festival', ogSupporter: 'Supported the game before Patreon', arenaPoke: 'Finished an Arena ranked season in Poké Ball', arenaGreat: 'Reached Great Ball in an Arena ranked season', arenaUltra: 'Reached Ultra Ball in an Arena ranked season', arenaMaster: 'Reached Master Ball in an Arena ranked season', creator: 'Makes videos and streams of Pokémon Survivors', friendLegend: 'Brought 10 friends to the game', stampCollector: 'Collected 30 Stamps in the Poké Realm', era1Legend: 'Finished near the top of an Era 1 board', era1Champion: 'Finished #1 on an Era 1 board', spaceTime: 'Caught Dialga and Palkia', bugChampion: 'Won a week of the Bug-Catching Contest', safariWarden: 'Filled the Pokédex of every Safari Zone habitat', ...ROCKET_WORDS.en.giftTitles, ...SC_WAVE_WORDS.en.giftTitles, kantoDex: 'Saw every Pokémon from Kanto in the Pokédex', johtoDex: 'Saw every Pokémon from Johto in the Pokédex', hoennDex: 'Saw every Pokémon from Hoenn in the Pokédex', sinnohDex: 'Saw every Pokémon from Sinnoh in the Pokédex', unovaDex: 'Saw every Pokémon from Unova in the Pokédex', kalosDex: 'Saw every Pokémon from Kalos in the Pokédex', alolaDex: 'Saw every Pokémon from Alola in the Pokédex', galarDex: 'Saw every Pokémon from Galar in the Pokédex', paldeaDex: 'Saw every Pokémon from Paldea in the Pokédex', dexMaster: DEX_MILESTONE_WORDS.en.titleHow, truePartner: MASTERY_WORDS.en.titleHow },
     newMedals: 'New medals',
     names: {
       ...TERA_WORDS.en.achievementNames,
@@ -3354,6 +3365,7 @@ export const en: Messages = {
       galarDex: 'Galar Researcher',
       paldeaDex: 'Paldea Researcher',
       dexMaster: DEX_MILESTONE_WORDS.en.title,
+      truePartner: MASTERY_WORDS.en.title,
       ...ROCKET_WORDS.en.titles,
       ...SC_WAVE_WORDS.en.titles,
       bugChampion: 'Bug Champion',
@@ -3544,7 +3556,7 @@ export const en: Messages = {
       ],
     },
     flameCharge: {
-      description: 'Wrapped in flames, you leap onto the biggest crowd nearby and land in a fiery crash. The more max HP, the harder it hits. May burn.',
+      description: 'Press Shift or the lunge button: wrapped in flames, you leap onto the biggest crowd nearby (ahead of you, while walking) and land in a fiery crash. The more max HP, the harder it hits. May burn.',
       upgrades: [
         '+5 damage',
         '+20% area',
@@ -5901,6 +5913,10 @@ export const en: Messages = {
     assaultVest: '+20 max HP and +1 defense (1 less from every hit, up to half of it).',
     metronome: 'At the end of every jump or dash (and when other specials go off), fires 1 of your moves from there. 2 at max level, but in a chain the second only on the last jump.',
     powerHerb: 'Each foe the special defeats (or any defeated mid-chain) cuts 0.25\u00a0s off its cooldown.',
+    scopeLens: '+6% critical hit chance: double damage that ignores resistance and shields. At max level, slicing moves’ critical hits cut 2 more foes nearby.',
+    rockyHelmet: 'Taking a hit hurts and shoves everyone around you, harder with each level. At max level it also recharges your punches at once (every 2 s at most).',
+    razorFang: 'Your hits finish off regular foes left with up to 7% HP (+7% per level). At max level, knocking a foe out with a bite stuns up to 4 foes nearby.',
+    shellBell: 'Every 25 foes defeated, the bell heals 1% of your HP (every 4 s at most). At max level, your sound moves echo along, at half damage.',
     charcoal: typeBoost('Fire'),
     mysticWater: typeBoost('Water'),
     miracleSeed: typeBoost('Grass'),
@@ -5931,8 +5947,8 @@ export const en: Messages = {
     ppUp: '+1 projectile for every move.',
     expCharm: '+3% EXP gained per rank.',
     amuletCoin: '+10% ₽ earned per rank.',
-    abilityCapsule: '+1 level-up reroll per run.',
-    escapeRope: '+1 level-up skip and +1 Forget per run.',
+    abilityCapsule: '+1 level-up reroll per run. The first of each run is free; the others cost ₽ from the run.',
+    escapeRope: '+1 level-up skip and +1 Forget per run. The first skip is free; the others cost ₽ from the run.',
     shinyCharm: 'Wild shinies more common: +1/3 of the odds per level (1/450 → 1/225 at most).',
   },
 

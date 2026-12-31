@@ -39,11 +39,6 @@ describe('pickLobbyTheme', () => {
     expect(picks).toEqual(['carolBells', 'menu', 'lobbyMorning', 'carolBells'])
   })
 
-  it('winds down in the grace: Natal every other pick, the usual tunes each in its turn between', () => {
-    const picks = [0, 1, 2, 3, 4].map((visit) => pickLobbyTheme(at({ natal: 'grace', visit })).theme)
-    expect(picks).toEqual(['lobbyChristmas', 'lobbyMorning', 'carolJoy', 'menu', 'carolWish'])
-  })
-
   it("is today's lobby on any other day", () => {
     for (const hour of [3, 9, 14, 19, 23]) {
       for (const visit of [0, 1, 2, 3]) {

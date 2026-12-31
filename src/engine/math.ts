@@ -51,6 +51,13 @@ export const retain = <T>(items: T[], keep: (item: T) => boolean) => {
   items.length = w
 }
 
+/** A clock down to the hundredth (15:32.45), rounded down: enough to tell two ticks of the simulation apart. */
+export const formatTimeExact = (seconds: number) => {
+  // A hair up first: 912.29 is 91228.99… hundredths in floating point.
+  const hundredths = Math.floor(seconds * 100 + 1e-6)
+  return `${formatTime(Math.floor(hundredths / 100))}.${String(hundredths % 100).padStart(2, '0')}`
+}
+
 export const formatTime = (seconds: number) => {
   const s = Math.floor(seconds)
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`

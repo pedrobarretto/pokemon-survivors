@@ -9,7 +9,7 @@ import { spawnEnemy } from './enemies'
 import { startEndless } from './endless'
 import { createGame, step } from './game'
 import { TICK } from './replay'
-import type { MoveId } from './moves'
+import { isManual, type MoveId } from './moves'
 import type { Game } from './types'
 import { surprisesOf } from './winterBossCast'
 
@@ -70,8 +70,8 @@ const lungeIn = (g: Game, sword: SwordId, move: MoveId) => {
     {
       let lunged = false
       for (let t = 0; t < DUEL.stand + 1 && g.quests.duel!.stage === 'waiting'; t += TICK) {
-        // Quick Attack waits for the lunge button: the player keeps pressing it.
-        step(g, { move: { x: 0, y: 0 }, special: false, lunge: move === 'quickAttack' }, TICK)
+        // Quick Attack and Flame Charge wait for the lunge button: the player keeps pressing it.
+        step(g, { move: { x: 0, y: 0 }, special: false, lunge: isManual(move) }, TICK)
         lunged ||= g.attacks.some((a) => a.move === move && a.motion.kind === 'lunge')
       }
       // The move did try to carry the player off: the circle held them.

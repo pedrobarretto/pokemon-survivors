@@ -14,7 +14,7 @@ import { isDifficulty, type Difficulty } from './difficulty'
 import { continueEndless } from './endlessSystem'
 import { dropItem } from './itemDrop'
 import { banishOffer, chooseOffer, createGame, eraseMove, pairDuo, rerollOffers, skipLevelUp, step } from './game'
-import { UPGRADE_IDS, UPGRADES, type Ranks } from './meta'
+import { UPGRADE_IDS, UPGRADES, winTime, type Ranks } from './meta'
 import { LEGEND_HORDE } from './legend'
 import { isRecord, wholeNumber } from './parse'
 import { isOutbreakSpecies, withOutbreak } from './outbreak'
@@ -52,7 +52,7 @@ import { parseWild, type WildStart } from './quests'
  * and run `npm run rules:freeze` so the API keeps the previous rules' simulator
  * for the runs that straddle the deploy (`server/sims/README.md`).
  */
-export const RULES_VERSION = 60
+export const RULES_VERSION = 61
 
 /**
  * How this build stands to a replay's rules: it can judge the `same`; a
@@ -82,7 +82,7 @@ export type ReplayStart = {
   christmas?: DayKey
   /** Bag items used up as the run started (`game/bag.ts`), in catalog order; the API lists them with the run. */
   bag: readonly BagItem[]
-  /** TMs armed at the Kecleon Shop (`game/tmShelf.ts`), in the order the run's first discs and lessons teach them (`tms.ts`). None when absent. */
+  /** TMs armed at the Kecleon Shop (`game/tmShelf.ts`): the run's first disc or lesson teaches one of them, drawn from the seed (`drawArmed`). None when absent. */
   tms?: readonly ShelfTm[]
   /** Evolution items owned (`game/evoItems.ts`): they unlock their branches (`evolutionOffers`); items found in the run come from the simulation, not from here. None when absent. */
   evo?: readonly EvoItemId[]
@@ -384,6 +384,8 @@ export type Resimulated = {
   branch: Player['branch']
   phase: Game['phase']
   stuck: boolean
+  /** The run's clock when Mewtwo fell (`winTime`): what the fastest win boards rank, never the game's word. Absent when it never did, and from a simulator frozen before it. */
+  won?: number
   /** The presents a Christmas run collected (`game/christmasRun.ts`): the count the API can trust. Absent in any other run, so those end as they always did. */
   presents?: number
 }
@@ -425,5 +427,6 @@ export const resimulate = (replay: Replay, g: Game = startGame(replay.start)): R
     }
   }
   applyDue()
-  return { time: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: g.phase === 'levelup', ...(g.christmas ? { presents: g.christmas.presents } : {}) }
+  const won = winTime(g)
+  return { time: g.time, kills: g.kills, level: g.player.level, branch: g.player.branch, phase: g.phase, stuck: g.phase === 'levelup', ...(won === null ? {} : { won }), ...(g.christmas ? { presents: g.christmas.presents } : {}) }
 }

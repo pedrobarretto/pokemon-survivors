@@ -78,6 +78,7 @@ refusal does. The one-room `RoomObject` of the rooms made before shards is gone
 - `src/vault.ts`: one Durable Object keeping desync dumps after their room is gone (30 days, the newest 500, pruned by its alarm), and the lab's kept runs (below).
 - `src/telemetry.ts`: what makes every run diagnosable (below), kept out of the room's rules.
 - `src/index.ts`: the Worker routes; `src/auth.ts`: Clerk session tokens (RS256 against the JWKS).
+- `src/coopQueue.ts` / `src/coopQueueObject.ts`: the co-op's public queue, its rules (pure, `test/coopQueue.test.ts`) and its Durable Object; `src/siteBuild.ts`: the site's build id, asked at most once a minute (both queues).
 - `src/matchmaker.ts` / `src/matchmakerObject.ts`: the Arena's queue, its rules (pure, `test/matchmaker.test.ts`) and its Durable Object; `src/report.ts`: the signed posts to the API and the outbox of match reports (below, Arena).
 
 ```bash
@@ -118,6 +119,7 @@ shard can be long. Origins are checked by `Origin` (`ALLOWED_ORIGINS`), never by
   where `ALLOW_GUESTS` is `on` (the dev relay and local `wrangler dev`, for the soak, the in-tab
   bots and dev builds; `env.production` has it `off`).
 - `GET /arena/queue`: the WebSocket to the Arena's matchmaker (below, Arena).
+- `GET /coop/queue`: the WebSocket to the co-op's public queue (below, Co-op's public queue).
 - `GET /health`: the Worker answering (no Durable Object is touched).
 - `GET /admin/dumps` (the last 100) and `GET /admin/dumps/<id>` (gzipped JSON), with
   `Authorization: Bearer <ADMIN_TOKEN>`. Without the token they answer 404.
@@ -225,6 +227,45 @@ A client queues with `new WebSocket('ws://localhost:8791/arena/queue')`, sends
 (a guest id of 16 to 64 `[A-Za-z0-9_-]`; `build` the game's `__SIM_BUILD__`, which the room will
 require), waits for `matched` and joins `matched.room` on the same relay like any room (`hello`,
 then a loadout). Eight sockets match at once; fewer wait `botsAfter` (90 s in both queues).
+
+## Co-op's public queue
+
+Encontrar parceiro (`src/ui/coopQueue.ts` in the game): `GET /coop/queue`, one `CoopMatchmaker`
+Durable Object for everyone (`src/coopQueueObject.ts`), its wire in `src/net/coopQueue.ts` and its
+rules in `src/coopQueue.ts`. The first message is `queue` (difficulty, or any; the Modo Lendário or
+not; rooms to avoid; the build) with its auth, checked like a room's hello.
+
+- **Who pairs with whom** (`formPairs`, every second, the oldest ticket first): two accounts on the
+  same build and mode, on a difficulty both take. The build is the simulation's id
+  (`__SIM_BUILD__`, `RULES_VERSION` included), and one other than the site's (`SIM_BUILD_URL`) is
+  refused (`build`), waiting tickets too after a deploy.
+- **The room is an ordinary one**: made in a shard near the one who waited longest, unlocked, on
+  the settings the pair asked for. The first in hosts, and its code, link, kick, friends' invites and
+  the host's Start (which moves it to the relay best for both) work as in any room.
+- **Distance.** The queue knows a player's place only by their location hint (`hintFor`, their
+  connection's continent). Players near each other pair at once; far ones (`isFar`) once either
+  waited 15 s (`farAfter`), and both are told (`matched.far`). In the room, the members' measured
+  round trips take over (the host's Start).
+- **One seat, one partner.** A ticket is in one pair at most, and is out of the pairing while its room
+  is made. Both must still be there once it is: else the one left keeps its place and its wait, and the room,
+  whose code nobody heard, expires empty (`TIMES.idle`, 10 min).
+- **Nobody stuck.** A cancel or a closed socket leaves at once; a ticket silent for 20 s
+  (`silent`) is dropped, and one that waited 15 min (`maxWait`) is told so (`timeout`). One ticket per
+  account, the newest (`replaced` for the other tab or device).
+- **Who isn't paired again.** The last pairs (at most 400, for 6 h: the room's code and the two account ids) are the only thing
+  stored (key `matches`). Two who parted less than 10 min ago pair again only after 30 s with nobody
+  else; and a client names in `avoid` the rooms where one of the two removed the other: never again, while remembered.
+- **What a ticket learns**: how long it waited, then a room code. Never who or how many wait.
+
+`COOP_QUEUE=off` (a var) closes it: tickets are refused with `closed`, and links, codes and
+invites go on. The Durable Object is migration `v5` in `wrangler.jsonc`, applied by the deploy; a
+`wrangler rollback` can't cross it, so the var is the way to turn the queue off. **Deploy
+the relay before the site**: a game that asks a relay without the route says the queue isn't answering
+after a few tries, and the rest of co-op works. The VPS relay has no queue; a matched room may
+still move there at Start.
+
+Two clients on a local relay: `npm run dev` here, `VITE_COOP_URL=http://localhost:8791 npm run dev`
+at the root, and `ps.coop('queue', 'go')` in two browsers (not two tabs: they share the guest id).
 
 ## Telemetry
 

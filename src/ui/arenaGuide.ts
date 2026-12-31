@@ -6,6 +6,7 @@ import { MAPS } from '../data/versusMaps'
 import { playSfx } from '../engine/audio'
 import type { Input } from '../engine/input'
 import { GUIDE_COMMON, GUIDE_PAGES, guideFacts, type GuideFacts, type GuidePage } from '../game/arenaGuide'
+import { familyOf } from '../game/itemKitRules'
 import { t } from '../i18n'
 import { arenaIcon, itemArt } from '../render/art'
 import { arenaIconUrl } from '../render/arenaArt'
@@ -30,8 +31,8 @@ import './arenaGuide.css'
  */
 export type ArenaGuideOptions = { format: ArenaFormat; first?: boolean; done: () => void }
 
-/** Held items shown one by one; the type items (Charcoal…) are a few icons and a count. */
-const PLAIN_ITEMS = ITEM_IDS.filter((id) => !('boosts' in ITEMS[id]))
+/** Held items an Arena level-up can bring, shown one by one (never a family's, `offerPool`); the type items (Charcoal…) are a few icons and a count. */
+const PLAIN_ITEMS = ITEM_IDS.filter((id) => !('boosts' in ITEMS[id]) && familyOf(id) === null)
 const TYPE_ITEMS = ITEM_IDS.filter((id) => 'boosts' in ITEMS[id])
 const TYPE_SHOWN = 4
 

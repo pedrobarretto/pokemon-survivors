@@ -9,7 +9,7 @@
  * the event. What the town looks like is the game's (`render/realmNatal*.ts`).
  */
 
-/** The town's winter: dressed from `from` through `grace`, the Christmas Night on `night`. */
+/** The town's winter to the relay: from `from` through `grace` (the game takes the decoration down at `to`, `data/natalDecor.ts`, and keeps what a visit counts standing), the Christmas Night on `night`. */
 export const REALM_NATAL_DAYS = {
   from: '2026-12-12',
   to: '2026-12-28',

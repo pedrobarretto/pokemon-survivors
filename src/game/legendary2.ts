@@ -106,7 +106,7 @@ const hurl = (g: Game, a: Attack) => {
 export const updateLegendary2 = (g: Game) => {
   for (const a of g.attacks) {
     // Run as each player: only their own hitboxes (a teammate's shell, field or hold acts as them).
-    if (a.age < 0 || a.move === 'special' || a.move === 'ability' || !ownAttack(g, a)) continue
+    if (a.age < 0 || a.move === 'special' || a.move === 'ability' || a.move === 'item' || !ownAttack(g, a)) continue
     switch (a.visual) {
       case 'snowCrystal':
         if (a.tier === 0 && a.age >= a.memo) shatter(g, a)

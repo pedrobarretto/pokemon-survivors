@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BASE_ROOM, REALM_ROOMS, ROOM_CAP } from '../../src/data/realmMap'
+import { BASE_ROOM, REALM_ROOMS, ROOM_CAP, type Spot } from '../../src/data/realmMap'
 import { JUKEBOX, pieceKey } from '../../src/data/furnitureUse'
 import { REALM, REALM_LIMITS, REALM_PROTOCOL, type CityId, type RealmClientMessage, type RealmIdentity, type RealmServerMessage } from '../../src/net/realm'
 import { PRESENCE_EVERY_MS } from '../../src/net/realmRelay'
@@ -444,6 +444,30 @@ describe('furniture', () => {
     const up = message(state, 'a', { t: 'move', x: front.x, y: front.y, facing: 0, moving: true }, t + 600)
     expect(of(sent(up, 'b'), 'acted')).toEqual([{ t: 'acted', id: a, act: null }])
     expect(of(sent(message(state, 'b', { t: 'perch', piece: { spot: benchIndex }, seat: 0 }, t + 4600), 'a'), 'acted')).toHaveLength(1)
+  })
+
+  const chairs = (REALM_ROOMS.pier.spots as readonly Spot[]).flatMap((s, i) => (s.seats?.length === 1 ? [{ i, at: s.at, seat: s.seats[0]! }] : []))
+
+  it.each(chairs)('sits one trainer on the beach chair (spot $i of the pier), for who is there and who comes later, until it stands up', ({ i, at, seat }) => {
+    const state = createRealm('sa', T0)
+    const a = youOf(join(state, 'a', 'u1', T0, {}, 'pier'), 'a')
+    const b = youOf(join(state, 'b', 'u2', T0, {}, 'pier'), 'b')
+    const perch = { t: 'perch', piece: { spot: i }, seat: 0 } as const
+    expect(message(state, 'a', perch, T0 + 100)).toEqual([])
+    let t = walkTo(state, 'a', REALM_ROOMS.pier.spawn, at, T0)
+    t = walkTo(state, 'b', REALM_ROOMS.pier.spawn, at, t)
+    const seen = { t: 'acted', id: a, act: 'sit', at: [seat.x, seat.y, seat.face] }
+    expect(of(sent(message(state, 'a', perch, t + 100), 'b'), 'acted')).toEqual([seen])
+    // One seat: taken, and there is no second one.
+    expect(message(state, 'b', perch, t + 200)).toEqual([])
+    expect(message(state, 'b', { ...perch, seat: 1 }, t + 250)).toEqual([])
+    const late = of(sent(join(state, 'c', 'u3', t + 300, {}, 'pier'), 'c'), 'welcome')[0]!
+    expect(late.avatars.find((o) => o.id === a)).toMatchObject({ act: 'sit', x: seat.x, y: seat.y, facing: seat.face })
+    // Back where it stood: a step the relay takes, never a snap back into the chair; and the chair is free again.
+    const up = message(state, 'a', { t: 'move', x: at.x, y: at.y, facing: seat.face, moving: false }, t + 600)
+    expect(of(sent(up, 'a'), 'snap')).toEqual([])
+    expect(of(sent(up, 'b'), 'acted')).toEqual([{ t: 'acted', id: a, act: null }])
+    expect(of(sent(message(state, 'b', perch, t + 4600), 'a'), 'acted')).toEqual([{ ...seen, id: b }])
   })
 
   /** Seats `user` on `conn` and lets it into u1's base (the API says yes), at its spawn; what it heard coming in. */

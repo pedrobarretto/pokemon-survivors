@@ -1,5 +1,6 @@
 import type { BlastSafe } from '../../data/bosses'
 import type { SiteMessages, TierMethod } from './pt'
+import { GUIDE_SECTIONS } from './guideSections'
 
 /** Number in English format (`1,250`, `0.75`). */
 const n = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 2 })
@@ -279,6 +280,7 @@ export const siteEn: SiteMessages = {
   },
 
   patterns: {
+    otherFights: (attack: string) => `In other fights, instead of this one: ${attack}.`,
     strikesPlayer: (count: number, every: number, damage: number) =>
       `${count} marked ${s(count, 'strike', 'strikes')} on the ground near you every ${n(every)}s (${damage} damage)`,
     strikesSelf: (every: number, damage: number) => `Area slam around itself every ${n(every)}s (${damage} damage)`,
@@ -358,39 +360,14 @@ export const siteEn: SiteMessages = {
     intro:
       'Pokémon Survivors is a Vampire Survivors-style roguelite: you only move, and your Pokémon attacks on its own. This guide explains everything that happens in a run, with the game\'s numbers.',
     toc: 'In this guide',
-    sections: {
-      controls: 'Controls',
-      run: 'The run',
-      world: 'Biomes and weather',
-      horde: 'The wild horde',
-      levels: 'Levels and moves',
-      moveEvolutions: 'Move evolutions',
-      special: 'Special attack',
-      types: 'Types and status',
-      bosses: 'Bosses',
-      traits: 'Special enemies',
-      rifts: 'Legendary rifts and endless mode',
-      places: 'Places: the cave, the graveyard and the sky',
-      landmarks: 'Landmarks on the map',
-      megas: 'Mega Evolution',
-      legends: 'Legend Mode',
-      coop: 'Online co-op',
-      realm: 'Poké Realm: town, bases and mini games',
-      shinies: 'Shinies',
-      eggs: 'Eggs and the incubator',
-      items: 'Map items',
-      mapEvents: 'Map events',
-      mart: 'Kecleon Shop and Poké Dollars',
-      missions: 'Missions and achievements',
-      settings: 'Settings and music',
-    },
+    sections: GUIDE_SECTIONS.en,
     controls: {
       head: { action: 'Action', keyboard: 'Keyboard', gamepad: 'Gamepad', touch: 'Touch' },
       rows: [
         ['Move', 'WASD or arrow keys', 'D-pad or left stick', 'Drag anywhere on the screen (floating joystick)'],
         ['Special attack', 'Space', 'A (Xbox) or ✕ (PlayStation)', 'Round button, bottom right'],
         ['Mega Evolution', 'E', 'Y (Xbox) or △ (PlayStation)', 'MEGA button, above the special'],
-        ['Lunge (Quick Attack, Extreme Speed)', 'Shift', 'X (Xbox) or □ (PlayStation)', 'Round button, left of the special'],
+        ['Lunge (Quick Attack, U-turn, Flame Charge)', 'Shift', 'X (Xbox) or □ (PlayStation)', 'Round button, left of the special'],
         ['Pause', 'Esc or P', 'Start', 'Button, top right'],
         ['Navigate menus', 'Arrows, Enter confirms, Esc goes back', 'D-pad or left stick, A confirms, B goes back', 'Tap'],
         ['Pick an upgrade', '1 to 3, or ↑ ↓ and Enter', 'D-pad and A', 'Tap it'],
@@ -449,15 +426,15 @@ export const siteEn: SiteMessages = {
         'Fainted Pokémon drop Exp. Candies. Walk near them to collect them (the Dowsing Machine widens the reach).',
         `On every level up, pick 1 of 3 offers: a new move from your Pokémon's learnset, a move upgrade, a new held item or another item level. You can hold up to ${moves} moves and ${items} items. Moves go up to Lv ${moveLevel}.`,
         'Type items (Charcoal, Mystic Water…) only show up if your Pokémon learns moves of that type. When there is nothing left to offer, you get an Oran Berry (+40 HP).',
-        'Reroll (draw new offers) and Skip (pass on a level up without picking anything, handy when no offer fits) are charges bought in the Kecleon Shop.',
+        'Reroll (draw new offers) and Skip (pass on a level up without picking anything, handy when no offer fits) are charges bought in the Kecleon Shop. The first reroll and the first skip of each run are free; the second costs ₽300 and the third ₽900, out of the run’s own money (in co-op, the team’s purse).',
       ],
       choices: (rarePercent: number, shinyOneIn: number) => [
         'A run starts with a draft: with the clock stopped, you pick your 2nd move out of 3 from your Pokémon’s list.',
         'Every base move splits into two paths at Lv 4 and Lv 7: the card says "2 paths" and, once picked, opens into both. Each path changes how the move plays (bouncing, exploding, leaving a trail, echoing…), not just its numbers.',
         `Every card rolls a rarity: a rare one (${n(rarePercent)}% chance, blue frame) gives 2 levels at once, and a shiny one (1 in ${shinyOneIn}, twice as often with the Shiny Charm) is a free pick, followed by another.`,
-        'Forget takes an offer out of the run: the card flies off, the slot is rerolled and that move, item or duo move never comes back. Charges come from the Kecleon Shop’s Escape Rope, every boss beaten and every evolution.',
+        'Forget takes an offer out of the run: the card flies off, the slot is rerolled and that move, item or duo move never comes back. Charges come from the Kecleon Shop’s Escape Rope, the first boss beaten in the run and every evolution.',
         'The move list grows with your Pokémon: each evolution unlocks new moves (a toast shows which), and they show up more often for the next 3 level ups. There are more moves than slots, so every run leaves some out.',
-        'Beaten bosses drop a TM with a move from outside the learnset, the Move Tutor teaches moves that suit your type, and clearing a rift offers the legendary’s own move (one per run). With every slot full, learning one asks you to forget a move.',
+        'Beaten bosses drop a TM with a move from outside the learnset, the Move Tutor teaches moves that suit your type, and clearing a rift offers the legendary’s own move (one per run). With every slot full, learning one asks you to forget a move. Each move from a boss’s TM or the Move Tutor that your Pokémon would never learn on its own counts as Improv: +6% damage while you hold it, up to three moves (+18%). The TM brought from the shop and legendary TMs don’t count.',
       ],
       abilities: 'At its first evolution (Lv 12 for Smeargle, which never evolves), your Pokémon awakens an Ability: pick 1 of 3 (the third is the Hidden Ability), and it lasts the whole run. Eevee, Snorunt, Scyther, Charcadet, Kirlia and Poliwhirl can evolve into more than one form, each with its own type, special, moves and Abilities. The paths that need an item in the official games need it here too (Gallade and Froslass the Dawn Stone, Politoed the King\'s Rock, Scizor the Metal Coat, Kleavor the Black Augurite, Armarouge and Ceruledge their armors, Espeon, Umbreon, Leafeon, Glaceon and Sylveon their stones): bought at the Kecleon Shop, it\'s yours for good; dropped by a boss, it lasts until the run ends. Without items, Eevee becomes Vaporeon, Jolteon or Flareon, drawn at random, and with items you choose; Scyther and Charcadet without an item don\'t evolve, but get 15% stronger. Some single-line evolutions need an item too: Porygon2 the Up-Grade, Porygon-Z the Dubious Disc and Exeggutor the Leaf Stone; without it, the form before stays, 15% stronger.',
       evolution: (first: number, second: number) =>
@@ -493,7 +470,7 @@ export const siteEn: SiteMessages = {
     },
     special: {
       paragraphs: (min: number) => [
-        'Besides the automatic moves, every Pokémon has a manual special attack: press Space, the A / ✕ gamepad button or the round button on screen. It charges for a moment (you move slower) and then fires: some aim the way you are walking, others hit all around you or fall from the sky on the nearest foes. Quick Attack and Extreme Speed are manual too, since they move you: press Shift, X / □ or the lunge button to lunge at the foe ahead.',
+        'Besides the automatic moves, every Pokémon has a manual special attack: press Space, the A / ✕ gamepad button or the round button on screen. It charges for a moment (you move slower) and then fires: some aim the way you are walking, others hit all around you or fall from the sky on the nearest foes. Quick Attack, Extreme Speed, U-turn, Body Slam and Flame Charge are manual too, since they move you: press Shift, X / □ or the lunge button to use them. You can carry only one manual move at a time.',
         `Each of the 18 types has its own special, and your Pokémon uses its first type's. Its cooldown shrinks with the Cooldown stat, down to ${min}s. At the final evolution it becomes the stronger version, with more damage and area.`,
         'Some agile lines trade their type special for a chain dash: the Pokémon slashes through to the nearest foe and, on a hit, has half a second to press again and jump to the next one, up to its jump limit. The cooldown only starts when the chain ends. Aegislash trades its special for Stance Change instead: it swaps between Shield Forme, which takes less damage, and Blade Forme, which hits harder.',
       ],
@@ -528,10 +505,10 @@ export const siteEn: SiteMessages = {
     },
     coop: {
       paragraphs: (m) => [
-        `In the lobby, Co-op opens team play: up to ${m.players} trainers in the same run, each with their own Pokémon. Create a room and bring your friends with the link (opening it goes straight into the room), the 5-character code or your Friends list, which shows who's online, in a room or playing, and sends the invite right away. Everyone picks their Pokémon and gets ready, and the host picks the difficulty and starts. Co-op uses your account: the team sees your @name, and the ₽ you earn is saved to it.`,
+        `In the lobby, Co-op opens team play: up to ${m.players} trainers in the same run, each with their own Pokémon. Create a room and bring your friends with the link (opening it goes straight into the room), the 5-character code or your Friends list, which shows who's online, in a room or playing, and sends the invite right away. To play with someone new, Find a partner puts you in a public queue and pairs two people who are looking, on the same mode and a difficulty both accept. Everyone picks their Pokémon and gets ready, and the host picks the difficulty and starts. Co-op uses your account: the team sees your @name, and the ₽ you earn is saved to it.`,
         `EXP belongs to the team: every Exp. Candy reaches everyone, so the whole team levels up together and picks at the same time (past ${m.pick}s, the game picks for you). One player's evolution, Ability, TM or Poké Ball doesn't stop the others' run, and bosses and rifts drop each player their own TM, Poké Ball, Alpha prize and Mega Stone.`,
         `Whoever faints turns into a Poké Ball on the ground: a teammate standing next to it for ${m.revive}s revives them with ${m.reviveHp}% HP. The run ends when nobody can carry on; after Mewtwo, the team has ${m.vote}s to vote on going into endless mode. If your connection drops, the game reconnects and you pick up where you left off. At the end, the team's ₽ is split among the players who started the run.`,
-        'For now co-op plays the standard mode: places (the cave, the graveyard and the sky) don\'t open, landmarks are scenery only, rift legendaries fight in the old arena instead of their domain, and Legend Mode, the Bag and the shop\'s Bottle Caps, the daily Outbreak, Halloween Night and the solo Daily Challenge stay out. The TMs you armed at the shop and your evolution items work as they do solo, for you alone: your bosses\' first TM discs teach yours. Co-op has its own rankings, for Duos, Trios and Squads (teams of 2, 3 and 4), and the Daily co-op challenge: the same seed and difficulty for every team, any Pokémon, no Poké Mart upgrades, unlimited tries (the team\'s best run counts) and no ribbons.',
+        'For now co-op plays the standard mode: places (the cave, the graveyard and the sky) don\'t open, landmarks are scenery only, rift legendaries fight in the old arena instead of their domain, and Legend Mode, the Bag and the shop\'s Bottle Caps, the daily Outbreak, Halloween Night and the solo Daily Challenge stay out. The TMs you armed at the shop and your evolution items work as they do solo, for you alone: your bosses\' first TM disc teaches yours (with two armed, one of them, drawn). Co-op has its own rankings, for Duos, Trios and Squads (teams of 2, 3 and 4), and the Daily co-op challenge: the same seed and difficulty for every team, any Pokémon, no Poké Mart upgrades, unlimited tries (the team\'s best run counts) and no ribbons.',
       ],
       scaleTitle: 'The horde grows with the team',
       whatHead: 'What',
@@ -679,6 +656,7 @@ export const siteEn: SiteMessages = {
         'Bosses arrive at fixed times. Legendaries make an entrance with a screen flash, their cry and a banner. All of them get an HP bar at the top and their own attacks: marked circles on the ground show where a hit will land, so step out of them.',
         `Each boss switches between two ways of fighting every ${r.stance[0]} to ${r.stance[1]} seconds: up close, it rushes in and slams the area around itself; at range, it stops a few steps away and aims at you. Under ${n(r.below * 100)}% HP it enrages (red outline, cry and a screen flash): ${n(Math.round((r.speed - 1) * 100))}% faster, ${n(Math.round((1 - r.wait) * 100))}% less time between attacks and, ${n(r.chain * 100)}% of the time, a second attack right after the first.`,
         `Standing still doesn't work: every boss aims where you stand or along the path you're taking, and running far away earns you a leap or an aimed volley. Enraging also unlocks a new attack. On Hard bosses attack ${n(Math.round((1 - r.press.hard.pace) * 100))}% more often, with ${n(Math.round((r.press.hard.more - 1) * 100))}% more projectiles and slightly shorter warnings, and chain ${n(r.press.hard.chain * 100)}% of the time when enraged; on Nightmare, ${n(Math.round((1 - r.press.nightmare.pace) * 100))}% more often, ${n(Math.round((r.press.nightmare.more - 1) * 100))}% more projectiles, ${n(r.press.nightmare.chain * 100)}% chains and one extra attack each. The legendaries on the map (the trio, the mythical, Mewtwo and Arceus) fight in three phases, ticked on the HP bar: each phase brings a new way to move (flying with a shadow, charges, teleports, cages) and the last one an ultimate with a marked safe spot (shelters, the gap between lances, a ring's way out, far from or right next to the boss). From Hard up, Mewtwo's last phase also leaps and fires wide volleys.`,
+        'No two fights with the same boss are alike. Each run, the seed draws the order and rhythm of its attacks and, for most bosses, which ones they are: a steady beat, pairs followed by a longer rest, or faster and faster up to a long pause. The rhythm changes when it enrages or moves to another phase. A red “!” over the boss tells you an attack has started, and two tell you another comes right behind. If several come at once, leave the circle blinking fastest first. An attack that takes another\'s place deals the same damage, and no rhythm raises the average pace. The bosses of rifts and Tera Raids, and Arceus, always fight the same way.',
         'Bosses don\'t get tougher over time, and each one drops a Poké Ball and a shower of Poké Dollars.',
         `For each boss's first ${r.window}s, while it's nearby, only ${n(r.fight * 100)}% of the regular enemies spawn, so the fight is with it; then the horde comes back. Each boss has until the next one arrives: if it's still standing when the next boss shows up, it flees and leaves nothing behind. Mewtwo is the last one: it blasts the horde away when it arrives and, while it stands, only ${n(r.finale * 100)}% of the regular enemies spawn, so the fight is about dodging its attacks.`,
       ],
@@ -719,7 +697,7 @@ export const siteEn: SiteMessages = {
         'A duplicate, or an egg found with the incubator full, becomes Poké Dollars. A player who never had an egg is sure to get the first one.',
         "The Friendship Egg never drops in runs: it comes as a Mystery Gift when you sign up through someone's invite, and when a friend you invited finishes 3 runs. Only Munchlax hatches from it. At 3 friends you get the Ambassador title and an exclusive frame, at 5 an Ultra rare egg, and at 10 a shiny Dratini. Your link and each friend's progress are on the Invite friends card, on the home screen.",
         "The Haunted Egg never drops in runs either: only Duskull's stall sells it, at the plaza, during Halloween Night (Oct 24 to Nov 2), one a day. Only Litwick, Phantump, Drifloon and Sandygast come out of it, 25% each, owned or not. After the event, it's back next year.",
-        "The Kecleon Egg never drops in runs either: it's a fixed card in the shop's Showcase: the day's first costs ₽10,000 and each one after costs double the last, up to 6 a day (₽320,000 for the sixth). Only Porygon, Exeggcute, Scraggy and Smeargle come out of it, 25% each. Porygon2 needs the Up-Grade, Porygon-Z the Dubious Disc and Exeggutor the Leaf Stone; Smeargle never evolves, but its Sketch copies the nearest foe's move. 100 stamps on the loyalty card bring a Kecleon Egg sure to hatch shiny.",
+        "The Kecleon Egg never drops in runs either: it's a fixed card in the shop's Showcase: the day's first costs ₽10,000 and each one after costs more than the last, up to 6 a day (₽90,000 for the sixth). Only Porygon, Exeggcute, Scraggy and Smeargle come out of it, 25% each. Porygon2 needs the Up-Grade, Porygon-Z the Dubious Disc and Exeggutor the Leaf Stone; Smeargle never evolves, but its Sketch copies the nearest foe's move. 100 stamps on the loyalty card bring a Kecleon Egg sure to hatch shiny.",
       ],
       tierHead: 'Egg',
       stepsHead: 'Steps',
@@ -819,7 +797,7 @@ export const siteEn: SiteMessages = {
       paragraphs: (coins: readonly number[], minute: number, kills: number, victory: number) => [
         `Fainted enemies sometimes drop Poké Dollars: a coin, a stack or a bag (${list(coins.map((c) => `₽${n(c)}`))}). Tougher ones drop them more often, and bosses and shinies always pay out.`,
         `A bonus comes at the end of the run: ₽${minute} per minute survived, ₽1 per ${kills} fainted foes and ₽${n(victory)} for winning. Quitting from the pause menu keeps the coins but forfeits the bonus.`,
-        'Spend it all in the Kecleon Shop, on the plaza east of your partner\'s home in the lobby. Today\'s Showcase is the same for everyone and turns over at midnight Brasília time: a free gift every day, the Kecleon Egg (up to 6 a day, each for double the last), a deal at 30% off, consumables for your Bag, the day\'s egg and a style. Kecleon\'s purple brother sells TMs (buy one once, arm it before a run and the first TM that drops is that one) and evolution items: a path that needs an item only opens with it (no Dawn Stone, no Gallade), and a boss may also drop one in a run, for that run only. Training holds the permanent upgrades: the Refund button gives back everything you spent on them, so you can try other builds. It also sells Bottle Caps: +3% to everything per level, up to 3, only for the Pokémon that gets them. In Expansion you invest to grow the shop (Cart, Tent, Shop, Kecleon Mart and Department Store), with more items in the Showcase and the Bag. The Incubator tab sells extra incubator slots (for good) and the Quick Incubator, which makes one egg walk twice as fast. Friday to Sunday, from the Kecleon Mart on, Meowth\'s caravan stops on the plaza with an ultra egg, the Gold Bottle Cap and exclusive TMs; with 7 stamps on your loyalty card (one per day you visit the shop) he gives you 20% off. Without an account, progress is saved only in this browser.',
+        'Spend it all in the Kecleon Shop, on the plaza east of your partner\'s home in the lobby. Today\'s Showcase is the same for everyone and turns over at midnight Brasília time: a free gift every day, the Kecleon Egg (up to 6 a day, each dearer than the last), a deal at 30% off, consumables for your Bag, the day\'s egg and a style. Kecleon\'s purple brother sells TMs (buy one once, arm it before a run and the first TM that drops is that one; from the Kecleon Mart on you can arm two, and the run draws one, which comes at Lv 3) and evolution items: a path that needs an item only opens with it (no Dawn Stone, no Gallade), and a boss may also drop one in a run, for that run only. Training holds the permanent upgrades: the Refund button gives back everything you spent on them, so you can try other builds. It also sells Bottle Caps: +3% to everything per level, up to 3, only for the Pokémon that gets them. In Expansion you invest to grow the shop (Cart, Tent, Shop, Kecleon Mart and Department Store), with more items in the Showcase and the Bag. The Incubator tab sells extra incubator slots (for good) and the Quick Incubator, which makes one egg walk twice as fast. Friday to Sunday, from the Kecleon Mart on, Meowth\'s caravan stops on the plaza with an ultra egg, the Gold Bottle Cap and exclusive TMs; with 7 stamps on your loyalty card (one per day you visit the shop) he gives you 20% off. Without an account, progress is saved only in this browser.',
         'Plaza Festival: about once a month, for 14 days, the fountain on the Kecleon plaza becomes a community pot. With an account (with a @handle and 3 finished runs), you toss ₽ into the fountain, from ₽100 up to ₽200k a day. Every milestone the pot passes becomes a Gift for every player, even guests and those who didn\'t give, and waits in the gift box until 7 days after the end. Giving ₽50k in one festival earns the Patron title, and the 10 biggest donors show on the fountain\'s plaque (you can hide your name). The first is the Lantern Festival, from Nov 3 to 16.',
       ],
       upgradeHead: 'Upgrade',
@@ -993,7 +971,7 @@ export const siteEn: SiteMessages = {
     account: [
       'Accounts are optional and keep your progress in the cloud so you can continue on another device. Sign-in is with Google, handled by Clerk (clerk.com), which gets your name, email and picture from Google and uses its own cookies to keep you signed in. The game never sees your password.',
       'With an account, a copy of ps:save is kept on our server, tied to your account id. It is sent when you sign in, when you open the game and at the end of every run. Our server keeps the account id, your progress, when it was created and last used and what the ranking needs (below), not your email.',
-      'With an account, every run also goes to the ranking: the Pokémon, the difficulty, the time survived, the level, how many enemies you defeated, whether you won and the game version, with when the run started and ended, tied to your account id. Guest runs never reach the ranking. The replay of the run goes along (its seed and the inputs you gave, nothing personal), which the server may play again to check the result. It is deleted once checked, or as soon as the server decides not to check the run.',
+      'With an account, every run also goes to the ranking: the Pokémon, the difficulty, the time survived, the level, how many enemies you defeated, whether you won, at what point of the run, and the game version, with when the run started and ended, tied to your account id. Guest runs never reach the ranking. The replay of the run goes along (its seed and the inputs you gave, nothing personal), which the server may play again to check the result. It is deleted once checked, or as soon as the server decides not to check the run.',
       'Your profile is public. When you sign in you pick a display name and a unique username, which goes in your profile link. Anyone, with or without an account, can see on the ranking and on your profile: those two names, your equipped title, your records per difficulty, your Pokédex progress, your recent runs and how many followers you have and how many you follow. Your email and picture never show. Who you follow and who follows you is kept on the server; the profile only shows the counts.',
       'Signing out keeps your progress on this device. To delete your account, your profile, your ranked runs and the progress kept in it, ask through the contact below.',
     ],
@@ -1055,7 +1033,7 @@ export const siteEn: SiteMessages = {
       ['Co-op', `Online, up to ${f.players} players. Rooms by link, code or friends list.`, 'Online, up to 4 players. Rooms by inviting friends.'],
       ['Other modes', 'The Arena, a 4v4 and 3v3 Pokémon Unite–style MOBA, and the Poké Realm, an online town with secret bases to furnish and mini games.', 'No: the runs, solo or in co-op.'],
       ['Languages', `${f.languages}: Portuguese, English, Spanish, French and Traditional Chinese.`, '7: Spanish, English, French, Italian, Portuguese, and Simplified and Traditional Chinese.'],
-      ['Rankings', 'By time survived. Runs on the boards are checked: the server re-simulates each one from its replay.', 'By time survived, solo or as a group.'],
+      ['Rankings', 'By time survived and, on another board, by the fastest win. Runs on the boards are checked: the server re-simulates each one from its replay.', 'By time survived, solo or as a group.'],
       ['Source code', 'Open source, MIT license.', 'Public, PolyForm Noncommercial license (MIT until 2026-10-14).'],
       ['Ads and purchases', 'No ads. Only optional gems, for looks and base furniture (never power), and donations.', 'None. Optional donations.'],
     ],

@@ -24,10 +24,10 @@ const loopMs = (id: ThemeId) => (parseTrack(THEMES[id].tracks.lead).length * 15_
 /** The device's local day, counted from the epoch. */
 const localDay = (d: Date) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / 86_400_000)
 
-/** Where today stands to Natal 2026 for the music (`natalToday`, the Brasília day on the missions' clock). */
+/** Where today stands to Natal 2026 for the music (`natalToday`, the Brasília day on the missions' clock): the grace has none of its own. */
 const natalNow = (): LobbyNatal => {
   const standing = natalToday()
-  return standing === 'teaser' || standing === 'open' || standing === 'grace' ? standing : null
+  return standing === 'teaser' || standing === 'open' ? standing : null
 }
 
 const clockNow = (visit: number): LobbyClock => {
@@ -64,5 +64,5 @@ export const leaveLobby = () => {
 export const devLobbyTheme = (id?: ThemeId | null) => {
   if (id !== undefined) devTheme = id !== null && id in THEMES ? id : null
   const clock = clockNow(visits)
-  return { playing: devTheme ?? held?.theme ?? null, dev: devTheme, held, next: pickLobbyTheme(clock), clock, rotation: clock.natal === 'open' || clock.natal === 'grace' ? CHRISTMAS_ROTATION : LOBBY_ROTATION }
+  return { playing: devTheme ?? held?.theme ?? null, dev: devTheme, held, next: pickLobbyTheme(clock), clock, rotation: clock.natal === 'open' ? CHRISTMAS_ROTATION : LOBBY_ROTATION }
 }

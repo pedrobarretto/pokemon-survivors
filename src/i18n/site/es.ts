@@ -1,5 +1,6 @@
 import type { BlastSafe } from '../../data/bosses'
 import type { SiteMessages, TierMethod } from './pt'
+import { GUIDE_SECTIONS } from './guideSections'
 
 /** Number in Latin American Spanish format (`1,250`, `0.75`). */
 const n = (v: number) => v.toLocaleString('es-419', { maximumFractionDigits: 2 })
@@ -282,6 +283,7 @@ export const siteEs: SiteMessages = {
 
   /** Boss attack patterns, built from `data/bosses.ts`. */
   patterns: {
+    otherFights: (attack: string) => `En otras peleas, en lugar de este: ${attack}.`,
     strikesPlayer: (count: number, every: number, damage: number) =>
       `${count} ${s(count, 'impacto marcado', 'impactos marcados')} en el suelo cerca de ti cada ${n(every)}s (${damage} de daño)`,
     strikesSelf: (every: number, damage: number) => `Golpe en área a su alrededor cada ${n(every)}s (${damage} de daño)`,
@@ -362,39 +364,14 @@ export const siteEs: SiteMessages = {
     intro:
       'Pokémon Survivors es un roguelite tipo Vampire Survivors: tú solo te mueves y tu Pokémon ataca solo. Esta guía explica todo lo que pasa en una partida, con los números del juego.',
     toc: 'En esta guía',
-    sections: {
-      controls: 'Controles',
-      run: 'La partida',
-      world: 'Biomas y clima',
-      horde: 'La horda salvaje',
-      levels: 'Niveles y movimientos',
-      moveEvolutions: 'Evolución de movimientos',
-      special: 'Ataque especial',
-      types: 'Tipos y estados',
-      bosses: 'Jefes',
-      traits: 'Enemigos especiales',
-      rifts: 'Grietas legendarias y modo infinito',
-      places: 'Lugares: cueva, cementerio y cielo',
-      landmarks: 'Puntos de interés del mapa',
-      megas: 'Megaevolución',
-      legends: 'Modo Legendario',
-      coop: 'Co-op en línea',
-      realm: 'Poké Realm: ciudad, bases y minijuegos',
-      shinies: 'Shinies',
-      eggs: 'Huevos e incubadora',
-      items: 'Objetos en el mapa',
-      mapEvents: 'Eventos en el mapa',
-      mart: 'Tienda Kecleon y Poké Dollars',
-      missions: 'Misiones y logros',
-      settings: 'Ajustes y música',
-    },
+    sections: GUIDE_SECTIONS.es,
     controls: {
       head: { action: 'Acción', keyboard: 'Teclado', gamepad: 'Mando', touch: 'Táctil' },
       rows: [
         ['Moverse', 'WASD o flechas', 'D-pad o stick izquierdo', 'Arrastra en cualquier parte de la pantalla (joystick flotante)'],
         ['Ataque especial', 'Espacio', 'A (Xbox) o ✕ (PlayStation)', 'Botón redondo abajo a la derecha'],
         ['Megaevolución', 'E', 'Y (Xbox) o △ (PlayStation)', 'Botón MEGA, arriba del especial'],
-        ['Embestida (Quick Attack, Extreme Speed)', 'Shift', 'X (Xbox) o □ (PlayStation)', 'Botón redondo a la izquierda del especial'],
+        ['Embestida (Quick Attack, U-turn, Flame Charge)', 'Shift', 'X (Xbox) o □ (PlayStation)', 'Botón redondo a la izquierda del especial'],
         ['Pausar', 'Esc o P', 'Start', 'Botón arriba a la derecha'],
         ['Navegar por los menús', 'Flechas, Enter confirma, Esc vuelve', 'D-pad o stick izquierdo, A confirma, B vuelve', 'Toca'],
         ['Elegir mejora', '1 a 3, o ↑ ↓ y Enter', 'D-pad y A', 'Toca la opción'],
@@ -453,15 +430,15 @@ export const siteEs: SiteMessages = {
         'Los Pokémon derrotados sueltan Exp. Candies. Acércate a ellos para recogerlos (la Dowsing Machine aumenta el alcance).',
         `En cada nivel, elige 1 de 3 ofertas: un movimiento nuevo de la lista de tu Pokémon, una mejora de movimiento, un held item nuevo o un nivel más de objeto. Puedes tener hasta ${moves} movimientos y ${items} objetos. Los movimientos llegan hasta el Nv. ${moveLevel}.`,
         'Los objetos de tipo (Charcoal, Mystic Water…) solo aparecen si tu Pokémon aprende movimientos de ese tipo. Cuando no queda nada que ofrecer, llega una Oran Berry (+40 HP).',
-        'Cambiar (sortear otras ofertas) y Saltar (renunciar a la subida de nivel sin elegir nada, útil cuando ninguna oferta sirve) son cargas que se compran en la Tienda Kecleon.',
+        'Cambiar (sortear otras ofertas) y Saltar (renunciar a la subida de nivel sin elegir nada, útil cuando ninguna oferta sirve) son cargas que se compran en la Tienda Kecleon. El primer cambio y el primer salto de cada partida son gratis; el segundo cuesta ₽300 y el tercero ₽900, del dinero de la propia partida (en co-op, del fondo del equipo).',
       ],
       choices: (rarePercent: number, shinyOneIn: number) => [
         'La partida empieza con un draft: con el reloj detenido, eliges tu 2.º movimiento entre 3 de la lista de tu Pokémon.',
         'Todo movimiento base se divide en dos caminos en el Nv. 4 y en el Nv. 7: la carta dice "2 caminos" y, al elegirla, se abre en los dos. Cada camino cambia cómo juega el movimiento (rebotar, explotar, dejar un rastro, hacer eco…), no solo los números.',
         `Cada carta sortea su rareza: la rara (${n(rarePercent)}% de probabilidad, marco azul) sube 2 niveles de una vez, y la shiny (1 de ${shinyOneIn}, el doble con el Shiny Charm) es una elección gratis, seguida de otra.`,
-        'Olvidar saca una oferta de la partida: la carta sale volando, el espacio se sortea de nuevo y ese movimiento, objeto o ataque en dúo no vuelve más. Las cargas vienen de la Escape Rope de la Tienda Kecleon, de cada jefe derrotado y de cada evolución.',
+        'Olvidar saca una oferta de la partida: la carta sale volando, el espacio se sortea de nuevo y ese movimiento, objeto o ataque en dúo no vuelve más. Las cargas vienen de la Escape Rope de la Tienda Kecleon, del primer jefe derrotado en la partida y de cada evolución.',
         'La lista de movimientos crece con tu Pokémon: cada evolución desbloquea movimientos nuevos (un aviso muestra cuáles), que salen más seguido en las 3 subidas de nivel siguientes. Hay más movimientos que espacios, así que cada partida deja algunos fuera.',
-        'Los jefes derrotados dejan una MT con un movimiento de fuera de su lista, el Tutor de Movimientos enseña movimientos que van con tu tipo y ganar una grieta ofrece el movimiento legendario del propio legendario (uno por partida). Con los espacios llenos, aprender pide olvidar un movimiento.',
+        'Los jefes derrotados dejan una MT con un movimiento de fuera de su lista, el Tutor de Movimientos enseña movimientos que van con tu tipo y ganar una grieta ofrece el movimiento legendario del propio legendario (uno por partida). Con los espacios llenos, aprender pide olvidar un movimiento. Cada movimiento de MT de jefe o del Tutor que tu Pokémon no aprendería por su cuenta cuenta como Improvisación: +6% de daño mientras lo tengas, hasta tres movimientos (+18%). La MT traída de la tienda y las MT legendarias no cuentan.',
       ],
       abilities: 'En su primera evolución (Smeargle, que no evoluciona, en Nv 12), tu Pokémon despierta una Habilidad: elige 1 de 3 (la tercera es la Habilidad Oculta), y dura toda la partida. Eevee, Snorunt, Scyther, Charcadet, Kirlia y Poliwhirl pueden evolucionar en más de una forma, cada una con su propio tipo, especial, movimientos y Habilidades. Los caminos que piden un objeto en los juegos oficiales lo piden aquí también (Gallade y Froslass la Dawn Stone, Politoed la King\'s Rock, Scizor el Metal Coat, Kleavor la Black Augurite, Armarouge y Ceruledge sus armaduras, Espeon, Umbreon, Leafeon, Glaceon y Sylveon sus piedras): comprado en la Tienda de Kecleon, es tuyo para siempre; soltado por un jefe, vale hasta el final de la partida. Sin objetos, Eevee se vuelve Vaporeon, Jolteon o Flareon, al azar, y con objetos eliges; Scyther y Charcadet sin objeto no evolucionan, pero son un 15% más fuertes. Algunas evoluciones de una sola línea también piden objeto: Porygon2 el Up-Grade, Porygon-Z el Dubious Disc y Exeggutor la Leaf Stone; sin él, la forma anterior se queda, un 15% más fuerte.',
       evolution: (first: number, second: number) =>
@@ -497,7 +474,7 @@ export const siteEs: SiteMessages = {
     },
     special: {
       paragraphs: (min: number) => [
-        'Además de los movimientos automáticos, todo Pokémon tiene un ataque especial manual: presiona Espacio, el botón A / ✕ del mando o el botón redondo en la pantalla. Se carga por un instante (te mueves más lento) y luego se dispara: algunos apuntan hacia donde caminas, otros golpean todo a tu alrededor o caen del cielo sobre los enemigos más cercanos. Quick Attack y Extreme Speed también son manuales, porque te mueven: presiona Shift, X / □ o el botón de embestida para lanzarte contra el enemigo de enfrente.',
+        'Además de los movimientos automáticos, todo Pokémon tiene un ataque especial manual: presiona Espacio, el botón A / ✕ del mando o el botón redondo en la pantalla. Se carga por un instante (te mueves más lento) y luego se dispara: algunos apuntan hacia donde caminas, otros golpean todo a tu alrededor o caen del cielo sobre los enemigos más cercanos. Quick Attack, Extreme Speed, U-turn, Body Slam y Flame Charge también son manuales, porque te mueven: presiona Shift, X / □ o el botón de embestida para usarlos. Solo cabe un movimiento manual a la vez.',
         `Cada uno de los 18 tipos tiene su especial, y tu Pokémon usa el de su primer tipo. La recarga baja con la estadística Recarga, hasta un mínimo de ${min}s. En la evolución final se vuelve la versión más fuerte, con más daño y área.`,
         'Algunas líneas ágiles cambian el especial de tipo por una embestida en cadena: el Pokémon avanza cortando hasta el enemigo más cercano y, si acierta, tiene medio segundo para presionar otra vez y saltar al siguiente, hasta su límite de saltos. La recarga solo empieza cuando termina la cadena. Aegislash cambia el especial por Cambio Táctico: alterna entre la Forma Escudo, que recibe menos daño, y la Forma Filo, que pega más fuerte.',
       ],
@@ -532,10 +509,10 @@ export const siteEs: SiteMessages = {
     },
     coop: {
       paragraphs: (m) => [
-        `En el lobby, Co-op abre el juego en equipo: hasta ${m.players} entrenadores en la misma partida, cada uno con su Pokémon. Crea una sala e invita a tus amigos con el enlace (quien lo abre entra directo a la sala), el código de 5 caracteres o tu lista de Amigos, que muestra quién está en línea, en una sala o jugando, y manda la invitación al instante. Cada uno elige su Pokémon y se pone listo, y el anfitrión elige la dificultad y empieza. El co-op usa tu cuenta: el equipo ve tu @nombre, y los ₽ que ganas se guardan en ella.`,
+        `En el lobby, Co-op abre el juego en equipo: hasta ${m.players} entrenadores en la misma partida, cada uno con su Pokémon. Crea una sala e invita a tus amigos con el enlace (quien lo abre entra directo a la sala), el código de 5 caracteres o tu lista de Amigos, que muestra quién está en línea, en una sala o jugando, y manda la invitación al instante. Para jugar con alguien nuevo, Buscar compañero te pone en una cola pública y une a dos personas que están buscando, en el mismo modo y en una dificultad que las dos aceptan. Cada uno elige su Pokémon y se pone listo, y el anfitrión elige la dificultad y empieza. El co-op usa tu cuenta: el equipo ve tu @nombre, y los ₽ que ganas se guardan en ella.`,
         `La EXP es del equipo: cada Exp. Candy llega a todos, así que todos suben de nivel juntos y eligen al mismo tiempo (si pasas de ${m.pick}s, el juego elige por ti). La evolución, la Habilidad, la MT o la Poké Ball de un jugador no detienen la partida de los demás, y los jefes y las grietas dejan a cada uno su propia MT, Poké Ball, premio de Alfa y Megapiedra.`,
         `Quien se debilita se vuelve una Poké Ball en el suelo: un compañero parado a su lado durante ${m.revive}s lo reanima con el ${m.reviveHp}% de los PS. La partida termina cuando nadie más puede seguir; después de Mewtwo, el equipo tiene ${m.vote}s para votar si sigue en el modo sin fin. Si se cae la conexión, el juego se reconecta y vuelves donde estabas. Al final, los ₽ del equipo se reparten entre los jugadores que empezaron la partida.`,
-        'Por ahora el co-op es el modo normal: los lugares (la cueva, el cementerio y el cielo) no se abren, las construcciones del mapa son solo decorado, los legendarios de las grietas pelean en la arena antigua, sin dominio, y quedan fuera el Modo Legendario, la Mochila y las Chapas de la tienda, la Horda del día, la Noche de Brujas y el Desafío del día en solitario. Las MT que preparaste en la tienda y tus objetos de evolución valen como en solitario, solo para ti: los primeros discos de MT de tus jefes enseñan las tuyas. El co-op tiene su propio ranking, de Dúos, Tríos y Escuadras (equipos de 2, 3 y 4), y el Desafío co-op del día: la misma semilla y dificultad para todos los equipos, cualquier Pokémon, sin mejoras del Poké Mart, intentos libres (cuenta la mejor partida del equipo) y sin cintas.',
+        'Por ahora el co-op es el modo normal: los lugares (la cueva, el cementerio y el cielo) no se abren, las construcciones del mapa son solo decorado, los legendarios de las grietas pelean en la arena antigua, sin dominio, y quedan fuera el Modo Legendario, la Mochila y las Chapas de la tienda, la Horda del día, la Noche de Brujas y el Desafío del día en solitario. Las MT que preparaste en la tienda y tus objetos de evolución valen como en solitario, solo para ti: el primer disco de MT de tus jefes enseña la tuya (con dos preparadas, una de ellas, al azar). El co-op tiene su propio ranking, de Dúos, Tríos y Escuadras (equipos de 2, 3 y 4), y el Desafío co-op del día: la misma semilla y dificultad para todos los equipos, cualquier Pokémon, sin mejoras del Poké Mart, intentos libres (cuenta la mejor partida del equipo) y sin cintas.',
       ],
       scaleTitle: 'La horda crece con el equipo',
       whatHead: 'Qué',
@@ -683,6 +660,7 @@ export const siteEs: SiteMessages = {
         'Los jefes llegan en horarios fijos. Los legendarios entran con un destello en la pantalla, su grito y un aviso. Todos tienen una barra de HP arriba y ataques propios: los círculos marcados en el suelo avisan dónde va a caer el golpe, así que sal de ellos.',
         `Cada jefe alterna entre dos formas de pelear cada ${r.stance[0]} a ${r.stance[1]} segundos: de cerca, avanza rápido y golpea en área a su alrededor; a distancia, se detiene a unos pasos y te apunta. Por debajo del ${n(r.below * 100)}% del HP se enfurece (contorno rojo, grito y destello en la pantalla): ${n(Math.round((r.speed - 1) * 100))}% más rápido, ataca ${n(Math.round((1 - r.wait) * 100))}% más seguido y, el ${n(r.chain * 100)}% de las veces, encadena un segundo ataque justo después del primero.`,
         `Quedarse quieto no funciona: cada jefe apunta a donde estás o al camino por el que vas, y quien huye lejos se gana un salto o una ráfaga apuntada. La furia también libera un ataque nuevo. En Difícil los jefes atacan ${n(Math.round((1 - r.press.hard.pace) * 100))}% más seguido, con ${n(Math.round((r.press.hard.more - 1) * 100))}% más proyectiles y avisos un poco más cortos, y furiosos encadenan el ${n(r.press.hard.chain * 100)}% de las veces; en Pesadilla, ${n(Math.round((1 - r.press.nightmare.pace) * 100))}% más seguido, ${n(Math.round((r.press.nightmare.more - 1) * 100))}% más proyectiles, ${n(r.press.nightmare.chain * 100)}% de encadenes y un ataque más cada uno. Los legendarios del mapa (el trío, el mítico, Mewtwo y Arceus) pelean en tres fases, marcadas en la barra de HP: cada fase trae una forma nueva de moverse (vuelo con sombra, embestidas, teletransporte, encierros) y la última, un golpe supremo con un lugar seguro marcado (refugios, el hueco entre las lanzas, la salida de un anillo, lejos o pegado al jefe). De Difícil para arriba, la última fase de Mewtwo además salta y dispara ráfagas anchas.`,
+        'No hay dos peleas iguales contra el mismo jefe. En cada partida, la semilla sortea el orden y el ritmo de sus ataques y, en la mayoría de los jefes, cuáles son: a compás firme, en pares seguidos de un descanso mayor, o acelerando hasta una pausa larga. El ritmo cambia cuando se enfurece o pasa de fase. Un “!” rojo sobre el jefe avisa que empezó un ataque, y dos avisan que otro viene justo detrás. Si llegan varios juntos, sal primero del círculo que parpadee más rápido. Un ataque que ocupa el lugar de otro hace el mismo daño, y ningún ritmo aumenta la frecuencia media. Los jefes de las grietas y de las Tera Raids, y Arceus, pelean siempre igual.',
         'Los jefes no se vuelven más fuertes con el tiempo, pero cada uno suelta una Poké Ball y una lluvia de Poké Dollars.',
         `En los primeros ${r.window}s de cada jefe, mientras esté cerca, solo aparece el ${n(r.fight * 100)}% de los enemigos comunes, así que la pelea es con él; después vuelve la horda. Cada jefe tiene hasta que llegue el siguiente: si sigue en pie cuando aparece el próximo, huye y no deja nada. Mewtwo es el último: al llegar, aleja a la horda y, mientras siga en pie, solo aparece el ${n(r.finale * 100)}% de los enemigos comunes, así que la pelea se trata de esquivar sus ataques.`,
       ],
@@ -723,7 +701,7 @@ export const siteEs: SiteMessages = {
         'Un repetido, o un huevo encontrado con la incubadora llena, se convierte en Poké Dollars. El jugador que nunca tuvo un huevo recibe el primero con seguridad.',
         'El Huevo de la Amistad no cae en las partidas: llega como Regalo Misterioso cuando creas tu cuenta con la invitación de alguien, y cuando un amigo al que invitaste termina 3 partidas. Solo sale Munchlax de él. Con 3 amigos ganas el título Embajador(a) y un marco exclusivo, con 5, un Huevo Ultrarraro, y con 10, un Dratini shiny. Tu link y el progreso de cada amigo están en la tarjeta Invita amigos, en la pantalla de inicio.',
         'El Huevo Embrujado tampoco cae en las partidas: solo lo vende el puesto de Duskull, en la plaza, durante la Noche de Brujas (24/10 al 2/11), uno por día. De él solo salen Litwick, Phantump, Drifloon y Sandygast, 25% cada uno, los tengas o no. Después del evento, vuelve el año que viene.',
-        'El Huevo Kecleon tampoco cae en las partidas: es una carta fija en la Vitrina de la tienda: el primero del día cuesta ₽ 10.000 y cada uno después cuesta el doble del anterior, hasta 6 por día (₽ 320.000 el sexto). De él solo salen Porygon, Exeggcute, Scraggy y Smeargle, 25% cada uno. Porygon2 pide el Up-Grade, Porygon-Z el Dubious Disc y Exeggutor la Leaf Stone; Smeargle no evoluciona, pero su Sketch copia el movimiento del enemigo más cercano. Con 100 sellos en la tarjeta de cliente llega un Huevo Kecleon con shiny garantizado.',
+        'El Huevo Kecleon tampoco cae en las partidas: es una carta fija en la Vitrina de la tienda: el primero del día cuesta ₽ 10.000 y cada uno después cuesta más que el anterior, hasta 6 por día (₽ 90.000 el sexto). De él solo salen Porygon, Exeggcute, Scraggy y Smeargle, 25% cada uno. Porygon2 pide el Up-Grade, Porygon-Z el Dubious Disc y Exeggutor la Leaf Stone; Smeargle no evoluciona, pero su Sketch copia el movimiento del enemigo más cercano. Con 100 sellos en la tarjeta de cliente llega un Huevo Kecleon con shiny garantizado.',
       ],
       tierHead: 'Huevo',
       stepsHead: 'Pasos',
@@ -823,7 +801,7 @@ export const siteEs: SiteMessages = {
       paragraphs: (coins: readonly number[], minute: number, kills: number, victory: number) => [
         `Los enemigos derrotados a veces sueltan Poké Dollars: moneda, pila y bolsa (${list(coins.map((c) => `₽${n(c)}`))}). Los más fuertes sueltan con más frecuencia, y los jefes y shinies siempre pagan.`,
         `Al final de la partida llega una bonificación: ₽${minute} por minuto sobrevivido, ₽1 cada ${kills} derrotados y ₽${n(victory)} por la victoria. Si abandonas desde la pausa te quedas con las monedas, pero pierdes la bonificación.`,
-        'Gástalo todo en la Tienda Kecleon, en la plaza al este de la casa de tu compañero en el lobby. La Vitrina del día es igual para todos y cambia a medianoche de Brasilia: un regalo gratis por día, el Huevo Kecleon (hasta 6 por día, cada uno por el doble del anterior), una oferta con 30% de descuento, consumibles para la Mochila, el huevo del día y un estilo. El hermano morado de Kecleon vende MTs (las compras una vez, las preparas antes de la partida y la primera MT que cae es esa) y objetos evolutivos: el camino que pide un objeto solo se abre con él (sin Dawn Stone, no hay Gallade), y un jefe también puede soltar uno en la partida, solo para ella. En el Entreno están las mejoras permanentes: el botón Reembolsar te devuelve todo lo que gastaste en ellas, para probar otras combinaciones. También vende las Chapas: +3% en todo por nivel, hasta 3, solo para el Pokémon que las recibe. En la Expansión inviertes para que la tienda crezca (Carrito, Tienda de campaña, Tienda, Kecleon Mart y Gran Almacén), con más objetos en la Vitrina y en la Mochila. En la Incubadora, espacios extra para la incubadora (para siempre) y la Incubadora Rápida, que hace avanzar un huevo el doble. De viernes a domingo, desde el Kecleon Mart, la caravana de Meowth para en la plaza con un huevo ultra, la Chapa Dorada y MTs exclusivas; con 7 sellos en tu tarjeta de cliente (uno por día que pasas por la tienda) te da 20% de descuento. Sin cuenta, el progreso se guarda solo en este navegador.',
+        'Gástalo todo en la Tienda Kecleon, en la plaza al este de la casa de tu compañero en el lobby. La Vitrina del día es igual para todos y cambia a medianoche de Brasilia: un regalo gratis por día, el Huevo Kecleon (hasta 6 por día, cada uno más caro que el anterior), una oferta con 30% de descuento, consumibles para la Mochila, el huevo del día y un estilo. El hermano morado de Kecleon vende MTs (las compras una vez, las preparas antes de la partida y la primera MT que cae es esa; desde el Kecleon Mart puedes preparar dos, y la partida sortea una, que ya llega al Nv 3) y objetos evolutivos: el camino que pide un objeto solo se abre con él (sin Dawn Stone, no hay Gallade), y un jefe también puede soltar uno en la partida, solo para ella. En el Entreno están las mejoras permanentes: el botón Reembolsar te devuelve todo lo que gastaste en ellas, para probar otras combinaciones. También vende las Chapas: +3% en todo por nivel, hasta 3, solo para el Pokémon que las recibe. En la Expansión inviertes para que la tienda crezca (Carrito, Tienda de campaña, Tienda, Kecleon Mart y Gran Almacén), con más objetos en la Vitrina y en la Mochila. En la Incubadora, espacios extra para la incubadora (para siempre) y la Incubadora Rápida, que hace avanzar un huevo el doble. De viernes a domingo, desde el Kecleon Mart, la caravana de Meowth para en la plaza con un huevo ultra, la Chapa Dorada y MTs exclusivas; con 7 sellos en tu tarjeta de cliente (uno por día que pasas por la tienda) te da 20% de descuento. Sin cuenta, el progreso se guarda solo en este navegador.',
         'Festival de la Plaza: más o menos una vez al mes, durante 14 días, la fuente de la plaza de Kecleon se vuelve un bote de la comunidad. Con una cuenta (con @nombre y 3 partidas terminadas), echas ₽ en la fuente, de ₽ 100 hasta ₽ 200 mil por día. Cada meta que pasa el bote se vuelve un Regalo para todos los jugadores, incluso invitados y quien no donó, y espera en la caja de Regalos hasta 7 días después del final. Quien dona ₽ 50 mil en un festival gana el título Mecenas, y los 10 mayores donantes aparecen en la placa de la fuente (puedes ocultar tu nombre). El primero es el Festival de las Linternas, del 3/11 al 16/11.',
       ],
       upgradeHead: 'Mejora',
@@ -997,7 +975,7 @@ export const siteEs: SiteMessages = {
     account: [
       'Las cuentas son opcionales y sirven para guardar el progreso en la nube y continuar en otro dispositivo. El inicio de sesión es con Google, a través de Clerk (clerk.com), que recibe de Google tu nombre, correo electrónico y foto y usa sus propias cookies para mantener tu sesión iniciada. El juego nunca ve tu contraseña.',
       'Con una cuenta, una copia de ps:save queda en nuestro servidor, vinculada al id de tu cuenta. Se envía cuando inicias sesión, cuando abres el juego y al final de cada partida. En nuestro servidor quedan el id de la cuenta, el progreso, las fechas de creación y de uso y lo que necesita el ranking (abajo), sin tu correo electrónico.',
-      'Con una cuenta, cada partida también va al ranking: el Pokémon, la dificultad, el tiempo sobrevivido, el nivel, cuántos enemigos derrotaste, si ganaste y la versión del juego, con la hora en que la partida empezó y terminó, vinculados al id de tu cuenta. Las partidas como invitado no van al ranking. Junto con ella va el replay de la partida (la semilla y los comandos que diste, nada personal), que el servidor puede volver a jugar para verificar el resultado. Se borra después de verificarlo, o en cuanto el servidor decide no verificar la partida.',
+      'Con una cuenta, cada partida también va al ranking: el Pokémon, la dificultad, el tiempo sobrevivido, el nivel, cuántos enemigos derrotaste, si ganaste, en qué momento de la partida y la versión del juego, con la hora en que la partida empezó y terminó, vinculados al id de tu cuenta. Las partidas como invitado no van al ranking. Junto con ella va el replay de la partida (la semilla y los comandos que diste, nada personal), que el servidor puede volver a jugar para verificar el resultado. Se borra después de verificarlo, o en cuanto el servidor decide no verificar la partida.',
       'Tu perfil es público. Al iniciar sesión, eliges un nombre visible y un nombre de usuario único, que va en el enlace del perfil. Cualquier persona, con o sin cuenta, puede ver en el ranking y en el perfil: esos dos nombres, el título equipado, los récords por dificultad, el progreso de la Pokédex, las partidas recientes y cuántos seguidores tienes y a cuántos sigues. Tu correo electrónico y tu foto nunca aparecen. A quién sigues y quién te sigue queda guardado en el servidor; el perfil solo muestra los totales.',
       'Al cerrar sesión, el progreso sigue en este dispositivo. Para borrar la cuenta, el perfil, las partidas del ranking y el progreso guardado en ella, pídelo por el contacto de abajo.',
     ],
@@ -1059,7 +1037,7 @@ export const siteEs: SiteMessages = {
       ['Co-op', `En línea, hasta ${f.players} jugadores. Sala por enlace, código o lista de amigos.`, 'En línea, hasta 4 jugadores. Sala invitando a amigos.'],
       ['Otros modos', 'La Arena, un MOBA 4v4 y 3v3 estilo Pokémon Unite, y el Poké Realm, una ciudad en línea con bases secretas para decorar y minijuegos.', 'No: las partidas, solo o en co-op.'],
       ['Idiomas', `${f.languages}: portugués, inglés, español, francés y chino tradicional.`, '7: español, inglés, francés, italiano, portugués y chino simplificado y tradicional.'],
-      ['Ranking', 'Por tiempo sobrevivido. Las partidas que aparecen en el ranking se verifican: el servidor juega cada una de nuevo a partir del replay.', 'Por tiempo sobrevivido, solo o en grupo.'],
+      ['Ranking', 'Por tiempo sobrevivido y, en otra tabla, por la victoria más rápida. Las partidas que aparecen en el ranking se verifican: el servidor juega cada una de nuevo a partir del replay.', 'Por tiempo sobrevivido, solo o en grupo.'],
       ['Código', 'Abierto, licencia MIT.', 'Público, licencia PolyForm Noncommercial (MIT hasta el 14/10/2026).'],
       ['Anuncios y compras', 'Sin anuncios. Solo gemas opcionales, para estilos y muebles de la base (nunca poder), y donaciones.', 'Ninguno. Donaciones opcionales.'],
     ],

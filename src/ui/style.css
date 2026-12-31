@@ -8664,6 +8664,49 @@ button {
   animation: hall-spin 12s linear infinite;
 }
 
+/* Several things out of one box: a line each, one popping in after the other. */
+.gift-set {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--body);
+  font-size: 20px;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.gift-set li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gift-set-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 60px;
+  height: 56px;
+}
+
+.gift-set-icon img {
+  position: relative;
+  image-rendering: pixelated;
+  animation: gift-pop 0.4s steps(4) both;
+}
+
+.gift-set li:nth-child(2) img {
+  animation-delay: 0.12s;
+}
+
+.gift-set li:nth-child(n + 3) img {
+  animation-delay: 0.24s;
+}
+
 @keyframes gift-pop {
   0% { transform: scale(0.2); }
   70% { transform: scale(1.2); }
@@ -8673,6 +8716,7 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .gift-big img,
   .gift-prize img,
+  .gift-set-icon img,
   .gift-burst {
     animation: none;
   }
@@ -8721,6 +8765,15 @@ button {
 
   .gift-prize:not(.gift-legend) {
     height: 80px;
+  }
+
+  .gift-set {
+    gap: 2px;
+    font-size: 18px;
+  }
+
+  .gift-set-icon {
+    height: 44px;
   }
 }
 
@@ -9423,6 +9476,16 @@ button {
 
 .setting-label {
   flex: 1 1 auto;
+}
+
+/* A link the browser refused to open (Sobre): why, and the address. */
+.setting-note:not([hidden]) {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  opacity: 0.8;
 }
 
 .setting-slider .setting-label {
@@ -12433,6 +12496,18 @@ a.btn.dex-site {
   font-size: 16px;
 }
 
+/* What the boards rank (time survived, fastest win) and their sides. */
+.rank-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.rank-kinds > .rank-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .rank-filters {
   display: flex;
   flex-wrap: wrap;
@@ -12482,6 +12557,11 @@ a.btn.dex-site {
   background: rgba(255, 255, 255, 0.06);
   border: 2px solid transparent;
   border-radius: 6px;
+}
+
+/* A win board's lines keep their height in the scrolling list. */
+.rank-wins > * {
+  flex: none;
 }
 
 .rank-row.selected {
@@ -13002,6 +13082,10 @@ a.btn.dex-site {
     height: 100%;
     padding: 8px 12px;
     gap: 4px;
+  }
+  /* What it ranks and its side share a line: the list needs the height. */
+  .rank-kinds {
+    flex-wrap: nowrap;
   }
   .rank .hint,
   .rank-resets,
@@ -16972,6 +17056,36 @@ button.hall-tile:hover {
   color: color-mix(in srgb, #7030a8 var(--dk-lift, 100%), #fff);
 }
 
+/* Trocar and Pular past the free one: the run's ₽ they cost, or what's missing. */
+.btn-charge:has(.charge-cost) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.btn-charge.off {
+  color: var(--dk-ink-2, #707888);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-charge .charge-cost {
+  font-family: var(--body);
+  font-size: 15px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .btn-charge:has(.charge-cost) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .btn-charge .charge-cost {
+    font-size: 14px;
+  }
+}
+
 .btn-erase.active {
   color: #fff;
   background: #8038c0;
@@ -18168,6 +18282,17 @@ button.hall-tile:hover {
   opacity: 0.6;
 }
 
+/* Improviso: a move found outside the learnset (the TM screen, the pause menu). */
+.tag-improv {
+  color: color-mix(in srgb, #b04808 var(--dk-lift, 100%), #fff);
+}
+
+.loadout-row .evo-pair + .tag-improv,
+.loadout-row .tag + .tag-improv,
+.loadout-row .tag-improv + .tag {
+  margin-left: 0;
+}
+
 .tag-tm {
   color: #fff;
   background: var(--type);
@@ -18533,6 +18658,55 @@ button.hall-tile:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+/* The item a move reacts to at its max (`game/itemKitRules.ts`), on the move card, the level-up chips and the pause menu's items. */
+.card-react {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 2px solid var(--dk-line, #d0d4e0);
+  font-size: 18px;
+  color: color-mix(in srgb, #6878a8 var(--dk-lift, 100%), #fff);
+}
+
+.card-react p {
+  width: 100%;
+  margin: 0;
+  line-height: 1.05;
+}
+
+.card-react.on p {
+  color: color-mix(in srgb, #a05800 var(--dk-lift, 100%), #fff);
+}
+
+.card-react .card-evo-label b {
+  color: color-mix(in srgb, #206830 var(--dk-lift, 100%), #fff);
+}
+
+.card-react small {
+  margin-left: 4px;
+}
+
+.card-react small,
+.evo-recipe.reaction small {
+  font-family: var(--title);
+  font-size: 13px;
+}
+
+.tag.tag-react {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 1px 3px;
+  background: var(--dk-glow-gold, #f8e090);
+}
+
+.tag.tag-react img {
+  width: 12px;
+  height: 12px;
 }
 
 /* An evolved or duo move's inherited heal on hit (`healInherit.ts`). */

@@ -14,6 +14,7 @@ import { winterKitCDeltas } from './winterKitCRules'
 import { winterKitAEvolves } from './winterKitASystem'
 import { rocketEvolves } from './rocketKitSystem'
 import { variantDeltas } from './shadow'
+import { improvDeltas, isImprovised } from './runChoices'
 import type { Rng } from '../engine/rng'
 import { evolvedFrom, readyEvolutions } from '../data/evolutions'
 import { ITEM_IDS, ITEMS, type ItemDef, type ItemId } from '../data/items'
@@ -30,6 +31,7 @@ import { CURSES, type CurseId } from '../data/curses'
 import { legendSignature } from '../data/legends'
 import { blocksNewMoves } from './curses'
 import { inherit, inheritedHeal } from './healInherit'
+import { inFamily } from './itemKitRules'
 import { readyDuos } from './duoRules'
 import { healPlayer } from './combat'
 import { burst, shakeScreen } from './effects'
@@ -112,7 +114,8 @@ export const offerPool = ({ starter, moves, items, stage, branch = null, fresh, 
   const ownedItems = new Map(items.map((i) => [i.id, i.level]))
   const learnset = runLearnset(starter, branch, stage)
   // Type items follow the whole line, so a Charcoal can wait for the fire moves an evolution brings.
-  const learnsetTypes = new Set<PokeType>(runLearnset(starter, branch).map((id) => MOVES[id].type))
+  const line = runLearnset(starter, branch)
+  const learnsetTypes = new Set<PokeType>(line.map((id) => MOVES[id].type))
   const unlocked = fresh && stage !== undefined ? unlockedAt(starter, branch, stage) : []
   // A base move whose evolution is already owned must not come back as a new move.
   const evolvedBases = new Set(moves.flatMap((m) => evolvedFrom(m.id)?.from ?? []))
@@ -139,6 +142,8 @@ export const offerPool = ({ starter, moves, items, stage, branch = null, fresh, 
     const level = ownedItems.get(id)
     const def: ItemDef = ITEMS[id]
     if (level === undefined && def.boosts && !learnsetTypes.has(def.boosts)) return []
+    // A family's item (Scope Lens…) follows the moves the line learns or the build holds; the Arena has none.
+    if (level === undefined && def.family && (kit || ![...line, ...ownedIds].some((move) => inFamily(id, move)))) return []
     if (level === undefined) return items.length < MAX_ITEMS || swaps.includes(id) ? [[{ kind: 'item', id, level: 1 }, 0.8]] : []
     return level < ITEMS[id].levels.length ? [[{ kind: 'item', id, level: level + 1 }, 1]] : []
   })
@@ -322,7 +327,7 @@ export const starterStats = (id: PlayableId, stage: number, branch: BranchId | n
 
 /**
  * Rebuilds player stats from starter (and branch), a legend's awakenings, Poké Mart ranks, evolution stage,
- * held items, buffs, the ability, the Mega form, cursed items and the stance (Aegislash, Deoxys).
+ * held items, buffs, the ability, the Mega form, cursed items, Improviso (`runChoices.ts`) and the stance (Aegislash, Deoxys).
  */
 export const recomputeStats = (g: Game) => {
   const p = g.player
@@ -354,6 +359,7 @@ export const recomputeStats = (g: Game) => {
     ...winterKitADeltas(p.kitWA, p.stage),
     ...winterKitCDeltas(p.kitWC),
     ...variantDeltas(p.variant),
+    ...improvDeltas(p),
   ])
   // A held evolution (no item for any branch yet) is as strong as with an Everstone.
   const stats = boostStats(stanceStats(deltas, p.special.stance), p.boost + (p.evoHeld ? BAG_ITEMS.everstone.effect.everstone : 0))
@@ -462,6 +468,8 @@ const fuseMoves = (g: Game, from: readonly [MoveId, MoveId], to: MoveId) => {
   if (!slot || !other) return
   // The greater heal on hit of the two carries over (`healInherit.ts`), never their sum.
   const heal = inheritedHeal([slot, other])
+  // A duo made of an improvised move is still improvised.
+  if (from.some((id) => isImprovised(p, id))) p.tm.improvised.push(to)
   Object.assign(slot, { id: to, level: 1, cooldown: 0.4, path: 0, echo: 0, stacks: 0 })
   inherit(slot, heal)
   retain(p.moves, (m) => m.id !== from[1])

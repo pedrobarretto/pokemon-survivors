@@ -10,6 +10,7 @@ import { skinsOf } from './arena/gemShop'
 import { coopGuestId, createCoopClient, webSocket, type CoopClient, type CoopDeps } from './coop/client'
 import { measureRelay, type VpsUrls } from './coop/relays'
 import type { QueueDeps } from './arena/queue'
+import type { CoopQueueDeps } from './coop/queue'
 import type { PingKind, QuickChat } from './game/versusSocial'
 import { createLocalRelay, LOCAL_RELAY_URL, type LocalRelay } from './coop/localRelay'
 import { buildAdvice } from './coop/lobby'
@@ -27,6 +28,9 @@ import { ROUTES } from './site/routes'
 import { locale } from './i18n'
 import { bankEggs, depositPokeDollars, recordRunProgress, updateSave } from './ui/save'
 import { addPresents } from './game/christmasSave'
+import { later } from './ui/dom'
+import { masteryToastContent } from './ui/masteryNote'
+import { toast } from './ui/toasts'
 
 /**
  * The browser's side of co-op that isn't drawing: the one client of this tab
@@ -167,6 +171,12 @@ export const arenaQueueDeps = (): QueueDeps | null => {
   }
 }
 
+/** What the co-op's public queue (`coop/queue.ts`) needs, off the same relay as co-op; null without one. */
+export const coopQueueDeps = (): CoopQueueDeps | null => {
+  const deps = arenaQueueDeps()
+  return deps && { relay: deps.relay, build: deps.build, auth: deps.auth, socket: deps.socket }
+}
+
 /** This tab's co-op client (made on first use), or null without a relay. */
 export const coopClient = (): CoopClient | null => {
   const url = coopUrl()
@@ -290,7 +300,11 @@ export const bankCoopRun = (g: Game, room: string, run: number, slot: number, wi
     if (d.coins > 0) depositPokeDollars(d.coins)
     if (d.presents > 0) updateSave((save) => addPresents(save, d.presents))
     if (d.steps > 0 || d.eggs.length > 0) bankEggs(d.steps, d.eggs.slice(0, EGGS.perRun))
-    if (paysAnything(d) || d.before === null) recordRunProgress(d.summary, d.before, Math.max(0, EGGS.perRun - g.eggs.found.length))
+    if (paysAnything(d) || d.before === null) {
+      const record = recordRunProgress(d.summary, d.before, Math.max(0, EGGS.perRun - g.eggs.found.length))
+      const mastery = masteryToastContent(record.mastery)
+      if (mastery) later(() => toast(document.body, mastery, 5000, 'mastery'))
+    }
     // Their own Pokémon's forms only count as caught (`playerDexLog`), not the teammates'.
     updateSave((save) => ({ ...save, dex: mergeDex(save.dex, recordRun(dexBase, playerDexLog(g, slot))) }))
   })
@@ -365,7 +379,7 @@ const PERSONAL: ReadonlySet<GameEvent['kind']> = new Set<GameEvent['kind']>([
   'cast', 'moveSound', 'heal', 'hurt', 'special', 'stance', 'megaChoice', 'megaStone', 'megaStart', 'mega', 'megaEnd', 'megaReady',
   'teraShard', 'teraReady', 'teraStart', 'tera', 'teraEnd', 'stellarStrike', 'stellarPulse', 'raidFall',
   'shinyPlayer', 'evolve', 'branchChoice', 'ability', 'evolved', 'moveEvolved', 'duoFused', 'curse', 'pokeball', 'shinyOffer',
-  'tm', 'tmLearned', 'tmMastered', 'banish', 'moveErased', 'itemDropped', 'maxedBuild', 'consumable', 'revive', 'riftFall', 'guard',
+  'tm', 'tmLearned', 'tmMastered', 'banish', 'moveErased', 'itemDropped', 'maxedBuild', 'reaction', 'bellToll', 'consumable', 'revive', 'riftFall', 'guard',
   'evoItem', 'evoHeld', 'maxRevive', 'stolen', 'awaken', 'awakened', 'biome',
 ])
 

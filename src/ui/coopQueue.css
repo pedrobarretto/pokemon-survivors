@@ -1,0 +1,281 @@
+/* Encontrar parceiro (ui/coopQueue.ts): the co-op's public queue, and its strip in the room it made. */
+
+.dialog.coop-queue {
+  width: min(500px, 100%);
+}
+
+.coop-queue.busy .btn {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.coop-queue .shell-seg-option:disabled {
+  opacity: 0.45;
+}
+
+.invite-tip.coopq-line {
+  margin: 0;
+  font-size: 18px;
+}
+
+.invite-tip.coopq-line.center {
+  text-align: center;
+}
+
+/* The hub's way in, over "Criar sala". */
+.coopq-find {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coopq-find .btn {
+  width: 100%;
+}
+
+.coopq-find .invite-tip {
+  margin: 0;
+  text-align: center;
+}
+
+.coopq-seats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.coopq-face {
+  width: 64px;
+  height: 64px;
+  padding: 2px;
+  background: #283048;
+  border: 3px solid #4898e8;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+
+.coopq-face.unknown {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  border-color: #a8b8e8;
+}
+
+.coopq-face.unknown img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  animation: coopq-seek 1.2s steps(4) infinite;
+}
+
+.coopq-seats.found .coopq-face.unknown {
+  border-style: solid;
+  border-color: #48b860;
+}
+
+.coopq-seats.found .coopq-face.unknown img,
+.coopq-seats.found .coopq-dots i {
+  animation: none;
+  opacity: 1;
+}
+
+.coopq-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.coopq-dots i {
+  width: 8px;
+  height: 8px;
+  background: #4898e8;
+  animation: coopq-dot 1.2s steps(2) infinite;
+}
+
+.coopq-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.coopq-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes coopq-seek {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes coopq-dot {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coopq-face.unknown img,
+  .coopq-dots i {
+    animation: none;
+  }
+}
+
+.coopq-status {
+  margin: 0;
+  text-align: center;
+  font-family: var(--title);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.coopq-status.found {
+  color: color-mix(in srgb, #2c9a40 var(--dk-lift, 100%), #fff);
+}
+
+.coopq-elapsed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.coopq-clock {
+  padding: 3px 8px 2px;
+  font-family: var(--title);
+  font-size: 22px;
+  font-weight: normal;
+  color: #fff;
+  background: #283040;
+  border-radius: 6px;
+}
+
+.coopq-chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.coopq-chip {
+  padding: 4px 8px 3px;
+  font-family: var(--title);
+  font-size: 16px;
+  line-height: 1;
+  background: var(--dk-surface-1, #e8ecf8);
+  border-radius: 6px;
+}
+
+.coopq-slow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--dk-wash-gold, #fff6d8);
+  border: 2px solid #e0a828;
+  border-radius: 6px;
+}
+
+.coopq-slow p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.coopq-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.coopq-ways .btn {
+  flex: 1 1 40%;
+  font-size: 18px;
+}
+
+.coopq-far {
+  margin: 0;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.1;
+  color: color-mix(in srgb, #b07010 var(--dk-lift, 100%), #fff);
+}
+
+/* The room the queue made: what became of the partner, and the way to another one. */
+.coopq-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  background: var(--dk-surface-1, #e8ecf8);
+  border-left: 4px solid #4898e8;
+  border-radius: 6px;
+}
+
+.coopq-strip.gone {
+  background: var(--dk-wash-gold, #fff6d8);
+  border-left-color: #e0a828;
+}
+
+.coopq-strip small {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  color: color-mix(in srgb, #b07010 var(--dk-lift, 100%), #fff);
+}
+
+@media (max-width: 520px) {
+  .coopq-difficulty .shell-seg-option {
+    padding: 0 2px;
+    font-size: 15px;
+  }
+}
+
+/* Landscape phones: the seats beside the status, nothing scrolls off. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dialog.coop-hub {
+    width: min(640px, 100%);
+  }
+  .coop-hub .coop-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .coop-hub .coop-body > * {
+    grid-column: 1 / -1;
+  }
+  .coop-hub .coop-body > .coopq-find {
+    grid-column: 1;
+  }
+  .coop-hub .coop-body > .coopq-find + .coop-create {
+    grid-column: 2;
+  }
+  .coopq-find .invite-tip {
+    display: none;
+  }
+  .dialog.coop-queue {
+    width: min(640px, 100%);
+  }
+  .coop-queue .dialog-title {
+    font-size: 22px;
+  }
+  .coopq-face {
+    width: 44px;
+    height: 44px;
+  }
+  .coopq-face.unknown img {
+    width: 24px;
+    height: 24px;
+  }
+  .coopq-ways .btn {
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 16px;
+  }
+}

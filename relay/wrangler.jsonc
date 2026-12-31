@@ -12,14 +12,16 @@
     "bindings": [
       { "name": "SHARDS", "class_name": "ShardObject" },
       { "name": "VAULT", "class_name": "Vault" },
-      { "name": "MATCHMAKER", "class_name": "Matchmaker" }
+      { "name": "MATCHMAKER", "class_name": "Matchmaker" },
+      { "name": "COOP_MATCHMAKER", "class_name": "CoopMatchmaker" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["RoomObject", "Vault"] },
     { "tag": "v2", "new_sqlite_classes": ["ShardObject"] },
     { "tag": "v3", "deleted_classes": ["RoomObject"] },
-    { "tag": "v4", "new_sqlite_classes": ["Matchmaker"] }
+    { "tag": "v4", "new_sqlite_classes": ["Matchmaker"] },
+    { "tag": "v5", "new_sqlite_classes": ["CoopMatchmaker"] }
   ],
   // Per IP, per Cloudflare location. Generous: a whole carrier NAT can sit behind one IP.
   "ratelimits": [
@@ -28,8 +30,8 @@
   ],
   // ALLOW_GUESTS: the dev relay and local `wrangler dev` seat guests (the soak, in-tab bots, dev builds); production doesn't.
   // ROOMS_PER_SHARD: the rooms one ShardObject holds at most (README, "Limits and costs").
-  // Matchmaker (v4): the Arena's queue. SIM_BUILD_URL (production only): the site's current build, the only one it takes;
-  // without it the dev relay's queue takes every build (Vercel previews share it).
+  // Matchmaker (v4): the Arena's queue. CoopMatchmaker (v5): the co-op's. SIM_BUILD_URL (production only): the site's current
+  // build, the only one they take; without it the dev relay's queues take every build (Vercel previews share it).
   // ARENA_API_URL (production only): where Arena reports and MMR lookups go, signed with the ARENA_REPORT_SECRET secret.
   "vars": {
     "CLERK_ISSUER": "https://clerk.pokemonsurvivors.com",
@@ -52,14 +54,16 @@
         "bindings": [
           { "name": "SHARDS", "class_name": "ShardObject" },
           { "name": "VAULT", "class_name": "Vault" },
-          { "name": "MATCHMAKER", "class_name": "Matchmaker" }
+          { "name": "MATCHMAKER", "class_name": "Matchmaker" },
+          { "name": "COOP_MATCHMAKER", "class_name": "CoopMatchmaker" }
         ]
       },
       "migrations": [
         { "tag": "v1", "new_sqlite_classes": ["RoomObject", "Vault"] },
         { "tag": "v2", "new_sqlite_classes": ["ShardObject"] },
         { "tag": "v3", "deleted_classes": ["RoomObject"] },
-        { "tag": "v4", "new_sqlite_classes": ["Matchmaker"] }
+        { "tag": "v4", "new_sqlite_classes": ["Matchmaker"] },
+        { "tag": "v5", "new_sqlite_classes": ["CoopMatchmaker"] }
       ],
       "ratelimits": [
         { "name": "CREATE_LIMIT", "namespace_id": "4201", "simple": { "limit": 30, "period": 60 } },

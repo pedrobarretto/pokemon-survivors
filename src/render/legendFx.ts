@@ -41,6 +41,14 @@ const along = (h: Pick<Hazard, 'x' | 'y' | 'angle' | 'len'>, step: number, dot: 
   for (let d = 0, i = 0; d <= h.len; d += step, i++) dot(Math.round(h.x + dx * d), Math.round(h.y + dy * d), i)
 }
 
+/** A charge's lane is dotted down both edges: each dot's dark edge, then its red (color, how far out it starts, its size). */
+const LANE_DOT = [['#401018', 1, 4], ['#f85038', 0, 2]] as const
+
+/** The warning of a charge's lane or a straight beam over the sprites too: it starts where the boss, the horde and often the player stand. */
+export const drawBeamWarning = (ctx: Ctx, h: Hazard) => {
+  if (h.spin === 0) drawBeamGround(ctx, h)
+}
+
 /**
  * Ground layer of a beam: its warning, a dashed line that fills in and blinks
  * faster as it's about to burn (a dash's lane shows its two edges instead).
@@ -55,11 +63,14 @@ export const drawBeamGround = (ctx: Ctx, h: Hazard) => {
   const ny = Math.cos(h.angle) * h.r
   const len = h.len * shown
   if (h.damage <= 0) {
-    ctx.fillStyle = '#f8f0e0'
-    along({ ...h, len }, 5, (x, y) => {
-      ctx.fillRect(Math.round(x + nx), Math.round(y + ny), 2, 2)
-      ctx.fillRect(Math.round(x - nx), Math.round(y - ny), 2, 2)
-    })
+    // Red on a dark edge: it reads on snow and sand as well as on grass.
+    for (const [color, out, size] of LANE_DOT) {
+      ctx.fillStyle = color
+      along({ ...h, len }, 6, (x, y) => {
+        ctx.fillRect(Math.round(x + nx) - out, Math.round(y + ny) - out, size, size)
+        ctx.fillRect(Math.round(x - nx) - out, Math.round(y - ny) - out, size, size)
+      })
+    }
     return
   }
   ctx.fillStyle = line

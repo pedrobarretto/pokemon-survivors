@@ -220,6 +220,31 @@ const SFX = {
     tone(2164, 2164, 0.5, 'sine', 0.06)
     tone(4234, 4234, 0.22, 'sine', 0.03)
   },
+  /* New Year's fireworks (`ui/newYear.ts`), all low: a minute of them plays under the lobby's music. */
+  /** A second of the countdown. */
+  countTick: () => tone(1175, 1175, 0.06, 'triangle', 0.1),
+  /** Midnight: two bells together, ringing out. */
+  midnight: () => {
+    ;[784, 1175].forEach((f, i) => tone(f, f, 1.5, 'sine', 0.14, i * 0.18))
+    ;[1568, 2349].forEach((f, i) => tone(f, f, 0.8, 'triangle', 0.045, i * 0.18))
+  },
+  /** A rocket climbing: a thin whistle up. */
+  rocketRise: () => tone(420, 1500, 0.85, 'sine', 0.018),
+  /** A shell bursting far up: a soft thump and its hiss. */
+  fireworkBurst: () => {
+    tone(130, 42, 0.4, 'sine', 0.17)
+    noise(0.3, 0.022, 0.02)
+  },
+  /** One that crackles as it falls. */
+  fireworkCrackle: () => {
+    tone(120, 42, 0.4, 'sine', 0.15)
+    for (let i = 0; i < 6; i++) noise(0.03, 0.03, 0.25 + i * 0.09)
+    },
+  /** The Shell Bell tolling in a run (WAV-53): two soft shell chimes, quiet since it rings every few seconds. */
+  shellBell: () => {
+    tone(1319, 1319, 0.28, 'sine', 0.07)
+    tone(1976, 1976, 0.36, 'sine', 0.05, 0.07)
+  },
   denied: () => tone(160, 120, 0.16, 'square', 0.12),
   select: () => tone(660, 990, 0.08, 'square', 0.12),
   move: () => tone(440, 440, 0.04, 'square', 0.06),

@@ -5,7 +5,7 @@ import { isRegion } from '../../data/regionalForms'
 import { regionOfWeek } from '../../game/travel'
 import { CONTEST_POOL, HABITAT_REWARDS, SAFARI_GATED, SAFARI_HABITAT_IDS, habitatDone, habitatListed, habitatOnly, habitatPool, habitatResidents, markLacking, poolAt, safariEntry, safariForm, whenAbout, winterVisitors, type SafariHabitat } from '../../data/safari'
 import { CHRISTMAS } from '../../data/christmas'
-import { snowDepth } from '../../game/christmas'
+import { decorSnow } from '../../data/natalDecor'
 import { brasiliaDay } from '../../game/day'
 import { safariNatalWords } from '../../i18n/natal/safari'
 import type { GiftContent } from '../../game/gifts'
@@ -153,8 +153,8 @@ const start = (ctx: SoloCtx): GameRun => {
   let dexHabitat: SafariHabitat = 'meadow'
   /** The time of day the map is lit for: the open session's, else this device's hour. */
   let daypart: SafariDaypart = localDaypart()
-  /** How deep Natal's snow lies on the preserve today (the missions' clock; 0 outside the winter), and each habitat's colors under it. */
-  const snow = snowDepth(brasiliaDay(today()))
+  /** How deep Natal's snow lies on the preserve today (the missions' clock; 0 once its decoration is down), and each habitat's colors under it. */
+  const snow = decorSnow(brasiliaDay(today()))
   const themes = new Map<SafariHabitat, SafariTheme>()
   const themeOf = (at: SafariHabitat) => themes.get(at) ?? (themes.set(at, snowyTheme(THEMES[at], snow)), themes.get(at)!)
   /** The API's day: today's for the board's Pokédex and exclusives, the open session's for who its grass holds. */

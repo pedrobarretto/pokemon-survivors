@@ -18,7 +18,7 @@ import { specialIcon } from '../render/specialFx'
 import { slotColor } from '../render/team'
 import { h, later, rich, setStyle, setText } from './dom'
 import { coopPresents } from './natalRun'
-import { difficultyTag, menu, type Screen } from './screens'
+import { difficultyTag, itemSource, menu, type Screen } from './screens'
 import { teamAwards } from './teamAwards'
 import { seatLook, seatName } from './teamHud'
 import { runToast } from './toasts'
@@ -197,6 +197,7 @@ const sourceOf = (g: Game, s: PlayerStats, id: DamageSource) => {
     const r = resolveSpecial(p.starter, p.stage, null, p.branch)
     return { icon: specialIcon(r.id), name: r.tier.name, color: TYPE_COLORS[r.def.type] }
   }
+  if (id === 'item') return { ...itemSource(), color: TYPE_COLORS.rock }
   return { icon: moveIcon(id), name: MOVES[id].name, color: TYPE_COLORS[MOVES[id].type] }
 }
 

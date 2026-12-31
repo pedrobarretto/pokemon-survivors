@@ -2,6 +2,8 @@ import { hasAudioSession, playSfx, quietly, setMix } from '../engine/audio'
 import { BUTTON_SIDES, STICK_EDGES, STICK_HEIGHTS, STICK_MODES, type Input } from '../engine/input'
 import { clamp } from '../engine/math'
 import { locale, LOCALE_IDS, LOCALES, setLocale, t, type Locale } from '../i18n'
+import { labWords } from '../i18n/lab'
+import { openPage } from './openPage'
 import { TRANSLATORS } from '../data/translators'
 import { bugReportsEnabled } from '../bugReport'
 import { bugReportForm } from './bugReport'
@@ -196,15 +198,25 @@ const openRow = (label: string, open: () => void): Row => {
   return { el, adjust: (dir) => dir > 0 && open(), activate: open, sync: () => {} }
 }
 
-/** A link out of the game (Sobre): Enter or a tap follows it (the menu's tap, so a fresh screen's guard applies). */
-const linkRow = (label: string, href: string, external = false): Row => {
+/**
+ * A link out of the game (Sobre): Enter or a tap follows it (the menu's tap, so a fresh screen's guard applies), always in a new tab: Ajustes also
+ * opens over a paused run, which leaving the page would lose. When the browser won't open it, the row says so with the address, to type (a toast would
+ * wait for the run).
+ */
+const linkRow = (label: string, href: string): Row => {
+  const note = h('small', { class: 'setting-note', hidden: true })
   const el = h(
     'a',
     { class: 'setting-row', href, onclick: (e: Event) => e.preventDefault() },
-    h('span', { class: 'setting-label' }, label),
+    h('span', { class: 'setting-label' }, label, note),
     h('b', { class: 'setting-choice' }, '▶'),
   )
-  return { el, adjust: () => {}, activate: () => (external ? window.open(href, '_blank', 'noopener') : location.assign(href)), sync: () => {} }
+  const open = () => {
+    const opened = openPage(href)
+    note.hidden = opened
+    note.textContent = opened ? '' : labWords().blockedAt(new URL(href, location.href).href.replace(/^https:\/\//, ''))
+  }
+  return { el, adjust: () => {}, activate: open, sync: () => {} }
 }
 
 /**
@@ -345,8 +357,8 @@ export const openSettings = (
       case 'about':
         return [
           ...(bugReportsEnabled ? [openRow(m.reportBug, () => showSub(bugReportForm))] : []),
-          ...installRows(m.install, () => showSub(installHelpScreen)), linkRow(m.guide, ROUTES.guide[lang]), linkRow(m.legal, ROUTES.legal[lang]), linkRow(m.github, REPO_URL, true),
-          ...SOCIAL_IDS.map((id) => linkRow(t().socials.follow(SOCIALS[id].name), SOCIALS[id].url, true))]
+          ...installRows(m.install, () => showSub(installHelpScreen)), linkRow(m.guide, ROUTES.guide[lang]), linkRow(m.legal, ROUTES.legal[lang]), linkRow(m.github, REPO_URL),
+          ...SOCIAL_IDS.map((id) => linkRow(t().socials.follow(SOCIALS[id].name), SOCIALS[id].url))]
     }
   }
 

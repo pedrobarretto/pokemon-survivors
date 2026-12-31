@@ -212,7 +212,9 @@ describe('in co-op', () => {
     expect(parseLoadout({ starter: 'pichu', ranks: {}, shiny: false, tms: ['sandstorm', 'snow', 'hail', 'snow'] }).tms).toEqual(['sandstorm', 'snow'])
     const play = () => {
       const g = startCoop(duo(['sandstorm', 'snow']))
-      expect(g.players[0]!.tm.armed).toEqual(['sandstorm', 'snow'])
+      // Of the two armed, the run draws one (`drawArmed`).
+      expect(g.players[0]!.tm.armed).toHaveLength(1)
+      expect(['sandstorm', 'snow']).toContain(g.players[0]!.tm.armed[0])
       for (const p of g.players) {
         p.offers = []
         setPhase(g, 'playing', p)

@@ -45,6 +45,7 @@ import { formatTime } from '../../engine/math'
 import { ALTAR, BOMB, CHEST, chestCoins, DIRECTOR, FOUNTAIN, MEOWTH } from '../../game/mapEventRules'
 import { MAX_ITEMS, MAX_MOVES, OFFER_RARITY } from '../../game/leveling'
 import { COIN_VALUES, runBonus, UPGRADE_IDS, UPGRADES, upgradePrice } from '../../game/meta'
+import { FAMILY_ITEMS, inFamily } from '../../game/itemKitRules'
 import { maxMoveLevel, MOVE_IDS, MOVES, type MoveDef, type MoveId } from '../../game/moves'
 import { SHINY_BUFF, SHINY_ODDS } from '../../game/shiny'
 import { AFFINITY_ODDS, drawRoster, TRAIT_ALIVE, TRAIT_CAP, TRAIT_FROM } from '../../game/roster'
@@ -59,6 +60,7 @@ import { MESSAGES } from '../../i18n/messages'
 import { SITE_MESSAGES, type SiteMessages } from '../../i18n/site'
 import { html, type Child, type Html } from '../html'
 import { layout } from '../layout'
+import { guideAnchor } from '../anchors'
 import { clock, gameDex, pokedex, secretMoves, siteFamilies, siteLegends, slugOf } from '../pokedex'
 import { ROUTES } from '../routes'
 import { bossAttacks, dexHref, ownShinyNote, patternText, traitText, typeBadge } from './pokedex'
@@ -208,12 +210,23 @@ const levels = (locale: Locale, m: SiteMessages) => {
   const [first, second] = STARTERS.charmander.line
   const baseMove = MOVE_IDS.find((id) => MOVES[id].upgrades.length > 0) ?? 'ember'
   const items = ITEM_IDS.map((id) => [ITEMS[id].name, game.items[id], ITEMS[id].levels.length])
+  const r = game.reactions
+  const secret = secretMoves()
+  const reactions = FAMILY_ITEMS.map((id) => [
+    ITEMS[id].name,
+    r.families[id],
+    r.effects[id],
+    MOVE_IDS.filter((move) => inFamily(id, move) && !secret.has(move)).map((move) => MOVES[move].name).join(', '),
+  ])
   return html`${paragraphs(l.paragraphs(MAX_MOVES, MAX_ITEMS, maxMoveLevel(baseMove)))}
     ${paragraphs(l.choices(OFFER_RARITY.rare * 100, Math.round(1 / OFFER_RARITY.shiny)))}
     <p>${l.evolution(first.evolveAt, second.evolveAt)}</p>
     <p>${l.abilities}</p>
     <h3>${l.itemsTitle}</h3>
-    ${table([l.itemHead, l.effectHead, l.levelsHead], items)}`
+    ${table([l.itemHead, l.effectHead, l.levelsHead], items)}
+    <h3>${r.guide.title}</h3>
+    <p>${r.guide.text}</p>
+    ${table([l.itemHead, r.guide.familyHead, r.guide.reactionHead, r.guide.movesHead], reactions)}`
 }
 
 const moveEvolutions = (locale: Locale, m: SiteMessages) => {
@@ -714,6 +727,7 @@ const SECTIONS: Record<Section, (locale: Locale, m: SiteMessages) => Html> = {
 export const guidePage = (locale: Locale) => {
   const m = SITE_MESSAGES[locale]
   const ids = Object.keys(SECTIONS) as Section[]
+  const anchor = (id: Section) => guideAnchor(id, m.guide.sections[id])
   const main = html`<div class="page-head">
     <h1>${m.guide.h1}</h1>
     <p class="lead">${m.guide.intro}</p>
@@ -721,12 +735,12 @@ export const guidePage = (locale: Locale) => {
   <div class="doc">
     <nav class="toc box" aria-labelledby="toc-title">
       <h2 id="toc-title">${m.guide.toc}</h2>
-      <ol>${ids.map((id) => html`<li><a href="#${slugOf(m.guide.sections[id])}">${m.guide.sections[id]}</a></li>`)}</ol>
+      <ol>${ids.map((id) => html`<li><a href="#${anchor(id)}">${m.guide.sections[id]}</a></li>`)}</ol>
     </nav>
     <div class="doc-body">
       ${ids.map(
-        (id) => html`<section class="box doc-section" id="${slugOf(m.guide.sections[id])}" aria-labelledby="${slugOf(m.guide.sections[id])}-title">
-        <h2 id="${slugOf(m.guide.sections[id])}-title">${m.guide.sections[id]}</h2>
+        (id) => html`<section class="box doc-section" id="${anchor(id)}" aria-labelledby="${anchor(id)}-title">
+        <h2 id="${anchor(id)}-title">${m.guide.sections[id]}</h2>
         ${SECTIONS[id](locale, m)}
       </section>`,
       )}

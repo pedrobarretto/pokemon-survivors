@@ -3,9 +3,12 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
+import { REACTION_WORDS } from './reactions'
 import { DEX_MILESTONE_WORDS } from './dexMilestones'
+import { MASTERY_WORDS } from './mastery'
 import { SUPPORT_WORDS } from './support'
 import { LOBBY_TOUR_WORDS } from './lobbyTour'
 import { TUTORIAL_WORDS } from './tutorial'
@@ -1180,9 +1183,12 @@ export const zh: Messages = {
 
   itemDrop: ITEM_DROP_WORDS.zh,
   moveDeleter: MOVE_DELETER_WORDS.zh,
+  runChoices: RUN_CHOICES_WORDS.zh,
   duoPair: DUO_PAIR_WORDS.zh,
   comboAlbum: COMBO_ALBUM_WORDS.zh,
+  reactions: REACTION_WORDS.zh,
   dexMilestones: DEX_MILESTONE_WORDS.zh,
+  mastery: MASTERY_WORDS.zh,
   support: SUPPORT_WORDS.zh,
   welcome: WELCOME_WORDS.zh,
   /** Como jogar a Arena (`ui/arenaGuide.ts`). */
@@ -1273,6 +1279,10 @@ export const zh: Messages = {
       damageTaken: '承受傷害',
       comboMoves: '連段招式',
       specialRecharge: '必殺技充能',
+      critChance: '會心一擊機率',
+      finish: '直接擊倒',
+      retaliate: '反擊',
+      toll: '鈴聲回復',
     },
     cardHintKeys: '滑鼠移到招式上查看卡片',
     cardHintTouch: '長按招式查看卡片',
@@ -1368,6 +1378,7 @@ export const zh: Messages = {
       confirm: '確認',
       back: '返回',
       random: '夥伴：隨機',
+      details: '夥伴：詳細資料',
       move1: '競技場：招式 1',
       move2: '競技場：招式 2',
       unite: '競技場：Unite 招式',
@@ -1832,7 +1843,7 @@ export const zh: Messages = {
       more: (name, n, max) => `${name}（Lv ${n}）每局可帶上${max}個道具。`,
     },
     tms: {
-      intro: (n, max) => `已準備的招式學習器：${n}/${max} · ${max > 1 ? '對局中最先出現的幾個招式學習器會是這些' : '對局中最先出現的招式學習器會是這個'}`,
+      intro: (n, max) => `已準備的招式學習器：${n}/${max} · ${n > 1 ? '對局會從中抽出一個' : '對局中最先出現的招式學習器會是這個'}`,
       groups: { exclusive: '商店獨家', found: '在對局中找到', today: '今日上架', owned: '在你的收納盒中' },
       arm: '準備',
       disarm: '取消準備',
@@ -1843,7 +1854,7 @@ export const zh: Messages = {
       today: (on) => `今日輪替中：每天3個招式學習器。${on}`,
       back: (on) => `${on}會回到架上。`,
       swap: (max) => (max === 1 ? '準備這個會取消另一個。' : `一次可準備${max}個：準備這個會取消最早準備的那個。`),
-      more: (name, n) => `${name}（Lv ${n}）可準備2個招式學習器。`,
+      more: (name, n) => `${name}（Lv ${n}）可準備2個招式學習器，對局會從中抽出一個。`,
       blocks: { locked: '擴建商店', owned: '已經擁有', away: '今日沒有', poor: '₽不足' },
     },
     evolution: {
@@ -1918,7 +1929,7 @@ export const zh: Messages = {
     },
     kecleonEgg: {
       text: (steps) => `走${steps}步孵化：會孵出其他蛋孵不出的家族。`,
-      ladder: (max, prices) => `每天最多${max}個，每個都是前一個的兩倍價：${prices}。`,
+      ladder: (max, prices) => `每天最多${max}個，每個都比前一個貴：${prices}。`,
       today: (n, max) => `今日 ${n}/${max}`,
       next: (price) => `接著是 ${price}`,
       last: '今天最後一個',
@@ -2529,7 +2540,7 @@ export const zh: Messages = {
     revive: '你的*Revive*讓你重新站了起來！',
     maxRevive: '你的*Max Revive*讓你以一半的HP重新站了起來！',
     stolen: '你偷走了牠攜帶的道具！',
-    armedTm: (name, order) => `已裝備TM：*${name}*。本局的${order === 0 ? '第一個' : '第二個'}TM就是它！`,
+    armedTm: (names, level) => (names.length > 1 ? `已裝備TM：*${names[0]}* 或 *${names[1]}*。本局會抽出其中一個，一學會就是 Lv ${level}！` : `已裝備TM：*${names[0]}*。本局的第一個TM就是它！`),
     safeMode: '*輕量模式*已開啟：減少特效，在這台裝置上更流暢。',
     safeModeHint: '你可以在設定中更改。',
   },
@@ -3238,7 +3249,7 @@ export const zh: Messages = {
     noTitle: '無',
     titleTag: '稱號',
     equipped: '展示中',
-    giftTitles: { ambassador: '邀請了3位好友加入遊戲', supporter: '透過贊助支持本專案', pumpkinKing: '裝滿了女巫之夜的糖果罐', exorcist: '擊敗了所有捉鬼行動的首領', vipCustomer: '在 Kecleon 集點卡上集滿30個印章', tycoon: '把 Kecleon 的商店經營成百貨公司', patron: '在廣場祭典中捐出 ₽50,000 以上', ogSupporter: '在 Patreon 之前就贊助了遊戲', arenaPoke: '以 Poké Ball 段位結束一個競技場排位賽季', arenaGreat: '在競技場排位賽季中達到 Great Ball', arenaUltra: '在競技場排位賽季中達到 Ultra Ball', arenaMaster: '在競技場排位賽季中達到 Master Ball', creator: '製作 Pokémon Survivors 的影片和直播', friendLegend: '邀請了10位好友加入遊戲', stampCollector: '在 Poké Realm 收集了30枚印章', era1Legend: '在第一紀元排行榜名列前茅', era1Champion: '在第一紀元排行榜奪得第一', spaceTime: '捕捉了 Dialga 與 Palkia', bugChampion: '贏得一週的捕蟲大會', safariWarden: '完成狩獵地帶所有棲地的圖鑑', ...ROCKET_WORDS.zh.giftTitles, ...SC_WAVE_WORDS.zh.giftTitles, kantoDex: '在圖鑑中看過關都的所有寶可夢', johtoDex: '在圖鑑中看過城都的所有寶可夢', hoennDex: '在圖鑑中看過豐緣的所有寶可夢', sinnohDex: '在圖鑑中看過神奧的所有寶可夢', unovaDex: '在圖鑑中看過合眾的所有寶可夢', kalosDex: '在圖鑑中看過卡洛斯的所有寶可夢', alolaDex: '在圖鑑中看過阿羅拉的所有寶可夢', galarDex: '在圖鑑中看過伽勒爾的所有寶可夢', paldeaDex: '在圖鑑中看過帕底亞的所有寶可夢', dexMaster: DEX_MILESTONE_WORDS.zh.titleHow },
+    giftTitles: { ambassador: '邀請了3位好友加入遊戲', supporter: '透過贊助支持本專案', pumpkinKing: '裝滿了女巫之夜的糖果罐', exorcist: '擊敗了所有捉鬼行動的首領', vipCustomer: '在 Kecleon 集點卡上集滿30個印章', tycoon: '把 Kecleon 的商店經營成百貨公司', patron: '在廣場祭典中捐出 ₽50,000 以上', ogSupporter: '在 Patreon 之前就贊助了遊戲', arenaPoke: '以 Poké Ball 段位結束一個競技場排位賽季', arenaGreat: '在競技場排位賽季中達到 Great Ball', arenaUltra: '在競技場排位賽季中達到 Ultra Ball', arenaMaster: '在競技場排位賽季中達到 Master Ball', creator: '製作 Pokémon Survivors 的影片和直播', friendLegend: '邀請了10位好友加入遊戲', stampCollector: '在 Poké Realm 收集了30枚印章', era1Legend: '在第一紀元排行榜名列前茅', era1Champion: '在第一紀元排行榜奪得第一', spaceTime: '捕捉了 Dialga 與 Palkia', bugChampion: '贏得一週的捕蟲大會', safariWarden: '完成狩獵地帶所有棲地的圖鑑', ...ROCKET_WORDS.zh.giftTitles, ...SC_WAVE_WORDS.zh.giftTitles, kantoDex: '在圖鑑中看過關都的所有寶可夢', johtoDex: '在圖鑑中看過城都的所有寶可夢', hoennDex: '在圖鑑中看過豐緣的所有寶可夢', sinnohDex: '在圖鑑中看過神奧的所有寶可夢', unovaDex: '在圖鑑中看過合眾的所有寶可夢', kalosDex: '在圖鑑中看過卡洛斯的所有寶可夢', alolaDex: '在圖鑑中看過阿羅拉的所有寶可夢', galarDex: '在圖鑑中看過伽勒爾的所有寶可夢', paldeaDex: '在圖鑑中看過帕底亞的所有寶可夢', dexMaster: DEX_MILESTONE_WORDS.zh.titleHow, truePartner: MASTERY_WORDS.zh.titleHow },
     newMedals: '新獎牌',
     names: {
       ...TERA_WORDS.zh.achievementNames,
@@ -3352,6 +3363,7 @@ export const zh: Messages = {
       galarDex: '伽勒爾研究員',
       paldeaDex: '帕底亞研究員',
       dexMaster: DEX_MILESTONE_WORDS.zh.title,
+      truePartner: MASTERY_WORDS.zh.title,
       ...ROCKET_WORDS.zh.titles,
       ...SC_WAVE_WORDS.zh.titles,
       bugChampion: '捕蟲冠軍',
@@ -3541,7 +3553,7 @@ export const zh: Messages = {
       ],
     },
     flameCharge: {
-      description: '全身包覆火焰，跳向附近最密集的敵群，以烈焰衝擊著地。最大HP越高，威力越強。有機率造成灼傷。',
+      description: '按下Shift或突進鍵：全身包覆火焰，跳向附近最密集的敵群（行走時為前方的敵群），以烈焰衝擊著地。最大HP越高，威力越強。有機率造成灼傷。',
       upgrades: [
         '傷害+5',
         '範圍+20%',
@@ -5897,6 +5909,10 @@ export const zh: Messages = {
     assaultVest: '最大HP+20，防禦+1（每次受到的傷害減少1點，最多減半）。',
     metronome: '每次跳躍或衝刺結束時（以及其他必殺技發動時），會從該處施放你的1個招式。最高等級時為2個，但在連鎖中，第二個只在最後一跳施放。',
     powerHerb: '必殺技每擊倒一個敵人（連鎖途中擊倒的也算），冷卻就縮短0.25秒。',
+    scopeLens: '會心一擊機率+6%：傷害加倍，並無視抗性與護盾。滿級時，切割類招式的會心一擊會再砍中旁邊2個敵人。',
+    rockyHelmet: '受到攻擊時，會傷害並推開周圍所有敵人，等級越高越強。滿級時，拳類招式也會立刻完成冷卻（最多每2秒一次）。',
+    razorFang: '你的攻擊會直接擊倒剩餘HP不超過7%的普通敵人（每級+7%）。滿級時，用啃咬類招式擊倒敵人會讓旁邊最多4個敵人畏縮。',
+    shellBell: '每擊倒25個敵人，鈴聲會回復1%的HP（最多每4秒一次）。滿級時，聲音類招式會跟著產生回音，傷害為一半。',
     charcoal: typeBoost('火'),
     mysticWater: typeBoost('水'),
     miracleSeed: typeBoost('草'),
@@ -5927,8 +5943,8 @@ export const zh: Messages = {
     ppUp: '所有招式的投射物+1。',
     expCharm: '每階獲得的經驗值+3%。',
     amuletCoin: '每階獲得的₽+10%。',
-    abilityCapsule: '每局升級重抽次數+1。',
-    escapeRope: '每局升級跳過次數+1，遺忘次數+1。',
+    abilityCapsule: '每局升級重抽次數+1。每局第一次免費，之後要花費對局中的₽。',
+    escapeRope: '每局升級跳過次數+1，遺忘次數+1。第一次跳過免費，之後要花費對局中的₽。',
     shinyCharm: '野生異色寶可夢更常出現：每級機率提高1/3（最多從1/450變成1/225）。',
   },
 

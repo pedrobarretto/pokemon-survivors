@@ -27,6 +27,16 @@ describe('parseRunResult', () => {
     expect(parseRunResult(run({ outcome: 'victory', time: RUN_LENGTH + 2 }))).not.toBeNull()
   })
 
+  it('takes the win’s time only on a victory and only where it can be, never refusing the run for it', () => {
+    const won = (o: Partial<Record<keyof RunResult, unknown>>) => parseRunResult(run({ outcome: 'victory', time: RUN_LENGTH + 60, ...o }))
+    expect(won({ won: RUN_LENGTH + 12.5 })?.won).toBe(RUN_LENGTH + 12.5)
+    for (const bad of [RUN_LENGTH - 1, RUN_LENGTH + 61, Number.NaN, '905', undefined]) {
+      expect(won({ won: bad })).not.toBeNull()
+      expect(won({ won: bad })).not.toHaveProperty('won')
+    }
+    expect(won({ outcome: 'death', won: RUN_LENGTH + 5 })).not.toHaveProperty('won')
+  })
+
   it('refuses more faints than the clock allows, and impossible times', () => {
     expect(parseRunResult(run({ kills: maxKills(300) + 1 }))).toBeNull()
     for (const time of [-1, Number.NaN, RANKED.maxTime + 1, '300']) expect(parseRunResult(run({ time }))).toBeNull()
