@@ -4,6 +4,7 @@ import { EGGS, incubatorFull, incubatorSlots, type Egg } from './eggs'
 import { gameGifts, gameGiftsApplied, isGameGift } from './gameGifts'
 import { giftedLooks } from './gems'
 import { applyGift, giftToOpen, keepGiven, parseGift, parseGiftContent } from './gifts'
+import { MASTERY_GIFT, MASTERY_MILESTONES, MASTERY_TOP, settleMastery } from './mastery'
 import { EMPTY_SAVE, parseSaveData, type Save } from './meta'
 import { dayKey } from './missions'
 import { isNewYearGift, NEW_YEAR_GIFT, NEW_YEAR_GIFT_DAYS, newYearGiftOpen, newYearGifts } from './newYearGift'
@@ -175,6 +176,49 @@ describe("New Year's present", () => {
       }
       expect(giftedLooks(save.gifts, gameGiftsApplied(save))).toEqual([])
     })
+  })
+})
+
+describe("beside the mastery's prizes, which land the same week", () => {
+  /** A day when Natal's apology egg is no longer in the box. */
+  const LAST = NEW_YEAR_GIFT_DAYS.to
+  /** An account whose older runs the API just counted: a Pokémon at the top, every milestone paid at once. */
+  const { save: MASTERED } = settleMastery({ ...EMPTY_SAVE, mastery: { runs: { charmander: MASTERY_TOP }, paid: {} } })
+  const PRIZES = {
+    wallet: MASTERY_MILESTONES.reduce((sum, m) => sum + (m.prize.kind === 'coins' ? m.prize.amount : 0), 0),
+    lures: MASTERY_MILESTONES.reduce((sum, m) => sum + (m.prize.kind === 'bag' && m.prize.item === 'lure' ? m.prize.count : 0), 0),
+  }
+  const openBoth = (save: Save, gifts: readonly (typeof NEW_YEAR_GIFT | typeof MASTERY_GIFT)[]) =>
+    gifts.reduce<Save>((s, gift) => {
+      const out = applyGift(s, gift)
+      if (out.status !== 'applied') throw new Error(out.status)
+      return out.save
+    }, save)
+
+  it('both wait in the box, and open in either order to the same save but the order of their ids', () => {
+    expect(gameGifts(MASTERED, LAST, LAST).map((g) => g.id)).toEqual([MASTERY_GIFT.id, NEW_YEAR_GIFT.id])
+    const one = openBoth(MASTERED, [NEW_YEAR_GIFT, MASTERY_GIFT])
+    const other = openBoth(MASTERED, [MASTERY_GIFT, NEW_YEAR_GIFT])
+    expect({ ...one, gifts: [...one.gifts].sort() }).toEqual({ ...other, gifts: [...other.gifts].sort() })
+    expect(holds(one)).toEqual({ ...ONCE, wallet: COINS + PRIZES.wallet, lures: LURES + PRIZES.lures })
+    expect(gameGifts(one, LAST, LAST)).toEqual([])
+  })
+
+  it('a full incubator holds the present, never the title', () => {
+    const full: Save = { ...MASTERED, eggs: FULL.eggs, eggQueue: FULL.eggQueue }
+    expect(giftToOpen(full, gameGifts(full, LAST, LAST))).toEqual({ gift: MASTERY_GIFT, blocked: false })
+  })
+
+  it('the API keeps both as pushed, and a merge with a device behind pays neither twice', () => {
+    const both = openBoth(MASTERED, [NEW_YEAR_GIFT, MASTERY_GIFT])
+    expect(apiPush(null, both, null)).toEqual(both)
+    for (const behind of [EMPTY_SAVE, MASTERED, opened(EMPTY_SAVE)]) {
+      const merged = settleMastery(apiPush(both, behind, 2)).save
+      expect(holds(merged)).toEqual(holds(both))
+      expect(merged.titles).toEqual(both.titles)
+      expect(merged.mastery).toEqual(both.mastery)
+      expect(gameGifts(merged, LAST, LAST)).toEqual([])
+    }
   })
 })
 
