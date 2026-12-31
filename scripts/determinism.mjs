@@ -9,6 +9,7 @@
  *   npm run determinism -- --engines=webkit     some engines (node is the reference, always)
  *   npm run determinism -- --runs=gible --minutes=3
  *   npm run determinism -- --shard=2/4          a quarter of the runs (CI plays the four side by side)
+ *   npm run determinism -- bundle              build just the engine inputs (CI compares the PR against its base)
  *   npm run determinism -- diff a.bin b.bin     diff two saved snapshots
  *   npm run determinism -- bench               snapshot sizes and costs at minutes 5, 10, 15 and 25 (Node; --engines=… for browsers)
  *   npm run determinism -- restore             a game restored from a snapshot against the original, stepped side by side: ms per tick and ticks with equal hashes (--at=30 minutes, --ticks=3600; Node, --engines=… for browsers)
@@ -268,5 +269,5 @@ const restored = async () => {
   await Promise.all(engines.map((e) => e.close()))
 }
 
-const COMMANDS = { diff: () => diff(args.slice(1)), bench: benchmark, late, restore: restored }
+const COMMANDS = { bundle, diff: () => diff(args.slice(1)), bench: benchmark, late, restore: restored }
 await (COMMANDS[args[0]] ?? check)()
