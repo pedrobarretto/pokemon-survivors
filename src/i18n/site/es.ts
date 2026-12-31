@@ -395,7 +395,7 @@ export const siteEs: SiteMessages = {
         ['Moverse', 'WASD o flechas', 'D-pad o stick izquierdo', 'Arrastra en cualquier parte de la pantalla (joystick flotante)'],
         ['Ataque especial', 'Espacio', 'A (Xbox) o ✕ (PlayStation)', 'Botón redondo abajo a la derecha'],
         ['Megaevolución', 'E', 'Y (Xbox) o △ (PlayStation)', 'Botón MEGA, arriba del especial'],
-        ['Embestida (Quick Attack, Extreme Speed)', 'Shift', 'X (Xbox) o □ (PlayStation)', 'Botón redondo a la izquierda del especial'],
+        ['Embestida (Quick Attack, U-turn, Flame Charge)', 'Shift', 'X (Xbox) o □ (PlayStation)', 'Botón redondo a la izquierda del especial'],
         ['Pausar', 'Esc o P', 'Start', 'Botón arriba a la derecha'],
         ['Navegar por los menús', 'Flechas, Enter confirma, Esc vuelve', 'D-pad o stick izquierdo, A confirma, B vuelve', 'Toca'],
         ['Elegir mejora', '1 a 3, o ↑ ↓ y Enter', 'D-pad y A', 'Toca la opción'],
@@ -498,7 +498,7 @@ export const siteEs: SiteMessages = {
     },
     special: {
       paragraphs: (min: number) => [
-        'Además de los movimientos automáticos, todo Pokémon tiene un ataque especial manual: presiona Espacio, el botón A / ✕ del mando o el botón redondo en la pantalla. Se carga por un instante (te mueves más lento) y luego se dispara: algunos apuntan hacia donde caminas, otros golpean todo a tu alrededor o caen del cielo sobre los enemigos más cercanos. Quick Attack y Extreme Speed también son manuales, porque te mueven: presiona Shift, X / □ o el botón de embestida para lanzarte contra el enemigo de enfrente.',
+        'Además de los movimientos automáticos, todo Pokémon tiene un ataque especial manual: presiona Espacio, el botón A / ✕ del mando o el botón redondo en la pantalla. Se carga por un instante (te mueves más lento) y luego se dispara: algunos apuntan hacia donde caminas, otros golpean todo a tu alrededor o caen del cielo sobre los enemigos más cercanos. Quick Attack, Extreme Speed, U-turn, Body Slam y Flame Charge también son manuales, porque te mueven: presiona Shift, X / □ o el botón de embestida para usarlos. Solo cabe un movimiento manual a la vez.',
         `Cada uno de los 18 tipos tiene su especial, y tu Pokémon usa el de su primer tipo. La recarga baja con la estadística Recarga, hasta un mínimo de ${min}s. En la evolución final se vuelve la versión más fuerte, con más daño y área.`,
         'Algunas líneas ágiles cambian el especial de tipo por una embestida en cadena: el Pokémon avanza cortando hasta el enemigo más cercano y, si acierta, tiene medio segundo para presionar otra vez y saltar al siguiente, hasta su límite de saltos. La recarga solo empieza cuando termina la cadena. Aegislash cambia el especial por Cambio Táctico: alterna entre la Forma Escudo, que recibe menos daño, y la Forma Filo, que pega más fuerte.',
       ],

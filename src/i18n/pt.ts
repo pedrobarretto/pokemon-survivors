@@ -3956,7 +3956,7 @@ export const pt = {
       ],
     },
     flameCharge: {
-      description: 'Envolto em chamas, você salta sobre o maior grupo de inimigos por perto e cai numa explosão de fogo. Quanto mais HP máximo, mais forte. Pode queimar.',
+      description: 'Aperte Shift ou o botão de bote: envolto em chamas, você salta sobre o maior grupo de inimigos por perto (à sua frente, se estiver andando) e cai numa explosão de fogo. Quanto mais HP máximo, mais forte. Pode queimar.',
       upgrades: [
         '+5 de dano',
         '+20% de área',

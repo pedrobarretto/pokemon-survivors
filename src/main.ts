@@ -275,6 +275,7 @@ import { ARMED_DRAW, improvCount, isImprovised } from './game/runChoices'
 import { improvText } from './ui/improv'
 import { confirmDialog, flashScreen, levelUp, onScreenFlash, pauseMenu, results, textBox, type Screen } from './ui/screens'
 import { flashHint, HINT_FLASH, HINT_MS, hintDue, markHintShown, noteFlash, wantFlashRow } from './ui/flashHint'
+import { manualTip, takeManualTip, TIP_MS } from './ui/manualTip'
 import { itemSwap } from './ui/itemSwap'
 import { duoPair } from './ui/duoPair'
 import { duoPairs } from './game/duoRules'
@@ -693,7 +694,7 @@ let specialQueued = false
 let megaQueued = false
 /** A TERA press waiting for the next step (`game/tera.ts`). */
 let teraQueued = false
-/** Manual lunge press (Shift, the lunge button, gamepad X) for Quick Attack, consumed like the special. */
+/** Manual move press (Shift, the lunge button, gamepad X) for Quick Attack, U-turn, Flame Charge…, consumed like the special. */
 let lungeQueued = false
 /** The meadow with wandering Pokémon behind every menu. Lives across screens, so it never pops. */
 const scene = createTitleScene(Date.now())
@@ -2534,6 +2535,13 @@ const tickFlashHint = (r: Run, g: Game, now: number, playing: boolean) => {
   showFlashHint(r)
 }
 
+/** Each frame of a run: the first manual move this device's player ever holds says what fires it, once (`ui/manualTip.ts`). The training run's coach says it itself, and a match has its own kit. */
+const tickManualTip = (r: Run, g: Game, playing: boolean) => {
+  if (!playing || r.tutorial || g.versus) return
+  const id = takeManualTip(localPlayer(g))
+  if (id) news(manualTip(id, input.lastKind()), TIP_MS, 'manualTip')
+}
+
 // The shell's own flashes (an Alpha's or a boss's rage, a legend's entrance) count too.
 onScreenFlash(() => {
   if (run && !run.tutorial) noteFlash(flashHint, settings().flashes, performance.now() / 1000)
@@ -4168,6 +4176,7 @@ const coopFrame = (r: Run, c: CoopRun, dt: number, t: number, realDt: number) =>
   syncOverlay(r)
   tickToasts(ui, dt, false)
   tickFlashHint(r, shown, t, phaseOf(shown, localPlayer(shown)) === 'playing')
+  tickManualTip(r, shown, phaseOf(shown, localPlayer(shown)) === 'playing')
   if (!quiet && phaseOf(g, me) === 'playing') {
     announceMap(ui, r, g)
     newYearInRun(ui)
@@ -5229,6 +5238,7 @@ const frame = (now: number) => {
       focusToasts(ui, g.rush !== null || g.quests.duel?.stage === 'dueling' || g.rift.arena?.domain?.act === 'battle')
       tickToasts(ui, dt, g.phase !== 'playing')
       tickFlashHint(r, g, t, g.phase === 'playing')
+      tickManualTip(r, g, g.phase === 'playing')
       // Redraw only when the simulation advanced: halves the work on 120 Hz phones and
       // idles the GPU while a menu is open over a frozen frame (but for `HELD_BACK` and `HELD_KEEP`).
       if (r.companion && steps > 0) stepCompanion(r.companion, localPlayer(g), steps * STEP)

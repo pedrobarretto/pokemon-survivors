@@ -3549,7 +3549,7 @@ export const fr: Messages = {
       ],
     },
     flameCharge: {
-      description: 'Enveloppé de flammes, tu bondis sur le plus gros groupe proche et atterris dans un fracas ardent. Plus tu as de PV max, plus ça frappe fort. Peut brûler.',
+      description: 'Appuie sur Shift ou sur le bouton Ruée : enveloppé de flammes, tu bondis sur le plus gros groupe proche (devant toi, si tu marches) et atterris dans un fracas ardent. Plus tu as de PV max, plus ça frappe fort. Peut brûler.',
       upgrades: [
         '+5 dégâts',
         '+20% de zone',

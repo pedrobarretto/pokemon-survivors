@@ -10,6 +10,9 @@ type Words = {
   moveTouch: string
   movePad: string
   fight: string
+  /** The same lesson when the opening move waits for a press (Tepig's Flame Charge): by its key or pad button, or by touch. */
+  fightKey: (move: string, key: string) => string
+  fightTouch: (move: string) => string
   /** Said once, on the first hit taken. */
   hurt: string
   xp: string
@@ -34,6 +37,8 @@ export const TUTORIAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
     moveTouch: 'Primeiro, mexa-se! Arraste o dedo na tela.',
     movePad: 'Primeiro, mexa-se! Use o analógico esquerdo.',
     fight: 'Só chegue perto: seus golpes saem sozinhos!',
+    fightKey: (move, key) => `Chegue perto e aperte ${key}: o ${move} só sai quando você manda!`,
+    fightTouch: (move) => `Chegue perto e toque no botão do ${move}: ele só sai quando você manda!`,
     hurt: 'Ai! Não deixe encostarem em você: de olho no seu HP.',
     xp: 'Eles deixaram EXP. Vai lá pegar!',
     pick: 'Subiu de nível! Escolha uma carta: um golpe novo, ou +1 nível num que você já tem.',
@@ -52,6 +57,8 @@ export const TUTORIAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
     moveTouch: 'First, move! Drag your finger on the screen.',
     movePad: 'First, move! Use the left stick.',
     fight: 'Just get close: your moves fire on their own!',
+    fightKey: (move, key) => `Get close and press ${key}: ${move} only fires when you say so!`,
+    fightTouch: (move) => `Get close and tap the ${move} button: it only fires when you say so!`,
     hurt: "Ouch! Don't let them touch you: watch your HP.",
     xp: 'They dropped EXP. Go grab it!',
     pick: 'Level up! Pick a card: a new move, or +1 level for one you have.',
@@ -70,6 +77,8 @@ export const TUTORIAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
     moveTouch: '¡Primero, muévete! Desliza el dedo por la pantalla.',
     movePad: '¡Primero, muévete! Usa el stick izquierdo.',
     fight: '¡Solo acércate: tus movimientos salen solos!',
+    fightKey: (move, key) => `Acércate y presiona ${key}: ¡${move} solo sale cuando tú quieres!`,
+    fightTouch: (move) => `Acércate y toca el botón de ${move}: ¡solo sale cuando tú quieres!`,
     hurt: '¡Auch! No dejes que te toquen: cuida tu HP.',
     xp: 'Soltaron EXP. ¡Ve por ella!',
     pick: '¡Subiste de nivel! Elige una carta: un movimiento nuevo, o +1 nivel para uno que ya tienes.',
@@ -88,6 +97,8 @@ export const TUTORIAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
     moveTouch: "D'abord, bouge ! Glisse ton doigt sur l'écran.",
     movePad: "D'abord, bouge ! Utilise le stick gauche.",
     fight: 'Approche-toi : tes attaques partent toutes seules !',
+    fightKey: (move, key) => `Approche-toi et appuie sur ${key} : ${move} ne part que quand tu le décides !`,
+    fightTouch: (move) => `Approche-toi et touche le bouton de ${move} : l'attaque ne part que quand tu le décides !`,
     hurt: 'Aïe ! Ne les laisse pas te toucher : surveille tes PV.',
     xp: "Ils ont laissé de l'EXP. Va la ramasser !",
     pick: 'Niveau supérieur ! Choisis une carte : une nouvelle attaque, ou +1 niveau pour une que tu as.',
@@ -106,6 +117,8 @@ export const TUTORIAL_WORDS: Record<'pt' | 'en' | 'es' | 'fr' | 'zh', Words> = {
     moveTouch: '先動起來！在螢幕上拖曳手指。',
     movePad: '先動起來！用左搖桿移動。',
     fight: '靠近就好：招式會自己放出來！',
+    fightKey: (move, key) => `靠近後按 ${key}：${move} 由你決定何時施放！`,
+    fightTouch: (move) => `靠近後點一下 ${move} 的按鈕：由你決定何時施放！`,
     hurt: '好痛！別讓牠們碰到你：注意你的 HP。',
     xp: '牠們掉了經驗值，快去撿！',
     pick: '升級了！選一張卡：學新招式，或讓已有的招式 +1 級。',
