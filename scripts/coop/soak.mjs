@@ -53,6 +53,7 @@ const pct = (a, p) => (a.length ? +[...a].sort((x, y) => x - y)[Math.min(a.lengt
 const { config } = await loadConfigFromFile({ command: 'build', mode: 'production' }, join(root, 'vite.config.ts'))
 const SIM_BUILD = JSON.parse(config.define.__SIM_BUILD__)
 await build({
+  publicDir: false,
   configFile: false,
   logLevel: 'warn',
   root,

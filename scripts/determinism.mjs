@@ -35,6 +35,7 @@ const ENGINES = ['chromium', 'firefox', 'webkit']
 /** Bundles the harness once, so every engine runs the very same JavaScript. */
 const bundle = async () => {
   await build({
+    publicDir: false,
     configFile: false,
     logLevel: 'warn',
     root,
