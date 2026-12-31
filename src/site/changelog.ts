@@ -796,6 +796,53 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Cadeiras de praia',
+      en: 'Beach chairs',
+      es: 'Sillas de playa',
+      fr: 'Chaises de plage',
+      zh: '沙灘椅',
+    },
+    highlights: [
+      {
+        pt: 'No Poké Realm, agora dá para sentar nas cadeiras de praia do Píer.',
+        en: 'In the Poké Realm, you can now sit on the Pier’s beach chairs.',
+        es: 'En el Poké Realm, ahora puedes sentarte en las sillas de playa del Muelle.',
+        fr: 'Dans le Poké Realm, tu peux maintenant t’asseoir sur les chaises de plage de la Jetée.',
+        zh: '在 Poké Realm 裡，現在可以坐在碼頭的沙灘椅上了。',
+      },
+      {
+        pt: 'Funciona como nos bancos e sofás: chegue perto e aperte E, ou toque na cadeira. Para levantar, é só andar.',
+        en: 'It works like the benches and sofas: walk up and press E, or tap the chair. To stand up, just walk.',
+        es: 'Funciona como las bancas y los sofás: acércate y presiona E, o toca la silla. Para levantarte, solo camina.',
+        fr: 'Ça marche comme les bancs et les canapés : approche-toi et appuie sur E, ou touche la chaise. Pour te lever, il suffit de marcher.',
+        zh: '用法和長椅、沙發一樣：走近後按 E，或直接點椅子。想站起來，走動就行。',
+      },
+      {
+        pt: 'Quem está no Píer vê você sentado. Cada cadeira é para um treinador por vez.',
+        en: 'Everyone at the Pier sees you sitting. Each chair holds one trainer at a time.',
+        es: 'Quienes están en el Muelle te ven en la silla. Cada una es para un entrenador a la vez.',
+        fr: 'Tout le monde sur la Jetée te voit sur la chaise. Chacune accueille un seul dresseur à la fois.',
+        zh: '在碼頭的人都看得到你坐著。每張椅子一次只能坐一位訓練家。',
+      },
+    ],
+    changes: [
+      {
+        title: { pt: 'Poké Realm', en: 'Poké Realm', es: 'Poké Realm', fr: 'Poké Realm', zh: 'Poké Realm' },
+        notes: [
+          {
+            pt: 'As duas cadeiras de praia do Píer, embaixo dos guarda-sóis, agora servem para sentar, no computador e no celular. As regras são as mesmas dos bancos da praça e dos sofás do café, e um jogador pediu essa novidade.',
+            en: 'The Pier’s two beach chairs, under the parasols, are now for sitting, on computer and phone. The rules are the same as for the plaza’s benches and the café’s sofas, and a player asked for this one.',
+            es: 'Las dos sillas de playa del Muelle, debajo de las sombrillas, ahora sirven para sentarse, en la computadora y en el celular. Las reglas son las mismas que las de las bancas de la plaza y los sofás del café, y esta novedad la pidió un jugador.',
+            fr: 'Les deux chaises de plage de la Jetée, sous les parasols, servent maintenant à s’asseoir, sur ordinateur et sur téléphone. Les règles sont les mêmes que pour les bancs de la place et les canapés du café, et c’est une demande de joueur.',
+            zh: '碼頭陽傘下的兩張沙灘椅現在可以坐了，電腦和手機都行。規則和廣場的長椅、咖啡館的沙發一樣，這是玩家提出的建議。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

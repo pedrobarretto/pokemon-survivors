@@ -76,8 +76,10 @@ export type Spot = {
   games?: readonly string[]
   /** Where a trainer using it faces (a `Facing`, 0 down … 4 up): a fishing spot, toward the water. */
   face?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
-  /** A bench's seats (`perch`, `net/realm.ts`): where a trainer sitting there goes (the seat's front edge) and faces. */
+  /** A bench's seats (a sofa's, a beach chair's; `perch`, `net/realm.ts`): where a trainer sitting there goes (the seat's front edge) and faces. */
   seats?: readonly TownSeat[]
+  /** How tall (px) a bench's art stands, for its tap box and for its prompt to float over it; a park bench's 34 without it. */
+  tall?: number
   /** Spots of one group (the Game Corner's rows of slot machines) share one label, floating over the one nearest the trainer. */
   group?: string
 }
@@ -102,6 +104,17 @@ const sofaSeats = (x: number, y: number): readonly TownSeat[] => [
   { x: x + 12, y: y - 9, face: 0 },
 ]
 
+/**
+ * A beach chair under its parasol (`realm/umbrella`) standing at (x, y): one
+ * seat, facing down-left, its spot on the sand before it; mirrored (`flip` in
+ * the layout), down-right. The art's middle is the parasol's, so the chair
+ * lies a little to its side; Natal's snowy twin keeps it in the same place.
+ */
+const beachChair = (x: number, y: number, mirrored = false) => {
+  const side = mirrored ? -1 : 1
+  return { kind: 'bench', at: { x: x + side * 8, y: y + 12 }, reach: 20, tall: 64, seats: [{ x: x + side * 4, y: y - 20, face: mirrored ? 1 : 7 }] } as const satisfies Spot
+}
+
 export type TownRoom = { w: number; h: number; spawn: Point; solid: readonly Shape[]; doors: readonly Door[]; spots: readonly Spot[] }
 
 const rect = (x: number, y: number, w: number, h: number): Shape => ({ kind: 'rect', x, y, w, h })
@@ -118,7 +131,7 @@ const post = (x: number, y: number) => oval(x, y - 1, 5, 3)
  * the east, the board (today's Desafio, the Festival, events) on the north-west,
  * the café on the north, whose door is the café's, and the roads west to the trail and east to the
  * pier. The pier has the lagoon Water types swim in (it doesn't block: the
- * others wade), a bench and, off the boardwalk's end, a fishing platform with
+ * others wade), a bench, two beach chairs under their parasols and, off the boardwalk's end, a fishing platform with
  * two fishing spots; the sea around it does block. The café has its
  * counter and two sofas, and the trail is the Secret Base Grove: your own
  * base's entrance at the head of its clearing (one `myBase` spot; the art
@@ -255,6 +268,9 @@ export const REALM_ROOMS = {
       // The fishing platform off the boardwalk's end (`MINIGAMES.fishing`): two places at its edge, facing the sea.
       { kind: 'fishing', at: { x: 603, y: 254 }, reach: 12, face: 0 },
       { kind: 'fishing', at: { x: 618, y: 254 }, reach: 12, face: 0 },
+      // Last in the list: a stamp's deed names a bench by its index here, and players already hold `bench:pier:1`.
+      beachChair(256, 404),
+      beachChair(548, 410, true),
     ],
   },
   cafe: {

@@ -3,7 +3,7 @@ import { FURNITURE, FURNITURE_IDS, footprint, turnOf } from '../data/furniture'
 import { JUKEBOX, pieceKey, seatsOf } from '../data/furnitureUse'
 import { BASE_GRID, REALM_ROOMS, type Spot } from '../data/realmMap'
 import { DOOR, EMPTY_BASE, checkLayout, type BaseLayout } from '../data/secretBases'
-import { actionOf, freeSeat, onASeat, pieceAt, roomTheme, trackTheme, usePieces } from './pieces'
+import { actionOf, freeSeat, onASeat, pieceAt, pieceNear, roomTheme, trackTheme, usePieces } from './pieces'
 
 const TILE = BASE_GRID.tile
 const layout = (items: BaseLayout['items']): BaseLayout => ({ ...EMPTY_BASE, items })
@@ -60,6 +60,26 @@ describe('a room’s pieces', () => {
     const benches = spots.filter((s) => s.seats)
     expect(usePieces('cafe', null)).toHaveLength(benches.length)
     expect(usePieces('base:misty', layout([{ id: 'woodTable', x: 2, y: 3, turned: false }]))).toEqual([])
+  })
+
+  it('keeps a park bench’s tap box and prompt height, a beach chair’s reaching over its taller art', () => {
+    const [bench, chair] = usePieces('pier', null)
+    expect(bench).toMatchObject({ tall: 34, box: { x: bench!.at.x - 20, y: bench!.at.y - 36, w: 40, h: 40 } })
+    expect(chair!.tall).toBeGreaterThan(bench!.tall!)
+    expect(chair!.box.y).toBeLessThan(chair!.seats[0]!.y - 20)
+  })
+
+  it('makes the pier’s beach chairs pieces a tap on the chair hits, with one seat each', () => {
+    const chairs = usePieces('pier', null).filter((p) => p.seats.length === 1)
+    expect(chairs.map((c) => c.ref)).toEqual([{ spot: 4 }, { spot: 5 }])
+    for (const chair of chairs) {
+      const seat = chair.seats[0]!
+      expect(pieceAt(usePieces('pier', null), seat.x, seat.y - 6)).toEqual(chair)
+      expect(pieceNear(usePieces('pier', null), chair.at.x, chair.at.y)).toEqual(chair)
+      expect(actionOf(chair, null, [], chair.at.x, chair.at.y)).toBe('sit')
+      expect(actionOf(chair, null, [seat], chair.at.x, chair.at.y)).toBe('taken')
+      expect(onASeat([chair], seat.x, seat.y)).toBe(true)
+    }
   })
 
   it('takes the nearest free seat, and none on a full sofa', () => {
