@@ -60,6 +60,8 @@ import type { MissionReport } from './missions'
 import { confirmDrop } from './itemSwap'
 import { needsSwap } from '../game/itemDrop'
 import { deleterShown, eraseLock } from '../game/moveDeleter'
+import { chargePrice, IMPROV, improvCount, isImprovised } from '../game/runChoices'
+import { improvText } from './improv'
 import { radioPill } from './radio'
 
 export type Screen = {
@@ -502,8 +504,22 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
   })
 
   const charge = (left: number, label: string, cls = 'btn') => (extras && !fork && left > 0 ? h('button', { class: cls }, label) : null)
-  const reroll = charge(localPlayer(g).rerolls, m.reroll(localPlayer(g).rerolls))
-  const skip = charge(localPlayer(g).skips, m.skip(localPlayer(g).skips))
+  const reroll = charge(localPlayer(g).rerolls, m.reroll(localPlayer(g).rerolls), 'btn btn-charge')
+  const skip = charge(localPlayer(g).skips, m.skip(localPlayer(g).skips), 'btn btn-charge')
+  /** What Trocar or Pular costs over the run's ₽: 0 when it can be paid. */
+  const shortOf = (kind: 'rerolls' | 'skips') => Math.max(0, chargePrice(g, localPlayer(g), kind) - g.coins)
+  /** Trocar's and Pular's price under their label, off when the run can't pay it (co-op's purse is the team's: it moves while the screen is open). */
+  const syncCharges = () => {
+    const rc = t().runChoices
+    for (const [button, kind, label] of [[reroll, 'rerolls', m.reroll(localPlayer(g).rerolls)], [skip, 'skips', m.skip(localPlayer(g).skips)]] as const) {
+      const price = chargePrice(g, localPlayer(g), kind)
+      if (!button || price === 0) continue
+      const missing = shortOf(kind)
+      button.classList.toggle('off', missing > 0)
+      button.setAttribute('aria-disabled', String(missing > 0))
+      button.replaceChildren(h('span', {}, label), h('span', { class: 'charge-cost' }, missing > 0 ? rc.short(formatPokeDollars(missing)) : rc.cost(formatPokeDollars(price))))
+    }
+  }
   const banish = charge(localPlayer(g).banishes, m.banish(localPlayer(g).banishes), 'btn btn-banish')
   // The Move Deleter, from 10:00: shown off, with its reason, without a charge to spend.
   const md = t().moveDeleter
@@ -645,6 +661,7 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     }
     // A card picked while choosing a move to erase only ends the choosing.
     if (erasing) return setErasing(false)
+    if (action && ((action === reroll && shortOf('rerolls') > 0) || (action === skip && shortOf('skips') > 0))) return playSfx('denied')
     done = true
     playSfx('select')
     if (offer) onChoose(offer)
@@ -653,6 +670,8 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
   }, { onFocus: peek, initial })
   let nav = levelUpNav()
   syncDeleter()
+  syncCharges()
+  const purse = g.coop !== null ? setInterval(syncCharges, 500) : undefined
   const offEscape = input.onKey((key) => {
     if (asking) return
     if (key === 'Escape' && chips.some(showsCardOf)) hideMoveCard()
@@ -699,7 +718,7 @@ export const levelUp = (root: HTMLElement, input: Input, g: Game, onChoose: (off
     { capture: true },
   )
   root.append(el)
-  return { el, dispose: () => (nav.off(), offEscape(), confirming?.dispose(), el.remove()) }
+  return { el, dispose: () => (nav.off(), offEscape(), clearInterval(purse), confirming?.dispose(), el.remove()) }
 }
 
 /* ---------------- Pause ---------------- */
@@ -784,6 +803,7 @@ const moveList = (g: Game) =>
         // The mods of the fork branches taken.
         ...modsOf(moveStats(m.id, m.level, localPlayer(g).stats, m.path).mods).map((id) => h('img', { class: 'loadout-mod', src: modIcon(id), alt: '' })),
         loadoutHint(g, m.id),
+        isImprovised(localPlayer(g), m.id) && h('span', { class: 'tag tag-improv', title: t().runChoices.improv.name }, improvText(1)),
         levelTag(m.level, maxMoveLevel(m.id)),
       )
       withMoveCard(row, () => moveCard(g, m.id, { level: m.level, path: m.path, describe: true }))
@@ -890,6 +910,19 @@ const abilityPanel = (g: Game) => {
   const set = abilitySet(localPlayer(g).starter, localPlayer(g).branch)
   const hidden = isHidden(set, set.indexOf(id))
   return row(hidden ? 'hidden-ability' : '', abilityIcon(id), h('span', {}, ABILITIES[id].name, hidden && h('span', { class: 'tag tag-hidden' }, m.hidden)), t().abilities[id])
+}
+
+/** Improviso for the pause menu: the found moves held and what they pay, once there's one. */
+const improvPanel = (g: Game) => {
+  const n = improvCount(localPlayer(g))
+  if (n === 0) return null
+  const m = t().runChoices.improv
+  return h(
+    'div',
+    { class: 'pause-ability improv' },
+    h('img', { src: sparkleIcon(), alt: '' }),
+    h('div', {}, h('b', {}, m.name), h('span', {}, m.line(n, improvText(n), improvText(IMPROV.cap)))),
+  )
 }
 
 /**
@@ -1086,6 +1119,7 @@ export const pauseMenu = (root: HTMLElement, input: Input, g: Game, actions: Pau
           // In the body, so they scroll with it: a phone held upright puts the loadout first (style.css), above them.
           innatePanel(g),
           abilityPanel(g),
+          improvPanel(g),
           !g.versus && mapPanel(g),
           // A match keeps running behind the menu: your moves and your team's builds, not the run's whole sheet.
           g.versus

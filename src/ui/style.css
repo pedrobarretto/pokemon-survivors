@@ -17025,6 +17025,36 @@ button.hall-tile:hover {
   color: color-mix(in srgb, #7030a8 var(--dk-lift, 100%), #fff);
 }
 
+/* Trocar and Pular past the free one: the run's ₽ they cost, or what's missing. */
+.btn-charge:has(.charge-cost) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.btn-charge.off {
+  color: var(--dk-ink-2, #707888);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-charge .charge-cost {
+  font-family: var(--body);
+  font-size: 15px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .btn-charge:has(.charge-cost) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .btn-charge .charge-cost {
+    font-size: 14px;
+  }
+}
+
 .btn-erase.active {
   color: #fff;
   background: #8038c0;
@@ -18219,6 +18249,17 @@ button.hall-tile:hover {
 
 .tm-card.tm-broke {
   opacity: 0.6;
+}
+
+/* Improviso: a move found outside the learnset (the TM screen, the pause menu). */
+.tag-improv {
+  color: color-mix(in srgb, #b04808 var(--dk-lift, 100%), #fff);
+}
+
+.loadout-row .evo-pair + .tag-improv,
+.loadout-row .tag + .tag-improv,
+.loadout-row .tag-improv + .tag {
+  margin-left: 0;
 }
 
 .tag-tm {

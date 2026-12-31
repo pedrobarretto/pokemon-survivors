@@ -14,6 +14,7 @@ import { winterKitCDeltas } from './winterKitCRules'
 import { winterKitAEvolves } from './winterKitASystem'
 import { rocketEvolves } from './rocketKitSystem'
 import { variantDeltas } from './shadow'
+import { improvDeltas, isImprovised } from './runChoices'
 import type { Rng } from '../engine/rng'
 import { evolvedFrom, readyEvolutions } from '../data/evolutions'
 import { ITEM_IDS, ITEMS, type ItemDef, type ItemId } from '../data/items'
@@ -326,7 +327,7 @@ export const starterStats = (id: PlayableId, stage: number, branch: BranchId | n
 
 /**
  * Rebuilds player stats from starter (and branch), a legend's awakenings, Poké Mart ranks, evolution stage,
- * held items, buffs, the ability, the Mega form, cursed items and the stance (Aegislash, Deoxys).
+ * held items, buffs, the ability, the Mega form, cursed items, Improviso (`runChoices.ts`) and the stance (Aegislash, Deoxys).
  */
 export const recomputeStats = (g: Game) => {
   const p = g.player
@@ -358,6 +359,7 @@ export const recomputeStats = (g: Game) => {
     ...winterKitADeltas(p.kitWA, p.stage),
     ...winterKitCDeltas(p.kitWC),
     ...variantDeltas(p.variant),
+    ...improvDeltas(p),
   ])
   // A held evolution (no item for any branch yet) is as strong as with an Everstone.
   const stats = boostStats(stanceStats(deltas, p.special.stance), p.boost + (p.evoHeld ? BAG_ITEMS.everstone.effect.everstone : 0))
@@ -466,6 +468,8 @@ const fuseMoves = (g: Game, from: readonly [MoveId, MoveId], to: MoveId) => {
   if (!slot || !other) return
   // The greater heal on hit of the two carries over (`healInherit.ts`), never their sum.
   const heal = inheritedHeal([slot, other])
+  // A duo made of an improvised move is still improvised.
+  if (from.some((id) => isImprovised(p, id))) p.tm.improvised.push(to)
   Object.assign(slot, { id: to, level: 1, cooldown: 0.4, path: 0, echo: 0, stacks: 0 })
   inherit(slot, heal)
   retain(p.moves, (m) => m.id !== from[1])

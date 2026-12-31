@@ -32,6 +32,7 @@ import { armBlock, armedItems, armItem, BAG_ITEM_IDS, bagCount, type BagItem } f
 import { SHOP_LEVELS } from '../data/shop'
 import { capLevel } from '../game/evoItems'
 import { MOVES } from '../game/moves'
+import { ARMED_DRAW } from '../game/runChoices'
 import { armedTms, armTm, tmLimit, type ShelfTm } from '../game/tmShelf'
 import { ownsShiny, pickShinyForm, playsShiny } from '../game/shinyPicks'
 import { dieIcon, eggIcon, moveIcon, PICKUPS, sparkleIcon, toIconUrl, trophyIcon } from '../render/art'
@@ -763,7 +764,7 @@ export const starterSelect = (root: HTMLElement, input: Input, actions: SelectAc
     tms = armTm(tms, id, on, tmLimitNow())
     updateSave((s) => ({ ...s, tms: armTm(s.tms, id, on, tmLimitNow()) }))
     playSfx(on ? 'shiny' : 'move')
-    blurb.textContent = on ? `${MOVES[id].name}: ${m.shop.tms.text}` : m.difficulty.blurbs[difficulty]
+    blurb.textContent = on ? `${MOVES[id].name}: ${armedTms(tms, tmLimitNow()).length > 1 ? m.runChoices.drawn(ARMED_DRAW.level) : m.shop.tms.text}` : m.difficulty.blurbs[difficulty]
     renderTms()
   }
 

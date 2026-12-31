@@ -3,6 +3,7 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { REACTION_WORDS } from './reactions'
@@ -1181,6 +1182,7 @@ export const en: Messages = {
 
   itemDrop: ITEM_DROP_WORDS.en,
   moveDeleter: MOVE_DELETER_WORDS.en,
+  runChoices: RUN_CHOICES_WORDS.en,
   duoPair: DUO_PAIR_WORDS.en,
   comboAlbum: COMBO_ALBUM_WORDS.en,
   reactions: REACTION_WORDS.en,
@@ -1839,7 +1841,7 @@ export const en: Messages = {
       more: (name, n, max) => `The ${name} (Lv ${n}) packs ${max} items per run.`,
     },
     tms: {
-      intro: (n, max) => `TMs armed: ${n}/${max} · ${max > 1 ? "the run's first TMs are yours" : "the run's first TM is yours"}`,
+      intro: (n, max) => `TMs armed: ${n}/${max} · ${n > 1 ? 'the run draws one of them' : "the run's first TM is yours"}`,
       groups: { exclusive: 'Shop exclusives', found: 'Found in a run', today: 'On the shelf today', owned: 'In your case' },
       arm: 'Arm',
       disarm: 'Disarm',
@@ -1850,7 +1852,7 @@ export const en: Messages = {
       today: (on) => `In today's rotation: 3 TMs a day. ${on}`,
       back: (on) => `Back on the shelf ${on}.`,
       swap: (max) => (max === 1 ? 'Arming this one disarms the other.' : `Arms ${max} at a time: arming this one disarms the oldest.`),
-      more: (name, n) => `The ${name} (Lv ${n}) arms 2 TMs.`,
+      more: (name, n) => `The ${name} (Lv ${n}) arms 2 TMs, and the run draws one.`,
       blocks: { locked: 'Grow the shop', owned: 'Already yours', away: 'Not today', poor: 'Not enough ₽' },
     },
     evolution: {
@@ -2537,7 +2539,7 @@ export const en: Messages = {
     revive: 'Your *Revive* got you back on your feet!',
     maxRevive: 'Your *Max Revive* got you back up with half your HP!',
     stolen: 'You stole the item it was holding!',
-    armedTm: (name, order) => `TM armed: *${name}*. The run's ${order === 0 ? 'first' : 'second'} TM is this one!`,
+    armedTm: (names, level) => (names.length > 1 ? `TMs armed: *${names[0]}* or *${names[1]}*. The run draws one, and it comes at Lv ${level}!` : `TM armed: *${names[0]}*. The run's first TM is this one!`),
     safeMode: '*Lite mode* on: fewer effects, smoother play on this device.',
     safeModeHint: 'You can change it in Settings.',
   },
@@ -5941,8 +5943,8 @@ export const en: Messages = {
     ppUp: '+1 projectile for every move.',
     expCharm: '+3% EXP gained per rank.',
     amuletCoin: '+10% ₽ earned per rank.',
-    abilityCapsule: '+1 level-up reroll per run.',
-    escapeRope: '+1 level-up skip and +1 Forget per run.',
+    abilityCapsule: '+1 level-up reroll per run. The first of each run is free; the others cost ₽ from the run.',
+    escapeRope: '+1 level-up skip and +1 Forget per run. The first skip is free; the others cost ₽ from the run.',
     shinyCharm: 'Wild shinies more common: +1/3 of the odds per level (1/450 → 1/225 at most).',
   },
 

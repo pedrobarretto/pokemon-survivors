@@ -461,6 +461,109 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
     ],
   },
   {
+    date: '2026-12-29',
+    title: {
+      pt: 'Partidas mais variadas',
+      en: 'More varied runs',
+      es: 'Partidas más variadas',
+      fr: 'Des parties plus variées',
+      zh: '更多變的對局',
+    },
+    highlights: [
+      {
+        pt: 'Improviso: golpes de TM de chefe ou do Tutor que o seu Pokémon não aprenderia sozinho dão +6% de dano cada, até três golpes.',
+        en: 'Improv: moves from a boss’s TM or the Move Tutor that your Pokémon would never learn on its own give +6% damage each, up to three moves.',
+        es: 'Improvisación: los movimientos de MT de jefe o del Tutor que tu Pokémon no aprendería por su cuenta dan +6% de daño cada uno, hasta tres.',
+        fr: 'Impro : les capacités d’une CT de boss ou du Maître des capacités que ton Pokémon n’apprendrait jamais seul donnent +6% de dégâts chacune, jusqu’à trois.',
+        zh: '即興發揮：從首領的 TM 或招式教學學到、而你的寶可夢自己學不會的招式，每個傷害 +6%，最多三個。',
+      },
+      {
+        pt: 'Duas TMs armadas viram um sorteio: a partida traz uma delas, já no Nv 3. Com uma só armada, ela vem sempre.',
+        en: 'Two armed TMs become a draw: the run brings one of them, already at Lv 3. With just one armed, it always comes.',
+        es: 'Dos MT preparadas pasan a sortearse: la partida trae una de ellas, ya al Nv 3. Con una sola preparada, siempre llega.',
+        fr: 'Deux CT équipées passent au tirage au sort : la partie en apporte une, déjà au Nv 3. Avec une seule équipée, elle vient toujours.',
+        zh: '準備兩個 TM 時會抽出其中一個，一學會就是 Lv 3。只準備一個時一定會拿到它。',
+      },
+      {
+        pt: 'O primeiro Trocar e o primeiro Pular da partida são grátis; os seguintes custam ₽ da partida. E só o primeiro chefe dá uma carga de Esquecer.',
+        en: 'The run’s first Reroll and first Skip are free; the next ones cost the run’s ₽. And only the first boss gives a Forget charge.',
+        es: 'El primer Cambiar y el primer Saltar de la partida son gratis; los siguientes cuestan ₽ de la partida. Y solo el primer jefe da una carga de Olvidar.',
+        fr: 'Le premier Relancer et le premier Passer de la partie sont gratuits ; les suivants coûtent des ₽ de la partie. Et seul le premier boss donne une charge d’Oublier.',
+        zh: '每場對局的第一次重抽和第一次跳過免費，之後會花費對局中的 ₽。而且只有第一個首領會給一次遺忘。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Improviso',
+          en: 'Improv',
+          es: 'Improvisación',
+          fr: 'Impro',
+          zh: '即興發揮',
+        },
+        notes: [
+          {
+            pt: 'Cada golpe aprendido de um TM de chefe ou do Tutor de Golpes que o seu Pokémon não aprenderia sozinho dá +6% de dano enquanto você o tiver, até três golpes. O card do golpe mostra a etiqueta IMPROVISO, e a pausa mostra o total.',
+            en: 'Each move learned from a boss’s TM or the Move Tutor that your Pokémon would never learn on its own gives +6% damage while you hold it, up to three moves. The move’s card shows an IMPROV tag, and the pause menu shows the total.',
+            es: 'Cada movimiento aprendido de una MT de jefe o del Tutor de Movimientos que tu Pokémon no aprendería por su cuenta da +6% de daño mientras lo tengas, hasta tres movimientos. La carta del movimiento muestra la etiqueta IMPROVISACIÓN, y la pausa muestra el total.',
+            fr: 'Chaque capacité apprise d’une CT de boss ou du Maître des capacités que ton Pokémon n’apprendrait jamais seul donne +6% de dégâts tant que tu la gardes, jusqu’à trois capacités. La carte de la capacité porte l’étiquette IMPRO, et la pause affiche le total.',
+            zh: '從首領的 TM 或招式教學學到、而你的寶可夢自己學不會的招式，持有時每個傷害 +6%，最多計算三個。招式卡上會顯示「即興」標籤，暫停選單會顯示總加成。',
+          },
+          {
+            pt: 'Se esse golpe virar parte de um golpe em dupla ou evoluir, o bônus continua. A TM trazida da loja e os TMs lendários não contam.',
+            en: 'If that move is fused into a duo move or evolves, the bonus stays. The TM brought from the shop and legendary TMs don’t count.',
+            es: 'Si ese movimiento se une en un ataque en dúo o evoluciona, el bono sigue. La MT traída de la tienda y las MT legendarias no cuentan.',
+            fr: 'Si cette capacité fusionne en capacité duo ou évolue, le bonus reste. La CT apportée de la boutique et les CT légendaires ne comptent pas.',
+            zh: '那個招式合成合體招式或進化後，加成仍然保留。從商店帶來的 TM 和傳說 TM 不算。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'TMs da loja',
+          en: 'TMs from the shop',
+          es: 'MT de la tienda',
+          fr: 'CT de la boutique',
+          zh: '商店的 TM',
+        },
+        notes: [
+          {
+            pt: 'Quem arma duas TMs (a partir do Kecleon Mart) leva uma por partida, sorteada: em troca, ela já chega no Nv 3. Quem arma uma só recebe exatamente ela, como antes. As TMs compradas continuam suas.',
+            en: 'If you arm two TMs (from the Kecleon Mart on), each run brings one of them, drawn at random: in return, it comes at Lv 3. If you arm just one, you get exactly that one, as before. The TMs you bought are still yours.',
+            es: 'Quien prepara dos MT (desde el Kecleon Mart) lleva una por partida, al azar: a cambio, ya llega al Nv 3. Quien prepara una sola recibe exactamente esa, como antes. Las MT compradas siguen siendo tuyas.',
+            fr: 'Avec deux CT équipées (à partir du Kecleon Mart), chaque partie en apporte une, tirée au sort : en échange, elle arrive déjà au Nv 3. Avec une seule CT équipée, tu reçois exactement celle-là, comme avant. Les CT achetées restent à toi.',
+            zh: '準備兩個 TM（從 Kecleon Mart 起）時，每場對局會隨機帶來其中一個；作為補償，它一學會就是 Lv 3。只準備一個時，和以前一樣一定會拿到它。買過的 TM 仍然是你的。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Trocar, Pular e Esquecer',
+          en: 'Reroll, Skip and Forget',
+          es: 'Cambiar, Saltar y Olvidar',
+          fr: 'Relancer, Passer et Oublier',
+          zh: '重抽、跳過與遺忘',
+        },
+        notes: [
+          {
+            pt: 'As cargas compradas na loja continuam as mesmas. O primeiro Trocar e o primeiro Pular da partida são grátis; o segundo custa ₽300 e o terceiro ₽900, do dinheiro da partida. O preço aparece no botão, e no co-op ele sai do caixa do time.',
+            en: 'The charges bought at the shop stay the same. The run’s first Reroll and first Skip are free; the second costs ₽300 and the third ₽900, out of the run’s money. The price is on the button, and in co-op it comes out of the team’s purse.',
+            es: 'Las cargas compradas en la tienda siguen igual. El primer Cambiar y el primer Saltar de la partida son gratis; el segundo cuesta ₽300 y el tercero ₽900, del dinero de la partida. El precio aparece en el botón, y en co-op sale del fondo del equipo.',
+            fr: 'Les charges achetées à la boutique ne changent pas. Le premier Relancer et le premier Passer de la partie sont gratuits ; le deuxième coûte ₽300 et le troisième ₽900, pris sur l’argent de la partie. Le prix est sur le bouton, et en coop il sort de la bourse de l’équipe.',
+            zh: '在商店買的次數不變。每場對局的第一次重抽和第一次跳過免費；第二次花費 ₽300，第三次花費 ₽900，用的是對局中的錢。價格會顯示在按鈕上，合作模式則從全隊共用的錢支付。',
+          },
+          {
+            pt: 'Esquecer: só o primeiro chefe derrotado na partida dá uma carga. As da Escape Rope e as de cada evolução ou despertar continuam.',
+            en: 'Forget: only the first boss beaten in the run gives a charge. The ones from the Escape Rope and from each evolution or awakening stay.',
+            es: 'Olvidar: solo el primer jefe derrotado en la partida da una carga. Las de la Escape Rope y las de cada evolución o despertar siguen.',
+            fr: 'Oublier : seul le premier boss battu dans la partie donne une charge. Celles de l’Escape Rope et de chaque évolution ou éveil restent.',
+            zh: '遺忘：只有對局中擊敗的第一個首領會給一次。Escape Rope 和每次進化或覺醒給的次數不變。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     title: {
       pt: 'Correções de fim de ano',

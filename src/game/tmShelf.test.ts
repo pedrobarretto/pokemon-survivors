@@ -99,16 +99,20 @@ const run = (start: ReplayStart): Game => {
 }
 
 describe('armed TMs in a run', () => {
-  it('make the first boss discs and tutor lessons theirs, in order, then the run goes back to normal', () => {
-    const g = run({ ...START, tms: ['payDay', 'iceBeam'] })
+  it('make the first boss disc theirs, then the run goes back to normal', () => {
+    const g = run({ ...START, tms: ['payDay'] })
     killEnemy(g, spawnEnemy(g, 'onix', 40, 0))
     expect(g.pickups.find((k) => k.kind === 'tm')).toMatchObject({ move: 'payDay', source: 'armed' })
-    expect(openTutor(g)).toBe(true)
-    expect(g.player.offers[0]).toMatchObject({ kind: 'tm', id: 'iceBeam', source: 'tutor' })
-    g.phase = 'playing'
     g.pickups.length = 0
     killEnemy(g, spawnEnemy(g, 'snorlax', 40, 0))
     expect(g.pickups.find((k) => k.kind === 'tm')).toMatchObject({ move: BOSS_TMS.snorlax, source: 'boss' })
+  })
+
+  it('make the first tutor lesson theirs when it comes before a boss, and only that one', () => {
+    const g = run({ ...START, tms: ['iceBeam'] })
+    expect(openTutor(g)).toBe(true)
+    expect(g.player.offers[0]).toMatchObject({ kind: 'tm', id: 'iceBeam', source: 'tutor' })
+    expect(g.player.tm.armed).toEqual([])
   })
 
   it('ride in the replay, which rejects unknown, repeated or too many TMs, and re-simulate', () => {

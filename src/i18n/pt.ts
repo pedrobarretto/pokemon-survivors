@@ -3,6 +3,7 @@ import type { DexRegion } from '../data/nationalDex'
 import { GALLOP_WORDS } from './gallop'
 import { ITEM_DROP_WORDS } from './itemDrop'
 import { MOVE_DELETER_WORDS } from './moveDeleter'
+import { RUN_CHOICES_WORDS } from './runChoices'
 import { DUO_PAIR_WORDS } from './duoPair'
 import { COMBO_ALBUM_WORDS } from './comboAlbum'
 import { REACTION_WORDS } from './reactions'
@@ -1397,6 +1398,7 @@ export const pt = {
 
   itemDrop: ITEM_DROP_WORDS.pt,
   moveDeleter: MOVE_DELETER_WORDS.pt,
+  runChoices: RUN_CHOICES_WORDS.pt,
   duoPair: DUO_PAIR_WORDS.pt,
   comboAlbum: COMBO_ALBUM_WORDS.pt,
   reactions: REACTION_WORDS.pt,
@@ -2136,7 +2138,7 @@ export const pt = {
     },
     /** The purple brother's TM shelf (`game/tmShelf.ts`): TMs for good, armed before a run. */
     tms: {
-      intro: (n: number, max: number) => `TMs armadas: ${n}/${max} · ${max > 1 ? 'as primeiras TMs da partida são as suas' : 'a primeira TM da partida é ela'}`,
+      intro: (n: number, max: number) => `TMs armadas: ${n}/${max} · ${n > 1 ? 'a partida sorteia uma delas' : 'a primeira TM da partida é ela'}`,
       groups: { exclusive: 'Exclusivas da loja', found: 'Achou numa partida', today: 'Hoje na prateleira', owned: 'No seu estojo' },
       arm: 'Armar',
       disarm: 'Desarmar',
@@ -2147,7 +2149,7 @@ export const pt = {
       today: (on: string) => `Na rotação de hoje: 3 TMs por dia. ${on}`,
       back: (on: string) => `Volta à prateleira ${on}.`,
       swap: (max: number) => (max === 1 ? 'Armar esta desarma a outra.' : `Arma ${max} por vez: armar esta desarma a mais antiga.`),
-      more: (name: string, n: number) => `${name} (Nv ${n}) arma 2 TMs.`,
+      more: (name: string, n: number) => `${name} (Nv ${n}) arma 2 TMs, e a partida sorteia uma.`,
       blocks: { locked: 'Aumente a loja', owned: 'Já é sua', away: 'Fora hoje', poor: 'Faltam ₽' },
     },
     /** The evolution shelf (`game/evoItems.ts`): each item unlocks a branch (Eevee's Water, Thunder and Fire Stones add theirs to the choice). */
@@ -2893,7 +2895,7 @@ export const pt = {
     revive: 'O *Revive* te pôs de pé!',
     maxRevive: 'O *Max Revive* te pôs de pé com metade do HP!',
     stolen: 'Você roubou o item que ele segurava!',
-    armedTm: (name: string, order: number) => `TM armada: *${name}*. A ${order === 0 ? 'primeira' : 'segunda'} TM da partida é ela!`,
+    armedTm: (names: readonly string[], level: number) => (names.length > 1 ? `TMs armadas: *${names[0]}* ou *${names[1]}*. A partida sorteia uma, que já chega no Nv ${level}!` : `TM armada: *${names[0]}*. A primeira TM da partida é ela!`),
     /** Once, as the run after a crash starts (`safeMode.ts`). */
     safeMode: '*Modo leve* ligado: menos efeitos, jogo mais fluido neste aparelho.',
     safeModeHint: 'Dá para mudar em Ajustes.',
@@ -6345,8 +6347,8 @@ export const pt = {
     ppUp: '+1 projétil em todos os golpes.',
     expCharm: '+3% de EXP recebida por nível.',
     amuletCoin: '+10% de ₽ ganhos por nível.',
-    abilityCapsule: '+1 troca de opções por partida ao subir de nível.',
-    escapeRope: '+1 pulo e +1 Esquecer de subida de nível por partida.',
+    abilityCapsule: '+1 Trocar por partida ao subir de nível. O 1º de cada partida é grátis; os outros custam ₽ da partida.',
+    escapeRope: '+1 Pular e +1 Esquecer de subida de nível por partida. O 1º Pular é grátis; os outros custam ₽ da partida.',
     shinyCharm: 'Shinies selvagens mais comuns: +1/3 da chance por nível (1/450 → 1/225 no máximo).',
   },
 
