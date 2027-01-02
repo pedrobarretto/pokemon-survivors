@@ -899,13 +899,16 @@ export type TmArtId = `tm${Capitalize<PokeType>}`
 /** Every item with an official sprite: what `itemArt` takes. */
 export type ItemArtId = ItemId | UpgradeId | BagItem | ConsumableId | EvoItemId | 'bottleCap' | 'goldBottleCap' | TmArtId
 
+/** Icons whose picture changed under the same name: a new URL, so a browser that kept the old one (a day and more) fetches it. */
+const REPLACED_ICONS: ReadonlySet<ItemArtId> = new Set<ItemArtId>(['scopeLens', 'rockyHelmet', 'razorFang'])
+
 /**
  * Held items, Poké Mart upgrades, consumables, the Bag's items, the evolution
  * items, the Bottle Caps and the TM discs are the official item sprites
  * (PokeAPI's `sprites/items`), trimmed to square in `public/assets/items/<id>.png`.
  * The few that only exist as HD art were turned into pixel art with PixelLab.
  */
-export const itemArt = (id: ItemArtId) => assetUrl(`items/${id}.png`)
+export const itemArt = (id: ItemArtId) => assetUrl(`items/${id}.png${REPLACED_ICONS.has(id) ? '?v=2' : ''}`)
 
 /** The TM disc in a move type's color, as the games paint it. */
 export const tmArtId = (type: PokeType) => `tm${type.charAt(0).toUpperCase()}${type.slice(1)}` as TmArtId
