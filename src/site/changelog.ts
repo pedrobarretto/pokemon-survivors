@@ -41,11 +41,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '在狩獵地帶，異色寶可夢不會再逃走：牠會一直留著，直到你捕獲牠、球用完或你自己離開。',
       },
       {
-        pt: 'Isso vale depois de uma bola que falha, de uma fruta, de uma pedra ou de uma isca, e também no Concurso de Insetos.',
-        en: 'That holds after a failed ball, a berry, a rock or bait, and in the Bug-Catching Contest too.',
-        es: 'Vale después de una bola que falla, de una baya, de una roca o de un cebo, y también en el Concurso de Bichos.',
-        fr: 'C’est vrai après une Ball ratée, une baie, un caillou ou un appât, et aussi pendant le Concours d’Insectes.',
-        zh: '不論球失手，還是丟了樹果、石頭或誘餌都一樣，捕蟲大會也適用。',
+        pt: 'Scope Lens, Rocky Helmet e Razor Fang agora têm o mesmo ícone dos jogos de Pokémon.',
+        en: 'Scope Lens, Rocky Helmet and Razor Fang now have the same icons as in the Pokémon games.',
+        es: 'Scope Lens, Rocky Helmet y Razor Fang ahora tienen el mismo icono que en los juegos de Pokémon.',
+        fr: 'Scope Lens, Rocky Helmet et Razor Fang ont maintenant la même icône que dans les jeux Pokémon.',
+        zh: 'Scope Lens、Rocky Helmet 和 Razor Fang 現在使用和寶可夢遊戲中一樣的圖示。',
       },
       {
         pt: 'Jogar de novo ficou mais rápido: a próxima partida abre sem esperar o ranking da partida que acabou.',
@@ -103,6 +103,24 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'Las victorias, las recompensas y los puestos en el Ranking siguen contando como antes.',
             fr: 'Les victoires, les récompenses et les places au Classement comptent comme avant.',
             zh: '勝利、獎勵和排行榜名次都和以前一樣計算。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'Três itens com o ícone dos jogos',
+          en: 'Three items with their icons from the games',
+          es: 'Tres objetos con el icono de los juegos',
+          fr: 'Trois objets avec leur icône des jeux',
+          zh: '三種道具換上遊戲中的圖示',
+        },
+        notes: [
+          {
+            pt: 'Scope Lens, Rocky Helmet e Razor Fang trocaram de ícone para ficar fáceis de reconhecer. Só a imagem mudou: o efeito de cada item continua igual.',
+            en: 'Scope Lens, Rocky Helmet and Razor Fang have new icons, so they are easy to recognize. Only the picture changed: each item works as before.',
+            es: 'Scope Lens, Rocky Helmet y Razor Fang cambiaron de icono para que sea fácil reconocerlos. Solo cambió la imagen: el efecto de cada objeto sigue igual.',
+            fr: 'Scope Lens, Rocky Helmet et Razor Fang ont changé d’icône pour être faciles à reconnaître. Seule l’image change : l’effet de chaque objet reste le même.',
+            zh: 'Scope Lens、Rocky Helmet 和 Razor Fang 換了新圖示，更容易認出來。只有圖片改變，道具效果和以前一樣。',
           },
         ],
       },
