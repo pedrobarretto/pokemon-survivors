@@ -76,6 +76,7 @@ export const SAFARI_GUIDE_WORDS = {
     shiny: {
       title: 'Brilhantes e correntes',
       odds: (n: number) => `Cada encontro tem 1 chance em ${n} de ser brilhante.`,
+      stays: 'Um brilhante nunca foge, mas a bola ainda pode falhar. O encontro só acaba se você capturar, ficar sem bolas ou for embora.',
       chain: 'A mesma espécie em seguida forma uma corrente, e a chance sobe:',
       inRow: 'Seguidos',
       chance: 'Brilhante',
@@ -165,6 +166,7 @@ export const SAFARI_GUIDE_WORDS = {
     shiny: {
       title: 'Shinies and chains',
       odds: (n: number) => `Every encounter has a 1 in ${n} chance to be shiny.`,
+      stays: 'A shiny never flees, but the ball can still fail. The encounter only ends if you catch it, run out of balls or leave.',
       chain: 'The same species in a row makes a chain, and the chance climbs:',
       inRow: 'In a row',
       chance: 'Shiny',
@@ -254,6 +256,7 @@ export const SAFARI_GUIDE_WORDS = {
     shiny: {
       title: 'Brillantes y cadenas',
       odds: (n: number) => `Cada encuentro tiene 1 en ${n} de ser brillante.`,
+      stays: 'Un brillante nunca huye, pero la bola aún puede fallar. El encuentro solo termina si lo capturas, te quedas sin bolas o te vas.',
       chain: 'La misma especie seguida forma una cadena, y la probabilidad sube:',
       inRow: 'Seguidos',
       chance: 'Brillante',
@@ -343,6 +346,7 @@ export const SAFARI_GUIDE_WORDS = {
     shiny: {
       title: 'Chromatiques et chaînes',
       odds: (n: number) => `Chaque rencontre a 1 chance sur ${n} d’être chromatique.`,
+      stays: 'Un chromatique ne fuit jamais, mais la Ball peut encore rater. La rencontre ne se termine que si vous le capturez, n’avez plus de Balls ou partez.',
       chain: 'La même espèce d’affilée forme une chaîne, et la chance monte :',
       inRow: 'D’affilée',
       chance: 'Chromatique',
@@ -432,6 +436,7 @@ export const SAFARI_GUIDE_WORDS = {
     shiny: {
       title: '異色和連鎖',
       odds: (n: number) => `每次相遇有 ${n} 分之 1 的機率是異色。`,
+      stays: '異色絕對不會逃走，但球還是可能失手。只有捕獲牠、球用完或你自己離開時，相遇才會結束。',
       chain: '連續遇到同一種會形成連鎖，機率跟著上升：',
       inRow: '連續',
       chance: '異色',

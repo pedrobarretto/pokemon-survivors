@@ -310,7 +310,7 @@ const meet = <F extends string>(run: SafariRun<F>, i: number, stalked: boolean, 
  * One action on a session, with every roll made through `next`. Null when it
  * can't be done now (no encounter to act on, already facing one, none left,
  * no balls, a wanderer already met); the guarantee's encounter (`sure`)
- * neither fails nor flees.
+ * neither fails nor flees, and a shiny never flees but its ball can still fail.
  */
 export const applyAction = <F extends string>(run: SafariRun<F>, action: SafariAction, next: () => number): { run: SafariRun<F>; turn: SafariTurn<F> } | null => {
   if (run.over) return null
@@ -333,7 +333,7 @@ export const applyAction = <F extends string>(run: SafariRun<F>, action: SafariA
     const mood = thrown ?? encounter.mood
     const turns = thrown ? moodTurnsOf(SAFARI.mood[thrown], next()) : 0
     // The flee roll already feels what was thrown: calmer, angrier or eating now, and still a turn in which it can run, unless a rock startled it.
-    const fled = (!thrown || SAFARI.mood[thrown].fleesAtOnce) && !encounter.sure && next() < fleeChanceOf(encounter.rarity, calm, mood)
+    const fled = (!thrown || SAFARI.mood[thrown].fleesAtOnce) && !encounter.sure && !encounter.shiny && next() < fleeChanceOf(encounter.rarity, calm, mood)
     const after = { ...run, berries: action.kind === 'berry' ? run.berries - 1 : run.berries }
     const faced: SafariEncounter<F> = action.kind === 'berry' ? passTurn({ ...encounter, calm }) : { ...encounter, mood, moodTurns: turns }
     const turn: SafariTurn<F> = action.kind === 'berry' ? { kind: 'berry', calm, fled } : { kind: action.kind, turns, fled }
@@ -342,7 +342,7 @@ export const applyAction = <F extends string>(run: SafariRun<F>, action: SafariA
   if (run.balls === 0) return null
   const shakes = encounter.sure ? 3 : rollShakes(catchChanceOf(encounter.rarity, encounter.calm, encounter.mood), next)
   const caught = shakes === 3
-  const fled = !caught && !encounter.sure && next() < fleeChanceOf(encounter.rarity, encounter.calm, encounter.mood)
+  const fled = !caught && !encounter.sure && !encounter.shiny && next() < fleeChanceOf(encounter.rarity, encounter.calm, encounter.mood)
   const score = contestScore(encounter.rarity, encounter.level, encounter.shiny)
   const after: SafariRun<F> = {
     ...run,
