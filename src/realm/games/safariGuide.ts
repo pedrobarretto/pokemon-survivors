@@ -138,6 +138,7 @@ const body = (chapter: GuideChapter, ctx: GuideCtx): (HTMLElement | false)[] => 
       const odds = chainOdds()
       return [
         p(g.shiny.odds(odds[0]!.oneIn)),
+        p(g.shiny.stays),
         p(g.shiny.chain),
         table(
           [g.shiny.inRow, g.shiny.chance],

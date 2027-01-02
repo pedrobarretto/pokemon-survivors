@@ -24,6 +24,66 @@ export type ChangelogUpdate = {
  */
 export const CHANGELOG: readonly ChangelogUpdate[] = [
   {
+    date: '2027-01-02',
+    title: {
+      pt: 'Novidades de 2 de janeiro',
+      en: 'January 2 update',
+      es: 'Novedades del 2 de enero',
+      fr: 'Nouveautés du 2 janvier',
+      zh: '1 月 2 日更新',
+    },
+    highlights: [
+      {
+        pt: 'Na Zona Safári, um Pokémon shiny não foge mais: ele fica até você capturar, ficar sem bolas ou ir embora.',
+        en: 'In the Safari Zone, a shiny Pokémon no longer flees: it stays until you catch it, run out of balls or leave.',
+        es: 'En la Zona Safari, un Pokémon shiny ya no huye: se queda hasta que lo captures, te quedes sin bolas o te vayas.',
+        fr: 'Au Parc Safari, un Pokémon chromatique ne fuit plus : il reste jusqu’à ce que tu le captures, que tu n’aies plus de Balls ou que tu partes.',
+        zh: '在狩獵地帶，異色寶可夢不會再逃走：牠會一直留著，直到你捕獲牠、球用完或你自己離開。',
+      },
+      {
+        pt: 'Isso vale depois de uma bola que falha, de uma fruta, de uma pedra ou de uma isca, e também no Concurso de Insetos.',
+        en: 'That holds after a failed ball, a berry, a rock or bait, and in the Bug-Catching Contest too.',
+        es: 'Vale después de una bola que falla, de una baya, de una roca o de un cebo, y también en el Concurso de Bichos.',
+        fr: 'C’est vrai après une Ball ratée, une baie, un caillou ou un appât, et aussi pendant le Concours d’Insectes.',
+        zh: '不論球失手，還是丟了樹果、石頭或誘餌都一樣，捕蟲大會也適用。',
+      },
+      {
+        pt: 'A chance de capturar o shiny não mudou: guarde Safari Balls para quando ele aparecer.',
+        en: 'The chance to catch the shiny hasn’t changed: save some Safari Balls for when one shows up.',
+        es: 'La probabilidad de capturar al shiny no cambió: guarda Safari Balls para cuando aparezca.',
+        fr: 'Les chances de capturer le chromatique n’ont pas changé : garde des Safari Balls pour son apparition.',
+        zh: '捕獲異色的機率沒有改變：記得留幾顆 Safari Ball，等牠出現時用。',
+      },
+    ],
+    changes: [
+      {
+        title: {
+          pt: 'Shiny não foge na Zona Safári',
+          en: 'Shinies stay put in the Safari Zone',
+          es: 'Los shinies no huyen en la Zona Safari',
+          fr: 'Les chromatiques ne fuient plus au Parc Safari',
+          zh: '狩獵地帶的異色寶可夢不會逃走',
+        },
+        notes: [
+          {
+            pt: 'Um shiny não foge mais depois de uma bola que falha, nem quando você joga uma fruta, uma pedra ou uma isca. Vale também no Concurso de Insetos.',
+            en: 'A shiny no longer flees after a ball that fails, nor when you throw a berry, a rock or bait. The Bug-Catching Contest counts too.',
+            es: 'Un shiny ya no huye después de una bola que falla, ni cuando le lanzas una baya, una roca o un cebo. También vale en el Concurso de Bichos.',
+            fr: 'Un chromatique ne fuit plus après une Ball ratée, ni quand tu lances une baie, un caillou ou un appât. C’est aussi vrai pendant le Concours d’Insectes.',
+            zh: '球失手之後，或是你丟樹果、石頭、誘餌的時候，異色寶可夢都不會再逃走。捕蟲大會也一樣。',
+          },
+          {
+            pt: 'A chance de captura continua a mesma, então guarde bolas para ele. Os outros Pokémon fogem como antes.',
+            en: 'The catch chance is the same as before, so save some balls for it. Other Pokémon flee as they did.',
+            es: 'La probabilidad de captura sigue igual, así que guarda bolas para él. Los demás Pokémon huyen como antes.',
+            fr: 'Les chances de capture ne changent pas, alors garde des Balls pour lui. Les autres Pokémon fuient comme avant.',
+            zh: '捕獲機率和以前一樣，所以記得留幾顆球給牠。其他寶可夢的逃走機率不變。',
+          },
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-31',
     title: {
       pt: 'Feliz Ano Novo 2027!',

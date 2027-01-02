@@ -36,7 +36,7 @@ const passed = (s: Spot): Pick<Spot, 'mood' | 'turns'> => (s.turns > 1 ? { mood:
 /**
  * The chance `plan` catches a Pokémon of `rarity` before it flees or the balls
  * run out, starting with `balls` and `berries` (a fresh session's pouch by
- * default). Mirrors `applyAction`: a berry, a rock or bait spends a turn in
+ * default). Mirrors `applyAction` for one that isn't shiny (a shiny never flees): a berry, a rock or bait spends a turn in
  * which it may flee, already feeling what was thrown (but for a rock, which
  * startles it); a ball that breaks may be followed by a flight; a rock's or
  * bait's mood lasts its `turns`, each count as likely.

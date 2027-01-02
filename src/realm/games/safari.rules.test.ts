@@ -284,6 +284,30 @@ describe('a session', () => {
     expect(act(met1, { kind: 'berry' }, 0).turn).toMatchObject({ fled: false })
     expect(act(met1, { kind: 'ball' }, 0.99, 0.99, 0.99, 0).turn).toMatchObject({ shakes: 3, caught: true, fled: false })
   })
+
+  it('never flees when shiny, whatever is thrown, though its ball can still fail', () => {
+    for (const mode of ['safari', 'contest'] as const) {
+      const shiny = act({ ...run('ultra'), mode }, { kind: 'grass' }, 0).run
+      expect(shiny.encounter).toMatchObject({ shiny: true, sure: false })
+      for (const kind of ['berry', 'rock', 'bait'] as const) {
+        const thrown = act(shiny, { kind }, 0, 0)
+        expect(thrown.turn).toMatchObject({ kind, fled: false })
+        expect(thrown.run.encounter?.shiny).toBe(true)
+      }
+      const broke = act(shiny, { kind: 'ball' }, 0.99, 0)
+      expect(broke.turn).toMatchObject({ shakes: 0, caught: false, fled: false })
+      expect(broke.run.encounter?.shiny).toBe(true)
+      // Out of balls, the session still ends on it.
+      expect(act({ ...shiny, balls: 1 }, { kind: 'ball' }, 0.99, 0).run).toMatchObject({ over: true, encounter: null, catches: [] })
+    }
+  })
+
+  it('catches a shiny at the same chance as any other', () => {
+    const shiny = act(run('ultra'), { kind: 'grass' }, 0).run
+    const each = catchChanceOf('ultra', 0) ** (1 / 3)
+    expect(act(shiny, { kind: 'ball' }, each - 0.001, each - 0.001, each - 0.001).turn).toMatchObject({ caught: true })
+    expect(act(shiny, { kind: 'ball' }, each - 0.001, each - 0.001, each).turn).toMatchObject({ shakes: 2, caught: false })
+  })
 })
 
 describe('the contest', () => {
