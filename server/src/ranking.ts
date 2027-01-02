@@ -315,6 +315,26 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
   }
 
   /**
+   * The second half of a run's end (`finishRun`), once its report is in and nothing is locked (WAV-349):
+   * reads where the run `token` stands, decides whether its replay is kept for a check, and returns the
+   * player's places. The decision is stored only while the run is still the report of `time` s it was made
+   * for: one that grew meanwhile makes its own, and one the verifier got to first needs none.
+   */
+  const placeRun = async (token: string, time: number): Promise<RunRanks> => {
+    const standing = await standingOf(sql, token)
+    // Gone meanwhile: the account was deleted.
+    if (!standing) return { day: null, week: null, all: null }
+    const rank = checkRank(standing, rankOnShow(standing) === null && (await sampleDue(sql, token)))
+    await runTx('placeRun', (tx) => tx`
+      update runs set check_rank = ${rank}${rank === null ? tx`, replay = null, won_said = null` : tx``}
+      where id = ${token} and abs(survived - ${time}) < ${TIME_EPSILON} and verified is null and replay is not null`)
+    if (rank !== null) console.log(`run ${token}: replay kept for its check (rank ${rank})`)
+    // The result screen's places, on the boards as they list players (with a handle).
+    const placeOn = (period: LivePeriod) => (standing.named ? (standing.lines.find((l) => l.board === 'global' && l.period === period)?.rank ?? null) : null)
+    return { day: placeOn('day'), week: placeOn('week'), all: placeOn('all') }
+  }
+
+  /**
    * Whether a challenge token the player was dealt after `token` is being played: it streamed a chunk or
    * reported. Until one is, a replaced challenge token still takes its run's chunks and report (`liveToken`).
    */
@@ -501,7 +521,11 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
      * (endless mode may go on from it, and a late one counts in `stream_late`); a faint's or a quit's isn't,
      * its tail being capped. Whether the run was streamed in time is stored and logged; with `streamEnforce`
      * a run that wasn't stays off the public boards for good (`unlisted`), and still counts for the player.
-     * Then, on every report, the run's replay is kept for its check only when it's on show or drawn for the
+     * All of that, the run's gems included, is one short transaction. The boards are read only after it (`placeRun`),
+     * with nothing locked: they can take seconds, and the player's next run (`startRun`) waits on this run's row and
+     * on theirs (WAV-349). If they fail the run and its gems stay, the game sends the report again (it credits
+     * nothing twice) and gets its places then; until a decision lands the replay waits for its check, last in the queue.
+     * So, on every report, the run's replay is kept for its check only when it's on show or drawn for the
      * sample (`checkRank`, stored in `check_rank`, where the verifier finds it: `claimCheck`), and dropped
      * otherwise: off the boards now, it can't climb on later in the same period. The replay is still written
      * first, since `settleReport` pinned its ticks. A new report frees any claim on the run and its count of
@@ -580,18 +604,10 @@ export const rankingStore = (sql: Sql, { streamEnforce = false, watch }: { strea
         await tx`delete from run_chunks where run_id = ${token} and to_tick <= ${settled.total}`
         // The day's run gems, for a run the clock allowed this long (endless mode's later reports land on the same ref).
         const gems = runEarnsGems(result.time) ? ((await creditRun(tx, [userId], brasiliaDay(new Date()))).get(userId) ?? null) : null
-        // Decided at the door, on every report (endless mode reports again as it grows): the replay is kept only for a check.
-        const standing = (await standingOf(tx, token))!
-        const rank = checkRank(standing, rankOnShow(standing) === null && (await sampleDue(tx, token)))
-        await tx`update runs set check_rank = ${rank}${rank === null ? tx`, replay = null, won_said = null` : tx``} where id = ${token}`
-        // The result screen's places, on the boards as they list players (with a handle).
-        const placeOn = (period: LivePeriod) => (standing.named ? (standing.lines.find((l) => l.board === 'global' && l.period === period)?.rank ?? null) : null)
-        const ranks: RunRanks = { day: placeOn('day'), week: placeOn('week'), all: placeOn('all') }
         const late = stream.lag === null ? '-' : `${stream.lag.toFixed(1)} s`
-        const kept = rank === null ? '' : `, replay kept for its check (rank ${rank})`
-        console.log(`stream ${token}: ${chunks.length} chunks, tail ${settled.tail} ticks, worst lag ${late}${inTime ? '' : streamEnforce ? ', unlisted' : ', not in time (observing)'}${kept}`)
-        return { ok: true, challenge: run.challenge, official, listed, ranks, gems } as const
-      }),
+        console.log(`stream ${token}: ${chunks.length} chunks, tail ${settled.tail} ticks, worst lag ${late}${inTime ? '' : streamEnforce ? ', unlisted' : ', not in time (observing)'}`)
+        return { ok: true, challenge: run.challenge, official, listed, gems } as const
+      }).then(async (taken) => (taken.ok ? { ...taken, ranks: await placeRun(token, result.time) } : taken)),
 
     /**
      * Claims the next finished run waiting for its re-simulation, in check order (`check_rank`: official

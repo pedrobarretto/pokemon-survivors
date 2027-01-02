@@ -48,11 +48,11 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
         zh: '不論球失手，還是丟了樹果、石頭或誘餌都一樣，捕蟲大會也適用。',
       },
       {
-        pt: 'A chance de capturar o shiny não mudou: guarde Safari Balls para quando ele aparecer.',
-        en: 'The chance to catch the shiny hasn’t changed: save some Safari Balls for when one shows up.',
-        es: 'La probabilidad de capturar al shiny no cambió: guarda Safari Balls para cuando aparezca.',
-        fr: 'Les chances de capturer le chromatique n’ont pas changé : garde des Safari Balls pour son apparition.',
-        zh: '捕獲異色的機率沒有改變：記得留幾顆 Safari Ball，等牠出現時用。',
+        pt: 'Jogar de novo ficou mais rápido: a próxima partida abre sem esperar o ranking da partida que acabou.',
+        en: 'Playing again is faster: the next run opens without waiting for the ranking of the one that just ended.',
+        es: 'Volver a jugar es más rápido: la próxima partida se abre sin esperar el ranking de la que acaba de terminar.',
+        fr: 'Rejouer est plus rapide : la partie suivante s’ouvre sans attendre le classement de celle qui vient de finir.',
+        zh: '再玩一場更快了：下一場會直接開始，不必等剛結束那一場的排名算完。',
       },
     ],
     changes: [
@@ -78,6 +78,31 @@ export const CHANGELOG: readonly ChangelogUpdate[] = [
             es: 'La probabilidad de captura sigue igual, así que guarda bolas para él. Los demás Pokémon huyen como antes.',
             fr: 'Les chances de capture ne changent pas, alors garde des Balls pour lui. Les autres Pokémon fuient comme avant.',
             zh: '捕獲機率和以前一樣，所以記得留幾顆球給牠。其他寶可夢的逃走機率不變。',
+          },
+        ],
+      },
+      {
+        title: {
+          pt: 'A próxima partida abre sem espera',
+          en: 'The next run opens without the wait',
+          es: 'La próxima partida se abre sin espera',
+          fr: 'La partie suivante s’ouvre sans attendre',
+          zh: '下一場不用再等',
+        },
+        notes: [
+          {
+            pt: 'Às vezes, abrir uma partida logo depois de terminar outra demorava ou falhava, porque o jogo ainda calculava a sua posição no ranking. Agora a nova partida abre enquanto isso acontece, no Desafio do dia também.',
+            en: 'Sometimes, opening a run right after finishing another took long or failed, because the game was still working out your place in the Ranking. Now the new run opens while that happens, in the Daily Challenge too.',
+            es: 'A veces, abrir una partida justo después de terminar otra tardaba o fallaba, porque el juego aún calculaba tu puesto en el Ranking. Ahora la nueva partida se abre mientras tanto, también en el Desafío del día.',
+            fr: 'Parfois, ouvrir une partie juste après en avoir fini une autre prenait du temps ou échouait, car le jeu calculait encore ta place au Classement. Maintenant, la nouvelle partie s’ouvre pendant ce temps, dans le Défi du jour aussi.',
+            zh: '以前剛打完一場就開下一場，有時會很慢或失敗，因為遊戲還在計算你的排行榜名次。現在計算的同時就能開始新的一場，每日挑戰也一樣。',
+          },
+          {
+            pt: 'Vitórias, recompensas e posições no ranking continuam valendo como antes.',
+            en: 'Wins, rewards and places in the Ranking count as they did before.',
+            es: 'Las victorias, las recompensas y los puestos en el Ranking siguen contando como antes.',
+            fr: 'Les victoires, les récompenses et les places au Classement comptent comme avant.',
+            zh: '勝利、獎勵和排行榜名次都和以前一樣計算。',
           },
         ],
       },
